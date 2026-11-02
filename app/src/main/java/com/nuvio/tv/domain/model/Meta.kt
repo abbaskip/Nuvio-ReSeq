@@ -63,6 +63,14 @@ data class Meta(
     fun watchableEpisodes(): List<Video> = videos.watchableEpisodes()
 }
 
+/**
+ * Whether this title is marked watched as a whole, like a movie, instead of per episode: movies
+ * always are, and so is any other type that is not a show (an add-on's "youtube", say) when it
+ * has no episode list.
+ */
+fun Meta.isWatchedAsOneItem(): Boolean =
+    apiType.equals("movie", ignoreCase = true) || (canMarkSingleVideoType(apiType) && videos.isEmpty())
+
 /** Bulk history writes need one unambiguous catalogue episode per coordinate. */
 internal fun Meta.supportsSeriesWatchAction(episodes: List<Video>): Boolean {
     if (apiType !in setOf("series", "tv") || episodes.isEmpty() || episodeOrder != null) return false

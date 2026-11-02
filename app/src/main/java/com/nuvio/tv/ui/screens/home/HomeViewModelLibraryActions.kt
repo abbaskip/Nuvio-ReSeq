@@ -12,6 +12,7 @@ import com.nuvio.tv.domain.model.ListMembershipChanges
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.tvdbPlaybackContext
+import com.nuvio.tv.domain.model.isSeriesLikeType
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -318,7 +319,7 @@ private fun HomeViewModel.closePosterListPickerAfterSave(changes: ListMembership
 }
 
 fun HomeViewModel.togglePosterMovieWatched(item: MetaPreview, watchedAt: Long?) {
-    if (!item.apiType.equals("movie", ignoreCase = true)) return
+    if (!com.nuvio.tv.domain.model.canMarkSingleVideoType(item.apiType)) return
     val statusKey = homeItemStatusKey(item.id, item.apiType)
     if (statusKey in _uiState.value.movieWatchedPending) return
 

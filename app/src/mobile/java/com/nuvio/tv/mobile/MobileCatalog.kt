@@ -500,19 +500,19 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
     }
     menu?.let { (item, addon) ->
         val key = homeItemStatusKey(item.id, item.apiType)
-        val movie = item.apiType == "movie"
+        val singleItem = canMarkSingleVideoType(item.apiType)
         VideoActions(item.name, { menu = null }, extra = {
-            if (movie || item.apiType in setOf("series", "tv")) {
+            if (singleItem || item.apiType in setOf("series", "tv")) {
                 val watched = state.movieWatchedStatus[key] == true
                 val ready = key !in state.movieWatchedPending
                 fun toggle(date: Long?) {
-                    if (movie) vm.togglePosterMovieWatched(item, date) else vm.togglePosterSeriesWatched(item, date)
+                    if (singleItem) vm.togglePosterMovieWatched(item, date) else vm.togglePosterSeriesWatched(item, date)
                     menu = null
                 }
-                val subject = if (movie) item.name else "${item.name} · All episodes"
-                if (watched) MediaIconAction(if (movie) "Mark unwatched" else "Mark series unwatched", Icons.Default.RemoveDone,
+                val subject = if (singleItem) item.name else "${item.name} · All episodes"
+                if (watched) MediaIconAction(if (singleItem) "Mark unwatched" else "Mark series unwatched", Icons.Default.RemoveDone,
                     Modifier.fillMaxWidth(), showLabel = true, enabled = ready) { toggle(null) }
-                else MarkWatchedAction(if (movie) "Mark watched" else "Mark series watched", subject, Modifier.fillMaxWidth(), ready, ::toggle)
+                else MarkWatchedAction(if (singleItem) "Mark watched" else "Mark series watched", subject, Modifier.fillMaxWidth(), ready, ::toggle)
             }
         }) { action -> menu = null; open(item, addon, action) }
     }
@@ -845,7 +845,7 @@ private fun CatalogDetail(profile: Int, initial: String?, preview: String, id: S
                         vm.onEvent(MetaDetailsEvent.OnSetSeriesWatched(meta.id, it))
                     }
                 }
-                if (movie) item {
+                if (meta.isWatchedAsOneItem()) item {
                     if (state.isMovieWatched) MediaIconAction("Mark unwatched", Icons.Default.RemoveDone, showLabel = true,
                         enabled = !state.isMovieWatchedPending) { vm.onEvent(MetaDetailsEvent.OnToggleMovieWatched(null)) }
                     else MarkWatchedAction("Mark watched", meta.name, enabled = !state.isMovieWatchedPending) {

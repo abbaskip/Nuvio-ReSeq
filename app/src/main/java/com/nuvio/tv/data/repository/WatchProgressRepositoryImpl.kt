@@ -51,6 +51,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.first
@@ -428,6 +429,31 @@ class WatchProgressRepositoryImpl @Inject constructor(
         // Subscribe only after the persisted source is known; no provisional local source.
         .shareIn(syncScope, SharingStarted.Eagerly, replay = 1)
 
+    init {
+        syncScope.launch { acknowledgeReportedProviderMarks() }
+    }
+
+    /**
+     * Ends a pending provider mark once the active provider reports the item as watched. From then
+     * on the provider's data decides, so an unmark made through it elsewhere shows up here.
+     */
+    private suspend fun acknowledgeReportedProviderMarks() {
+        profileManager.resolvedActiveProfileId.flatMapLatest { profileId ->
+            traktSettingsDataStore.resolvedWatchProgressSource(profileId).flatMapLatest { source ->
+                val provider = source.providerId?.let(trackingProgressProviders::provider)
+                if (provider == null) emptyFlow() else combine(
+                    provider.movieCompletionTimes(profileId),
+                    watchedItemsPreferences.observePendingProviderMarks(profileId)
+                ) { confirmed, pending -> profileId to pending.intersect(confirmed.keys) }
+            }
+        }
+            .collect { (profileId, reported) ->
+                if (reported.isEmpty()) return@collect
+                runCatching { watchedItemsPreferences.acknowledgePendingProviderMarks(reported, profileId) }
+                    .onFailure { error -> Log.w(TAG, "Failed to acknowledge provider-reported marks", error) }
+            }
+    }
+
     private fun activeProgressProviderFlow(): Flow<TrackingProgressProvider?> = activeProgressProviderState
 
     private fun profileProgressProviderFlow(profileId: Int): Flow<TrackingProgressProvider?> =
@@ -787,7 +813,11 @@ class WatchProgressRepositoryImpl @Inject constructor(
         val baseFlow = activeProgressProviderFlow()
             .flatMapLatest { provider ->
                 if (provider != null) {
-                    provider.watchedMovieIds
+                    // Single items marked here stay watched until the provider reports them.
+                    combine(
+                        provider.watchedMovieIds,
+                        watchedItemsPreferences.pendingProviderMarks
+                    ) { providerIds, pendingMarks -> providerIds + pendingMarks }
                 } else {
                     combine(
                         watchProgressPreferences.allProgress,
@@ -906,7 +936,11 @@ class WatchProgressRepositoryImpl @Inject constructor(
                     }
                 }
 
-                provider.isWatched(contentId, videoId, season, episode)
+                val providerWatched = provider.isWatched(contentId, videoId, season, episode)
+                if (season != null || episode != null) return@flatMapLatest providerWatched
+                combine(providerWatched, watchedItemsPreferences.pendingProviderMarks) { watched, pendingMarks ->
+                    watched || contentId in pendingMarks || (videoId != null && videoId in pendingMarks)
+                }
             }
     }
 
@@ -1339,7 +1373,15 @@ class WatchProgressRepositoryImpl @Inject constructor(
             return
         }
         val watchedItem = completed.toWatchedItem(watchedAt = eventTime)
-        watchedItemsPreferences.markAsWatched(watchedItem, profileId = profileId)
+        // With a tracking provider as the source, only its data decides what shows as watched, and it
+        // may never report a single item such as an add-on's YouTube video, so keep the mark pending.
+        val pendingProviderMark = watchedItem.season == null && watchedItem.episode == null &&
+            traktSettingsDataStore.resolvedWatchProgressSource(profileId).first().providerId != null
+        watchedItemsPreferences.markAsWatched(
+            watchedItem,
+            profileId = profileId,
+            pendingProviderMark = pendingProviderMark
+        )
         mutationStore.queueWatchedUpserts(listOf(watchedItem), profileId)
         if (broadcastTrackingHistory || completed.tvdbEpisodeIds?.isNotEmpty() == true) {
             broadcastHistoryAdd(profileId, listOf(completed.toTrackingHistoryItem(eventTime, watchedAt != null)), coverageChangesOnly = !broadcastTrackingHistory)

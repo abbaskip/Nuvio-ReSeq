@@ -348,6 +348,10 @@ class TraktProgressService @Inject constructor(
         scope.launch {
             traktRefreshEvents(refreshSignals).collectLatest {
                 try {
+                    if (!traktAuthService.getCurrentAuthState().isAuthenticated) {
+                        trace("refresh skipped: not signed in to Trakt")
+                        return@collectLatest
+                    }
                     refreshRemoteSnapshot()
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e

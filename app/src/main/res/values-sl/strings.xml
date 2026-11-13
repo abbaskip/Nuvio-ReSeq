@@ -2289,4 +2289,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Ne zdaj</string>
     <string name="rewatch_prompt_title">Ta naslov ste že pogledali do konca.</string>
     <string name="rewatch_prompt_subtitle">Želite začeti novo sejo ponovnega ogleda v Simkl?</string>
+    <string name="layout_cw_click_action">Ob izbiri</string>
+    <string name="layout_cw_click_action_sub">Kaj se odpre ob izbiri naslova v razdelku za nadaljevanje ogleda</string>
+    <string name="layout_cw_click_stream">Odpri tok</string>
+    <string name="layout_cw_click_stream_desc">Izberite vir ali nadaljujte predvajanje</string>
+    <string name="layout_cw_click_details">Odpri podrobnosti</string>
+    <string name="layout_cw_click_details_desc">Odpre stran s podrobnostmi o naslovu</string>
+    <string name="layout_cw_click_details_upcoming">Podrobnosti samo za prihajajoče epizode</string>
+    <string name="layout_cw_click_details_upcoming_desc">Za epizode, ki še niso bile predvajane, odpre podrobnosti, za druge pa tok</string>
 </resources>

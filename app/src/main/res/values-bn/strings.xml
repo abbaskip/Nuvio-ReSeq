@@ -3329,4 +3329,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">এখন নয়</string>
     <string name="rewatch_prompt_title">আপনি এটি ইতিমধ্যেই শেষ পর্যন্ত দেখেছেন</string>
     <string name="rewatch_prompt_subtitle">Simkl-এ আবার দেখার সেশন শুরু করবেন?</string>
+    <string name="layout_cw_click_action">নির্বাচন করলে</string>
+    <string name="layout_cw_click_action_sub">দেখা চালিয়ে যাওয়ার তালিকা থেকে কিছু বেছে নিলে কী খুলবে</string>
+    <string name="layout_cw_click_stream">স্ট্রিম খুলুন</string>
+    <string name="layout_cw_click_stream_desc">উৎস বাছুন বা আবার চালান</string>
+    <string name="layout_cw_click_details">বিস্তারিত খুলুন</string>
+    <string name="layout_cw_click_details_desc">শিরোনামটির বিস্তারিত পৃষ্ঠা খুলুন</string>
+    <string name="layout_cw_click_details_upcoming">শুধু আসন্ন পর্বের বিস্তারিত</string>
+    <string name="layout_cw_click_details_upcoming_desc">এখনও প্রচারিত হয়নি এমন পর্বের বিস্তারিত এবং অন্যগুলির স্ট্রিম খুলুন</string>
 </resources>

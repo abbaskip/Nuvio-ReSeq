@@ -2950,4 +2950,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Teď ne</string>
     <string name="rewatch_prompt_title">Tento titul už máte dokoukaný.</string>
     <string name="rewatch_prompt_subtitle">Zahájit v Simkl novou relaci sledování?</string>
+    <string name="layout_cw_click_action">Při výběru</string>
+    <string name="layout_cw_click_action_sub">Co se otevře po výběru položky v řádku pro pokračování ve sledování</string>
+    <string name="layout_cw_click_stream">Otevřít stream</string>
+    <string name="layout_cw_click_stream_desc">Vybrat zdroj nebo pokračovat v přehrávání</string>
+    <string name="layout_cw_click_details">Otevřít podrobnosti</string>
+    <string name="layout_cw_click_details_desc">Otevřít stránku s podrobnostmi o titulu</string>
+    <string name="layout_cw_click_details_upcoming">Podrobnosti jen u chystaných epizod</string>
+    <string name="layout_cw_click_details_upcoming_desc">U dosud neodvysílaných epizod otevřít podrobnosti, u ostatních stream</string>
 </resources>

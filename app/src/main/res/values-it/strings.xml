@@ -3477,4 +3477,12 @@
     <string name="rewatch_prompt_title">Hai già terminato questo titolo.</string>
     <string name="rewatch_prompt_subtitle">Iniziare una nuova sessione di visione su Simkl?</string>
     <string name="rewatch_prompt_dismiss">No</string>
+    <string name="layout_cw_click_action">Alla selezione</string>
+    <string name="layout_cw_click_action_sub">Cosa aprire quando selezioni un titolo in Continua a guardare</string>
+    <string name="layout_cw_click_stream">Apri lo stream</string>
+    <string name="layout_cw_click_stream_desc">Scegli una sorgente o riprendi la riproduzione</string>
+    <string name="layout_cw_click_details">Apri i dettagli</string>
+    <string name="layout_cw_click_details_desc">Apri la pagina dei dettagli del titolo</string>
+    <string name="layout_cw_click_details_upcoming">Dettagli solo per i prossimi episodi</string>
+    <string name="layout_cw_click_details_upcoming_desc">Apri i dettagli degli episodi non ancora trasmessi e lo stream per gli altri</string>
 </resources>

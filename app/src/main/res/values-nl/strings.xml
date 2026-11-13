@@ -3520,4 +3520,12 @@
     <string name="rewatch_prompt_subtitle">Een herkijksessie starten op Simkl?</string>
     <string name="rewatch_prompt_confirm">Ja</string>
     <string name="rewatch_prompt_dismiss">Nee</string>
+    <string name="layout_cw_click_action">Bij selecteren</string>
+    <string name="layout_cw_click_action_sub">Wat er opent wanneer je een item in Verder kijken selecteert</string>
+    <string name="layout_cw_click_stream">Stream openen</string>
+    <string name="layout_cw_click_stream_desc">Kies een bron of hervat het afspelen</string>
+    <string name="layout_cw_click_details">Details openen</string>
+    <string name="layout_cw_click_details_desc">Open de detailpagina van de titel</string>
+    <string name="layout_cw_click_details_upcoming">Details alleen bij komende afleveringen</string>
+    <string name="layout_cw_click_details_upcoming_desc">Open de details voor afleveringen die nog niet zijn uitgezonden, en de stream voor de rest</string>
 </resources>

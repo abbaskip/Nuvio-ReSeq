@@ -3341,4 +3341,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">暫時不要</string>
     <string name="rewatch_prompt_title">你已經看完這部作品</string>
     <string name="rewatch_prompt_subtitle">要在 Simkl 開始新一輪重看嗎？</string>
+    <string name="layout_cw_click_action">選取時</string>
+    <string name="layout_cw_click_action_sub">選取「繼續觀看」中的項目時開啟什麼</string>
+    <string name="layout_cw_click_stream">開啟串流</string>
+    <string name="layout_cw_click_stream_desc">選擇來源或繼續播放</string>
+    <string name="layout_cw_click_details">開啟詳細資訊</string>
+    <string name="layout_cw_click_details_desc">開啟作品的詳細資訊頁面</string>
+    <string name="layout_cw_click_details_upcoming">僅為待播集數開啟詳細資訊</string>
+    <string name="layout_cw_click_details_upcoming_desc">尚未播出的集數開啟詳細資訊，其他集數開啟串流</string>
 </resources>

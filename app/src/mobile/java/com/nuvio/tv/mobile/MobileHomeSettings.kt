@@ -12,6 +12,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.ContinueWatchingSortMode
+import com.nuvio.tv.domain.model.ContinueWatchingClickAction
 import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.domain.model.HomeImdbRatingsVisibility
 import com.nuvio.tv.domain.model.DetailImdbRatingsVisibility
@@ -73,6 +74,17 @@ internal fun MobileHomeSettings(vm: LayoutSettingsViewModel = hiltViewModel()) {
         TogglePreference("Use episode thumbnails", settings.useEpisodeThumbnailsInCw) { vm.onEvent(LayoutSettingsEvent.SetUseEpisodeThumbnailsInCw(it)) }
         TogglePreference("Continue from furthest episode", settings.nextUpFromFurthestEpisode) { vm.onEvent(LayoutSettingsEvent.SetNextUpFromFurthestEpisode(it)) }
         TogglePreference("Show upcoming episodes", settings.showUnairedNextUp) { vm.onEvent(LayoutSettingsEvent.SetShowUnairedNextUp(it)) }
+        SectionTitle(stringResource(R.string.layout_cw_click_action))
+        ContinueWatchingClickAction.entries.forEach { mode ->
+            val label = when (mode) {
+                ContinueWatchingClickAction.STREAM -> R.string.layout_cw_click_stream
+                ContinueWatchingClickAction.DETAILS -> R.string.layout_cw_click_details
+                ContinueWatchingClickAction.DETAILS_FOR_UPCOMING -> R.string.layout_cw_click_details_upcoming
+            }
+            Action(stringResource(label), selected = mode == settings.continueWatchingClickAction) {
+                vm.onEvent(LayoutSettingsEvent.SetContinueWatchingClickAction(mode))
+            }
+        }
         ContinueWatchingSortMode.entries.forEach { mode ->
             val label = when (mode) {
                 ContinueWatchingSortMode.DEFAULT -> "Default order"

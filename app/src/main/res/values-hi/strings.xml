@@ -1111,4 +1111,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">अभी नहीं</string>
     <string name="rewatch_prompt_title">आप इस शीर्षक को पहले ही पूरा देख चुके हैं</string>
     <string name="rewatch_prompt_subtitle">Simkl पर दोबारा देखने का सत्र शुरू करें?</string>
+    <string name="layout_cw_click_action">चुनने पर</string>
+    <string name="layout_cw_click_action_sub">देखना जारी रखने की सूची में कोई शीर्षक चुनने पर क्या खुलेगा</string>
+    <string name="layout_cw_click_stream">स्ट्रीम खोलें</string>
+    <string name="layout_cw_click_stream_desc">स्रोत चुनें या देखना जारी रखें</string>
+    <string name="layout_cw_click_details">विवरण खोलें</string>
+    <string name="layout_cw_click_details_desc">शीर्षक का विवरण पृष्ठ खोलें</string>
+    <string name="layout_cw_click_details_upcoming">केवल आगामी एपिसोड का विवरण</string>
+    <string name="layout_cw_click_details_upcoming_desc">जो एपिसोड अभी प्रसारित नहीं हुए हैं उनका विवरण खोलें और बाकी के लिए स्ट्रीम खोलें</string>
 </resources>

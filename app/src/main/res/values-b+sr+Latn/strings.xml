@@ -3282,4 +3282,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Ne sada</string>
     <string name="rewatch_prompt_title">Ovaj naslov je već odgledan do kraja.</string>
     <string name="rewatch_prompt_subtitle">Pokrenuti novu sesiju ponovnog gledanja u Simkl-u?</string>
+    <string name="layout_cw_click_action">Pri izboru</string>
+    <string name="layout_cw_click_action_sub">Šta se otvara kada izaberete stavku iz reda za nastavak gledanja</string>
+    <string name="layout_cw_click_stream">Otvori strim</string>
+    <string name="layout_cw_click_stream_desc">Izaberite izvor ili nastavite reprodukciju</string>
+    <string name="layout_cw_click_details">Otvori detalje</string>
+    <string name="layout_cw_click_details_desc">Otvorite stranicu sa detaljima naslova</string>
+    <string name="layout_cw_click_details_upcoming">Detalji samo za predstojeće epizode</string>
+    <string name="layout_cw_click_details_upcoming_desc">Za epizode koje još nisu emitovane otvaraju se detalji, a za ostale strim</string>
 </resources>

@@ -2813,4 +2813,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Ikke nu</string>
     <string name="rewatch_prompt_title">Du har allerede set denne titel færdig.</string>
     <string name="rewatch_prompt_subtitle">Vil du starte en gensynssession i Simkl?</string>
+    <string name="layout_cw_click_action">Ved valg</string>
+    <string name="layout_cw_click_action_sub">Hvad der åbnes, når du vælger noget under Fortsæt med at se</string>
+    <string name="layout_cw_click_stream">Åbn stream</string>
+    <string name="layout_cw_click_stream_desc">Vælg en kilde, eller fortsæt afspilningen</string>
+    <string name="layout_cw_click_details">Åbn detaljer</string>
+    <string name="layout_cw_click_details_desc">Åbn titlens detaljeside</string>
+    <string name="layout_cw_click_details_upcoming">Vis kun detaljer for kommende afsnit</string>
+    <string name="layout_cw_click_details_upcoming_desc">Åbn detaljer for afsnit, der endnu ikke er sendt, og streamen for resten</string>
 </resources>

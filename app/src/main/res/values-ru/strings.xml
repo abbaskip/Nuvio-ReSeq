@@ -3230,4 +3230,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Не сейчас</string>
     <string name="rewatch_prompt_title">Вы уже досмотрели этот фильм или сериал.</string>
     <string name="rewatch_prompt_subtitle">Начать новый сеанс просмотра в Simkl?</string>
+    <string name="layout_cw_click_action">При выборе</string>
+    <string name="layout_cw_click_action_sub">Что открывать при выборе в разделе «Продолжить просмотр»</string>
+    <string name="layout_cw_click_stream">Открыть поток</string>
+    <string name="layout_cw_click_stream_desc">Выбрать источник или продолжить воспроизведение</string>
+    <string name="layout_cw_click_details">Открыть сведения</string>
+    <string name="layout_cw_click_details_desc">Открыть страницу с информацией о произведении</string>
+    <string name="layout_cw_click_details_upcoming">Сведения только для будущих серий</string>
+    <string name="layout_cw_click_details_upcoming_desc">Для ещё не вышедших серий открывать сведения, для остальных — поток</string>
 </resources>

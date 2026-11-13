@@ -2372,4 +2372,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">இப்போது வேண்டாம்</string>
     <string name="rewatch_prompt_title">இந்தப் படைப்பை ஏற்கெனவே பார்த்து முடித்துவிட்டீர்கள்</string>
     <string name="rewatch_prompt_subtitle">Simkl-இல் மறுபார்வை அமர்வைத் தொடங்கவா?</string>
+    <string name="layout_cw_click_action">தேர்ந்தெடுக்கும்போது</string>
+    <string name="layout_cw_click_action_sub">தொடர்ந்து பார்க்கும் பட்டியலில் ஒரு தலைப்பைத் தேர்ந்தெடுக்கும்போது எதைத் திறக்க வேண்டும்</string>
+    <string name="layout_cw_click_stream">ஸ்ட்ரீமைத் திற</string>
+    <string name="layout_cw_click_stream_desc">மூலத்தைத் தேர்ந்தெடுக்கவும் அல்லது இயக்கத்தைத் தொடரவும்</string>
+    <string name="layout_cw_click_details">விவரங்களைத் திற</string>
+    <string name="layout_cw_click_details_desc">தலைப்பின் விவரப் பக்கத்தைத் திற</string>
+    <string name="layout_cw_click_details_upcoming">வரவிருக்கும் அத்தியாயங்களுக்கு மட்டும் விவரங்கள்</string>
+    <string name="layout_cw_click_details_upcoming_desc">இன்னும் ஒளிபரப்பாகாத அத்தியாயங்களுக்கு விவரங்களையும் மற்றவற்றுக்கு ஸ்ட்ரீமையும் திற</string>
 </resources>

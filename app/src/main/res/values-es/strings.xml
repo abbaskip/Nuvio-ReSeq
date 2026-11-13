@@ -3543,4 +3543,12 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="rewatch_prompt_title">Ya has terminado este título.</string>
     <string name="rewatch_prompt_subtitle">¿Iniciar una nueva sesión de visionado en Simkl?</string>
     <string name="rewatch_prompt_dismiss">No</string>
+    <string name="layout_cw_click_action">Al seleccionar</string>
+    <string name="layout_cw_click_action_sub">Qué se abre al seleccionar un título en Seguir viendo</string>
+    <string name="layout_cw_click_stream">Abrir transmisión</string>
+    <string name="layout_cw_click_stream_desc">Elegir una fuente o reanudar la reproducción</string>
+    <string name="layout_cw_click_details">Abrir detalles</string>
+    <string name="layout_cw_click_details_desc">Abrir la página de detalles del título</string>
+    <string name="layout_cw_click_details_upcoming">Detalles solo para próximos episodios</string>
+    <string name="layout_cw_click_details_upcoming_desc">Abrir los detalles de los episodios que aún no se han emitido y la transmisión para los demás</string>
 </resources>

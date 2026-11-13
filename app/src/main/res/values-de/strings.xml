@@ -2385,4 +2385,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Jetzt nicht</string>
     <string name="rewatch_prompt_title">Du hast diesen Titel bereits zu Ende gesehen.</string>
     <string name="rewatch_prompt_subtitle">Einen neuen Durchlauf in Simkl starten?</string>
+    <string name="layout_cw_click_action">Bei Auswahl</string>
+    <string name="layout_cw_click_action_sub">Was beim Auswählen eines Eintrags unter „Weiterschauen“ geöffnet wird</string>
+    <string name="layout_cw_click_stream">Stream öffnen</string>
+    <string name="layout_cw_click_stream_desc">Quelle auswählen oder Wiedergabe fortsetzen</string>
+    <string name="layout_cw_click_details">Details öffnen</string>
+    <string name="layout_cw_click_details_desc">Detailseite des Titels öffnen</string>
+    <string name="layout_cw_click_details_upcoming">Details nur für kommende Folgen</string>
+    <string name="layout_cw_click_details_upcoming_desc">Für noch nicht ausgestrahlte Folgen die Details öffnen, sonst den Stream</string>
 </resources>

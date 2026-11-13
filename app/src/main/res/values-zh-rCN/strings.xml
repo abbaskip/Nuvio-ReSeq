@@ -3341,4 +3341,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">暂不</string>
     <string name="rewatch_prompt_title">你已经看完了这部作品</string>
     <string name="rewatch_prompt_subtitle">在 Simkl 中开始一次重看吗？</string>
+    <string name="layout_cw_click_action">选择时</string>
+    <string name="layout_cw_click_action_sub">选择“继续观看”中的项目时打开什么</string>
+    <string name="layout_cw_click_stream">打开播放源</string>
+    <string name="layout_cw_click_stream_desc">选择来源或继续播放</string>
+    <string name="layout_cw_click_details">打开详情</string>
+    <string name="layout_cw_click_details_desc">打开作品详情页</string>
+    <string name="layout_cw_click_details_upcoming">仅为待播剧集打开详情</string>
+    <string name="layout_cw_click_details_upcoming_desc">尚未播出的剧集打开详情，其他剧集打开播放源</string>
 </resources>

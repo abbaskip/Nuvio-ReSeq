@@ -3515,4 +3515,12 @@
     <string name="rewatch_prompt_subtitle">Elindítasz egy újranézést a Simklen?</string>
     <string name="rewatch_prompt_confirm">Igen</string>
     <string name="rewatch_prompt_dismiss">Nem</string>
+    <string name="layout_cw_click_action">Kiválasztáskor</string>
+    <string name="layout_cw_click_action_sub">Mi nyíljon meg, ha kiválasztasz egy elemet a Nézés folytatása sorban</string>
+    <string name="layout_cw_click_stream">Stream megnyitása</string>
+    <string name="layout_cw_click_stream_desc">Forrás kiválasztása vagy a lejátszás folytatása</string>
+    <string name="layout_cw_click_details">Adatlap megnyitása</string>
+    <string name="layout_cw_click_details_desc">A cím adatlapjának megnyitása</string>
+    <string name="layout_cw_click_details_upcoming">Adatlap csak a közelgőknél</string>
+    <string name="layout_cw_click_details_upcoming_desc">A még adásba nem került epizódoknál az adatlap, a többinél a stream nyílik meg</string>
 </resources>

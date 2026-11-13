@@ -3446,4 +3446,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Ne dabar</string>
     <string name="rewatch_prompt_title">Šį kūrinį jau baigėte žiūrėti</string>
     <string name="rewatch_prompt_subtitle">Pradėti pakartotinės peržiūros seansą „Simkl“?</string>
+    <string name="layout_cw_click_action">Pasirinkus</string>
+    <string name="layout_cw_click_action_sub">Kas atveriama pasirinkus kūrinį skiltyje „Žiūrėti toliau“</string>
+    <string name="layout_cw_click_stream">Atverti srautą</string>
+    <string name="layout_cw_click_stream_desc">Pasirinkti šaltinį arba tęsti atkūrimą</string>
+    <string name="layout_cw_click_details">Atverti informaciją</string>
+    <string name="layout_cw_click_details_desc">Atverti kūrinio informacijos puslapį</string>
+    <string name="layout_cw_click_details_upcoming">Informacija tik apie būsimas serijas</string>
+    <string name="layout_cw_click_details_upcoming_desc">Dar nerodytoms serijoms atverti informaciją, o kitoms – srautą</string>
 </resources>

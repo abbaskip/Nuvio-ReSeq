@@ -3450,4 +3450,12 @@
     <string name="rewatch_prompt_subtitle">Έναρξη συνεδρίας επαναπροβολής στο Simkl;</string>
     <string name="rewatch_prompt_confirm">Ναι</string>
     <string name="rewatch_prompt_dismiss">Όχι</string>
+    <string name="layout_cw_click_action">Κατά την επιλογή</string>
+    <string name="layout_cw_click_action_sub">Τι ανοίγει όταν επιλέγετε ένα στοιχείο της Συνέχειας παρακολούθησης</string>
+    <string name="layout_cw_click_stream">Άνοιγμα ροής</string>
+    <string name="layout_cw_click_stream_desc">Επιλογή πηγής ή συνέχιση αναπαραγωγής</string>
+    <string name="layout_cw_click_details">Άνοιγμα λεπτομερειών</string>
+    <string name="layout_cw_click_details_desc">Άνοιγμα της σελίδας λεπτομερειών του τίτλου</string>
+    <string name="layout_cw_click_details_upcoming">Λεπτομέρειες μόνο για επερχόμενα</string>
+    <string name="layout_cw_click_details_upcoming_desc">Άνοιγμα λεπτομερειών για επεισόδια που δεν έχουν προβληθεί ακόμα και της ροής για τα υπόλοιπα</string>
 </resources>

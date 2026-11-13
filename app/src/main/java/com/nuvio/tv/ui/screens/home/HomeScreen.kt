@@ -181,8 +181,16 @@ fun HomeScreen(
             }
         }
     }
-    val onContinueWatchingClickStable = remember(viewModel, onContinueWatchingClick, onEpisodeDetails) {
-        { item: ContinueWatchingItem -> viewModel.verifyTvdbPlayback(item, onContinueWatchingClick, onEpisodeDetails) }
+    val clickAction = androidx.compose.runtime.rememberUpdatedState(uiState.continueWatchingClickAction)
+    val onContinueWatchingClickStable = remember(viewModel, onContinueWatchingClick, onEpisodeDetails, onNavigateToDetailStable) {
+        { item: ContinueWatchingItem ->
+            if (clickAction.value.opensDetails(item)) {
+                when (item) {
+                    is ContinueWatchingItem.InProgress -> onNavigateToDetailStable(item.progress.contentId, item.progress.contentType, "")
+                    is ContinueWatchingItem.NextUp -> onNavigateToDetailStable(item.info.contentId, item.info.contentType, "")
+                }
+            } else viewModel.verifyTvdbPlayback(item, onContinueWatchingClick, onEpisodeDetails)
+        }
     }
     val onContinueWatchingStartFromBeginningStable = remember(viewModel, onContinueWatchingStartFromBeginning, onEpisodeDetails) {
         { item: ContinueWatchingItem -> viewModel.verifyTvdbPlayback(item, onContinueWatchingStartFromBeginning, onEpisodeDetails) }

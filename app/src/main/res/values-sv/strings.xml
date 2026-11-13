@@ -1878,4 +1878,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Inte nu</string>
     <string name="rewatch_prompt_title">Du har redan sett klart den här titeln.</string>
     <string name="rewatch_prompt_subtitle">Vill du starta en ny omtitt i Simkl?</string>
+    <string name="layout_cw_click_action">Vid val</string>
+    <string name="layout_cw_click_action_sub">Vad som öppnas när du väljer en titel under Fortsätt titta</string>
+    <string name="layout_cw_click_stream">Öppna strömmen</string>
+    <string name="layout_cw_click_stream_desc">Välj en källa eller återuppta uppspelningen</string>
+    <string name="layout_cw_click_details">Öppna detaljer</string>
+    <string name="layout_cw_click_details_desc">Öppna titelns detaljsida</string>
+    <string name="layout_cw_click_details_upcoming">Detaljer endast för kommande avsnitt</string>
+    <string name="layout_cw_click_details_upcoming_desc">Öppna detaljer för avsnitt som ännu inte sänts och strömmen för övriga</string>
 </resources>

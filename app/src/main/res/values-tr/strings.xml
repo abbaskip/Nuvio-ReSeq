@@ -3560,4 +3560,12 @@
     <string name="rewatch_prompt_subtitle">Simkl\'de bir yeniden izleme oturumu başlatılsın mı?</string>
     <string name="rewatch_prompt_confirm">Evet</string>
     <string name="rewatch_prompt_dismiss">Hayır</string>
+    <string name="layout_cw_click_action">Seçildiğinde</string>
+    <string name="layout_cw_click_action_sub">İzlemeye Devam Et öğesi seçildiğinde neyin açılacağı</string>
+    <string name="layout_cw_click_stream">Yayını Aç</string>
+    <string name="layout_cw_click_stream_desc">Bir kaynak seçin veya oynatmaya devam edin</string>
+    <string name="layout_cw_click_details">Ayrıntıları Aç</string>
+    <string name="layout_cw_click_details_desc">İçeriğin ayrıntılar sayfasını aç</string>
+    <string name="layout_cw_click_details_upcoming">Yalnızca Yaklaşan Bölümler İçin Ayrıntılar</string>
+    <string name="layout_cw_click_details_upcoming_desc">Henüz yayınlanmamış bölümler için ayrıntıları aç, diğerleri için yayını aç</string>
 </resources>

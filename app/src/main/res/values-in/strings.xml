@@ -2614,4 +2614,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Nanti saja</string>
     <string name="rewatch_prompt_title">Anda sudah selesai menonton judul ini</string>
     <string name="rewatch_prompt_subtitle">Mulai sesi tontonan ulang di Simkl?</string>
+    <string name="layout_cw_click_action">Saat dipilih</string>
+    <string name="layout_cw_click_action_sub">Apa yang dibuka saat memilih judul di Lanjutkan Menonton</string>
+    <string name="layout_cw_click_stream">Buka streaming</string>
+    <string name="layout_cw_click_stream_desc">Pilih sumber atau lanjutkan pemutaran</string>
+    <string name="layout_cw_click_details">Buka detail</string>
+    <string name="layout_cw_click_details_desc">Buka halaman detail judul</string>
+    <string name="layout_cw_click_details_upcoming">Detail hanya untuk episode mendatang</string>
+    <string name="layout_cw_click_details_upcoming_desc">Buka detail untuk episode yang belum tayang dan streaming untuk yang lain</string>
 </resources>

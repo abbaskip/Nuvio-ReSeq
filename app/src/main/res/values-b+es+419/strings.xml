@@ -3574,4 +3574,12 @@
     <string name="rewatch_prompt_subtitle">¿Quieres iniciar una sesión de repetición en Simkl?</string>
     <string name="rewatch_prompt_confirm">Sí</string>
     <string name="rewatch_prompt_dismiss">No</string>
+    <string name="layout_cw_click_action">Al seleccionar</string>
+    <string name="layout_cw_click_action_sub">Qué se abre al seleccionar un elemento de Continuar viendo</string>
+    <string name="layout_cw_click_stream">Abrir reproducción</string>
+    <string name="layout_cw_click_stream_desc">Elegir una fuente o reanudar la reproducción</string>
+    <string name="layout_cw_click_details">Abrir detalles</string>
+    <string name="layout_cw_click_details_desc">Abre la página de detalles del título.</string>
+    <string name="layout_cw_click_details_upcoming">Mostrar detalles solo de próximos episodios</string>
+    <string name="layout_cw_click_details_upcoming_desc">Abre los detalles de los episodios que aún no se han estrenado y la reproducción para los demás.</string>
 </resources>

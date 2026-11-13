@@ -944,4 +944,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Nu acum</string>
     <string name="rewatch_prompt_title">Ai vizionat deja acest titlu în întregime</string>
     <string name="rewatch_prompt_subtitle">Începi o sesiune de revizionare în Simkl?</string>
+    <string name="layout_cw_click_action">La selectare</string>
+    <string name="layout_cw_click_action_sub">Ce se deschide când alegi un titlu din Continuă vizionarea</string>
+    <string name="layout_cw_click_stream">Deschide fluxul</string>
+    <string name="layout_cw_click_stream_desc">Alege o sursă sau reia redarea</string>
+    <string name="layout_cw_click_details">Deschide detaliile</string>
+    <string name="layout_cw_click_details_desc">Deschide pagina cu detalii despre titlu</string>
+    <string name="layout_cw_click_details_upcoming">Detalii doar pentru episoadele viitoare</string>
+    <string name="layout_cw_click_details_upcoming_desc">Deschide detaliile episoadelor nedifuzate și fluxul pentru celelalte</string>
 </resources>

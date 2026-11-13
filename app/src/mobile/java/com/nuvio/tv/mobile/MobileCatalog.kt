@@ -403,7 +403,8 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
                             it.contentId, it.videoId, it.name, it.season, it.episode, it.episodeTitle, it.tvdbContext?.encode(), it.poster) }
                     }
                     val playable = !entry.chooseEpisode && (entry !is ContinueWatchingItem.NextUp || entry.info.hasAired)
-                    Column(Modifier.width(142.dp).combinedClickable(onClick = { openVideo(video, if (playable) VideoAction.Play else VideoAction.Details) },
+                    val playOnTap = playable && !state.continueWatchingClickAction.opensDetails(entry)
+                    Column(Modifier.width(142.dp).combinedClickable(onClick = { openVideo(video, if (playOnTap) VideoAction.Play else VideoAction.Details) },
                         onLongClick = { resumeMenu = video to entry })) {
                         val thumbnail = when (entry) {
                             is ContinueWatchingItem.InProgress -> entry.episodeThumbnail

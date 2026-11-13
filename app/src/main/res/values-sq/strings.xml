@@ -3004,4 +3004,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">Jo tani</string>
     <string name="rewatch_prompt_title">E ke përfunduar tashmë këtë titull</string>
     <string name="rewatch_prompt_subtitle">Të fillojë një seancë rishikimi në Simkl?</string>
+    <string name="layout_cw_click_action">Kur zgjidhet</string>
+    <string name="layout_cw_click_action_sub">Çfarë hapet kur zgjedh një titull te Vazhdo shikimin</string>
+    <string name="layout_cw_click_stream">Hap transmetimin</string>
+    <string name="layout_cw_click_stream_desc">Zgjidh një burim ose vazhdo luajtjen</string>
+    <string name="layout_cw_click_details">Hap hollësitë</string>
+    <string name="layout_cw_click_details_desc">Hap faqen e hollësive të titullit</string>
+    <string name="layout_cw_click_details_upcoming">Hollësi vetëm për episodet e ardhshme</string>
+    <string name="layout_cw_click_details_upcoming_desc">Hap hollësitë për episodet që nuk janë transmetuar ende dhe transmetimin për të tjerat</string>
 </resources>

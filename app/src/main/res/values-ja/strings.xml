@@ -3542,4 +3542,12 @@
     <string name="settings_tracking_rewatch_pro_not_now">今はしない</string>
     <string name="rewatch_prompt_title">この作品はすでに最後まで視聴しています</string>
     <string name="rewatch_prompt_subtitle">Simkl で再視聴セッションを開始しますか？</string>
+    <string name="layout_cw_click_action">項目を選んだとき</string>
+    <string name="layout_cw_click_action_sub">「視聴を続ける」で作品を選んだときに開く画面</string>
+    <string name="layout_cw_click_stream">ストリームを開く</string>
+    <string name="layout_cw_click_stream_desc">ソースを選ぶか、再生を再開します</string>
+    <string name="layout_cw_click_details">詳細を開く</string>
+    <string name="layout_cw_click_details_desc">作品の詳細ページを開きます</string>
+    <string name="layout_cw_click_details_upcoming">未放送のエピソードのみ詳細を開く</string>
+    <string name="layout_cw_click_details_upcoming_desc">未放送のエピソードは詳細を、それ以外はストリームを開きます</string>
 </resources>

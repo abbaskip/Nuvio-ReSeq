@@ -3508,4 +3508,12 @@
     <string name="rewatch_prompt_subtitle">Pokrenuti sesiju ponovnog gledanja na Simklu?</string>
     <string name="rewatch_prompt_confirm">Da</string>
     <string name="rewatch_prompt_dismiss">Ne</string>
+    <string name="layout_cw_click_action">Pri odabiru</string>
+    <string name="layout_cw_click_action_sub">Što se otvara kada odabereš stavku iz Nastavi gledati</string>
+    <string name="layout_cw_click_stream">Otvori stream</string>
+    <string name="layout_cw_click_stream_desc">Odaberi izvor ili nastavi reprodukciju</string>
+    <string name="layout_cw_click_details">Otvori detalje</string>
+    <string name="layout_cw_click_details_desc">Otvori stranicu detalja naslova</string>
+    <string name="layout_cw_click_details_upcoming">Detalji samo za nadolazeće</string>
+    <string name="layout_cw_click_details_upcoming_desc">Otvori detalje za epizode koje još nisu emitirane, a stream za ostale</string>
 </resources>

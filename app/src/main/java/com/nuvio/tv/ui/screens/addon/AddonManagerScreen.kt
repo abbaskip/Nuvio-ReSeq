@@ -106,6 +106,7 @@ import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.ExperienceMode
 import com.nuvio.tv.ui.components.TvReorderList
 import com.nuvio.tv.ui.screens.settings.SettingsVerticalScrollIndicators
+import com.nuvio.tv.ui.components.TrackingAddonConsentDialog
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.components.tvReorderDisabledFocusBorder
@@ -783,9 +784,16 @@ fun AddonManagerScreen(
             uiState.pendingChange?.let { pending ->
                 ConfirmAddonChangesDialog(
                     pendingChange = pending,
-                    onConfirm = viewModel::confirmPendingChange,
+                    onConfirm = { viewModel.confirmPendingChange() },
                     onReject = viewModel::rejectPendingChange
                 )
+                if (pending.awaitingTrackingConsent) {
+                    TrackingAddonConsentDialog(
+                        addonName = pending.trackingAddonNames.orEmpty().joinToString(", "),
+                        onInstall = { viewModel.confirmPendingChange(trackingConsentGiven = true) },
+                        onDismiss = viewModel::dismissPendingTrackingConsent
+                    )
+                }
             }
         }
 

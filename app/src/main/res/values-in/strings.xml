@@ -2622,4 +2622,5 @@
     <string name="layout_cw_click_details_desc">Buka halaman detail judul</string>
     <string name="layout_cw_click_details_upcoming">Detail hanya untuk episode mendatang</string>
     <string name="layout_cw_click_details_upcoming_desc">Buka detail untuk episode yang belum tayang dan streaming untuk yang lain</string>
+    <string name="sub_outline_width">Ketebalan garis tepi</string>
 </resources>

@@ -2855,4 +2855,5 @@
     <string name="layout_cw_click_details_desc">Відкрити сторінку з відомостями про твір</string>
     <string name="layout_cw_click_details_upcoming">Відомості лише для майбутніх серій</string>
     <string name="layout_cw_click_details_upcoming_desc">Для серій, які ще не вийшли, відкривати відомості, а для решти — потік</string>
+    <string name="sub_outline_width">Товщина обведення</string>
 </resources>

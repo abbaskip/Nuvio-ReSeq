@@ -3388,4 +3388,5 @@
     <string name="layout_cw_click_details_desc">Abrir a página de detalhes do título</string>
     <string name="layout_cw_click_details_upcoming">Detalhes apenas para Em breve</string>
     <string name="layout_cw_click_details_upcoming_desc">Abrir detalhes para episódios que ainda não estrearam e a fonte para os restantes</string>
+    <string name="sub_outline_width">Espessura do contorno</string>
 </resources>

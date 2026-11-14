@@ -3523,4 +3523,5 @@
     <string name="layout_cw_click_details_desc">A cím adatlapjának megnyitása</string>
     <string name="layout_cw_click_details_upcoming">Adatlap csak a közelgőknél</string>
     <string name="layout_cw_click_details_upcoming_desc">A még adásba nem került epizódoknál az adatlap, a többinél a stream nyílik meg</string>
+    <string name="sub_outline_width">Körvonal vastagsága</string>
 </resources>

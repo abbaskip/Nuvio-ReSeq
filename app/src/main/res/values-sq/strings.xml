@@ -3012,4 +3012,5 @@
     <string name="layout_cw_click_details_desc">Hap faqen e hollësive të titullit</string>
     <string name="layout_cw_click_details_upcoming">Hollësi vetëm për episodet e ardhshme</string>
     <string name="layout_cw_click_details_upcoming_desc">Hap hollësitë për episodet që nuk janë transmetuar ende dhe transmetimin për të tjerat</string>
+    <string name="sub_outline_width">Trashësia e konturit</string>
 </resources>

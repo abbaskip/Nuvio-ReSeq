@@ -2821,4 +2821,5 @@
     <string name="layout_cw_click_details_desc">Åbn titlens detaljeside</string>
     <string name="layout_cw_click_details_upcoming">Vis kun detaljer for kommende afsnit</string>
     <string name="layout_cw_click_details_upcoming_desc">Åbn detaljer for afsnit, der endnu ikke er sendt, og streamen for resten</string>
+    <string name="sub_outline_width">Konturtykkelse</string>
 </resources>

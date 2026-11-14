@@ -3528,4 +3528,5 @@
     <string name="layout_cw_click_details_desc">Open de detailpagina van de titel</string>
     <string name="layout_cw_click_details_upcoming">Details alleen bij komende afleveringen</string>
     <string name="layout_cw_click_details_upcoming_desc">Open de details voor afleveringen die nog niet zijn uitgezonden, en de stream voor de rest</string>
+    <string name="sub_outline_width">Omtrekdikte</string>
 </resources>

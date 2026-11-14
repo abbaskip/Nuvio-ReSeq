@@ -3485,4 +3485,5 @@
     <string name="layout_cw_click_details_desc">Apri la pagina dei dettagli del titolo</string>
     <string name="layout_cw_click_details_upcoming">Dettagli solo per i prossimi episodi</string>
     <string name="layout_cw_click_details_upcoming_desc">Apri i dettagli degli episodi non ancora trasmessi e lo stream per gli altri</string>
+    <string name="sub_outline_width">Spessore del contorno</string>
 </resources>

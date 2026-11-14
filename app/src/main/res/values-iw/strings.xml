@@ -3592,4 +3592,5 @@
     <string name="layout_cw_click_details_desc">פתיחת עמוד הפרטים של הכותרת</string>
     <string name="layout_cw_click_details_upcoming">פרטים עבור פרקים עתידיים בלבד</string>
     <string name="layout_cw_click_details_upcoming_desc">פתיחת פרטי הפרקים שטרם שודרו, ומקור הצפייה עבור שאר הפרקים</string>
+    <string name="sub_outline_width">עובי המתאר</string>
 </resources>

@@ -2393,4 +2393,5 @@
     <string name="layout_cw_click_details_desc">Detailseite des Titels öffnen</string>
     <string name="layout_cw_click_details_upcoming">Details nur für kommende Folgen</string>
     <string name="layout_cw_click_details_upcoming_desc">Für noch nicht ausgestrahlte Folgen die Details öffnen, sonst den Stream</string>
+    <string name="sub_outline_width">Konturstärke</string>
 </resources>

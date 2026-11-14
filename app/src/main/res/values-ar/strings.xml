@@ -3214,4 +3214,5 @@
     <string name="layout_cw_click_details_desc">فتح صفحة التفاصيل</string>
     <string name="layout_cw_click_details_upcoming">التفاصيل للحلقات القادمة فقط</string>
     <string name="layout_cw_click_details_upcoming_desc">يفتح التفاصيل للحلقات التي لم تُعرض بعد، والمصدر لبقية الحلقات</string>
+    <string name="sub_outline_width">سماكة الإطار</string>
 </resources>

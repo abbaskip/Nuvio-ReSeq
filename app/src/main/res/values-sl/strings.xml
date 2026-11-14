@@ -2297,4 +2297,5 @@
     <string name="layout_cw_click_details_desc">Odpre stran s podrobnostmi o naslovu</string>
     <string name="layout_cw_click_details_upcoming">Podrobnosti samo za prihajajoče epizode</string>
     <string name="layout_cw_click_details_upcoming_desc">Za epizode, ki še niso bile predvajane, odpre podrobnosti, za druge pa tok</string>
+    <string name="sub_outline_width">Debelina obrisa</string>
 </resources>

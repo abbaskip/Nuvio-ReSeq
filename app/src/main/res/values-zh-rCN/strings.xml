@@ -3349,4 +3349,5 @@
     <string name="layout_cw_click_details_desc">打开作品详情页</string>
     <string name="layout_cw_click_details_upcoming">仅为待播剧集打开详情</string>
     <string name="layout_cw_click_details_upcoming_desc">尚未播出的剧集打开详情，其他剧集打开播放源</string>
+    <string name="sub_outline_width">描边宽度</string>
 </resources>

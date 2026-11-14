@@ -2380,4 +2380,5 @@
     <string name="layout_cw_click_details_desc">தலைப்பின் விவரப் பக்கத்தைத் திற</string>
     <string name="layout_cw_click_details_upcoming">வரவிருக்கும் அத்தியாயங்களுக்கு மட்டும் விவரங்கள்</string>
     <string name="layout_cw_click_details_upcoming_desc">இன்னும் ஒளிபரப்பாகாத அத்தியாயங்களுக்கு விவரங்களையும் மற்றவற்றுக்கு ஸ்ட்ரீமையும் திற</string>
+    <string name="sub_outline_width">விளிம்பின் தடிமன்</string>
 </resources>

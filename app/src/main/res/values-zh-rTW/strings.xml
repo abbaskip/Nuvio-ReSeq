@@ -3349,4 +3349,5 @@
     <string name="layout_cw_click_details_desc">開啟作品的詳細資訊頁面</string>
     <string name="layout_cw_click_details_upcoming">僅為待播集數開啟詳細資訊</string>
     <string name="layout_cw_click_details_upcoming_desc">尚未播出的集數開啟詳細資訊，其他集數開啟串流</string>
+    <string name="sub_outline_width">描邊寬度</string>
 </resources>

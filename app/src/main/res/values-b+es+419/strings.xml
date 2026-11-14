@@ -3582,4 +3582,5 @@
     <string name="layout_cw_click_details_desc">Abre la página de detalles del título.</string>
     <string name="layout_cw_click_details_upcoming">Mostrar detalles solo de próximos episodios</string>
     <string name="layout_cw_click_details_upcoming_desc">Abre los detalles de los episodios que aún no se han estrenado y la reproducción para los demás.</string>
+    <string name="sub_outline_width">Ancho del contorno</string>
 </resources>

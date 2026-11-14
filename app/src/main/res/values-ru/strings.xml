@@ -3238,4 +3238,5 @@
     <string name="layout_cw_click_details_desc">Открыть страницу с информацией о произведении</string>
     <string name="layout_cw_click_details_upcoming">Сведения только для будущих серий</string>
     <string name="layout_cw_click_details_upcoming_desc">Для ещё не вышедших серий открывать сведения, для остальных — поток</string>
+    <string name="sub_outline_width">Толщина обводки</string>
 </resources>

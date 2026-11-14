@@ -3550,4 +3550,5 @@
     <string name="layout_cw_click_details_desc">作品の詳細ページを開きます</string>
     <string name="layout_cw_click_details_upcoming">未放送のエピソードのみ詳細を開く</string>
     <string name="layout_cw_click_details_upcoming_desc">未放送のエピソードは詳細を、それ以外はストリームを開きます</string>
+    <string name="sub_outline_width">縁取りの太さ</string>
 </resources>

@@ -3543,4 +3543,5 @@
     <string name="layout_cw_click_details_desc">Abrir a página de detalhes do título</string>
     <string name="layout_cw_click_details_upcoming">Detalhes apenas para episódios futuros</string>
     <string name="layout_cw_click_details_upcoming_desc">Abrir os detalhes dos episódios que ainda não foram ao ar e a transmissão dos demais</string>
+    <string name="sub_outline_width">Espessura do contorno</string>
 </resources>

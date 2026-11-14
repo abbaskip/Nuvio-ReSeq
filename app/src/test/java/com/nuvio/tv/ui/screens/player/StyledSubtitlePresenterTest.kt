@@ -128,10 +128,12 @@ class StyledSubtitlePresenterTest {
     }
 
     @Test
-    fun `styled renderer is only used for fonts, backgrounds and shadows`() {
+    fun `custom widths use the styled renderer only when the outline is enabled`() {
         val defaults = SubtitleStyleSettings()
 
         assertFalse(defaults.usesStyledRenderer)
+        assertTrue(defaults.copy(outlineWidth = 4).usesStyledRenderer)
+        assertFalse(defaults.copy(outlineWidth = 4, outlineEnabled = false).usesStyledRenderer)
         assertTrue(defaults.copy(fontId = SubtitleFonts.SERIF).usesStyledRenderer)
         assertTrue(defaults.copy(backgroundColor = Color.Black.copy(alpha = 0.5f).toArgb()).usesStyledRenderer)
         assertTrue(defaults.copy(shadowEnabled = true).usesStyledRenderer)

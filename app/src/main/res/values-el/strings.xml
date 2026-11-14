@@ -3458,4 +3458,5 @@
     <string name="layout_cw_click_details_desc">Άνοιγμα της σελίδας λεπτομερειών του τίτλου</string>
     <string name="layout_cw_click_details_upcoming">Λεπτομέρειες μόνο για επερχόμενα</string>
     <string name="layout_cw_click_details_upcoming_desc">Άνοιγμα λεπτομερειών για επεισόδια που δεν έχουν προβληθεί ακόμα και της ροής για τα υπόλοιπα</string>
+    <string name="sub_outline_width">Πάχος περιγράμματος</string>
 </resources>

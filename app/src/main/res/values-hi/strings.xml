@@ -1119,4 +1119,5 @@
     <string name="layout_cw_click_details_desc">शीर्षक का विवरण पृष्ठ खोलें</string>
     <string name="layout_cw_click_details_upcoming">केवल आगामी एपिसोड का विवरण</string>
     <string name="layout_cw_click_details_upcoming_desc">जो एपिसोड अभी प्रसारित नहीं हुए हैं उनका विवरण खोलें और बाकी के लिए स्ट्रीम खोलें</string>
+    <string name="sub_outline_width">रूपरेखा की मोटाई</string>
 </resources>

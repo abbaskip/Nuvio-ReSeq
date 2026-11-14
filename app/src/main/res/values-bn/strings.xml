@@ -3337,4 +3337,5 @@
     <string name="layout_cw_click_details_desc">শিরোনামটির বিস্তারিত পৃষ্ঠা খুলুন</string>
     <string name="layout_cw_click_details_upcoming">শুধু আসন্ন পর্বের বিস্তারিত</string>
     <string name="layout_cw_click_details_upcoming_desc">এখনও প্রচারিত হয়নি এমন পর্বের বিস্তারিত এবং অন্যগুলির স্ট্রিম খুলুন</string>
+    <string name="sub_outline_width">রূপরেখার পুরুত্ব</string>
 </resources>

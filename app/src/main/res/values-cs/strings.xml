@@ -2958,4 +2958,5 @@
     <string name="layout_cw_click_details_desc">Otevřít stránku s podrobnostmi o titulu</string>
     <string name="layout_cw_click_details_upcoming">Podrobnosti jen u chystaných epizod</string>
     <string name="layout_cw_click_details_upcoming_desc">U dosud neodvysílaných epizod otevřít podrobnosti, u ostatních stream</string>
+    <string name="sub_outline_width">Tloušťka obrysu</string>
 </resources>

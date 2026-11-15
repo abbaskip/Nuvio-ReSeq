@@ -168,7 +168,8 @@ data class SubtitleStyleSettings(
     val shadowEnabled: Boolean = false,
     val shadowOpacity: Int = SHADOW_OPACITY_DEFAULT,
     val shadowSize: Int = SHADOW_SIZE_DEFAULT,
-    val customizeAss: Boolean = false
+    val customizeAss: Boolean = false,
+    val fileColorBrightness: Float = 1f
 ) {
     /**
      * The style to render with: on HDR/Dolby Vision video with the override enabled, the HDR text
@@ -180,7 +181,8 @@ data class SubtitleStyleSettings(
         return copy(
             textColor = scaleColorBrightness(hdrTextColor, factor),
             backgroundColor = scaleColorBrightness(backgroundColor, factor),
-            outlineColor = scaleColorBrightness(outlineColor, factor)
+            outlineColor = scaleColorBrightness(outlineColor, factor),
+            fileColorBrightness = factor
         )
     }
 

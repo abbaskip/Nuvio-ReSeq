@@ -115,7 +115,8 @@ internal fun PlayerDebugStatsOverlay(
                     nativeMemoryBytes = viewModel.getPlayerNativeMemoryBytes()
                 )
             }
-            stats = withContext(Dispatchers.IO) { sampler.sample(snapshot) }
+            val type = DebugStat("type", viewModel.getStreamTypeLabel())
+            stats = listOf(type) + withContext(Dispatchers.IO) { sampler.sample(snapshot) }
             delay(1000L)
         }
     }

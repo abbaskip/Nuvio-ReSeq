@@ -3242,6 +3242,17 @@
     <string name="diag_value_disk_cache_unavailable">Indisponível</string>
     <string name="diag_value_disk_cache_not_used">Desativado - não utilizado para esta fonte</string>
     <string name="diag_value_disk_cache_usage">%1$s lidos, %2$s removidos</string>
+    <string name="player_disc_titles">Títulos do disco</string>
+    <string name="player_disc_title_feature">Filme · %1$d min</string>
+    <string name="player_disc_title_extra">Extra · %1$d min</string>
+    <string name="player_disc_title_subtitles">Legendas %1$s</string>
+    <string name="player_disc_title_failed">Não foi possível reproduzir este título</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d clip</item>
+        <item quantity="other">%d clips</item>
+    </plurals>
+
+    <!-- Stream Throughput Speed & Chunk Diagnostic Test -->
     <string name="stream_test_section_header">Diagnóstico de rendimento de fontes</string>
     <string name="stream_test_card_title">Executar teste de velocidade da última fonte reproduzida</string>
     <string name="stream_test_server_label">Servidor: %1$s</string>

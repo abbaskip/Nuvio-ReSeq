@@ -101,7 +101,8 @@ internal class MpvEventRelay(
     override fun eventProperty(property: String) {
         if (!active.get() || epoch != controller.mpvEventRelayEpoch) return
         when (property) {
-            MPV_TRACK_LIST_PROPERTY, "chapter-list" -> controller.markMpvTracksStale()
+            MPV_TRACK_LIST_PROPERTY -> controller.markMpvTracksStale()
+            MPV_CHAPTER_LIST_PROPERTY -> controller.markMpvChaptersStale()
             MPV_SID_PROPERTY, MPV_SUB_TEXT_PROPERTY, "sub-text/ass", "current-tracks/sub/codec" -> syncStyledSubtitles()
         }
     }
@@ -132,7 +133,8 @@ internal class MpvEventRelay(
     override fun eventProperty(property: String, value: Double) = Unit
     override fun eventProperty(property: String, value: MPVNode) {
         if (!active.get() || epoch != controller.mpvEventRelayEpoch) return
-        if (property == MPV_TRACK_LIST_PROPERTY || property == "chapter-list") controller.markMpvTracksStale()
+        if (property == MPV_TRACK_LIST_PROPERTY) controller.markMpvTracksStale()
+        if (property == MPV_CHAPTER_LIST_PROPERTY) controller.markMpvChaptersStale()
     }
 
     private fun syncStyledSubtitles() {
@@ -153,6 +155,7 @@ internal fun PlayerRuntimeController.registerMpvEventRelay(view: NuvioMpvSurface
     resetMpvStartupWatchdog()
     // Changes that happened before the relay was attached are not replayed.
     markMpvTracksStale()
+    markMpvChaptersStale()
     val relay = MpvEventRelay(this, mpvEventRelayEpoch)
     mpvEventRelay = relay
     runCatching { view.mpv.addObserver(relay) }

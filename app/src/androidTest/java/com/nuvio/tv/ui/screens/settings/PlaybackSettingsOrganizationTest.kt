@@ -178,6 +178,7 @@ class PlaybackSettingsOrganizationTest {
                         playerSettings = settings,
                         p2p = P2pSettingsUi(),
                         transparentLetterbox = false,
+                        zeroDoviLevel5 = false,
                         releaseDecoderOnBackground = false,
                         onUpdate = {},
                         onOpenDialog = {},

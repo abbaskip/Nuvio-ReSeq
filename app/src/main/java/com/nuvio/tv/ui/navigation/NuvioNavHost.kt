@@ -945,7 +945,8 @@ private fun PlaybackNavHost(
                                 profileId = playbackInfo.profileId,
                                 audioDelayMs = playbackInfo.audioDelayMs,
                                 audioDelayLanguage = playbackInfo.audioDelayLanguage,
-                                tvdbContext = playbackInfo.tvdbContextJson
+                                tvdbContext = playbackInfo.tvdbContextJson,
+                                streamType = playbackInfo.streamType
                             )
                         )
                     }
@@ -990,7 +991,8 @@ private fun PlaybackNavHost(
                                 audioDelayMs = playbackInfo.audioDelayMs,
                                 audioDelayLanguage = playbackInfo.audioDelayLanguage,
                                 tvdbContext = playbackInfo.tvdbContextJson,
-                                fromLinkCache = playbackInfo.fromLinkCache
+                                fromLinkCache = playbackInfo.fromLinkCache,
+                                streamType = playbackInfo.streamType
                             )
                         ) {
                             popUpTo(Screen.Stream.route) { inclusive = true }
@@ -1087,6 +1089,11 @@ private fun PlaybackNavHost(
                     type = NavType.StringType
                     nullable = true
                     defaultValue = "false"
+                },
+                navArgument("streamType") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
                 },
                 navArgument("returnToDetailOnBack") {
                     type = NavType.StringType

@@ -946,6 +946,7 @@ private fun PlaybackNavHost(
                                 audioDelayMs = playbackInfo.audioDelayMs,
                                 audioDelayLanguage = playbackInfo.audioDelayLanguage,
                                 tvdbContext = playbackInfo.tvdbContextJson,
+                                clearKeys = playbackInfo.clearKeys,
                                 streamType = playbackInfo.streamType
                             )
                         )
@@ -991,6 +992,7 @@ private fun PlaybackNavHost(
                                 audioDelayMs = playbackInfo.audioDelayMs,
                                 audioDelayLanguage = playbackInfo.audioDelayLanguage,
                                 tvdbContext = playbackInfo.tvdbContextJson,
+                                clearKeys = playbackInfo.clearKeys,
                                 fromLinkCache = playbackInfo.fromLinkCache,
                                 streamType = playbackInfo.streamType
                             )
@@ -1171,6 +1173,11 @@ private fun PlaybackNavHost(
                     defaultValue = null
                 },
                 navArgument("tvdbContext") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("clearKeys") {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null

@@ -366,7 +366,11 @@ class MetaRepositoryImpl @Inject constructor(
             return@flow
         }
 
-        val lookupResult = inFlightAddonMeta.await(cacheKey) {
+        val normalizedSourceUrl = sourceAddonBaseUrl?.let(::normalizedAddonKey)
+        // A catalogue request can complete without fetching metadata. A Details
+        // request must never inherit that result from a simultaneous hero lookup.
+        val requestKey = normalizedSourceUrl?.let { "$cacheKey\u0000$it" } ?: cacheKey
+        val lookupResult = inFlightAddonMeta.await(requestKey) {
             // Kept here rather than in the enclosing flow's lists: this
             // Deferred is shared, so only its creator would see those, and
             // everyone else would report "no addon found" for addons tried.
@@ -377,7 +381,6 @@ class MetaRepositoryImpl @Inject constructor(
 
             // Normalize source addon URL for comparison so we can detect
             // when the candidate is the same addon that served the catalog.
-            val normalizedSourceUrl = sourceAddonBaseUrl?.let(::normalizedAddonKey)
 
             for ((addon, candidateType) in prioritizedCandidates) {
                 // If this candidate is the same addon that provided the catalog

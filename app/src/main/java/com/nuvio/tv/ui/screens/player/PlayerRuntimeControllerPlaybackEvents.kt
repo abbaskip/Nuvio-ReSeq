@@ -1132,7 +1132,7 @@ internal fun PlayerRuntimeController.emitScrobbleStop(progressPercent: Float? = 
     }
     if (isPlayingDiscExtra()) {
         logScrobbleDiagnostic("stop_skipped", "reason=disc_extra")
-        return
+        return false
     }
     val item = currentScrobbleItem
     if (item == null) {

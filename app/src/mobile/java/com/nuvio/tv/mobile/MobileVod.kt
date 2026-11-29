@@ -298,13 +298,13 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
     }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (state.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER) {
-            MpvPlayerSurface(vm, state.isPlaying, state.isBuffering, state.aspectMode, state.effectiveSubtitleStyle,
+            MpvPlayerSurface(vm, state.isPlaying, state.isBuffering, state.aspectMode, state.effectiveSubtitleStyle, state.effectiveAssSubtitleStyle,
                 subtitleLiftPx = 0f, subtitleTrackKey = state.currentVideoId, onSubtitleTextMetricsChanged = {}, modifier = Modifier.fillMaxSize())
         } else if (engine != null) {
             key(engine) {
                 ExoPlayerSurface(engine, vm.controller, state.isPlaying, state.isBuffering, state.aspectMode, state.tunnelingEnabled,
                     state.tunneledSurfaceFill, state.useLibass, state.libassRenderMode, letterboxMaskEnabled = true,
-                    subtitleStyle = state.effectiveSubtitleStyle, subtitleLiftPx = 0f, onBindSubtitleView = vm::bindExoSubtitleView,
+                    subtitleStyle = state.effectiveSubtitleStyle, assSubtitleStyle = state.effectiveAssSubtitleStyle, subtitleLiftPx = 0f, onBindSubtitleView = vm::bindExoSubtitleView,
                     modifier = Modifier.fillMaxSize())
             }
         }
@@ -334,7 +334,9 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
             }
         }
     }
-    if (tracks == "Watch Party") TouchSheet({ tracks = null }) {
+    if (state.showDiscTitlesDialog) {
+        MobilePlayerOptions("Disc titles", state, vm::onEvent) { vm.onEvent(PlayerEvent.OnDismissTransientOverlay) }
+    } else if (tracks == "Watch Party") TouchSheet({ tracks = null }) {
         MobileWatchParty(vm.party, vm.partyMedia, openParty, vm.currentPartyStream() != null,
             { vm.switchParty() }, vm::catchUpParty) { tracks = null }
     } else tracks?.let { section -> MobilePlayerOptions(section, state, vm::onEvent) { tracks = null } }

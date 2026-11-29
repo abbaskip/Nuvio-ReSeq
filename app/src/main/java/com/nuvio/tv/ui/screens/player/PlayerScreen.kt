@@ -4566,6 +4566,18 @@ private fun DiscTitlesDialog(
 }
 
 @Composable
+internal fun DiscTitle.detailsText(): String = buildList {
+    add(name.substringBeforeLast('.'))
+    add(pluralStringResource(R.plurals.player_disc_title_clips, clipCount, clipCount))
+    if (audioLanguages.isNotEmpty()) {
+        add(audioLanguages.joinToString(", ") { it.uppercase(Locale.ROOT) })
+    }
+    if (subtitleLanguages.isNotEmpty()) {
+        add(stringResource(R.string.player_disc_title_subtitles, subtitleLanguages.joinToString(", ") { it.uppercase(Locale.ROOT) }))
+    }
+}.joinToString(" · ")
+
+@Composable
 private fun DiscTitleItem(
     modifier: Modifier = Modifier,
     title: DiscTitle,
@@ -4599,18 +4611,8 @@ private fun DiscTitleItem(
                     style = MaterialTheme.typography.bodyLarge,
                     color = NuvioTheme.colors.TextPrimary
                 )
-                val details = buildList {
-                    add(title.name.substringBeforeLast('.'))
-                    add(pluralStringResource(R.plurals.player_disc_title_clips, title.clipCount, title.clipCount))
-                    if (title.audioLanguages.isNotEmpty()) {
-                        add(title.audioLanguages.joinToString(", ") { it.uppercase(Locale.ROOT) })
-                    }
-                    if (title.subtitleLanguages.isNotEmpty()) {
-                        add(stringResource(R.string.player_disc_title_subtitles, title.subtitleLanguages.joinToString(", ") { it.uppercase(Locale.ROOT) }))
-                    }
-                }
                 Text(
-                    text = details.joinToString(" · "),
+                    text = title.detailsText(),
                     style = MaterialTheme.typography.bodySmall,
                     color = NuvioTheme.colors.TextSecondary,
                     maxLines = 2

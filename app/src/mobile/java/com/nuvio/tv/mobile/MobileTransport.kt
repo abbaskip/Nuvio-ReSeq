@@ -73,6 +73,11 @@ internal fun BoxScope.MobileTransport(state: PlayerUiState, timeline: PlaybackTi
             PlayerIcon("Sources", Icons.AutoMirrored.Filled.PlaylistPlay) { event(PlayerEvent.OnShowSourcesPanel) }
             PlayerIcon("Speed", Icons.Default.Speed) { tool("Speed") }
             PlayerIcon("Aspect", Icons.Default.AspectRatio) { event(PlayerEvent.OnToggleAspectRatio) }
+            if (state.discTitles.isNotEmpty()) {
+                PlayerIcon(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.player_disc_titles), Icons.Default.Album) {
+                    event(PlayerEvent.OnShowDiscTitles)
+                }
+            }
             PlayerIcon("Chapters", Icons.Default.Bookmarks) { tool("Chapters") }
             PlayerIcon("Episodes", Icons.Default.VideoLibrary) { event(PlayerEvent.OnShowEpisodesPanel) }
             PlayerIcon("Watch Party", Icons.Default.Groups) { tool("Watch Party") }

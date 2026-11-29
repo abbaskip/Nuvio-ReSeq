@@ -245,6 +245,9 @@ object DirectDebridStreamFilter {
         }
     }
 
+    internal fun releaseLanguages(languageText: String): List<DebridStreamLanguage> =
+        languageRegexes.filter { (_, regex) -> regex.containsMatchIn(languageText) }.map { it.first }
+
     private fun streamFacts(stream: Stream, preferences: DebridStreamPreferences): StreamFacts {
         val parsed = stream.clientResolve?.stream?.raw?.parsed
         val searchText = streamSearchText(stream)
@@ -256,7 +259,7 @@ object DirectDebridStreamFilter {
         val encode = streamEncode(parsed?.codec, searchText)
         val languages = parsed?.languages.orEmpty().mapNotNull { languageFor(it) }.ifEmpty {
             val languageText = languageSearchText(stream)
-            languageRegexes.filter { (_, regex) -> regex.containsMatchIn(languageText) }.map { it.first }
+            releaseLanguages(languageText)
         }
         val releaseGroup = parsed?.group?.takeIf { it.isNotBlank() } ?: releaseGroupFromText(searchText)
         return StreamFacts(

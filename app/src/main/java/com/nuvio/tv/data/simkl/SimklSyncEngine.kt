@@ -49,13 +49,14 @@ class SimklSyncEngine internal constructor(
     }
 
     internal suspend fun reloadHistory(): SimklSyncSnapshot {
+        // A change arriving during the pulls must remain visible to the next delta.
+        val activities = remote.fetchActivities()
         val entries = buildList {
             SimklMediaType.entries.forEach { type ->
                 addAll(remote.fetchAllItems(SimklAllItemsRequest.Bootstrap(type)).entriesFor(type))
             }
         }
         val playback = remote.fetchPlayback()
-        val activities = remote.fetchActivities()
         val now = nowEpochMs()
         return SimklSyncSnapshot(
             isInitialized = true,

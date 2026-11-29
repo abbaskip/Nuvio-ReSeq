@@ -31,13 +31,13 @@ class SimklSyncEngineTest {
     }
 
     @Test
-    fun `initial sync pulls each type sequentially before playback and activities`() = runBlocking {
+    fun `initial sync reads the activity watermark before pulling history`() = runBlocking {
         val remote = ScriptedRemote(
+            Step.Activities(activities(all = "v1")),
             Step.AllItems(SimklMediaType.SHOWS, responseOf(entry(SimklMediaType.SHOWS, "1"))),
             Step.AllItems(SimklMediaType.MOVIES, responseOf(entry(SimklMediaType.MOVIES, "2"))),
             Step.AllItems(SimklMediaType.ANIME, responseOf(entry(SimklMediaType.ANIME, "3"))),
-            Step.Playback(listOf(playback("2"))),
-            Step.Activities(activities(all = "v1"))
+            Step.Playback(listOf(playback("2")))
         )
 
         val result = SimklSyncEngine(remote) { 500L }.synchronize(SimklSyncSnapshot())
@@ -63,10 +63,11 @@ class SimklSyncEngineTest {
         val show = entry(SimklMediaType.SHOWS, "1")
         val remote = ScriptedRemote(
             Step.Activities(activities(all = "v1")),
+            Step.Activities(activities(all = "v1")),
             Step.AllItems(SimklMediaType.SHOWS, responseOf(show)),
             Step.AllItems(SimklMediaType.MOVIES, SimklAllItemsResponse()),
             Step.AllItems(SimklMediaType.ANIME, SimklAllItemsResponse()),
-            Step.Playback(emptyList()), Step.Activities(activities(all = "v1"))
+            Step.Playback(emptyList())
         )
         val engine = SimklSyncEngine(remote) { 500L }
         assertTrue(engine.synchronize(SimklSyncSnapshot(isInitialized = true, watermark = "v1")).entries.isEmpty())

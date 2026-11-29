@@ -1878,7 +1878,7 @@
     <string name="parental_severity_moderate">בינוני</string>
     <string name="parental_severity_mild">קל</string>
     <string name="player_ends_at">מסתיים ב-%1$s</string>
-    <string name="player_live_watched">LIVE  %1$s</string>
+    <string name="player_live_watched">LIVE %1$s</string>
     <!-- Season/episode code shown in player UI (e.g. S01E02). %1$d = season, %2$d = episode. -->
     <string name="season_episode_format">S%1$d E%2$d</string>
     <string name="player_subtitle_delay">עיכוב כתוביות</string>
@@ -3539,7 +3539,7 @@
     <string name="choose_watch_time">בחירת שעה</string>
     <string name="choose_past_watch_time">יש לבחור מועד תקין בעבר.</string>
     <string name="episodes_last_watch_mdblist_pending">הצפייה הוסרה מהמכשיר הזה. בהמתנה לאישור מ־MDBList.</string>
-    <string name="subtitle_style_customize_ass">התאמה אישית של עיצוב ASS/SSAg</string>
+    <string name="subtitle_style_customize_ass">התאמה אישית של עיצוב ASS/SSA</string>
     <string name="player_disc_titles">כותרים בתקליטור</string>
     <string name="player_disc_title_feature">הסרט הראשי · %1$d דק׳</string>
     <string name="player_disc_title_extra">תוספת · %1$d דק׳</string>

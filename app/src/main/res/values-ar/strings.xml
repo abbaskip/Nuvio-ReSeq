@@ -3173,4 +3173,5 @@
         <item quantity="many">%d مقطعًا</item>
         <item quantity="other">%d مقطع</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">إظهار العنوان والسنة أسفل الملصقات في صفوف الرئيسية.</string>
 </resources>

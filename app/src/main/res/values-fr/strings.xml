@@ -906,7 +906,7 @@
 
     <string name="sub_section">Sous-titres</string>
     <string name="sub_not_set">Non défini</string>
-    <string name="sub_forced_lang">Forcés</string>
+    <string name="sub_forced_lang">Forcé</string>
     <string name="sub_preferred_lang">Langue préférée</string>
     <string name="sub_secondary_lang">Seconde langue préférée</string>
     <string name="sub_use_forced_subtitles">Utiliser les sous-titres forcés</string>
@@ -1306,18 +1306,18 @@
     <string name="debrid_section_formatting">Mise en forme</string>
     <string name="debrid_provider_title">Fournisseur</string>
     <string name="debrid_provider_subtitle">D’autres fournisseurs seront ajoutés ultérieurement</string>
-    <string name="debrid_provider_torbox">Torbox</string>
-    <string name="debrid_provider_available">Torbox</string>
-    <string name="debrid_api_key_title">Torbox</string>
-    <string name="debrid_api_key_subtitle">Connectez votre compte Torbox.</string>
+    <string name="debrid_provider_torbox">TorBox</string>
+    <string name="debrid_provider_available">TorBox</string>
+    <string name="debrid_api_key_title">TorBox</string>
+    <string name="debrid_api_key_subtitle">Connectez votre compte TorBox.</string>
     <string name="debrid_provider_description">Connectez votre compte %1$s.</string>
     <string name="debrid_provider_device_description">Associez votre compte %1$s dans le navigateur.</string>
     <string name="debrid_api_key_dialog_title">Clé API %1$s</string>
     <string name="debrid_api_key_dialog_subtitle">Saisissez votre clé API %1$s.</string>
     <string name="debrid_api_key_dialog_placeholder">Saisir la clé API %1$s</string>
-    <string name="debrid_dialog_title">Clé API Torbox</string>
-    <string name="debrid_dialog_subtitle">Saisissez votre clé API Torbox.</string>
-    <string name="debrid_dialog_placeholder">Saisir la clé API Torbox</string>
+    <string name="debrid_dialog_title">Clé API TorBox</string>
+    <string name="debrid_dialog_subtitle">Saisissez votre clé API TorBox.</string>
+    <string name="debrid_dialog_placeholder">Saisir la clé API TorBox</string>
     <string name="debrid_real_debrid_api_key_title">Jeton API Real-Debrid</string>
     <string name="debrid_real_debrid_api_key_subtitle">Requis pour la résolution locale des liens Real-Debrid</string>
     <string name="debrid_real_debrid_dialog_title">Jeton API Real-Debrid</string>
@@ -2779,7 +2779,7 @@
     <string name="collections_editor_sort_list_order">Ordre de la liste</string>
     <string name="collections_editor_sort_recently_added">Ajoutés récemment</string>
     <string name="collections_editor_sort_title">Titre</string>
-    <string name="collections_editor_sort_released">Sortie</string>
+    <string name="collections_editor_sort_released">Date de sortie</string>
     <string name="collections_editor_sort_votes">Votes</string>
     <string name="collections_editor_direction_asc_short">Asc.</string>
     <string name="collections_editor_direction_desc_short">Desc.</string>
@@ -3474,7 +3474,7 @@
     <string name="web_subtitle_font_title">Polices des sous-titres</string>
     <string name="web_subtitle_font_subtitle">Choisissez un fichier .ttf ou .otf à utiliser pour les sous-titres sur votre TV.</string>
     <string name="web_subtitle_font_choose">Choisir le fichier de police</string>
-    <string name="web_subtitle_font_uploading">Envoi…</string>
+    <string name="web_subtitle_font_uploading">Téléversement…</string>
     <string name="web_subtitle_font_added">Ajoutée à votre TV</string>
     <string name="web_subtitle_font_error">Impossible d’importer cette police. Choisissez un fichier .ttf ou .otf valide de moins de 10&#160;Mo.</string>
     <string name="web_subtitle_font_connection_error">Erreur de connexion</string>
@@ -3549,4 +3549,5 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clips</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Afficher le titre et l’année sous les affiches dans les rangées de l’accueil.</string>
 </resources>

@@ -22,7 +22,14 @@ internal data class UsenetMemoryProfile(val cacheBytes: Int, val window: Int, va
     }
 }
 
-internal data class UsenetTransferStats(val fetchedArticles: Long, val decodedBytes: Long, val firstReadMs: Long?)
+internal data class ProviderArticleStats(
+    val number: Int, val hits: Long, val missing: Long, val failures: Long, val firstReplyMs: Long?
+)
+
+internal data class UsenetTransferStats(
+    val fetchedArticles: Long, val decodedBytes: Long, val firstReadMs: Long?,
+    val providers: List<ProviderArticleStats> = emptyList()
+)
 
 /** Only fixed stage labels and numeric counters reach logcat. Never include exception text. */
 internal class UsenetStartupTrace(private val log: (String) -> Unit = { android.util.Log.i("UsenetStartup", it); Unit }) {
@@ -49,11 +56,32 @@ internal class UsenetStartupTrace(private val log: (String) -> Unit = { android.
             marks.entries.joinToString(" ") { "${it.key}=${it.value}ms" } + " " +
             counts.entries.joinToString(" ") { "${it.key}=${it.value}" })
     }
+    // Provider numbers follow this session's configured order. No endpoint or article IDs are retained.
+    private class ProviderCounters {
+        var hits = 0L
+        var missing = 0L
+        var failures = 0L
+        var firstReplyMs: Long? = null
+    }
+    private val providers = sortedMapOf<Int, ProviderCounters>()
+
+    @Synchronized fun articleReceived(index: Int, replyMs: Long?) {
+        val counters = providers.getOrPut(index) { ProviderCounters() }
+        counters.hits++
+        if (counters.firstReplyMs == null) counters.firstReplyMs = replyMs
+    }
+
+    @Synchronized fun articleFailed(index: Int, missing: Boolean) {
+        val counters = providers.getOrPut(index) { ProviderCounters() }
+        if (missing) counters.missing++ else counters.failures++
+    }
+
     private var firstReadMs: Long? = null
     @Synchronized fun snapshot() = UsenetTransferStats(
         (counts["demand"] ?: 0L) + (counts["speculative"] ?: 0L),
         counts["bytes"] ?: 0L,
-        firstReadMs
+        firstReadMs,
+        providers.map { (index, p) -> ProviderArticleStats(index + 1, p.hits, p.missing, p.failures, p.firstReplyMs) }
     )
 
     @Synchronized fun firstGet(waitNanos: Long) {

@@ -122,6 +122,13 @@ class UsenetConcurrencyTest {
                     trace.finish(true)
                 }
                 assertEquals(1, logs.size)
+                val stats = trace.snapshot().providers
+                assertEquals(listOf(1, 2), stats.map { it.number })
+                assertEquals(1L, stats[0].missing)
+                assertEquals(0L, stats[0].hits)
+                assertEquals(1L, stats[1].hits)
+                assertEquals(0L, stats[1].failures)
+                assertTrue(stats[1].firstReplyMs != null)
                 assertTrue(logs.single().contains("conns=5 (addon)"))
                 assertFalse(logs.single().contains("conns=2"))
                 for (privateValue in listOf("127.0.0.1", "user", "password", "nntp://", "private.mkv")) {

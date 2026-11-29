@@ -123,6 +123,10 @@ internal fun PlayerDebugStatsOverlay(
                     add(DebugStat("NNTP articles", transfer.fetchedArticles.toString()))
                     add(DebugStat("NNTP decoded", android.text.format.Formatter.formatShortFileSize(context, transfer.decodedBytes)))
                     transfer.firstReadMs?.let { add(DebugStat("First range wait", "$it ms")) }
+                    for (provider in transfer.providers) {
+                        val reply = provider.firstReplyMs?.let { " · first BODY reply $it ms" }.orEmpty()
+                        add(DebugStat("NNTP #${provider.number}", "${provider.hits} read · ${provider.missing} missing · ${provider.failures} errors$reply"))
+                    }
                 }
                 addAll(withContext(Dispatchers.IO) { sampler.sample(snapshot) })
             }

@@ -1,6 +1,11 @@
 package com.nuvio.tv.ui.screens.detail
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -84,6 +89,48 @@ class TrailerHandoffTvTest {
             }
             assertEquals(1, transitions.get())
             compose.runOnIdle { controller.release("details"); assertNull(controller.activeRequest) }
+        }
+    }
+
+    @Test fun switchingToAnotherTitleAndBackRendersEachClipOnTheRetainedPlayer() {
+        withClip { pool, first, transitions ->
+            val original = java.io.File(requireNotNull(android.net.Uri.parse(first).path))
+            val other = java.io.File.createTempFile("second-title", ".mp4", original.parentFile)
+            try {
+                original.copyTo(other, overwrite = true)
+                val second = android.net.Uri.fromFile(other).toString()
+                val selected = mutableStateOf(first)
+                compose.setContent {
+                    Box(Modifier.fillMaxSize().background(Color.Magenta)) {
+                        TrailerPlayer(selected.value, isPlaying = true, muted = true, onEnded = {},
+                            trailerPlayerPool = pool, modifier = Modifier.fillMaxSize())
+                    }
+                }
+                for ((index, url) in listOf(first, second, first).withIndex()) {
+                    compose.runOnIdle { selected.value = url }
+                    compose.waitUntil(15_000) {
+                        compose.runOnUiThread {
+                            val player = pool.acquire()!!
+                            player.currentMediaItem?.localConfiguration?.uri.toString() == url &&
+                                transitions.get() >= index + 1 && player.currentPosition >= 500
+                        }
+                    }
+                    // The player can advance behind a transparent view. Check the displayed frame.
+                    compose.waitUntil(5_000) {
+                        val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+                        try {
+                            val pixel = shot.getPixel(shot.width / 2, shot.height / 2)
+                            val red = android.graphics.Color.red(pixel)
+                            val green = android.graphics.Color.green(pixel)
+                            green > 16 && kotlin.math.abs(red - green) < 15
+                        } finally {
+                            shot.recycle()
+                        }
+                    }
+                }
+            } finally {
+                other.delete()
+            }
         }
     }
 

@@ -2277,7 +2277,8 @@ class MetaDetailsViewModel @Inject constructor(
         if (targets.isEmpty()) return
         val cid = _effectiveContentId.value
         val pid = profileManager.activeProfileId.value
-        _uiState.update { it.copy(isMovieWatchedPending = true) }
+        val pendingKeys = targets.mapTo(mutableSetOf(), ::episodePendingKey)
+        _uiState.update { it.copy(isMovieWatchedPending = true, episodeWatchedPendingKeys = it.episodeWatchedPendingKeys + pendingKeys) }
         viewModelScope.launch {
             try {
                 if (profileManager.activeProfileId.value != pid || _effectiveContentId.value != cid) return@launch
@@ -2288,6 +2289,17 @@ class MetaDetailsViewModel @Inject constructor(
                     watchProgressRepository.removeFromHistoryBatch(cid, resolveFallbackVideoId(),
                         targets.map { Triple(it.season!!, it.episode!!, it.id) })
                 }
+                if (profileManager.activeProfileId.value != pid || _effectiveContentId.value != cid) return@launch
+                val keys = targets.map { it.season!! to it.episode!! }.toSet()
+                if (watchedAt != null) {
+                    _optimisticUnmarks -= keys
+                    _optimisticMarks += keys
+                } else {
+                    _optimisticMarks -= keys
+                    _optimisticUnmarks += keys
+                }
+                _uiState.update { it.copy(watchedEpisodes = if (watchedAt != null) it.watchedEpisodes + keys else it.watchedEpisodes - keys) }
+                reevaluateSeriesWatchedBadge()
                 showMessage(localizedContext.getString(if (watchedAt == null) R.string.detail_marked_episodes_unwatched
                     else R.string.detail_marked_episodes_watched, targets.size))
             } catch (error: kotlinx.coroutines.CancellationException) {
@@ -2295,7 +2307,7 @@ class MetaDetailsViewModel @Inject constructor(
             } catch (error: Exception) {
                 showMessage(error.message ?: localizedContext.getString(R.string.detail_error_update_watched_failed), isError = true)
             } finally {
-                _uiState.update { it.copy(isMovieWatchedPending = false) }
+                _uiState.update { it.copy(isMovieWatchedPending = false, episodeWatchedPendingKeys = it.episodeWatchedPendingKeys - pendingKeys) }
             }
         }
     }

@@ -17,6 +17,7 @@ import androidx.media3.extractor.ts.TsPayloadReader
  * next core starts. Media3's DTS reader would emit the core and the extension substream as
  * separate samples and switch the track format between them.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class BdavDtsHdReader(
     private val language: String?,
     private val roleFlags: Int

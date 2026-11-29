@@ -7,6 +7,7 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class BdavM2tsDataSource(
     private val upstream: DataSource
 ) : DataSource {
@@ -180,6 +181,7 @@ internal class BdavM2tsDataSource(
     }
 }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class BdavM2tsDataSourceFactory(
     private val upstreamFactory: DataSource.Factory
 ) : DataSource.Factory {

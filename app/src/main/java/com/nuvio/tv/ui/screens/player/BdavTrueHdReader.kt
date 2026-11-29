@@ -19,6 +19,7 @@ import androidx.media3.extractor.ts.TsPayloadReader
  * for splice information), the main audio of many discs. They also read LPCM (0x80) as MPEG-2
  * video that never gets a format, so a clip with an LPCM track would never finish preparing.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class BdavTsPayloadReaderFactory(
     private val delegate: TsPayloadReader.Factory
 ) : TsPayloadReader.Factory {
@@ -52,6 +53,7 @@ internal class BdavTsPayloadReaderFactory(
  * access units. Units are emitted from the first major sync on, [Ac3Util.TRUEHD_RECHUNK_SAMPLE_COUNT]
  * per sample, as Matroska and MP4 deliver TrueHD for passthrough.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class BdavTrueHdReader(
     private val language: String?,
     private val roleFlags: Int

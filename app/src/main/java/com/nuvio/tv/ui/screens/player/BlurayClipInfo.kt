@@ -23,6 +23,7 @@ import java.io.ByteArrayOutputStream
  * its streams' languages, which the clip's PMT lacks, so without it a disc's tracks show unnamed;
  * and its EP map, where each video key frame starts, so a seek reads from there at once.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal object BlurayClipInfo {
     private const val TAG = "BlurayClipInfo"
     const val MAX_BYTES = 1 shl 20

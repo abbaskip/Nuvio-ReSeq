@@ -15,6 +15,7 @@ import androidx.media3.extractor.ts.TsPayloadReader
  * presentation composition segment to an end segment, often over several packets; it is emitted
  * whole, at the time of the packet that starts it, as Matroska delivers PGS to Media3's PgsParser.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class BdavPgsReader(
     private val language: String?,
     private val roleFlags: Int

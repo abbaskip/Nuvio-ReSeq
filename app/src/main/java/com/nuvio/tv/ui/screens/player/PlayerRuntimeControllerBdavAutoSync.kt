@@ -11,6 +11,7 @@ import com.nuvio.tv.ui.screens.player.autosync.AutoSyncPreferences
  * so the lines playback reads ahead never make the near-complete reference it needs, and decoding
  * every PGS image on the loading thread would only cost time.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun PlayerRuntimeController.configureBdavAutoSync() {
     mediaSourceFactory.configureBdavExtractorsWrapper { delegate, url ->
         BdavAutoSyncSources.add(url)

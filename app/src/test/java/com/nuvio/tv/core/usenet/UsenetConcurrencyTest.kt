@@ -22,6 +22,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class UsenetConcurrencyTest {
+    @Test fun hudShowsOnlyFetchedArticlesAndTheFirstRangeWaitForThisSession() {
+        val trace = UsenetStartupTrace { }
+        assertEquals(UsenetTransferStats(0, 0, null), trace.snapshot())
+        trace.add("demand")
+        trace.add("speculative", 2)
+        trace.add("hits", 7)
+        trace.add("bytes", 1536)
+        trace.firstGet(12_800_000)
+        assertEquals(UsenetTransferStats(3, 1536, 12), trace.snapshot())
+        assertEquals(UsenetTransferStats(0, 0, null), UsenetStartupTrace { }.snapshot())
+    }
+
     private class Provider(private val total: Int = 40, private val hold: Set<Int> = emptySet(),
                            private val unavailable: Boolean = false) : Closeable {
         private val listener = ServerSocket(0, 24, InetAddress.getByName("127.0.0.1"))
@@ -110,6 +122,13 @@ class UsenetConcurrencyTest {
                     trace.finish(true)
                 }
                 assertEquals(1, logs.size)
+                val stats = trace.snapshot().providers
+                assertEquals(listOf(1, 2), stats.map { it.number })
+                assertEquals(1L, stats[0].missing)
+                assertEquals(0L, stats[0].hits)
+                assertEquals(1L, stats[1].hits)
+                assertEquals(0L, stats[1].failures)
+                assertTrue(stats[1].firstReplyMs != null)
                 assertTrue(logs.single().contains("conns=5 (addon)"))
                 assertFalse(logs.single().contains("conns=2"))
                 for (privateValue in listOf("127.0.0.1", "user", "password", "nntp://", "private.mkv")) {

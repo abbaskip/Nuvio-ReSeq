@@ -2961,4 +2961,14 @@
     <string name="choose_watch_time">Zgjidh orën</string>
     <string name="choose_past_watch_time">Zgjidh një kohë të vlefshme në të kaluarën.</string>
     <string name="episodes_last_watch_mdblist_pending">Shikimi u hoq nga kjo pajisje. Në pritje të konfirmimit nga MDBList.</string>
+    <string name="subtitle_style_customize_ass">Përshtat stilin e titrave ASS/SSA</string>
+    <string name="player_disc_titles">Titujt e diskut</string>
+    <string name="player_disc_title_feature">Filmi kryesor · %1$d min</string>
+    <string name="player_disc_title_extra">Material shtesë · %1$d min</string>
+    <string name="player_disc_title_subtitles">Titrat: %1$s</string>
+    <string name="player_disc_title_failed">Ky titull nuk mund të luhej</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d klip</item>
+        <item quantity="other">%d klipe</item>
+    </plurals>
 </resources>

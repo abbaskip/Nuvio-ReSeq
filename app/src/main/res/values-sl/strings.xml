@@ -2244,4 +2244,16 @@
     <string name="choose_watch_time">Izberi čas</string>
     <string name="choose_past_watch_time">Izberite veljaven čas v preteklosti.</string>
     <string name="episodes_last_watch_mdblist_pending">Ogled je bil odstranjen iz te naprave. Čakanje na potrditev storitve MDBList.</string>
+    <string name="subtitle_style_customize_ass">Prilagodi slog podnapisov ASS/SSA</string>
+    <string name="player_disc_titles">Naslovi na disku</string>
+    <string name="player_disc_title_feature">Glavni film · %1$d min</string>
+    <string name="player_disc_title_extra">Dodatna vsebina · %1$d min</string>
+    <string name="player_disc_title_subtitles">Podnapisi: %1$s</string>
+    <string name="player_disc_title_failed">Tega naslova ni bilo mogoče predvajati</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d posnetek</item>
+        <item quantity="two">%d posnetka</item>
+        <item quantity="few">%d posnetki</item>
+        <item quantity="other">%d posnetkov</item>
+    </plurals>
 </resources>

@@ -3500,4 +3500,13 @@
     <string name="choose_watch_time">時刻を選ぶ</string>
     <string name="choose_past_watch_time">過去の有効な日時を選んでください。</string>
     <string name="episodes_last_watch_mdblist_pending">このデバイスから視聴記録を削除しました。MDBList の確認を待っています。</string>
+    <string name="subtitle_style_customize_ass">ASS/SSA 字幕のスタイルをカスタマイズ</string>
+    <string name="player_disc_titles">ディスクのタイトル</string>
+    <string name="player_disc_title_feature">本編 · %1$d 分</string>
+    <string name="player_disc_title_extra">特典映像 · %1$d 分</string>
+    <string name="player_disc_title_subtitles">字幕：%1$s</string>
+    <string name="player_disc_title_failed">このタイトルを再生できませんでした</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="other">%d クリップ</item>
+    </plurals>
 </resources>

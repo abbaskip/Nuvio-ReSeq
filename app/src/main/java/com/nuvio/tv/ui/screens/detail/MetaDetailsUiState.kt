@@ -60,6 +60,7 @@ data class MetaDetailsUiState(
     val pickerError: String? = null,
     val defaultLibraryTogglePending: Boolean = false,
     val removalConfirmations: List<TrackingMembershipRemovalConfirmation> = emptyList(),
+    val seriesFullyWatched: Boolean? = null,
     val isMovieWatched: Boolean = false,
     val isMovieWatchedPending: Boolean = false,
     val watchedEpisodes: Set<Pair<Int, Int>> = emptySet(),
@@ -123,6 +124,7 @@ sealed class MetaDetailsEvent {
     data class OnSharedTrailerSelected(val trailer: MetaTrailer) : MetaDetailsEvent()
     data object OnDismissSharedTrailer : MetaDetailsEvent()
     data object OnRetrySharedTrailer : MetaDetailsEvent()
+    data class OnSetSeriesWatched(val contentId: String, val watchedAt: Long?) : MetaDetailsEvent()
     data class OnToggleMovieWatched(val watchedAt: Long?) : MetaDetailsEvent()
     data class OnToggleEpisodeWatched(val video: Video, val watchedAt: Long?) : MetaDetailsEvent()
     data class OnMarkSeasonWatched(val season: Int, val watchedAt: Long) : MetaDetailsEvent()

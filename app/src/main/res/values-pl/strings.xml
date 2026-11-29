@@ -910,6 +910,7 @@
     <string name="subtitle_style_defaults">Domyślne</string>
     <string name="subtitle_style_on">Wł.</string>
     <string name="subtitle_style_off">Wył.</string>
+    <string name="subtitle_style_customize_ass">Dostosuj styl ASS/SSA</string>
     <string name="panel_failed_load_streams">Nie udało się załadować strumieni</string>
     <string name="panel_failed_load_episodes">Nie udało się załadować odcinków</string>
 
@@ -3623,4 +3624,15 @@
     <string name="choose_watch_time">Wybierz godzinę</string>
     <string name="choose_past_watch_time">Wybierz prawidłową datę i godzinę w przeszłości.</string>
     <string name="episodes_last_watch_mdblist_pending">Usunięto wpis o obejrzeniu na tym urządzeniu. Oczekiwanie na potwierdzenie z MDBList.</string>
+    <string name="player_disc_titles">Tytuły na płycie</string>
+    <string name="player_disc_title_feature">Film główny · %1$d min</string>
+    <string name="player_disc_title_extra">Materiał dodatkowy · %1$d min</string>
+    <string name="player_disc_title_subtitles">Napisy: %1$s</string>
+    <string name="player_disc_title_failed">Nie udało się odtworzyć tego tytułu</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d klip</item>
+        <item quantity="few">%d klipy</item>
+        <item quantity="many">%d klipów</item>
+        <item quantity="other">%d klipu</item>
+    </plurals>
 </resources>

@@ -1,6 +1,6 @@
 <resources>
     <string name="settings_media_servers">שרתי מדיה</string>
-    <string name="settings_media_servers_subtitle">חיבור Jellyfin או Emby לעיון והפעלה של הספרייה האישית שלך.</string>
+    <string name="settings_media_servers_subtitle">חיבור Jellyfin, Emby, Plex או Silo לעיון והפעלה של הספרייה האישית שלך.</string>
     <string name="servers_section_connected">שרתים</string>
     <string name="servers_section_add">הוספת שרת</string>
     <string name="servers_empty">עדיין לא חובר אף שרת.</string>

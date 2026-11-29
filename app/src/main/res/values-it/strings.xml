@@ -3433,4 +3433,15 @@
     <string name="choose_watch_time">Scegli l’ora</string>
     <string name="choose_past_watch_time">Scegli un momento valido nel passato.</string>
     <string name="episodes_last_watch_mdblist_pending">La visione è stata rimossa da questo dispositivo. In attesa della conferma di MDBList.</string>
+    <string name="subtitle_style_customize_ass">Personalizza lo stile dei sottotitoli ASS/SSA</string>
+    <string name="player_disc_titles">Titoli del disco</string>
+    <string name="player_disc_title_feature">Film principale · %1$d min</string>
+    <string name="player_disc_title_extra">Contenuto extra · %1$d min</string>
+    <string name="player_disc_title_subtitles">Sottotitoli: %1$s</string>
+    <string name="player_disc_title_failed">Impossibile riprodurre questo titolo</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d clip</item>
+        <item quantity="many">%d clip</item>
+        <item quantity="other">%d clip</item>
+    </plurals>
 </resources>

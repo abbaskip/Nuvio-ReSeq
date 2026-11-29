@@ -1170,7 +1170,7 @@
     <string name="layout_open">Mở</string>
     <string name="layout_closed">Đã đóng</string>
     <string name="layout_trailer_location">Vị trí phát trailer (Hiện đại)</string>
-    <string name="layout_trailer_location_sub">Chọn nơi phát bản xem trước trailer trong Trang chủ Hiện đại..</string>
+    <string name="layout_trailer_location_sub">Chọn nơi phát bản xem trước trailer trong Trang chủ Hiện đại.</string>
     <string name="layout_trailer_expanded_card">Thẻ mở rộng</string>
     <string name="layout_trailer_hero_media">Khu vực Nổi bật</string>
     <string name="layout_preset_compact">Thu gọn</string>
@@ -3284,7 +3284,7 @@
     <string name="playback_buffer_allow_large_sub">Gỡ bỏ giới hạn bộ nhớ thiết bị trên thanh trượt dung lượng bộ đệm mục tiêu, cho phép các giá trị lên đến 2 GB. Có thể gây lỗi trên thiết bị có dưới 2 GB RAM.</string>
     <string name="playback_cache_header">Bộ nhớ đệm đĩa</string>
     <string name="playback_cache_vod">Bộ nhớ đệm VOD trên đĩa</string>
-    <string name="playback_cache_vod_sub">Lưu các bytes đã tải xuống vào đĩa cho luồng phát hiện tại. Tính năng này giúp mở rộng khả năng tua ngược tức thì vượt ra ngoài giới hạn của bộ nhớ đệm ngược trên RAM và giúp duy trì phát video khi mạng bị ngắt kết nối trong thời gian ngắn. Chỉ áp dụng cho các luồng lũy tiến (không áp dụng cho HLS/DASH).</string>
+    <string name="playback_cache_vod_sub">Lưu các byte đã tải xuống vào đĩa cho luồng phát hiện tại. Tính năng này giúp mở rộng khả năng tua ngược tức thì vượt ra ngoài giới hạn của bộ nhớ đệm ngược trên RAM và giúp duy trì phát video khi mạng bị ngắt kết nối trong thời gian ngắn. Chỉ áp dụng cho các luồng lũy tiến (không áp dụng cho HLS/DASH).</string>
     <string name="playback_cache_auto_size">Dung lượng tự động</string>
     <string name="playback_cache_auto_size_sub">Khi bật, dung lượng bộ nhớ đệm được tính dựa trên dung lượng đĩa trống. Tắt tùy chọn này để tự chọn dung lượng.</string>
     <string name="playback_cache_vod_size">Dung lượng bộ nhớ đệm VOD</string>
@@ -3539,4 +3539,14 @@
     <string name="choose_watch_time">Chọn giờ</string>
     <string name="choose_past_watch_time">Hãy chọn thời điểm hợp lệ trong quá khứ.</string>
     <string name="episodes_last_watch_mdblist_pending">Đã xóa lượt xem trên thiết bị này. Đang chờ MDBList xác nhận.</string>
+    <string name="subtitle_style_customize_ass">Tùy chỉnh kiểu ASS/SSA</string>
+    <string name="player_disc_titles">Nội dung đĩa</string>
+    <string name="player_disc_title_feature">Nội dung chính · %1$d phút</string>
+    <string name="player_disc_title_extra">Nội dung bổ sung · %1$d phút</string>
+    <string name="player_disc_title_subtitles">Phụ đề %1$s</string>
+    <string name="player_disc_title_failed">Không thể phát nội dung này</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d clip</item>
+        <item quantity="other">%d clip</item>
+    </plurals>
 </resources>

@@ -3185,4 +3185,16 @@
     <string name="choose_watch_time">Выбрать время</string>
     <string name="choose_past_watch_time">Выберите корректную дату и время в прошлом.</string>
     <string name="episodes_last_watch_mdblist_pending">Запись о просмотре удалена с этого устройства. Ожидается подтверждение от MDBList.</string>
+    <string name="subtitle_style_customize_ass">Настроить стиль субтитров ASS/SSA</string>
+    <string name="player_disc_titles">Записи на диске</string>
+    <string name="player_disc_title_feature">Основной фильм · %1$d мин</string>
+    <string name="player_disc_title_extra">Дополнительные материалы · %1$d мин</string>
+    <string name="player_disc_title_subtitles">Субтитры: %1$s</string>
+    <string name="player_disc_title_failed">Не удалось воспроизвести эту запись</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d фрагмент</item>
+        <item quantity="few">%d фрагмента</item>
+        <item quantity="many">%d фрагментов</item>
+        <item quantity="other">%d фрагмента</item>
+    </plurals>
 </resources>

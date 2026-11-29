@@ -3407,4 +3407,14 @@
     <string name="choose_watch_time">Επιλογή ώρας</string>
     <string name="choose_past_watch_time">Επιλέξτε έγκυρη ώρα στο παρελθόν.</string>
     <string name="episodes_last_watch_mdblist_pending">Η προβολή αφαιρέθηκε από αυτή τη συσκευή. Αναμένεται επιβεβαίωση από το MDBList.</string>
+    <string name="subtitle_style_customize_ass">Προσαρμογή στυλ υποτίτλων ASS/SSA</string>
+    <string name="player_disc_titles">Τίτλοι δίσκου</string>
+    <string name="player_disc_title_feature">Κύρια ταινία · %1$d λεπτά</string>
+    <string name="player_disc_title_extra">Πρόσθετο υλικό · %1$d λεπτά</string>
+    <string name="player_disc_title_subtitles">Υπότιτλοι: %1$s</string>
+    <string name="player_disc_title_failed">Δεν ήταν δυνατή η αναπαραγωγή αυτού του τίτλου</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d απόσπασμα</item>
+        <item quantity="other">%d αποσπάσματα</item>
+    </plurals>
 </resources>

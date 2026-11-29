@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.core.usenet.UsenetPlayback
 import android.content.Context
 import android.net.TrafficStats
 import android.os.Build
@@ -74,14 +75,15 @@ internal data class PlayerSnapshot(
 @Composable
 internal fun PlayerDebugStatsOverlay(
     viewModel: PlayerViewModel,
+    sourceUrl: String?,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val sampler = remember { DebugStatsSampler(context) }
-    var stats by remember { mutableStateOf(emptyList<DebugStat>()) }
-    var probedFileSize by remember { mutableStateOf<Long?>(null) }
+    val sampler = remember(sourceUrl, context) { DebugStatsSampler(context) }
+    var stats by remember(sourceUrl) { mutableStateOf(emptyList<DebugStat>()) }
+    var probedFileSize by remember(sourceUrl) { mutableStateOf<Long?>(null) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(viewModel, sourceUrl) {
         // Hold off until playback is running so the first samples are not startup noise, but give up
         // waiting on the mpv engine, which never exposes an ExoPlayer.
         var waited = 0L
@@ -94,7 +96,7 @@ internal fun PlayerDebugStatsOverlay(
         // Only some addons send videoSize, so ask the server once when nothing upstream knew it.
         if (viewModel.getCurrentFileSizeBytes() == null) {
             val url = viewModel.getCurrentStreamUrl()
-            if (url.isNotBlank()) {
+            if (url.isNotBlank() && !UsenetPlayback.hasSession(url)) {
                 probedFileSize = StreamSpeedTester
                     .getStreamContentLength(url, viewModel.getCurrentHeaders())
                     .takeIf { it > 0L }
@@ -115,7 +117,20 @@ internal fun PlayerDebugStatsOverlay(
                     nativeMemoryBytes = viewModel.getPlayerNativeMemoryBytes()
                 )
             }
-            stats = withContext(Dispatchers.IO) { sampler.sample(snapshot) }
+            val type = DebugStat("type", viewModel.getStreamTypeLabel())
+            stats = buildList {
+                add(type)
+                UsenetPlayback.transferStats(viewModel.getCurrentStreamUrl())?.let { transfer ->
+                    add(DebugStat("NNTP articles", transfer.fetchedArticles.toString()))
+                    add(DebugStat("NNTP decoded", android.text.format.Formatter.formatShortFileSize(context, transfer.decodedBytes)))
+                    transfer.firstReadMs?.let { add(DebugStat("First range wait", "$it ms")) }
+                    for (provider in transfer.providers) {
+                        val reply = provider.firstReplyMs?.let { " · first BODY reply $it ms" }.orEmpty()
+                        add(DebugStat("NNTP #${provider.number}", "${provider.hits} read · ${provider.missing} missing · ${provider.failures} errors$reply"))
+                    }
+                }
+                addAll(withContext(Dispatchers.IO) { sampler.sample(snapshot) })
+            }
             delay(1000L)
         }
     }

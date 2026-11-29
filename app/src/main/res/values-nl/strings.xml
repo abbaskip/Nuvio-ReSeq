@@ -3477,4 +3477,14 @@
     <string name="choose_watch_time">Tijd kiezen</string>
     <string name="choose_past_watch_time">Kies een geldig tijdstip in het verleden.</string>
     <string name="episodes_last_watch_mdblist_pending">De kijkbeurt is op dit apparaat verwijderd. Wachten op bevestiging van MDBList.</string>
+    <string name="subtitle_style_customize_ass">Stijl van ASS/SSA-ondertitels aanpassen</string>
+    <string name="player_disc_titles">Titels op de schijf</string>
+    <string name="player_disc_title_feature">Hoofdfilm · %1$d min</string>
+    <string name="player_disc_title_extra">Extra · %1$d min</string>
+    <string name="player_disc_title_subtitles">Ondertitels: %1$s</string>
+    <string name="player_disc_title_failed">Deze titel kon niet worden afgespeeld</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d fragment</item>
+        <item quantity="other">%d fragmenten</item>
+    </plurals>
 </resources>

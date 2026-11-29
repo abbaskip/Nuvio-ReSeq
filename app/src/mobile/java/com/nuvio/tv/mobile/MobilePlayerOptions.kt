@@ -5,6 +5,9 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
+import com.nuvio.tv.data.local.InternalPlayerEngine
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.ui.screens.player.*
 
@@ -12,11 +15,17 @@ import com.nuvio.tv.ui.screens.player.*
 internal fun MobilePlayerOptions(section: String, state: PlayerUiState, send: (PlayerEvent) -> Unit, close: () -> Unit) {
     TouchSheet(close) {
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            item { BrowseHeading(section, close) }
+            item { BrowseHeading(if (section == "Disc titles") stringResource(R.string.player_disc_titles) else section, close) }
             when (section) {
                 "Speed" -> items(PLAYBACK_SPEEDS) { speed -> Action("${speed}×", selected = speed == state.playbackSpeed) {
                     send(PlayerEvent.OnSetPlaybackSpeed(speed)); close()
                 } }
+                "Disc titles" -> items(state.discTitles, key = { it.name }) { title ->
+                    val label = stringResource(if (title.isFeature) R.string.player_disc_title_feature else R.string.player_disc_title_extra, (title.durationMs / 60_000).toInt())
+                    Action("$label · ${title.detailsText()}", selected = title.name == state.currentDiscTitle) {
+                        send(PlayerEvent.OnSelectDiscTitle(title.name))
+                    }
+                }
                 "Chapters" -> {
                     if (state.chapters.isEmpty()) item { Label("This video has no available chapters.") }
                     itemsIndexed(state.chapters) { index, chapter ->
@@ -45,6 +54,11 @@ internal fun MobilePlayerOptions(section: String, state: PlayerUiState, send: (P
                         { send(PlayerEvent.OnAdjustSubtitleDelay(-50, false)) }, { send(PlayerEvent.OnAdjustSubtitleDelay(50, false)) }) }
                     item { Action("Reset delay") { send(PlayerEvent.OnResetSubtitleDelay(false)) } }
                     val style = state.editableSubtitleStyle
+                    if (state.isAssSubtitleStyleActive && state.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER) {
+                        item { Action(stringResource(R.string.subtitle_style_customize_ass), selected = style.customizeAss) {
+                            send(PlayerEvent.OnSetSubtitleCustomizeAss(!style.customizeAss))
+                        } }
+                    }
                     item { Steps("Text size", "${style.size}%", { send(PlayerEvent.OnSetSubtitleSize((style.size - 5).coerceAtLeast(50))) },
                         { send(PlayerEvent.OnSetSubtitleSize((style.size + 5).coerceAtMost(200))) }) }
                     item { Steps("Vertical position", "${style.verticalOffset}%", { send(PlayerEvent.OnSetSubtitleVerticalOffset(style.verticalOffset - 1)) },

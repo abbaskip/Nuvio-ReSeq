@@ -3238,4 +3238,15 @@
     <string name="choose_watch_time">Izaberi vreme</string>
     <string name="choose_past_watch_time">Izaberite važeće vreme u prošlosti.</string>
     <string name="episodes_last_watch_mdblist_pending">Gledanje je uklonjeno sa ovog uređaja. Čeka se potvrda servisa MDBList.</string>
+    <string name="subtitle_style_customize_ass">Prilagodi stil ASS/SSA titlova</string>
+    <string name="player_disc_titles">Naslovi na disku</string>
+    <string name="player_disc_title_feature">Glavni film · %1$d min</string>
+    <string name="player_disc_title_extra">Dodatni sadržaj · %1$d min</string>
+    <string name="player_disc_title_subtitles">Titlovi: %1$s</string>
+    <string name="player_disc_title_failed">Ovaj naslov nije moguće reprodukovati</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d klip</item>
+        <item quantity="few">%d klipa</item>
+        <item quantity="other">%d klipova</item>
+    </plurals>
 </resources>

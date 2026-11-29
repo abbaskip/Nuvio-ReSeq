@@ -1068,4 +1068,14 @@
     <string name="choose_watch_time">समय चुनें</string>
     <string name="choose_past_watch_time">बीते समय की कोई मान्य तारीख और समय चुनें।</string>
     <string name="episodes_last_watch_mdblist_pending">इस डिवाइस से देखने का रिकॉर्ड हटा दिया गया है। MDBList की पुष्टि का इंतज़ार है।</string>
+    <string name="subtitle_style_customize_ass">ASS/SSA उपशीर्षकों की शैली बदलें</string>
+    <string name="player_disc_titles">डिस्क के शीर्षक</string>
+    <string name="player_disc_title_feature">मुख्य फ़िल्म · %1$d मिनट</string>
+    <string name="player_disc_title_extra">अतिरिक्त सामग्री · %1$d मिनट</string>
+    <string name="player_disc_title_subtitles">उपशीर्षक: %1$s</string>
+    <string name="player_disc_title_failed">यह शीर्षक चलाया नहीं जा सका</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d क्लिप</item>
+        <item quantity="other">%d क्लिप</item>
+    </plurals>
 </resources>

@@ -225,6 +225,8 @@ private class NewsConnection(server: NewsServer, tlsFactory: SSLSocketFactory, p
     // Includes TCP, TLS and authentication. Compare this connection's observed costs.
     private val setupNanos = System.nanoTime() - connectStarted
     private var transferNanos = 0L
+    var lastBodyReplyMs: Long? = null
+        private set
     var transferLimited: Boolean? = null
         private set
     // The queued BODY commands already shared the preceding request's round trip.
@@ -276,6 +278,7 @@ private class NewsConnection(server: NewsServer, tlsFactory: SSLSocketFactory, p
         if (commands.isNotEmpty()) socket.getOutputStream().write(commands.toByteArray(Charsets.UTF_8))
         val response = status()
         val statusAt = System.nanoTime()
+        lastBodyReplyMs = if (queued) null else (statusAt - start) / 1_000_000
         if (response == 430 || response == 423) throw MissingUsenetArticle()
         ensureUsenet(response == 222, "Usenet provider could not return the article.")
         return decodeArticle(input).also {
@@ -442,7 +445,13 @@ internal class NewsArticles(serverUrls: List<String>, private val tlsFactory: SS
             val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(readBudgetMs)
             val connection = slot.connection ?: NewsConnection(server, tlsFactory, deadline, trace) { NewsPool.register(slot, it) }
                 .also { slot.connection = it }
-            return connection.fetch(id, emptyList(), deadline).also { healthy = true }
+            return connection.fetch(id, emptyList(), deadline).also {
+                healthy = true
+                trace?.articleReceived(index, connection.lastBodyReplyMs)
+            }
+        } catch (error: IOException) {
+            if (!closed) trace?.articleFailed(index, error is MissingUsenetArticle)
+            throw error
         } finally {
             NewsPool.finish(slot, healthy)
         }
@@ -483,11 +492,13 @@ internal class NewsArticles(serverUrls: List<String>, private val tlsFactory: SS
                     val ahead = if (draining || serialOnly.get(index) != 0) emptyList() else next
                     pipelined = !draining && (active.hasQueuedReplies || ahead.isNotEmpty())
                     val article = active.fetch(id, ahead, deadline)
+                    trace?.articleReceived(index, active.lastBodyReplyMs)
                     active.transferLimited?.let { transferLimited.set(index, if (it) 1 else 0) }
                     healthy = true
                     prefer(index)
                     return article
                 } catch (error: IOException) {
+                    if (!closed) trace?.articleFailed(index, error is MissingUsenetArticle)
                     if (error is MissingUsenetArticle) {
                         missingProviders++
                         break

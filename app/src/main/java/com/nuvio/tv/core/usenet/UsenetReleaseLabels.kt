@@ -24,6 +24,9 @@ internal data class UsenetReleaseLabels(
         audioTags.filter { it == "Atmos" })
         .joinToString(" ").ifEmpty { null }
 
+    fun description(): String? = listOfNotNull(service, audio, languages(languages), group)
+        .joinToString(" \u00b7 ").ifEmpty { null }
+
     companion object {
         fun parse(title: String): UsenetReleaseLabels {
             val tags = tags(title.take(2048))

@@ -1,6 +1,7 @@
 package com.nuvio.tv.domain.model
 
 import androidx.compose.runtime.Immutable
+import com.nuvio.tv.core.usenet.UsenetReleaseLabels
 import com.nuvio.tv.core.debrid.DebridProviders
 import com.nuvio.tv.data.mediaserver.ServerPlaybackTarget
 import kotlin.math.roundToInt
@@ -143,7 +144,14 @@ data class Stream(
     /**
      * Returns a display description for the stream
      */
-    fun getDisplayDescription(): String? = description ?: title
+    fun getDisplayDescription(): String? = description ?: title ?: usenetFilenameDescription()
+
+    /** Add-on supplied labels take precedence. Only parse the filename supplied for display. */
+    internal fun usenetFilenameDescription(): String? {
+        if (usenet == null || !description.isNullOrBlank() || !title.isNullOrBlank()) return null
+        val filename = behaviorHints?.filename?.takeIf { it.isNotBlank() } ?: return null
+        return UsenetReleaseLabels.parse(filename).description()
+    }
 
     /**
      * Returns a stable key for use in LazyColumn/LazyRow.

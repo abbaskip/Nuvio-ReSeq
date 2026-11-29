@@ -3499,4 +3499,15 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="choose_watch_time">Elegir hora</string>
     <string name="choose_past_watch_time">Elige una fecha y hora válidas en el pasado.</string>
     <string name="episodes_last_watch_mdblist_pending">Se ha eliminado la reproducción en este dispositivo. Esperando la confirmación de MDBList.</string>
+    <string name="subtitle_style_customize_ass">Personalizar el estilo de los subtítulos ASS/SSA</string>
+    <string name="player_disc_titles">Títulos del disco</string>
+    <string name="player_disc_title_feature">Película principal · %1$d min</string>
+    <string name="player_disc_title_extra">Contenido adicional · %1$d min</string>
+    <string name="player_disc_title_subtitles">Subtítulos: %1$s</string>
+    <string name="player_disc_title_failed">No se pudo reproducir este título</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d clip</item>
+        <item quantity="many">%d clips</item>
+        <item quantity="other">%d clips</item>
+    </plurals>
 </resources>

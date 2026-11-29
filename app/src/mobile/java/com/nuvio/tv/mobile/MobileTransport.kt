@@ -71,8 +71,18 @@ internal fun BoxScope.MobileTransport(state: PlayerUiState, timeline: PlaybackTi
             PlayerIcon("Audio", Icons.Default.Audiotrack) { tool("Audio") }
             PlayerIcon("Subtitles", Icons.Default.Subtitles) { tool("Subtitles") }
             PlayerIcon("Sources", Icons.AutoMirrored.Filled.PlaylistPlay) { event(PlayerEvent.OnShowSourcesPanel) }
+            if (state.playerStatsHudButtonAvailable) {
+                PlayerIcon(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.advanced_player_stats_hud), Icons.Default.BarChart) {
+                    event(PlayerEvent.OnTogglePlayerStatsHud)
+                }
+            }
             PlayerIcon("Speed", Icons.Default.Speed) { tool("Speed") }
             PlayerIcon("Aspect", Icons.Default.AspectRatio) { event(PlayerEvent.OnToggleAspectRatio) }
+            if (state.discTitles.isNotEmpty()) {
+                PlayerIcon(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.player_disc_titles), Icons.Default.Album) {
+                    event(PlayerEvent.OnShowDiscTitles)
+                }
+            }
             PlayerIcon("Chapters", Icons.Default.Bookmarks) { tool("Chapters") }
             PlayerIcon("Episodes", Icons.Default.VideoLibrary) { event(PlayerEvent.OnShowEpisodesPanel) }
             PlayerIcon("Watch Party", Icons.Default.Groups) { tool("Watch Party") }

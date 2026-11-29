@@ -31,6 +31,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Isolate hosted TV emulator egress
+        if: matrix.revision != 'mobile'
+        run: |
+          git show "$GITHUB_SHA:scripts/ci_tv_emulator_network.sh" > "$RUNNER_TEMP/ci-tv-network.sh"
+          bash "$RUNNER_TEMP/ci-tv-network.sh" prepare
       - name: Build fixture-only instrumentation
         run: |
           printf '%s\n' 'NUVIO_SUPABASE_URL=https://fixture.invalid' 'NUVIO_SUPABASE_ANON_KEY=unused-fixture-only' > local.dev.properties
@@ -49,11 +54,6 @@ jobs:
             if [[ -f "app/src/androidTest/java/${suite//.//}.kt" ]]; then classes+=",$suite"; fi
           done
           echo "TV_TEST_CLASSES=$classes" >> "$GITHUB_ENV"
-      - name: Isolate hosted TV emulator egress
-        if: matrix.revision != 'mobile'
-        run: |
-          git show "$GITHUB_SHA:scripts/ci_tv_emulator_network.sh" > "$RUNNER_TEMP/ci-tv-network.sh"
-          bash "$RUNNER_TEMP/ci-tv-network.sh" prepare
       - if: matrix.revision != 'mobile'
         uses: reactivecircus/android-emulator-runner@324029e2f414c084d8b15ba075288885e74aef9c
         with:

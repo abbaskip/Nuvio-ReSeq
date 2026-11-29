@@ -4,7 +4,7 @@ set -euo pipefail
 group=reseq_tv_emulator
 case "$1" in
   prepare)
-    sdkmanager --install emulator --channel=0 >/dev/null
+    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator --channel=0 >/dev/null
     sudo groupadd --system "$group"
     group_id=$(getent group "$group" | cut -d: -f3)
     for firewall in iptables ip6tables; do

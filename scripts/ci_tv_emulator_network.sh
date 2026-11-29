@@ -4,6 +4,10 @@ set -euo pipefail
 group=reseq_tv_emulator
 case "$1" in
   prepare)
+    if ! ldconfig -p | grep -F 'libpulse.so.0 ' >/dev/null; then
+      sudo apt-get update -qq
+      sudo apt-get install -y --no-install-recommends libpulse0
+    fi
     "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator --channel=0 >/dev/null
     sudo groupadd --system "$group"
     group_id=$(getent group "$group" | cut -d: -f3)

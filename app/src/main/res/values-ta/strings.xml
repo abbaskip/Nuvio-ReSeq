@@ -2329,4 +2329,14 @@
     <string name="choose_watch_time">நேரத்தைத் தேர்ந்தெடு</string>
     <string name="choose_past_watch_time">கடந்த காலத்தில் சரியான நேரத்தைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="episodes_last_watch_mdblist_pending">இந்தச் சாதனத்திலிருந்து பார்வைப் பதிவு அகற்றப்பட்டது. MDBList உறுதிப்படுத்துவதற்காகக் காத்திருக்கிறது.</string>
+    <string name="subtitle_style_customize_ass">ASS/SSA வசன வரிகளின் பாணியை மாற்று</string>
+    <string name="player_disc_titles">வட்டில் உள்ள தலைப்புகள்</string>
+    <string name="player_disc_title_feature">முதன்மைத் திரைப்படம் · %1$d நிமி</string>
+    <string name="player_disc_title_extra">கூடுதல் காட்சி · %1$d நிமி</string>
+    <string name="player_disc_title_subtitles">வசன வரிகள்: %1$s</string>
+    <string name="player_disc_title_failed">இந்தத் தலைப்பை இயக்க முடியவில்லை</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d காணொளித் துணுக்கு</item>
+        <item quantity="other">%d காணொளித் துணுக்குகள்</item>
+    </plurals>
 </resources>

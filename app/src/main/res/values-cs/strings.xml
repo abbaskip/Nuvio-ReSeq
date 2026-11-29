@@ -2905,4 +2905,16 @@
     <string name="choose_watch_time">Vybrat čas</string>
     <string name="choose_past_watch_time">Vyberte platný čas v minulosti.</string>
     <string name="episodes_last_watch_mdblist_pending">Záznam o zhlédnutí byl z tohoto zařízení odstraněn. Čeká se na potvrzení od MDBList.</string>
+    <string name="subtitle_style_customize_ass">Přizpůsobit styl titulků ASS/SSA</string>
+    <string name="player_disc_titles">Tituly na disku</string>
+    <string name="player_disc_title_feature">Hlavní film · %1$d min</string>
+    <string name="player_disc_title_extra">Bonus · %1$d min</string>
+    <string name="player_disc_title_subtitles">Titulky: %1$s</string>
+    <string name="player_disc_title_failed">Tento titul se nepodařilo přehrát</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d klip</item>
+        <item quantity="few">%d klipy</item>
+        <item quantity="many">%d klipu</item>
+        <item quantity="other">%d klipů</item>
+    </plurals>
 </resources>

@@ -3299,4 +3299,13 @@
     <string name="choose_watch_time">選擇時間</string>
     <string name="choose_past_watch_time">請選擇過去的有效時間。</string>
     <string name="episodes_last_watch_mdblist_pending">已從此裝置移除觀看紀錄，正在等待 MDBList 確認。</string>
+    <string name="subtitle_style_customize_ass">自訂 ASS/SSA 字幕樣式</string>
+    <string name="player_disc_titles">光碟標題</string>
+    <string name="player_disc_title_feature">正片 · %1$d 分鐘</string>
+    <string name="player_disc_title_extra">花絮 · %1$d 分鐘</string>
+    <string name="player_disc_title_subtitles">字幕：%1$s</string>
+    <string name="player_disc_title_failed">無法播放此標題</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="other">%d 個片段</item>
+    </plurals>
 </resources>

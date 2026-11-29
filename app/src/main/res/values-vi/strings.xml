@@ -3545,4 +3545,8 @@
     <string name="player_disc_title_extra">Nội dung bổ sung · %1$d phút</string>
     <string name="player_disc_title_subtitles">Phụ đề %1$s</string>
     <string name="player_disc_title_failed">Không thể phát nội dung này</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d clip</item>
+        <item quantity="other">%d clip</item>
+    </plurals>
 </resources>

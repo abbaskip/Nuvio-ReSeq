@@ -9,4 +9,15 @@
     <string name="choose_watch_time">Escolher hora</string>
     <string name="choose_past_watch_time">Escolha uma data e hora válidas no passado.</string>
     <string name="episodes_last_watch_mdblist_pending">O registo de visualização foi removido deste dispositivo. A aguardar confirmação do MDBList.</string>
+    <string name="subtitle_style_customize_ass">Personalizar o estilo das legendas ASS/SSA</string>
+    <string name="player_disc_titles">Títulos do disco</string>
+    <string name="player_disc_title_feature">Filme principal · %1$d min</string>
+    <string name="player_disc_title_extra">Conteúdo extra · %1$d min</string>
+    <string name="player_disc_title_subtitles">Legendas: %1$s</string>
+    <string name="player_disc_title_failed">Não foi possível reproduzir este título</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d clipe</item>
+        <item quantity="many">%d clipes</item>
+        <item quantity="other">%d clipes</item>
+    </plurals>
 </resources>

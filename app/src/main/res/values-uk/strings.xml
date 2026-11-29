@@ -2802,4 +2802,16 @@
     <string name="choose_watch_time">Вибрати час</string>
     <string name="choose_past_watch_time">Виберіть коректний час у минулому.</string>
     <string name="episodes_last_watch_mdblist_pending">Запис про перегляд видалено з цього пристрою. Очікується підтвердження від MDBList.</string>
+    <string name="subtitle_style_customize_ass">Налаштувати стиль субтитрів ASS/SSA</string>
+    <string name="player_disc_titles">Записи на диску</string>
+    <string name="player_disc_title_feature">Основний фільм · %1$d хв</string>
+    <string name="player_disc_title_extra">Додаткові матеріали · %1$d хв</string>
+    <string name="player_disc_title_subtitles">Субтитри: %1$s</string>
+    <string name="player_disc_title_failed">Не вдалося відтворити цей запис</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d фрагмент</item>
+        <item quantity="few">%d фрагменти</item>
+        <item quantity="many">%d фрагментів</item>
+        <item quantity="other">%d фрагмента</item>
+    </plurals>
 </resources>

@@ -3286,4 +3286,14 @@
     <string name="choose_watch_time">সময় বাছুন</string>
     <string name="choose_past_watch_time">অতীতের একটি বৈধ সময় বাছুন।</string>
     <string name="episodes_last_watch_mdblist_pending">এই ডিভাইস থেকে দেখার রেকর্ড সরানো হয়েছে। MDBList-এর নিশ্চিতকরণের অপেক্ষায়।</string>
+    <string name="subtitle_style_customize_ass">ASS/SSA সাবটাইটেলের ধরন পরিবর্তন করুন</string>
+    <string name="player_disc_titles">ডিস্কের শিরোনাম</string>
+    <string name="player_disc_title_feature">মূল চলচ্চিত্র · %1$d মিনিট</string>
+    <string name="player_disc_title_extra">অতিরিক্ত অংশ · %1$d মিনিট</string>
+    <string name="player_disc_title_subtitles">সাবটাইটেল: %1$s</string>
+    <string name="player_disc_title_failed">এই শিরোনামটি চালানো যায়নি</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%dটি ক্লিপ</item>
+        <item quantity="other">%dটি ক্লিপ</item>
+    </plurals>
 </resources>

@@ -3473,4 +3473,14 @@
     <string name="choose_watch_time">Избор на час</string>
     <string name="choose_past_watch_time">Изберете валиден момент в миналото.</string>
     <string name="episodes_last_watch_mdblist_pending">Гледането е премахнато от това устройство. Очаква се потвърждение от MDBList.</string>
+    <string name="subtitle_style_customize_ass">Персонализиране на стила на ASS/SSA субтитрите</string>
+    <string name="player_disc_titles">Заглавия на диска</string>
+    <string name="player_disc_title_feature">Основен филм · %1$d мин</string>
+    <string name="player_disc_title_extra">Допълнително съдържание · %1$d мин</string>
+    <string name="player_disc_title_subtitles">Субтитри: %1$s</string>
+    <string name="player_disc_title_failed">Това заглавие не може да се възпроизведе</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d клип</item>
+        <item quantity="other">%d клипа</item>
+    </plurals>
 </resources>

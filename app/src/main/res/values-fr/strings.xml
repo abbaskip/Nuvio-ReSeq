@@ -3545,4 +3545,8 @@
     <string name="player_disc_title_extra">Bonus · %1$d min</string>
     <string name="player_disc_title_subtitles">Sous-titres %1$s</string>
     <string name="player_disc_title_failed">Ce titre n’a pas pu être lu</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d clip</item>
+        <item quantity="other">%d clips</item>
+    </plurals>
 </resources>

@@ -3536,4 +3536,9 @@
     <string name="player_disc_title_feature">Título principal · %1$d min</string>
     <string name="player_disc_title_subtitles">Subtítulos %1$s</string>
     <string name="player_disc_title_failed">Este título no se pudo reproducir.</string>
+    <string name="player_disc_title_extra">Extra · %1$d min</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">Clip %d</item>
+        <item quantity="other">Clips %d</item>
+    </plurals>
 </resources>

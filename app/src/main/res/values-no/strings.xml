@@ -1193,4 +1193,14 @@
     <string name="choose_watch_time">Velg klokkeslett</string>
     <string name="choose_past_watch_time">Velg et gyldig tidspunkt i fortiden.</string>
     <string name="episodes_last_watch_mdblist_pending">Visningen er fjernet fra denne enheten. Venter på bekreftelse fra MDBList.</string>
+    <string name="subtitle_style_customize_ass">Tilpass stilen på ASS/SSA-undertekster</string>
+    <string name="player_disc_titles">Titler på platen</string>
+    <string name="player_disc_title_feature">Hovedfilm · %1$d min</string>
+    <string name="player_disc_title_extra">Ekstramateriale · %1$d min</string>
+    <string name="player_disc_title_subtitles">Undertekster: %1$s</string>
+    <string name="player_disc_title_failed">Denne tittelen kunne ikke spilles av</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d klipp</item>
+        <item quantity="other">%d klipp</item>
+    </plurals>
 </resources>

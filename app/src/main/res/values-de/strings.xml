@@ -2342,4 +2342,14 @@
     <string name="choose_watch_time">Uhrzeit wählen</string>
     <string name="choose_past_watch_time">Wähle einen gültigen Zeitpunkt in der Vergangenheit.</string>
     <string name="episodes_last_watch_mdblist_pending">Der Wiedergabeeintrag wurde auf diesem Gerät entfernt. Die Bestätigung von MDBList steht noch aus.</string>
+    <string name="subtitle_style_customize_ass">ASS/SSA-Untertitelstil anpassen</string>
+    <string name="player_disc_titles">Titel auf der Disc</string>
+    <string name="player_disc_title_feature">Hauptfilm · %1$d Min.</string>
+    <string name="player_disc_title_extra">Bonusmaterial · %1$d Min.</string>
+    <string name="player_disc_title_subtitles">Untertitel: %1$s</string>
+    <string name="player_disc_title_failed">Dieser Titel konnte nicht abgespielt werden</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d Clip</item>
+        <item quantity="other">%d Clips</item>
+    </plurals>
 </resources>

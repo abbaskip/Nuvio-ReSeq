@@ -1835,4 +1835,14 @@
     <string name="choose_watch_time">Välj tid</string>
     <string name="choose_past_watch_time">Välj en giltig tidpunkt i det förflutna.</string>
     <string name="episodes_last_watch_mdblist_pending">Visningen har tagits bort från den här enheten. Väntar på bekräftelse från MDBList.</string>
+    <string name="subtitle_style_customize_ass">Anpassa stilen för ASS/SSA-undertexter</string>
+    <string name="player_disc_titles">Titlar på skivan</string>
+    <string name="player_disc_title_feature">Huvudfilm · %1$d min</string>
+    <string name="player_disc_title_extra">Extramaterial · %1$d min</string>
+    <string name="player_disc_title_subtitles">Undertexter: %1$s</string>
+    <string name="player_disc_title_failed">Det gick inte att spela upp titeln</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d klipp</item>
+        <item quantity="other">%d klipp</item>
+    </plurals>
 </resources>

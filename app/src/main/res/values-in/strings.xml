@@ -2572,4 +2572,13 @@
     <string name="choose_watch_time">Pilih waktu</string>
     <string name="choose_past_watch_time">Pilih waktu yang valid di masa lalu.</string>
     <string name="episodes_last_watch_mdblist_pending">Riwayat tontonan dihapus dari perangkat ini. Menunggu konfirmasi MDBList.</string>
+    <string name="subtitle_style_customize_ass">Sesuaikan gaya subtitel ASS/SSA</string>
+    <string name="player_disc_titles">Judul pada cakram</string>
+    <string name="player_disc_title_feature">Film utama · %1$d menit</string>
+    <string name="player_disc_title_extra">Konten tambahan · %1$d menit</string>
+    <string name="player_disc_title_subtitles">Subtitel: %1$s</string>
+    <string name="player_disc_title_failed">Judul ini tidak dapat diputar</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="other">%d klip</item>
+    </plurals>
 </resources>

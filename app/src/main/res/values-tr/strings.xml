@@ -3517,4 +3517,14 @@
     <string name="choose_watch_time">Saat seç</string>
     <string name="choose_past_watch_time">Geçmişte geçerli bir zaman seçin.</string>
     <string name="episodes_last_watch_mdblist_pending">İzleme kaydı bu cihazdan kaldırıldı. MDBList onayı bekleniyor.</string>
+    <string name="subtitle_style_customize_ass">ASS/SSA altyazı stilini özelleştir</string>
+    <string name="player_disc_titles">Diskteki başlıklar</string>
+    <string name="player_disc_title_feature">Ana film · %1$d dk.</string>
+    <string name="player_disc_title_extra">Ek içerik · %1$d dk.</string>
+    <string name="player_disc_title_subtitles">Altyazılar: %1$s</string>
+    <string name="player_disc_title_failed">Bu başlık oynatılamadı</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d klip</item>
+        <item quantity="other">%d klip</item>
+    </plurals>
 </resources>

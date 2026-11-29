@@ -3478,4 +3478,8 @@
     <string name="player_disc_title_extra">Extra · %1$d perc</string>
     <string name="player_disc_title_subtitles">Feliratok: %1$s</string>
     <string name="player_disc_title_failed">Ez a cím nem játszható le</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d klip</item>
+        <item quantity="other">%d klip</item>
+    </plurals>
 </resources>

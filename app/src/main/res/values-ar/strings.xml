@@ -3159,4 +3159,18 @@
     <string name="playback_cache_write_warning">في الأجهزة ذات التخزين المدمج، تكون الكتابة على القرص مستمرة وقد تُقصّر عمر التخزين مع الوقت.</string>
     <string name="random_episode_caught_up">شاهدت كل الحلقات. اختر كل الحلقات للمشاهدة مجددًا.</string>
     <string name="autosync_tolerance_description">احتفظ بالتوقيت الأصلي إذا كان التصحيح المطلوب بهذا القدر أو أقل.</string>
+    <string name="subtitle_style_customize_ass">تخصيص نمط ترجمة ASS/SSA</string>
+    <string name="player_disc_titles">عناوين القرص</string>
+    <string name="player_disc_title_feature">الفيلم الرئيسي · %1$d دقيقة</string>
+    <string name="player_disc_title_extra">محتوى إضافي · %1$d دقيقة</string>
+    <string name="player_disc_title_subtitles">الترجمة: %1$s</string>
+    <string name="player_disc_title_failed">تعذّر تشغيل هذا العنوان</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="zero">%d مقطع</item>
+        <item quantity="one">مقطع واحد</item>
+        <item quantity="two">مقطعان</item>
+        <item quantity="few">%d مقاطع</item>
+        <item quantity="many">%d مقطعًا</item>
+        <item quantity="other">%d مقطع</item>
+    </plurals>
 </resources>

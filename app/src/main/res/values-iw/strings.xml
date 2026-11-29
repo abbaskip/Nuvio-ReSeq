@@ -3540,4 +3540,15 @@
     <string name="choose_past_watch_time">יש לבחור מועד תקין בעבר.</string>
     <string name="episodes_last_watch_mdblist_pending">הצפייה הוסרה מהמכשיר הזה. בהמתנה לאישור מ־MDBList.</string>
     <string name="subtitle_style_customize_ass">התאמה אישית של עיצוב ASS/SSAg</string>
+    <string name="player_disc_titles">כותרים בתקליטור</string>
+    <string name="player_disc_title_feature">הסרט הראשי · %1$d דק׳</string>
+    <string name="player_disc_title_extra">תוספת · %1$d דק׳</string>
+    <string name="player_disc_title_subtitles">כתוביות: %1$s</string>
+    <string name="player_disc_title_failed">לא ניתן היה להפעיל את הכותר הזה</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">קטע אחד</item>
+        <item quantity="two">שני קטעים</item>
+        <item quantity="many">%d קטעים</item>
+        <item quantity="other">%d קטעים</item>
+    </plurals>
 </resources>

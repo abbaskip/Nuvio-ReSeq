@@ -3566,4 +3566,10 @@
     <string name="player_disc_title_extra">Bonus · %1$d min</string>
     <string name="player_disc_title_subtitles">Titulky %1$s</string>
     <string name="player_disc_title_failed">Tento titul sa nepodarilo prehrať</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d klip</item>
+        <item quantity="few">%d klipy</item>
+        <item quantity="many">%d klipu</item>
+        <item quantity="other">%d klipov</item>
+    </plurals>
 </resources>

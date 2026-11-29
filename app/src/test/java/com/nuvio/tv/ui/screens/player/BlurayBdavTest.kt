@@ -69,6 +69,11 @@ class BlurayBdavTest {
         val parsed = BlurayPlaylistResolver.parseMpls("00001.mpls", data)!!
         assertEquals(listOf("00800", "00801"), parsed.clipIds)
         assertEquals(270_000L, parsed.duration90kHz)
+        assertEquals(listOf(2000L, 4000L), parsed.clipIds.indices.map(parsed::itemDurationMs))
+        val pastEnd = data.copyOf().also { it[11] = it.size.toByte() }
+        assertNull(BlurayPlaylistResolver.parseMpls("past-end.mpls", pastEnd))
+        val shortItem = data.copyOf().also { it[playlistStart + 11] = 1 }
+        assertNull(BlurayPlaylistResolver.parseMpls("short-item.mpls", shortItem))
         assertNull(BlurayPlaylistResolver.parseMpls("x.mpls", ByteArray(40)))
     }
 

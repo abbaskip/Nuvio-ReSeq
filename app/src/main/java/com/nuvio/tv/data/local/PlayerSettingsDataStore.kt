@@ -163,7 +163,6 @@ data class SubtitleStyleSettings(
     val shadowEnabled: Boolean = false,
     val shadowOpacity: Int = SHADOW_OPACITY_DEFAULT,
     val shadowSize: Int = SHADOW_SIZE_DEFAULT,
-    val fileColorBrightness: Float = 1f,
     val customizeAss: Boolean = false
 ) {
     /**

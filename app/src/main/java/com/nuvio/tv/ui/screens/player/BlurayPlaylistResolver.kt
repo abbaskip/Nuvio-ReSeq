@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.player
 
 import android.net.Uri
 import android.util.Log
+import java.io.DataInputStream
+import java.io.EOFException
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Locale
@@ -99,11 +101,14 @@ internal object BlurayPlaylistResolver {
         }
 
         val parsed = playlists.mapNotNull { file ->
-            val data = runCatching { file.readBytes() }.getOrElse { error ->
-                Log.w(TAG, "resolve: failed to read ${file.absolutePath}: ${error.message}")
-                return@mapNotNull null
+            try {
+                file.inputStream().buffered().use { input ->
+                    parseMpls(file.name, DataInputStream(input), file.length())?.let { file to it }
+                }
+            } catch (error: java.io.IOException) {
+                Log.w(TAG, "Failed to read disc playlist: ${error.javaClass.simpleName}")
+                null
             }
-            parseMpls(file.name, data)?.let { file to it }
         }
         val selected = selectMainPlaylist(parsed.map { it.second }) ?: run {
             Log.w(TAG, "resolve: playlist parse failed for all .mpls files in ${location.bdmvDir.absolutePath}")
@@ -262,38 +267,51 @@ internal object BlurayPlaylistResolver {
         return (0..2).all { packet -> (bytes[packet * BDAV_PACKET_SIZE + 4].toInt() and 0xFF) == TS_SYNC_BYTE }
     }
 
-    fun parseMpls(name: String, data: ByteArray): ParsedMpls? {
-        if (data.size < 32 || readAscii(data, 0, 4) != "MPLS") return null
+    fun parseMpls(name: String, data: ByteArray): ParsedMpls? =
+        DataInputStream(data.inputStream()).use { parseMpls(name, it, data.size.toLong()) }
 
-        val playlistStart = readUInt32(data, 8).toInt()
-        if (playlistStart <= 0 || playlistStart + 10 > data.size) return null
-
-        val sectionStart = playlistStart + 4
-        val playItemCount = readUInt16(data, sectionStart + 2)
-        var cursor = sectionStart + 6
-
-        val clipIds = ArrayList<String>(playItemCount)
-        val itemTicks = ArrayList<Long>(playItemCount)
-        var duration90kHz = 0L
-        for (item in 0 until playItemCount) {
-            if (cursor + 2 > data.size) break
-            val itemLength = readUInt16(data, cursor)
-            val itemStart = cursor + 2
-            val itemEnd = itemStart + itemLength
-            if (itemLength <= 0 || itemEnd > data.size || itemStart + 20 > data.size) break
-
-            val clipId = readAscii(data, itemStart, 5)
-            val codecId = readAscii(data, itemStart + 5, 4)
-            val inTime = readUInt32(data, itemStart + 12)
-            val outTime = readUInt32(data, itemStart + 16)
-            if (clipId.length == 5 && clipId.all { it.isDigit() } && codecId.equals("M2TS", ignoreCase = true)) {
-                clipIds += clipId
-                itemTicks += if (outTime > inTime) outTime - inTime else 0L
+    // Local playlists can contain large optional extensions. Read only the play item table.
+    private fun parseMpls(name: String, input: DataInputStream, length: Long): ParsedMpls? {
+        if (length < 32 || input.readInt() != 0x4d504c53) return null // MPLS
+        input.readInt() // version
+        val start = input.readInt().toLong() and 0xffffffffL
+        if (start < 12 || start > length - 10) return null
+        input.skipFully(start - 12 + 6)
+        val count = input.readUnsignedShort()
+        input.skipFully(2)
+        var remaining = length - start - 10
+        val clipIds = mutableListOf<String>()
+        val itemTicks = mutableListOf<Long>()
+        var total = 0L
+        val header = ByteArray(12)
+        for (index in 0 until count) {
+            if (remaining < 2) break
+            val size = input.readUnsignedShort()
+            if (size < 20 || size > remaining - 2) return null
+            input.readFully(header)
+            val clip = String(header, 0, 5, StandardCharsets.US_ASCII)
+            val codec = String(header, 5, 4, StandardCharsets.US_ASCII)
+            val first = input.readInt().toLong() and 0xffffffffL
+            val last = input.readInt().toLong() and 0xffffffffL
+            val ticks = (last - first).coerceAtLeast(0L)
+            if (clip.all { it in '0'..'9' } && codec.equals("M2TS", ignoreCase = true)) {
+                clipIds += clip
+                itemTicks += ticks
             }
-            if (outTime > inTime) duration90kHz += outTime - inTime
-            cursor = itemEnd
+            total += ticks
+            input.skipFully((size - 20).toLong())
+            remaining -= size + 2
         }
-        return if (clipIds.isEmpty()) null else ParsedMpls(name, clipIds, duration90kHz, itemTicks)
+        return if (clipIds.isEmpty()) null else ParsedMpls(name, clipIds, total, itemTicks)
+    }
+
+    private fun DataInputStream.skipFully(bytes: Long) {
+        var left = bytes
+        while (left > 0) {
+            val skipped = skip(left)
+            if (skipped > 0) left -= skipped
+            else if (read() == -1) throw EOFException() else left--
+        }
     }
 
     fun looksLikeBlurayDirectoryHtml(content: String): Boolean {
@@ -318,14 +336,14 @@ internal object BlurayPlaylistResolver {
                     return null
                 }
                 response.body?.byteStream()?.use { input ->
-                    val buffer = ByteArray(maxBytes)
-                    var total = 0
-                    while (total < maxBytes) {
-                        val read = input.read(buffer, total, maxBytes - total)
+                    val result = java.io.ByteArrayOutputStream()
+                    val chunk = ByteArray(DEFAULT_BUFFER_SIZE)
+                    while (result.size() < maxBytes) {
+                        val read = input.read(chunk, 0, minOf(chunk.size, maxBytes - result.size()))
                         if (read <= 0) break
-                        total += read
+                        result.write(chunk, 0, read)
                     }
-                    buffer.copyOf(total)
+                    result.toByteArray()
                 }
             }
         } catch (error: Exception) {
@@ -383,24 +401,6 @@ internal object BlurayPlaylistResolver {
             ?.filter { it.isFile && it.extension.equals("mpls", ignoreCase = true) }
             ?.sortedBy { it.name }
             .orEmpty()
-    }
-
-    private fun readUInt16(data: ByteArray, offset: Int): Int {
-        if (offset + 1 >= data.size) return 0
-        return ((data[offset].toInt() and 0xFF) shl 8) or (data[offset + 1].toInt() and 0xFF)
-    }
-
-    private fun readUInt32(data: ByteArray, offset: Int): Long {
-        if (offset + 3 >= data.size) return 0L
-        return ((data[offset].toLong() and 0xFF) shl 24) or
-            ((data[offset + 1].toLong() and 0xFF) shl 16) or
-            ((data[offset + 2].toLong() and 0xFF) shl 8) or
-            (data[offset + 3].toLong() and 0xFF)
-    }
-
-    private fun readAscii(data: ByteArray, offset: Int, length: Int): String {
-        if (offset < 0 || length <= 0 || offset + length > data.size) return ""
-        return String(data, offset, length, StandardCharsets.US_ASCII).trim()
     }
 
     private fun findChildDirectory(parent: File, expectedName: String): File? =

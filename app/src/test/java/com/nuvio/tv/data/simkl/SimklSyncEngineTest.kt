@@ -255,14 +255,14 @@ class SimklSyncEngineTest {
     @Test
     fun `initial sync discards playback superseded by watched history`() = runBlocking {
         val remote = ScriptedRemote(
+            Step.Activities(activities(all = "v1", playback = "p1")),
             Step.AllItems(
                 SimklMediaType.SHOWS,
                 responseOf(watchedShowEntry("1", "2024-04-30T22:14:00Z"))
             ),
             Step.AllItems(SimklMediaType.MOVIES, SimklAllItemsResponse(movies = emptyList())),
             Step.AllItems(SimklMediaType.ANIME, SimklAllItemsResponse(anime = emptyList())),
-            Step.Playback(listOf(episodePlayback("1", "2024-04-30T22:13:00Z"))),
-            Step.Activities(activities(all = "v1", playback = "p1"))
+            Step.Playback(listOf(episodePlayback("1", "2024-04-30T22:13:00Z")))
         )
 
         val result = SimklSyncEngine(remote) { 900L }.synchronize(SimklSyncSnapshot())

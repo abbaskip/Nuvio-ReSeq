@@ -59,12 +59,18 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -skin 1920x1080
           script: |
-            adb -s emulator-5554 root
-            adb -s emulator-5554 wait-for-device
-            adb -s emulator-5554 shell iptables -I OUTPUT ! -o lo -j REJECT
-            adb -s emulator-5554 shell ip6tables -I OUTPUT ! -o lo -j REJECT
-            adb -s emulator-5554 shell iptables -C OUTPUT ! -o lo -j REJECT
-            adb -s emulator-5554 shell ip6tables -C OUTPUT ! -o lo -j REJECT
+            adb -s emulator-5554 shell cmd connectivity airplane-mode enable
+            adb -s emulator-5554 shell svc wifi disable
+            adb -s emulator-5554 shell svc data disable
+            adb -s emulator-5554 shell cmd ethernet set-ethernet-enabled disabled || true
+            for i in $(seq 1 20); do if ! adb -s emulator-5554 shell ip -4 route show table all | grep -q '^default ' && ! adb -s emulator-5554 shell ip -6 route show table all | grep -q '^default '; then break; fi; sleep 1; done
+            test "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1
+            adb -s emulator-5554 shell ip -4 route show table all > "$RUNNER_TEMP/tv-v4-routes"
+            adb -s emulator-5554 shell ip -6 route show table all > "$RUNNER_TEMP/tv-v6-routes"
+            grep -q '127.0.0.1' "$RUNNER_TEMP/tv-v4-routes"
+            test -z "$(adb -s emulator-5554 shell ip -o addr show scope global | grep -v ' lo ')"
+            test -z "$(adb -s emulator-5554 shell ip -4 route show table all | grep '^default ')"
+            test -z "$(adb -s emulator-5554 shell ip -6 route show table all | grep '^default ')"
             ./gradlew :app:connectedFullDebugAndroidTest -PuseLocalFfmpegDecoder=false --max-workers=2 -Pandroid.testInstrumentationRunnerArguments.class="$TV_TEST_CLASSES"
       - name: Run mobile touch acceptance with loopback services
         if: matrix.revision == 'mobile'

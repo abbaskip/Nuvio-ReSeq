@@ -38,6 +38,17 @@ jobs:
           bash "$RUNNER_TEMP/ci-tv-network.sh" prepare
       - name: Build fixture-only instrumentation
         run: |
+          # The toolchain resolver needs Gson before project repositories are evaluated.
+          # Use the same public Central mirror as the existing Robolectric fixture setup.
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/fixture-gson.gradle" <<'GRADLE'
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven {
+                  url = uri('https://maven-central.storage-download.googleapis.com/maven2')
+                  content { includeModule('com.google.code.gson', 'gson'); includeModule('com.google.code.gson', 'gson-parent') }
+              }
+          }
+          GRADLE
           printf '%s\n' 'NUVIO_SUPABASE_URL=https://fixture.invalid' 'NUVIO_SUPABASE_ANON_KEY=unused-fixture-only' > local.dev.properties
           if [[ "${{ matrix.revision }}" == "mobile" ]]; then
             ./gradlew :app:assembleMobileDebug :app:testMobileDebugUnitTest --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process --max-workers=2

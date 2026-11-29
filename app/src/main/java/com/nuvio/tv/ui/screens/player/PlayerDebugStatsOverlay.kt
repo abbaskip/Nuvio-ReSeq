@@ -75,14 +75,15 @@ internal data class PlayerSnapshot(
 @Composable
 internal fun PlayerDebugStatsOverlay(
     viewModel: PlayerViewModel,
+    sourceUrl: String?,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val sampler = remember { DebugStatsSampler(context) }
-    var stats by remember { mutableStateOf(emptyList<DebugStat>()) }
-    var probedFileSize by remember { mutableStateOf<Long?>(null) }
+    val sampler = remember(sourceUrl, context) { DebugStatsSampler(context) }
+    var stats by remember(sourceUrl) { mutableStateOf(emptyList<DebugStat>()) }
+    var probedFileSize by remember(sourceUrl) { mutableStateOf<Long?>(null) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(viewModel, sourceUrl) {
         // Hold off until playback is running so the first samples are not startup noise, but give up
         // waiting on the mpv engine, which never exposes an ExoPlayer.
         var waited = 0L
@@ -95,7 +96,7 @@ internal fun PlayerDebugStatsOverlay(
         // Only some addons send videoSize, so ask the server once when nothing upstream knew it.
         if (viewModel.getCurrentFileSizeBytes() == null) {
             val url = viewModel.getCurrentStreamUrl()
-            if (url.isNotBlank()) {
+            if (url.isNotBlank() && !UsenetPlayback.hasSession(url)) {
                 probedFileSize = StreamSpeedTester
                     .getStreamContentLength(url, viewModel.getCurrentHeaders())
                     .takeIf { it > 0L }

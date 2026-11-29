@@ -310,6 +310,9 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
         }
         MobileVideoGestures(timeline.currentPosition, timeline.duration, state.playbackSpeed, vm::onEvent) { controls = !controls }
         if (state.isBuffering && state.error == null) androidx.compose.material3.CircularProgressIndicator(Modifier.align(Alignment.Center))
+        if (state.playerStatsHudEnabled && state.playerStatsHudButtonAvailable && state.error == null) {
+            PlayerDebugStatsOverlay(vm, state.currentStreamUrl, Modifier.align(Alignment.TopStart).padding(8.dp))
+        }
         if (controls) {
             MobileTransport(state, timeline, scrub, { scrub = it }, {
                 scrub?.let { vm.onEvent(PlayerEvent.OnSeekTo((it * timeline.duration).toLong())) }; scrub = null

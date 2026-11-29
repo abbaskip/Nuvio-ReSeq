@@ -10,6 +10,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.settings.AdvancedSettingsEvent
+import com.nuvio.tv.ui.screens.settings.AdvancedSettingsViewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.data.local.*
@@ -133,6 +139,11 @@ internal fun MobilePlaybackPreferences(state: PlayerSettings, vm: PlaybackSettin
                         Action("Reset subtitle appearance") { scope.launch { vm.resetSubtitleAppearance() } }
                     }
                     "Network and cache" -> {
+                        val advanced: AdvancedSettingsViewModel = hiltViewModel()
+                        val diagnostics by advanced.uiState.collectAsStateWithLifecycle()
+                        TogglePreference(stringResource(R.string.advanced_player_stats_hud), diagnostics.playerStatsHudEnabled) {
+                            advanced.onEvent(AdvancedSettingsEvent.SetPlayerStatsHudEnabled(it))
+                        }
                         TogglePreference("Use VOD disk cache", state.vodCacheEnabled) { scope.launch { vm.setVodCacheEnabled(it) } }
                         OptionPreference("Cache size mode", state.vodCacheSizeMode, VodCacheSizeMode.entries) { scope.launch { vm.setVodCacheSizeMode(it) } }
                         ChoiceRow("Cache size (MB)", state.vodCacheSizeMb, listOf(100, 250, 500, 1000, 2000, 4000, 8000)) { scope.launch { vm.setVodCacheSizeMb(it) } }

@@ -1473,6 +1473,7 @@ fun PlayerScreen(
         if (uiState.playerStatsHudEnabled && uiState.playerStatsHudButtonAvailable && uiState.error == null) {
             PlayerDebugStatsOverlay(
                 viewModel = viewModel,
+                sourceUrl = uiState.currentStreamUrl,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(start = NuvioTheme.spacing.xl, top = NuvioTheme.spacing.xl)

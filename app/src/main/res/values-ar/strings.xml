@@ -28,7 +28,7 @@
     <string name="web_btn_disable">تعطيل</string>
     <string name="web_error_addon_exists">هذه الإضافة موجودة مسبقاً في القائمة</string>
     <string name="web_status_waiting_tv">في انتظار التلفاز</string>
-    <string name="web_status_msg_waiting_tv">يرجى تأكيد التغييرات على التلفاز لتطبيقها.</string>
+    <string name="web_status_msg_waiting_tv">أكّد التغييرات على التلفاز لتطبيقها.</string>
     <string name="web_status_changes_applied">تم تطبيق التغييرات</string>
     <string name="web_status_msg_addon_updated">تم تحديث إعدادات الإضافات على التلفاز.</string>
     <string name="web_status_msg_repo_updated">تم تحديث إعدادات مستودعك على التلفاز.</string>
@@ -39,7 +39,7 @@
     <string name="web_btn_dismiss">تجاهل</string>
     <string name="web_status_timeout">انتهت المهلة</string>
     <string name="web_status_msg_timeout">لا توجد استجابة من التلفاز. يرجى إعادة المحاولة .</string>
-    <string name="web_status_msg_connection_lost">لم يعد من الممكن الوصول إلى خادم التلفاز. ربما تم تطبيق التغييرات.</string>
+    <string name="web_status_msg_connection_lost">تعذّر الوصول إلى خادم التلفاز. ربما طُبّقت التغييرات.</string>
     <string name="web_manage_repos_title">إدارة المستودعات</string>
     <string name="web_manage_repos_subtitle">إدارة مستودعاتك</string>
     <string name="web_add_repo_url">إضافة مستودع عبر الرابط</string>
@@ -102,7 +102,7 @@
     <string name="home_no_addons">لا توجد إضافات مثبتة. أضف إضافة واحدة للبدء.</string>
     <string name="home_no_catalog_addons">لا توجد إضافات قوائم عرض مثبتة. ثبت واحدة لعرض المحتوى.</string>
     <string name="auth_notice_nuvio_logged_out">تم تسجيل خروجك من Nuvio. يرجى تسجيل الدخول مرة أخرى.</string>
-    <string name="auth_notice_trakt_logged_out">تم تسجيل خروجك من Trakt. يرجى إعادة الاتصال.</string>
+    <string name="auth_notice_trakt_logged_out">تم تسجيل خروجك من Trakt. أعد الاتصال.</string>
     <string name="error_generic">حدث خطأ</string>
 
     <!-- ErrorState -->
@@ -129,7 +129,7 @@
     <string name="error_state_fix_addon_cleartext">قم بتغيير رابط الإضافة إلى HTTPS أو حدث إعدادات الإضافة.</string>
     <string name="error_state_fix_addon_generic">أعد المحاولة، حدث أو أعد تثبيت الإضافة، أو جرب إضافة مختلفة.</string>
     <string name="error_state_addon_issue_template">%1$s: %2$s.</string>
-    <string name="error_meta_not_found">لم يتم العثور على البيانات الوصفية</string>
+    <string name="error_meta_not_found">البيانات الوصفية غير موجودة</string>
     <string name="error_meta_no_supported_addon">لا توجد إضافة مثبتة تدعم البيانات الوصفية لـ \"%1$s\".</string>
     <string name="error_meta_no_addon_for_id">لا توجد إضافة مثبتة قادرة على توفير بيانات وصفية للمعرف=%1$s (النوع=%2$s).</string>
     <string name="error_meta_tried_none">تمت تجربة إضافات البيانات الوصفية: %1$s. لم توفر أي منها بيانات وصفية للمعرف=%2$s (النوع=%3$s).</string>
@@ -218,10 +218,10 @@
     <string name="detail_lists_updated">تم تحديث القوائم</string>
     <string name="detail_movie_marked_watched">تم التحديد كمشاهد</string>
     <string name="detail_movie_marked_unwatched">تم التحديد كغير مشاهد</string>
-    <string name="detail_all_episodes_watched">جميع الحلقات تمت مشاهدتها مسبقًا</string>
+    <string name="detail_all_episodes_watched">كل الحلقات مشاهَدة مسبقًا</string>
     <string name="detail_no_watched_episodes">لا توجد حلقات مشاهدة في هذا الموسم</string>
-    <string name="detail_all_previous_watched">جميع الحلقات السابقة تمت مشاهدتها مسبقًا</string>
-    <string name="detail_all_previous_seasons_watched">جميع المواسم السابقة تمت مشاهدتها مسبقًا</string>
+    <string name="detail_all_previous_watched">كل الحلقات السابقة مشاهَدة مسبقًا</string>
+    <string name="detail_all_previous_seasons_watched">كل المواسم السابقة مشاهَدة مسبقًا</string>
     <string name="detail_marked_episodes_watched">الحلقات المحددة كمشاهدة: %1$d</string>
     <string name="detail_marked_episodes_unwatched">الحلقات المحددة كغير مشاهدة: %1$d</string>
     <string name="detail_marked_previous_watched">الحلقات السابقة المحددة كمشاهدة: %1$d</string>
@@ -242,7 +242,7 @@
     <string name="detail_more_like_this_powered_by_tmdb">بدعم من TMDB</string>
     <string name="detail_more_like_this_powered_by_trakt">بدعم من Trakt</string>
     <string name="detail_comments_title">التعليقات</string>
-    <string name="detail_comments_subtitle">المراجعات من Trakt</string>
+    <string name="detail_comments_subtitle">مراجعات Trakt</string>
     <string name="detail_comments_subtitle_episode">Reviews from Trakt for S%1$dE%2$d</string>
     <string name="detail_comments_mode_show">إظهار</string>
     <string name="detail_comments_mode_episode">حلقة</string>
@@ -251,8 +251,8 @@
     <string name="detail_comments_episode_picker_subtitle">إختر حلقة لمشاهدة مراجعات Trakt</string>
     <string name="detail_section_network">شبكة العرض</string>
     <string name="detail_section_production">جهة الإنتاج</string>
-    <string name="detail_comments_empty">لا توجد مراجعات من Trakt متاحة بعد.</string>
-    <string name="detail_comments_error">تعذر تحميل مراجعات Trakt في الوقت الحالي.</string>
+    <string name="detail_comments_empty">لا توجد مراجعات Trakt بعد.</string>
+    <string name="detail_comments_error">تعذّر تحميل مراجعات Trakt الآن.</string>
     <string name="detail_trailer_loading">جاري تحميل الإعلان...</string>
     <string name="detail_trailer_error">تعذر تحميل الإعلان.</string>
     <string name="detail_comments_spoiler_hidden">مراجعة تحتوي على حرق للأحداث. اضغط موافق للإظهار.</string>
@@ -262,7 +262,7 @@
     <string name="detail_comments_badge_review">مراجعة</string>
     <string name="detail_comments_badge_spoiler">حرق أحداث</string>
     <string name="detail_comments_badge_rating">%1$d/10</string>
-    <string name="detail_comments_likes">%1$d إعجاب</string>
+    <string name="detail_comments_likes">الإعجابات: %1$d</string>
     <string name="tmdb_entity_kind_company">شركة الإنتاج</string>
     <string name="tmdb_entity_kind_network">شبكة العرض</string>
     <string name="tmdb_entity_rail_popular">رائج</string>
@@ -277,17 +277,17 @@
     <string name="collections_editor_tmdb_watch_providers_placeholder">8|337|350</string>
     <string name="collections_editor_tmdb_quick_watch_providers">مزودون شائعون</string>
     <string name="tmdb_error_load_source">تعذر تحميل مصدر TMDB</string>
-    <string name="tmdb_error_list_not_found">لم يتم العثور على قائمة TMDB</string>
-    <string name="tmdb_error_collection_not_found">لم يتم العثور على مجموعة TMDB</string>
-    <string name="tmdb_error_company_not_found">لم يتم العثور على شركة TMDB</string>
-    <string name="tmdb_error_network_not_found">لم يتم العثور على شبكة العرض TMDB</string>
+    <string name="tmdb_error_list_not_found">قائمة TMDB غير موجودة</string>
+    <string name="tmdb_error_collection_not_found">مجموعة TMDB غير موجودة</string>
+    <string name="tmdb_error_company_not_found">شركة TMDB غير موجودة</string>
+    <string name="tmdb_error_network_not_found">شبكة العرض TMDB غير موجودة</string>
     <string name="tmdb_error_person_not_found">لم يتم العثور على شخصية TMDB</string>
     <string name="tmdb_error_missing_list_id">مُعرّف قائمة TMDB مفقود</string>
     <string name="tmdb_error_missing_collection_id">مُعرّف مجموعة TMDB مفقود</string>
     <string name="tmdb_error_missing_person_id">مُعرّف شخصية TMDB مفقود</string>
     <string name="tmdb_error_person_credits_not_found">لم يتم العثور على أعمال شخصية TMDB</string>
-    <string name="tmdb_error_discover_no_data">لم يتم العثور على بيانات في خدمة استكشاف TMDB</string>
-    <string name="tmdb_entity_empty_title">لم يتم العثور على عناوين</string>
+    <string name="tmdb_error_discover_no_data">لم تُرجع خدمة استكشاف TMDB أي بيانات</string>
+    <string name="tmdb_entity_empty_title">لا توجد عناوين</string>
     <string name="tmdb_entity_empty_subtitle">لا يملك TMDB حالياً عناوين قابلة للتصفح لهذا التحديد.</string>
     <string name="episodes_unavailable">غير متاح</string>
     <!-- Status labels for series (some languages need gendered forms) -->
@@ -320,7 +320,7 @@
     <string name="appearance_language_subtitle">تجاوز لغة النظام</string>
     <string name="appearance_language_system">تلقائي (حسب لغة الجهاز)</string>
     <string name="appearance_language_dialog_title">اختيار اللغة</string>
-    <string name="appearance_language_restart_hint">أعد تشغيل التطبيق لتطبيق تغيير اللغة.</string>
+    <string name="appearance_language_restart_hint">أعد تشغيل التطبيق لتفعيل اللغة الجديدة.</string>
 
     <!-- Font -->
     <string name="appearance_font">خط التطبيق</string>
@@ -391,7 +391,7 @@
     <string name="settings_plugins_subtitle">المستودعات والمصادر</string>
     <string name="settings_integration">الخدمات المرتبطة</string>
     <string name="settings_playback">وسائط التشغيل</string>
-    <string name="settings_trakt_subtitle">الانتقال إلى صفحة ربط Trakt</string>
+    <string name="settings_trakt_subtitle">فتح صفحة ربط Trakt</string>
     <string name="settings_network">سرعة الشبكة</string>
     <string name="settings_network_subtitle">تشخيصات زمن الوصول وسرعة التنزيل</string>
     <string name="settings_advanced">متقدم</string>
@@ -426,30 +426,30 @@
     <string name="account_error_incorrect_pin">رمز PIN غير صحيح.</string>
     <string name="account_error_sync_code_expired">انتهت صلاحية رمز المزامنة.</string>
     <string name="account_error_invalid_sync_code">رمز المزامنة غير صالح.</string>
-    <string name="account_error_sync_code_not_found">لم يتم العثور على رمز المزامنة.</string>
+    <string name="account_error_sync_code_not_found">رمز المزامنة غير موجود.</string>
     <string name="account_error_device_already_linked">الجهاز مرتبط مسبقاً.</string>
-    <string name="account_error_generic_retry">حدث خطأ ما. يرجى المحاولة مرة أخرى.</string>
+    <string name="account_error_generic_retry">حدث خطأ ما. حاول مرة أخرى.</string>
     <string name="account_error_invalid_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة.</string>
     <string name="account_error_email_not_confirmed">يرجى تأكيد بريدك الإلكتروني أولاً.</string>
     <string name="account_error_email_already_registered">يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.</string>
-    <string name="account_error_invalid_email">يرجى إدخال عنوان بريد إلكتروني صالح.</string>
+    <string name="account_error_invalid_email">أدخل عنوان بريد إلكتروني صالح.</string>
     <string name="account_error_password_too_short">كلمة المرور قصيرة جداً.</string>
     <string name="account_error_password_too_weak">كلمة المرور ضعيفة جداً.</string>
     <string name="account_error_signup_disabled">التسجيل معطل حالياً.</string>
     <string name="account_error_rate_limited">محاولات كثيرة. يرجى إعادة المحاولة لاحقاً.</string>
-    <string name="account_error_qr_login_expired">انتهت صلاحية تسجيل الدخول عبر رمز QR. يرجى المحاولة مرة أخرى.</string>
+    <string name="account_error_qr_login_expired">انتهت صلاحية تسجيل الدخول عبر رمز QR. حاول مرة أخرى.</string>
     <string name="account_error_invalid_qr_login">رمز تسجيل الدخول QR غير صالح.</string>
-    <string name="account_error_qr_login_other_device">تم طلب تسجيل الدخول عبر رمز QR من جهاز آخر.</string>
+    <string name="account_error_qr_login_other_device">طُلب تسجيل الدخول عبر رمز QR من جهاز آخر.</string>
     <string name="account_error_qr_login_outdated">خدمة تسجيل الدخول عبر رمز QR قديمة. أعد تطبيق إعدادات SQL لتسجيل دخول التلفاز.</string>
     <string name="account_error_qr_login_missing_setup">إعدادات الواجهة الخلفية لتسجيل الدخول عبر رمز QR مفقودة. قم بتحديث إعدادات SQL لتسجيل دخول التلفاز.</string>
     <string name="account_error_qr_login_misconfigured">رابط تسجيل الدخول عبر رمز QR غير مهيأ بشكل صحيح.</string>
-    <string name="account_error_qr_login_invalid_request">طلب تسجيل الدخول عبر رمز QR غير صالح. يرجى إعادة المحاولة.</string>
+    <string name="account_error_qr_login_invalid_request">طلب تسجيل الدخول عبر رمز QR غير صالح. أعد المحاولة.</string>
     <string name="account_error_no_internet">لا يوجد اتصال بالإنترنت.</string>
-    <string name="account_error_connection_timeout">انتهت مهلة الاتصال. يرجى المحاولة مرة أخرى.</string>
+    <string name="account_error_connection_timeout">انتهت مهلة الاتصال. حاول مرة أخرى.</string>
     <string name="account_error_connection_refused">تعذر الاتصال بالخادم.</string>
     <string name="account_error_not_authenticated">يرجى تسجيل الدخول أولاً.</string>
     <string name="account_error_service_unavailable">الخدمة غير متوفرة. يرجى المحاولة مرة أخرى لاحقاً.</string>
-    <string name="account_error_invalid_request">طلب غير صالح. يرجى التحقق من مدخلاتك.</string>
+    <string name="account_error_invalid_request">طلب غير صالح. تحقق من مدخلاتك.</string>
     <string name="account_error_unexpected">حدث خطأ غير متوقع.</string>
     <string name="experience_mode_switch_to_essential">التبديل إلى الإعدادات الأساسية</string>
     <string name="experience_mode_switch_to_essential_subtitle">إخفاء واجهات الإعداد المتقدمة دون تغيير اعداداتك المحفوظة.</string>
@@ -458,7 +458,7 @@
     <string name="experience_mode_switch_to_advanced_subtitle">إظهار واجهة العرض الكاملة، الملحقات، الخدمات المرتبطة، الفئات، المجموعات، وإعدادات الضبط.</string>
     <string name="experience_mode_confirm_essential_title">التبديل إلى الإعدادات الأساسية؟</string>
     <string name="experience_mode_confirm_advanced_title">التبديل إلى الإعدادات المتقدمة؟</string>
-    <string name="experience_mode_confirm_essential_subtitle">سيتم إخفاء واجهات الإعداد المتقدمة، لكن ستظل إعداداتك المحفوظة كما هي. يمكنك التبديل مرة أخرى في أي وقت.</string>
+    <string name="experience_mode_confirm_essential_subtitle">ستُخفى واجهات الإعداد المتقدمة، وتبقى إعداداتك المحفوظة كما هي، ويمكنك العودة متى شئت.</string>
     <string name="experience_mode_confirm_advanced_subtitle">هذا سيكشف عن واجهة الإعدادات الكاملة، بما في ذلك الإعدادات المتقدمة، الفئات، المجموعات، وعناصر تحكم الضبط.</string>
     <string name="network_speed_test_run">تشغيل اختبار السرعة</string>
     <string name="network_speed_test_running">جاري اختبار السرعة</string>
@@ -501,7 +501,7 @@
     <string name="settings_integrations_section">الخدمات المرتبطة</string>
     <string name="settings_integrations_section_subtitle">إدارة عمليات التكامل المتاحة</string>
     <string name="settings_tmdb_subtitle">عناصر التحكم في إثراء البيانات الوصفية</string>
-    <string name="settings_mdblist_subtitle">مصادر التقييمات الخارجية</string>
+    <string name="settings_mdblist_subtitle">مزوّدو التقييمات الخارجية</string>
     <string name="settings_animeskip_subtitle">تخطي مقدمة/نهاية الأنمي</string>
     <string name="settings_debrid_subtitle">مصادر الحسابات السحابية التجريبية</string>
 
@@ -771,7 +771,7 @@
     <string name="layout_landscape_posters_sub">إظهار جزء من الصف السفلي في العرض الحديث.</string>
     <string name="layout_preview_row">إظهار صف المعاينة</string>
     <string name="layout_preview_row_sub">إظهار معاينة جزئية للصف السفلي في التنسيق الحديث.</string>
-    <string name="layout_hero_catalogs">قوائم القسم المميز</string>
+    <string name="layout_hero_catalogs">قوائم المحتوى المميز</string>
     <string name="layout_hero_catalogs_sub">إختر قائمة واحدة أو أكثر لمحتوى القسم المميز.</string>
     <string name="layout_section_content">محتوى الرئيسية</string>
     <string name="layout_section_content_desc">التحكم في ما يظهر في الرئيسية والبحث.</string>
@@ -781,18 +781,18 @@
     <string name="layout_modern_sidebar_sub">تفعيل التنقل عبر شريط جانبي عائم.</string>
     <string name="layout_modern_sidebar_blur">تعتيم الشريط الحديث</string>
     <string name="layout_modern_sidebar_blur_sub">تفعيل تأثير التعتيم لأسطح الشريط الجانبي الحديث.</string>
-    <string name="layout_fullscreen_hero_backdrop">خلفية القسم المميز بملء الشاشة</string>
-    <string name="layout_fullscreen_hero_backdrop_sub">توسيع خلفية القسم المميز لتملأ الشاشة بأكملها.</string>
+    <string name="layout_fullscreen_hero_backdrop">خلفية المحتوى المميز بملء الشاشة</string>
+    <string name="layout_fullscreen_hero_backdrop_sub">توسيع خلفية المحتوى المميز لتملأ الشاشة بأكملها.</string>
     <string name="layout_classic_focus_gradient">تدرج لوني للعنصر المحدد</string>
     <string name="layout_classic_focus_gradient_sub">دمج ألوان العمل الفني في الجانب الأيمن من الصفحة الرئيسية الكلاسيكية.</string>
-    <string name="layout_show_hero">إظهار القسم المميز</string>
+    <string name="layout_show_hero">إظهار المحتوى المميز</string>
     <string name="layout_show_hero_sub">عرض شريط القسم المميز في أعلى الرئيسية.</string>
     <string name="layout_show_discover">إظهار "استكشاف" في البحث</string>
     <string name="layout_show_discover_sub">إظهار قسم "استكشاف" عندما يكون حقل البحث فارغاً.</string>
-    <string name="layout_discover_location_action">مكان "استكشاف"</string>
+    <string name="layout_discover_location_action">مكان استكشاف</string>
     <string name="layout_discover_location_dialog_title">مكان قسم "استكشاف"</string>
     <string name="layout_discover_location_in_search">إظهار في علامة تبويب البحث</string>
-    <string name="layout_discover_location_in_search_desc">يظهر قسم "استكشاف" داخل علامة تبويب البحث.</string>
+    <string name="layout_discover_location_in_search_desc">يظهر قسم استكشاف داخل علامة تبويب البحث.</string>
     <string name="layout_discover_location_in_sidebar">إظهار في القائمة الجانبية</string>
     <string name="layout_discover_location_in_sidebar_desc">إضافة علامة تبويب مستقلة لميزة "استكشاف" في القائمة الجانبية.</string>
     <string name="layout_poster_labels">إظهار عناوين البطاقات</string>
@@ -848,7 +848,7 @@
     <string name="layout_section_card_style_desc">ضبط عرض البطاقة وزوايا الانحناء.</string>
     <string name="layout_open">مفتوح</string>
     <string name="layout_closed">مغلق</string>
-    <string name="layout_trailer_location">موقع تشغيل الإعلان في العرض الحديث</string>
+    <string name="layout_trailer_location">موقع تشغيل الإعلان في الواجهة الحديثة</string>
     <string name="layout_trailer_location_sub">إختر أين يتم تشغيل معاينة الإعلان في الواجهة الحديثة.</string>
     <string name="layout_trailer_expanded_card">البطاقة الممتدة</string>
     <string name="layout_trailer_hero_media">القسم المميز</string>
@@ -892,7 +892,7 @@
     <string name="mdblist_metacritic_title">Metacritic</string>
     <string name="mdblist_metacritic_subtitle">عرض تقييم Metacritic</string>
     <string name="mdblist_dialog_title">مفتاح MDBList API</string>
-    <string name="mdblist_dialog_subtitle">أدخل مفتاح API الخاص بك لجلب التقييمات الخارجية</string>
+    <string name="mdblist_dialog_subtitle">أدخل مفتاح API لجلب التقييمات الخارجية</string>
     <string name="mdblist_dialog_placeholder">أدخل مفتاح MDBList API</string>
     <string name="mdblist_not_set">غير محدد</string>
     <string name="mdblist_invalid_api_key">مفتاح MDBList API غير صالح</string>
@@ -903,7 +903,7 @@
     <string name="debrid_cloud_library">المكتبة السحابية</string>
     <string name="debrid_cloud_library_description">تشغيل الملفات المحفوظة بحساباتك المرتبطة.</string>
     <string name="debrid_enable_title">جلب الروابط</string>
-    <string name="debrid_enable_subtitle">طلب روابط قابلة للتشغيل من الخدمة المتصلة عند الحاجة. قد يؤدي ذلك إلى إضافة العنصر إلى تلك الخدمة.</string>
+    <string name="debrid_enable_subtitle">طلب روابط قابلة للتشغيل من الخدمة المتصلة عند الحاجة. وقد يُضاف العنصر إلى تلك الخدمة.</string>
     <string name="debrid_resolve_with">جلب بواسطة</string>
     <string name="debrid_resolve_with_description">اختيار الحساب المستخدم لجلب الروابط.</string>
     <string name="debrid_add_key_first">اربط حساباً أولاً.</string>
@@ -1147,11 +1147,11 @@
     <string name="trakt_comments_subtitle">إظهار مراجعات Trakt في صفحات التفاصيل</string>
     <string name="trakt_comments_dialog_title">التعليقات</string>
     <string name="trakt_comments_dialog_subtitle">إختر ما إذا كانت صفحات التفاصيل ستعرض مراجعات Trakt عند اتصال حسابك.</string>
-    <string name="trakt_comments_now_shown">يتم الآن عرض مراجعات Trakt في صفحات التفاصيل</string>
+    <string name="trakt_comments_now_shown">تُعرض مراجعات Trakt الآن في صفحات التفاصيل</string>
     <string name="trakt_comments_now_hidden">تم الآن إخفاء مراجعات Trakt في صفحات التفاصيل</string>
-    <string name="trakt_more_like_this_source_title">مصدر "مقترحات مشابهة"</string>
+    <string name="trakt_more_like_this_source_title">مصدر مقترحات مشابهة</string>
     <string name="trakt_more_like_this_source_subtitle">إختر مصدر التوصيات في صفحات التفاصيل</string>
-    <string name="trakt_more_like_this_source_dialog_title">مصدر "مقترحات مشابهة"</string>
+    <string name="trakt_more_like_this_source_dialog_title">مصدر مقترحات مشابهة</string>
     <string name="trakt_more_like_this_source_dialog_subtitle">حدد مصدر التوصيات المعروضة بصفحة التفاصيل.</string>
     <string name="trakt_more_like_this_source_trakt">Trakt</string>
     <string name="trakt_more_like_this_source_tmdb">TMDB</string>
@@ -1282,7 +1282,7 @@
     <string name="essential_addon_setup_subtitle">ثبت اضافة واحدة لبدء المشاهدة. يمكنك تثبيت المزيد لاحقًا من خانة الاضافات.</string>
     <string name="essential_addon_show_qr">أظهر رمز QR</string>
     <!-- Collection editor fallbacks -->
-    <string name="collection_editor_no_trakt_lists_found">لم يتم العثور على قوائم Trakt</string>
+    <string name="collection_editor_no_trakt_lists_found">لا توجد قوائم Trakt</string>
     <string name="collection_editor_untitled_folder">بدون عنوان</string>
     <string name="collection_editor_untitled_collection">مجموعة بدون عنوان</string>
     <!-- AddonManagerScreen -->
@@ -1341,7 +1341,7 @@
 
     <!-- StreamScreen -->
     <string name="stream_retry">إعادة المحاولة</string>
-    <string name="stream_no_streams">لم يتم العثور على مصادر</string>
+    <string name="stream_no_streams">لا توجد مصادر</string>
     <string name="stream_no_streams_hint">حاول تثبيت المزيد من الإضافات للعثور على مصادر</string>
     <string name="stream_finding_source">جاري البحث عن مصدر</string>
     <string name="debrid_resolving_stream">جاري معالجة روابط ديبريد</string>
@@ -1370,7 +1370,7 @@
 
 
     <!-- PlayerScreen -->
-    <string name="player_no_external_player">لم يتم العثور على مشغل خارجي</string>
+    <string name="player_no_external_player">لا يوجد مشغل خارجي</string>
     <string name="player_loading_preparing">يتم تجهيز المصدر…</string>
     <string name="player_loading_detecting_format">يتم التعرف على صيغة المصدر…</string>
     <string name="player_loading_subtitles">جاري جلب الترجمات…</string>
@@ -1388,13 +1388,13 @@
     <string name="playback_show_loading_status">إظهار حالة التحميل</string>
     <string name="playback_show_loading_status_sub">عرض خطوات التقدم أثناء تهيئة المشغل.</string>
     <string name="player_sync_line">مزامنة السطر</string>
-    <string name="subtitle_timing_press_sync">اضغط «مزامنة» عند سماع سطر حوار.</string>
+    <string name="subtitle_timing_press_sync">اضغط زر مزامنة عند سماع سطر حوار.</string>
     <string name="subtitle_timing_sync_button">مزامنة</string>
     <string name="subtitle_timing_select_addon_first">اختر مسار ترجمة من إضافة أولًا.</string>
     <string name="subtitle_auto_sync_select_addon_track">اختر مسار ترجمة من إضافة لاستخدام المزامنة التلقائية.</string>
     <string name="subtitle_auto_sync_applied">تم تطبيق المزامنة: %1$s</string>
     <string name="subtitle_timing_loading">جارٍ تحميل أسطر الترجمة…</string>
-    <string name="subtitle_timing_no_lines_found">لم يتم العثور على أسطر ترجمة حول هذه اللحظة.</string>
+    <string name="subtitle_timing_no_lines_found">لا توجد أسطر ترجمة حول هذه اللحظة.</string>
     <string name="subtitle_timing_press_back_cancel">اضغط زر الرجوع للإلغاء</string>
     <string name="subtitle_timing_captured_at">تم الالتقاط عند %1$s</string>
     <string name="subtitle_timing_capturing">جارٍ الالتقاط…</string>
@@ -1563,11 +1563,11 @@
 
 
     <!-- SearchScreen -->
-    <string name="search_keyboard_hint">اضغط على "تم" في لوحة المفاتيح للبحث</string>
+    <string name="search_keyboard_hint">اضغط على زر تم في لوحة المفاتيح للبحث</string>
     <string name="search_placeholder">ابحث عن أفلام ومسلسلات</string>
     <string name="search_start_title">ابدأ البحث</string>
     <string name="search_start_subtitle">أدخل حرفين على الأقل</string>
-    <string name="search_start_subtitle_no_discover">ميزة "استكشاف" معطّلة. أدخل حرفين على الأقل</string>
+    <string name="search_start_subtitle_no_discover">ميزة استكشاف معطّلة. أدخل حرفين على الأقل</string>
     <string name="search_recent_title">سجل البحث</string>
     <string name="search_recent_clear">مسح السجل</string>
     <string name="search_voice_no_speech">لم يتم اكتشاف أي كلام. حاول مجددًا.</string>
@@ -1576,7 +1576,7 @@
     <string name="search_voice_unavailable">البحث الصوتي غير متاح على هذا الجهاز.</string>
     <string name="search_no_results_title">لا توجد نتائج</string>
     <string name="search_no_results_subtitle">جرّب البحث باستخدام كلمات رئيسية مختلفة</string>
-    <string name="search_error_no_catalogs">لم يتم العثور على قوائم قابلة للبحث في الإضافات المثبتة</string>
+    <string name="search_error_no_catalogs">لا توجد قوائم قابلة للبحث في الإضافات المثبتة</string>
 
     <!-- LibraryScreen -->
     <string name="library_syncing">جاري مزامنة مكتبة Trakt\u2026</string>
@@ -1645,7 +1645,7 @@
     <string name="library_syncing_library">جاري مزامنة المكتبة\u2026</string>
     <string name="library_type_all">الكل</string>
     <string name="library_empty_trakt_not_auth_title">حساب Trakt غير متصل</string>
-    <string name="library_empty_trakt_not_auth_subtitle">اربط حساب Trakt الخاص بك في الإعدادات لعرض مكتبة Trakt</string>
+    <string name="library_empty_trakt_not_auth_subtitle">اربط حساب Trakt في الإعدادات لعرض مكتبة Trakt</string>
     <string name="library_list_create_dialog_title">إنشاء قائمة</string>
     <string name="library_list_edit_dialog_title">تعديل القائمة</string>
     <string name="library_sync_btn">مزامنة</string>
@@ -1727,8 +1727,8 @@
     <!-- SyncCodeGenerateScreen -->
     <string name="sync_generate_title">إنشاء رمز مزامنة</string>
     <string name="sync_generate_subtitle">أنشئ رمز سري لحماية رمز المزامنة الخاص بك. شارك الرمز مع أجهزتك الأخرى.</string>
-    <string name="sync_generate_code_label">رمز المزامنة الخاص بك</string>
-    <string name="sync_generate_instruction">أدخل هذا الرمز ورمز الحماية الخاص بك على جهازك الآخر لربطهما.</string>
+    <string name="sync_generate_code_label">رمز المزامنة</string>
+    <string name="sync_generate_instruction">أدخل هذا الرمز ورمز الحماية على جهازك الآخر لربطهما.</string>
     <string name="sync_generate_done">تم</string>
     <string name="sync_generate_pin_label">إختر رمز حماية (من 4 إلى 8 خانات)</string>
     <string name="sync_generate_pin_placeholder">أدخل رمز الحماية</string>
@@ -1785,11 +1785,11 @@
     <string name="plugin_enabled">مفعل</string>
     <string name="plugin_disabled">معطل</string>
     <string name="plugin_no_repos">لم يتم إضافة مستودعات بعد.\nأضف مستودعاً للبدء.</string>
-    <string name="plugin_error_invalid_url">يرجى إدخال رابط (URL) صالح</string>
+    <string name="plugin_error_invalid_url">أدخل رابطًا (URL) صالحًا.</string>
     <string name="plugin_error_add_repo">فشل إضافة المستودع: %1$s</string>
     <string name="plugin_error_refresh">فشل التحديث: %1$s</string>
     <string name="plugin_error_test">فشل الاختبار: %1$s</string>
-    <string name="plugin_test_no_results">لم يتم العثور على نتائج</string>
+    <string name="plugin_test_no_results">لا توجد نتائج</string>
     <string name="plugin_test_found_streams">تم العثور على %1$d من مسارات البث</string>
     <string name="plugin_version">الإصدار %1$s</string>
 
@@ -1798,7 +1798,7 @@
     <string name="profile_selection_title">من المشاهد؟</string>
     <string name="profile_selection_subtitle">إختر ملفاً شخصياً للمتابعة</string>
     <string name="profile_selection_hint">استخدم أزرار الاتجاهات لاختيار ملف</string>
-    <string name="profile_selection_empty">لم يتم العثور على ملفات شخصية</string>
+    <string name="profile_selection_empty">لا توجد ملفات شخصية</string>
     <string name="profile_selection_primary_badge">أساسي</string>
     <string name="profile_selection_options_title">خيارات الملف الشخصي</string>
     <string name="profile_delete_confirm_title">حذف الملف الشخصي؟</string>
@@ -1856,7 +1856,7 @@
     <string name="discover_genre_default">افتراضي</string>
     <string name="discover_empty_no_catalog_title">إختر قائمة</string>
     <string name="discover_empty_no_catalog_subtitle">إختر قائمة للتصفح</string>
-    <string name="discover_empty_no_content_title">لم يتم العثور على محتوى</string>
+    <string name="discover_empty_no_content_title">لا يوجد محتوى</string>
     <string name="discover_empty_no_content_subtitle">جرب تصنيفاً أو فئة أخرى</string>
 
     <!-- ProfileSettingsContent -->
@@ -2324,12 +2324,12 @@
     <string name="player_track_subtitle_fallback">ملف الترجمة %1$d</string>
 
     <!-- Player runtime: error recovery -->
-    <string name="player_error_stream_blocked">\n\nمصدر البث محجوب أو مقيد. يرجى اختيار مصدر آخر.</string>
-    <string name="player_error_stream_removed">\n\nرابط البث منتهي الصلاحية أو تم حذفه. يرجى اختيار مصدر آخر.</string>
-    <string name="player_error_stream_expired">\n\nانتهت صلاحية رابط البث. يرجى اختيار مصدر آخر.</string>
+    <string name="player_error_stream_blocked">\n\nمصدر البث محجوب أو مقيد. جرّب مصدرًا آخر.</string>
+    <string name="player_error_stream_removed">\n\nرابط البث منتهي الصلاحية أو تم حذفه. جرّب مصدرًا آخر.</string>
+    <string name="player_error_stream_expired">\n\nانتهت صلاحية رابط البث. جرّب مصدرًا آخر.</string>
     <string name="player_error_stream_rate_limited">\n\nطلبات كثيرة جداً لمصدر البث. انتظر لحظة ثم حاول مجدداً.</string>
     <string name="player_error_stream_unavailable">\n\nخادم البث غير متوفر حالياً. يرجى اختيار مصدر آخر.</string>
-    <string name="player_error_source_invalid_content">خطأ في المصدر: أرسل مصدر البث محتوى غير صالح أو غير قابل للتشغيل. ربما انتهت صلاحية الرابط أو أرسل الخادم صفحة خطأ بدلًا من الفيديو.\n\nيرجى اختيار مصدر آخر. [%1$s]</string>
+    <string name="player_error_source_invalid_content">خطأ في المصدر: أرسل مصدر البث محتوى غير صالح أو غير قابل للتشغيل. ربما انتهت صلاحية الرابط أو أرسل الخادم صفحة خطأ بدلًا من الفيديو.\n\nجرّب مصدرًا آخر. [%1$s]</string>
     <string name="player_error_decoder">خطأ في فك التكويد (Decoder)</string>
     <string name="player_error_unsupported_format">يستخدم هذا البث تنسيقاً قد لا يدعمه جهازك. يرجى اختيار مصدر آخر. [%1$s]</string>
     <string name="player_error_initialize_failed">فشل تهيئة المشغل</string>
@@ -2338,10 +2338,10 @@
     <string name="player_error_torrent">خطأ في التورنت: %1$s</string>
     <string name="player_error_playback_fallback">خطأ في التشغيل</string>
     <!-- Subtitle timing recovery -->
-    <string name="subtitle_timing_file_no_lines">لم يتم العثور على أسطر ترجمة في هذا الملف.</string>
+    <string name="subtitle_timing_file_no_lines">لا توجد أسطر ترجمة في هذا الملف.</string>
     <string name="subtitle_timing_load_lines_failed">فشل تحميل أسطر الترجمة.</string>
     <string name="subtitle_download_failed_http">فشل تنزيل الترجمة (HTTP %1$d)</string>
-    <string name="subtitle_download_empty_content">الترجمة التي تم تنزيلها فارغة.</string>
+    <string name="subtitle_download_empty_content">الترجمة المنزَّلة فارغة.</string>
 
     <!-- Collection import errors -->
     <string name="collections_import_error_empty_input">الإدخال فارغ</string>
@@ -2369,7 +2369,7 @@
     <string name="library_list_updated">تم تحديث القائمة</string>
     <string name="library_error_save_list_failed">فشل حفظ القائمة</string>
     <string name="library_list_deleted">تم حذف القائمة</string>
-    <string name="library_error_delete_list_failed">فشل حذف القائمة</string>
+    <string name="library_error_delete_list_failed">تعذّر حذف القائمة</string>
     <string name="library_list_order_updated">تم تحديث ترتيب القوائم</string>
     <string name="library_error_reorder_lists_failed">فشل إعادة ترتيب القوائم</string>
     <string name="library_list_fallback_title">قائمة</string>
@@ -2446,7 +2446,7 @@
     <string name="network_error_unknown">حدث خطأ غير معروف في الشبكة</string>
 
     <!-- Network settings: fast.com errors -->
-    <string name="network_fast_error_script_path_missing">fast.com: لم يتم العثور على مسار السكريبت</string>
+    <string name="network_fast_error_script_path_missing">fast.com: مسار السكريبت غير موجود</string>
     <string name="network_fast_error_token_missing">fast.com: رمز التحقق (Token) مفقود في الحزمة</string>
 
     <!-- Torrent service / TorrServer binary errors -->
@@ -2571,7 +2571,7 @@
     <string name="advanced_nuvio_performance_mode">ذاكرة ExoPlayer الأصلية</string>
     <string name="advanced_nuvio_performance_mode_subtitle">يفعّل مخصص ذاكرة أصليًا عالي الأداء وذاكرة خارج الكومة وتحسينات شبكة لتشغيل أكثر سلاسة</string>
     <string name="advanced_playback_issue_reports">تقارير مشاكل التشغيل</string>
-    <string name="advanced_playback_issue_reports_subtitle">إظهار أزرار التقرير أثناء التشغيل والتحميل الطويل وأخطاء التشغيل</string>
+    <string name="advanced_playback_issue_reports_subtitle">إظهار أزرار التقرير أثناء التشغيل والتحميل المطوّل وأخطاء التشغيل</string>
     <string name="advanced_sentry_reports">تقارير أعطال Sentry</string>
     <string name="advanced_sentry_reports_subtitle">إرسال تقارير الأعطال وتعليقات التطبيق (ANR) مع سياق آمن. مفعّل افتراضيًا.</string>
     <string name="appearance_settings_style">نمط الإعدادات</string>
@@ -2604,13 +2604,13 @@
     <string name="cloud_library_search_label">البحث في المكتبة السحابية</string>
     <string name="collections_editor_tmdb_collection_fallback">مجموعة TMDB ‏%1$d</string>
     <string name="collections_editor_tmdb_without_companies">معرفات الشركات المستثناة</string>
-    <string name="collections_editor_tmdb_without_companies_helper">استثناء العناوين المرتبطة بأرقام هذه الشركات في TMDB.</string>
+    <string name="collections_editor_tmdb_without_companies_helper">استثنِ العناوين المرتبطة بأرقام هذه الشركات في TMDB.</string>
     <string name="collections_editor_tmdb_without_companies_placeholder">420</string>
     <string name="collections_editor_tmdb_without_genres">معرفات التصنيفات المستثناة</string>
-    <string name="collections_editor_tmdb_without_genres_helper">استثناء العناوين المطابقة لأرقام هذه التصنيفات في TMDB.</string>
+    <string name="collections_editor_tmdb_without_genres_helper">استثنِ العناوين المطابقة لأرقام هذه التصنيفات في TMDB.</string>
     <string name="collections_editor_tmdb_without_genres_placeholder">16 للرسوم المتحركة</string>
     <string name="collections_editor_tmdb_without_keywords">معرفات الكلمات المفتاحية المستثناة</string>
-    <string name="collections_editor_tmdb_without_keywords_helper">استثناء العناوين المطابقة لأرقام هذه الكلمات المفتاحية في TMDB.</string>
+    <string name="collections_editor_tmdb_without_keywords_helper">استثنِ العناوين المطابقة لأرقام هذه الكلمات المفتاحية في TMDB.</string>
     <string name="collections_editor_tmdb_without_keywords_placeholder">9715</string>
     <string name="collections_editor_tmdb_without_watch_providers">معرفات مزودي المشاهدة المستثناة</string>
     <string name="collections_editor_tmdb_without_watch_providers_helper">استثناء العناوين المتوفرة عبر أرقام مزودي المشاهدة هؤلاء في TMDB للمنطقة المحددة.</string>
@@ -2709,8 +2709,8 @@
     <string name="layout_cw_card_style_card">بطاقة</string>
     <string name="layout_cw_card_style_poster">ملصق</string>
     <string name="layout_cw_card_style_wide">عريض</string>
-    <string name="layout_cw_enabled">إظهار "متابعة المشاهدة"</string>
-    <string name="layout_cw_enabled_sub">إظهار صف "متابعة المشاهدة" في الشاشة الرئيسية.</string>
+    <string name="layout_cw_enabled">إظهار متابعة المشاهدة</string>
+    <string name="layout_cw_enabled_sub">إظهار صف متابعة المشاهدة في الشاشة الرئيسية.</string>
     <string name="layout_cw_sort_split_upcoming">صف منفصل للقادم</string>
     <string name="layout_cw_sort_split_upcoming_desc">نقل الحلقات التي لم تُعرض بعد إلى صف "القادم" المنفصل</string>
     <string name="layout_episode_ratings">تقييمات الحلقات</string>
@@ -2721,7 +2721,7 @@
     <string name="layout_ratings_hide">إخفاء</string>
     <string name="layout_ratings_hide_unwatched">إخفاء ما لم يُشاهد</string>
     <string name="layout_ratings_show">إظهار</string>
-    <string name="library_empty_simkl_not_auth_subtitle">اربط حساب Simkl الخاص بك في الإعدادات لعرض مكتبة Simkl</string>
+    <string name="library_empty_simkl_not_auth_subtitle">اربط حساب Simkl في الإعدادات لعرض مكتبة Simkl</string>
     <string name="library_empty_simkl_not_auth_title">Simkl غير متصل</string>
     <string name="library_filter_watched">تمت مشاهدته</string>
     <string name="library_sort_provider_order">ترتيب المزود</string>
@@ -2821,7 +2821,7 @@
     <string name="sentry_disable_dialog_title">إيقاف تقارير الأعطال؟</string>
     <string name="sentry_enable_dialog_subtitle">تساعد تقارير الأعطال في تحديد الأعطال الخاصة بالجهاز دون مطالبتك بإعادة إنتاج المشكلة بسجلات ADB.</string>
     <string name="sentry_enable_dialog_title">تفعيل تقارير الأعطال؟</string>
-    <string name="sentry_help_body">تُجمَّع التقارير حسب نسخة التطبيق وطراز الجهاز ونسخة أندرويد وأثر المكدس ليتم إصلاح أكثر الأعطال الحقيقية شيوعًا أولًا.</string>
+    <string name="sentry_help_body">تُجمَّع التقارير حسب نسخة التطبيق وطراز الجهاز ونسخة أندرويد وأثر المكدس ليُصلَح أكثر الأعطال الحقيقية شيوعًا أولًا.</string>
     <string name="sentry_help_title">كيف تساعد</string>
     <string name="sentry_keep_enabled">الإبقاء عليها مفعلة</string>
     <string name="sentry_not_sent_body">كلمات المرور، رموز الوصول، رموز التحديث، محتوى الطلبات، محتوى الاستجابات، الترويسات، الكوكيز، لقطات الشاشة، هرمية العرض، إعادة تشغيل الجلسة، التشخيصات الخام، وقيم الاستعلام أو الجزء من روابط البث.</string>
@@ -2834,7 +2834,7 @@
     <string name="server_options_connect_custom">الاتصال بخادم مخصص</string>
     <string name="server_options_content_description">خيارات الخادم</string>
     <string name="server_options_use_official">استخدام الخادم الرسمي</string>
-    <string name="settings_card_depth_apply_to">التطبيق على</string>
+    <string name="settings_card_depth_apply_to">يطبَّق على</string>
     <string name="settings_card_depth_coverage_full">المحيط كاملًا</string>
     <string name="settings_card_depth_coverage_half">نصف</string>
     <string name="settings_card_depth_coverage_top">الأعلى فقط</string>
@@ -3014,7 +3014,7 @@
     <string name="web_status_saved_streams">حُفظ. البثوث الجديدة ستستخدم هذه الإعدادات.</string>
     <string name="web_status_saving">جارٍ الحفظ\u2026</string>
     <string name="web_stream_badge_deleted">حُذف رابط الشارة.</string>
-    <string name="web_stream_badge_error_import_limit">يمكنك استيراد حتى %1$d رابط شارة.</string>
+    <string name="web_stream_badge_error_import_limit">يمكنك استيراد ما يصل إلى %1$d من روابط الشارات.</string>
     <string name="web_stream_badge_error_url_required">أدخل رابط JSON للشارة.</string>
     <string name="web_stream_badge_error_url_scheme">يجب أن يبدأ رابط الشارة بـ http:// أو https://.</string>
     <string name="web_stream_badge_import_error">فشل استيراد الشارة.</string>

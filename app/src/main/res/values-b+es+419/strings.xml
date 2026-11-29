@@ -3531,4 +3531,9 @@
     <string name="library_empty_local_hint">Cambia los filtros o guarda tus favoritos para verlos aquí.</string>
     <string name="library_empty_trakt_hint">Cambia los filtros o usa + en los detalles para agregar títulos a tu lista de seguimiento o a tus listas.</string>
     <string name="library_empty_simkl_hint">Cambia los filtros o usa + en los detalles para agregar títulos a un estado de Simkl.</string>
+    <string name="subtitle_style_customize_ass">Personalizar estilos ASS/SSA</string>
+    <string name="player_disc_titles">Títulos de discos</string>
+    <string name="player_disc_title_feature">Título principal · %1$d min</string>
+    <string name="player_disc_title_subtitles">Subtítulos %1$s</string>
+    <string name="player_disc_title_failed">Este título no se pudo reproducir.</string>
 </resources>

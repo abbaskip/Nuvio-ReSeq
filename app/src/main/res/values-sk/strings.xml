@@ -3146,7 +3146,7 @@
     <string name="update_waiting_for_stable">Ďalšiu stabilnú verziu dostanete hneď, ako bude k dispozícii</string>
 
     <string name="advanced_rgb565">Dekódovanie obrazu v RGB565</string>
-    <string name="advanced_rgb565_subtitle">Pre vhodné nepriehľadné obrázky použiť 16-bitovú farbu s nižšou pamäťovou náročnosťou.. Zmena tejto možnosti reštartuje aplikáciu.</string>
+    <string name="advanced_rgb565_subtitle">Pre vhodné nepriehľadné obrázky použiť 16-bitovú farbu s nižšou pamäťovou náročnosťou. Zmena tejto možnosti reštartuje aplikáciu.</string>
     <string name="audio_mpv_hi10p_gnext_sw_title">Softvérová záloha Hi10P G-NEXT (iba pre MPV)</string>
     <string name="audio_mpv_hi10p_gnext_sw_subtitle">Použiť softvérové dekódovanie G-NEXT, ak podrobnosti streamu identifikujú H.264 Hi10P. Štandardne vypnuté; zapnite iba vtedy, ak sa prehrávanie Hi10P zasekáva alebo zlyháva.</string>
     <string name="layout_hide_floating_pill">Skryť plávajúci indikátor</string>
@@ -3560,4 +3560,10 @@
     <string name="choose_watch_time">Vybrať čas</string>
     <string name="choose_past_watch_time">Vyberte platný čas v minulosti.</string>
     <string name="episodes_last_watch_mdblist_pending">Záznam o pozretí bol z tohto zariadenia odstránený. Čaká sa na potvrdenie od MDBList.</string>
+    <string name="subtitle_style_customize_ass">Prispôsobiť štýlovanie ASS/SSA</string>
+    <string name="player_disc_titles">Tituly disku</string>
+    <string name="player_disc_title_feature">Film · %1$d min</string>
+    <string name="player_disc_title_extra">Bonus · %1$d min</string>
+    <string name="player_disc_title_subtitles">Titulky %1$s</string>
+    <string name="player_disc_title_failed">Tento titul sa nepodarilo prehrať</string>
 </resources>

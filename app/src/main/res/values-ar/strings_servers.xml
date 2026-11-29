@@ -12,7 +12,7 @@
     <string name="plex_servers_subtitle">لقد قمت بتسجيل الدخول إلى Plex باسم %1$s.</string>
     <string name="plex_servers_finding">جارٍ العثور على خوادمك...</string>
     <string name="plex_servers_checking">جارٍ التحقق من كيفية الوصول إلى كل خادم...</string>
-    <string name="plex_servers_none">لا يوجد Plex Media Server متاح لهذا الحساب.</string>
+    <string name="plex_servers_none">لا يتوفر Plex Media Server لهذا الحساب.</string>
     <string name="plex_server_owned">الخادم الخاص بك</string>
     <string name="plex_server_shared">تمت مشاركتها معك</string>
     <string name="plex_reach_local">الشبكة المنزلية</string>

@@ -135,7 +135,7 @@
     <string name="error_stream_tried_issues">Extensões de fontes testadas: %1$s. Não foi possível carregar as fontes para id=%2$s (type=%3$s). Problemas: %4$s.</string>
     <string name="continue_watching">Continuar a ver</string>
     <string name="cw_upcoming">Em breve</string>
-    <string name="cw_next_up">A seguir</string>
+    <string name="cw_next_up">Próximo</string>
     <string name="cw_next_up_short">Seguinte</string>
     <string name="cw_new_episode">Novo episódio</string>
     <string name="cw_new_episode_short">Novo</string>
@@ -287,7 +287,7 @@
     <string name="movie_status_continuing">Em exibição</string>
     <string name="movie_status_current">Atual</string>
     <string name="movie_status_cancelled">Cancelado</string>
-    <string name="movie_status_released">Estreado</string>
+    <string name="movie_status_released">Exibido</string>
     <string name="movie_status_planned">Planeado</string>
     <string name="movie_status_rumored">Rumor</string>
     <string name="movie_status_in_production">Em produção</string>
@@ -799,7 +799,7 @@
     <string name="layout_cw_sort_default">Predefinida</string>
     <string name="layout_cw_sort_default_desc">Ordenar todos os itens pelos mais recentes</string>
     <string name="layout_cw_sort_streaming">Estilo streaming</string>
-    <string name="layout_cw_sort_streaming_desc">Itens já estreados primeiro, próximas estreias no fim</string>
+    <string name="layout_cw_sort_streaming_desc">Itens já exibidos primeiro, próximas estreias no fim</string>
     <string name="layout_trailer_button">Mostrar botão de trailer</string>
     <string name="layout_trailer_button_sub">Mostrar botão de trailer na página de detalhes (apenas quando disponível).</string>
     <string name="layout_prefer_external_meta">Preferir metadados de extensão externa</string>
@@ -1953,15 +1953,15 @@
     <string name="collections_confirm_import">Confirmar importação</string>
     <string name="collections_folder_count">%1$d pasta(s)</string>
     <!-- Collection Editor -->
-    <string name="collections_editor_row_title">Título da fila</string>
+    <string name="collections_editor_row_title">Título da linha</string>
     <string name="collections_editor_save">Guardar</string>
     <string name="collections_editor_backdrop">Imagem de fundo</string>
-    <string name="collections_editor_pin_above">Afixar acima dos catálogos</string>
-    <string name="collections_editor_pin_above_desc">Mostrar esta coleção acima de todos os catálogos normais do Início. Várias coleções afixadas seguem a ordem de criação das coleções.</string>
+    <string name="collections_editor_pin_above">Fixar acima dos catálogos</string>
+    <string name="collections_editor_pin_above_desc">Mostrar esta coleção acima de todos os catálogos normais do ecrã inicial. Várias coleções fixadas seguem a ordem de criação da coleção.</string>
     <string name="collections_editor_focus_glow">Brilho de foco</string>
-    <string name="collections_editor_focus_glow_desc">Usar o brilho nativo da TV nos cartões de catálogo personalizados do ecrã inicial desta coleção</string>
+    <string name="collections_editor_focus_glow_desc">Utilizar o brilho nativo da TV nos cartões de catálogo personalizados desta coleção no ecrã inicial</string>
     <string name="collections_editor_view_mode">Modo de visualização</string>
-    <string name="collections_editor_show_all_tab">Mostrar separador \"Todos\"</string>
+    <string name="collections_editor_show_all_tab">Mostrar separador \"Tudo\"</string>
     <string name="collections_editor_show_all_tab_desc">Combinar todos os catálogos num único separador</string>
     <string name="collections_editor_folders">Pastas</string>
     <string name="collections_editor_add_folder">Adicionar pasta</string>
@@ -2775,7 +2775,7 @@
     <string name="playback_section_player_title_desc">Leitor predefinido, motor interno e alternativa em caso de erro.</string>
     <string name="playback_section_stream_selection">Seleção de fonte</string>
     <string name="playback_section_stream_selection_desc">Como uma fonte é escolhida quando primes reproduzir.</string>
-    <string name="playback_section_up_next">A seguir</string>
+    <string name="playback_section_up_next">Próximo</string>
     <string name="playback_section_up_next_desc">Reprodução automática do episódio seguinte e sugestões após a reprodução.</string>
     <string name="playback_section_skip">Ignorar segmentos</string>
     <string name="playback_section_skip_desc">Ignorar introduções, resumos e créditos.</string>

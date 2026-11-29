@@ -741,7 +741,7 @@
     <string name="playback_external_player_label">Lecteur externe</string>
     <string name="playback_afr_mode">Adaptation de la fréquence d’images</string>
     <string name="playback_dv_hdr_label">Dolby Vision et HDR</string>
-    <string name="playback_mpv_decoding_label">Décodage MPV</string>
+    <string name="playback_mpv_decoding_label">Décodage mpv</string>
     <string name="playback_network_label">Réseau</string>
     <string name="sub_languages_label">Langues</string>
     <string name="sub_style_label">Style</string>
@@ -774,14 +774,14 @@
     <string name="playback_player_ask">Demander à chaque fois</string>
     <string name="playback_internal_player_engine">Moteur interne</string>
     <string name="playback_engine_exoplayer">ExoPlayer</string>
-    <string name="playback_engine_mvplayer">Libmpv (bêta)</string>
+    <string name="playback_engine_mvplayer">libmpv (bêta)</string>
     <string name="playback_auto_switch_internal_player_on_error">Changer automatiquement de moteur en cas d’erreur au démarrage</string>
     <string name="playback_auto_switch_internal_player_on_error_sub">Si le démarrage du flux échoue, bascule automatiquement entre ExoPlayer et libmpv.</string>
     <string name="playback_release_decoder_on_background">Libérer le décodeur en arrière-plan</string>
     <string name="playback_release_decoder_on_background_sub">Libérer le décodeur vidéo lorsque Nuvio passe en arrière-plan. À activer si la lecture échoue avec une erreur de décodeur après le retour dans l’application. Le lecteur se recharge au retour, y compris après l’économiseur d’écran</string>
     <string name="playback_external_forward_subtitles">Transmettre les sous-titres au lecteur externe</string>
     <string name="playback_external_forward_subtitles_sub">Récupère les sous-titres dans votre langue préférée depuis les addons et les transmet au lecteur externe.</string>
-    <string name="playback_external_send_skip_segments">Envoyer les repères d’intro et d’outro</string>
+    <string name="playback_external_send_skip_segments">Envoyer les repères temporels d’intro et d’outro</string>
     <string name="playback_external_send_skip_segments_sub">Transmet au lecteur externe les repères de saut d’intro et d’outro obtenus, pour un saut automatique. Ne fonctionne qu’avec les lecteurs compatibles&#160;; les autres l’ignorent.</string>
     <string name="playback_section_subtitles">Sous-titres</string>
     <string name="playback_section_subtitles_desc">Langue, style et mode de rendu.</string>
@@ -804,7 +804,7 @@
     <string name="playback_player_external_desc">Toujours ouvrir les flux dans une application externe</string>
     <string name="playback_player_ask_desc">Choisir le lecteur à chaque fois</string>
     <string name="playback_player_auto">Auto (le mieux adapté au contenu)</string>
-    <string name="playback_player_auto_desc">ExoPlayer pour les films et les séries · MPV pour les animés</string>
+    <string name="playback_player_auto_desc">ExoPlayer pour les films et les séries · mpv pour les animés</string>
     <string name="playback_engine_exoplayer_desc">Meilleure compatibilité avec les fonctionnalités actuelles de Nuvio ReSeq.</string>
     <string name="playback_engine_mvplayer_desc">Utilise libmpv avec les commandes OSD de Nuvio ReSeq. Expérimental.</string>
 
@@ -885,9 +885,9 @@
     <string name="dv7_libdovi_mode_3_sub" translatable="false">Convert Profile 5 (DV5) streams to Profile 8.1. Same conversion the Convert DV5 to DV8.1 toggle uses.</string>
     <string name="dv7_libdovi_mode_4_title" translatable="false">Mode 4 — 8.4 (static)</string>
     <string name="dv7_libdovi_mode_4_sub" translatable="false">Convert to static profile 8.4.</string>
-    <string name="audio_mpv_hi10p_gnext_sw_title">Repli logiciel G-NEXT pour Hi10P (MPV uniquement)</string>
+    <string name="audio_mpv_hi10p_gnext_sw_title">Repli logiciel G-NEXT pour Hi10P (mpv uniquement)</string>
     <string name="audio_mpv_hi10p_gnext_sw_subtitle">Utilise le décodage logiciel G-NEXT lorsque les détails du flux identifient du H.264 Hi10P. Désactivé par défaut&#160;; à activer uniquement si la lecture Hi10P se fige ou échoue.</string>
-    <string name="audio_mpv_hwdec_title">Décodage matériel (MPV uniquement)</string>
+    <string name="audio_mpv_hwdec_title">Décodage matériel (mpv uniquement)</string>
     <string name="audio_mpv_hwdec_dialog_subtitle">Choisissez comment libmpv doit utiliser les décodeurs matériels.</string>
     <string name="audio_mpv_hwdec_legacy_direct_copy">Ancien mode (direct -&gt; copy)</string>
     <string name="audio_mpv_hwdec_legacy_direct_copy_desc">Comportement par défaut précédent&#160;: essaie d’abord le décodage matériel direct, puis le copy-back.</string>
@@ -1884,7 +1884,7 @@
     <string name="player_subtitle_delay">Délai des sous-titres</string>
     <string name="player_error_title">Erreur de lecture</string>
     <string name="player_go_back">Retour</string>
-    <string name="player_switch_to_mpv">Passer au lecteur MPV</string>
+    <string name="player_switch_to_mpv">Passer au lecteur mpv</string>
     <string name="player_report_issue">Signaler un problème</string>
     <string name="player_report_issue_sending">Envoi du rapport de lecture…</string>
     <string name="player_report_issue_sending_button">Envoi en cours…</string>
@@ -3539,4 +3539,10 @@
     <string name="choose_watch_time">Choisir l’heure</string>
     <string name="choose_past_watch_time">Choisissez un moment valide dans le passé.</string>
     <string name="episodes_last_watch_mdblist_pending">Le visionnage a été supprimé de cet appareil. En attente de confirmation de MDBList.</string>
+    <string name="subtitle_style_customize_ass">Personnaliser le style ASS/SSA</string>
+    <string name="player_disc_titles">Titres du disque</string>
+    <string name="player_disc_title_feature">Film principal · %1$d min</string>
+    <string name="player_disc_title_extra">Bonus · %1$d min</string>
+    <string name="player_disc_title_subtitles">Sous-titres %1$s</string>
+    <string name="player_disc_title_failed">Ce titre n’a pas pu être lu</string>
 </resources>

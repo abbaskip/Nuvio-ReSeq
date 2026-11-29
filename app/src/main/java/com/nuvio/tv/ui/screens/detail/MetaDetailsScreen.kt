@@ -477,6 +477,18 @@ fun MetaDetailsScreen(
     val playbackAvailability = LocalPlaybackAvailability.current
     val chooseWatchedDate = com.nuvio.tv.ui.components.rememberWatchedDatePicker()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var confirmSeriesRemoval by rememberSaveable(uiState.meta?.id) { mutableStateOf(false) }
+    LaunchedEffect(uiState.seriesFullyWatched) { if (uiState.seriesFullyWatched != true) confirmSeriesRemoval = false }
+    if (confirmSeriesRemoval && uiState.seriesFullyWatched == true) {
+        com.nuvio.tv.ui.components.NuvioDialog(onDismiss = { confirmSeriesRemoval = false },
+            title = stringResource(R.string.hero_mark_unwatched), subtitle = uiState.meta?.name) {
+            androidx.tv.material3.Button(onClick = { confirmSeriesRemoval = false }) { Text(stringResource(R.string.action_cancel)) }
+            androidx.tv.material3.Button(onClick = {
+                confirmSeriesRemoval = false
+                uiState.meta?.let { viewModel.onEvent(MetaDetailsEvent.OnSetSeriesWatched(it.id, null)) }
+            }) { Text(stringResource(R.string.action_remove_anyway)) }
+        }
+    }
     val posterCardCornerRadiusDp by viewModel.posterCardCornerRadiusDp.collectAsStateWithLifecycle()
     val effectiveAutoplayEnabled by viewModel.effectiveAutoplayEnabled.collectAsStateWithLifecycle(
         initialValue = false
@@ -977,7 +989,8 @@ fun MetaDetailsScreen(
                     showFullReleaseDate = uiState.showFullReleaseDate,
                     overallRatingsVisibility = uiState.overallRatingsVisibility,
                     detailImdbRatingsVisibility = uiState.detailImdbRatingsVisibility,
-                    isMovieWatched = uiState.isMovieWatched,
+                    seriesFullyWatched = uiState.seriesFullyWatched,
+                    isMovieWatched = uiState.seriesFullyWatched ?: uiState.isMovieWatched,
                     isMovieWatchedPending = uiState.isMovieWatchedPending,
                     moreLikeThis = uiState.moreLikeThis,
                     moreLikeThisSource = uiState.moreLikeThisSource,
@@ -1059,7 +1072,11 @@ fun MetaDetailsScreen(
                     onToggleLibrary = { viewModel.onEvent(MetaDetailsEvent.OnToggleLibrary) },
                     onLibraryLongPress = { viewModel.onEvent(MetaDetailsEvent.OnLibraryLongPress) },
                     onToggleMovieWatched = {
-                        if (uiState.isMovieWatched) viewModel.onEvent(MetaDetailsEvent.OnToggleMovieWatched(null))
+                        if (uiState.seriesFullyWatched == true) confirmSeriesRemoval = true
+                        else if (uiState.seriesFullyWatched == false) {
+                            val seriesId = uiState.meta?.id
+                            if (seriesId != null) chooseWatchedDate { viewModel.onEvent(MetaDetailsEvent.OnSetSeriesWatched(seriesId, it)) }
+                        } else if (uiState.isMovieWatched) viewModel.onEvent(MetaDetailsEvent.OnToggleMovieWatched(null))
                         else chooseWatchedDate { viewModel.onEvent(MetaDetailsEvent.OnToggleMovieWatched(it)) }
                     },
                     onRemoveWatch = viewModel::removeEpisodeWatch,
@@ -1332,6 +1349,7 @@ private fun MetaDetailsContent(
     showFullReleaseDate: Boolean,
     overallRatingsVisibility: HomeImdbRatingsVisibility,
     detailImdbRatingsVisibility: DetailImdbRatingsVisibility,
+    seriesFullyWatched: Boolean?,
     isMovieWatched: Boolean,
     isMovieWatchedPending: Boolean,
     moreLikeThis: List<MetaPreview>,
@@ -2631,6 +2649,7 @@ private fun MetaDetailsContent(
                         isInLibrary = isInLibrary,
                         onToggleLibrary = onToggleLibrary,
                         onLibraryLongPress = onLibraryLongPress,
+                        canToggleSeries = seriesFullyWatched != null,
                         isMovieWatched = isMovieWatched,
                         isMovieWatchedPending = isMovieWatchedPending,
                         onToggleMovieWatched = onToggleMovieWatched,

@@ -724,6 +724,7 @@ private fun CatalogDetail(profile: Int, initial: String?, preview: String, id: S
         else Toast.makeText(context, TRAILER_DATA_MESSAGE, Toast.LENGTH_SHORT).show()
     }
     var comments by rememberSaveable { mutableStateOf(false) }
+    var confirmSeriesRemoval by rememberSaveable(id) { mutableStateOf(false) }
     var shuffle by rememberSaveable { mutableStateOf(false) }
     var addToMix by rememberSaveable { mutableStateOf(false) }
     val airing = remember(meta, guideNumber, guideSubtitle) { meta?.let { guideEpisode(it.videos, guideNumber, guideSubtitle) } }
@@ -836,6 +837,13 @@ private fun CatalogDetail(profile: Int, initial: String?, preview: String, id: S
                     MediaIconAction(if (saved) "Remove from library" else "Add to library", if (saved) Icons.Default.BookmarkRemove else Icons.Default.BookmarkAdd) {
                     if (!state.defaultLibraryTogglePending) vm.onEvent(MetaDetailsEvent.OnToggleLibrary)
                 } }
+                if (!movie && state.seriesFullyWatched != null) item {
+                    if (state.seriesFullyWatched == true) MediaIconAction("Mark series unwatched", Icons.Default.RemoveDone,
+                        showLabel = true, enabled = !state.isMovieWatchedPending) { confirmSeriesRemoval = true }
+                    else MarkWatchedAction("Mark series watched", meta.name, enabled = !state.isMovieWatchedPending) {
+                        vm.onEvent(MetaDetailsEvent.OnSetSeriesWatched(meta.id, it))
+                    }
+                }
                 if (movie) item {
                     if (state.isMovieWatched) MediaIconAction("Mark unwatched", Icons.Default.RemoveDone, showLabel = true,
                         enabled = !state.isMovieWatchedPending) { vm.onEvent(MetaDetailsEvent.OnToggleMovieWatched(null)) }
@@ -923,6 +931,13 @@ private fun CatalogDetail(profile: Int, initial: String?, preview: String, id: S
         state.pickerError?.let { Label(it) }
         Action("Save lists") { if (!state.pickerPending) vm.onEvent(MetaDetailsEvent.OnPickerSave) }
     }
+    LaunchedEffect(state.seriesFullyWatched) { if (state.seriesFullyWatched != true) confirmSeriesRemoval = false }
+    if (confirmSeriesRemoval && state.seriesFullyWatched == true) AlertDialog(onDismissRequest = { confirmSeriesRemoval = false },
+        title = { Label("Mark series unwatched?") }, text = { Label(state.meta?.name.orEmpty()) },
+        confirmButton = { Action("Mark unwatched") {
+            confirmSeriesRemoval = false
+            state.meta?.let { vm.onEvent(MetaDetailsEvent.OnSetSeriesWatched(it.id, null)) }
+        } }, dismissButton = { Action("Cancel") { confirmSeriesRemoval = false } })
     if (state.removalConfirmations.isNotEmpty()) AlertDialog(onDismissRequest = { vm.onEvent(MetaDetailsEvent.OnRemovalCancelled) },
         title = { Label("Remove from tracking list?") },
         confirmButton = { Action("Remove") { vm.onEvent(MetaDetailsEvent.OnRemovalConfirmed) } },

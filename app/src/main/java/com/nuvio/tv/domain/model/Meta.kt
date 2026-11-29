@@ -63,6 +63,18 @@ data class Meta(
     fun watchableEpisodes(): List<Video> = videos.watchableEpisodes()
 }
 
+/** Bulk history writes need one unambiguous catalogue episode per coordinate. */
+internal fun Meta.supportsSeriesWatchAction(episodes: List<Video>): Boolean {
+    if (apiType !in setOf("series", "tv") || episodes.isEmpty() || episodeOrder != null) return false
+    val coordinates = mutableSetOf<Pair<Int, Int>>()
+    return episodes.all { video ->
+        val season = video.season
+        val number = video.episode
+        video.episodeIdentity == null && video.id.isNotBlank() && season != null && number != null &&
+            coordinates.add(season to number)
+    }
+}
+
 fun List<Video>.watchableEpisodes(): List<Video> {
     // Android clones timezone rules when creating a default clock. Reuse one snapshot
     // for the whole catalogue instead of allocating those rules for every episode.

@@ -30,6 +30,7 @@ import com.nuvio.tv.domain.model.ListMembershipChanges
 import com.nuvio.tv.core.tracking.TrackingMembershipRemovalConfirmation
 import com.nuvio.tv.core.tracking.toggleTrackingMembershipSelection
 import com.nuvio.tv.domain.model.Meta
+import com.nuvio.tv.domain.model.supportsSeriesWatchAction
 import com.nuvio.tv.domain.model.displaySeason
 import com.nuvio.tv.domain.model.displayEpisode
 import com.nuvio.tv.domain.model.hasResolvedSource
@@ -171,6 +172,7 @@ class MetaDetailsViewModel @Inject constructor(
     private var trailerHasPlayed = false
     private var trailerHandoffActive = false
     private var handoffTrailerYoutubeKey: String? = null
+    private var watchedEpisodesContentId: String? = null
     private var suppressSeasonAutoSwitch = false
 
     private var isPlayButtonFocused = false
@@ -394,6 +396,7 @@ class MetaDetailsViewModel @Inject constructor(
             is MetaDetailsEvent.OnSharedTrailerSelected -> handleSharedTrailerSelected(event.trailer)
             MetaDetailsEvent.OnDismissSharedTrailer -> dismissSharedTrailerOverlay()
             MetaDetailsEvent.OnRetrySharedTrailer -> retrySharedTrailer()
+            is MetaDetailsEvent.OnSetSeriesWatched -> setSeriesWatched(event.contentId, event.watchedAt)
             is MetaDetailsEvent.OnToggleMovieWatched -> toggleMovieWatched(event.watchedAt)
             is MetaDetailsEvent.OnToggleEpisodeWatched -> toggleEpisodeWatched(event.video, event.watchedAt)
             is MetaDetailsEvent.OnMarkSeasonWatched -> markSeasonWatched(event.season, event.watchedAt)
@@ -601,7 +604,7 @@ class MetaDetailsViewModel @Inject constructor(
                     // Remove optimistic unmarks — episodes the user just batch-unmarked
                     // that may still linger in localWatched/fromProgress briefly.
                     merged -= _optimisticUnmarks
-                    if (videos.isNullOrEmpty()) return@combine merged
+                    if (videos.isNullOrEmpty()) return@combine cid to merged
                     for (video in videos) {
                         val s = video.season ?: continue
                         val e = video.episode ?: continue
@@ -616,11 +619,12 @@ class MetaDetailsViewModel @Inject constructor(
                         )
                         if (isWatched) merged += key else merged -= key
                     }
-                    merged as Set<Pair<Int, Int>>
+                    cid to merged.toSet()
                 }
             }
                 .distinctUntilChanged()
-                .collectLatest { watchedSet ->
+                .collectLatest { (cid, watchedSet) ->
+                watchedEpisodesContentId = cid
                 _uiState.update { state ->
                     if (state.watchedEpisodes == watchedSet) {
                         state
@@ -1913,7 +1917,10 @@ class MetaDetailsViewModel @Inject constructor(
         if (!isSeries) return
 
         val episodes = meta.watchableEpisodes()
-        if (episodes.isEmpty()) return
+        if (episodes.isEmpty()) {
+            _uiState.update { it.copy(seriesFullyWatched = null) }
+            return
+        }
 
         val watchedEpisodes = _uiState.value.watchedEpisodes
         val progressMap = _uiState.value.episodeProgressMap
@@ -1922,6 +1929,9 @@ class MetaDetailsViewModel @Inject constructor(
             val key = video.season!! to video.episode!!
             key in watchedEpisodes || progressMap[key]?.isCompleted() == true
         }
+
+        val seriesAction = allWatched.takeIf { watchedEpisodesContentId == contentId && meta.supportsSeriesWatchAction(episodes) }
+        _uiState.update { if (it.seriesFullyWatched == seriesAction) it else it.copy(seriesFullyWatched = seriesAction) }
 
         val current = watchedSeriesStateHolder.fullyWatchedSeriesIds.value
         val allIds = buildSet {
@@ -2249,6 +2259,45 @@ class MetaDetailsViewModel @Inject constructor(
             )
         }
         showMessage(localizedContext.getString(R.string.detail_lists_updated))
+    }
+
+    private fun setSeriesWatched(contentId: String, watchedAt: Long?) {
+        val state = _uiState.value
+        val meta = state.meta?.takeIf { it.id == contentId } ?: return
+        if (watchedEpisodesContentId != _effectiveContentId.value || state.seriesFullyWatched != (watchedAt == null) || state.isMovieWatchedPending ||
+            state.episodeWatchedPendingKeys.isNotEmpty()) return
+        val episodes = meta.watchableEpisodes()
+        if (!meta.supportsSeriesWatchAction(episodes)) return
+        fun watched(video: Video): Boolean {
+            val key = video.season!! to video.episode!!
+            return key in state.watchedEpisodes || state.episodeProgressMap[key]?.isCompleted() == true
+        }
+        if (watchedAt == null && !episodes.all(::watched)) return
+        val targets = episodes.filter { watched(it) == (watchedAt == null) }
+        if (targets.isEmpty()) return
+        val cid = _effectiveContentId.value
+        val pid = profileManager.activeProfileId.value
+        _uiState.update { it.copy(isMovieWatchedPending = true) }
+        viewModelScope.launch {
+            try {
+                if (profileManager.activeProfileId.value != pid || _effectiveContentId.value != cid) return@launch
+                if (watchedAt != null) {
+                    val marks = targets.map { buildCompletedEpisodeProgress(meta, it, watchedAt) }
+                    watchProgressRepository.markAsCompletedBatch(marks, watchedAt.takeIf { com.nuvio.tv.BuildConfig.FLAVOR == "mobile" })
+                } else {
+                    watchProgressRepository.removeFromHistoryBatch(cid, resolveFallbackVideoId(),
+                        targets.map { Triple(it.season!!, it.episode!!, it.id) })
+                }
+                showMessage(localizedContext.getString(if (watchedAt == null) R.string.detail_marked_episodes_unwatched
+                    else R.string.detail_marked_episodes_watched, targets.size))
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                showMessage(error.message ?: localizedContext.getString(R.string.detail_error_update_watched_failed), isError = true)
+            } finally {
+                _uiState.update { it.copy(isMovieWatchedPending = false) }
+            }
+        }
     }
 
     private fun toggleMovieWatched(watchedAt: Long?) {

@@ -22,6 +22,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class UsenetConcurrencyTest {
+    @Test fun hudShowsOnlyFetchedArticlesAndTheFirstRangeWaitForThisSession() {
+        val trace = UsenetStartupTrace { }
+        assertEquals(UsenetTransferStats(0, 0, null), trace.snapshot())
+        trace.add("demand")
+        trace.add("speculative", 2)
+        trace.add("hits", 7)
+        trace.add("bytes", 1536)
+        trace.firstGet(12_800_000)
+        assertEquals(UsenetTransferStats(3, 1536, 12), trace.snapshot())
+        assertEquals(UsenetTransferStats(0, 0, null), UsenetStartupTrace { }.snapshot())
+    }
+
     private class Provider(private val total: Int = 40, private val hold: Set<Int> = emptySet(),
                            private val unavailable: Boolean = false) : Closeable {
         private val listener = ServerSocket(0, 24, InetAddress.getByName("127.0.0.1"))

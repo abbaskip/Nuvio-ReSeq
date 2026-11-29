@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.core.usenet.UsenetPlayback
 import android.content.Context
 import android.net.TrafficStats
 import android.os.Build
@@ -116,7 +117,15 @@ internal fun PlayerDebugStatsOverlay(
                 )
             }
             val type = DebugStat("type", viewModel.getStreamTypeLabel())
-            stats = listOf(type) + withContext(Dispatchers.IO) { sampler.sample(snapshot) }
+            stats = buildList {
+                add(type)
+                UsenetPlayback.transferStats(viewModel.getCurrentStreamUrl())?.let { transfer ->
+                    add(DebugStat("NNTP articles", transfer.fetchedArticles.toString()))
+                    add(DebugStat("NNTP decoded", android.text.format.Formatter.formatShortFileSize(context, transfer.decodedBytes)))
+                    transfer.firstReadMs?.let { add(DebugStat("First range wait", "$it ms")) }
+                }
+                addAll(withContext(Dispatchers.IO) { sampler.sample(snapshot) })
+            }
             delay(1000L)
         }
     }

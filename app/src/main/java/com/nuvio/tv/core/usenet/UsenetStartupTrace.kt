@@ -22,6 +22,8 @@ internal data class UsenetMemoryProfile(val cacheBytes: Int, val window: Int, va
     }
 }
 
+internal data class UsenetTransferStats(val fetchedArticles: Long, val decodedBytes: Long, val firstReadMs: Long?)
+
 /** Only fixed stage labels and numeric counters reach logcat. Never include exception text. */
 internal class UsenetStartupTrace(private val log: (String) -> Unit = { android.util.Log.i("UsenetStartup", it); Unit }) {
     private val start = System.nanoTime()
@@ -47,5 +49,15 @@ internal class UsenetStartupTrace(private val log: (String) -> Unit = { android.
             marks.entries.joinToString(" ") { "${it.key}=${it.value}ms" } + " " +
             counts.entries.joinToString(" ") { "${it.key}=${it.value}" })
     }
-    fun firstGet(waitNanos: Long) { log("first_get_wait=${waitNanos / 1_000_000}ms") }
+    private var firstReadMs: Long? = null
+    @Synchronized fun snapshot() = UsenetTransferStats(
+        (counts["demand"] ?: 0L) + (counts["speculative"] ?: 0L),
+        counts["bytes"] ?: 0L,
+        firstReadMs
+    )
+
+    @Synchronized fun firstGet(waitNanos: Long) {
+        firstReadMs = waitNanos / 1_000_000
+        log("first_get_wait=${firstReadMs}ms")
+    }
 }

@@ -36,6 +36,7 @@ internal object UsenetPlayback {
     }
 
     fun originalStream(url: String): Stream? = synchronized(sessions) { originalStreams[url] }
+    fun transferStats(url: String): UsenetTransferStats? = synchronized(sessions) { sessions[url] }?.transferStats()
     fun hasSession(url: String): Boolean = synchronized(sessions) { sessions.containsKey(url) }
     private val cleanup by lazy {
         Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "Usenet session cleanup").apply { isDaemon = true } }.apply {

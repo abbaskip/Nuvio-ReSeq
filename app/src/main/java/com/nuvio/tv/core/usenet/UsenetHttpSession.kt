@@ -12,6 +12,7 @@ internal class UsenetHttpSession(val file: UsenetFile, private val articles: Clo
     private val path = "/usenet/" + UUID.randomUUID() + "/video." + file.name.substringAfterLast('.').lowercase()
     val url get() = "http://127.0.0.1:$listeningPort$path"
     @Volatile private var lastRead = System.nanoTime()
+    fun transferStats() = trace?.snapshot()
     fun isIdle() = System.nanoTime() - lastRead > TimeUnit.HOURS.toNanos(2)
 
     override fun serve(session: IHTTPSession): Response {

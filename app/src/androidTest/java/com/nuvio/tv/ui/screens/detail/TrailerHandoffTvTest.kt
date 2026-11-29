@@ -8,6 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -22,6 +27,13 @@ import com.nuvio.tv.livetv.storage.SyntheticVideo
 import com.nuvio.tv.ui.components.BackgroundTrailerLayer
 import com.nuvio.tv.ui.components.TrailerPlayer
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.domain.model.ContentType
+import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.domain.model.PosterShape
+import com.nuvio.tv.ui.navigation.DetailChildHost
+import com.nuvio.tv.ui.navigation.LocalDetailChildClosedEpoch
+import com.nuvio.tv.ui.navigation.LocalDetailChildOverlayVisible
+import com.nuvio.tv.ui.navigation.navigateNestedDetail
 import dagger.hilt.android.EntryPointAccessors
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.*
@@ -30,6 +42,40 @@ import org.junit.Test
 
 class TrailerHandoffTvTest {
     @get:Rule val compose = createAndroidComposeRule<TvHiltTestActivity>()
+
+    @Test fun backFromMoreLikeThisRestoresTheSelectedPoster() {
+        val movies = listOf("First", "Second").map { name ->
+            MetaPreview(id = "fixture-$name", type = ContentType.MOVIE, name = name,
+                poster = null, posterShape = PosterShape.LANDSCAPE, background = null, logo = null,
+                description = null, releaseInfo = null, imdbRating = null, genres = emptyList())
+        }
+        val restoreId = mutableStateOf<String?>(null)
+        val overlayVisible = java.util.concurrent.atomic.AtomicBoolean()
+        val restored = java.util.concurrent.atomic.AtomicReference<String>()
+        compose.setContent {
+            NuvioTheme {
+                DetailChildHost(rememberNavController()) { nav ->
+                    val overlay = LocalDetailChildOverlayVisible.current
+                    val epoch = LocalDetailChildClosedEpoch.current
+                    SideEffect { overlayVisible.set(overlay) }
+                    MoreLikeThisSection(
+                        items = movies, listState = rememberLazyListState(),
+                        restoreItemId = restoreId.value.takeUnless { overlay },
+                        restoreFocusToken = epoch,
+                        onItemFocused = { if (!overlay && epoch > 0) restored.set(it.id) },
+                        onItemClick = {
+                            restoreId.value = it.id
+                            nav.navigateNestedDetail(it.id, "movie", "http://127.0.0.1:1")
+                        }
+                    )
+                }
+            }
+        }
+        compose.onNodeWithContentDescription("Second").performClick()
+        compose.waitUntil(10000) { overlayVisible.get() }
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(10000) { !overlayVisible.get() && restored.get() == movies[1].id }
+    }
 
     private fun withClip(test: (TrailerPlayerPool, String, AtomicInteger) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

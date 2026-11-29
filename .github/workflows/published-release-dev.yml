@@ -1,0 +1,19 @@
+name: Verify published release on dev
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  reconcile:
+    if: startsWith(github.event.release.tag_name, 'v') || startsWith(github.event.release.tag_name, 'mobile-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: dev
+          fetch-depth: 0
+      - name: Reconcile the published tag with remote dev
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: python3 scripts/reconcile_release_dev.py "$RELEASE_TAG" --expected "$GITHUB_SHA"

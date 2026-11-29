@@ -257,6 +257,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - name: Recheck publication hold after validation
         run: python3 -c "from pathlib import Path; from scripts.upstream_sync import assert_release_allowed; assert_release_allowed(Path('.'))"
       - uses: actions/download-artifact@v6
@@ -283,5 +285,12 @@ jobs:
           gh release upload "$TAG" build/release/SHA256SUMS.txt build/release/DOWNLOADS.md --repo "$GITHUB_REPOSITORY"
           # ReSeq has one update channel; beta-labelled versions are regular releases.
           if [[ "$PUBLISH" == true ]]; then
+            git fetch --no-tags origin refs/heads/dev
+            dev=$(git rev-parse 'FETCH_HEAD^{commit}')
+            git merge-base --is-ancestor "$dev" "$GITHUB_SHA" || git merge-base --is-ancestor "$GITHUB_SHA" "$dev" || {
+              echo "Release and dev diverged. Integrate and validate before publishing." >&2
+              exit 1
+            }
             gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
+            python3 scripts/reconcile_release_dev.py "$TAG" --expected "$GITHUB_SHA"
           fi

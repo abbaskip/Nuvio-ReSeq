@@ -61,7 +61,7 @@ jobs:
           script: |
             adb -s emulator-5554 shell cmd connectivity airplane-mode enable
             adb -s emulator-5554 shell svc wifi disable
-            adb -s emulator-5554 shell svc data disable
+            if adb -s emulator-5554 shell service check phone | grep -q ': found'; then adb -s emulator-5554 shell svc data disable; fi
             adb -s emulator-5554 shell cmd ethernet set-ethernet-enabled disabled || true
             for i in $(seq 1 20); do if ! adb -s emulator-5554 shell ip -4 route show table all | grep -q '^default ' && ! adb -s emulator-5554 shell ip -6 route show table all | grep -q '^default '; then break; fi; sleep 1; done
             test "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1

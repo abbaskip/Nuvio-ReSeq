@@ -11,7 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.semantics.SemanticsActions
+import android.view.KeyEvent
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.media3.common.MediaItem
@@ -51,7 +54,6 @@ class TrailerHandoffTvTest {
         }
         val restoreId = mutableStateOf<String?>(null)
         val overlayVisible = java.util.concurrent.atomic.AtomicBoolean()
-        val restored = java.util.concurrent.atomic.AtomicReference<String>()
         compose.setContent {
             NuvioTheme {
                 DetailChildHost(rememberNavController()) { nav ->
@@ -62,7 +64,6 @@ class TrailerHandoffTvTest {
                         items = movies, listState = rememberLazyListState(),
                         restoreItemId = restoreId.value.takeUnless { overlay },
                         restoreFocusToken = epoch,
-                        onItemFocused = { if (!overlay && epoch > 0) restored.set(it.id) },
                         onItemClick = {
                             restoreId.value = it.id
                             nav.navigateNestedDetail(it.id, "movie", "http://127.0.0.1:1")
@@ -71,10 +72,16 @@ class TrailerHandoffTvTest {
                 }
             }
         }
-        compose.onNodeWithContentDescription("Second").performClick()
-        compose.waitUntil(10000) { overlayVisible.get() }
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.waitUntil(10000) { !overlayVisible.get() && restored.get() == movies[1].id }
+        val remote = InstrumentationRegistry.getInstrumentation()
+        remote.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_RIGHT)
+        val secondPoster = compose.onNodeWithContentDescription("Second")
+        secondPoster.performSemanticsAction(SemanticsActions.RequestFocus)
+        secondPoster.assertIsFocused()
+        remote.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_CENTER)
+        compose.waitUntil("The selected poster opens nested Details", 10000) { overlayVisible.get() }
+        remote.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        compose.waitUntil("Back closes nested Details", 10000) { !overlayVisible.get() }
+        secondPoster.assertIsFocused()
     }
 
     private fun withClip(test: (TrailerPlayerPool, String, AtomicInteger) -> Unit) {

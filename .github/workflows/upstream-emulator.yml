@@ -58,7 +58,14 @@ jobs:
           target: android-tv
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -skin 1920x1080
-          script: ./gradlew :app:connectedFullDebugAndroidTest -PuseLocalFfmpegDecoder=false --max-workers=2 -Pandroid.testInstrumentationRunnerArguments.class="$TV_TEST_CLASSES"
+          script: |
+            adb -s emulator-5554 root
+            adb -s emulator-5554 wait-for-device
+            adb -s emulator-5554 shell iptables -I OUTPUT ! -o lo -j REJECT
+            adb -s emulator-5554 shell ip6tables -I OUTPUT ! -o lo -j REJECT
+            adb -s emulator-5554 shell iptables -C OUTPUT ! -o lo -j REJECT
+            adb -s emulator-5554 shell ip6tables -C OUTPUT ! -o lo -j REJECT
+            ./gradlew :app:connectedFullDebugAndroidTest -PuseLocalFfmpegDecoder=false --max-workers=2 -Pandroid.testInstrumentationRunnerArguments.class="$TV_TEST_CLASSES"
       - name: Run mobile touch acceptance with loopback services
         if: matrix.revision == 'mobile'
         uses: reactivecircus/android-emulator-runner@324029e2f414c084d8b15ba075288885e74aef9c

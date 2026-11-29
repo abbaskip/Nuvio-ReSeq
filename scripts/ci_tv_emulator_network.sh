@@ -18,9 +18,12 @@ case "$1" in
     sudo mv "$executable" "$executable.reseq-original"
     sudo tee "$executable" >/dev/null <<'WRAPPER'
 #!/usr/bin/env bash
-exec sudo --preserve-env -u "$(id -un)" -g reseq_tv_emulator "$0.reseq-original" "$@"
+exec sudo /usr/bin/setpriv --reuid="$(id -u)" --regid="$(getent group reseq_tv_emulator | cut -d: -f3)" --init-groups \
+  /usr/bin/env HOME="$HOME" USER="$(id -un)" ANDROID_HOME="$ANDROID_HOME" ANDROID_SDK_ROOT="$ANDROID_HOME" \
+  ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}" "$0.reseq-original" "$@"
 WRAPPER
     sudo chmod 755 "$executable"
+    "$executable" -version
     ;;
   verify)
     group_id=$(getent group "$group" | cut -d: -f3)

@@ -2,7 +2,7 @@ name: Upstream candidate emulator
 on:
   push:
     branches: [automation/sydney-sync-host]
-    paths: [automation/emulator-candidate.txt, automation/emulator-base.txt, .github/workflows/upstream-emulator.yml]
+    paths: [automation/emulator-candidate.txt, automation/emulator-base.txt, .github/workflows/upstream-emulator.yml, scripts/ci_tv_emulator_network.sh]
 permissions:
   contents: read
 jobs:

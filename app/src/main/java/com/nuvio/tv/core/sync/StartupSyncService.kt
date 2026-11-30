@@ -38,6 +38,9 @@ private const val FOREGROUND_ACTIVITY_PULL_DELAY_MS = 2_500L
 private const val FOREGROUND_ACTIVITY_PULL_MIN_INTERVAL_MS = 2 * 60_000L
 private const val PERIODIC_SURFACE_PULL_INTERVAL_MS = 15 * 60_000L
 
+internal fun shouldRefreshWatchStateOnNavigation(previous: String?, current: String?, home: String, player: String? = null): Boolean =
+    previous != null && current != null && previous != current && (previous == player || current == home)
+
 internal data class SurfacePullFreshness(
     val key: String? = null,
     val pulledAtMs: Long = 0L
@@ -627,6 +630,7 @@ class StartupSyncService @Inject constructor(
             // library or catalog pulls.
             val watchStateJob = async {
                 addonJob.await()
+                if (profileManager.activeProfileId.value != profileId) throw CancellationException("Startup profile changed")
                 pullWatchState()
             }
 

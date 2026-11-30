@@ -109,6 +109,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
                 else if (hadPlayer) {
                     hadPlayer = false
                     kotlinx.coroutines.delay(750)
+                    sync.requestNavigationSync()
                     projection.refreshConnected(TrackingRefreshIntent.INVALIDATED)
                 }
             }
@@ -136,7 +137,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
                                 LocalCasting provides casting,
                                 LocalTrailerNetwork provides trailerNetwork,
                                 LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-                                MobileShell(active, sports.get())
+                                MobileShell(active, sports.get(), sync::requestNavigationSync)
                                 MobileRewatchPrompt(rewatchConsent)
                             }
                         }
@@ -187,8 +188,15 @@ internal enum class Tab(val label: String, val icon: ImageVector) {
 }
 
 @Composable
-private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsRepository, live: LiveTvViewModel = hiltViewModel()) {
+private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsRepository, onReturnHome: () -> Unit, live: LiveTvViewModel = hiltViewModel()) {
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    LaunchedEffect(profile) {
+        var previous: String? = null
+        snapshotFlow { tab.name }.collect { current ->
+            if (com.nuvio.tv.core.sync.shouldRefreshWatchStateOnNavigation(previous, current, Tab.HOME.name)) onReturnHome()
+            previous = current
+        }
+    }
     var returnTab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var inVodPlayer by remember { mutableStateOf(false) }
     var liveSetup by rememberSaveable { mutableStateOf(false) }

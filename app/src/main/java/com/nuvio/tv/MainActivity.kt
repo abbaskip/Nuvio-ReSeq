@@ -962,10 +962,8 @@ open class MainActivity : ComponentActivity() {
                         var previousRoute: String? = null
                         navController.currentBackStackEntryFlow.collect { entry ->
                             val route = entry.destination.route
-                            if (route == previousRoute) return@collect
-                            val leftPlayer = previousRoute == Screen.Player.route
-                            val returnedHome = previousRoute != null && route == Screen.Home.route
-                            if (leftPlayer || returnedHome) {
+                            if (route == null) return@collect
+                            if (com.nuvio.tv.core.sync.shouldRefreshWatchStateOnNavigation(previousRoute, route, Screen.Home.route, Screen.Player.route)) {
                                 startupSyncService.requestNavigationSync()
                             }
                             previousRoute = route

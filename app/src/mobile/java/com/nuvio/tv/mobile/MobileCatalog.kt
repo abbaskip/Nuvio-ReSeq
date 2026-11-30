@@ -85,6 +85,18 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
     onWatch: (com.nuvio.tv.livetv.model.LiveChannel) -> Unit, tracking: TrackingSettingsViewModel,
     guideContent: (@Composable ((GuideLookup) -> Unit) -> Unit)?, mix: TvMixViewModel = hiltViewModel()) {
     val nav = rememberNavController()
+    LaunchedEffect(nav, tab) {
+        if (tab == Tab.HOME) {
+            var previous: String? = null
+            nav.currentBackStackEntryFlow.collect { entry ->
+                val current = entry.destination.route ?: return@collect
+                if (com.nuvio.tv.core.sync.shouldRefreshWatchStateOnNavigation(previous, current, "catalog")) {
+                    catalog.sync.requestNavigationSync()
+                }
+                previous = current
+            }
+        }
+    }
     val cast = LocalCasting.current
     LaunchedEffect(cast, tab, profile) {
         if (tab == Tab.HOME) cast.requestedSources.collect { video ->

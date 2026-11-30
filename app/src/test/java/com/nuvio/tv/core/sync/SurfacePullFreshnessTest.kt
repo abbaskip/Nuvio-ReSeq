@@ -6,6 +6,16 @@ import org.junit.Test
 
 class SurfacePullFreshnessTest {
     @Test
+    fun navigationRefreshesAfterPlaybackOrOnReturnToHome() {
+        assertTrue(shouldRefreshWatchStateOnNavigation("player", "sources", "home", "player"))
+        assertTrue(shouldRefreshWatchStateOnNavigation("details", "home", "home"))
+        assertFalse(shouldRefreshWatchStateOnNavigation(null, "home", "home"))
+        assertFalse(shouldRefreshWatchStateOnNavigation("home", "home", "home"))
+        assertFalse(shouldRefreshWatchStateOnNavigation("details", "sources", "home"))
+        assertFalse(shouldRefreshWatchStateOnNavigation("player", null, "home", "player"))
+    }
+
+    @Test
     fun recentMatchingPullIsFresh() {
         val freshness = SurfacePullFreshness(key = "user_p1", pulledAtMs = 1_000L)
 

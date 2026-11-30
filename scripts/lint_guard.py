@@ -268,7 +268,10 @@ def main():
         if args.released_report:
             current, advice = verified_version_advice(current, baseline, args.report, args.released_report)
         verdict = compare(current, baseline)
-        if args.action == "ratchet": write(args.baseline, ratchet(current, baseline))
+        if args.action == "ratchet":
+            reduced = ratchet(current, baseline)
+            if reduced != baseline:
+                write(args.baseline, reduced)
         if args.ratchet_proposal and verdict["passed"]:
             write(args.ratchet_proposal, ratchet(current, baseline))
         if args.require_ratchet and verdict["passed"] and ratchet(current, baseline) != baseline:

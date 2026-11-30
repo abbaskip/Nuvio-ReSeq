@@ -184,16 +184,18 @@ class VerifiedVersionAdviceTest(unittest.TestCase):
 
 
 class ReadOnlyRatchetTests(unittest.TestCase):
-    def invoke(self, current, budget, root):
+    def invoke(self, current, budget, root, action='check'):
         import contextlib
         import io
         from unittest.mock import patch
         path = root / "baseline.json"
         path.write_text(__import__('json').dumps(budget))
-        argv = ['lint_guard.py', 'check', '--report', str(root / 'report.xml'),
-                '--project', str(root), '--baseline', str(path), '--require-ratchet',
+        argv = ['lint_guard.py', action, '--report', str(root / 'report.xml'),
+                '--project', str(root), '--baseline', str(path),
                 '--summary', str(root / 'summary.json'),
                 '--ratchet-proposal', str(root / 'proposal.json')]
+        if action == 'check':
+            argv.append('--require-ratchet')
         with patch('sys.argv', argv), patch.object(lint, 'findings', return_value=(current, 0)), \
                 patch.object(lint, 'check_history'), contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
@@ -208,6 +210,18 @@ class ReadOnlyRatchetTests(unittest.TestCase):
                 self.invoke({}, budget, root)
             self.assertEqual(budget, json.loads((root / 'baseline.json').read_text()))
             self.assertEqual({}, json.loads((root / 'proposal.json').read_text())['active'])
+
+    def test_ratchet_preserves_exact_file_bytes_until_an_allowance_is_retired(self):
+        import json
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            current = {'known': finding()}
+            budget = baseline(current)
+            self.assertEqual(0, self.invoke(current, budget, root, action='ratchet'))
+            path = root / 'baseline.json'
+            self.assertEqual(json.dumps(budget).encode(), path.read_bytes())
+            self.assertEqual(0, self.invoke({}, budget, root, action='ratchet'))
+            self.assertEqual(lint.ratchet({}, budget), json.loads(path.read_bytes()))
 
     def test_new_error_still_writes_failed_verdict(self):
         import json

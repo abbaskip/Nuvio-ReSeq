@@ -1770,6 +1770,17 @@ private fun MetaDetailsContent(
         pendingRestoreCompanyId = null
     }
 
+    var edgeTarget by remember(meta.id) { mutableStateOf<Pair<Int, Int>?>(null) }
+    LaunchedEffect(edgeTarget, selectedSeason, episodesForSeason) {
+        val (season, direction) = edgeTarget ?: return@LaunchedEffect
+        if (selectedSeason != season) return@LaunchedEffect
+        val row = episodesForSeason.filter { it.season == season }.distinctBy { it.episodeListKey }
+        val target = (if (direction > 0) row.firstOrNull() else row.lastOrNull()) ?: return@LaunchedEffect
+        edgeTarget = null
+        markEpisodeRestore(target.episodeListKey, restoreOnResume = false)
+        restoreFocusToken += 1
+    }
+
     fun markCastMemberRestore(personId: Int) {
         capturePageScroll()
         restoreOnNextResume = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
@@ -2850,6 +2861,16 @@ private fun MetaDetailsContent(
                                         pendingRestoreEpisodeId != visibleEpisodeRestoreId
                                 if (!isStaleEpisodeRestore) {
                                     clearPendingRestore()
+                                }
+                            },
+                            onSeasonEdge = { direction ->
+                                val ordered = seasons.filter { it > 0 }.sorted() + seasons.filter { it == 0 }
+                                val current = ordered.indexOf(selectedSeason)
+                                val target = ordered.getOrNull(current + direction)
+                                if (current < 0 || target == null) false else {
+                                    edgeTarget = target to direction
+                                    onSeasonSelected(target)
+                                    true
                                 }
                             },
                             onEpisodeFocused = { episodeId ->

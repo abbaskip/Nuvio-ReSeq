@@ -526,6 +526,7 @@ fun EpisodesRow(
     restoreFocusToken: Int = 0,
     onRestoreFocusHandled: () -> Unit = {},
     onEpisodeFocused: (episodeId: String) -> Unit = {},
+    onSeasonEdge: (Int) -> Boolean = { false },
     scrollToEpisodeId: String? = null,
     onScrollToEpisodeHandled: () -> Unit = {},
     anchorEpisodeId: String? = null,
@@ -533,6 +534,8 @@ fun EpisodesRow(
     ratingMedia: (Video) -> TrackingMediaReference? = { null }
 ) {
     val dedupedEpisodes = remember(episodes) { episodes.distinctBy { it.episodeListKey } }
+    val rtl = isRtlLayout()
+    var focusedKey by remember { mutableStateOf<String?>(null) }
     var optionsEpisode by remember { mutableStateOf<Video?>(null) }
     val isOverlayOpen = optionsEpisode != null
     val cardMetrics = rememberEpisodeCardMetrics(posterCardCornerRadiusDp)
@@ -626,7 +629,14 @@ fun EpisodesRow(
                 val native = event.nativeKeyEvent
                 val isHorizontalKey = native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_LEFT ||
                     native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT
-                if (
+                if (isHorizontalKey && native.action == AndroidKeyEvent.ACTION_DOWN && native.repeatCount == 0 && !isOverlayOpen) {
+                        val forward = (native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT) != rtl
+                        val edge = if (forward) dedupedEpisodes.lastOrNull() else dedupedEpisodes.firstOrNull()
+                        if (edge != null && edge.episodeListKey == focusedKey && onSeasonEdge(if (forward) 1 else -1)) {
+                            return@onPreviewKeyEvent true
+                        }
+                    }
+                    if (
                     isHorizontalKey &&
                     native.action == AndroidKeyEvent.ACTION_DOWN &&
                     native.repeatCount > 0
@@ -659,7 +669,7 @@ fun EpisodesRow(
             val episodeFocusRequester = remember(episode.episodeListKey) { episodeFocusRequesters.getOrPut(episode.episodeListKey) { FocusRequester() } }
             val episodeOnClick = remember(episode, onEpisodeClick) { { onEpisodeClick(episode) } }
             val episodeOnLongPress = remember(episode.episodeListKey) { { optionsEpisode = episode } }
-            val episodeOnFocused = remember(episode.episodeListKey) { { onEpisodeFocused(episode.episodeListKey) } }
+            val episodeOnFocused = remember(episode.episodeListKey) { { focusedKey = episode.episodeListKey; onEpisodeFocused(episode.episodeListKey) } }
             val isRestoreTarget = episode.episodeListKey == restoreEpisodeId || episode.id == restoreEpisodeId
             val episodeOnFocusRestored = remember(isRestoreTarget, onRestoreFocusHandled) {
                 if (isRestoreTarget) onRestoreFocusHandled else null

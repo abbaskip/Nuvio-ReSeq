@@ -597,14 +597,14 @@ class SimklTrackingScrobblerTest {
             settingsDataStore, authRepository, mockk(relaxed = true))
         val at = java.time.Instant.parse("2026-01-02T06:00:00Z").toEpochMilli()
         val item = TrackingHistoryItem(event(100.0).media, watchedAtEpochMs = at, userSelectedWatchTime = true)
-        coEvery { mutationService.addToHistory(any(), any()) } returns TrackingMutationResult(1)
+        coEvery { mutationService.addToHistory(any(), any(), scope) } returns TrackingMutationResult(1)
         org.junit.Assert.assertEquals(0, history.addOfflineWatch(1, item).attemptedCount)
         every { authRepository.replayDateScope() } returns scope
         coEvery { mutationService.editReplayDate(match { it.contains("2026-01-02T06:00:00") }, scope) } returnsMany listOf(false, true)
         org.junit.Assert.assertEquals(0, history.addOfflineWatch(1, item).attemptedCount)
         org.junit.Assert.assertEquals(1, history.addOfflineWatch(1, item).attemptedCount)
         coVerify(exactly = 1) { syncRepository.rememberEditedReplay(scope, match { it.receipt.watchedAt == at }) }
-        coEvery { mutationService.addToHistory(any(), any()) } returns TrackingMutationResult(1, addedCount = 1)
+        coEvery { mutationService.addToHistory(any(), any(), scope) } returns TrackingMutationResult(1, addedCount = 1)
         org.junit.Assert.assertEquals(1, history.addOfflineWatch(1, item).attemptedCount)
         history.addToHistory(1, listOf(item))
         coVerify(exactly = 2) { mutationService.editReplayDate(any(), scope) }

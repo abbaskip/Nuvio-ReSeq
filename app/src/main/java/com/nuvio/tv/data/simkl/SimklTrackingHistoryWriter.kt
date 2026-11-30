@@ -55,6 +55,7 @@ class SimklTrackingHistoryWriter @Inject constructor(
     ): TrackingMutationResult {
         if (profileId != profileManager.activeProfileId.value) return TrackingMutationResult(0)
         val account = syncRepository.currentAuthScope()
+        if (account.profileId != profileId) return TrackingMutationResult(0)
         // A mark without episode coordinates describes a whole series, and Simkl answers such a mark by
         // marking every episode of the show watched. Only films may travel without coordinates; the
         // episodes of a whole-series action are reported one by one by the caller anyway.
@@ -88,7 +89,7 @@ class SimklTrackingHistoryWriter @Inject constructor(
             }
         }
         val writes = resolved
-        val result = service.addToHistory(writes)
+        val result = service.addToHistory(writes, expectedAuthScope = account)
         // A queued playback keeps its actual completion time. A plain add for an already-watched
         // episode can succeed with zero additions, including a paid rewatch inside the 48h gap.
         if (offlinePlayback && result.attemptedCount == 1 && result.isComplete && result.addedCount == 0) {

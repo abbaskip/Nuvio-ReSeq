@@ -127,6 +127,22 @@ class SimklReplayDateTest {
         assertEquals(1, calls)
     }
 
+    @Test fun `an offline history write cannot move to the new account during retry`() = runTest {
+        var grant = SimklAuthorization(scope, "fixture")
+        var calls = 0
+        val client = SimklApiClient(SimklHttpEngine { _, _, _, _ ->
+            calls++
+            SimklRawHttpResponse(503, "")
+        }, SimklApiConfiguration("fixture-client", "test", "test"), { grant }, {},
+            sleep = { grant = grant.copy(scope = SimklAuthScope(scope.profileId, scope.generation + 1)) },
+            retryJitterMs = { 0L })
+        val item = TrackingHistoryItem(TrackingMediaReference(kind = TrackingMediaKind.SHOW,
+            ids = TrackingExternalIds(simkl = 20), episode = TrackingEpisode(1, 2)))
+        val error = runCatching { SimklMutationService(client).addToHistory(listOf(item), expectedAuthScope = scope) }.exceptionOrNull()
+        assertTrue(error is SimklApiException)
+        assertEquals(1, calls)
+    }
+
     @Test fun `v1 wrong scopes and profile switches never dispatch a date edit`() = runTest {
         var calls = 0
         var connection = SimklAuthorization(scope, "fixture")

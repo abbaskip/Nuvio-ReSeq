@@ -70,7 +70,8 @@ class SimklMutationService internal constructor(
      */
     suspend fun addToHistory(
         items: Collection<TrackingHistoryItem>,
-        allowRewatch: Boolean = false
+        allowRewatch: Boolean = false,
+        expectedAuthScope: SimklAuthScope? = null
     ): TrackingMutationResult {
         val candidates = items.toList().also { historyItems ->
             require(historyItems.all { item -> item.media.hasResolvableIdentity }) {
@@ -97,7 +98,8 @@ class SimklMutationService internal constructor(
                 // conflict a stop scrobble gets, and behind both is a session that was opened. Reading
                 // it as a failure is what made a recorded rewatch report an error.
                 scrobbleStopConflictIsSuccess = recordRewatch
-            )
+            ),
+            expectedAuthScope = expectedAuthScope
         )
         val receipt = response.toHistoryMutationReceipt(candidates, json)
         onMutationCommitted(receipt)

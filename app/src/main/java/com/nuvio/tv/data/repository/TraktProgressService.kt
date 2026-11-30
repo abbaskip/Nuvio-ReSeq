@@ -132,7 +132,7 @@ class TraktProgressService @Inject constructor(
             key.first, key.second, null, 1, 1, at, progressPercent = 100f,
             source = WatchProgress.SOURCE_TRAKT_SHOW_PROGRESS, traktShowId = traktId,
             traktHistoryEpisode = com.nuvio.tv.domain.model.EpisodeCoordinates(key.first, key.second),
-            confirmedTraktReplay = at > 0 && repeatDates[key] == at
+            confirmedProviderReplay = at > 0 && repeatDates[key] == at
         )
 
         fun seed(furthest: Boolean): WatchProgress? {

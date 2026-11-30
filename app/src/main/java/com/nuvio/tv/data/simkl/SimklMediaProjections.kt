@@ -40,6 +40,7 @@ fun SimklSyncSnapshot.toSimklWatchedProjection(): SimklWatchedProjection {
         }
 
         var hasEpisodeHistory = false
+        val confirmed = editedReplays[entry.stableKey()].orEmpty()
         entry.seasons.forEach { season ->
             season.episodes.forEach episodeLoop@ { episode ->
                 val seasonNumber = episode.tvdb?.season ?: season.number ?: return@episodeLoop
@@ -55,7 +56,11 @@ fun SimklSyncSnapshot.toSimklWatchedProjection(): SimklWatchedProjection {
                     seasonNumber,
                     episodeNumber,
                     episode.ids?.tvdbId
-                )
+                ).let { item ->
+                    if (confirmed.any { it.watchedAt == episodeWatchedAt && it.season == season.number &&
+                            it.episode == episode.number && it.tvdbId == episode.ids?.tvdbId })
+                        item.copy(confirmedProviderReplay = true) else item
+                }
             }
         }
 

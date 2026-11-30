@@ -21,6 +21,8 @@ internal fun selectPreferredTrackingNextUpSeed(
     preferFurthestEpisode: Boolean
 ): WatchProgress? {
     if (candidates.isEmpty()) return null
+    val latest = candidates.maxBy(WatchProgress::lastWatched)
+    candidates.firstOrNull { it.isReplayAnchor && it.lastWatched == latest.lastWatched }?.let { return it }
     val bestRank = candidates.minOf(::trackingNextUpSeedSourceRank)
     return candidates
         .asSequence()

@@ -1737,7 +1737,7 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress): Watch
             tvdbEpisodeIds = video.episodeIdentity?.trackingEpisodeIds, tvdbContext = video.tvdbPlaybackContext())
     }
     val furthest = !seed.isReplayAnchor && layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
-    val requireCurrentWatch = seed.confirmedTraktReplay || (com.nuvio.tv.BuildConfig.FLAVOR == "mobile" &&
+    val requireCurrentWatch = seed.confirmedProviderReplay || (com.nuvio.tv.BuildConfig.FLAVOR == "mobile" &&
         !furthest && seed.trackingProviderId == "mdblist")
     val resolved = withTimeoutOrNull(8_000L) {
         watchProgressRepository.getAllEpisodeProgress(seed.contentId).map { snapshot ->
@@ -2434,7 +2434,7 @@ internal fun buildNextUpSeedCacheKey(
         append("|unaired=")
         append(showUnairedNextUp)
         progress.rewatchRun?.let { append("|rewatch=").append(it.markedAtEpochMs) }
-        if (progress.confirmedTraktReplay) append("|trakt-replay")
+        if (progress.confirmedProviderReplay) append("|provider-replay")
         progress.tvdbContext?.let { append("|tvdb=").append(it.storageKey(progress.contentId)) }
         if (progress.excludedNextUpSeasons.isNotEmpty()) {
             append("|excluded=")

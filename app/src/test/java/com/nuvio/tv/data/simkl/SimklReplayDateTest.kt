@@ -18,7 +18,8 @@ class SimklReplayDateTest {
         val media = TrackingMediaReference(kind = TrackingMediaKind.ANIME, ids = TrackingExternalIds(simkl = 20),
             episode = TrackingEpisode(3, 2, tvdbId = 991))
         val watchedAt = java.time.Instant.parse("2026-01-02T06:00:00Z").toEpochMilli()
-        val body = Json.parseToJsonElement(snapshot.canonicalReplayDateBody(media, watchedAt)!!).jsonObject
+        val edit = snapshot.canonicalReplayDateEdit(media, watchedAt)!!
+        val body = Json.parseToJsonElement(edit.body).jsonObject
         val title = body.getValue("anime").jsonArray.single().jsonObject
         val season = title.getValue("seasons").jsonArray.single().jsonObject
         val episode = season.getValue("episodes").jsonArray.single().jsonObject
@@ -26,8 +27,8 @@ class SimklReplayDateTest {
         assertEquals(40, episode.getValue("number").jsonPrimitive.int)
         assertEquals(watchedAt, parseSimklUtcEpochMs(episode.getValue("watched_at").jsonPrimitive.content))
         assertFalse("rewatch_id" in title)
-        assertNull(snapshot.canonicalReplayDateBody(media.copy(episode = TrackingEpisode(1, 40, tvdbId = 992)), watchedAt))
-        assertNull(snapshot.canonicalReplayDateBody(media, watchedAt - 2 * 86_400_000))
+        assertNull(snapshot.canonicalReplayDateEdit(media.copy(episode = TrackingEpisode(1, 40, tvdbId = 992)), watchedAt))
+        assertNull(snapshot.canonicalReplayDateEdit(media, watchedAt - 2 * 86_400_000))
     }
 
     @Test fun `partial and refused edits never confirm a new history date`() {
@@ -37,6 +38,25 @@ class SimklReplayDateTest {
         assertFalse(confirmed(success.replace("\"episodes\":[]", "\"episodes\":[{}]")))
         assertFalse(confirmed(success.replace("\"episodes\":1", "\"episodes\":0")))
         assertFalse(confirmed("{}"))
+    }
+
+    @Test fun `only the exact read back date overrides furthest and survives a stored snapshot`() {
+        val original = "2026-01-01T00:00:00Z"
+        val edited = "2026-01-02T18:00:00Z"
+        val media = SimklMedia(ids = mapOf("imdb" to JsonPrimitive("tt1234567"), "simkl" to JsonPrimitive(20)))
+        val entry = SimklLibraryEntry(show = media, status = SimklListStatus.WATCHING, seasons = listOf(
+            SimklSeason(1, listOf(SimklEpisode(2, edited, ids = SimklEpisodeIds(202)), SimklEpisode(8, original)))))
+        val receipt = SimklDatedReplay(1, 2, 202, parseSimklUtcEpochMs(edited)!!)
+        val state = SimklSyncSnapshot(entries = listOf(entry), editedReplays = mapOf(entry.stableKey()!! to listOf(receipt)))
+        val restored = Json.decodeFromString(SimklSyncSnapshot.serializer(), Json.encodeToString(SimklSyncSnapshot.serializer(), state))
+        val projection = SimklSnapshotProjection.create(restored)
+        for (furthest in listOf(false, true)) {
+            val next = projection.nextUp(furthest).single()
+            assertEquals(2, next.episode)
+            assertTrue(next.confirmedProviderReplay)
+        }
+        val wrongDate = state.copy(editedReplays = mapOf(entry.stableKey()!! to listOf(receipt.copy(watchedAt = 1))))
+        assertEquals(8, SimklSnapshotProjection.create(wrongDate).nextUp(true).single().episode)
     }
 
     @Test fun `finishing a known replay only retires its pause until the canonical date is confirmed`() {

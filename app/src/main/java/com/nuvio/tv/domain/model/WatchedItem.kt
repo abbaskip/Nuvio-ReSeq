@@ -13,7 +13,8 @@ data class WatchedItem(
     override val trackingProviderItemId: String? = null,
     override val trackingSourceUrl: String? = null,
     val tvdbEpisodeId: Long? = null,
-    val tvdbEpisodeIds: List<Long>? = null
+    val tvdbEpisodeIds: List<Long>? = null,
+    @Transient val confirmedProviderReplay: Boolean = false
 ) : TrackingAttributedItem {
     override val trackingContentId: String
         get() = contentId

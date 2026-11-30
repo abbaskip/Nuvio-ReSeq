@@ -239,7 +239,7 @@ class SimklProjectionsTest {
     }
 
     @Test
-    fun `playback projection preserves session identity percentage and eighty percent completion`() {
+    fun `open Simkl pause retains identity and remains resumable at eighty percent until history confirms completion`() {
         val session = SimklPlaybackSession(
             id = 12345,
             progress = 80.0,
@@ -262,8 +262,9 @@ class SimklProjectionsTest {
         assertEquals(12345L, progress.simklPlaybackId)
         assertEquals(WatchProgress.SOURCE_SIMKL_PLAYBACK, progress.source)
         assertEquals("simkl:39687", progress.trackingProviderItemId)
-        assertTrue(progress.isCompleted())
-        assertFalse(progress.isInProgress())
+        assertTrue(progress.isProviderPlaybackPosition)
+        assertFalse(progress.isCompleted())
+        assertTrue(progress.isInProgress())
         assertEquals(1_714_515_180_250L, progress.lastWatched)
     }
 

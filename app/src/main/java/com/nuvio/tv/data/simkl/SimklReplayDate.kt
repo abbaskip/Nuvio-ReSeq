@@ -2,9 +2,15 @@ package com.nuvio.tv.data.simkl
 
 import com.nuvio.tv.core.tracking.TrackingMediaReference
 import kotlinx.serialization.json.*
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class SimklDatedReplay(val season: Int?, val episode: Int, val tvdbId: Long?, val watchedAt: Long)
+
+internal data class SimklReplayDateEdit(val titleKey: String, val receipt: SimklDatedReplay, val body: String)
 
 /** The date endpoint takes Simkl's episode numbers. Resolve the original library row first. */
-internal fun SimklSyncSnapshot.canonicalReplayDateBody(media: TrackingMediaReference, at: Long): String? {
+internal fun SimklSyncSnapshot.canonicalReplayDateEdit(media: TrackingMediaReference, at: Long): SimklReplayDateEdit? {
     val target = media.episode ?: return null
     val entry = entries.singleOrNull {
         !it.isRewatch && !it.isMovieEntry() && it.media?.toTrackingExternalIds()?.sharesIdentityWith(media.ids) == true
@@ -28,9 +34,11 @@ internal fun SimklSyncSnapshot.canonicalReplayDateBody(media: TrackingMediaRefer
             add(buildJsonObject { put("number", season); put("episodes", episodes) })
         })
     }
-    return buildJsonObject {
+    val body = buildJsonObject {
         put(if (entry.mediaType == SimklMediaType.ANIME) "anime" else "shows", buildJsonArray { add(title) })
     }.toString()
+    return SimklReplayDateEdit(entry.stableKey() ?: return null,
+        SimklDatedReplay(row.first, number, row.second.ids?.tvdbId, at / 1000 * 1000), body)
 }
 
 /** A 201 can report a refusal or a partial update. One request represents exactly one episode. */

@@ -135,10 +135,11 @@ class SimklTrackingScrobbler @Inject constructor(
             result.outcome == SimklScrobbleOutcome.SCROBBLE && result.rewatchId == null &&
             ((!recordRewatch && result.rewatchStatus == null) || result.rewatchStatus in
                 setOf(SimklRewatchStatus.TOO_SOON, SimklRewatchStatus.PRO_REQUIRED, SimklRewatchStatus.NOT_ELIGIBLE))) {
-            knownSnapshot.canonicalReplayDateBody(enrichedEvent.media, completedAt)?.let { body ->
+            knownSnapshot.canonicalReplayDateEdit(enrichedEvent.media, completedAt)?.let { edit ->
                 replayDateWrites.record(enrichedEvent) {
-                    val updated = mutationService.editReplayDate(body, dateScope)
+                    val updated = mutationService.editReplayDate(edit.body, dateScope)
                     if (updated && authRepository.replayDateScope() == dateScope) {
+                        syncRepository.rememberEditedReplay(dateScope, edit)
                         syncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED)
                     }
                     updated

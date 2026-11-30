@@ -2108,7 +2108,7 @@ class MetaDetailsViewModel @Inject constructor(
 
         val series = SeriesNextToWatch(localizedContext)
         val latest = progressMap.values.maxByOrNull { it.lastWatched }
-        if (latest?.confirmedTraktReplay == true && latest.season != null && latest.episode != null) {
+        if (latest?.confirmedProviderReplay == true && latest.season != null && latest.episode != null) {
             return series.resolve(meta.id, meta.apiType, meta.name, meta.videos,
                 meta.episodeOrder?.effectiveType != null, null,
                 mapOf((latest.season to latest.episode) to latest), emptySet(), false) { emptyMap() }

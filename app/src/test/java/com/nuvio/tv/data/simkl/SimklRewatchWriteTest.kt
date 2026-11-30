@@ -392,7 +392,7 @@ class SimklRewatchWriteTest {
     }
 
     @Test
-    fun `a mixed show batch is written as first watches and names no run`() {
+    fun `a mixed show batch places only the repeat in its named session`() {
         val body = buildSimklHistoryMutationBody(
             listOf(
                 TrackingHistoryItem(show(episode = TrackingEpisode(season = 2, number = 6)), WATCHED_AT)
@@ -401,15 +401,16 @@ class SimklRewatchWriteTest {
             )
         ).asObject()
 
-        val showItem = body.getValue("shows").jsonArray.single().jsonObject
-        // One show entry can carry one flag. The account already holds the repeat, while the plain
-        // add of a first watch is the one that would be lost, so the batch travels as first watches.
-        assertNull(showItem["is_rewatch"])
-        assertNull(showItem["rewatch_id"])
-        val numbers = showItem.getValue("seasons").jsonArray.single().jsonObject
-            .getValue("episodes").jsonArray
-            .map { episode -> episode.jsonObject.getValue("number").jsonPrimitive.content.toInt() }
-        assertEquals(listOf(6, 7), numbers)
+        val items = body.getValue("shows").jsonArray.map { it.jsonObject }
+        assertEquals(2, items.size)
+        fun episodeNumber(item: kotlinx.serialization.json.JsonObject) = item.getValue("seasons").jsonArray
+            .single().jsonObject.getValue("episodes").jsonArray.single().jsonObject.getValue("number").jsonPrimitive.content.toInt()
+        val firstWatch = items.single { episodeNumber(it) == 7 }
+        assertNull(firstWatch["rewatch_id"])
+        assertNull(firstWatch["is_rewatch"])
+        val repeat = items.single { episodeNumber(it) == 6 }
+        assertEquals("true", repeat.getValue("is_rewatch").jsonPrimitive.content)
+        assertEquals("21284", repeat.getValue("rewatch_id").jsonPrimitive.content)
     }
 
     @Test

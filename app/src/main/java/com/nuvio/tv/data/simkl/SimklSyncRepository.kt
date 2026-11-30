@@ -322,6 +322,23 @@ class SimklSyncRepository @Inject constructor(
         if (!committed) refreshAsync(TrackingRefreshIntent.INVALIDATED)
     }
 
+    internal suspend fun rememberEditedReplay(scope: SimklAuthScope, edit: SimklReplayDateEdit) = withContext(Dispatchers.IO) {
+        snapshotMutex.withLock {
+            val state = _state.value
+            if (state.profileId != scope.profileId || !authStorage.isCurrent(scope)) return@withLock
+            val snapshot = state.snapshot
+            val existing = snapshot.editedReplays[edit.titleKey].orEmpty()
+            if (existing.any { it.watchedAt > edit.receipt.watchedAt } || edit.receipt in existing) return@withLock
+            val newest = existing.filter { it.watchedAt == edit.receipt.watchedAt } + edit.receipt
+            val updated = snapshot.copy(editedReplays = snapshot.editedReplays + (edit.titleKey to newest))
+            storage.save(scope.profileId, encodeSnapshot(updated))
+            if (authStorage.isCurrent(scope)) {
+                _projection.value = buildProjection(updated)
+                _state.value = state.copy(snapshot = updated)
+            }
+        }
+    }
+
     private suspend fun loadProfile(profileId: Int) = loadMutex.withLock {
         if (loadedProfileId == profileId) return@withLock
         val persistedSnapshot = storage.load(profileId)
@@ -381,6 +398,7 @@ class SimklSyncRepository @Inject constructor(
         // pause, so a read that follows the user's own write can still describe the previous viewing.
         // Keep our own newer rows over the fetched ones; the account stays authoritative for the rest.
         val merged = result.copy(
+            editedReplays = previous.snapshot.editedReplays,
             playback = mergeFetchedPlayback(result.playback, previous.snapshot.playback)
         )
         val projection = if (

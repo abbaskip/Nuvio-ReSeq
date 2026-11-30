@@ -79,7 +79,7 @@ class TraktProgressServiceRefreshTest {
             seedMode.value = useFurthest
             val seed = withTimeout(TIMEOUT_MS) { service.observeWatchedShowSeeds().first { it.isNotEmpty() }.single() }
             assertEquals(2, seed.episode)
-            org.junit.Assert.assertTrue(seed.confirmedTraktReplay)
+            org.junit.Assert.assertTrue(seed.confirmedProviderReplay)
         }
     }
 

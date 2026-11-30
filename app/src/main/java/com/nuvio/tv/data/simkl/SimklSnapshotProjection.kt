@@ -275,6 +275,7 @@ internal fun SimklMedia.simklTrackingContentIds(): Set<String> = buildSet {
 }
 
 internal fun WatchedItem.toSimklCompletedProgress(): WatchProgress = WatchProgress(
+    confirmedProviderReplay = confirmedProviderReplay,
     tvdbEpisodeId = tvdbEpisodeId,
     contentId = contentId,
     contentType = contentType,

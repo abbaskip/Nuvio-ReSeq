@@ -203,6 +203,7 @@ data class SimklSyncSnapshot(
      * A snapshot saved before this field existed carries the default and gets one full read.
      */
     val rewatchSessionsComplete: Boolean = false,
+    val editedReplays: Map<String, List<SimklDatedReplay>> = emptyMap(),
     val lastSyncedAtEpochMs: Long? = null,
     val lastCheckedAtEpochMs: Long? = null,
     val storageRevision: String? = null

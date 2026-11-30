@@ -159,11 +159,8 @@ private fun buildShowHistoryItem(
 ): SimklHistoryItemDto {
     val first = items.first()
     val parentMutation = items.lastOrNull { item -> item.media.episode == null }
-    // The session the write belongs to is carried by the show entry, not by the episode: Simkl
-    // documents it as a field of the movie or show entry, and so is the flag. One show entry can
-    // carry only one answer, so a batch that mixes a repeat with a first watch travels as first
-    // watches: the account already holds the repeats, while a plain add of one is dropped, and a
-    // rewatch of a genuinely new episode would join the run.
+    // Simkl puts the session on the show. The caller groups by show, session and repeat flag
+    // so a first watch in the same batch cannot acquire a neighbouring episode's session.
     val isRewatch = requestRewatch || items.all(TrackingHistoryItem::isRewatch)
     // Only a group that agrees on its session may name one. A removal says `isRewatch = false` but
     // still needs its id, which is why the id is not tied to the flag.

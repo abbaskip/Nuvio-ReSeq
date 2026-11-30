@@ -3530,4 +3530,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Open de details voor afleveringen die nog niet zijn uitgezonden, en de stream voor de rest</string>
     <string name="sub_outline_width">Omtrekdikte</string>
     <string name="simkl_reconnect_same_account">Meld je aan met hetzelfde Simkl-account als voorheen.</string>
+    <string name="addon_tracking_consent_body">%1$s is een tracking-add-on. Nuvio stuurt je activiteit naar deze add-on: wat je afspeelt, pauzeert en stopt, inclusief de afspeelpositie, wat je aan je bibliotheek toevoegt of eruit verwijdert, en wat je als bekeken of onbekeken markeert. Deze gegevens verlaten Nuvio en worden verwerkt door de ontwikkelaar van de add-on en de dienst waarmee die verbinding maakt.</string>
+    <string name="addon_tracking_consent_cancel">Annuleren</string>
+    <string name="addon_tracking_consent_checkbox">Ik ga akkoord met het delen van mijn kijkactiviteit en bibliotheek met deze add-on</string>
+    <string name="addon_tracking_consent_checked">Aangevinkt</string>
+    <string name="addon_tracking_consent_install">Installeren</string>
+    <string name="addon_tracking_consent_title">Tracking-add-on</string>
+    <string name="addon_tracking_consent_unchecked">Niet aangevinkt</string>
 </resources>

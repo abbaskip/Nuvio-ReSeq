@@ -3216,4 +3216,11 @@
     <string name="layout_cw_click_details_upcoming_desc">يفتح التفاصيل للحلقات التي لم تُعرض بعد، والمصدر لبقية الحلقات</string>
     <string name="sub_outline_width">سماكة الإطار</string>
     <string name="simkl_reconnect_same_account">سجّل الدخول باستخدام حساب Simkl نفسه الذي استخدمته سابقًا.</string>
+    <string name="addon_tracking_consent_body">%1$s إضافة تتبّع. سيرسل Nuvio إليها نشاطك: ما تشغّله وتوقفه مؤقتًا وتنهيه مع موضع التشغيل، وما تضيفه إلى مكتبتك أو تزيله منها، وما تعلّمه كمُشاهَد أو غير مُشاهَد. تنتقل هذه البيانات خارج نطاق Nuvio، وتخضع لمعالجة مطوّر الإضافة والخدمة التي تتصل بها.</string>
+    <string name="addon_tracking_consent_cancel">إلغاء</string>
+    <string name="addon_tracking_consent_checkbox">أوافق على مشاركة نشاط مشاهدتي ومكتبتي مع هذه الإضافة</string>
+    <string name="addon_tracking_consent_checked">محدَّد</string>
+    <string name="addon_tracking_consent_install">تثبيت</string>
+    <string name="addon_tracking_consent_title">إضافة تتبّع</string>
+    <string name="addon_tracking_consent_unchecked">غير محدَّد</string>
 </resources>

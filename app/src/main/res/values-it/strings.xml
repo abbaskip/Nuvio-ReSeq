@@ -3487,4 +3487,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Apri i dettagli degli episodi non ancora trasmessi e lo stream per gli altri</string>
     <string name="sub_outline_width">Spessore del contorno</string>
     <string name="simkl_reconnect_same_account">Accedi con lo stesso account Simkl usato in precedenza.</string>
+    <string name="addon_tracking_consent_title">Componente aggiuntivo di tracciamento</string>
+    <string name="addon_tracking_consent_body">%1$s riceve informazioni su ciò che riproduci, metti in pausa o interrompi, sulla posizione di riproduzione, sui titoli aggiunti alla raccolta o rimossi e su quelli contrassegnati come visti o non visti. Questi dati escono da ReSeq e vengono trattati dallo sviluppatore e dal servizio collegato.</string>
+    <string name="addon_tracking_consent_checkbox">Accetto di condividere la mia attività di visione e la mia raccolta con questo componente aggiuntivo.</string>
+    <string name="addon_tracking_consent_checked">Selezionato</string>
+    <string name="addon_tracking_consent_unchecked">Non selezionato</string>
+    <string name="addon_tracking_consent_cancel">Annulla</string>
+    <string name="addon_tracking_consent_install">Installa</string>
 </resources>

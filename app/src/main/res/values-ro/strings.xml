@@ -954,4 +954,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Deschide detaliile episoadelor nedifuzate și fluxul pentru celelalte</string>
     <string name="sub_outline_width">Grosimea conturului</string>
     <string name="simkl_reconnect_same_account">Conectează-te cu același cont Simkl folosit anterior.</string>
+    <string name="addon_tracking_consent_title">Extensie de urmărire</string>
+    <string name="addon_tracking_consent_body">%1$s primește informații despre ce redai, pui pe pauză sau oprești, poziția redării, ce adaugi sau elimini din bibliotecă și ce marchezi ca vizionat sau nevizionat. Datele ies din ReSeq și sunt prelucrate de dezvoltatorul extensiei și de serviciul conectat.</string>
+    <string name="addon_tracking_consent_checkbox">Sunt de acord să partajez activitatea de vizionare și biblioteca mea cu această extensie.</string>
+    <string name="addon_tracking_consent_checked">Bifat</string>
+    <string name="addon_tracking_consent_unchecked">Nebifat</string>
+    <string name="addon_tracking_consent_cancel">Anulează</string>
+    <string name="addon_tracking_consent_install">Instalează</string>
 </resources>

@@ -1121,4 +1121,11 @@
     <string name="layout_cw_click_details_upcoming_desc">जो एपिसोड अभी प्रसारित नहीं हुए हैं उनका विवरण खोलें और बाकी के लिए स्ट्रीम खोलें</string>
     <string name="sub_outline_width">रूपरेखा की मोटाई</string>
     <string name="simkl_reconnect_same_account">उसी Simkl खाते से साइन इन करें जिसका आपने पहले इस्तेमाल किया था।</string>
+    <string name="addon_tracking_consent_title">ट्रैकिंग ऐड-ऑन</string>
+    <string name="addon_tracking_consent_body">%1$s को पता चलेगा कि आप क्या चलाते हैं, पॉज़ करते हैं या बंद करते हैं, कहाँ तक देख चुके हैं, लाइब्रेरी में क्या जोड़ते या हटाते हैं और किसे देखा या अनदेखा चिह्नित करते हैं। यह जानकारी ReSeq से बाहर जाती है और ऐड-ऑन का डेवलपर व उससे जुड़ी सेवा इसे संसाधित करते हैं।</string>
+    <string name="addon_tracking_consent_checkbox">मैं अपनी देखने की गतिविधि और लाइब्रेरी इस ऐड-ऑन के साथ साझा करने के लिए सहमत हूँ।</string>
+    <string name="addon_tracking_consent_checked">चयनित</string>
+    <string name="addon_tracking_consent_unchecked">चयनित नहीं</string>
+    <string name="addon_tracking_consent_cancel">रद्द करें</string>
+    <string name="addon_tracking_consent_install">इंस्टॉल करें</string>
 </resources>

@@ -567,7 +567,8 @@ class WatchProgressRepositoryProfileIsolationTest {
             mutationStore = mutationStore,
             serverWatched = mockk(relaxed = true),
             tvdbTracking = tvdb,
-            cwRepository = cw
+            cwRepository = cw,
+            addonEventDispatcher = mockk(relaxed = true)
         )
         return Harness(
             repository = repository,

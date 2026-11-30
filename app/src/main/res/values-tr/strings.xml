@@ -3570,4 +3570,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Henüz yayınlanmamış bölümler için ayrıntıları aç, diğerleri için yayını aç</string>
     <string name="sub_outline_width">Dış Çizgi Kalınlığı</string>
     <string name="simkl_reconnect_same_account">Daha önce kullandığınız Simkl hesabıyla oturum açın.</string>
+    <string name="addon_tracking_consent_body">%1$s bir izleme verisi toplayan eklentidir. Nuvio, oynattıklarınızı, duraklattıklarınızı ve konumuyla birlikte durdurduklarınızı, kitaplığınıza eklediğiniz veya kaldırdığınız içerikleri ve izlediniz veya izlemediniz olarak işaretlediklerinizi bu eklentiye gönderir. Bu veriler Nuvio\'dan çıkar ve eklenti geliştiricisi ile bağlandığı hizmet tarafından işlenir.</string>
+    <string name="addon_tracking_consent_cancel">İptal</string>
+    <string name="addon_tracking_consent_checkbox">İzleme etkinliğimi ve kitaplığımı bu eklentiyle paylaşmayı kabul ediyorum</string>
+    <string name="addon_tracking_consent_checked">İşaretli</string>
+    <string name="addon_tracking_consent_install">Yükle</string>
+    <string name="addon_tracking_consent_title">İzleme verisi toplayan eklenti</string>
+    <string name="addon_tracking_consent_unchecked">İşaretsiz</string>
 </resources>

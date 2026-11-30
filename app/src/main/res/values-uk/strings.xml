@@ -2857,4 +2857,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Для серій, які ще не вийшли, відкривати відомості, а для решти — потік</string>
     <string name="sub_outline_width">Товщина обведення</string>
     <string name="simkl_reconnect_same_account">Увійдіть до того самого облікового запису Simkl, що й раніше.</string>
+    <string name="addon_tracking_consent_title">Доповнення для відстеження</string>
+    <string name="addon_tracking_consent_body">%1$s отримує інформацію про те, що ви відтворюєте, призупиняєте й зупиняєте, позицію відтворення, додавання до бібліотеки й видалення з неї та позначки про перегляд. Ці дані залишають ReSeq, їх обробляють розробник доповнення й підключений сервіс.</string>
+    <string name="addon_tracking_consent_checkbox">Я погоджуюся ділитися з цим доповненням своєю бібліотекою та інформацією про перегляди.</string>
+    <string name="addon_tracking_consent_checked">Позначено</string>
+    <string name="addon_tracking_consent_unchecked">Не позначено</string>
+    <string name="addon_tracking_consent_cancel">Скасувати</string>
+    <string name="addon_tracking_consent_install">Встановити</string>
 </resources>

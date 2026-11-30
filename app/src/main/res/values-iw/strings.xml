@@ -3594,4 +3594,11 @@
     <string name="layout_cw_click_details_upcoming_desc">פתיחת פרטי הפרקים שטרם שודרו, ומקור הצפייה עבור שאר הפרקים</string>
     <string name="sub_outline_width">עובי המתאר</string>
     <string name="simkl_reconnect_same_account">יש להיכנס עם אותו חשבון Simkl ששימש אותך קודם.</string>
+    <string name="addon_tracking_consent_body">%1$s הוא תוסף מעקב. Nuvio תשלח אליו את הפעילות שלך: מה שמופעל, מושהה ומופסק יחד עם מיקום ההפעלה, מה שנוסף לספרייה שלך או מוסר ממנה, ומה שסומן כנצפה או כלא נצפה. הנתונים האלה יוצאים מ-Nuvio ומטופלים על ידי מפתח התוסף ועל ידי השירות שאליו הוא מתחבר.</string>
+    <string name="addon_tracking_consent_cancel">ביטול</string>
+    <string name="addon_tracking_consent_checkbox">הסכמה לשיתוף פעילות הצפייה והספרייה שלי עם התוסף הזה</string>
+    <string name="addon_tracking_consent_checked">מסומן</string>
+    <string name="addon_tracking_consent_install">התקנה</string>
+    <string name="addon_tracking_consent_title">תוסף מעקב</string>
+    <string name="addon_tracking_consent_unchecked">לא מסומן</string>
 </resources>

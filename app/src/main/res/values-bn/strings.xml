@@ -3339,4 +3339,11 @@
     <string name="layout_cw_click_details_upcoming_desc">এখনও প্রচারিত হয়নি এমন পর্বের বিস্তারিত এবং অন্যগুলির স্ট্রিম খুলুন</string>
     <string name="sub_outline_width">রূপরেখার পুরুত্ব</string>
     <string name="simkl_reconnect_same_account">আগের সেই একই Simkl অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</string>
+    <string name="addon_tracking_consent_title">ট্র্যাকিং অ্যাড-অন</string>
+    <string name="addon_tracking_consent_body">%1$s জানতে পারবে আপনি কী চালান, বিরতি দেন বা বন্ধ করেন, কতটা দেখেছেন, লাইব্রেরিতে কী যোগ করেন বা সরান এবং কী দেখা বা অদেখা হিসেবে চিহ্নিত করেন। এই তথ্য ReSeq থেকে বাইরে যায় এবং অ্যাড-অনের নির্মাতা ও সংশ্লিষ্ট পরিষেবা তা প্রক্রিয়া করে।</string>
+    <string name="addon_tracking_consent_checkbox">এই অ্যাড-অনের সঙ্গে আমার দেখার কার্যকলাপ ও লাইব্রেরি শেয়ার করতে সম্মত।</string>
+    <string name="addon_tracking_consent_checked">নির্বাচিত</string>
+    <string name="addon_tracking_consent_unchecked">নির্বাচিত নয়</string>
+    <string name="addon_tracking_consent_cancel">বাতিল</string>
+    <string name="addon_tracking_consent_install">ইনস্টল করুন</string>
 </resources>

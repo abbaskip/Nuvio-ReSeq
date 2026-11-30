@@ -78,6 +78,8 @@ class AddonManagerViewModelReorderTest {
             profileManager = mockk<ProfileManager>(relaxed = true),
             tmdbCollectionSourceResolver = mockk<TmdbCollectionSourceResolver>(relaxed = true),
             traktPublicListSourceResolver = mockk<TraktPublicListSourceResolver>(relaxed = true),
+            trackingAddonConsentController = mockk { every { pending } returns MutableStateFlow(null) },
+            trackingPermissions = mockk { every { activeGrants } returns flowOf(emptySet()) },
             iptvSources = mockk<IptvStreamSources> {
                 every { sources() } returns addonsFlow
                 coEvery { setOrder(any()) } coAnswers {

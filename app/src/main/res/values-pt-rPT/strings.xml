@@ -3390,4 +3390,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Abrir detalhes para episódios que ainda não estrearam e a fonte para os restantes</string>
     <string name="sub_outline_width">Espessura do contorno</string>
     <string name="simkl_reconnect_same_account">Inicie sessão com a mesma conta Simkl que utilizou antes.</string>
+    <string name="addon_tracking_consent_body">O %1$s é uma extensão de acompanhamento. O Nuvio irá enviar-lhe a tua atividade: o que reproduzes, pausas e paras com a posição de reprodução, o que adicionas ou removes da tua biblioteca, e o que marcaste como visto ou por ver. Estes dados saem do Nuvio e são geridos pelo programador da extensão e pelo serviço a que se liga.</string>
+    <string name="addon_tracking_consent_cancel">Cancelar</string>
+    <string name="addon_tracking_consent_checkbox">Concordo em partilhar a minha atividade de visualização e biblioteca com esta extensão</string>
+    <string name="addon_tracking_consent_checked">Marcado</string>
+    <string name="addon_tracking_consent_install">Instalar</string>
+    <string name="addon_tracking_consent_title">Extensão de acompanhamento</string>
+    <string name="addon_tracking_consent_unchecked">Não marcado</string>
 </resources>

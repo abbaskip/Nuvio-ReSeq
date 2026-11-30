@@ -36,6 +36,9 @@ import com.nuvio.tv.core.tmdb.TmdbCollectionSourceResolver
 import com.nuvio.tv.core.trakt.TraktPublicListSourceResolver
 import com.nuvio.tv.core.util.readAppLogoBytes
 import com.nuvio.tv.data.local.CollectionsDataStore
+import com.nuvio.tv.data.repository.TrackingAddonConsentController
+import com.nuvio.tv.data.repository.trackingConsentEndpoint
+import com.nuvio.tv.data.repository.isTrackingAddon
 import com.nuvio.tv.data.local.ExperienceModeDataStore
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.domain.model.Addon
@@ -61,6 +64,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
@@ -77,10 +83,13 @@ class AddonManagerViewModel @Inject constructor(
     private val profileManager: ProfileManager,
     private val tmdbCollectionSourceResolver: TmdbCollectionSourceResolver,
     private val traktPublicListSourceResolver: TraktPublicListSourceResolver,
+    private val trackingAddonConsentController: TrackingAddonConsentController,
+    private val trackingPermissions: com.nuvio.tv.data.repository.TrackingAddonPermissions,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddonManagerUiState())
+    private var addedAddonsFetch: Pair<String, Deferred<Map<String, Addon?>>>? = null
     val uiState: StateFlow<AddonManagerUiState> = _uiState.asStateFlow()
     val experienceMode = experienceModeDataStore.mode
 
@@ -125,6 +134,21 @@ class AddonManagerViewModel @Inject constructor(
         _uiState.update { it.copy(transientMessage = null, transientMessageIsError = false) }
     }
 
+    val pendingTrackingInstall = trackingAddonConsentController.pending
+    val trackingGrants = trackingPermissions.activeGrants
+
+    fun setTrackingAllowed(addon: Addon, allowed: Boolean) {
+        val owner = trackingPermissions.activeProfile()
+        if (allowed) trackingAddonConsentController.request(addon.baseUrl, addon, alreadyInstalled = true)
+        else viewModelScope.launch { trackingPermissions.revoke(owner, addon.baseUrl) }
+    }
+    fun confirmTrackingInstall(pending: com.nuvio.tv.data.repository.PendingTrackingAddonInstall) {
+        viewModelScope.launch { trackingAddonConsentController.install(pending) }
+    }
+
+    fun dismissTrackingInstall(pending: com.nuvio.tv.data.repository.PendingTrackingAddonInstall) =
+        trackingAddonConsentController.dismiss(pending)
+
     fun installAddon() {
         val rawUrl = uiState.value.installUrl.trim()
         if (rawUrl.isBlank()) {
@@ -157,6 +181,14 @@ class AddonManagerViewModel @Inject constructor(
 
             when (val result = addonRepository.fetchAddon(normalizedUrl)) {
                 is NetworkResult.Success -> {
+                    if (result.data.isTrackingAddon) {
+                        val decision = trackingAddonConsentController.request(normalizedUrl, result.data)
+                        _uiState.update { it.copy(isInstalling = false) }
+                        if (decision.await()) {
+                            _uiState.update { it.copy(installUrl = "") }
+                        }
+                        return@launch
+                    }
                     addonRepository.addAddon(normalizedUrl)
                     val addonName = result.data.displayName.ifBlank { result.data.baseUrl }
                     _uiState.update {
@@ -210,7 +242,9 @@ class AddonManagerViewModel @Inject constructor(
 
     fun removeAddon(baseUrl: String) {
         pendingAddonOrder = null
+        val owner = trackingPermissions.activeProfile()
         viewModelScope.launch {
+            trackingPermissions.revoke(owner, baseUrl)
             addonRepository.removeAddon(baseUrl)
         }
     }
@@ -462,27 +496,6 @@ class AddonManagerViewModel @Inject constructor(
         }
     }
 
-    private suspend fun fetchAddonInfo(url: String): AddonInfo? {
-        return withContext(Dispatchers.IO) {
-            try {
-                val result = withTimeoutOrNull(15_000L) {
-                    addonRepository.fetchAddon(url)
-                } ?: return@withContext null
-
-                when (result) {
-                    is NetworkResult.Success -> AddonInfo(
-                        url = result.data.baseUrl,
-                        name = result.data.name.ifBlank { url },
-                        description = result.data.description
-                    )
-                    else -> null
-                }
-            } catch (_: Exception) {
-                null
-            }
-        }
-    }
-
     private fun stopServerInternal() {
         server?.stop()
         server = null
@@ -631,6 +644,7 @@ class AddonManagerViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 pendingChange = PendingChangeInfo(
+                    trackingProfileId = trackingPermissions.activeProfile(),
                     changeId = change.id,
                     proposedUrls = change.proposedUrls,
                     proposedCatalogOrderKeys = resolvedProposedCatalogOrderKeys,
@@ -645,39 +659,113 @@ class AddonManagerViewModel @Inject constructor(
                     proposedCollectionsJson = proposedCollectionsJson,
                     proposedCollectionCount = proposedCollectionCount,
                     proposedDisabledCollectionKeys = proposedDisabledCollectionKeys,
-                    proposedFollowAddonsOrder = change.proposedFollowAddonsOrder
+                    proposedFollowAddonsOrder = change.proposedFollowAddonsOrder,
+                    trackingConsentUrls = change.trackingConsentUrls
                 )
             )
         }
 
+        addedAddonsFetch = null
         if (added.isNotEmpty()) {
+            val fetch = viewModelScope.async { fetchAddedAddons(added) }
+            addedAddonsFetch = change.id to fetch
             viewModelScope.launch {
-                val addedNames = withContext(Dispatchers.IO) {
-                    added.associateWith { url ->
-                        fetchAddonInfo(url)?.name ?: url
-                    }
+                val addedAddons = fetch.await()
+                val addedNames = addedAddons.mapValues { (url, addon) ->
+                    addon?.name?.ifBlank { url } ?: url
                 }
                 _uiState.update { state ->
                     val pending = state.pendingChange
                     if (pending == null || pending.changeId != change.id) {
                         state
                     } else {
-                        state.copy(
-                            pendingChange = pending.copy(addedNames = addedNames)
-                        )
+                        state.copy(pendingChange = pending.copy(addedNames = addedNames))
                     }
                 }
             }
         }
     }
 
-    fun confirmPendingChange() {
-        val pending = _uiState.value.pendingChange ?: return
+    private suspend fun fetchAddedAddons(urls: List<String>): Map<String, Addon?> =
+        withContext(Dispatchers.IO) {
+            urls.map { url ->
+                async {
+                    val result = runCatching {
+                        withTimeoutOrNull(15_000L) { addonRepository.fetchAddon(url) }
+                    }.getOrNull()
+                    url to (result as? NetworkResult.Success)?.data
+                }
+            }.awaitAll().toMap()
+        }
 
-        _uiState.update { it.copy(pendingChange = pending.copy(isApplying = true)) }
+    private suspend fun resolveTrackingConsentNames(changeId: String, urls: List<String>): List<String> {
+        val initial = addedAddonsFetch
+            ?.takeIf { (fetchChangeId, _) -> fetchChangeId == changeId }
+            ?.second
+            ?.await()
+            ?: fetchAddedAddons(urls)
+        val failedUrls = urls.filter { initial[it] == null }
+        val retried = if (failedUrls.isEmpty()) emptyMap() else fetchAddedAddons(failedUrls)
+        return urls.mapNotNull { url ->
+            val addon = initial[url] ?: retried[url]
+            when {
+                addon == null -> url
+                addon.isTrackingAddon -> addon.name.ifBlank { url }
+                else -> null
+            }
+        }
+    }
+
+    private fun isCurrentPendingChange(changeId: String): Boolean =
+        _uiState.value.pendingChange?.changeId == changeId
+
+    fun dismissPendingTrackingConsent() {
+        _uiState.update { state ->
+            state.copy(pendingChange = state.pendingChange?.copy(awaitingTrackingConsent = false))
+        }
+    }
+
+    fun confirmPendingChange(trackingConsentGiven: Boolean = false) {
+        val pending = _uiState.value.pendingChange ?: return
+        if (pending.trackingProfileId != trackingPermissions.activeProfile()) return
+
+        _uiState.update { it.copy(pendingChange = pending.copy(isApplying = true, awaitingTrackingConsent = false)) }
 
         viewModelScope.launch {
+            if (!trackingConsentGiven && pending.addedUrls.isNotEmpty()) {
+                val consentedUrls = pending.trackingConsentUrls.map(::trackingConsentEndpoint).toSet()
+                val urlsNeedingConsent = pending.addedUrls.filter { trackingConsentEndpoint(it) !in consentedUrls }
+                val trackingNames = if (urlsNeedingConsent.isEmpty()) {
+                    emptyList()
+                } else {
+                    resolveTrackingConsentNames(pending.changeId, urlsNeedingConsent)
+                }
+                if (!isCurrentPendingChange(pending.changeId)) return@launch
+                if (trackingNames.isNotEmpty()) {
+                    _uiState.update { state ->
+                        state.copy(
+                            pendingChange = state.pendingChange?.copy(
+                                isApplying = false,
+                                trackingAddonNames = trackingNames,
+                                awaitingTrackingConsent = true
+                            )
+                        )
+                    }
+                    return@launch
+                }
+            }
+            if (!isCurrentPendingChange(pending.changeId)) return@launch
+            val webApproved = pending.trackingConsentUrls.map(::trackingConsentEndpoint).toSet()
+            val approved = pending.addedUrls.filter { trackingConsentGiven || trackingConsentEndpoint(it) in webApproved }
+            val manifests = if (approved.isEmpty()) emptyMap() else fetchAddedAddons(approved)
+            if (pending.trackingProfileId != trackingPermissions.activeProfile() || !isCurrentPendingChange(pending.changeId)) return@launch
+            for (url in pending.removedUrls) trackingPermissions.revoke(pending.trackingProfileId, url)
             addonRepository.setAddonOrder(pending.proposedUrls)
+            for ((url, addon) in manifests) {
+                if (addon != null && addon.isTrackingAddon && trackingConsentEndpoint(url) == trackingConsentEndpoint(addon.baseUrl)) {
+                    trackingPermissions.grant(pending.trackingProfileId, addon)
+                }
+            }
             applyCatalogPreferencesFromPending(pending, pending.proposedUrls)
             if (pending.collectionsChanged && pending.proposedCollectionsJson != null) {
                 try {

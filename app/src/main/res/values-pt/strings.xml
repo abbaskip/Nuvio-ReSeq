@@ -63,4 +63,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Abrir os detalhes dos episódios que ainda não foram transmitidos e a transmissão dos restantes</string>
     <string name="sub_outline_width">Espessura do contorno</string>
     <string name="simkl_reconnect_same_account">Inicie sessão com a mesma conta Simkl que usou anteriormente.</string>
+    <string name="addon_tracking_consent_title">Extensão de monitorização</string>
+    <string name="addon_tracking_consent_body">%1$s recebe informações sobre o que reproduz, pausa e para, a posição de reprodução, o que adiciona ou remove da biblioteca e o que marca como visto ou não visto. Estes dados saem do ReSeq e são tratados pelo programador da extensão e pelo serviço associado.</string>
+    <string name="addon_tracking_consent_checkbox">Aceito partilhar a minha atividade de visualização e a biblioteca com esta extensão.</string>
+    <string name="addon_tracking_consent_checked">Selecionado</string>
+    <string name="addon_tracking_consent_unchecked">Não selecionado</string>
+    <string name="addon_tracking_consent_cancel">Cancelar</string>
+    <string name="addon_tracking_consent_install">Instalar</string>
 </resources>

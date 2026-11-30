@@ -106,6 +106,9 @@ import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.ExperienceMode
 import com.nuvio.tv.ui.components.TvReorderList
 import com.nuvio.tv.ui.screens.settings.SettingsVerticalScrollIndicators
+import com.nuvio.tv.ui.components.TrackingAddonConsentDialog
+import com.nuvio.tv.data.repository.hasTrackingConsent
+import com.nuvio.tv.data.repository.isTrackingAddon
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.components.tvReorderDisabledFocusBorder
@@ -200,6 +203,7 @@ fun AddonManagerScreen(
     onNavigateToCollections: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val trackingGrants by viewModel.trackingGrants.collectAsState(initial = emptySet())
     val addonToggleFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     val addonRemoveFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     fun toggleFocusRequesterFor(baseUrl: String): FocusRequester =
@@ -753,6 +757,8 @@ fun AddonManagerScreen(
                     addonUrlPendingDeletion = addon.baseUrl
                 },
                 onEnabledChange = { enabled -> viewModel.setAddonEnabled(addon.baseUrl, enabled) },
+                trackingAllowed = addon.hasTrackingConsent(trackingGrants),
+                onTrackingChange = { allowed -> viewModel.setTrackingAllowed(addon, allowed) },
                 isReadOnly = viewModel.isReadOnly,
                 showReorder = !isEssential,
                 toggleFocusRequester = if (viewModel.isReadOnly) null else toggleFocusRequesterFor(addon.baseUrl),
@@ -783,9 +789,16 @@ fun AddonManagerScreen(
             uiState.pendingChange?.let { pending ->
                 ConfirmAddonChangesDialog(
                     pendingChange = pending,
-                    onConfirm = viewModel::confirmPendingChange,
+                    onConfirm = { viewModel.confirmPendingChange() },
                     onReject = viewModel::rejectPendingChange
                 )
+                if (pending.awaitingTrackingConsent) {
+                    TrackingAddonConsentDialog(
+                        addonName = pending.trackingAddonNames.orEmpty().joinToString(", "),
+                        onInstall = { viewModel.confirmPendingChange(trackingConsentGiven = true) },
+                        onDismiss = viewModel::dismissPendingTrackingConsent
+                    )
+                }
             }
         }
 
@@ -1270,8 +1283,10 @@ internal fun ConfirmAddonChangesDialog(
     val focusRequester = remember { FocusRequester() }
     val scrollState = rememberScrollState()
 
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+    LaunchedEffect(pendingChange.isApplying, pendingChange.awaitingTrackingConsent) {
+        if (!pendingChange.isApplying && !pendingChange.awaitingTrackingConsent) {
+            runCatching { focusRequester.requestFocus() }
+        }
     }
 
     BackHandler { onReject() }
@@ -1562,6 +1577,8 @@ private fun AddonCard(
     onConfirmMove: () -> Unit,
     onRemove: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
+    trackingAllowed: Boolean,
+    onTrackingChange: (Boolean) -> Unit,
     isReadOnly: Boolean = false,
     showReorder: Boolean = true,
     toggleFocusRequester: FocusRequester? = null,
@@ -1586,7 +1603,7 @@ private fun AddonCard(
             shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
         ) {
-            AddonCardContent(addon = addon, isReadOnly = true)
+            AddonCardContent(addon = addon, isReadOnly = true, trackingAllowed = trackingAllowed, onTrackingChange = onTrackingChange)
         }
     } else {
         val internalToggleFocusRequester = remember { FocusRequester() }
@@ -1627,6 +1644,8 @@ private fun AddonCard(
                 onConfirmMove = onConfirmMove,
                 onRemove = onRemove,
                 onEnabledChange = onEnabledChange,
+                trackingAllowed = trackingAllowed,
+                onTrackingChange = onTrackingChange,
                 showReorder = showReorder,
                 toggleFocusRequester = effectiveToggleFocusRequester,
                 removeFocusRequester = removeFocusRequester
@@ -1647,11 +1666,23 @@ private fun AddonCardContent(
     onConfirmMove: () -> Unit = {},
     onRemove: () -> Unit = {},
     onEnabledChange: (Boolean) -> Unit = {},
+    trackingAllowed: Boolean = false,
+    onTrackingChange: (Boolean) -> Unit = {},
     showReorder: Boolean = true,
     toggleFocusRequester: FocusRequester? = null,
     removeFocusRequester: FocusRequester? = null
 ) {
     Column(modifier = Modifier.padding(20.dp)) {
+        if (addon.isTrackingAddon) {
+            Button(onClick = { onTrackingChange(!trackingAllowed) }, enabled = actionsEnabled && !isMoving,
+                modifier = Modifier.semantics {
+                    role = Role.Switch
+                    toggleableState = if (trackingAllowed) ToggleableState.On else ToggleableState.Off
+                }) {
+                Text(stringResource(R.string.addon_tracking_consent_title))
+                Switch(checked = trackingAllowed, onCheckedChange = null)
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

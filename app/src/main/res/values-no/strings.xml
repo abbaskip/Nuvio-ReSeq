@@ -1246,4 +1246,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Åpne detaljer for episoder som ennå ikke er sendt, og strømmen for resten</string>
     <string name="sub_outline_width">Konturtykkelse</string>
     <string name="simkl_reconnect_same_account">Logg inn med den samme Simkl-kontoen som før.</string>
+    <string name="addon_tracking_consent_title">Tillegg for sporing</string>
+    <string name="addon_tracking_consent_body">%1$s mottar informasjon om hva du spiller av, setter på pause og stopper, avspillingsposisjonen, hva du legger til i eller fjerner fra biblioteket, og hva du merker som sett eller usett. Dataene sendes ut av ReSeq og behandles av utvikleren og den tilknyttede tjenesten.</string>
+    <string name="addon_tracking_consent_checkbox">Jeg samtykker til å dele seeraktiviteten og biblioteket mitt med dette tillegget.</string>
+    <string name="addon_tracking_consent_checked">Avkrysset</string>
+    <string name="addon_tracking_consent_unchecked">Ikke avkrysset</string>
+    <string name="addon_tracking_consent_cancel">Avbryt</string>
+    <string name="addon_tracking_consent_install">Installer</string>
 </resources>

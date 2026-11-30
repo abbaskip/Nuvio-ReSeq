@@ -2299,4 +2299,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Za epizode, ki še niso bile predvajane, odpre podrobnosti, za druge pa tok</string>
     <string name="sub_outline_width">Debelina obrisa</string>
     <string name="simkl_reconnect_same_account">Prijavite se z istim računom Simkl kot prej.</string>
+    <string name="addon_tracking_consent_title">Dodatek za sledenje</string>
+    <string name="addon_tracking_consent_body">%1$s prejme podatke o tem, kaj predvajate, začasno ustavite ali ustavite, položaju predvajanja, dodajanju in odstranjevanju vsebin iz knjižnice ter označevanju kot ogledano ali neogledano. Ti podatki zapustijo ReSeq in jih obdelujeta razvijalec dodatka ter povezana storitev.</string>
+    <string name="addon_tracking_consent_checkbox">Strinjam se z deljenjem dejavnosti gledanja in knjižnice s tem dodatkom.</string>
+    <string name="addon_tracking_consent_checked">Označeno</string>
+    <string name="addon_tracking_consent_unchecked">Ni označeno</string>
+    <string name="addon_tracking_consent_cancel">Prekliči</string>
+    <string name="addon_tracking_consent_install">Namesti</string>
 </resources>

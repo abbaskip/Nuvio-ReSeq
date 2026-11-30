@@ -3014,4 +3014,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Hap hollësitë për episodet që nuk janë transmetuar ende dhe transmetimin për të tjerat</string>
     <string name="sub_outline_width">Trashësia e konturit</string>
     <string name="simkl_reconnect_same_account">Hyr me të njëjtën llogari Simkl që përdore më parë.</string>
+    <string name="addon_tracking_consent_title">Shtesë për ndjekjen e aktivitetit</string>
+    <string name="addon_tracking_consent_body">%1$s merr të dhëna për ato që luan, vë në pauzë ose ndalon, pozicionin e luajtjes, çfarë shton ose heq nga biblioteka dhe çfarë shënon si të parë ose të paparë. Të dhënat dalin nga ReSeq dhe përpunohen nga zhvilluesi i shtesës dhe shërbimi i lidhur.</string>
+    <string name="addon_tracking_consent_checkbox">Pranoj të ndaj aktivitetin tim të shikimit dhe bibliotekën me këtë shtesë.</string>
+    <string name="addon_tracking_consent_checked">E zgjedhur</string>
+    <string name="addon_tracking_consent_unchecked">E pazgjedhur</string>
+    <string name="addon_tracking_consent_cancel">Anulo</string>
+    <string name="addon_tracking_consent_install">Instalo</string>
 </resources>

@@ -3615,4 +3615,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Otvoriť detaily pre epizódy, ktoré ešte neboli vysielané, a stream pre ostatné</string>
     <string name="sub_outline_width">Šírka obrysu</string>
     <string name="simkl_reconnect_same_account">Prihláste sa rovnakým účtom Simkl ako predtým.</string>
+    <string name="addon_tracking_consent_body">%1$s je doplnok na sledovanie. Nuvio mu bude odosielať vašu aktivitu: čo prehrávate, pozastavíte a zastavíte s pozíciou prehrávania, čo pridáte do knižnice alebo z nej odstránite, a čo označíte ako pozreté alebo nepozreté. Tieto údaje opúšťajú Nuvio a spracúva ich vývojár doplnku a služba, ku ktorej sa pripája.</string>
+    <string name="addon_tracking_consent_cancel">Zrušiť</string>
+    <string name="addon_tracking_consent_checkbox">Súhlasím so zdieľaním aktivity sledovania a knižnice s týmto doplnkom</string>
+    <string name="addon_tracking_consent_checked">Začiarknuté</string>
+    <string name="addon_tracking_consent_install">Inštalovať</string>
+    <string name="addon_tracking_consent_title">Doplnok na sledovanie</string>
+    <string name="addon_tracking_consent_unchecked">Nezačiarknuté</string>
 </resources>

@@ -4981,22 +4981,69 @@
       "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "2491dccef148efa83b8d758e183ad68487487f83": {
-      "outcome": "held",
-      "reason": "Outline control adds settings, rendering and backup/schema implications; compare current ReSeq font/libass and both-engine controls before coherent integration. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Added the outline thickness editor using the existing ReSeq preferences and bounds. Default text thickness is preserved across MPV and the styled overlay. Separate ASS rendering remains selectable.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Outline control adds settings, rendering and backup/schema implications; compare current ReSeq font/libass and both-engine controls before coherent integration. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob acf645f387c8ec0e2dd84c9f6f63a65273228a63",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob f19496c5779a72ee5c0695efb48edd2dfdca7c56",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StyledSubtitle.kt": "100644 blob 5af63d305cccc7e49e7e84cb414a765aab13f899",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SubtitleAppearanceEditor.kt": "100644 blob 337e0001e123ab7d8539ce0c80c4e19b308cf045",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
+        "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/StyledSubtitlePresenterTest.kt": "100644 blob 42aae44b023f479691c8343694725ac00b6ded9e"
+      },
+      "reviewed_head": "8dc56b4a28eebab3649bf5418b0530ebfe6c3047"
     },
     "2c5398e8543be104fe1f17ed41a0769fe594202e": {
-      "outcome": "held",
-      "reason": "Styled subtitle overlay refactor affects colors, positioning and native/custom font paths; preserve existing user positioning and fonts across engines with acceptance fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Imported styled subtitle positioning and cue colors for the ReSeq overlay. Bitmap cues still use native rendering; existing ASS style preferences are retained.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Styled subtitle overlay refactor affects colors, positioning and native/custom font paths; preserve existing user positioning and fonts across engines with acceptance fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/MpvSubtitleText.kt": "100644 blob 480f5e4f39fa2b11ebed751db2962c3a4844f040",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StyledSubtitle.kt": "100644 blob 5af63d305cccc7e49e7e84cb414a765aab13f899",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StyledSubtitleOverlay.kt": "100644 blob 8282d9ce8d2d2812ab3976b6b1f11bc878908b92",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StyledSubtitlePresenter.kt": "100644 blob 6523840f1dc3020ad2971703127d6734a1207442",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/MpvSubtitleTextTest.kt": "100644 blob a101602cd6f3420780cd6e48b7b7349563bcc7b1",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/StyledSubtitlePresenterTest.kt": "100644 blob 42aae44b023f479691c8343694725ac00b6ded9e"
+      },
+      "reviewed_head": "8dc56b4a28eebab3649bf5418b0530ebfe6c3047"
     },
     "eacad43c0691a1e7f4f41c757dabf7195cd2b285": {
-      "outcome": "held",
-      "reason": "Follow-up depends on the pending styled-overlay refactor; apply with its parent and test setting migration and native fallback. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Integrated MPV cue colors, numbered line positioning and HDR file-color handling. ReSeq retains separately stored ASS overrides.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Follow-up depends on the pending styled-overlay refactor; apply with its parent and test setting migration and native fallback. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob acf645f387c8ec0e2dd84c9f6f63a65273228a63",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/MpvSubtitleText.kt": "100644 blob 480f5e4f39fa2b11ebed751db2962c3a4844f040",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StyledSubtitle.kt": "100644 blob 5af63d305cccc7e49e7e84cb414a765aab13f899",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StyledSubtitlePresenter.kt": "100644 blob 6523840f1dc3020ad2971703127d6734a1207442",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/MpvSubtitleTextTest.kt": "100644 blob a101602cd6f3420780cd6e48b7b7349563bcc7b1",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/StyledSubtitlePresenterTest.kt": "100644 blob 42aae44b023f479691c8343694725ac00b6ded9e",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/StyledSubtitleTestSupport.kt": "100644 blob 6ba7422d6627a9c378f3697d6ac2eb6b64e7acd2"
+      },
+      "reviewed_head": "8dc56b4a28eebab3649bf5418b0530ebfe6c3047"
     },
     "1768224fbacfa0c48f50e6ed72f0c7947d66c711": {
       "outcome": "integrated",
@@ -7351,10 +7398,23 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "02a9afc85870bbe9b71b390582da285ad4b345ab": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: fix(tv): sync the launcher Continue Watching channel when CW changes. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "ReSeq already observes Continue Watching cache and settings changes, publishes meaningful row changes and flushes the latest progress when Home backgrounds. Keep its playback-idle scheduling, structural deduplication and persisted periodic recovery for a stopped app; removing the job would lose that recovery.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: fix(tv): sync the launcher Continue Watching channel when CW changes. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob f29562f781d075e3055daff501180f1e52813474",
+        "app/src/main/java/com/nuvio/tv/core/sync/androidtv/AndroidTvChannelSyncService.kt": "100644 blob 625df1927a0d337386bcd6bc1e3ca5bd4abd9d80",
+        "app/src/main/java/com/nuvio/tv/core/sync/androidtv/TvChannelRefreshJobService.kt": "100644 blob 8b1cc7d8f8e47f17c53d023898c725df6499a613",
+        "app/src/test/java/com/nuvio/tv/data/cw/CwPlaybackSchedulingTest.kt": "100644 blob 75c195f40a09cc5879d6942ef6b0110dea195fe7"
+      },
+      "reviewed_head": "8dc56b4a28eebab3649bf5418b0530ebfe6c3047"
     },
     "92d0385619b4c87af59037f30da4e30f18712050": {
       "outcome": "irrelevant",
@@ -8902,10 +8962,23 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "d2f18e00617c54fbe866a33481ae1f02a4d92321": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: feat(detail): show the watched toggle for series in the hero. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Rechecked existing adapted series watched action from fb1bb07c3. TV and mobile offer dated marks, explicit confirmation of removal and individual resolved episode writes. Selected TVDB orders retain their episode-specific actions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: feat(detail): show the watched toggle for series in the hero. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/Meta.kt": "100644 blob acf66b30eb2850e7b8fc1b8e677cbb673ef46736",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/HeroSection.kt": "100644 blob da7162097934dbe4df79c91b98be5b3490fd0574",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 6cd1e049abbec612b39a0a18dfcb59ad3b31f78c",
+        "app/src/test/java/com/nuvio/tv/domain/model/SeriesWatchActionTest.kt": "100644 blob 2330638bd83ea4317151a63ffec2faae8907a06c"
+      },
+      "reviewed_head": "8dc56b4a28eebab3649bf5418b0530ebfe6c3047"
     },
     "05bcd5ead5efcffd8c5ccf31acfbbd1cc924503e": {
       "outcome": "irrelevant",

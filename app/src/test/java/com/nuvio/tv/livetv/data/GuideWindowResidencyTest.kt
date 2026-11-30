@@ -28,6 +28,27 @@ class GuideWindowResidencyTest {
         owner.request(listOf("one"))
         assertSame(saved,owner.retain(current+mapOf("one" to saved))["one"])
     }
+    @Test fun `only the resident prefix is visited when it contains every requested channel`() {
+        val owner = GuideWindowResidency()
+        var visited = 0
+        val playlist = (0 until 250_000).asSequence().map { visited++; "ch$it" }.asIterable()
+        owner.restrict(playlist)
+        assertEquals(0, visited)
+        owner.request(playlist)
+        assertEquals(600, visited)
+        visited = 0
+        owner.restrict(playlist)
+        assertEquals(600, visited)
+        assertEquals((0 until 600).map { "ch$it" }, owner.keys())
+    }
+
+    @Test fun `sparse surviving channels retain their original order after a playlist changes`() {
+        val owner = GuideWindowResidency(3)
+        owner.request(listOf("last", "removed", "first"))
+        owner.restrict(listOf("first", "new", "last"))
+        assertEquals(listOf("last", "first"), owner.keys())
+    }
+
     @Test fun `removed playlists release their warm demand`() {
         val owner=GuideWindowResidency(2)
         owner.warm(listOf("old|one","old|two"))

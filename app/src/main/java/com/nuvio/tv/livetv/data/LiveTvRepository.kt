@@ -1093,8 +1093,9 @@ class LiveTvRepository @Inject constructor(
         guideDb.channelsWithListings(loadedFrom,loadedTo)
     }
     private fun initialWindowKeys(): List<String> {
-        windowResidency.restrict(_channels.value.mapTo(HashSet()) { it.key })
-        windowResidency.warm(priorityKeys()+_channels.value.take(600).map { it.key })
+        val channels = _channels.value
+        windowResidency.restrict(channels.asSequence().map { it.key }.asIterable())
+        windowResidency.warm(priorityKeys()+channels.take(600).map { it.key })
         return windowResidency.keys()
     }
 

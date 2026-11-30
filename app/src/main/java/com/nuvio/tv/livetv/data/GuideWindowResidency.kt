@@ -8,10 +8,20 @@ internal class GuideWindowResidency(private val limit: Int = 600) {
         for(key in keys) if(recent.size < limit) recent.add(key) else break
     }
     @Synchronized fun request(keys: Iterable<String>) {
-        keys.distinct().take(limit).forEach { recent.remove(it);recent.add(it) }
+        keys.asSequence().distinct().take(limit).forEach { recent.remove(it);recent.add(it) }
         while(recent.size>limit) recent.remove(recent.first())
     }
-    @Synchronized fun restrict(available: Set<String>) { recent.retainAll(available) }
+    fun restrict(available: Iterable<String>) {
+        // Keep only possible removals. A playlist can have hundreds of thousands of
+        // channels, while the resident window is small and usually near the front.
+        val missing = synchronized(this) { recent.toHashSet() }
+        if (missing.isEmpty()) return
+        for (key in available) {
+            missing.remove(key)
+            if (missing.isEmpty()) return
+        }
+        synchronized(this) { recent.removeAll(missing) }
+    }
     @Synchronized fun keys(): List<String> = recent.toList()
     @Synchronized fun <T> retain(values: Map<String,T>): Map<String,T> {
         warm(values.keys)

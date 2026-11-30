@@ -75,34 +75,55 @@
       "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "facf25ec382026f7aa27477a81f578176e1ac5c7": {
-      "outcome": "held",
-      "reason": "Shared raw provider metadata only, scoped caches by profile, guarded canonical TVDB writes and selected orders, and preserved the runtime TMDB credential path. New canonical-reference and Trakt metadata regressions. Candidate implementation awaits release validation.",
-      "run": "20261104T071715Z-378778",
-      "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+      "outcome": "integrated",
+      "reason": "Previously shipped beta 7.7 adaptation in docs/BETA_7_7_PROMOTION.md. Rechecked MdbListEpisodeMappingService.cached and resolve at cf2c21578: profile-scoped cache, selected TVDB order guard, shared add-on metadata and a post-fetch profile/order check. The canonical provider-default and verified TVDB write guards remain in the tracking path. Both full suites passed including MdbListEpisodeMappingServiceTest. This records the shipped adaptation; the original raw replacement constraints in the preceding review and promotion history still apply.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-      "backlog_review": {
-        "classification": "adapted",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Shared raw provider metadata only, scoped caches by profile, guarded canonical TVDB writes and selected orders, and preserved the runtime TMDB credential path. New canonical-reference and Trakt metadata regressions.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Shared raw provider metadata only, scoped caches by profile, guarded canonical TVDB writes and selected orders, and preserved the runtime TMDB credential path. New canonical-reference and Trakt metadata regressions. Candidate implementation awaits release validation.",
+        "run": "20261104T071715Z-378778",
+        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "requires_decision": false,
+        "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+        "backlog_review": {
+          "classification": "adapted",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Shared raw provider metadata only, scoped caches by profile, guarded canonical TVDB writes and selected orders, and preserved the runtime TMDB credential path. New canonical-reference and Trakt metadata regressions.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "historical_requires_decision": true,
+        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+        "release_promotion": {
+          "version": "0.1.0-beta.7.7",
+          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+          "evidence": "docs/BETA_7_7_PROMOTION.md",
+          "scope": "tested ReSeq adaptation"
+        }
       },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListEpisodeMappingService.kt": "100644 blob 06a16a90265e20a0a0bdb851f9c35d7e168eeadf",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListProgressProjection.kt": "100644 blob 7fa60028b0c04119cf07781e2a1d896809f0c552",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListTrackingProgressProvider.kt": "100644 blob 4c64ba62d6041a67c120827b011fc7e0869e49c0",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListTrackingProvider.kt": "100644 blob ab53cb1273dd8178fdfd9d312dd9c7318f87eebc",
+        "app/src/main/java/com/nuvio/tv/data/remote/api/TmdbApi.kt": "100644 blob 01face02c843cc3fb7a89aca67932073a6aab2e7",
+        "app/src/main/java/com/nuvio/tv/data/repository/AddonEpisodeListService.kt": "100644 blob 45090556e7668ab515d2aeaa237c507833e6ed25",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMapping.kt": "100644 blob 5f9b854ee2e7911e42e104f65f06dde582f1aba9",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob b13d247b0d03d58abc5efa233ae83be033f0d144",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListEpisodeMappingServiceTest.kt": "100644 blob aa34886d5e5d26e90e28df68d66f36f5f39a4e91",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListTrackingProgressProviderTest.kt": "100644 blob 0ca28cf417a26b9fb14e9043d3f8fb3aa63da531"
       },
-      "historical_requires_decision": true,
-      "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-      "release_promotion": {
-        "version": "0.1.0-beta.7.7",
-        "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-        "evidence": "docs/BETA_7_7_PROMOTION.md",
-        "scope": "tested ReSeq adaptation"
-      }
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     },
     "c8f175cd876df462649daa79cc48338bdc87d2b0": {
       "outcome": "integrated",
@@ -504,40 +525,72 @@
     },
     "cac9fea5805bf1b75bb98c3bf4d674a7d7a2bc4e": {
       "outcome": "integrated",
-      "reason": "Run the preferred plugin scraper first on next episode. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+      "reason": "Run the preferred plugin scraper first on next episode. Rechecked the current implementation of 76ffd5b01 at cf2c21578. The three reopened files changed only tracking fields, launch consent and external-player progress delegation. Provider selection, tiers, search completion, fallback and grouped pagination remain intact. Both complete suites passed including PluginProviderPriorityTest, StreamSearchSessionCacheTest and StreamProviderGroupingTest.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "outcome": "integrated",
+        "reason": "Run the preferred plugin scraper first on next episode. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-        "backlog_review": {
-          "classification": "adapted",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+          "requires_decision": false,
+          "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+          "backlog_review": {
+            "classification": "adapted",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          },
+          "historical_requires_decision": true,
+          "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+          "release_promotion": {
+            "version": "0.1.0-beta.7.7",
+            "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+            "evidence": "docs/BETA_7_7_PROMOTION.md",
+            "scope": "tested ReSeq adaptation"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/plugin/PluginProviderPriority.kt": "100644 blob 64cd3b96bef35bb4e4ee28eaebd92ba71ee80f8a",
+          "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
+          "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+          "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+          "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
+          "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob 46d61aeb37d8ec80a379a6458095daf09e1a4660",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
+          "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
         },
-        "historical_requires_decision": true,
-        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-        "release_promotion": {
-          "version": "0.1.0-beta.7.7",
-          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-          "evidence": "docs/BETA_7_7_PROMOTION.md",
-          "scope": "tested ReSeq adaptation"
-        }
+        "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
@@ -548,13 +601,13 @@
         "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
         "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
         "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
         "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
         "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
@@ -562,44 +615,76 @@
         "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
         "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
       },
-      "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     },
     "665f19260b7a4949e6ebe0a5e002ac01303af10b": {
       "outcome": "integrated",
-      "reason": "Match and preserve plugin stream variant tokens on next episode autoplay. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+      "reason": "Match and preserve plugin stream variant tokens on next episode autoplay. Rechecked the current implementation of 76ffd5b01 at cf2c21578. The three reopened files changed only tracking fields, launch consent and external-player progress delegation. Provider selection, tiers, search completion, fallback and grouped pagination remain intact. Both complete suites passed including PluginProviderPriorityTest, StreamSearchSessionCacheTest and StreamProviderGroupingTest.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "outcome": "integrated",
+        "reason": "Match and preserve plugin stream variant tokens on next episode autoplay. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-        "backlog_review": {
-          "classification": "adapted",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+          "requires_decision": false,
+          "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+          "backlog_review": {
+            "classification": "adapted",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          },
+          "historical_requires_decision": true,
+          "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+          "release_promotion": {
+            "version": "0.1.0-beta.7.7",
+            "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+            "evidence": "docs/BETA_7_7_PROMOTION.md",
+            "scope": "tested ReSeq adaptation"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/plugin/PluginProviderPriority.kt": "100644 blob 64cd3b96bef35bb4e4ee28eaebd92ba71ee80f8a",
+          "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
+          "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+          "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+          "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
+          "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob 46d61aeb37d8ec80a379a6458095daf09e1a4660",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
+          "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
         },
-        "historical_requires_decision": true,
-        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-        "release_promotion": {
-          "version": "0.1.0-beta.7.7",
-          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-          "evidence": "docs/BETA_7_7_PROMOTION.md",
-          "scope": "tested ReSeq adaptation"
-        }
+        "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
@@ -610,13 +695,13 @@
         "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
         "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
         "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
         "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
         "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
@@ -624,44 +709,76 @@
         "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
         "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
       },
-      "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     },
     "5601777bd58aeae240b528827f4e7f7d32997dea": {
       "outcome": "integrated",
-      "reason": "Keep next-episode autoplay on the playing plugin variant.. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+      "reason": "Keep next-episode autoplay on the playing plugin variant.. Rechecked the current implementation of 76ffd5b01 at cf2c21578. The three reopened files changed only tracking fields, launch consent and external-player progress delegation. Provider selection, tiers, search completion, fallback and grouped pagination remain intact. Both complete suites passed including PluginProviderPriorityTest, StreamSearchSessionCacheTest and StreamProviderGroupingTest.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "outcome": "integrated",
+        "reason": "Keep next-episode autoplay on the playing plugin variant.. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-        "backlog_review": {
-          "classification": "adapted",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+          "requires_decision": false,
+          "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+          "backlog_review": {
+            "classification": "adapted",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          },
+          "historical_requires_decision": true,
+          "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+          "release_promotion": {
+            "version": "0.1.0-beta.7.7",
+            "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+            "evidence": "docs/BETA_7_7_PROMOTION.md",
+            "scope": "tested ReSeq adaptation"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/plugin/PluginProviderPriority.kt": "100644 blob 64cd3b96bef35bb4e4ee28eaebd92ba71ee80f8a",
+          "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
+          "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+          "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+          "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
+          "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob 46d61aeb37d8ec80a379a6458095daf09e1a4660",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
+          "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
         },
-        "historical_requires_decision": true,
-        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-        "release_promotion": {
-          "version": "0.1.0-beta.7.7",
-          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-          "evidence": "docs/BETA_7_7_PROMOTION.md",
-          "scope": "tested ReSeq adaptation"
-        }
+        "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
@@ -672,13 +789,13 @@
         "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
         "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
         "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
         "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
         "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
@@ -686,44 +803,76 @@
         "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
         "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
       },
-      "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     },
     "fdf8d3f023b68c6cc3a7ae2af97b8e1f0c553594": {
       "outcome": "integrated",
-      "reason": "Search every source from the episode picker.. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+      "reason": "Search every source from the episode picker.. Rechecked the current implementation of 76ffd5b01 at cf2c21578. The three reopened files changed only tracking fields, launch consent and external-player progress delegation. Provider selection, tiers, search completion, fallback and grouped pagination remain intact. Both complete suites passed including PluginProviderPriorityTest, StreamSearchSessionCacheTest and StreamProviderGroupingTest.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "outcome": "integrated",
+        "reason": "Search every source from the episode picker.. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-        "backlog_review": {
-          "classification": "adapted",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+          "requires_decision": false,
+          "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+          "backlog_review": {
+            "classification": "adapted",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          },
+          "historical_requires_decision": true,
+          "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+          "release_promotion": {
+            "version": "0.1.0-beta.7.7",
+            "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+            "evidence": "docs/BETA_7_7_PROMOTION.md",
+            "scope": "tested ReSeq adaptation"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/plugin/PluginProviderPriority.kt": "100644 blob 64cd3b96bef35bb4e4ee28eaebd92ba71ee80f8a",
+          "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
+          "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+          "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+          "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
+          "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob 46d61aeb37d8ec80a379a6458095daf09e1a4660",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
+          "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
         },
-        "historical_requires_decision": true,
-        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-        "release_promotion": {
-          "version": "0.1.0-beta.7.7",
-          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-          "evidence": "docs/BETA_7_7_PROMOTION.md",
-          "scope": "tested ReSeq adaptation"
-        }
+        "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
@@ -734,13 +883,13 @@
         "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
         "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
         "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
         "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
         "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
@@ -748,44 +897,76 @@
         "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
         "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
       },
-      "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     },
     "fcc0f38baab6ebe28c06f89b7c50fd05cf70e32c": {
       "outcome": "integrated",
-      "reason": "Retain plugin priority in stream search session cache and lookup. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+      "reason": "Retain plugin priority in stream search session cache and lookup. Rechecked the current implementation of 76ffd5b01 at cf2c21578. The three reopened files changed only tracking fields, launch consent and external-player progress delegation. Provider selection, tiers, search completion, fallback and grouped pagination remain intact. Both complete suites passed including PluginProviderPriorityTest, StreamSearchSessionCacheTest and StreamProviderGroupingTest.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "outcome": "integrated",
+        "reason": "Retain plugin priority in stream search session cache and lookup. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-        "backlog_review": {
-          "classification": "adapted",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+          "requires_decision": false,
+          "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+          "backlog_review": {
+            "classification": "adapted",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          },
+          "historical_requires_decision": true,
+          "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+          "release_promotion": {
+            "version": "0.1.0-beta.7.7",
+            "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+            "evidence": "docs/BETA_7_7_PROMOTION.md",
+            "scope": "tested ReSeq adaptation"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/plugin/PluginProviderPriority.kt": "100644 blob 64cd3b96bef35bb4e4ee28eaebd92ba71ee80f8a",
+          "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
+          "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+          "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+          "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
+          "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob 46d61aeb37d8ec80a379a6458095daf09e1a4660",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
+          "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
         },
-        "historical_requires_decision": true,
-        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-        "release_promotion": {
-          "version": "0.1.0-beta.7.7",
-          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-          "evidence": "docs/BETA_7_7_PROMOTION.md",
-          "scope": "tested ReSeq adaptation"
-        }
+        "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
@@ -796,13 +977,13 @@
         "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
         "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
         "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
         "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
         "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
@@ -810,44 +991,76 @@
         "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
         "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
       },
-      "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     },
     "665c3c14da2c4b0c380443a394c54959289f9310": {
       "outcome": "integrated",
-      "reason": "Record plugin provider play upon confirmed playback start with identity deduplication. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+      "reason": "Record plugin provider play upon confirmed playback start with identity deduplication. Rechecked the current implementation of 76ffd5b01 at cf2c21578. The three reopened files changed only tracking fields, launch consent and external-player progress delegation. Provider selection, tiers, search completion, fallback and grouped pagination remain intact. Both complete suites passed including PluginProviderPriorityTest, StreamSearchSessionCacheTest and StreamProviderGroupingTest.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "outcome": "integrated",
+        "reason": "Record plugin provider play upon confirmed playback start with identity deduplication. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-        "backlog_review": {
-          "classification": "adapted",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+          "requires_decision": false,
+          "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+          "backlog_review": {
+            "classification": "adapted",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          },
+          "historical_requires_decision": true,
+          "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+          "release_promotion": {
+            "version": "0.1.0-beta.7.7",
+            "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+            "evidence": "docs/BETA_7_7_PROMOTION.md",
+            "scope": "tested ReSeq adaptation"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/plugin/PluginProviderPriority.kt": "100644 blob 64cd3b96bef35bb4e4ee28eaebd92ba71ee80f8a",
+          "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
+          "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+          "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+          "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
+          "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob 46d61aeb37d8ec80a379a6458095daf09e1a4660",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
+          "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
         },
-        "historical_requires_decision": true,
-        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-        "release_promotion": {
-          "version": "0.1.0-beta.7.7",
-          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-          "evidence": "docs/BETA_7_7_PROMOTION.md",
-          "scope": "tested ReSeq adaptation"
-        }
+        "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
@@ -858,13 +1071,13 @@
         "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
         "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
         "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
         "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
         "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
@@ -872,44 +1085,76 @@
         "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
         "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
       },
-      "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     },
     "cc4e60e4f887cafa31a20a0c59224b753ed6100f": {
       "outcome": "integrated",
-      "reason": "Move plugin provider labels above stream cards. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+      "reason": "Move plugin provider labels above stream cards. Rechecked the current implementation of 76ffd5b01 at cf2c21578. The three reopened files changed only tracking fields, launch consent and external-player progress delegation. Provider selection, tiers, search completion, fallback and grouped pagination remain intact. Both complete suites passed including PluginProviderPriorityTest, StreamSearchSessionCacheTest and StreamProviderGroupingTest.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "outcome": "integrated",
+        "reason": "Move plugin provider labels above stream cards. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-        "backlog_review": {
-          "classification": "adapted",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+          "requires_decision": false,
+          "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+          "backlog_review": {
+            "classification": "adapted",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          },
+          "historical_requires_decision": true,
+          "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+          "release_promotion": {
+            "version": "0.1.0-beta.7.7",
+            "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+            "evidence": "docs/BETA_7_7_PROMOTION.md",
+            "scope": "tested ReSeq adaptation"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/plugin/PluginProviderPriority.kt": "100644 blob 64cd3b96bef35bb4e4ee28eaebd92ba71ee80f8a",
+          "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
+          "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+          "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+          "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
+          "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob 46d61aeb37d8ec80a379a6458095daf09e1a4660",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
+          "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
         },
-        "historical_requires_decision": true,
-        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-        "release_promotion": {
-          "version": "0.1.0-beta.7.7",
-          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-          "evidence": "docs/BETA_7_7_PROMOTION.md",
-          "scope": "tested ReSeq adaptation"
-        }
+        "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
@@ -920,13 +1165,13 @@
         "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
         "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
         "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
         "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
         "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
@@ -934,7 +1179,7 @@
         "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
         "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
       },
-      "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     },
     "4f1e27b79454ab697070c16f2f491aebeeacee52": {
       "outcome": "integrated",
@@ -1529,40 +1774,72 @@
     },
     "ed4bc05bf0e7d0b7d97747da6d190d4012c8baa1": {
       "outcome": "integrated",
-      "reason": "Stop the player from repeating finished source searches. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+      "reason": "Stop the player from repeating finished source searches. Rechecked the current implementation of 76ffd5b01 at cf2c21578. The three reopened files changed only tracking fields, launch consent and external-player progress delegation. Provider selection, tiers, search completion, fallback and grouped pagination remain intact. Both complete suites passed including PluginProviderPriorityTest, StreamSearchSessionCacheTest and StreamProviderGroupingTest.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "outcome": "integrated",
+        "reason": "Stop the player from repeating finished source searches. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-        "backlog_review": {
-          "classification": "adapted",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+          "requires_decision": false,
+          "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+          "backlog_review": {
+            "classification": "adapted",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          },
+          "historical_requires_decision": true,
+          "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+          "release_promotion": {
+            "version": "0.1.0-beta.7.7",
+            "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+            "evidence": "docs/BETA_7_7_PROMOTION.md",
+            "scope": "tested ReSeq adaptation"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/plugin/PluginProviderPriority.kt": "100644 blob 64cd3b96bef35bb4e4ee28eaebd92ba71ee80f8a",
+          "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
+          "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+          "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+          "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
+          "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob 46d61aeb37d8ec80a379a6458095daf09e1a4660",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
+          "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
         },
-        "historical_requires_decision": true,
-        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-        "release_promotion": {
-          "version": "0.1.0-beta.7.7",
-          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-          "evidence": "docs/BETA_7_7_PROMOTION.md",
-          "scope": "tested ReSeq adaptation"
-        }
+        "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
@@ -1573,13 +1850,13 @@
         "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
         "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
         "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
         "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
         "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
@@ -1587,7 +1864,7 @@
         "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
         "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
       },
-      "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     },
     "dc9a9fb6651e038220e73e47bbaccaac4733e0e2": {
       "outcome": "integrated",
@@ -15943,6 +16220,16 @@
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048"
       },
       "reviewed_head": "3bb200ae986ed407e7d94dce254e4d080726a06e"
+    },
+    "adcbe72e1ebea0f313f8ebf2c6a86b5f80062c61": {
+      "outcome": "equivalent",
+      "reason": "The entire upstream Dutch resource diff removes one newline after the closing resources tag. The XML tree, translated text and user interface are identical. ReSeq retains its existing final newline.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/res/values-nl/strings.xml": "100644 blob b08c5dbd49ed9cfc6e909e9c17720e9e9b60f2a5"
+      },
+      "reviewed_head": "cf2c2157878796c437695030cd1cb710dcb337b4"
     }
   }
 }

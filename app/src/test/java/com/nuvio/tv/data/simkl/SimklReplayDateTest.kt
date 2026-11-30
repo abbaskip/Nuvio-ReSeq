@@ -31,6 +31,8 @@ class SimklReplayDateTest {
         assertNull(snapshot.canonicalReplayDateEdit(conflictingTitle, watchedAt))
         assertNull(snapshot.canonicalReplayDateEdit(media.copy(episode = TrackingEpisode(1, 40, tvdbId = 992)), watchedAt))
         assertNull(snapshot.canonicalReplayDateEdit(media, watchedAt - 2 * 86_400_000))
+        val sameStoredSecond = java.time.Instant.parse("2026-01-01T00:00:00.999Z").toEpochMilli()
+        assertNull(snapshot.canonicalReplayDateEdit(media, sameStoredSecond))
     }
 
     @Test fun `partial and refused edits never confirm a new history date`() {

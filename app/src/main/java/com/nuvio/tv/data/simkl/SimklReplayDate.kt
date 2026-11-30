@@ -27,10 +27,12 @@ internal fun SimklSyncSnapshot.canonicalReplayDateEdit(media: TrackingMediaRefer
     } ?: return null
     val number = row.second.number ?: return null
     val previous = row.second.watchedAt?.let(::parseSimklUtcEpochMs) ?: return null
-    if (at <= previous) return null
+    // Simkl stores second precision and acknowledges an unchanged date as updated.
+    val canonicalTime = at / 1_000 * 1_000
+    if (canonicalTime <= previous) return null
     val episodes = buildJsonArray { add(buildJsonObject {
         put("number", number)
-        put("watched_at", at.watchHistoryUtcIso())
+        put("watched_at", canonicalTime.watchHistoryUtcIso())
     }) }
     val title = buildJsonObject {
         put("ids", ids)
@@ -43,7 +45,7 @@ internal fun SimklSyncSnapshot.canonicalReplayDateEdit(media: TrackingMediaRefer
         put(if (entry.mediaType == SimklMediaType.ANIME) "anime" else "shows", buildJsonArray { add(title) })
     }.toString()
     return SimklReplayDateEdit(entry.stableKey() ?: return null,
-        SimklDatedReplay(row.first, number, row.second.ids?.tvdbId, at / 1000 * 1000), body)
+        SimklDatedReplay(row.first, number, row.second.ids?.tvdbId, canonicalTime), body)
 }
 
 /** A 201 can report a refusal or a partial update. One request represents exactly one episode. */

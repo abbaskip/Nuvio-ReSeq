@@ -938,40 +938,72 @@
     },
     "4f1e27b79454ab697070c16f2f491aebeeacee52": {
       "outcome": "integrated",
-      "reason": "Group stream cards by plugin provider before pagination. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+      "reason": "Group stream cards by plugin provider before pagination. Current code contains the complete upstream diff; examined StreamProviderGrouping.kt, StreamScreen.kt, StreamScreenViewModel.kt, StreamProviderGroupingTest.kt. All four StreamScreenViewModel refresh/filter paths group plugin providers before pagination. StreamProviderGroupingTest passed on both flavors. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+        "outcome": "integrated",
+        "reason": "Group stream cards by plugin provider before pagination. Adapted in 76ffd5b01: prioritise variants inside ReSeq source tiers, preserve full fallback searches and include IPTV context and revision in cache identity.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-        "backlog_review": {
-          "classification": "adapted",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85",
+          "requires_decision": false,
+          "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+          "backlog_review": {
+            "classification": "adapted",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Integrated the final plugin, cache, playback and grouping changes together in 76ffd5b01. Preferred variants remain subject to enabled ReSeq source kinds; full searches retain fallback, IPTV revision and TVDB context.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          },
+          "historical_requires_decision": true,
+          "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+          "release_promotion": {
+            "version": "0.1.0-beta.7.7",
+            "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+            "evidence": "docs/BETA_7_7_PROMOTION.md",
+            "scope": "tested ReSeq adaptation"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/plugin/PluginProviderPriority.kt": "100644 blob 64cd3b96bef35bb4e4ee28eaebd92ba71ee80f8a",
+          "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+          "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
+          "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+          "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+          "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
+          "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob 46d61aeb37d8ec80a379a6458095daf09e1a4660",
+          "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
+          "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
         },
-        "historical_requires_decision": true,
-        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-        "release_promotion": {
-          "version": "0.1.0-beta.7.7",
-          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-          "evidence": "docs/BETA_7_7_PROMOTION.md",
-          "scope": "tested ReSeq adaptation"
-        }
+        "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
@@ -982,13 +1014,13 @@
         "app/src/main/java/com/nuvio/tv/data/repository/StreamSearchSessionCache.kt": "100644 blob 35a7e2e9791f5ff8248f1c749723e1b7f50c4e3f",
         "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
         "app/src/main/java/com/nuvio/tv/domain/repository/StreamRepository.kt": "100644 blob 13d2b36093c769befef2d27db780660981740860",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob c81d05cdfd12e8a91d9213739084b381d58a8bae",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStartup.kt": "100644 blob 2112fd0e721c9a84ba8a32f7c1ebc0c2ee828a2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamProviderGrouping.kt": "100644 blob f3eb264f2b45d41a29c2891747613b3a2e082a69",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
-        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
         "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null,
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f",
         "app/src/test/java/com/nuvio/tv/core/plugin/PluginProviderPriorityTest.kt": "100644 blob b25b460f5b6ffd5aaccc3859c9f00f9a1435d5a9",
@@ -996,7 +1028,7 @@
         "app/src/test/java/com/nuvio/tv/data/repository/StreamSearchSessionCacheTest.kt": "100644 blob 9fc5eae0512837172aa00b4d4660d8dabe7e6d1e",
         "app/src/test/java/com/nuvio/tv/ui/screens/stream/StreamProviderGroupingTest.kt": "100644 blob b1b162aa35f9a9a64e74e63cbae6693d36d2138e"
       },
-      "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "9cd91e83398719fd1aa0be886ce7a773faf172b0": {
       "outcome": "integrated",
@@ -1460,29 +1492,40 @@
     },
     "570edd1f03edcef30aa1a47f977c578660507494": {
       "outcome": "integrated",
-      "reason": "Full six-commit sequence through #4287. Final logic retains stored buffer preferences and actual maxMemory diagnostics and narrows the reduced budget to low-memory hardware. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
-      "run": "20261104T233336Z-11b928",
-      "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Full six-commit sequence through #4287. Final logic retains stored buffer preferences and actual maxMemory diagnostics and narrows the reduced budget to low-memory hardware.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
-      },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      },
+      "reason": "fix(player): keep showing maxMemory() in the stats overlay and BUFFER log: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 84a5254537e319ce570ac8bcba91388c844ee225 names original 570edd1f03edcef30aa1a47f977c578660507494; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Full six-commit sequence through #4287. Final logic retains stored buffer preferences and actual maxMemory diagnostics and narrows the reduced budget to low-memory hardware. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
-      }
+        "outcome": "integrated",
+        "reason": "Full six-commit sequence through #4287. Final logic retains stored buffer preferences and actual maxMemory diagnostics and narrows the reduced budget to low-memory hardware. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
+        "run": "20261104T233336Z-11b928",
+        "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Full six-commit sequence through #4287. Final logic retains stored buffer preferences and actual maxMemory diagnostics and narrows the reduced budget to low-memory hardware.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Full six-commit sequence through #4287. Final logic retains stored buffer preferences and actual maxMemory diagnostics and narrows the reduced budget to low-memory hardware. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerDebugStatsOverlay.kt": "100644 blob b98be3758698725809ab1de00a3f11018b34c100",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "ed4bc05bf0e7d0b7d97747da6d190d4012c8baa1": {
       "outcome": "integrated",
@@ -3029,25 +3072,40 @@
     },
     "19b8a0c2f40ba99b81c05d22e56d9ae4a2da9220": {
       "outcome": "integrated",
-      "reason": "Previously integrated in fb0c0bdcd422a365317013123147a3b0be0eeb8d, an ancestor of this candidate. Both commits have stable patch ID cbae20c62d61472f03e95b67a2a25108c8677874, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(player): keep restored subtitle preference and let AutoSync search further",
+      "reason": "fix(player): keep restored subtitle preference and let AutoSync search further: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import fb0c0bdcd422a365317013123147a3b0be0eeb8d names original 19b8a0c2f40ba99b81c05d22e56d9ae4a2da9220; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
         "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): keep restored subtitle preference and let AutoSync search further",
-        "integration_commit": "fb0c0bdcd422a365317013123147a3b0be0eeb8d"
+        "reason": "Previously integrated in fb0c0bdcd422a365317013123147a3b0be0eeb8d, an ancestor of this candidate. Both commits have stable patch ID cbae20c62d61472f03e95b67a2a25108c8677874, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(player): keep restored subtitle preference and let AutoSync search further",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): keep restored subtitle preference and let AutoSync search further",
+          "integration_commit": "fb0c0bdcd422a365317013123147a3b0be0eeb8d"
+        },
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 283a9f651449ec0633dd65aa6518f6aa053c412a",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerScrobble.kt": "100644 blob da9c44536e4739d14f254afe3a738d647643b30a",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTrackSelection.kt": "100644 blob ec1745a9ad26ed6a090babd59503ad172faf3d68",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTracks.kt": "100644 blob 8d9b7fe1769ac3d0703a2793f9f834b4f443be6f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncRunPolicy.kt": "100644 blob f8ac98cd2f7c1dd59d86dfd07365d10be6f623c4"
+        },
+        "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob c81d05cdfd12e8a91d9213739084b381d58a8bae",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 283a9f651449ec0633dd65aa6518f6aa053c412a",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerScrobble.kt": "100644 blob da9c44536e4739d14f254afe3a738d647643b30a",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTrackSelection.kt": "100644 blob ec1745a9ad26ed6a090babd59503ad172faf3d68",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTracks.kt": "100644 blob 8d9b7fe1769ac3d0703a2793f9f834b4f443be6f",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncRunPolicy.kt": "100644 blob f8ac98cd2f7c1dd59d86dfd07365d10be6f623c4"
       },
-      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "248ed08bf24a29a1eaf2f0191394457019987e45": {
       "outcome": "equivalent",
@@ -7093,10 +7151,20 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "32e467f9d3a855c8e81b63c4e7014fbd92bfd3e2": {
-      "outcome": "held",
-      "reason": "Collection GIF switch theme improvement queued for focused/unfocused selected/unselected contrast and current theme fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Fix collection GIF focus toggle theme: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 397bab69033e5ddbd64e8d9076b3f72e6b00ea23 names original 32e467f9d3a855c8e81b63c4e7014fbd92bfd3e2; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Collection GIF switch theme improvement queued for focused/unfocused selected/unselected contrast and current theme fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/CollectionEditorFolderContent.kt": "100644 blob 155d94fa4615fddef1bed5919fc6aa7105ec3ec6"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "c628e689441ac5c4a65dceb95dc68fe9960dcb23": {
       "outcome": "equivalent",
@@ -7335,16 +7403,38 @@
       "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
     },
     "d3ab95800da9d78364dce2d5f3ad621b3796c372": {
-      "outcome": "held",
-      "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "equivalent",
+      "reason": "Rename strings_party to strings_party.xml. Current code contains the complete upstream diff; examined strings_party, strings_party.xml. The old Portuguese extensionless filename is absent; Watch Party resources are in values-pt-rPT/strings_party.xml. Resource packaging uses that XML. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-pt-rPT/strings_party": null,
+        "app/src/main/res/values-pt-rPT/strings_party.xml": "100644 blob f452a4bd7388e8f33e7117251ee93edda57d35e3"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "80c4d31b9999e392702ad02789b30a9fc01a9fc4": {
-      "outcome": "held",
-      "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "equivalent",
+      "reason": "Rename strings_servers to strings_servers.xml. Current code contains the complete upstream diff; examined strings_servers, strings_servers.xml. The old Portuguese extensionless filename is absent; server resources are in values-pt-rPT/strings_servers.xml. Resource packaging uses that XML. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-pt-rPT/strings_servers": null,
+        "app/src/main/res/values-pt-rPT/strings_servers.xml": "100644 blob 2470373d0832443199507622232169d6b4f89cfd"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "4c33217cbd6b0cb870aad2403ad246de219987ac": {
       "outcome": "equivalent",
@@ -8044,18 +8134,30 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "0042e28e70cf8c12d1ab667249737749026e531d": {
-      "outcome": "equivalent",
-      "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Continue Watching card relocation affects current ReSeq stable show identities and shuffle/focus corrections; compare current shipped behavior, do not replay declined CW implementations. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-          "run": "20261118T145602Z-197fcf",
-          "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
-        }
-      ]
+      "outcome": "integrated",
+      "reason": "Keep focus on a Continue Watching card that moves to the front after playback: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import d823128029a7eb4a15271ecec74622e3237c0a7b names original f0df1830cf47c104de8ee425dbbd843c6f973d2f; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Continue Watching card relocation affects current ReSeq stable show identities and shuffle/focus corrections; compare current shipped behavior, do not replay declined CW implementations. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+            "run": "20261118T145602Z-197fcf",
+            "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomePresentation.kt": "100644 blob 8ea5f837ff1c48f57ab3fb18b05aa568e653698a",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHomeIdentityRelocationTest.kt": "100644 blob 30330541d8cf0abc3f0fd9c9641a6a204d50eb61"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "f0df1830cf47c104de8ee425dbbd843c6f973d2f": {
       "outcome": "equivalent",
@@ -8199,39 +8301,54 @@
     },
     "4ad1e8bc401df6cde8d7139dff402c3f818c2850": {
       "outcome": "integrated",
-      "reason": "Rechecked feat(home): add a hero trailer location that keeps posters collapsed on the current tree. Reachable ReSeq commit f3fc76570ca1610339737bd0dadce6fca7214eda has the same stable patch ID a17187cf7336b681252455b74fefed7592e618bc and every exact upstream hunk is present in the current files.",
+      "reason": "feat(home): add a hero trailer location that keeps posters collapsed: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import f3fc76570ca1610339737bd0dadce6fca7214eda names original 4ad1e8bc401df6cde8d7139dff402c3f818c2850; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
         "outcome": "integrated",
-        "reason": "Previously integrated in f3fc76570ca1610339737bd0dadce6fca7214eda, an ancestor of this candidate. Both commits have stable patch ID a17187cf7336b681252455b74fefed7592e618bc, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): add a hero trailer location that keeps posters collapsed",
+        "reason": "Rechecked feat(home): add a hero trailer location that keeps posters collapsed on the current tree. Reachable ReSeq commit f3fc76570ca1610339737bd0dadce6fca7214eda has the same stable patch ID a17187cf7336b681252455b74fefed7592e618bc and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
-          "outcome": "equivalent",
-          "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: feat(home): add a hero trailer location that keeps posters collapsed.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-          "run": "20261122T150304Z-295620",
-          "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+          "outcome": "integrated",
+          "reason": "Previously integrated in f3fc76570ca1610339737bd0dadce6fca7214eda, an ancestor of this candidate. Both commits have stable patch ID a17187cf7336b681252455b74fefed7592e618bc, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): add a hero trailer location that keeps posters collapsed",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "outcome": "equivalent",
+            "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: feat(home): add a hero trailer location that keeps posters collapsed.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+            "run": "20261122T150304Z-295620",
+            "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+          },
+          "reviewed_files": {
+            "app/src/main/java/com/nuvio/tv/domain/model/FocusedPosterTrailerPlaybackTarget.kt": "100644 blob 81d32b80324c2a6dcb92a99a4c6c41b818a634c2",
+            "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
+            "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
+            "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 2e9cff9d1840e09e6d914186df070e313f2a27e4",
+            "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
+            "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+          },
+          "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
         },
         "reviewed_files": {
           "app/src/main/java/com/nuvio/tv/domain/model/FocusedPosterTrailerPlaybackTarget.kt": "100644 blob 81d32b80324c2a6dcb92a99a4c6c41b818a634c2",
           "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
           "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
           "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 2e9cff9d1840e09e6d914186df070e313f2a27e4",
-          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
-          "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+          "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+          "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
         },
-        "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/domain/model/FocusedPosterTrailerPlaybackTarget.kt": "100644 blob 81d32b80324c2a6dcb92a99a4c6c41b818a634c2",
         "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 2e9cff9d1840e09e6d914186df070e313f2a27e4",
-        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
-        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "15286b68c48b1afc5632aa309ed3d4afc3b5a4d7": {
       "outcome": "equivalent",
@@ -8788,10 +8905,21 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "16cfdc642efb0e967c6622eebdb97ca8255e87f5": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: style(tv-reorder): use theme focus ring color on moving card.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "style(tv-reorder): use theme focus ring color on moving card: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 0917510e391bdb302ebb99b4f6c3b3e777c726fb names original abf2deb3bec1f02b34f63ef096c41f816e1a150b; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: style(tv-reorder): use theme focus ring color on moving card.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerScreen.kt": "100644 blob a1537da825492a4acb889d12c652555ae7a0f68d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/CatalogOrderScreen.kt": "100644 blob e5a6276a0db25fe7fca8c28952e9e8a495950ffc"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "1ba9d7fc3e9d161b4ad1c19924d3ce2df509c4e5": {
       "outcome": "equivalent",
@@ -8954,10 +9082,26 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "3abb3cdde8cf9a8730198dd89a8b7e2eb0c9f1ff": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Tune reorder scroll indicators and screen padding.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Tune reorder scroll indicators and screen padding: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 0917510e391bdb302ebb99b4f6c3b3e777c726fb names original abf2deb3bec1f02b34f63ef096c41f816e1a150b; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Tune reorder scroll indicators and screen padding.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerScreen.kt": "100644 blob a1537da825492a4acb889d12c652555ae7a0f68d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/CatalogOrderScreen.kt": "100644 blob e5a6276a0db25fe7fca8c28952e9e8a495950ffc",
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/CollectionEditorFolderContent.kt": "100644 blob 155d94fa4615fddef1bed5919fc6aa7105ec3ec6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/CollectionEditorScreen.kt": "100644 blob eecb9d043f79004f929096c8e9d2bf03220d3d19",
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/CollectionManagementScreen.kt": "100644 blob 78728d1096bd302900963c673397863bc340c1d5",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/MDBListSettingsScreen.kt": "100644 blob 62ba1ddee3954c6de8e0582018553244ff8b9d23",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SettingsScrollIndicators.kt": "100644 blob 9ae93711182e5bf418a36307e1542279a43bf96d"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "86e05a786e4087701b62a80d58afbe177c94edf7": {
       "outcome": "equivalent",
@@ -9004,16 +9148,36 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "a23a6020196a26bc958320bd85478278c8f259da": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(mdblist): move focus from the home ratings toggle to the first move button.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "fix(mdblist): move focus from the home ratings toggle to the first move button: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 0917510e391bdb302ebb99b4f6c3b3e777c726fb names original abf2deb3bec1f02b34f63ef096c41f816e1a150b; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(mdblist): move focus from the home ratings toggle to the first move button.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/MDBListSettingsScreen.kt": "100644 blob 62ba1ddee3954c6de8e0582018553244ff8b9d23"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "ec32284f509b3e3809c0fb48722380d2578e962d": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: style(mdblist): use the shared rounded shape for the rating move button.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "style(mdblist): use the shared rounded shape for the rating move button: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 0917510e391bdb302ebb99b4f6c3b3e777c726fb names original abf2deb3bec1f02b34f63ef096c41f816e1a150b; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: style(mdblist): use the shared rounded shape for the rating move button.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/MDBListSettingsScreen.kt": "100644 blob 62ba1ddee3954c6de8e0582018553244ff8b9d23"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "abf2deb3bec1f02b34f63ef096c41f816e1a150b": {
       "outcome": "equivalent",
@@ -9066,10 +9230,21 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "e13bf22757039d28ae043e7f9034516aa5aa6c6a": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Add Movies/Series filter to cast filmography.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Add Movies/Series filter to cast filmography: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 83a096238542d2b3ae73ab8c0e0b3d7477b435e6 names original a73bacbe9e9a568c9c42f90af854200589cf751b; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Add Movies/Series filter to cast filmography.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/cast/CastDetailScreen.kt": "100644 blob c21ab9ac30cabb4b444932465ca9d48a3a192cee",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "a73bacbe9e9a568c9c42f90af854200589cf751b": {
       "outcome": "equivalent",
@@ -9122,10 +9297,21 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "5c42e3583ed24f621bd67cf5a2f0d4212d16012d": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Keep regional variants apart when picking audio sync alternatives.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Keep regional variants apart when picking audio sync alternatives: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 9bd87374b0224d5519ba497641069f87a4abd1c9 names original c66bafc3c42996bbd8cbc6c620108bc21106959d; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Keep regional variants apart when picking audio sync alternatives.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleCandidatePool.kt": "100644 blob 215830d54a45757801d3adeeeb4e3be314fef1b6",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleCandidatePoolTest.kt": "100644 blob e73d2162a9fcbda153f4b6b2a2e1a56d57ffc66f"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "7ccd5a782ff3686ca003c7db76d78e5aa8553df1": {
       "outcome": "equivalent",
@@ -9140,10 +9326,22 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "a02de8b8bf75ad0f7d11e404ab21e7e3f68ab3af": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Resume interrupted spot sampling; confirm bridged syncs only when corroborated.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Resume interrupted spot sampling; confirm bridged syncs only when corroborated: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 9bd87374b0224d5519ba497641069f87a4abd1c9 names original c66bafc3c42996bbd8cbc6c620108bc21106959d; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Resume interrupted spot sampling; confirm bridged syncs only when corroborated.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSubtitleSyncController.kt": "100644 blob 3b0acc9c0c697a70f1ef0f700d76f1082cdc765a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/asr/AsrSyncEngine.kt": "100644 blob 518c1dddf064997fe1bfbcb7add0285d94d94bef",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/AsrMatchingTest.kt": "100644 blob fe6d132fe4429b24e8d01d6210b9674a59026aa3"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "dacc6b603b73d990c5f492560c5270f8294504af": {
       "outcome": "equivalent",
@@ -9182,16 +9380,36 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "d86b769d11fd6d778daf5eb717d88150694f120e": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Keep the sync decoder thread at background priority.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Keep the sync decoder thread at background priority: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 9bd87374b0224d5519ba497641069f87a4abd1c9 names original c66bafc3c42996bbd8cbc6c620108bc21106959d; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Keep the sync decoder thread at background priority.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncDecoder.kt": "100644 blob 61f098d44d77886a4e3440c67636c2486d450f46"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "c3762be9ffeacb351f52410a655050f6f0548085": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Only fetch English references when the speech model is downloaded.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Only fetch English references when the speech model is downloaded: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 9bd87374b0224d5519ba497641069f87a4abd1c9 names original c66bafc3c42996bbd8cbc6c620108bc21106959d; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Only fetch English references when the speech model is downloaded.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSubtitleSyncController.kt": "100644 blob 3b0acc9c0c697a70f1ef0f700d76f1082cdc765a"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "8183651d3a632b20a4413c16a1e6aacccb109e81": {
       "outcome": "equivalent",
@@ -9260,10 +9478,20 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "181369c88dc88820f4a114fc9349ced6b58b853c": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Skip searches for a clearly unmatched subtitle until more audio arrives.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Skip searches for a clearly unmatched subtitle until more audio arrives: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 9bd87374b0224d5519ba497641069f87a4abd1c9 names original c66bafc3c42996bbd8cbc6c620108bc21106959d; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Skip searches for a clearly unmatched subtitle until more audio arrives.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "157426e47e0314c0ddf3c3a42a00a062c788c4f5": {
       "outcome": "equivalent",
@@ -9290,16 +9518,36 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "09223b8986be848666834b3aee28e574456034be": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Show the Auto synced chip only when AutoSync changed the timing.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Show the Auto synced chip only when AutoSync changed the timing: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 9bd87374b0224d5519ba497641069f87a4abd1c9 names original c66bafc3c42996bbd8cbc6c620108bc21106959d; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Show the Auto synced chip only when AutoSync changed the timing.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncSyncedLabel.kt": "100644 blob 4c1e35606b5510ed6b8ce9b3241f7fc267a416ea"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "baa51c0625b1352921be34930e39292716a9952f": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Keep the selected subtitle marked after browsing another language.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Keep the selected subtitle marked after browsing another language: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 9bd87374b0224d5519ba497641069f87a4abd1c9 names original c66bafc3c42996bbd8cbc6c620108bc21106959d; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Keep the selected subtitle marked after browsing another language.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt": "100644 blob e4fbefb167f09f6e894551dd80b89c32493f0311"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "e6496fa3d5c162f53be28fcfa3d8c6a129d6519b": {
       "outcome": "equivalent",
@@ -9314,10 +9562,21 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "d7df9740404f744c4ad2a51c4d8565316bc0db36": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Score narrow timing searches from running sums instead of FFTs.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Score narrow timing searches from running sums instead of FFTs: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 9bd87374b0224d5519ba497641069f87a4abd1c9 names original c66bafc3c42996bbd8cbc6c620108bc21106959d; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Score narrow timing searches from running sums instead of FFTs.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleAudioAligner.kt": "100644 blob 8d2d1dffe7a79128b301ce8bfa510bdf1f68421a",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSubtitleSyncTest.kt": "100644 blob e431222a3f1405d10aa3b24e4ef34884d401cf92"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "51b53fd16a1934ed3d4c25e322d5fcf18088d7ed": {
       "outcome": "equivalent",
@@ -9326,10 +9585,22 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "59271dd1c0a00a8bb2c80902fa4919c1341368d6": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Prepare line starts once per search, without their unknown edge frames.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Prepare line starts once per search, without their unknown edge frames: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 9bd87374b0224d5519ba497641069f87a4abd1c9 names original c66bafc3c42996bbd8cbc6c620108bc21106959d; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Prepare line starts once per search, without their unknown edge frames.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleAudioAligner.kt": "100644 blob 8d2d1dffe7a79128b301ce8bfa510bdf1f68421a",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/SpeechStartsTest.kt": "100644 blob b2b4ddcf7a24f30610fd7345820683c271dccbcb"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "86f3220ef4df806268acedf21b774167c2120e34": {
       "outcome": "equivalent",
@@ -10180,10 +10451,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "a97c276cc2026da3c0b0c0564dc83252abe64ad6": {
-      "outcome": "held",
-      "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Explain the missing Apply button when tuning changes nothing. Current code contains the complete upstream diff; examined usenet_sources.xml. UsenetProviderTuneDialog reads the unchanged-result explanation when there is nothing to apply. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 344fba1c1465b4dae8301398fb2e0fd57eb8a117"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "41285ea58547a7a59be5a95ee5bd98f5dfc187f0": {
       "outcome": "equivalent",
@@ -10220,16 +10501,36 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "36eb054542430161b5b3a44c233c282cea2ab3ff": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: Align settings button arguments with upstream to fix PR compilation. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Align settings button arguments with upstream to fix PR compilation. Current code contains the complete upstream diff; examined SettingsDesignSystem.kt. SettingsDialogActionButton already supplies enabled and modifier as separately named Material arguments. This compiled in both app variants. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: Align settings button arguments with upstream to fix PR compilation. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SettingsDesignSystem.kt": "100644 blob f5598c099e91e255d3bbe2e95fdeee70563e727d"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "cab7f54ee2954a1b322b9f1949be2ca500299203": {
-      "outcome": "held",
-      "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Correct how much data provider tuning can use. Current code contains the complete upstream diff; examined usenet_sources.xml. UsenetProviderTuneDialog reads the current data-usage disclosure before starting the tuner. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 344fba1c1465b4dae8301398fb2e0fd57eb8a117"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "6a039f3471ac7a2b90542721138cc140eac6f8bc": {
       "outcome": "equivalent",
@@ -11674,10 +11975,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "90a150018ac5445860d10141961607d0fa3306ef": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "test(simkl): document that a dismissed question returns after the playback ends. Current code contains the complete upstream diff; examined SimklRewatchConsentRepositoryTest.kt. The dismissal lasts for one playback; the STOP pathway clears it. The rewatch consent suite passed. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklRewatchConsentRepositoryTest.kt": "100644 blob dace19b4a0509f261f828d0bf8a99b7302194db6"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "ff687e7b8ffc45f68229c762c4a45ff9bd55aa8d": {
       "outcome": "held",
@@ -11686,10 +11997,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "ca3229f91fbfd00cc5edd5e393ba094d3d0cfc50": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "refactor(simkl): name the setting that re-derives the runs. Current code contains the complete upstream diff; examined SimklSyncModels.kt. The rewatch-run setting name is already present in the sync models; ReSeq additionally preserves verified TVDB episode marks. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklSyncModels.kt": "100644 blob c045076f337e474238ee87dc7e764f0c2970094e"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "2d2ee57d0b0bd863497f2cd1fc171795025ccaf2": {
       "outcome": "held",
@@ -11734,16 +12055,37 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "f421e703e95709783e797b0a5b50333c244a4000": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "feat(simkl): let the completion threshold go up to the whole scale. Current code contains the complete upstream diff; examined SimklRewatchMode.kt, SimklRewatchPolicyTest.kt. The complete threshold range is present in SimklRewatchMode and the policy tests. ReSeq keeps completion tied to verified playback. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklRewatchMode.kt": "100644 blob 754aff6859ddb51e2eb0a128d5aefde660afdd66",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklRewatchPolicyTest.kt": "100644 blob fb6ed4693b5ff5cbf23fb988e51171232a2d11b3"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "96c87f5d30c5a195f628e29590a51275fdf6471a": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "test(simkl): read back the widened threshold in the scrobbler test. Current code contains the complete upstream diff; examined SimklTrackingScrobblerTest.kt. The scrobbler test reads the configured threshold used by the production scrobbler, rather than a separate constant. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklTrackingScrobblerTest.kt": "100644 blob 72583927bb86b6fe97fe5b9c0c27accad1fc6c39"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "512d63f7f8ffcf8089b98fcfc7b86f39b03e6251": {
       "outcome": "held",
@@ -11814,10 +12156,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "62f91d296c9c1dadd01007f9a315b3cfd0ac22f3": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "test(simkl): read the credits marker as the number the player hands over. Current code contains the complete upstream diff; examined SimklTrackingScrobblerTest.kt. The scrobbler uses the player-supplied content-end percentage. The fixture exercises the same numeric representation. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklTrackingScrobblerTest.kt": "100644 blob 72583927bb86b6fe97fe5b9c0c27accad1fc6c39"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "14a84d3b1d60ab4595a2a73a88eec7bbf758502e": {
       "outcome": "held",
@@ -11844,16 +12196,36 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "85846ae51d90f6aa85bb735a74140ab9d8968f31": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(test): name the profile flow so the mock block cannot shadow it. Current code contains the complete upstream diff; examined SimklRewatchConsentRepositoryTest.kt. The profile-flow fixture names the real flow explicitly; the consent tests ran successfully on both variants. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklRewatchConsentRepositoryTest.kt": "100644 blob dace19b4a0509f261f828d0bf8a99b7302194db6"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "17a3ac783f3f365cea1e306298fd99a9c4aad74c": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "test(simkl): a paused repeat does not make a watched episode unwatched. Current code contains the complete upstream diff; examined SimklSnapshotProjectionTest.kt. The paused-repeat projection fixture verifies that a pause leaves the canonical watch intact on both variants. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklSnapshotProjectionTest.kt": "100644 blob 8dc87f7d3af9d3634c2953ffae468a8fde49658e"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "da5e3dae90e3f805877c8f5808631d6fc8499e8e": {
       "outcome": "held",
@@ -11874,10 +12246,21 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "c6bea9fd2b9fc19bb0b67289981c5bd47f6b0b84": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(simkl): cold read the rewatch sessions after a failed read. Current code contains the complete upstream diff; examined SimklSyncEngine.kt, SimklSyncEngineTest.kt. SimklSyncEngine retries session hydration after a failed read. The sync-engine suite ran on both variants. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklSyncEngine.kt": "100644 blob e55368781f47a1d27489631aba3f5b52816d1b67",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklSyncEngineTest.kt": "100644 blob 762d0cb381b03a059e96c8eae6063a694f7e957a"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "6f5682fb8b8e0ce120826ba2d0f9841ff54f9b28": {
       "outcome": "held",
@@ -11898,10 +12281,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "cfb552578c741750ad9183f97ee1ae6b174b15fd": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(simkl): derive the rewatch runs inside the snapshot lock. Current code contains the complete upstream diff; examined SimklSyncRepository.kt. SimklSyncRepository derives runs alongside the snapshot under its lock, retaining canonical TVDB marks. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklSyncRepository.kt": "100644 blob d8be8a76feb06ff8b80c058a943dcbeb4c2b7c71"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "3e5497ad124decb8ba9cc22dccedc5ad0cc34d7b": {
       "outcome": "held",
@@ -11922,16 +12315,37 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "e4216c2a8c85819a2436202253b23cf4fd52ed98": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(simkl): read the rewatch sessions only when a show can have moved. Current code contains the complete upstream diff; examined SimklSyncEngine.kt, SimklSyncEngineTest.kt. SimklSyncEngine limits the sessions read to relevant show changes. The host sync-engine fixtures passed. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklSyncEngine.kt": "100644 blob e55368781f47a1d27489631aba3f5b52816d1b67",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklSyncEngineTest.kt": "100644 blob 762d0cb381b03a059e96c8eae6063a694f7e957a"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "c1dd546ab9b5026d676da88d72becc00adf1105a": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(simkl): refresh on a mode switch only when the sessions are missing. Current code contains the complete upstream diff; examined TrackingSettingsViewModel.kt. TrackingSettingsViewModel refreshes on a mode switch when session hydration is missing. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsViewModel.kt": "100644 blob 39702ded2c38a431761f33245f1fc8d5cd31dcb3"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "5405ccb13c282696e6e8475c3be2e6f374a7aba1": {
       "outcome": "held",
@@ -11970,10 +12384,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "d6e0a43f6b32799f2b6f2183d3557ec49254b8e9": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(detail): keep the unwatch action behind the rewatch removal. Current code contains the complete upstream diff; examined EpisodeOptionsOverlay.kt. EpisodeOptionsOverlay orders the remove-rewatch and unwatch actions; ReSeq keeps the resolver for the selected episode. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodeOptionsOverlay.kt": "100644 blob d1bd40209a02f4cfd73bdef7b9fa9519859878f0"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "d9889dcb9844204d4af714e1d7aaeb20cdacbf21": {
       "outcome": "held",
@@ -12010,10 +12434,20 @@
       "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "2fd6e46950a8b899de1b6a83c88a7e4a6534597d": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "test(simkl): state the absent entry index the scrobbler mock would invent. Current code contains the complete upstream diff; examined SimklTrackingScrobblerTest.kt. The real absent entry index is represented in the shared scrobbler tests. Both flavors ran the tests. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklTrackingScrobblerTest.kt": "100644 blob 72583927bb86b6fe97fe5b9c0c27accad1fc6c39"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "b7714ed382bf35bbacf751d73039ae6311e56e78": {
       "outcome": "equivalent",
@@ -12160,16 +12594,38 @@
       "reviewed_head": "2105eecaef5850e8f15b088085bf82681239541e"
     },
     "1d3275c9ce62ef4cf36069c6896b7d524eb1f0db": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(simkl): keep the rewatch question open until it is answered. Current code contains the complete upstream diff; examined SimklRewatchConsentRepository.kt, RewatchPromptOverlay.kt, RewatchPromptOverlayTest.kt. The consent repository retains the outstanding question until answered. The overlay uses that same request, and the consent fixtures passed. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklRewatchConsentRepository.kt": "100644 blob 8ea58f84fccc7fc85b415a896e30500f4193a876",
+        "app/src/main/java/com/nuvio/tv/ui/components/RewatchPromptOverlay.kt": "100644 blob 94b1aae6becd135d087895f341a7f87849007e87",
+        "app/src/test/java/com/nuvio/tv/ui/components/RewatchPromptOverlayTest.kt": null
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "ec5f722b42637bbe4eeb16648c870c5752ef8cab": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(simkl): ask the rewatch question only before playback. Current code contains the complete upstream diff; examined SimklTrackingProvider.kt. SimklTrackingScrobbler performs consent preparation before playback and leaves an in-player source switch or autoplay free of prompts. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklTrackingProvider.kt": "100644 blob 74acf6b907e806cb28421c73fcd0fd5c8730ae17"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "6d3008e8707b73bebef3771cefe5219bef41b727": {
       "outcome": "integrated",
@@ -12234,19 +12690,29 @@
     },
     "b221fe2aaf22c14ebd8063659c2728809cfae4fd": {
       "outcome": "equivalent",
-      "reason": "Kept SimklTrackingScrobblerTest.kt. Compared every added, modified and removed path in b221fe2aa against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "reason": "test(simkl): assert the pre-play question on prepare. Current code contains the complete upstream diff; examined SimklTrackingScrobblerTest.kt. The host scrobbler suite verifies the consent question in preparePlayback. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-        "run": "20261125T150415Z-e29f9d",
-        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        "outcome": "equivalent",
+        "reason": "Kept SimklTrackingScrobblerTest.kt. Compared every added, modified and removed path in b221fe2aa against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/test/java/com/nuvio/tv/data/simkl/SimklTrackingScrobblerTest.kt": "100644 blob 1f55c061bf4a37337a6a4eb891a4aea2aa8452dd"
+        },
+        "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
       },
       "reviewed_files": {
-        "app/src/test/java/com/nuvio/tv/data/simkl/SimklTrackingScrobblerTest.kt": "100644 blob 1f55c061bf4a37337a6a4eb891a4aea2aa8452dd"
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklTrackingScrobblerTest.kt": "100644 blob 72583927bb86b6fe97fe5b9c0c27accad1fc6c39"
       },
-      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "2577ee27c9845fb67ee48b8af1a9631ec361020a": {
       "outcome": "held",
@@ -12537,10 +13003,21 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "252709b81c0d194185661e9d5454b2dc4566b118": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "docs(simkl): correct the rewatch confirmation comments. Current code contains the complete upstream diff; examined SimklTrackingHistoryWriter.kt, MetaDetailsViewModel.kt. The confirmation comments describe the read-back behavior in the writer and Details, including refusals. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklTrackingHistoryWriter.kt": "100644 blob 635a83cb36957dbe6bf62ca0af082bd5ca3f11fa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 1543f886153f660f235e0522c7963de5e449d7b8"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "f3e2736382f12455bec9e47bfb7d219abe59a51c": {
       "outcome": "equivalent",
@@ -12617,10 +13094,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "37837ac5db7d025f2f4d263730d989a06a3395e8": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(home): keep the enriched overlays of a series whose rewatch run moved. Current code contains the complete upstream diff; examined HomeViewModel.kt. Home retains the enriched overlays when the provider's run advances while keeping episode-specific metadata with its own episode. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob b0caf768d110940b72d66a1b1d2158ef96eab10e"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "b4fe3f65a62f9bb3e4f7118da26e600006c071be": {
       "outcome": "held",
@@ -12635,10 +13122,21 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "c87c2d67ee6d446638d29567c6d6f746e8f0ac0f": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "perf(simkl): read the whole library once at the end of a rewatch read back. Current code contains the complete upstream diff; examined SimklRewatchWriter.kt, SimklRewatchWriterTest.kt. SimklRewatchWriter reads the full library once after its session-specific read-back. The rewatch-writer suite passed. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklRewatchWriter.kt": "100644 blob 590c6c6b88b3b5f56eb27712aba22bf1291d4480",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklRewatchWriterTest.kt": "100644 blob f7f54505d29b0029f0f235cc782a840502dafce1"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "25d53a85e067057a1ed7272af75d422ad37463cd": {
       "outcome": "held",
@@ -12738,10 +13236,21 @@
       "reviewed_head": "2105eecaef5850e8f15b088085bf82681239541e"
     },
     "b5cabab1c9b9c5d916aeb929c63831864269c94c": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(simkl): match a seasoned anime episode to a flat Simkl row. Current code contains the complete upstream diff; examined SimklScrobbleReconciliation.kt, SimklScrobbleReconciliationTest.kt. The scrobble reconciliation matches seasoned anime to flat provider rows; the reconciliation fixtures passed. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklScrobbleReconciliation.kt": "100644 blob cd6e373102a17ab6f72c0b732f65823c3c1933f8",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklScrobbleReconciliationTest.kt": "100644 blob 997ae2e899967eddf1f6bb4466a34011709b89f5"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "e20f0eae5548473b6fcded1d2dba8809e95ee3e0": {
       "outcome": "equivalent",
@@ -12778,10 +13287,21 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "f2117b69e9a1e757de6eb3fa75c0ffa6ca53a9ab": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "feat(ui): balance the episode watched and rewatch badge sizes. Current code contains the complete upstream diff; examined RewatchMarker.kt, EpisodesSection.kt. RewatchMarker and EpisodesSection contain upstream's watched/rewatch badge sizes; ReSeq supplies the underlying TVDB-aware state. Hunk evidence: 9425-present-hunks.json. Fixture results where cited are archived at 9dead9f1f.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/RewatchMarker.kt": "100644 blob 63ce73a3e91235773bcf17c11dd33598c279c40e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 065f14911595b92e10f8c42f5b4bf25a92989517"
+      },
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "b130266f0ba2eb926ab3099d79a0ea1e5756101b": {
       "outcome": "held",
@@ -13208,32 +13728,43 @@
     },
     "5edbfbcfba24b490ec6d7374b5f3af141cfb701b": {
       "outcome": "integrated",
-      "reason": "Rechecked the actual Modern sidebar and MainActivity caller: blur continues using expansion progress through collapse, without either abrupt collapse-state gate. The upstream fade is already active in ReSeq.",
+      "reason": "fix(sidebar): fade the modern sidebar blur with the collapse animation: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 40899470a6d79be0aa79abb349a89a3fd2afca1f names original 5edbfbcfba24b490ec6d7374b5f3af141cfb701b; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
         "outcome": "integrated",
-        "reason": "Previously integrated in 40899470a6d79be0aa79abb349a89a3fd2afca1f, an ancestor of this candidate. Both commits have stable patch ID 40cc7d0e9933563f7fe096ecd865112d0723c372, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(sidebar): fade the modern sidebar blur with the collapse animation",
+        "reason": "Rechecked the actual Modern sidebar and MainActivity caller: blur continues using expansion progress through collapse, without either abrupt collapse-state gate. The upstream fade is already active in ReSeq.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
           "outcome": "integrated",
-          "reason": "Ported to isolated TV/mobile source at 40899470a6d79be0aa79abb349a89a3fd2afca1f. fix(sidebar): fade the modern sidebar blur with the collapse animation. Requires combined validation.",
-          "run": "20261125T150415Z-e29f9d",
-          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-          "integration_status": "isolated candidate; publication unverified"
+          "reason": "Previously integrated in 40899470a6d79be0aa79abb349a89a3fd2afca1f, an ancestor of this candidate. Both commits have stable patch ID 40cc7d0e9933563f7fe096ecd865112d0723c372, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(sidebar): fade the modern sidebar blur with the collapse animation",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "outcome": "integrated",
+            "reason": "Ported to isolated TV/mobile source at 40899470a6d79be0aa79abb349a89a3fd2afca1f. fix(sidebar): fade the modern sidebar blur with the collapse animation. Requires combined validation.",
+            "run": "20261125T150415Z-e29f9d",
+            "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+            "integration_status": "isolated candidate; publication unverified"
+          },
+          "reviewed_files": {
+            "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob f29562f781d075e3055daff501180f1e52813474",
+            "app/src/main/java/com/nuvio/tv/ModernSidebarBlurPanel.kt": "100644 blob d7ead4b4915d8b6687e4c5b2041e715cfffd08a3"
+          },
+          "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
         },
         "reviewed_files": {
-          "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob f29562f781d075e3055daff501180f1e52813474",
+          "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 60f9a12c974dfc0ee43d27b1a0877c5e5142a60c",
           "app/src/main/java/com/nuvio/tv/ModernSidebarBlurPanel.kt": "100644 blob d7ead4b4915d8b6687e4c5b2041e715cfffd08a3"
         },
-        "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+        "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 60f9a12c974dfc0ee43d27b1a0877c5e5142a60c",
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob dd13f0e224d37ba67e904cb3459467922776b9c4",
         "app/src/main/java/com/nuvio/tv/ModernSidebarBlurPanel.kt": "100644 blob d7ead4b4915d8b6687e4c5b2041e715cfffd08a3"
       },
-      "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "b48e9d8d3623c6d51e94111bb494e28bc62c8d8d": {
       "outcome": "equivalent",
@@ -13600,51 +14131,67 @@
     },
     "3c8bf283e2bdea94f9cb355ddeb87c25ffc5cded": {
       "outcome": "integrated",
-      "reason": "Rechecked feat(p2p): add a memory-only torrent cache option on the current tree. Reachable ReSeq commit 007da1711b7ea40aed0608d652c63312589be5ad has the same stable patch ID 66abc343c7d3f47d5bc02542185f9a22cbaf14f0 and every exact upstream hunk is present in the current files.",
+      "reason": "feat(p2p): add a memory-only torrent cache option: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 007da1711b7ea40aed0608d652c63312589be5ad names original 3c8bf283e2bdea94f9cb355ddeb87c25ffc5cded; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
         "outcome": "integrated",
-        "reason": "007da1711 adds an optional memory-only torrent cache. Persistent and no-persistent-cache choices remain available. Rechecked the candidate after localising the new controls and declaring Media3 opt-in in the add-on adapter.",
+        "reason": "Rechecked feat(p2p): add a memory-only torrent cache option on the current tree. Reachable ReSeq commit 007da1711b7ea40aed0608d652c63312589be5ad has the same stable patch ID 66abc343c7d3f47d5bc02542185f9a22cbaf14f0 and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
           "outcome": "integrated",
-          "reason": "007da1711 adds an optional memory-only torrent cache. Persistent and no-persistent-cache choices remain available.",
+          "reason": "007da1711 adds an optional memory-only torrent cache. Persistent and no-persistent-cache choices remain available. Rechecked the candidate after localising the new controls and declaring Media3 opt-in in the add-on adapter.",
           "run": "20261130T123337Z-210455",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "outcome": "integrated",
+            "reason": "007da1711 adds an optional memory-only torrent cache. Persistent and no-persistent-cache choices remain available.",
+            "run": "20261130T123337Z-210455",
+            "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+            "reviewed_files": {
+              "app/src/main/java/com/nuvio/tv/core/torrent/TorrentEngineConfig.kt": "100644 blob 73701e57eacf3362f3acb7b3044d84101069f0d4",
+              "app/src/main/java/com/nuvio/tv/core/torrent/TorrentService.kt": "100644 blob 381b7f925cc6f81e5d33b8567ac96788ee6fd88b",
+              "app/src/main/java/com/nuvio/tv/core/torrent/TorrentSettings.kt": "100644 blob a937d256962c5fac6e734afeb2e3cf3843333f8e",
+              "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackP2pSettings.kt": "100644 blob 4335768a900ee3e6164b09ca615f190cf63ede5f",
+              "app/src/main/res/values-pl/strings.xml": "100644 blob b33798fe79bf56bcb9ec63eab9312c511a34cb87",
+              "app/src/main/res/values/strings.xml": "100644 blob 47233c8ec84b57f08082a791a4475a649948f33b",
+              "app/src/test/java/com/nuvio/tv/core/torrent/TorrentEngineConfigTest.kt": "100644 blob 85f95918149f79279a0b19590cd09ca6ebe66881"
+            },
+            "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+          },
           "reviewed_files": {
             "app/src/main/java/com/nuvio/tv/core/torrent/TorrentEngineConfig.kt": "100644 blob 73701e57eacf3362f3acb7b3044d84101069f0d4",
             "app/src/main/java/com/nuvio/tv/core/torrent/TorrentService.kt": "100644 blob 381b7f925cc6f81e5d33b8567ac96788ee6fd88b",
             "app/src/main/java/com/nuvio/tv/core/torrent/TorrentSettings.kt": "100644 blob a937d256962c5fac6e734afeb2e3cf3843333f8e",
             "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackP2pSettings.kt": "100644 blob 4335768a900ee3e6164b09ca615f190cf63ede5f",
-            "app/src/main/res/values-pl/strings.xml": "100644 blob b33798fe79bf56bcb9ec63eab9312c511a34cb87",
+            "app/src/main/res/values-pl/strings.xml": "100644 blob 674917ea34346b405e144aa2d36338019165da5b",
             "app/src/main/res/values/strings.xml": "100644 blob 47233c8ec84b57f08082a791a4475a649948f33b",
             "app/src/test/java/com/nuvio/tv/core/torrent/TorrentEngineConfigTest.kt": "100644 blob 85f95918149f79279a0b19590cd09ca6ebe66881"
           },
-          "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+          "reviewed_head": "ff936d15791e065a7baa7a4e5f1093067411736a"
         },
         "reviewed_files": {
           "app/src/main/java/com/nuvio/tv/core/torrent/TorrentEngineConfig.kt": "100644 blob 73701e57eacf3362f3acb7b3044d84101069f0d4",
           "app/src/main/java/com/nuvio/tv/core/torrent/TorrentService.kt": "100644 blob 381b7f925cc6f81e5d33b8567ac96788ee6fd88b",
           "app/src/main/java/com/nuvio/tv/core/torrent/TorrentSettings.kt": "100644 blob a937d256962c5fac6e734afeb2e3cf3843333f8e",
           "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackP2pSettings.kt": "100644 blob 4335768a900ee3e6164b09ca615f190cf63ede5f",
-          "app/src/main/res/values-pl/strings.xml": "100644 blob 674917ea34346b405e144aa2d36338019165da5b",
-          "app/src/main/res/values/strings.xml": "100644 blob 47233c8ec84b57f08082a791a4475a649948f33b",
+          "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+          "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d",
           "app/src/test/java/com/nuvio/tv/core/torrent/TorrentEngineConfigTest.kt": "100644 blob 85f95918149f79279a0b19590cd09ca6ebe66881"
         },
-        "reviewed_head": "ff936d15791e065a7baa7a4e5f1093067411736a"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/core/torrent/TorrentEngineConfig.kt": "100644 blob 73701e57eacf3362f3acb7b3044d84101069f0d4",
         "app/src/main/java/com/nuvio/tv/core/torrent/TorrentService.kt": "100644 blob 381b7f925cc6f81e5d33b8567ac96788ee6fd88b",
         "app/src/main/java/com/nuvio/tv/core/torrent/TorrentSettings.kt": "100644 blob a937d256962c5fac6e734afeb2e3cf3843333f8e",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackP2pSettings.kt": "100644 blob 4335768a900ee3e6164b09ca615f190cf63ede5f",
-        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
-        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8",
         "app/src/test/java/com/nuvio/tv/core/torrent/TorrentEngineConfigTest.kt": "100644 blob 85f95918149f79279a0b19590cd09ca6ebe66881"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "a0887f3476a625a2f50ebb26402477c52f3e55ee": {
       "outcome": "integrated",
@@ -14184,26 +14731,44 @@
     },
     "564e23b37f500b5e4af9527669b60786ddddd128": {
       "outcome": "integrated",
-      "reason": "Rechecked feat(home): optional poster labels for the Modern layout on the current tree. Reachable ReSeq commit 001f4ee06b427178e69e9963fe011151bb44e0fa has the same stable patch ID 9658354c87b15ddb0d4cb384ad0236e995a02e70 and every exact upstream hunk is present in the current files.",
+      "reason": "feat(home): optional poster labels for the Modern layout: checked the full upstream diff against the current candidate. Every hunk is present. Reachable ReSeq import 001f4ee06b427178e69e9963fe011151bb44e0fa names original 564e23b37f500b5e4af9527669b60786ddddd128; the individual upstream change is that source or in its merged side, excluding its first parent. Evidence: 9425-imported-current-hunks.json. No duplicate port.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
         "outcome": "integrated",
-        "reason": "Previously integrated in 001f4ee06b427178e69e9963fe011151bb44e0fa, an ancestor of this candidate. Both commits have stable patch ID 9658354c87b15ddb0d4cb384ad0236e995a02e70, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): optional poster labels for the Modern layout",
+        "reason": "Rechecked feat(home): optional poster labels for the Modern layout on the current tree. Reachable ReSeq commit 001f4ee06b427178e69e9963fe011151bb44e0fa has the same stable patch ID 9658354c87b15ddb0d4cb384ad0236e995a02e70 and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "integrated",
+          "reason": "Previously integrated in 001f4ee06b427178e69e9963fe011151bb44e0fa, an ancestor of this candidate. Both commits have stable patch ID 9658354c87b15ddb0d4cb384ad0236e995a02e70, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): optional poster labels for the Modern layout",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "reviewed_files": {
+            "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
+            "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob 15f6a8bfd6ab41d20ec37425773ad8c41eab55c6",
+            "app/src/main/java/com/nuvio/tv/ui/screens/collection/FolderDetailViewModel.kt": "100644 blob 605e0dac3a743d4ca0e8b1ce17332abb089be847",
+            "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 4b87e8755b6b3ab95916b18e9d3e61d38c84aad4",
+            "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
+            "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt": "100644 blob 97ee976e72beab6db3d67fb7419ed8909768e01e",
+            "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
+            "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
+            "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+          },
+          "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+        },
         "reviewed_files": {
           "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
-          "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob 15f6a8bfd6ab41d20ec37425773ad8c41eab55c6",
+          "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob d404459817eacf239103542913e4981e78c3fae4",
           "app/src/main/java/com/nuvio/tv/ui/screens/collection/FolderDetailViewModel.kt": "100644 blob 605e0dac3a743d4ca0e8b1ce17332abb089be847",
           "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 4b87e8755b6b3ab95916b18e9d3e61d38c84aad4",
           "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
           "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt": "100644 blob 97ee976e72beab6db3d67fb7419ed8909768e01e",
           "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
-          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
-          "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+          "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+          "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
         },
-        "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
@@ -14213,10 +14778,10 @@
         "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt": "100644 blob 97ee976e72beab6db3d67fb7419ed8909768e01e",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
-        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
-        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "b2e4871a5291f50e0d38ac62332b14f92a48416c": {
       "outcome": "integrated",

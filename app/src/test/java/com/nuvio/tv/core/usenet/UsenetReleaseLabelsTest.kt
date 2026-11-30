@@ -59,7 +59,9 @@ class UsenetReleaseLabelsTest {
         assertEquals(listOf("MULTI"), labels("Show.S02E05.MULTi.1080p.WEB.H264-GRP").languages)
         // A long list keeps the details on one line: two codes and how many more.
         val many = labels("Movie.2024.Eng.Fre.Ger.Ita.Spa.Cze.Pol.Jpn.2160p.BluRay.Remux.DV.HDR.HEVC.Atmos-GRP")
-        assertEquals("EN+IT +6", UsenetReleaseLabels.languages(many.languages))
+        // Keep the released shared ranking parser's language order in display labels.
+        assertEquals(listOf("EN", "JA", "DE", "FR", "ES", "IT", "PL"), many.languages)
+        assertEquals("EN+JA +5", UsenetReleaseLabels.languages(many.languages))
         assertEquals("Atmos", many.audio)
         assertEquals("DE+EN", UsenetReleaseLabels.languages(listOf("DE", "EN")))
         assertEquals(null, UsenetReleaseLabels.languages(emptyList()))

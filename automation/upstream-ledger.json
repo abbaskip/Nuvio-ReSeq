@@ -12024,16 +12024,39 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "65d80756e19edbe1de3f7e1a90332e20fd292637": {
-      "outcome": "held",
-      "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Direct Usenet already omits duplicate single-video size when the size badge is enabled, and retains meaningful season/pack total and per-episode sizes. The same facts also feed ReSeq templates. Compared the current result builder and its size badge tests against the exact upstream delta.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/BuiltInUsenetService.kt": "100644 blob ca97f8537c461c505f91c9fb09162f0bd99f8c73",
+        "app/src/test/java/com/nuvio/tv/core/usenet/BuiltInUsenetServiceTest.kt": "100644 blob 5f8caa2ee442dba2a7398a707468b807b75dcb23"
+      },
+      "reviewed_head": "430962da654d37335c70cd970f67b3f4e0c744f0"
     },
     "27cc9a13c6fdf9432b52083b136966d9be19e852": {
-      "outcome": "held",
-      "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Direct Usenet already limits displayed languages to two plus the remaining count, while retaining all discovered languages for ranking and editable templates. Verified current label formatter, result rendering and EN+JA +5 test.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/BuiltInUsenetService.kt": "100644 blob ca97f8537c461c505f91c9fb09162f0bd99f8c73",
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetReleaseLabels.kt": "100644 blob 8457140d1bfdc9159e1359c4c7987163916bc741",
+        "app/src/test/java/com/nuvio/tv/core/usenet/UsenetReleaseLabelsTest.kt": "100644 blob 242d60330ec1f75def45d4cdd04e604f02639e3e"
+      },
+      "reviewed_head": "430962da654d37335c70cd970f67b3f4e0c744f0"
     },
     "8729105c1037ae2eba7eb272d57dd499f705b0ae": {
       "outcome": "equivalent",

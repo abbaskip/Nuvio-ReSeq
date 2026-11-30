@@ -202,9 +202,13 @@ class AddonEventDispatcherTest {
         val stale = controller.pending.value!!
         val replacement = controller.request(addon.baseUrl, addon)
         assertFalse(old.await())
+        val current = controller.pending.value!!
+        assertTrue(current !== stale)
+        controller.dismiss(stale)
+        assertTrue(controller.pending.value === current)
         assertEquals(null, controller.install(stale))
         profile = 2
-        assertEquals(null, controller.install(controller.pending.value!!))
+        assertEquals(null, controller.install(current))
         assertFalse(replacement.await())
         coVerify(exactly = 0) { repo.addAddon(any()) }
         coVerify(exactly = 0) { permissions.grant(any(), any()) }

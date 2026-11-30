@@ -11,7 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 
-data class PendingTrackingAddonInstall(
+/** Each prompt represents one decision, including repeated requests for the same installation. */
+class PendingTrackingAddonInstall(
     val installUrl: String,
     val addon: Addon,
     val profileId: Int,

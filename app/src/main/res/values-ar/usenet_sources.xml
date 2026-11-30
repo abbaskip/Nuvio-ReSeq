@@ -176,4 +176,7 @@
     <string name="usenet_stats_first_byte">أول بايت</string>
     <string name="usenet_stats_sessions">الجلسات</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d تعذّر فتحها)</string>
+    <string name="usenet_notice_body">يتصل Nuvio بالمفهرسين ومزوّدي Usenet مباشرة من هذا الجهاز، بحساباتك الخاصة. لا يمر شيء عبر خادم Nuvio أو خادم مشترك.\n\n• يرى المفهرسون والمزوّدون عنوان IP الخاص بهذا الجهاز، مثل أي تطبيق آخر تستخدمه في المنزل.\n• تبقى مفاتيح API وبيانات الدخول على هذا الجهاز، في هذا الملف الشخصي.\n• كل بحث يستهلك طلبات API من كل مفهرس مفعّل. للمفهرسين ذوي الحدود المنخفضة، امنحهم أولوية أقل وفعّل «البحث في الأولويات الأدنى كبديل فقط».\n• يظل كل مفهرس ومزوّد يطبق قواعده وحدوده الخاصة.</string>
+    <string name="usenet_search_user_agent_description">الاسم الذي يعرّف به Nuvio نفسه عند البحث في المفهرسين وفحص القدرات واختبار الاتصال. لا تغيّره إلا إذا طلب مفهرس اسمًا آخر.</string>
+    <string name="usenet_download_user_agent_description">الاسم الذي يعرّف به Nuvio نفسه عند تنزيل ملفات NZB. وتكون الأولوية لـ User-Agent الخاص بالإضافة نفسها. لا تغيّره إلا إذا طلب مفهرس اسمًا آخر.</string>
 </resources>

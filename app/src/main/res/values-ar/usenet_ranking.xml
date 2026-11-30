@@ -103,4 +103,5 @@
     <string name="usenet_ranking_action">إجراء القاعدة</string>
     <string name="usenet_ranking_condition_field">حقل الشرط</string>
     <string name="usenet_ranking_condition_operator">عامل الشرط</string>
+    <string name="usenet_ranking_import_hint">شارك ملفات تعريف Nuvio الأصلية دون كلمات مرور المزوّدين أو مفاتيح المفهرسين. الاستيراد يفتح مسودة؛ راجعها واحفظها لتطبيقها.</string>
 </resources>

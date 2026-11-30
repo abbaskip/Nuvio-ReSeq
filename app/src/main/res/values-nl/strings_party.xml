@@ -73,4 +73,6 @@
     <string name="party_invite_scan">Scan met een telefoon om deel te nemen</string>
     <string name="party_invite_qr">QR-code voor uitnodiging voor Samen kijken</string>
     <string name="party_phone_chat_note">Open Samen kijken op je telefoon met dit profiel om te chatten.</string>
+    <string name="party_sign_in_required">Meld je aan met je Nuvio-account om Samen kijken te gebruiken.</string>
+    <string name="party_invite_share">Of deel de code. Vrienden kunnen die invoeren bij Samen kijken in elke Nuvio-app.</string>
 </resources>

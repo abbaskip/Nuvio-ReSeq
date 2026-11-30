@@ -73,4 +73,6 @@
     <string name="party_invite_scan">Skeniraj mobitelom za pridruživanje</string>
     <string name="party_invite_qr">QR kôd pozivnice za zajedničko gledanje</string>
     <string name="party_phone_chat_note">Otvori Zajedničko gledanje na mobitelu s ovim profilom za razgovor.</string>
+    <string name="party_sign_in_required">Prijavi se u svoj Nuvio račun za korištenje zajedničkog gledanja.</string>
+    <string name="party_invite_share">Ili podijeli kod. Prijatelji ga mogu unijeti u Zajedničko gledanje u bilo kojoj Nuvio aplikaciji.</string>
 </resources>

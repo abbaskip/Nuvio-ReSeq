@@ -172,4 +172,7 @@
     <string name="usenet_stats_first_byte">Eerste byte</string>
     <string name="usenet_stats_sessions">Sessies</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d niet geopend)</string>
+    <string name="usenet_notice_body">Nuvio maakt vanaf dit apparaat rechtstreeks verbinding met je indexers en Usenet-providers, met je eigen accounts. Niets loopt via een server van Nuvio of een gedeelde server.\n\n• Je indexers en providers zien het IP-adres van dit apparaat, net als bij elke andere app die je thuis gebruikt.\n• API-sleutels en aanmeldgegevens blijven op dit apparaat, in dit profiel.\n• Elke zoekopdracht verbruikt API-hits bij elke ingeschakelde indexer. Geef indexers met lage limieten een lagere prioriteit en schakel Lagere prioriteiten alleen als terugval doorzoeken in.\n• Elke indexer en provider hanteert nog steeds eigen regels en limieten.</string>
+    <string name="usenet_search_user_agent_description">Hoe Nuvio zich identificeert bij zoekopdrachten naar indexers, controles van mogelijkheden en verbindingstests. Wijzig dit alleen als een indexer om een andere vraagt.</string>
+    <string name="usenet_download_user_agent_description">Hoe Nuvio zich identificeert bij het downloaden van NZB\'s (grabs). De eigen User-Agent van een add-on heeft voorrang. Wijzig dit alleen als een indexer om een andere vraagt.</string>
 </resources>

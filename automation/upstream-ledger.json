@@ -9351,10 +9351,27 @@
       "integration_status": "isolated candidate; publication unverified"
     },
     "4bd2502d2f8723898fe1665056401661dd86589e": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. PlayerMediaSourceFactory recognizes BDAV clips and M2TS, chooses the packet-stripping source only for disc playback, and preserves ordinary HLS and DASH. The separate NNTP ISO engine review remains open. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BdavM2tsDataSource.kt": "100644 blob 922d9d2c24f003d72fd924e4b21b40484b3fab6d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BlurayPlaylistResolver.kt": "100644 blob 78e15a48846ae5ff12898fa4791bbe62af70a5bc",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob c81d05cdfd12e8a91d9213739084b381d58a8bae",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTrackSelection.kt": "100644 blob ec1745a9ad26ed6a090babd59503ad172faf3d68"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "49acd493af8742125237b90b397fcd57a5456274": {
       "outcome": "held",
@@ -9369,10 +9386,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "f87f07fd0dc1fe26457dfe5e72d152354f13679b": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. BdavM2tsDataSource closes the previous source on interrupted reopen and cleans up when open throws. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BdavM2tsDataSource.kt": "100644 blob 922d9d2c24f003d72fd924e4b21b40484b3fab6d"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "cc268f168e6ddb8a26cd8ce4f6b1a352473456f3": {
       "outcome": "held",
@@ -9381,64 +9408,192 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "3138d10e70ab6be57562f97b5a35e6029890679b": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. BdavM2tsDataSource distinguishes interrupted I/O from a playback error and still closes the source. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BdavM2tsDataSource.kt": "100644 blob 922d9d2c24f003d72fd924e4b21b40484b3fab6d"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "f34cb4a5660d0efc821c2303c8713f361db667e8": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. The Blu-ray payload reader selects the TrueHD elementary-stream reader. All five TrueHD fixtures passed on each flavor. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BdavTrueHdReader.kt": "100644 blob 872d88471b94e68fdfcb6ec48bd889b779fae6c1",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/BdavTrueHdReaderTest.kt": "100644 blob c1721ca4c8e99703749f439082e00d0505b78575"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "d1bad8c0bcca4901fbacf66d6199c35966cc16d9": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. The dedicated BDAV TS extractor sets its PCR scan to 10,000 TS packets without changing the ordinary TS extractor. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "40fd030e2099d77ad00e5595100cae921b76c51b": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. BlurayClipInfo maps PMT PIDs to CLPI languages only when track language is absent. Clip information has nine passing fixtures per flavor. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BlurayClipInfo.kt": "100644 blob 5d287b0db527cfe624c19ab0d551f60eb401db75",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/BlurayClipInfoTest.kt": "100644 blob 8cb09f4aa1958308114b2e90ab3ee8241d603864"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "ec395666acd038a08a95436e4d7bb91bb4948f3a": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. BlurayPlaylistResolver distinguishes feature playlists from single-clip titles and selects by clip membership. ReSeq also bounds the parser's memory use. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BlurayPlaylistResolver.kt": "100644 blob 78e15a48846ae5ff12898fa4791bbe62af70a5bc",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob c81d05cdfd12e8a91d9213739084b381d58a8bae",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/BlurayClipPlaylistTest.kt": "100644 blob 0e657fee69eefd15084781ad792a98e75023c9de"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "a5183051c5718e0471af8246474827643b246fb6": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. PlayerRuntimeControllerDiscTitles exposes the feature and alternate titles with the resolved playlist; the playlist suite covers feature selection, duplicate titles, short titles and languages. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BlurayPlaylistResolver.kt": "100644 blob 78e15a48846ae5ff12898fa4791bbe62af70a5bc",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob c81d05cdfd12e8a91d9213739084b381d58a8bae",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerDiscTitles.kt": "100644 blob c9047b1eaf6ed7d7a39eff3b26282b601b067588",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerEngineFailover.kt": "100644 blob c4a247e87968e31e1758cba320d59d0656505da6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerUiState.kt": "100644 blob 02ad72819a65b6b89a79a54bab67246d466a727f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationState.kt": "100644 blob 2871b401cd3bae4f9c38541898e13454e60138dc",
+        "app/src/main/res/values-pt-rBR/strings.xml": "100644 blob 2822873493bb90073ecb301250948dbea3adab09",
+        "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 9da0f978ad1e4d1ff08b7f23d1461384042d9af2",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/BlurayClipPlaylistTest.kt": "100644 blob 0e657fee69eefd15084781ad792a98e75023c9de"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "d4eab27a7337da0d523edfc76e26c42b15bcdb42": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. PlayerScreen's disc titles dialog bounds the scrollable title list at 380 dp. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "e4a1bdc49a8b8ef62a7fce25b17d0abf5ceddf0f": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. The BDAV extractor routes PGS data to the subtitle renderer. All five BdavPgsReader fixtures passed on each flavor. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BdavPgsReader.kt": "100644 blob f74120fc2886fde5cf5a0e362ef3b20d1e298f1f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BdavTrueHdReader.kt": "100644 blob 872d88471b94e68fdfcb6ec48bd889b779fae6c1",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/BdavPgsReaderTest.kt": "100644 blob ab8246325fbca6f4af1f93343e36868eb555942d"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "f53cb6195aff90d7be176f0d5b092651fb1e3d85": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. BlurayClipInfo parses CLPI entry points and wraps the clip extractor for seek points. The dedicated fixture suite passed on TV and mobile. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BlurayClipInfo.kt": "100644 blob 5d287b0db527cfe624c19ab0d551f60eb401db75",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/BlurayClipInfoTest.kt": "100644 blob 8cb09f4aa1958308114b2e90ab3ee8241d603864"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "f2d159455b61b8671e69142aa6c2d98d2c034313": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. Player controls expose the disc-title action when multiple titles are present and the active engine supports selection. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "3afa62cd0b50a94746ed5adc07ef94ce01f766bb": {
       "outcome": "held",
@@ -9447,28 +9602,79 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "ea3193907b75a4b08e4ddc323bed1cae6d29fffe": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. Selecting a disc title reinitializes the current playback engine and carries the feature position when returning. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerDiscTitles.kt": "100644 blob c9047b1eaf6ed7d7a39eff3b26282b601b067588",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerErrorRecovery.kt": "100644 blob 8ea4101a371df9d15a0644b81a2f974c11d36404"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "0ae08ec0dbed3ad33a8e0b61591984b5df9b8d4d": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. The player's initialization and error paths invoke returnToFeatureAfterExtraFailure. The feature's saved position survives the extra. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerDiscTitles.kt": "100644 blob c9047b1eaf6ed7d7a39eff3b26282b601b067588",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerEngineFailover.kt": "100644 blob c4a247e87968e31e1758cba320d59d0656505da6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c",
+        "app/src/main/res/values-pt-rBR/strings.xml": "100644 blob 2822873493bb90073ecb301250948dbea3adab09",
+        "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 9da0f978ad1e4d1ff08b7f23d1461384042d9af2",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "0cf406aed32e305832a50a50fd62902f13ed77cb": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. PlayerMediaSourceFactory checks loopback for each playlist segment and supplies the long read timeout without changing unrelated streams. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "98e05d4ea3212e29805a31cdb9e4327bbe9e9f0f": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 3ceb673b3, which ports upstream disc merge da8e7c6f2. Current implementation rechecked. Natural end checks returnToFeatureAfterExtraEnded before watch completion and autoplay. The feature resumes at its saved position. Source/fixture review; physical playback was not tested.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerDiscTitles.kt": "100644 blob c9047b1eaf6ed7d7a39eff3b26282b601b067588",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMetadata.kt": "100644 blob 22cb5e79af29c67f01cec29415204c2160781d33",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationController.kt": "100644 blob 3eba95dc62de4b54ed24ef5947f719ddc759a943"
+      },
+      "reviewed_head": "a85dff5ab97bb77aae7e52a2964bd0b15ff9e8e4"
     },
     "ed2b409e2e604549d9b7e1c8480855231fe8b5f3": {
       "outcome": "held",

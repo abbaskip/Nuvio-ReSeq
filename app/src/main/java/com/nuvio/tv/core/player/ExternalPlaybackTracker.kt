@@ -46,6 +46,13 @@ import javax.inject.Singleton
 
 internal fun PlayerSettings.shouldSendSkipSegments(): Boolean = externalPlayerSendSkipSegments
 
+internal fun externalStartPercent(position: Long, duration: Long?): Double? = when {
+    position < 0 -> null
+    position == 0L -> 0.0
+    duration == null || duration <= 0 -> null
+    else -> (position.toDouble() * 100 / duration).coerceAtMost(100.0)
+}
+
 internal fun externalSkipIntervals(
     intervals: List<SkipInterval>
 ): List<SkipInterval> = intervals.map {
@@ -452,7 +459,14 @@ class ExternalPlaybackTracker @Inject constructor(
                     return@coroutineScope false
                 }
             } else null
-            if (shouldCancelPendingAutoLaunch(autoLaunch)) {
+            if (pendingMetadata !== metadata) return@coroutineScope false
+            persistedPrefs.edit().putLong("startPositionMs", position).apply()
+            if (metadata.contentType != "cloud") buildScrobbleItem(metadata)?.let { media ->
+                trackingScrobbleCoordinator.preparePlayback(media) {
+                    if (position == 0L) 0.0 else externalStartPercent(position, currentSavedProgress(metadata)?.duration) ?: 100.0
+                }
+            }
+            if (pendingMetadata !== metadata || shouldCancelPendingAutoLaunch(autoLaunch)) {
                 Log.d(AUTO_NEXT_TAG, "auto launch cancelled during player preparation")
                 false
             } else {
@@ -811,6 +825,8 @@ class ExternalPlaybackTracker @Inject constructor(
             .putString("year", m.year)
             .putInt("profileId", m.profileId)
             .putString("cloudSessionToken", cloudSessionToken)
+            .remove("startPositionMs")
+            .putLong("trackingPlaybackId", java.util.UUID.randomUUID().mostSignificantBits)
             .putString("tvdbContext", m.tvdbContextJson)
             .apply()
     }
@@ -1486,6 +1502,9 @@ class ExternalPlaybackTracker @Inject constructor(
         // Continue Watching or tracking entries for files that did not have them before.
         if (metadata.contentType.equals("cloud", ignoreCase = true)) return
         val effectiveDuration = durationMs ?: 0L
+        // Read before the result handler clears the pending launch, including after process death.
+        val startPercent = externalStartPercent(persistedPrefs.getLong("startPositionMs", -1L), effectiveDuration)
+        val playbackId = persistedPrefs.getLong("trackingPlaybackId", 0L)
 
         scope.launch {
             val context = com.nuvio.tv.domain.model.TvdbPlaybackContext.decode(metadata.tvdbContextJson)
@@ -1526,13 +1545,16 @@ class ExternalPlaybackTracker @Inject constructor(
                 val scrobbleItem = buildScrobbleItem(metadata)?.let { media -> media.copy(catalog = media.catalog?.copy(
                     tvdbCoverageVerified = progress.tvdbCoverageVerified != false)) }
                 if (scrobbleItem != null) {
+                    val sessionless = startPercent == null || startPercent >= com.nuvio.tv.core.tracking.TRACKING_COMPLETION_BAR_PERCENT
+                    val start = TrackingScrobbleEvent(scrobbleItem, startPercent ?: progressPercent.toDouble(),
+                        sessionless = sessionless, startProgressPercent = startPercent, playbackId = playbackId)
                     trackingScrobbleCoordinator.scrobble(
                         TrackingScrobbleAction.START,
-                        TrackingScrobbleEvent(scrobbleItem, 0.0)
+                        start
                     )
                     trackingScrobbleCoordinator.scrobble(
                         TrackingScrobbleAction.STOP,
-                        TrackingScrobbleEvent(scrobbleItem, progressPercent.toDouble())
+                        start.copy(progressPercent = progressPercent.toDouble())
                     )
                 }
             }

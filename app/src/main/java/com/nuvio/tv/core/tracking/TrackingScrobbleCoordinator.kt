@@ -92,11 +92,14 @@ class TrackingScrobbleCoordinator @Inject constructor(
         }
     }
 
-    suspend fun preparePlayback(media: TrackingMediaReference, progressPercent: Double = 0.0) {
+    suspend fun preparePlayback(media: TrackingMediaReference, progressPercent: Double = 0.0) =
+        preparePlayback(media) { progressPercent }
+
+    suspend fun preparePlayback(media: TrackingMediaReference, progressPercent: suspend () -> Double) {
         for (scrobbler in providerRegistry.connectedScrobblers()) {
             try {
                 if (!scrobbler.needsPlaybackPreparation()) continue
-                val event = TrackingScrobbleEvent(media, progressPercent)
+                val event = TrackingScrobbleEvent(media, progressPercent())
                 val request = if (tvdb == null) event else tvdb.scrobbleEvents(
                     scrobbler.providerId, TrackingScrobbleAction.START, event, progressOnly = true,
                 )?.singleOrNull()?.second

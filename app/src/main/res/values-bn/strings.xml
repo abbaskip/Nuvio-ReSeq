@@ -3296,4 +3296,5 @@
         <item quantity="one">%dটি ক্লিপ</item>
         <item quantity="other">%dটি ক্লিপ</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">হোম স্ক্রিনের সারিগুলিতে পোস্টারের নিচে নাম ও বছর দেখান।</string>
 </resources>

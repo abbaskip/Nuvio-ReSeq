@@ -3483,4 +3483,5 @@
         <item quantity="one">%d клип</item>
         <item quantity="other">%d клипа</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Показва заглавието и годината под плакатите в редовете на началния екран.</string>
 </resources>

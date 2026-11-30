@@ -3197,4 +3197,5 @@
         <item quantity="many">%d фрагментов</item>
         <item quantity="other">%d фрагмента</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Показывать название и год под постерами в рядах на главном экране.</string>
 </resources>

@@ -911,4 +911,5 @@
         <item quantity="few">%d clipuri</item>
         <item quantity="other">%d de clipuri</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Afișează titlul și anul sub afișele din rândurile ecranului principal.</string>
 </resources>

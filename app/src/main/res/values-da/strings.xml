@@ -2780,4 +2780,5 @@
         <item quantity="one">%d klip</item>
         <item quantity="other">%d klip</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Vis titel og årstal under plakaterne i rækkerne på startskærmen.</string>
 </resources>

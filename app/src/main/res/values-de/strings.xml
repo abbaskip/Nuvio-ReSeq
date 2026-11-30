@@ -2352,4 +2352,5 @@
         <item quantity="one">%d Clip</item>
         <item quantity="other">%d Clips</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Titel und Jahr unter den Postern in den Reihen der Startseite anzeigen.</string>
 </resources>

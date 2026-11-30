@@ -1203,4 +1203,5 @@
         <item quantity="one">%d klipp</item>
         <item quantity="other">%d klipp</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Vis tittel og årstall under plakatene i radene på startskjermen.</string>
 </resources>

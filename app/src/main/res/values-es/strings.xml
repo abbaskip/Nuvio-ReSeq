@@ -3510,4 +3510,5 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
         <item quantity="many">%d clips</item>
         <item quantity="other">%d clips</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Muestra el título y el año debajo de los pósteres en las filas de Inicio.</string>
 </resources>

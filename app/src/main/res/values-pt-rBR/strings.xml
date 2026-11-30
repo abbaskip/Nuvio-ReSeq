@@ -3502,4 +3502,5 @@
     <string name="autosync_status_failed">Falha</string>
     <string name="episodes_last_watch_mdblist_pending">O registro de visualização foi removido deste dispositivo. Aguardando a confirmação do MDBList.</string>
     <string name="subtitle_style_customize_ass">Personalizar o estilo das legendas ASS/SSA</string>
+    <string name="layout_modern_poster_labels_sub">Mostrar o título e o ano abaixo dos pôsteres nas fileiras da tela inicial.</string>
 </resources>

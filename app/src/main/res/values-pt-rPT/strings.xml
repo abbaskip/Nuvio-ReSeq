@@ -3347,4 +3347,5 @@
     <string name="autosync_status_failed">Falha</string>
     <string name="episodes_last_watch_mdblist_pending">O registo de visualização foi removido deste dispositivo. A aguardar confirmação do MDBList.</string>
     <string name="subtitle_style_customize_ass">Personalizar o estilo das legendas ASS/SSA</string>
+    <string name="layout_modern_poster_labels_sub">Mostrar o título e o ano por baixo dos cartazes nas filas do ecrã inicial.</string>
 </resources>

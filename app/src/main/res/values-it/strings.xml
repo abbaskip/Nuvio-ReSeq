@@ -3444,4 +3444,5 @@
         <item quantity="many">%d clip</item>
         <item quantity="other">%d clip</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Mostra il titolo e l’anno sotto le locandine nelle righe della Home.</string>
 </resources>

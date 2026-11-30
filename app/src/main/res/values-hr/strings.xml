@@ -3475,4 +3475,5 @@
     <string name="autosync_label_synced">Automatski sinkronizirano</string>
     <string name="stream_resume_from_time">Nastavi od %1$s</string>
     <string name="stream_resume_from_percent">Nastavi od %1$d%%</string>
+    <string name="layout_modern_poster_labels_sub">Prikaži naslov i godinu ispod plakata u redovima na početnom zaslonu.</string>
 </resources>

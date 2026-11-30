@@ -2339,4 +2339,5 @@
         <item quantity="one">%d காணொளித் துணுக்கு</item>
         <item quantity="other">%d காணொளித் துணுக்குகள்</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">முகப்புத் திரை வரிசைகளில் சுவரொட்டிகளுக்குக் கீழே தலைப்பையும் ஆண்டையும் காட்டவும்.</string>
 </resources>

@@ -3308,4 +3308,5 @@
     <plurals name="player_disc_title_clips">
         <item quantity="other">%d 個片段</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">在首頁各列的海報下方顯示標題和年份。</string>
 </resources>

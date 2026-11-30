@@ -2581,4 +2581,5 @@
     <plurals name="player_disc_title_clips">
         <item quantity="other">%d klip</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Tampilkan judul dan tahun di bawah poster pada baris di layar utama.</string>
 </resources>

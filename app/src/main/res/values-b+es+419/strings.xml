@@ -3541,4 +3541,5 @@
         <item quantity="one">Clip %d</item>
         <item quantity="other">Clips %d</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">Muestra el título y el año debajo de los pósteres en las filas de Inicio.</string>
 </resources>

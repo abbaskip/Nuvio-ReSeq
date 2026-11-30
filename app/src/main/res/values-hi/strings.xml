@@ -1078,4 +1078,5 @@
         <item quantity="one">%d क्लिप</item>
         <item quantity="other">%d क्लिप</item>
     </plurals>
+    <string name="layout_modern_poster_labels_sub">होम स्क्रीन की पंक्तियों में पोस्टर के नीचे शीर्षक और वर्ष दिखाएँ।</string>
 </resources>

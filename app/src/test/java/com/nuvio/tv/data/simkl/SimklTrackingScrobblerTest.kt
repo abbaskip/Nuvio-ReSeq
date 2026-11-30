@@ -4,6 +4,8 @@ import com.nuvio.tv.TestPreferencesStore
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tracking.TrackingEpisode
 import com.nuvio.tv.core.tracking.TrackingExternalIds
+import com.nuvio.tv.core.tracking.TrackingHistoryItem
+import com.nuvio.tv.core.tracking.TrackingMutationResult
 import com.nuvio.tv.core.tracking.TrackingMediaKind
 import com.nuvio.tv.core.tracking.TrackingMediaReference
 import com.nuvio.tv.core.tracking.TrackingScrobbleAction
@@ -581,6 +583,31 @@ class SimklTrackingScrobblerTest {
         scrobbler.scrobble(TrackingScrobbleAction.STOP,
             event(progressPercent = 95.0, kind = TrackingMediaKind.MOVIE))
         verify(exactly = 0) { consentRepository.releaseGrant(any()) }
+    }
+
+    @Test
+    fun `offline replay uses the time actually watched and stays queued until the date edit succeeds`() = runBlocking {
+        connect(accountType = "free")
+        watchedEpisode(profileId = 1)
+        val scope = SimklAuthScope(1, 2)
+        val profiles = mockk<ProfileManager>()
+        every { profiles.activeProfileId } returns MutableStateFlow(1)
+        every { syncRepository.currentAuthScope() } returns scope
+        val history = SimklTrackingHistoryWriter(mutationService, syncRepository, profiles,
+            settingsDataStore, authRepository, mockk(relaxed = true))
+        val at = java.time.Instant.parse("2026-01-02T06:00:00Z").toEpochMilli()
+        val item = TrackingHistoryItem(event(100.0).media, watchedAtEpochMs = at, userSelectedWatchTime = true)
+        coEvery { mutationService.addToHistory(any(), any()) } returns TrackingMutationResult(1)
+        org.junit.Assert.assertEquals(0, history.addOfflineWatch(1, item).attemptedCount)
+        every { authRepository.replayDateScope() } returns scope
+        coEvery { mutationService.editReplayDate(match { it.contains("2026-01-02T06:00:00") }, scope) } returnsMany listOf(false, true)
+        org.junit.Assert.assertEquals(0, history.addOfflineWatch(1, item).attemptedCount)
+        org.junit.Assert.assertEquals(1, history.addOfflineWatch(1, item).attemptedCount)
+        coVerify(exactly = 1) { syncRepository.rememberEditedReplay(scope, match { it.receipt.watchedAt == at }) }
+        coEvery { mutationService.addToHistory(any(), any()) } returns TrackingMutationResult(1, addedCount = 1)
+        org.junit.Assert.assertEquals(1, history.addOfflineWatch(1, item).attemptedCount)
+        history.addToHistory(1, listOf(item))
+        coVerify(exactly = 2) { mutationService.editReplayDate(any(), scope) }
     }
 
     private fun event(

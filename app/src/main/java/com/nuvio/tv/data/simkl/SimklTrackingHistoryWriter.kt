@@ -9,6 +9,7 @@ import com.nuvio.tv.core.tracking.TrackingMediaKind
 import com.nuvio.tv.core.tracking.TrackingMediaReference
 import com.nuvio.tv.core.tracking.TrackingMutationResult
 import com.nuvio.tv.core.tracking.TrackingProviderId
+import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import com.nuvio.tv.data.local.TraktSettingsDataStore
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,6 +43,15 @@ class SimklTrackingHistoryWriter @Inject constructor(
     override suspend fun addToHistory(
         profileId: Int,
         items: Collection<TrackingHistoryItem>
+    ): TrackingMutationResult = writeHistory(profileId, items, offlinePlayback = false)
+
+    override suspend fun addOfflineWatch(profileId: Int, item: TrackingHistoryItem): TrackingMutationResult =
+        writeHistory(profileId, listOf(item), offlinePlayback = true)
+
+    private suspend fun writeHistory(
+        profileId: Int,
+        items: Collection<TrackingHistoryItem>,
+        offlinePlayback: Boolean
     ): TrackingMutationResult {
         if (profileId != profileManager.activeProfileId.value) return TrackingMutationResult(0)
         val account = syncRepository.currentAuthScope()
@@ -79,6 +89,21 @@ class SimklTrackingHistoryWriter @Inject constructor(
         }
         val writes = resolved
         val result = service.addToHistory(writes)
+        // A queued playback keeps its actual completion time. A plain add for an already-watched
+        // episode can succeed with zero additions, including a paid rewatch inside the 48h gap.
+        if (offlinePlayback && result.attemptedCount == 1 && result.isComplete && result.addedCount == 0) {
+            val write = writes.single()
+            val edit = write.watchedAtEpochMs?.let { snapshot.canonicalReplayDateEdit(write.media, it) }
+            if (edit != null) {
+                val grant = authRepository.replayDateScope()
+                if (grant == null || grant != account || grant.profileId != profileId ||
+                    result.resolutions.any { it.rewatchStatus !in setOf(null, "too_soon", "pro_required", "active", "closed", "completed") } ||
+                    !service.editReplayDate(edit.body, grant) || authRepository.replayDateScope() != grant
+                ) return TrackingMutationResult(0) // Keep the watch in the offline queue.
+                syncRepository.rememberEditedReplay(grant, edit)
+                syncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED)
+            }
+        }
         // The run this mark opened or extended is not in the snapshot until a read sees it. The
         // history write updates the canonical entry but not the rewatch session sidecar, so the
         // Continue Watching row would keep the old run position until a sync. Read the sessions

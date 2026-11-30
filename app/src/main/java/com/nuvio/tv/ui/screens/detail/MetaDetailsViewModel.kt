@@ -51,6 +51,9 @@ import com.nuvio.tv.domain.model.NextToWatch
 import com.nuvio.tv.domain.model.TmdbSettings
 import com.nuvio.tv.domain.model.TraktCommentReview
 import com.nuvio.tv.domain.model.Video
+import com.nuvio.tv.domain.model.episodeListKey
+import com.nuvio.tv.ui.screens.home.selectedTvdbAnchor
+import com.nuvio.tv.core.tracking.toNextUpSeed
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.repository.LibraryRepository
 import com.nuvio.tv.domain.repository.MetaRepository
@@ -252,9 +255,15 @@ class MetaDetailsViewModel @Inject constructor(
     private fun refreshRewatchEpisodes() {
         val snapshot = simklSyncRepository.state.value.snapshot
         val run = rewatchRunFor(_uiState.value.meta?.id) ?: rewatchRunFor(_effectiveContentId.value)
-        val episodes = run
-            ?.let { active -> snapshot.rewatchSessions.rewatchedCatalogueEpisodesOf(active.contentId) }
-            .orEmpty()
+        val native = run?.let { snapshot.rewatchSessions.rewatchedCatalogueEpisodesOf(it.contentId) }.orEmpty()
+        val sessions = run?.tvdbMarks.orEmpty().groupBy { it.sessionId }.values.map { marks ->
+            marks.mapTo(mutableSetOf()) { it.tvdbEpisodeId }
+        }
+        val episodes = _uiState.value.meta?.videos.orEmpty().filter { video ->
+            val identity = video.episodeIdentity
+            if (identity == null) (video.season to video.episode) in native
+            else identity.trackingEpisodeIds.isNotEmpty() && sessions.any { it.containsAll(identity.trackingEpisodeIds) }
+        }.mapTo(mutableSetOf()) { it.episodeListKey }
         _uiState.update { state ->
             if (state.rewatchEpisodes == episodes) state else state.copy(rewatchEpisodes = episodes)
         }
@@ -262,8 +271,8 @@ class MetaDetailsViewModel @Inject constructor(
 
     /** The rewatch run that matches a content id, if the account is in the middle of one. */
     private fun rewatchRunFor(contentId: String?): com.nuvio.tv.core.tracking.RewatchRunPosition? =
-        simklSyncRepository.state.value.snapshot.rewatchRuns
-            .firstOrNull { run -> run.matches(contentId) }
+        simklSyncRepository.state.value.takeIf { it.profileId == profileManager.activeProfileId.value }
+            ?.snapshot?.rewatchRuns?.filter { it.matches(contentId) }?.maxByOrNull { it.markedAtEpochMs }
 
     private fun observeHideUnreleasedContent() {
         viewModelScope.launch {
@@ -2097,7 +2106,30 @@ class MetaDetailsViewModel @Inject constructor(
             }
         }
 
-        return SeriesNextToWatch(localizedContext).resolve(_effectiveContentId.value, meta.apiType, meta.name,
+        val series = SeriesNextToWatch(localizedContext)
+        val latest = progressMap.values.maxByOrNull { it.lastWatched }
+        if (latest?.confirmedTraktReplay == true && latest.season != null && latest.episode != null) {
+            return series.resolve(meta.id, meta.apiType, meta.name, meta.videos,
+                meta.episodeOrder?.effectiveType != null, null,
+                mapOf((latest.season to latest.episode) to latest), emptySet(), false) { emptyMap() }
+        }
+        val run = if (traktSettingsDataStore.watchProgressSource.value == com.nuvio.tv.data.local.WatchProgressSource.SIMKL)
+            rewatchRunFor(meta.id) ?: rewatchRunFor(_effectiveContentId.value) else null
+        if (run != null && run.markedAtEpochMs >= (progressMap.values.maxOfOrNull { it.lastWatched } ?: 0L)) {
+            val ordered = meta.episodeOrder?.effectiveType != null
+            val anchor = if (ordered) run.selectedTvdbAnchor(meta.videos) else meta.videos.firstOrNull {
+                it.season == run.seasonNumber && it.episode == run.episodeNumber
+            }
+            val season = anchor?.season
+            val episode = anchor?.episode
+            if (season != null && episode != null) {
+                val seed = run.toNextUpSeed().copy(contentId = meta.id, season = season,
+                    episode = episode, videoId = anchor.id)
+                return series.resolve(meta.id, meta.apiType, meta.name, meta.videos, ordered,
+                    null, mapOf((season to episode) to seed), emptySet(), false) { emptyMap() }
+            }
+        }
+        return series.resolve(_effectiveContentId.value, meta.apiType, meta.name,
             meta.videos, meta.episodeOrder?.effectiveType != null, meta.behaviorHints?.defaultVideoId,
             progressMap, watchedEpisodes, layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()) {
             watchProgressRepository.watchedEpisodeTimes(_effectiveContentId.value).first()

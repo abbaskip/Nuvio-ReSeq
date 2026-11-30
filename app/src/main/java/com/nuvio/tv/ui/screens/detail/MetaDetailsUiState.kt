@@ -68,7 +68,7 @@ data class MetaDetailsUiState(
      * The episodes the running rewatch of this item has covered, empty when no run is open. The
      * episode list marks them apart from the ones watched before the run.
      */
-    val rewatchEpisodes: Set<Pair<Int, Int>> = emptySet(),
+    val rewatchEpisodes: Set<String> = emptySet(),
     val episodeWatchedPendingKeys: Set<String> = emptySet(),
     val blurUnwatchedEpisodes: Boolean = false,
     val seasonPostersEnabled: Boolean = false,

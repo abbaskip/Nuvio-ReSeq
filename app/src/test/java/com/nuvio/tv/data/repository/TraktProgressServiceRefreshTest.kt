@@ -39,6 +39,7 @@ import retrofit2.Response
 class TraktProgressServiceRefreshTest {
     private val traktApi = mockk<TraktApi>()
     private val seedMode = MutableStateFlow(false)
+    private var episodeTwoPlays = 1
     private val lastActivitiesCalls = AtomicInteger()
     private val playbackCalls = AtomicInteger()
     private val watchedMoviesCalls = AtomicInteger()
@@ -67,6 +68,19 @@ class TraktProgressServiceRefreshTest {
         withTimeout(TIMEOUT_MS) { service.observeWatchedShowSeeds().first { it.singleOrNull()?.episode == 2 } }
         assertEquals(0, watchedShowsCalls.get())
         assertEquals(0, lastActivitiesCalls.get())
+    }
+
+    @Test
+    fun `a confirmed repeat follows the rewatched episode with furthest on or off`() = runBlocking {
+        episodeTwoPlays = 2
+        seedMode.value = true
+        val service = loadedService()
+        for (useFurthest in listOf(true, false)) {
+            seedMode.value = useFurthest
+            val seed = withTimeout(TIMEOUT_MS) { service.observeWatchedShowSeeds().first { it.isNotEmpty() }.single() }
+            assertEquals(2, seed.episode)
+            org.junit.Assert.assertTrue(seed.confirmedTraktReplay)
+        }
     }
 
     @Test
@@ -251,7 +265,7 @@ class TraktProgressServiceRefreshTest {
         coEvery { traktApi.getWatchedShows(any(), any(), any(), any()) } answers {
             watchedShowsCalls.incrementAndGet()
             watchedShowsReply ?: Response.success(listOf(TraktWatchedShowItemDto(show = TraktShowDto(title = "Fixture", ids = TraktIdsDto(imdb = "tt1000001")),
-                seasons = listOf(TraktWatchedShowSeasonDto(1, listOf(TraktWatchedShowEpisodeDto(2, 2, "2026-06-01T00:00:00Z"),
+                seasons = listOf(TraktWatchedShowSeasonDto(1, listOf(TraktWatchedShowEpisodeDto(2, episodeTwoPlays, "2026-06-01T00:00:00Z"),
                     TraktWatchedShowEpisodeDto(8, 1, "2026-02-01T00:00:00Z")))))), okhttp3.Headers.headersOf("X-Pagination-Page-Count", "1"))
         }
 

@@ -124,20 +124,23 @@ class TraktProgressService @Inject constructor(
         val traktId: Int? = null,
         val aliases: Set<String> = setOf(contentId),
         val watched: Map<Pair<Int, Int>, Long> = emptyMap(),
-        val details: EpisodeDetails? = null
+        val details: EpisodeDetails? = null,
+        val repeatDates: Map<Pair<Int, Int>, Long> = emptyMap()
     ) {
         fun completion(key: Pair<Int, Int>, at: Long) = WatchProgress(
             contentId, "series", name, null, null, null, "$contentId:${key.first}:${key.second}",
             key.first, key.second, null, 1, 1, at, progressPercent = 100f,
             source = WatchProgress.SOURCE_TRAKT_SHOW_PROGRESS, traktShowId = traktId,
-            traktHistoryEpisode = com.nuvio.tv.domain.model.EpisodeCoordinates(key.first, key.second)
+            traktHistoryEpisode = com.nuvio.tv.domain.model.EpisodeCoordinates(key.first, key.second),
+            confirmedTraktReplay = at > 0 && repeatDates[key] == at
         )
 
         fun seed(furthest: Boolean): WatchProgress? {
             val episodes = watched.entries.filter { it.key.first > 0 && it.key.second > 0 }
             val order = compareBy<Map.Entry<Pair<Int, Int>, Long>>({ it.key.first }, { it.key.second })
-            val selected = episodes.maxWithOrNull(if (furthest) order else
-                compareBy<Map.Entry<Pair<Int, Int>, Long>> { it.value }.then(order)) ?: return null
+            val latest = episodes.maxWithOrNull(compareBy<Map.Entry<Pair<Int, Int>, Long>> { it.value }.then(order)) ?: return null
+            val latestIsReplay = latest.value > 0 && repeatDates[latest.key] == latest.value
+            val selected = if (furthest && !latestIsReplay) episodes.maxWith(order) else latest
             return completion(selected.key, selected.value).copy(latestSeriesActivity = episodes.maxOf { it.value })
         }
 
@@ -1592,6 +1595,7 @@ class TraktProgressService @Inject constructor(
                     keys.forEach { key -> idLookup[key] = traktAccepted }
                 }
                 val episodes = mutableMapOf<Pair<Int, Int>, Long>()
+                val repeatDates = mutableMapOf<Pair<Int, Int>, Long>()
                 item.seasons.orEmpty()
                     .filter { (it.number ?: 0) > 0 }
                     .forEach { season ->
@@ -1601,10 +1605,13 @@ class TraktProgressService @Inject constructor(
                             .forEach { episode ->
                                 val episodeNumber = episode.number ?: return@forEach
                                 episodes[seasonNumber to episodeNumber] = parseIsoToMillis(episode.lastWatchedAt ?: item.lastWatchedAt)
+                                if ((episode.plays ?: 0) > 1 && episode.lastWatchedAt != null) {
+                                    repeatDates[seasonNumber to episodeNumber] = parseIsoToMillis(episode.lastWatchedAt)
+                                }
                             }
                     }
                 val key = normalizeContentId(ids).takeIf { it in keys } ?: keys.first()
-                fetched[key] = ShowHistory(key, show.title ?: key, ids.trakt, keys.toSet(), episodes)
+                fetched[key] = ShowHistory(key, show.title ?: key, ids.trakt, keys.toSet(), episodes, repeatDates = repeatDates)
             }
             val aliases = fetched.values.flatMapTo(mutableSetOf()) { it.aliases }
             histories.update { current ->

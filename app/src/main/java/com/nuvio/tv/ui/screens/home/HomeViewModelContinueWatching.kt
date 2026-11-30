@@ -1115,7 +1115,7 @@ private fun isMalformedNextUpSeedContentId(contentId: String?): Boolean {
 private fun choosePreferredNextUpSeed(items: List<WatchProgress>, nextUpFromFurthestEpisode: Boolean = true): WatchProgress? {
     if (items.isEmpty()) return null
     val newest = items.maxBy(WatchProgress::lastWatched)
-    items.firstOrNull { it.rewatchRun != null && it.lastWatched >= newest.lastWatched }?.let { return it }
+    items.firstOrNull { it.isReplayAnchor && it.lastWatched >= newest.lastWatched }?.let { return it }
     val bestRank = items.minOf(::nextUpSeedSourceRank)
     return items
         .asSequence()
@@ -1736,9 +1736,9 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress): Watch
             tvdbEpisodeId = video.episodeIdentity?.trackingEpisodeId,
             tvdbEpisodeIds = video.episodeIdentity?.trackingEpisodeIds, tvdbContext = video.tvdbPlaybackContext())
     }
-    val furthest = layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
-    val requireCurrentWatch = com.nuvio.tv.BuildConfig.FLAVOR == "mobile" && !furthest &&
-        seed.trackingProviderId == "mdblist"
+    val furthest = !seed.isReplayAnchor && layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
+    val requireCurrentWatch = seed.confirmedTraktReplay || (com.nuvio.tv.BuildConfig.FLAVOR == "mobile" &&
+        !furthest && seed.trackingProviderId == "mdblist")
     val resolved = withTimeoutOrNull(8_000L) {
         watchProgressRepository.getAllEpisodeProgress(seed.contentId).map { snapshot ->
             snapshot.values.filter { it.isCompleted() }.mapNotNull { entry ->
@@ -2070,7 +2070,7 @@ private suspend fun HomeViewModel.findNextUpEpisodeFromMetaSeed(
     val committed = progressFlow.first()
     val watchedTimes = watchProgressRepository.watchedEpisodeTimes(contentId).first()
     val key = season to episode
-    val replay = progress.rewatchRun != null
+    val replay = progress.isReplayAnchor
     val history = if (replay) mapOf(key to progress) else if (key in committed) committed else committed + (key to progress)
     val choice = com.nuvio.tv.ui.screens.detail.SeriesNextToWatch(appContext).resolve(
         contentId, progress.contentType, meta.name, meta.videos.map { it.asTvdbVideo() }, meta.tvdbOrder,
@@ -2434,6 +2434,7 @@ internal fun buildNextUpSeedCacheKey(
         append("|unaired=")
         append(showUnairedNextUp)
         progress.rewatchRun?.let { append("|rewatch=").append(it.markedAtEpochMs) }
+        if (progress.confirmedTraktReplay) append("|trakt-replay")
         progress.tvdbContext?.let { append("|tvdb=").append(it.storageKey(progress.contentId)) }
         if (progress.excludedNextUpSeasons.isNotEmpty()) {
             append("|excluded=")

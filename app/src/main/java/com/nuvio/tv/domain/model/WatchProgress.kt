@@ -49,8 +49,10 @@ data class WatchProgress(
     val nativeProgressPercent: Float? = null,
     /** A provider's open playback position is distinct from its verified history. */
     val isProviderPlaybackPosition: Boolean = false,
-    @Transient val rewatchRun: com.nuvio.tv.core.tracking.RewatchRunPosition? = null
+    @Transient val rewatchRun: com.nuvio.tv.core.tracking.RewatchRunPosition? = null,
+    @Transient val confirmedTraktReplay: Boolean = false
 ) : TrackingAttributedItem {
+    val isReplayAnchor: Boolean get() = rewatchRun != null || confirmedTraktReplay
     override val trackingContentId: String
         get() = contentId
 

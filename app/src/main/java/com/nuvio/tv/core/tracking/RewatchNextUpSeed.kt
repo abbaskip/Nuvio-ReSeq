@@ -54,7 +54,7 @@ internal fun applyRewatchRunPositions(
 }
 
 /** A completed seed standing at the run position, with the mark that makes the run the newer one. */
-private fun RewatchRunPosition.toNextUpSeed(): WatchProgress = WatchProgress(
+internal fun RewatchRunPosition.toNextUpSeed(): WatchProgress = WatchProgress(
     contentId = contentId,
     contentType = SERIES_CONTENT_TYPE,
     name = "",

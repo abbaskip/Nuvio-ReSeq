@@ -59,7 +59,7 @@ class TvMixViewModelTest {
         every { hasActiveTrackingProgressProvider() } returns false
     }
     private val projection = MutableStateFlow(CwProjection(profileId = 1, source = "LOCAL"))
-    private val cw = mockk<ContinueWatchingRepository> { every { observeProjection() } returns projection }
+    private val cw = mockk<ContinueWatchingRepository> { every { observeProjection() } returns this@TvMixViewModelTest.projection }
     private val discovery = mockk<DiscoveryRepository>()
     private val session = TvMixSession()
     private lateinit var vm: TvMixViewModel

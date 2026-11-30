@@ -29,6 +29,10 @@ class SimklAuthRepository(
 
     fun hasRequiredCredentials(): Boolean = configuration.clientId.isNotBlank()
 
+    internal fun replayDateScope(): SimklAuthScope? = storage.authorization()?.takeIf {
+        !it.v2ClientId.isNullOrBlank() && "media:write" in it.grantedScopes
+    }?.scope
+
     suspend fun startPinAuth(): SimklPinSession = mutex.withLock {
         val authScope = storage.currentScope()
         if (!hasRequiredCredentials()) throw SimklAuthException(SimklAuthError.MISSING_CLIENT_ID)

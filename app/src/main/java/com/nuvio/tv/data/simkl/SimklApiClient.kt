@@ -31,7 +31,8 @@ data class SimklApiRequest(
     val body: String = "",
     val requiresAuthentication: Boolean = true,
     val retryPolicy: SimklRetryPolicy = SimklRetryPolicy.TRANSIENT_FAILURES,
-    val scrobbleStopConflictIsSuccess: Boolean = false
+    val scrobbleStopConflictIsSuccess: Boolean = false,
+    val requiredV2Scope: String? = null
 )
 
 data class SimklRawHttpResponse(
@@ -112,6 +113,12 @@ class SimklApiClient(
                 null
             }
             val token = requestAuthorization?.accessToken
+            val v2Client = requestAuthorization?.v2ClientId?.takeIf { it.isNotBlank() }
+            if (request.requiredV2Scope != null && (v2Client == null ||
+                    request.requiredV2Scope !in requestAuthorization?.grantedScopes.orEmpty())) {
+                throw SimklApiException(null, "v2_scope_required", "Simkl authorisation does not include the required scope")
+            }
+            val requestConfiguration = v2Client?.let { configuration.copy(clientId = it) } ?: configuration
             val maxAttempts = if (request.retryPolicy == SimklRetryPolicy.NEVER) 1 else MAX_ATTEMPTS
             var syncWriteLockRetried = false
             repeat(maxAttempts) { attempt ->
@@ -119,9 +126,9 @@ class SimklApiClient(
                     executeRateLimited(request.method) {
                         engine.execute(
                             method = request.method.name,
-                            url = buildSimklApiUrl(configuration, request.path, request.query),
+                            url = buildSimklApiUrl(requestConfiguration, request.path, request.query),
                             headers = simklRequestHeaders(
-                                configuration = configuration,
+                                configuration = requestConfiguration,
                                 accessToken = token,
                                 contentTypeJson = request.method != SimklHttpMethod.GET
                             ),

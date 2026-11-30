@@ -33,6 +33,11 @@ class SimklMutationService internal constructor(
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; explicitNulls = false }
 
+    internal suspend fun editReplayDate(body: String, scope: SimklAuthScope): Boolean =
+        client.execute(SimklApiRequest(SimklHttpMethod.POST, "/sync/history/edit-dates",
+            body = body, retryPolicy = SimklRetryPolicy.SYNC_WRITE, requiredV2Scope = "media:write"),
+            expectedAuthScope = scope).confirmedEpisodeDateEdit()
+
     suspend fun moveToList(
         items: Collection<TrackingMediaReference>,
         destination: TrackingListStatus

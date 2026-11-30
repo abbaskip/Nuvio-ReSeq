@@ -9,7 +9,10 @@ data class SimklAuthScope(
 
 data class SimklAuthorization(
     val scope: SimklAuthScope,
-    val accessToken: String
+    val accessToken: String,
+    /** Only populated by a V2 token grant. Existing PIN connections have neither value. */
+    val v2ClientId: String? = null,
+    val grantedScopes: Set<String> = emptySet()
 )
 
 interface SimklAuthStorage {

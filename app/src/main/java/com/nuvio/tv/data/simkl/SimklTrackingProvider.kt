@@ -32,6 +32,7 @@ class SimklTrackingScrobbler @Inject constructor(
     private val rewatchConsentRepository: SimklRewatchConsentRepository,
     private val settingsDataStore: TraktSettingsDataStore
 ) : TrackingScrobbler {
+    private val replayDateWrites = com.nuvio.tv.core.tracking.PlaybackCompletions()
     override val providerId = TrackingProviderId.SIMKL
 
     /*
@@ -59,6 +60,9 @@ class SimklTrackingScrobbler @Inject constructor(
             )
             return
         }
+        val dateScope = if (action == TrackingScrobbleAction.STOP && event.allowCompletion)
+            authRepository.replayDateScope() else null
+        val completedAt = System.currentTimeMillis()
         syncRepository.ensureLoaded()
         val entryIndex = syncRepository.currentEntryIndex()
         val enrichedEvent = event.copy(
@@ -124,6 +128,22 @@ class SimklTrackingScrobbler @Inject constructor(
         )
         if (action != TrackingScrobbleAction.START) {
             syncRepository.commitScrobble(result)
+        }
+        if (dateScope != null && syncRepository.state.value.profileId == dateScope.profileId &&
+            action == TrackingScrobbleAction.STOP && playbackHadSession &&
+            enrichedEvent.progressPercent >= completionThresholdPercent &&
+            result.outcome == SimklScrobbleOutcome.SCROBBLE && result.rewatchId == null &&
+            ((!recordRewatch && result.rewatchStatus == null) || result.rewatchStatus in
+                setOf(SimklRewatchStatus.TOO_SOON, SimklRewatchStatus.PRO_REQUIRED, SimklRewatchStatus.NOT_ELIGIBLE))) {
+            knownSnapshot.canonicalReplayDateBody(enrichedEvent.media, completedAt)?.let { body ->
+                replayDateWrites.record(enrichedEvent) {
+                    val updated = mutationService.editReplayDate(body, dateScope)
+                    if (updated && authRepository.replayDateScope() == dateScope) {
+                        syncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED)
+                    }
+                    updated
+                }
+            }
         }
         if (recordRewatch || result.rewatchStatus != null) {
             Log.i(

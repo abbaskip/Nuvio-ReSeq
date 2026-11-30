@@ -88,6 +88,21 @@ private fun SimklSyncSnapshot.withCompletedScrobble(
     committedAt: String,
     entryIndex: SimklEntryIndex? = null
 ): SimklIndexedSnapshotUpdate {
+    // Neither a separate session nor a refused repeat changes the canonical watch date.
+    // The explicit date-edit path gets its new canonical date from a fresh account read.
+    if (result.rewatchId != null || result.rewatchStatus?.let { it != SimklRewatchStatus.FIRST_WATCH } == true ||
+        result.episode != null && priorWatchForScrobble(result).wasWatched) {
+        val ids = result.media.toTrackingExternalIds()
+        val remaining = playback.filterNot { pause ->
+            val parent = pause.media
+            parent != null && parent.matchesTargetWithIds(parent.toTrackingExternalIds(), result.media, ids) &&
+                (if (result.episode == null) pause.episode == null else
+                    result.episode.number != null && result.episode.number == pause.episode?.number &&
+                        result.episode.season == pause.episode?.season)
+        }
+        val updated = if (remaining.size == playback.size) this else copy(playback = remaining)
+        return SimklIndexedSnapshotUpdate(updated, entryIndex)
+    }
     val updatedEntries = entries.toMutableList()
     val index = entries.indexOfMatchingEntry(result, entryIndex)
     val existing = updatedEntries.getOrNull(index)

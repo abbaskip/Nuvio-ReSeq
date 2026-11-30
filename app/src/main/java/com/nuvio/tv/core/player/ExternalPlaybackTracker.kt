@@ -1471,17 +1471,7 @@ class ExternalPlaybackTracker @Inject constructor(
             val file = playbackContext.fileForVideoId(metadata.videoId) ?: return 0L
             return cloudPlaybackProgressStore.load(playbackContext.item, file)?.resumePositionMs ?: 0L
         }
-        val flow = if (metadata.season != null && metadata.episode != null) {
-            watchProgressRepository.getProviderEpisodeProgress(
-                metadata.contentId,
-                metadata.season,
-                metadata.episode,
-                metadata.profileId
-            )
-        } else {
-            watchProgressRepository.getProgress(metadata.contentId, metadata.profileId)
-        }
-        val wp = flow.firstOrNull() ?: return 0L
+        val wp = currentSavedProgress(metadata) ?: return 0L
         if (wp.isCompleted()) return 0L
         return if (wp.duration > 0L) {
             wp.resolveResumePosition(wp.duration)

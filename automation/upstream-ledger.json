@@ -1755,26 +1755,44 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "441e12eec73ad223848ad828539d7fe3285fb99f": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 39c397b93999bed33611830b396006ed369be097 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "requires_decision": false,
+        "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        },
+        "historical_requires_decision": true,
+        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+        "release_promotion": {
+          "version": "0.1.0-beta.7.7",
+          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+          "evidence": "docs/BETA_7_7_PROMOTION.md",
+          "scope": "merge topology only; no independent patch"
+        }
       },
-      "historical_requires_decision": true,
-      "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-      "release_promotion": {
-        "version": "0.1.0-beta.7.7",
-        "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-        "evidence": "docs/BETA_7_7_PROMOTION.md",
-        "scope": "merge topology only; no independent patch"
-      }
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerUiState.kt": "100644 blob 02ad72819a65b6b89a79a54bab67246d466a727f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StreamSourcesSidePanel.kt": "100644 blob ef0098c337e753736e19d79fd5853223e9f264ac",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "ee22329e913580e071eac16ba2bf30585656ab47": {
       "outcome": "equivalent",
@@ -1791,70 +1809,113 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "7b0904c150bb5cc59a85a44bb6dfcae6f4211482": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree ba2adbcb36c07055b4627d85f9660dbcb35ee387 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "requires_decision": false,
+        "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        },
+        "historical_requires_decision": true,
+        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+        "release_promotion": {
+          "version": "0.1.0-beta.7.7",
+          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+          "evidence": "docs/BETA_7_7_PROMOTION.md",
+          "scope": "merge topology only; no independent patch"
+        }
       },
-      "historical_requires_decision": true,
-      "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-      "release_promotion": {
-        "version": "0.1.0-beta.7.7",
-        "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-        "evidence": "docs/BETA_7_7_PROMOTION.md",
-        "scope": "merge topology only; no independent patch"
-      }
+      "reviewed_files": {
+        "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob 9db74ffd95e27fd2f937c5444480b89850a1a30c",
+        "app/src/main/java/com/nuvio/tv/data/local/PluginDataStore.kt": "100644 blob 28f6eaedf2eb2c7c699a612fdcf8ec0f8144bcae",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/playstore/java/com/nuvio/tv/core/plugin/PluginManager.kt": null
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "bb17891ae115c58658f4ce862079b6755ebd5978": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 0027df6584be4163e98358b0db6f49efbe9486d7 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "requires_decision": false,
+        "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        },
+        "historical_requires_decision": true,
+        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+        "release_promotion": {
+          "version": "0.1.0-beta.7.7",
+          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+          "evidence": "docs/BETA_7_7_PROMOTION.md",
+          "scope": "merge topology only; no independent patch"
+        }
       },
-      "historical_requires_decision": true,
-      "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-      "release_promotion": {
-        "version": "0.1.0-beta.7.7",
-        "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-        "evidence": "docs/BETA_7_7_PROMOTION.md",
-        "scope": "merge topology only; no independent patch"
-      }
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "9c1b9a192cf8dd08b6342432e7caec36f0261334": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 95962a1e00cd4b05a6e14b9ed56e5db26061b191 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "requires_decision": false,
       "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "requires_decision": false,
+        "decision_context": "Maintainer approved beta 7.7 publication after acceptance of the signed combined Onn build. The tested ReSeq adaptations retain canonical identity, enabled source families and complete fallback; raw upstream replacements remain governed by the original outcome.",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        },
+        "historical_requires_decision": true,
+        "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
+        "release_promotion": {
+          "version": "0.1.0-beta.7.7",
+          "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
+          "evidence": "docs/BETA_7_7_PROMOTION.md",
+          "scope": "merge topology only; no independent patch"
+        }
       },
-      "historical_requires_decision": true,
-      "historical_decision_context": "Functional identity/autoplay/source-tier or overlapping UI hold. Approval on 4 November covers lint policy only; preserve this hold pending explicit design resolution.",
-      "release_promotion": {
-        "version": "0.1.0-beta.7.7",
-        "accepted_source": "84675344e68b5f760741db53dcb7d66878aa83ab",
-        "evidence": "docs/BETA_7_7_PROMOTION.md",
-        "scope": "merge topology only; no independent patch"
-      }
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "761f9fa0d1b54513c6b30bb7008d742ab195c38b": {
       "outcome": "equivalent",
@@ -1913,46 +1974,87 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "0a9733a95415079e8fe14dd789f1a53bf0488329": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
-      }
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree bbe136e8d99cc5457ec4d155bc9d82a2a85d66e9 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "3c6b9506b411e3ded6247f42fe04c0e96725e1eb": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
-      }
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree dfba119fbccf1d8161ebd5791cd55397170d873f from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt": "100644 blob e4fbefb167f09f6e894551dd80b89c32493f0311"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "8803fc64565f68e58acd2af273cbe42433301736": {
-      "outcome": "irrelevant",
-      "reason": "Reviewed combined merge diff after integrating its two VPN side commits: it only unions their imports with keepLtr from the separately tracked RTL parent. No independent network behaviour or required fix is omitted; keep RTL work in its own validation queue rather than cherry-picking this topology merge.",
-      "run": "20261104T091110Z-f36aeb",
-      "base": "3b93c191c6eb250014db6bff71896bc601d78254"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 07caa5ac2b41ca37fd985eb34145418ec48f322d from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Reviewed combined merge diff after integrating its two VPN side commits: it only unions their imports with keepLtr from the separately tracked RTL parent. No independent network behaviour or required fix is omitted; keep RTL work in its own validation queue rather than cherry-picking this topology merge.",
+        "run": "20261104T091110Z-f36aeb",
+        "base": "3b93c191c6eb250014db6bff71896bc601d78254"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/NetworkSettingsScreen.kt": "100644 blob d7d78cc4fc40d20be040b7546d782ba5051d4bd0"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "a7e176c428042047cb168384a2f34cb277311108": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
-      }
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 33f66a1355e84377934f79d85b408a36c35b933b from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerViewModel.kt": "100644 blob 8ce97beb21a2c3fd5d1c4ba2334499995cbc83c3",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "8f2f5caea8300bcdd2554522bb78a07f1ffeb0fc": {
       "outcome": "equivalent",
@@ -1983,16 +2085,26 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "842985dd518d327164163feb80d4d46de01c1ab6": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
-      }
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree d77632074fb25b416030905077a580d58dff73da from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "1dae72df13361e7bfbfaf4889285960be499ceb6": {
       "outcome": "equivalent",
@@ -2009,16 +2121,26 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "92ae40e54b9a6574088fba752c3412bec79361e6": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
-      }
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree d068ef351a53ecaf5597e7e139d4e4eb843c020c from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob 051f558a6b917ec674e120cd780ae26131d94d35"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "a102f6bf57b839db329d72a0e88d76ff67dc1f03": {
       "outcome": "equivalent",
@@ -2075,16 +2197,26 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "31400cf86396fbd512b4f49c7288d6a5c090377f": {
-      "outcome": "irrelevant",
-      "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-      "backlog_review": {
-        "classification": "unnecessary",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
-        "status": "closed without a separate patch"
-      }
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 3a1ed3265fe76012120921d6ed3d711ae70cb54d from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "Automatic remerge exactly reproduces this upstream merge. All parent changes have separate ledger entries, with feature ports on codex/backlog-functional-nov4.",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "backlog_review": {
+          "classification": "unnecessary",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Automatic remerge reproduces the recorded merge exactly. Parent edits are accounted for separately. No independent resolution patch.",
+          "status": "closed without a separate patch"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "23c229109f02825236fc4822c4cca23a756162f6": {
       "outcome": "equivalent",
@@ -2282,10 +2414,20 @@
       "integration_commit": "6f6f09727302a08b13c2a03f8b2e429dceb8c689"
     },
     "e0d4adcc1ab278de230a0a9c06060c931cdd9b96": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "irrelevant",
-      "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree adc5d111f61ed2904dbdb3cde62055a012cb8ae1 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "irrelevant",
+        "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "212940d5d236aa3f2f0593fd329f974f10b4bab8": {
       "outcome": "integrated",
@@ -2388,10 +2530,23 @@
       "integration_commit": "f78b48b51df95a42fa247a85ba26f1155b3f1e1f"
     },
     "8f3112655d3d128c4888b9c69e37d44f2d001fb2": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "irrelevant",
-      "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 82bb0a2ee907f33c321c4fe35826d7337917d9f1 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "irrelevant",
+        "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "bc4dfde92cb471cff8a506f6d40222127b96bae6": {
       "run": "20261108T221656Z-e8f1f6",
@@ -2698,10 +2853,20 @@
       "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "248ed08bf24a29a1eaf2f0191394457019987e45": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "irrelevant",
-      "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree c77160d823431d7812aa4a6cdb249c41d2fc7a23 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "irrelevant",
+        "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "6312eb2a8ba2a256d743186f2d446a313d5fd67f": {
       "outcome": "integrated",
@@ -2876,10 +3041,25 @@
       "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "136392bd9399d32168097f8af1be579204ed3cff": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "irrelevant",
-      "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 6dcf184d7aff21a2f73e9ce5c9b97463627cc3e3 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "irrelevant",
+        "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ClassicHomeContent.kt": "100644 blob 788c060d77e47b7171961e2c92cf74ade7e74bb2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/GridHomeContent.kt": "100644 blob 679dd31c2d2e34de0d12d589f58c925f107e8892",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeUiState.kt": "100644 blob cbba8dd290ce2a6bd37e81e25e9edbffb0b95d54",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "fe5c314bdca956696155f2b649de7070c2d03ba4": {
       "outcome": "declined",
@@ -4153,9 +4333,21 @@
     },
     "3e21b7a2c80935b134541730cb5441ac30d6e1ae": {
       "outcome": "equivalent",
-      "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de"
+      "reason": "Git merge-tree reproduced the complete upstream tree 1e1f6e4e154ef217733fd4e673180d9410e703fe from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/HeroSection.kt": "100644 blob df87adb635689056cea34921eb5a8a06b5e98966",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 2ecca7c8f473c9644fe40e74935c90f14d138077",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob f920ae3777122fc3f27afc6cc81b7232de367aa1"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "9914a5bc7662d49db16be8f9b174fbfcd4fc3a8f": {
       "outcome": "integrated",
@@ -4356,9 +4548,21 @@
     },
     "3dbe332f996f6a1ecd99d651ab277e40518e5553": {
       "outcome": "equivalent",
-      "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de"
+      "reason": "Git merge-tree reproduced the complete upstream tree 2da5b59be55971df37cca34e00af67387c9d0f6c from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob f19496c5779a72ee5c0695efb48edd2dfdca7c56",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "d4c51d081bdd2d5d86b0401eaf90a49388b8faf0": {
       "outcome": "integrated",
@@ -4424,9 +4628,21 @@
     },
     "5a048202ac65f230ba2e7e1a267f6b0ecec83b2f": {
       "outcome": "equivalent",
-      "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de"
+      "reason": "Git merge-tree reproduced the complete upstream tree 6367e1f8efd8b11ea103719ef62a8eba5dd5006f from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpvEvents.kt": "100644 blob e7e4653d2de3497f28ff37fef5a3eb072d10b64d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "87da95685e3da26863da1f410e92a151d3bf3ae7": {
       "outcome": "integrated",
@@ -4531,9 +4747,24 @@
     },
     "56625112ae6735454934446de8f8b08084a55a14": {
       "outcome": "equivalent",
-      "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de"
+      "reason": "Git merge-tree reproduced the complete upstream tree 662e56e980a2a621412e0423f8114d2e86e19f42 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob acf645f387c8ec0e2dd84c9f6f63a65273228a63",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerUiState.kt": "100644 blob 02ad72819a65b6b89a79a54bab67246d466a727f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackSettingsViewModel.kt": "100644 blob b762ac4104cd4bab9d2002ab98d3d2ba6c0f1901",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "0b7dce79a6f8c5aace43257f4ef83d6cd6ee9324": {
       "outcome": "integrated",
@@ -5051,9 +5282,22 @@
     },
     "be6cee67dd432034b9469967246807ff9aeb01b1": {
       "outcome": "equivalent",
-      "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de"
+      "reason": "Git merge-tree reproduced the complete upstream tree ea83f2016327df00981ee0fcff187af87ca7c392 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob f3714db10b60b2f408273ceeeb3f24697adde0c8",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsDialog.kt": "100644 blob 72f52afec1476c4665aa66d32cf44f3684b7ad5e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 2ecca7c8f473c9644fe40e74935c90f14d138077",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob f920ae3777122fc3f27afc6cc81b7232de367aa1"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "00c3749f721c738cc64262cf4ac582440aa2a79f": {
       "outcome": "equivalent",
@@ -5257,9 +5501,19 @@
     },
     "35e75a44ffaa941e23041558f86cc0d36710093e": {
       "outcome": "equivalent",
-      "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de"
+      "reason": "Git merge-tree reproduced the complete upstream tree d4d860990a2721b3372b0dac78c820fed4680330 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "e30649bc008535c4d962f39433fadbaadf6d754b": {
       "outcome": "integrated",
@@ -5905,9 +6159,20 @@
     },
     "7e14ee4846fa9fae9edeb935825d024bdd944dfc": {
       "outcome": "equivalent",
-      "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de"
+      "reason": "Git merge-tree reproduced the complete upstream tree 6b1fd70ca75088b75c0404dbefd75da327f495cc from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "95232910cc6c54c9264a88a73b462d2825338cf3": {
       "outcome": "integrated",
@@ -6164,9 +6429,22 @@
     },
     "9ce49f45122d30af2aed3d954a9641771d7fa2b2": {
       "outcome": "equivalent",
-      "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de"
+      "reason": "Git merge-tree reproduced the complete upstream tree 621bd05331922209b23c07392a6124d95baeb488 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerScreen.kt": "100644 blob df4b1bb120e7cff9aa507cbc4b2382a42760ccde",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "c91ecb4ff11cc27578a1b2adba59807ec5923bb2": {
       "outcome": "integrated",
@@ -6457,9 +6735,20 @@
     },
     "b20da183f3484cb0abd2d8591f638917c5498167": {
       "outcome": "equivalent",
-      "reason": "Audited remerge-diff: no independent merge-resolution patch. Constituent source decisions remain authoritative; this does not integrate held parent implementations.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "reason": "Git merge-tree reproduced the complete upstream tree 257d5e8cd0514682d06720a38bdea63aa5eb5756 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited remerge-diff: no independent merge-resolution patch. Constituent source decisions remain authoritative; this does not integrate held parent implementations.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "727b34258f16c7501aa91a121724916ef8a994bf": {
       "outcome": "equivalent",
@@ -7041,9 +7330,19 @@
     },
     "3ff5e2b41a9dba282c57e7602e401df09dabe703": {
       "outcome": "equivalent",
-      "reason": "Audited remerge-diff: no independent merge-resolution patch. Constituent source decisions remain authoritative; this does not integrate held parent implementations.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "reason": "Git merge-tree reproduced the complete upstream tree dc52b79ed2d5ea239063abbfde2ee9518fc164c5 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited remerge-diff: no independent merge-resolution patch. Constituent source decisions remain authoritative; this does not integrate held parent implementations.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tmdb/TmdbMetadataService.kt": "100644 blob 5cc4837157d57caff3a4446664cefbc9ff601f89"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "4aa25bbdb6068fb46eb85217561c464c9f823832": {
       "outcome": "equivalent",
@@ -7201,9 +7500,25 @@
     },
     "051e3f6fdbf848645aba8d4293450557182aeef2": {
       "outcome": "equivalent",
-      "reason": "Audited remerge-diff: no independent merge-resolution patch. Constituent source decisions remain authoritative; this does not integrate held parent implementations.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "reason": "Git merge-tree reproduced the complete upstream tree 1311ff627fd460dbedc1430da4ca14101edeb707 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited remerge-diff: no independent merge-resolution patch. Constituent source decisions remain authoritative; this does not integrate held parent implementations.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 2ecca7c8f473c9644fe40e74935c90f14d138077",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "826f6a0a07ff8511b7064c989daabf6c202e0d55": {
       "outcome": "equivalent",
@@ -7620,9 +7935,19 @@
     },
     "aac6d59420b415437f9a03336b05798a2dec5572": {
       "outcome": "equivalent",
-      "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Git merge-tree reproduced the complete upstream tree 65adc1126e4147527d3c2a720cc9a3b3fd332360 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "503472481ed408f38e43b25379d44114ad463dd7": {
       "outcome": "equivalent",
@@ -7842,9 +8167,20 @@
     },
     "ef97973a6a7fe144da42d5c22acfed9f428b9df1": {
       "outcome": "equivalent",
-      "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Git merge-tree reproduced the complete upstream tree b1495791b3cbfc9f148d317c4d70c04580948042 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/CollectionManagementScreen.kt": "100644 blob 78728d1096bd302900963c673397863bc340c1d5",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "4fde1f3bd4f32d6b1a23326879e5e084ee91955e": {
       "outcome": "equivalent",
@@ -7962,9 +8298,25 @@
     },
     "86e05a786e4087701b62a80d58afbe177c94edf7": {
       "outcome": "equivalent",
-      "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Git merge-tree reproduced the complete upstream tree 606656f78567b1cf56aa174619cd41f303c76911 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SettingsDesignSystem.kt": "100644 blob f5598c099e91e255d3bbe2e95fdeee70563e727d",
+        "app/src/main/res/values-es/strings.xml": "100644 blob 1e3fc2c4d864af60a2b6e7d59491f69ccf3e58c5",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b",
+        "app/src/main/res/values-tr/strings.xml": "100644 blob 15465670115f517ec505aa8a9b6e97a1ec4a21fa",
+        "app/src/main/res/values-vi/strings.xml": "100644 blob ac72d1f8d70fabd3f3737b84f075e2bf0d9b98ee",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "3a1c327354d91ef9ab061b2a34c2b29798f71c7a": {
       "outcome": "equivalent",
@@ -7986,9 +8338,21 @@
     },
     "abf2deb3bec1f02b34f63ef096c41f816e1a150b": {
       "outcome": "equivalent",
-      "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Git merge-tree reproduced the complete upstream tree a063150defff7c35fcb77e4703f92712b8d9a9ab from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+        "app/src/main/res/values-tr/strings.xml": "100644 blob 15465670115f517ec505aa8a9b6e97a1ec4a21fa",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "2ea52888e70eb77a7c0463cd6bfed03f98167f86": {
       "outcome": "equivalent",
@@ -8018,9 +8382,19 @@
     },
     "a73bacbe9e9a568c9c42f90af854200589cf751b": {
       "outcome": "equivalent",
-      "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Git merge-tree reproduced the complete upstream tree fcfcadc9a7af92f0c6bb99bab1806e178095f865 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "2defc5246b4541d510f37b0c7dc01b95dbba173a": {
       "outcome": "equivalent",
@@ -8299,9 +8673,35 @@
     },
     "c66bafc3c42996bbd8cbc6c620108bc21106959d": {
       "outcome": "equivalent",
-      "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Git merge-tree reproduced the complete upstream tree 9a50175d0ab91dec283a94374f62fa43371c2435 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "No independent remerge resolution; constituent decisions remain authoritative.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-ar/strings.xml": "100644 blob 7e2b918023908f36dc4eb4b3f8109b00008326d2",
+        "app/src/main/res/values-b+es+419/strings.xml": "100644 blob 48e172ba6a54122a875a979b33c963ef51e1ad96",
+        "app/src/main/res/values-bn/strings.xml": "100644 blob 8a1d45861f089cdf7587a4004a6e93c9681c4e1a",
+        "app/src/main/res/values-el/strings.xml": "100644 blob 34734af6a4ee333124edaefc9bfc56a78f886ac8",
+        "app/src/main/res/values-fr/strings.xml": "100644 blob ed2a2cb91ffa24593ab80447a654ee7c6106e761",
+        "app/src/main/res/values-hu/strings.xml": "100644 blob e531caa322a3e2b98fc64729e168530d5c04166e",
+        "app/src/main/res/values-in/strings.xml": "100644 blob e752b437ae635fab7da83c4256767bda62d19342",
+        "app/src/main/res/values-iw/strings.xml": "100644 blob 792ecd2fef23daf1deb0703940ff5048bdc69f51",
+        "app/src/main/res/values-ja/strings.xml": "100644 blob 3fdfa5840c95a5dedf2026d3b1227b25173b064f",
+        "app/src/main/res/values-lt/strings.xml": "100644 blob 65b3dd172d5835b71e3cfbd08b03ec1fdb9ed472",
+        "app/src/main/res/values-nl/strings.xml": "100644 blob 7a32e213f727b4e1c3350c7cc285d12e64ebb3fc",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+        "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 6403e22626c2580e1dbcfd99825eb08006390f82",
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b",
+        "app/src/main/res/values-tr/strings.xml": "100644 blob 15465670115f517ec505aa8a9b6e97a1ec4a21fa",
+        "app/src/main/res/values-vi/strings.xml": "100644 blob ac72d1f8d70fabd3f3737b84f075e2bf0d9b98ee",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "b37084be70e76e8b4ae98bbde1cd4198abfee1b9": {
       "outcome": "equivalent",
@@ -9013,10 +9413,26 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "c8ce91ae74f8dcf5c4ff29f30bd1ef6929f8f6d4": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree cebb4888d66136367465579e686bd242c53fdde8 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob f19496c5779a72ee5c0695efb48edd2dfdca7c56",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerUiState.kt": "100644 blob 02ad72819a65b6b89a79a54bab67246d466a727f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackSettingsViewModel.kt": "100644 blob b762ac4104cd4bab9d2002ab98d3d2ba6c0f1901",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "f834fb5729a8d5627b4cc417194dbd8f6842658a": {
       "outcome": "held",
@@ -9043,10 +9459,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "da2fdbbb7b72e70d09555392ce695eb82f1ca29c": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 992f45a254f2781357e0e62fafd6b69e7cd90f8c from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "695a51e9cc374dcf7f650ac650d3bfdba1dee3e7": {
       "outcome": "integrated",
@@ -9087,10 +9513,20 @@
       "integration_status": "isolated candidate; publication unverified"
     },
     "0c1f8d1688c7292438b727b0c1d58f89fb3ef5fa": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 3a67a75a759a33c4b5f4d41f8c9d6c5caf16c6e7 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 472eea19fdf35e65338520f090065e77a05957a3"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "e4b4286f6bcd185eef3f98bb0fce85f6b4ce4a9f": {
       "outcome": "held",
@@ -9176,10 +9612,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "987764b2eaadeb88a75c4c5ecacd9da5c9f89f89": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 8df49f9c18de31ca4f58732143fe06a9b09f1dc6 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 6403e22626c2580e1dbcfd99825eb08006390f82"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "7f37c1f5a677aab82582ea45593d8ab398df399e": {
       "outcome": "held",
@@ -9326,10 +9772,20 @@
       "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "23850e9d569c7be160835472ad1795ffb83f5f4e": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree b6e32946b2c8ba5d714d2023cb82047babc03acb from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt": "100644 blob e4fbefb167f09f6e894551dd80b89c32493f0311"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "8ce69c2a17870ea72d4c1bcd09fcece0d693ef19": {
       "outcome": "held",
@@ -9552,10 +10008,20 @@
       "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "e0be1a8e7ad56d5841848102d1fac2bd3b0c25e7": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 7418c6787e20ceaea6a10d99adac69b8862047de from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob 051f558a6b917ec674e120cd780ae26131d94d35"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "1a18710234a173686f4e4f8c63d3ed79cd61d5e6": {
       "outcome": "held",
@@ -9625,10 +10091,20 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "d575ff55a97657fb8c3fce5c14c6741125798784": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree f4a6f11eb861615068275bd6010a189d3a91746b from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "928244de2d758103df997fae93915a6abdc0c54a": {
       "outcome": "integrated",
@@ -10033,10 +10509,26 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "0443c88a0829535c6d709ddf2927186a910acbcf": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree ac7121214957fd07e7d68b9c7e236716795ee398 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/TraktSettingsDataStore.kt": "100644 blob 51750710997c9719f2b8b69aeae3c6b4b0e35435",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 2ecca7c8f473c9644fe40e74935c90f14d138077",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 6726dddcf5ddc3b703c76a5d9517d18f82822e13",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob fb343c4d4f099ba09d4ca8028511c9fe1c20a2be",
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "f0dcf5802d1a0bb42d2fd13ed20088d754a007f0": {
       "outcome": "held",
@@ -10087,10 +10579,22 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "fc53287c7e9b3255ee7db1c4df976d481664cdda": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 81a1f939b2b0b32b5a9c7427a349eb0d90967ea0 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 60f9a12c974dfc0ee43d27b1a0877c5e5142a60c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "4e8e0d195b3867de1154e34c1d3b3e62dc7e4794": {
       "outcome": "held",
@@ -10485,16 +10989,41 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "b7714ed382bf35bbacf751d73039ae6311e56e78": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree c26647f090b9bfccde300b0f410b028de61c5f08 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "04ad8eddd4da0274a79ac774c997349940b27215": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 4644672837513f09d728ac575f1fd2d37277c24e from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/ExternalPlaybackTracker.kt": "100644 blob 32337642579c1386809a2280c1905097df4c6784",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6",
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "5338df490298a576a5fe5096d99d76d6889dd2dd": {
       "outcome": "held",
@@ -10545,10 +11074,24 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "96f4f1d7e6f3567773dd85f26ed0a6513f1bee3f": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 93dbbc07f40d886f5b0098ea3273d23cbbbb7930 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "1d3275c9ce62ef4cf36069c6896b7d524eb1f0db": {
       "outcome": "held",
@@ -10598,10 +11141,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "393f1a1a6057818fcab995e5a1c29f3221d4a1e0": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 0a03ebef32ece923dd42fff99f647e21729c5ebe from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "b221fe2aaf22c14ebd8063659c2728809cfae4fd": {
       "outcome": "equivalent",
@@ -10795,10 +11348,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "277722c106d739595ae0a2ca6c354ede579dd27f": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree cfdff44ffa239740a6c65400a6e1c57feb424ac4 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 60f9a12c974dfc0ee43d27b1a0877c5e5142a60c"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "35933fd0ac2fc544fa48e5b7838739baee333a3b": {
       "outcome": "held",
@@ -10837,10 +11400,21 @@
       "reviewed_head": "59095e8965825169485143463aabb051f8b1e60c"
     },
     "cf00645f516c6473c304e4f54f9c74073c1c0bd1": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 9cd22759d51f6a51325407317a8b798c3da7732f from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliation.kt": "100644 blob c1824f0f0c204beca5e30bdbd0e078d16ed611f2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 6726dddcf5ddc3b703c76a5d9517d18f82822e13"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "b7e145d4972588d9dca556c960a795f466da2e64": {
       "outcome": "held",
@@ -10861,10 +11435,29 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "f3e2736382f12455bec9e47bfb7d219abe59a51c": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree b7942f1dfb05219778ca9725ed1a47211e68b16e from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 60f9a12c974dfc0ee43d27b1a0877c5e5142a60c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 2ecca7c8f473c9644fe40e74935c90f14d138077",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob b0caf768d110940b72d66a1b1d2158ef96eab10e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 6726dddcf5ddc3b703c76a5d9517d18f82822e13",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "c855022be95e67ec311aa4d7a60ffc0cbaf6bb1a": {
       "outcome": "held",
@@ -10986,10 +11579,23 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "cc7ace612d83c856aea492c9cc5f49766ef01cf5": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree bb40a884c725e1feeeb62e533d44d0abd5f73335 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob b0caf768d110940b72d66a1b1d2158ef96eab10e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 6726dddcf5ddc3b703c76a5d9517d18f82822e13",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "b5cabab1c9b9c5d916aeb929c63831864269c94c": {
       "outcome": "held",
@@ -10998,10 +11604,21 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "e20f0eae5548473b6fcded1d2dba8809e95ee3e0": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 6e662b00b18208c1a960aac71b930fc98255c500 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "3e2a5b0ed60bb736b8f08ec5e949f345dd40f107": {
       "outcome": "held",
@@ -11028,25 +11645,40 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "e8f4a8f0541ad5b329e4e0697a9063da7a870a47": {
-      "outcome": "awaiting me",
-      "reason": "ReSeq has the adapted session writes and readback, episode identity, visible controls and TV Mix integration on the review branch. Updating a canonical replay date on free, too-soon or session-unavailable playback requires AUTH V2 media:write. ReSeq production currently issues only V1 PIN tokens. A registered public V2 client ID, explicit reconnection, secure refresh handling and fixture validation are needed. Benefit: recent rewatches advance Continue Watching with either furthest setting. This is a bounded authentication integration across TV and mobile. No live accounts were used.",
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 405c05d22402d5e18b412a084caa8bed8d7a5bab from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "irrelevant",
-        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-        "run": "20261125T150415Z-e29f9d",
-        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        "outcome": "awaiting me",
+        "reason": "ReSeq has the adapted session writes and readback, episode identity, visible controls and TV Mix integration on the review branch. Updating a canonical replay date on free, too-soon or session-unavailable playback requires AUTH V2 media:write. ReSeq production currently issues only V1 PIN tokens. A registered public V2 client ID, explicit reconnection, secure refresh handling and fixture validation are needed. Benefit: recent rewatches advance Continue Watching with either furthest setting. This is a bounded authentication integration across TV and mobile. No live accounts were used.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "irrelevant",
+          "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob f29562f781d075e3055daff501180f1e52813474",
+          "app/src/main/java/com/nuvio/tv/data/simkl/AndroidSimklAuthStorage.kt": "100644 blob b977fd7598552c39f5d3c257cce243d665feade9",
+          "app/src/main/java/com/nuvio/tv/data/simkl/SimklReplayDate.kt": "100644 blob ad913e6dc0fbd73b1d9367731182eaeac6c776a2",
+          "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
+          "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+        },
+        "reviewed_head": "03d60122b1da56948def4d8b7392ae11e98ce90f"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob f29562f781d075e3055daff501180f1e52813474",
-        "app/src/main/java/com/nuvio/tv/data/simkl/AndroidSimklAuthStorage.kt": "100644 blob b977fd7598552c39f5d3c257cce243d665feade9",
-        "app/src/main/java/com/nuvio/tv/data/simkl/SimklReplayDate.kt": "100644 blob ad913e6dc0fbd73b1d9367731182eaeac6c776a2",
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 60f9a12c974dfc0ee43d27b1a0877c5e5142a60c",
+        "app/src/main/java/com/nuvio/tv/data/simkl/AndroidSimklAuthStorage.kt": "100644 blob c7b5c47cbd85004c6f933ad748d685fb608a5a2f",
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklReplayDate.kt": "100644 blob 4204f731eb395e7f6a2c07190eb7dd6bace5136b",
         "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
-        "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b"
       },
-      "reviewed_head": "03d60122b1da56948def4d8b7392ae11e98ce90f"
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "db35dca2cc2cf78624a43d6f6449ab4896f8911b": {
       "outcome": "held",
@@ -12411,6 +13043,50 @@
         "app/src/main/res/values-el/strings_servers.xml": "100644 blob e44bdeaa2b8237e3edbfc033211926e85eb9de0c"
       },
       "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
+    },
+    "c2d3317b40d8e534802276df8d68a0b4d9b19d3c": {
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 2db458db51a7e2b8da6a9fb46f367878f1fe2803 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/res/values-tr/strings.xml": "100644 blob 15465670115f517ec505aa8a9b6e97a1ec4a21fa"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
+    },
+    "9eb83996f495cd88aa6145c98ff10d47f4ab119f": {
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 0565bcd881a6babd5da30e661881d83b458473bc from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
+    },
+    "c3bc0283f748c3e9855bdaf3bb99ab87a79ea6e1": {
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 54022784554375e687757f322785919b7da9cdf9 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
+    },
+    "f6b813118afe9a6ad09d4cc8ab704bd43a2e7f44": {
+      "outcome": "equivalent",
+      "reason": "Git merge-tree reproduced the complete upstream tree 1e026f60762415cf780b3b8a3e00578c1279ad31 from its exact two parents with no conflict or manual resolution. There is no additional change to port in this merge; the constituent features retain their own review decisions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob f19496c5779a72ee5c0695efb48edd2dfdca7c56",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob e70a6d8cd75390b5777c303ab936f525224b953d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048"
+      },
+      "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     }
   }
 }

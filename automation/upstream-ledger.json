@@ -5088,22 +5088,33 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "fd021995008f4ddb669b6ed0221ba576332dcdb9": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Adapt metadata snapshot caching, air-time refresh and entry/title/click fixes together; preserve ReSeq canonical TVDB identity, freshness, TV Mix, no-next-up behavior and per-profile state. Require cache expiry, changed episode and background/foreground tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Adapted in 3c41ce3da. Carries enriched series metadata across a card transition without reusing the old episode description, title, rating, progress or tracking identity. ReSeq compares both selected video and TVDB context before applying an episode overlay. Verification includes alternate TVDB identifiers at identical season/episode numbers.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Adapt metadata snapshot caching, air-time refresh and entry/title/click fixes together; preserve ReSeq canonical TVDB identity, freshness, TV Mix, no-next-up behavior and per-profile state. Require cache expiry, changed episode and background/foreground tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob f8b4b7dc617ca2501a0773905bc7e7c3b094f38a",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpOverlayTest.kt": "100644 blob 681e21188bf4979b33cb159178f1b84d4eac1dc7"
+      },
+      "reviewed_head": "3c41ce3dad2b8ba05ec7dde84de327e646640490"
     },
     "01759ead32569aa306c02f5821c37eb6c2b10d4b": {
       "outcome": "equivalent",

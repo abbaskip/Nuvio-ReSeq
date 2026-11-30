@@ -47,7 +47,7 @@ class SimklEpisodePauseRemovalTest {
             every { currentScope() } answers { scope }
             every { isCurrent(any()) } answers { firstArg<SimklAuthScope>() == scope }
         }
-        val provider = SimklTrackingProgressProvider(sync, client, auth, mockk(relaxed = true))
+        val provider = SimklTrackingProgressProvider(sync, client, auth, mockk(relaxed = true), mockk(relaxed = true))
         val resume = WatchProgress(parent, "series", "The Office", null, null, null, "$parent:6:17", 6, 17,
             "The Delivery Part 1 (Extended Cut)", 0, 0, 3_000, progressPercent = .5f,
             source = WatchProgress.SOURCE_SIMKL_PLAYBACK, simklPlaybackId = 32,

@@ -233,6 +233,7 @@ class SimklAuthRepositoryTest {
         override fun saveIdentity(
             username: String?,
             accountId: Long?,
+            accountType: String?,
             settingsActivityWatermark: String?,
             scope: SimklAuthScope
         ): Boolean = mutate(scope) { profile ->
@@ -240,6 +241,7 @@ class SimklAuthRepositoryTest {
                 username = username,
                 accountId = accountId,
                 hasFetchedUserSettings = true,
+                accountType = accountType,
                 settingsActivityWatermark = settingsActivityWatermark
                     ?: profile.state.settingsActivityWatermark
             )

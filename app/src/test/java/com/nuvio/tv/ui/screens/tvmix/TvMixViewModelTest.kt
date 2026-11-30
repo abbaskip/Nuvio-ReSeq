@@ -8,6 +8,11 @@ import com.nuvio.tv.core.player.TvMixSession
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.repository.DiscoveryRepository
 import com.nuvio.tv.data.local.TvMixStore
+import com.nuvio.tv.data.cw.ContinueWatchingRepository
+import com.nuvio.tv.data.cw.CwMember
+import com.nuvio.tv.data.cw.CwProjection
+import com.nuvio.tv.data.local.CachedInProgressItem
+import com.nuvio.tv.data.local.CachedNextUpItem
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.domain.model.*
 import com.nuvio.tv.domain.repository.MetaRepository
@@ -49,15 +54,94 @@ class TvMixViewModelTest {
     private val shuffle = mockk<EpisodeShufflePlayback> {
         every { observe(any(), any(), any()) } returns flowOf(PlaybackShuffleState(EpisodeShuffleSettings(), emptySet(), emptyMap()))
     }
-    private val progress = mockk<WatchProgressRepository> { every { isWatchedByVideoId(any(), any()) } returns false }
+    private val progress = mockk<WatchProgressRepository> {
+        every { isWatchedByVideoId(any(), any()) } returns false
+        every { hasActiveTrackingProgressProvider() } returns false
+    }
+    private val projection = MutableStateFlow(CwProjection(profileId = 1, source = "LOCAL"))
+    private val cw = mockk<ContinueWatchingRepository> { every { observeProjection() } returns projection }
     private val discovery = mockk<DiscoveryRepository>()
     private val session = TvMixSession()
     private lateinit var vm: TvMixViewModel
     @Before fun setup() {
         Dispatchers.setMain(dispatcher)
-        vm = TvMixViewModel(store, profiles, metadata, shuffle, progress, discovery, session)
+        vm = TvMixViewModel(store, profiles, metadata, shuffle, progress, discovery, session, cw)
     }
     @After fun teardown() { vm.viewModelScope.cancel(); Dispatchers.resetMain() }
+
+    private fun prepareOrdered() {
+        saved.value = listOf(mix.withDefault(TvMixPlayMode.IN_ORDER))
+        coEvery { store.updateShow(1, "mix", "tt123", any()) } coAnswers {
+            val update = arg<(TvMixShow) -> TvMixShow?>(3)
+            saved.value = saved.value.map { m -> m.copy(shows = m.shows.mapNotNull(update)) }
+        }
+    }
+
+    @Test fun `ordered mix uses first selected episode on new shows then the settled Continue Watching card`() = runTest(dispatcher) {
+        prepareOrdered()
+        val alternate = episodes[2].copy(episodeIdentity = EpisodeIdentity(900, 50, "dvd",
+            EpisodeCoordinates(1, 1), EpisodeCoordinates(1, 3), streamVideoId = episodes[2].id,
+            streamCoordinates = EpisodeCoordinates(1, 3), usesSelectedOrderForStreams = true))
+        every { meta.videos } returns listOf(episodes[1], alternate)
+        vm.open("mix"); runCurrent()
+        assertEquals(alternate.episodeListKey, vm.state.value.selection!!.video.episodeListKey)
+        // A provider rewatch can offer episode two, even with a much later episode in the catalogue.
+        projection.value = projection.value.copy(members = mapOf("tt123" to CwMember(nextUp = mockk<CachedNextUpItem> {
+            every { chooseEpisode } returns false
+            every { hasAired } returns true
+            every { tvdbContext } returns null
+            every { videoId } returns episodes[1].id
+        })))
+        vm.remix(); runCurrent()
+        assertEquals(episodes[1].id, vm.state.value.selection!!.video.id)
+        projection.value = projection.value.copy(members = mapOf("tt123" to CwMember(inProgress = mockk<CachedInProgressItem> {
+            every { chooseEpisode } returns false
+            every { tvdbContext } returns null
+            every { videoId } returns episodes[1].id
+        })))
+        vm.remix(); runCurrent()
+        val resume = vm.play()!!
+        assertTrue(resume.resume)
+        assertTrue(resume.streamRoute(1).contains("startFromBeginning=false"))
+    }
+
+    private fun TestScope.finishOrdered(canShowPrompt: Boolean) {
+        prepareOrdered()
+        every { meta.videos } returns listOf(episodes.first())
+        vm.setPromptVisible(canShowPrompt)
+        vm.open("mix"); runCurrent()
+        assertTrue(vm.play()!!.finalEpisode)
+        vm.completed(true); runCurrent()
+        assertTrue(saved.value.single().shows.single().awaitingRestart)
+    }
+
+    @Test fun `dismiss finale skips this draw and asks again then removal affects only this mix`() = runTest(dispatcher) {
+        finishOrdered(true)
+        assertEquals("tt123", vm.state.value.finishedShow?.id)
+        vm.dismissFinishedShow(); runCurrent()
+        assertNull(vm.state.value.finishedShow)
+        assertNull(vm.state.value.selection)
+        vm.remix(); runCurrent()
+        assertEquals("tt123", vm.state.value.finishedShow?.id)
+        vm.resolveFinishedShow(false); runCurrent()
+        assertTrue(saved.value.single().shows.isEmpty())
+        assertNull(vm.state.value.finishedShow)
+    }
+
+    @Test fun `unavailable prompt holds show and explicit restart plays episode one`() = runTest(dispatcher) {
+        finishOrdered(false)
+        assertNull(vm.state.value.finishedShow)
+        assertNull(vm.state.value.selection)
+        vm.setPromptVisible(true)
+        vm.remix(); runCurrent()
+        vm.resolveFinishedShow(true); runCurrent()
+        assertFalse(saved.value.single().shows.single().awaitingRestart)
+        assertNotNull(saved.value.single().shows.single().restartRequestedAt)
+        assertTrue(vm.state.value.autoStart)
+        val restart = vm.play()!!
+        assertTrue(restart.restarting)
+        assertEquals(episodes.first().id, restart.video.id)
+    }
 
     @Test fun `preview is stable play starts session and autoplay advances without prompt`() = runTest(dispatcher) {
         vm.open("mix"); runCurrent()

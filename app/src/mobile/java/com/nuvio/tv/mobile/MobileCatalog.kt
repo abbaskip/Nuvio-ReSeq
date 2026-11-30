@@ -209,7 +209,7 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                     val episode = pick.video
                     val video = MobileVideo(profile, pick.meta.apiType, pick.meta.id, episode.id, pick.meta.name,
                         episode.sourceSeason, episode.sourceEpisode, episode.title, episode.tvdbPlaybackContext()?.encode(), pick.meta.poster)
-                    val local = withContext(Dispatchers.IO) { catalog.downloads.localRoute(video, fromBeginning = true) }
+                    val local = withContext(Dispatchers.IO) { catalog.downloads.localRoute(video, fromBeginning = !pick.resume) }
                     if (mix.session.playing.value === expected && nav.currentDestination?.route == "mobile-mix")
                         nav.navigate(local ?: (pick.streamRoute(profile) + "&operation=Play"))
                 }

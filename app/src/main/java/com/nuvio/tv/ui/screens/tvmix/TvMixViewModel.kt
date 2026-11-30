@@ -27,6 +27,7 @@ data class TvMixUiState(
     val saving: Boolean = false,
     val error: String? = null,
     val continuePrompt: Boolean = false,
+    val finishedShow: TvMixShow? = null,
     val autoStart: Boolean = false
 )
 
@@ -38,7 +39,8 @@ class TvMixViewModel @Inject constructor(
     private val shuffle: EpisodeShufflePlayback,
     private val progress: WatchProgressRepository,
     private val discovery: com.nuvio.tv.data.repository.DiscoveryRepository,
-    val session: TvMixSession
+    val session: TvMixSession,
+    private val continueWatching: com.nuvio.tv.data.cw.ContinueWatchingRepository
 ) : ViewModel() {
     val mixes = store.mixes.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     private val _state = MutableStateFlow(TvMixUiState())
@@ -48,6 +50,11 @@ class TvMixViewModel @Inject constructor(
     private var lastPlayed: Pair<String, String>? = null
     private var preferredBingeGroup: String? = null
     private val failedSourceShows = mutableSetOf<String>()
+    private var canPrompt = false
+    fun setPromptVisible(visible: Boolean) {
+        canPrompt = visible
+        if (!visible && state.value.finishedShow != null) dismissFinishedShow()
+    }
     init {
         viewModelScope.launch { profiles.activeProfileId.drop(1).collect {
             request?.cancel(); session.end(); previous = null; lastPlayed = null; preferredBingeGroup = null; failedSourceShows.clear(); _state.value = TvMixUiState()
@@ -66,18 +73,27 @@ class TvMixViewModel @Inject constructor(
         selectNext()
     }
 
-    private fun selectNext() {
+    private fun selectNext(skipShow: String? = null, onlyShow: String? = null) {
         val id = _state.value.mixId ?: return
         val profileId = profiles.activeProfileId.value
         previous = _state.value.selection?.key ?: previous
         request?.cancel()
-        _state.update { it.copy(selection = null, loading = true, error = null) }
+        _state.update { it.copy(selection = null, loading = true, error = null, finishedShow = null) }
         request = viewModelScope.launch {
             try {
                 val mix = store.observe(profileId).first().firstOrNull { it.id == id }
-                val selected = mix?.let { selectTvMixEpisode(it.shows.filterNot { show ->
-                    show.id in failedSourceShows || show.imdbId in failedSourceShows
+                val ordered = mutableMapOf<Pair<String, String>, TvMixSelection>()
+                var prompt: TvMixShow? = null
+                val draw = mix?.let { selectTvMixEpisode(it.shows.filterNot { show ->
+                    (onlyShow != null && show.id != onlyShow) || show.id == skipShow ||
+                        show.id in failedSourceShows || show.imdbId in failedSourceShows
                 }, previous, lastPlayed = lastPlayed) { show ->
+                    if (prompt != null) return@selectTvMixEpisode null
+                    val mode = mix.modeFor(show)
+                    if (mode == TvMixPlayMode.IN_ORDER && show.awaitingRestart) {
+                        if (canPrompt) prompt = show
+                        return@selectTvMixEpisode null
+                    }
                     // A failed provider is bounded; cancellation/profile switching still cancels the selection.
                     withTimeoutOrNull(20_000) {
                         try {
@@ -89,25 +105,36 @@ class TvMixViewModel @Inject constructor(
                             val meta = (result as? NetworkResult.Success)?.data ?: return@withTimeoutOrNull null
                             if (meta.id in failedSourceShows) return@withTimeoutOrNull null
                             val state = shuffle.observe(profileId, meta.id, meta.apiType).first()
+                            if (mode == TvMixPlayMode.IN_ORDER) {
+                                val projection = continueWatching.observeProjection().first { it.profileId == profileId }
+                                val pick = orderedMixEpisode(show, meta, projection, state.watched.isNotEmpty() ||
+                                    state.progress.isNotEmpty(), !progress.hasActiveTrackingProgressProvider() ||
+                                        progress.observeRemoteProgressLoaded().first())
+                                    ?: return@withTimeoutOrNull null
+                                ordered[pick.key] = pick
+                                return@withTimeoutOrNull meta to listOf(pick.video)
+                            }
                             val reconciled = reconcileTvdbVideoProgress(meta.videos, state.progress)
                             val native = meta.videos.any { video -> video.episodeIdentity != null }
                             val watched = if (native) reconciled.filterValues { p -> p.isCompleted() }.keys else state.watched
-                            val remote = if (mix.unwatchedOnly && !native) meta.videos.filter { video ->
+                            val unwatched = mode == TvMixPlayMode.SHUFFLE_UNWATCHED
+                            val remote = if (unwatched && !native) meta.videos.filter { video ->
                                 video.episode?.let { ep -> progress.isWatchedByVideoId(video.id, ep) } == true
                             }.mapNotNull { video -> video.season?.let { season -> season to video.episode!! } }.toSet() else emptySet()
                             val picker = RandomEpisodePicker(meta.id, meta.videos, watched + remote, reconciled)
-                            meta to picker.eligibleVideos(!mix.unwatchedOnly)
+                            meta to picker.eligibleVideos(!unwatched)
                         } catch (e: CancellationException) { throw e }
                         catch (_: Exception) { null }
                     }
                 } }
+                val selected = draw?.let { ordered[it.key] ?: it }
                 if (profiles.activeProfileId.value == profileId) _state.update { it.copy(
-                    selection = selected, loading = false,
-                    error = if (selected == null) {
+                    selection = selected.takeIf { prompt == null }, loading = false, finishedShow = prompt,
+                    error = if (selected == null && prompt == null) {
                         if (failedSourceShows.isNotEmpty()) "No playable sources found for the remaining shows in this mix. Try again or change sources."
                         else "No eligible episodes available. Try another selection or change the mix."
                     } else null,
-                    autoStart = it.autoStart && selected != null
+                    autoStart = it.autoStart && selected != null && prompt == null
                 ) }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { _state.update { it.copy(loading = false, autoStart = false, error = "Could not load this mix. Try again.") } }
@@ -131,7 +158,52 @@ class TvMixViewModel @Inject constructor(
         preferredBingeGroup = bingeGroup
         session.end()
         _state.update { it.copy(mixId = playing.mixId, selection = null, continuePrompt = !autoplay, autoStart = autoplay) }
-        remix()
+        val pick = playing.selection
+        val showId = pick.orderedShowId
+        if (showId == null || (!pick.finalEpisode && !pick.restarting)) {
+            remix()
+            return
+        }
+        request?.cancel()
+        request = viewModelScope.launch {
+            store.updateShow(playing.profileId, playing.mixId, showId) {
+                it.copy(awaitingRestart = pick.finalEpisode, restartRequestedAt = null)
+            }
+            if (profiles.activeProfileId.value != playing.profileId || state.value.mixId != playing.mixId) return@launch
+            val show = if (pick.finalEpisode && canPrompt) store.observe(playing.profileId).first()
+                .firstOrNull { it.id == playing.mixId }?.shows?.firstOrNull { it.id == showId } else null
+            if (show != null) _state.update { it.copy(finishedShow = show, autoStart = false) }
+            else selectNext(skipShow = showId.takeIf { pick.finalEpisode })
+        }
+    }
+
+    fun dismissFinishedShow() {
+        val show = state.value.finishedShow ?: return
+        selectNext(skipShow = show.id)
+    }
+
+    fun resolveFinishedShow(restart: Boolean) {
+        val mixId = state.value.mixId ?: return
+        val show = state.value.finishedShow ?: return
+        write { profile ->
+            store.updateShow(profile, mixId, show.id) {
+                if (restart) it.copy(awaitingRestart = false, restartRequestedAt = System.currentTimeMillis()) else null
+            }
+            if (profile == profiles.activeProfileId.value && state.value.mixId == mixId) {
+                failedSourceShows.clear()
+                _state.update { it.copy(autoStart = restart, continuePrompt = false) }
+                selectNext(onlyShow = show.id.takeIf { restart })
+            }
+        }
+    }
+
+    fun setMode(mixId: String, showId: String?, mode: TvMixPlayMode?, saved: () -> Unit) = write { profile ->
+        if (showId == null) store.updateDefault(profile, mixId, requireNotNull(mode))
+        else store.updateShow(profile, mixId, showId) { it.copy(modeOverride = mode) }
+        if (profile == profiles.activeProfileId.value && state.value.mixId == mixId) {
+            saved()
+            remix()
+        }
     }
 
     /** A source timeout skips the show without marking its episode played or watched. */

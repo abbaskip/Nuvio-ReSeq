@@ -13,6 +13,6 @@ internal fun TvMixSelection.streamRoute(profileId: Int?) = Screen.Stream.createR
     poster = meta.poster, backdrop = meta.backdropUrl, logo = meta.logo,
     season = video.season, episode = video.episode, episodeName = video.title,
     contentId = meta.id, contentName = meta.name, runtime = video.runtime,
-    startFromBeginning = true, contentLanguage = meta.resolveContentLanguage(),
+    startFromBeginning = !resume, contentLanguage = meta.resolveContentLanguage(),
     profileId = profileId, tvdbContext = video.tvdbPlaybackContext()?.encode()
 )

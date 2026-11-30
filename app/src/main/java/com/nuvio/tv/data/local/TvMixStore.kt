@@ -48,6 +48,21 @@ class TvMixStore @Inject constructor(private val factory: ProfileDataStoreFactor
         }
     }
     suspend fun delete(profileId: Int, id: String) { store(profileId).edit { it.remove(stringPreferencesKey("mix:$id")) } }
+    suspend fun updateShow(profileId: Int, mixId: String, showId: String, transform: (TvMixShow) -> TvMixShow?) {
+        store(profileId).edit { prefs ->
+            val key = stringPreferencesKey("mix:$mixId")
+            val mix = prefs[key]?.let(::decodeTvMix) ?: return@edit
+            if (mix.shows.none { it.id == showId }) return@edit
+            prefs[key] = gson.toJson(mix.copy(shows = mix.shows.mapNotNull { if (it.id == showId) transform(it) else it }))
+        }
+    }
+    suspend fun updateDefault(profileId: Int, mixId: String, mode: com.nuvio.tv.domain.model.TvMixPlayMode) {
+        store(profileId).edit { prefs ->
+            val key = stringPreferencesKey("mix:$mixId")
+            val mix = prefs[key]?.let(::decodeTvMix) ?: error("Mix no longer exists")
+            prefs[key] = gson.toJson(mix.withDefault(mode))
+        }
+    }
     suspend fun export(profileId: Int): Map<String, String> = store(profileId).data.first().asMap()
         .mapNotNull { (key, value) -> if (key.name.startsWith("mix:")) key.name to (value as String) else null }.toMap()
     suspend fun restore(profileId: Int, values: Map<String, String>) {

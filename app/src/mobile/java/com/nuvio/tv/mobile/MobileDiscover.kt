@@ -16,6 +16,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.nuvio.tv.domain.model.TvMixPlayMode
 import coil3.compose.AsyncImage
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.MetaPreview
@@ -184,7 +186,13 @@ internal fun MixList(vm: TvMixViewModel, back: () -> Unit, play: (com.nuvio.tv.d
     val state by vm.state.collectAsStateWithLifecycle()
     val currentPlay by rememberUpdatedState(play)
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var modePicker by rememberSaveable { mutableStateOf(false) }
+    var modeShowId by rememberSaveable { mutableStateOf<String?>(null) }
     var confirm by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(vm) {
+        vm.setPromptVisible(true)
+        onPauseOrDispose { vm.setPromptVisible(false) }
+    }
     LaunchedEffect(state.autoStart, state.selection) {
         if (state.autoStart && state.selection != null) vm.play()?.let(currentPlay)
     }
@@ -200,8 +208,8 @@ internal fun MixList(vm: TvMixViewModel, back: () -> Unit, play: (com.nuvio.tv.d
             if (state.mixId == mix.id) {
                 Label(mix.shows.joinToString(" · ") { it.name })
                 Action("Manage mix") { editing = mix.id; confirm = false }
-                Action("Unwatched only", selected = mix.unwatchedOnly) {
-                    vm.save(mix.copy(unwatchedOnly = !mix.unwatchedOnly)) { vm.remix() }
+                Action("Mix default · ${mix.effectiveDefault.label}") {
+                    editing = mix.id; modeShowId = null; modePicker = true
                 }
                 state.selection?.let { pick ->
                     Row(Modifier.fillMaxWidth().mediaPanel().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -218,17 +226,45 @@ internal fun MixList(vm: TvMixViewModel, back: () -> Unit, play: (com.nuvio.tv.d
     }
     mixes.firstOrNull { it.id == editing }?.let { mix ->
         var name by remember(mix.id) { mutableStateOf(mix.name) }
-        TouchSheet({ editing = null }) {
+        if (modePicker) TouchSheet({ modePicker = false }) {
+            val show = mix.shows.firstOrNull { it.id == modeShowId }
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
+                SectionTitle(show?.name ?: "Mix default")
+                if (show != null) Action("Follow mix default · ${mix.effectiveDefault.label}", selected = show.modeOverride == null) {
+                    vm.setMode(mix.id, show.id, null) { modePicker = false }
+                }
+                TvMixPlayMode.entries.forEach { mode ->
+                    Action(mode.label, selected = mode == (if (show == null) mix.effectiveDefault else show.modeOverride)) {
+                        vm.setMode(mix.id, modeShowId, mode) { modePicker = false }
+                    }
+                }
+                Action("Done") { modePicker = false }
+            }
+        } else TouchSheet({ editing = null }) {
             LazyColumn(contentPadding = PaddingValues(12.dp)) {
                 item { SectionTitle("Manage mix"); Field("Name", name) { name = it } }
                 item { Action("Save name") { if (name.isNotBlank()) vm.save(mix.copy(name = name.trim())) { editing = null } } }
-                items(mix.shows) { show ->
+                item { Action("Mix default · ${mix.effectiveDefault.label}") { modeShowId = null; modePicker = true } }
+                items(mix.shows, key = { it.id }) { show ->
+                    Action("${show.name} · ${show.modeOverride?.label ?: "Follow mix default"}") {
+                        modeShowId = show.id; modePicker = true
+                    }
                     Action("Remove " + show.name) { vm.save(mix.copy(shows = mix.shows - show)) { vm.remix() } }
                 }
                 item { Action(if (confirm) "Confirm delete mix" else "Delete mix") {
                     if (confirm) vm.delete(mix.id) { vm.end(); editing = null } else confirm = true
                 } }
                 state.error?.let { item { Label(it) } }
+            }
+        }
+    }
+    state.finishedShow?.let { show ->
+        TouchSheet(vm::dismissFinishedShow) {
+            Column(Modifier.padding(12.dp)) {
+                SectionTitle("Finished ${show.name}")
+                Action("Start again from the first episode") { vm.resolveFinishedShow(true) }
+                Action("Remove from this mix") { vm.resolveFinishedShow(false) }
+                Action("Skip for now", onClick = vm::dismissFinishedShow)
             }
         }
     }

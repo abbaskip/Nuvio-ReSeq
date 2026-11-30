@@ -3,7 +3,11 @@ package com.nuvio.tv.domain.model
 import java.net.URLEncoder
 import kotlin.random.Random
 
-enum class TvMixPlayMode { SHUFFLE_ALL, SHUFFLE_UNWATCHED, IN_ORDER }
+enum class TvMixPlayMode(val label: String) {
+    SHUFFLE_ALL("Shuffle (all episodes)"),
+    SHUFFLE_UNWATCHED("Shuffle (unwatched only)"),
+    IN_ORDER("In order")
+}
 
 /** A profile-owned collection. Episode metadata and streams are deliberately not persisted. */
 data class TvMixShow(
@@ -13,7 +17,9 @@ data class TvMixShow(
     val type: String = "series",
     val imdbId: String? = null,
     val addonBaseUrl: String? = null,
-    val modeOverride: TvMixPlayMode? = null
+    val modeOverride: TvMixPlayMode? = null,
+    val awaitingRestart: Boolean = false,
+    val restartRequestedAt: Long? = null
 ) {
     fun sameShow(other: TvMixShow) = id == other.id ||
         (!imdbId.isNullOrBlank() && imdbId == other.imdbId) || id == other.imdbId || imdbId == other.id
@@ -43,7 +49,8 @@ data class TvMix(
     }
 }
 
-data class TvMixSelection(val meta: Meta, val video: Video) {
+data class TvMixSelection(val meta: Meta, val video: Video, val orderedShowId: String? = null,
+    val resume: Boolean = false, val finalEpisode: Boolean = false, val restarting: Boolean = false) {
     val key: Pair<String, String> get() = meta.id to video.id
 }
 

@@ -80,6 +80,10 @@ class HomeCwResolutionRaceTest {
         val badgePreferences = com.nuvio.tv.TestPreferencesStore()
         val badges = WatchedSeriesStateHolder(mockk { every { get(1, "watched_series_cache") } returns badgePreferences }, activeProfiles)
         return HomeViewModel(
+            simklSyncRepository = mockk {
+                every { state } returns kotlinx.coroutines.flow.MutableStateFlow(com.nuvio.tv.data.simkl.SimklSyncState())
+            },
+            simklRewatchWriter = mockk(relaxed = true),
             appContext = mockk(relaxed = true), addonRepository = mockk(relaxed = true),
             startupSyncService = mockk(relaxed = true), catalogRepository = mockk(relaxed = true),
             watchProgressRepository = progress, libraryRepository = mockk(relaxed = true),

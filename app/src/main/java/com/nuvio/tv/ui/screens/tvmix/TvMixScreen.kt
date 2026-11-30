@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.tv.material3.*
 import coil3.compose.AsyncImage
 import com.nuvio.tv.R
@@ -156,6 +157,12 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
     val state by viewModel.state.collectAsStateWithLifecycle()
     val mix = mixes.firstOrNull { it.id == id }
     var managing by remember(id) { mutableStateOf(manageOnOpen) }
+    var modePicker by remember(id) { mutableStateOf(false) }
+    var modeShow by remember(id) { mutableStateOf<TvMixShow?>(null) }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.setPromptVisible(true)
+        onPauseOrDispose { viewModel.setPromptVisible(false) }
+    }
     var renaming by remember { mutableStateOf(false) }
     var name by remember(mix?.name) { mutableStateOf(mix?.name.orEmpty()) }
     var remove by remember { mutableStateOf<TvMixShow?>(null) }
@@ -248,7 +255,7 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Included shows · ${mix?.shows?.size ?: 0}", style = MaterialTheme.typography.titleLarge, color = colors.TextPrimary)
-                    if (mix != null) Text(if (mix.unwatchedOnly) "Unwatched only" else "Includes watched",
+                    if (mix != null) Text(mix.effectiveDefault.label,
                         color = colors.MutedAccent, style = MaterialTheme.typography.labelMedium)
                 }
             }
@@ -273,7 +280,7 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
             }
         }
     }
-    if (managing && mix != null) {
+    if (managing && mix != null && !modePicker) {
         val manageFocus = remember { FocusRequester() }
         LaunchedEffect(renaming) { manageFocus.requestFocus() }
         NuvioDialog(title = "Manage ${mix.name}", onDismiss = { managing = false; renaming = false }) {
@@ -284,12 +291,15 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
                 Button(onClick = { renaming = false }) { Text("Cancel") }
             } else {
                 Button(onClick = { renaming = true }, modifier = Modifier.focusRequester(manageFocus)) { Text("Rename mix") }
-                Button(onClick = { viewModel.save(mix.copy(unwatchedOnly = !mix.unwatchedOnly)) { viewModel.remix() } }) {
-                    Text(if (mix.unwatchedOnly) "Episodes: unwatched only" else "Episodes: include watched")
+                Button(onClick = { modeShow = null; modePicker = true }) {
+                    Text("Mix default · ${mix.effectiveDefault.label}")
                 }
-                Text("Add shows from their long-press menu. Select a show below to remove it.")
+                Text("Add shows from their long-press menu.")
                 LazyColumn(Modifier.heightIn(max = 130.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(mix.shows, key = { it.id }) { show ->
+                        Button(onClick = { modeShow = show; modePicker = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text("${show.name} · ${show.modeOverride?.label ?: "Follow mix default"}")
+                        }
                         Button(onClick = { remove = show }, modifier = Modifier.fillMaxWidth()) { Text("Remove ${show.name}") }
                     }
                 }
@@ -297,6 +307,22 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
                 Button(onClick = { managing = false; renaming = false }) { Text("Done") }
             }
             state.error?.let { Text(it) }
+        }
+    }
+    if (modePicker && mix != null) NuvioDialog(title = modeShow?.name ?: "Mix default", onDismiss = { modePicker = false }) {
+        if (modeShow != null) Button(onClick = { viewModel.setMode(mix.id, modeShow?.id, null) { modePicker = false } }) {
+            Text("Follow mix default · ${mix.effectiveDefault.label}")
+        }
+        TvMixPlayMode.entries.forEach { mode ->
+            Button(onClick = { viewModel.setMode(mix.id, modeShow?.id, mode) { modePicker = false } }) { Text(mode.label) }
+        }
+        Button(onClick = { modePicker = false }) { Text("Cancel") }
+    }
+    state.finishedShow?.let { show ->
+        NuvioDialog(title = "Finished ${show.name}", onDismiss = viewModel::dismissFinishedShow) {
+            Button(onClick = { viewModel.resolveFinishedShow(true) }, enabled = !state.saving) { Text("Start again from the first episode") }
+            Button(onClick = { viewModel.resolveFinishedShow(false) }, enabled = !state.saving) { Text("Remove from this mix") }
+            Button(onClick = viewModel::dismissFinishedShow) { Text("Skip for now") }
         }
     }
     if (remove != null && mix != null) NuvioDialog(title = "Remove ${remove!!.name}?", onDismiss = { remove = null }) {

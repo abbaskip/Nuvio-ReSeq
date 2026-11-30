@@ -1537,14 +1537,20 @@ class ExternalPlaybackTracker @Inject constructor(
             }
             val reportedCompletion = explicitPercent != null && explicitPercent >= 100f
             if (progressPercent > 0f || reportedCompletion) {
-                addonEventDispatcher.player(
+                val sample = com.nuvio.tv.data.repository.trackingAddonPosition(
+                    metadata.videoId.ifBlank { metadata.contentId },
+                    if (positionMs <= 0L && reportedCompletion) effectiveDuration else positionMs,
+                    effectiveDuration, progress.tvdbContext
+                )
+                if (sample != null && progress.tvdbCoverageVerified != false) addonEventDispatcher.player(
+                    profileId = metadata.profileId,
                     target = AddonPlayerEventTarget(
                         type = metadata.contentType,
-                        videoId = metadata.videoId.ifBlank { metadata.contentId }
+                        videoId = sample.videoId
                     ),
                     action = AddonPlayerAction.STOP,
-                    currentTimeMs = if (positionMs <= 0L && reportedCompletion) effectiveDuration else positionMs,
-                    durationMs = effectiveDuration
+                    currentTimeMs = sample.positionMs,
+                    durationMs = sample.durationMs
                 )
             }
             if (progressPercent > 0f) {

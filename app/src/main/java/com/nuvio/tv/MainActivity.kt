@@ -934,7 +934,7 @@ open class MainActivity : ComponentActivity() {
                             addonName = pending.addon.displayName.ifBlank { pending.addon.baseUrl },
                             onInstall = {
                                 lifecycleScope.launch {
-                                    val installed = trackingAddonConsentController.install() ?: return@launch
+                                    val installed = trackingAddonConsentController.install(pending) ?: return@launch
                                     Toast.makeText(
                                         context,
                                         context.getString(
@@ -945,7 +945,7 @@ open class MainActivity : ComponentActivity() {
                                     ).show()
                                 }
                             },
-                            onDismiss = trackingAddonConsentController::dismiss
+                            onDismiss = { trackingAddonConsentController.dismiss(pending) }
                         )
                     }
 

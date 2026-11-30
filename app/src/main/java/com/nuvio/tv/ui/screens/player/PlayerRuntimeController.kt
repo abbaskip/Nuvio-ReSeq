@@ -778,6 +778,7 @@ class PlayerRuntimeController(
 
     internal var currentScrobbleItem: TrackingMediaReference? = null
     internal var activeAddonPlayerEventTarget: AddonPlayerEventTarget? = null
+    internal var lastAddonPosition: com.nuvio.tv.data.repository.TrackingAddonPosition? = null
     internal var lastAddonPlayerAction: AddonPlayerAction? = null
     internal var currentTraktEpisodeMapping: EpisodeMappingEntry? = null
     internal var currentTraktEpisodeMappingKey: String? = null

@@ -22,6 +22,7 @@ data class AddonManagerUiState(
 
 data class PendingChangeInfo(
     val changeId: String,
+    val trackingProfileId: Int = 0,
     val proposedUrls: List<String>,
     val proposedCatalogOrderKeys: List<String> = emptyList(),
     val proposedDisabledCatalogKeys: List<String> = emptyList(),

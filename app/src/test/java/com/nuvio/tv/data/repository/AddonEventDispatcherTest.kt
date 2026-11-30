@@ -13,6 +13,7 @@ import java.util.Collections
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.ResponseBody
@@ -72,7 +73,7 @@ class AddonEventDispatcherTest {
     fun `events go only to enabled addons declaring the resource and matching the id`() = runBlocking {
         val delivered = Collections.synchronizedList(mutableListOf<String>())
         val api = recordingApi(delivered)
-        val dispatcher = AddonEventDispatcher(
+        val dispatcher = consentedDispatcher(
             api,
             repositoryWith(
                 trackingAddon("https://all.example"),
@@ -99,7 +100,7 @@ class AddonEventDispatcherTest {
             fastDelivered.complete(Unit)
             Response.success(ResponseBody.create(null, "{}"))
         }
-        val dispatcher = AddonEventDispatcher(
+        val dispatcher = consentedDispatcher(
             api,
             repositoryWith(trackingAddon("https://slow.example"), trackingAddon("https://fast.example"))
         )
@@ -125,7 +126,7 @@ class AddonEventDispatcherTest {
     fun `events for one addon keep their order`() = runBlocking {
         val delivered = Collections.synchronizedList(mutableListOf<String>())
         val api = recordingApi(delivered)
-        val dispatcher = AddonEventDispatcher(api, repositoryWith(trackingAddon("https://addon.example")))
+        val dispatcher = consentedDispatcher(api, repositoryWith(trackingAddon("https://addon.example")))
         val target = AddonPlayerEventTarget("series", "tt1:1:7")
 
         listOf(AddonPlayerAction.START, AddonPlayerAction.PAUSE, AddonPlayerAction.START, AddonPlayerAction.STOP)
@@ -142,7 +143,7 @@ class AddonEventDispatcherTest {
 
     @Test
     fun `hasEnabledAddonFor only counts enabled addons declaring the resource`() = runBlocking {
-        val dispatcher = AddonEventDispatcher(
+        val dispatcher = consentedDispatcher(
             mockk(relaxed = true),
             repositoryWith(
                 trackingAddon("https://player.example", resources = listOf(ADDON_PLAYER_RESOURCE)),
@@ -159,6 +160,31 @@ class AddonEventDispatcherTest {
             delivered += firstArg<String>()
             Response.success(ResponseBody.create(null, "{}"))
         }
+    }
+
+    @Test
+    fun `install alone never grants tracking and another profile cannot send library updates`() = runBlocking {
+        val addon = trackingAddon("https://tracker.example/private?key=X")
+        val repository = repositoryWith(addon)
+        val api = mockk<AddonApi>()
+        val permissions = mockk<TrackingAddonPermissions>()
+        every { permissions.activeProfile() } returns 2
+        coEvery { permissions.grantedKeys(2) } returns emptySet()
+        val dispatcher = AddonEventDispatcher(api, repository, permissions)
+        assertFalse(dispatcher.hasEnabledAddonFor(ADDON_LIBRARY_RESOURCE))
+        dispatcher.library("movie", "tt123", AddonLibraryAction.WATCHED, profileId = 1)
+        coVerify(exactly = 0) { api.sendEvent(any()) }
+        assertFalse(trackingPermissionKey(addon, "library") == trackingPermissionKey(addon.copy(baseUrl = "https://tracker.example/private?key=x"), "library"))
+        assertFalse(trackingPermissionKey(addon, "player") == trackingPermissionKey(addon, "library"))
+    }
+
+    private fun consentedDispatcher(api: AddonApi, repo: AddonRepository): AddonEventDispatcher {
+        val permissions = mockk<TrackingAddonPermissions>()
+        every { permissions.activeProfile() } returns 1
+        coEvery { permissions.grantedKeys(1) } coAnswers {
+            repo.getInstalledAddons().first().flatMap { addon -> addon.resources.map { trackingPermissionKey(addon, it.name) } }.toSet()
+        }
+        return AddonEventDispatcher(api, repo, permissions)
     }
 
     private fun repositoryWith(vararg addons: Addon): AddonRepository = mockk<AddonRepository>().also { repository ->

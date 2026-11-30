@@ -46,7 +46,8 @@ val Addon.isTrackingAddon: Boolean
 @Singleton
 class AddonEventDispatcher @Inject constructor(
     private val api: AddonApi,
-    private val addonRepository: AddonRepository
+    private val addonRepository: AddonRepository,
+    private val permissions: TrackingAddonPermissions
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val events = Channel<AddonEvent>(Channel.UNLIMITED)
@@ -60,19 +61,26 @@ class AddonEventDispatcher @Inject constructor(
         }
     }
 
-    suspend fun hasEnabledAddonFor(resource: String): Boolean =
-        runCatching { addonRepository.getInstalledAddons().first() }
+    suspend fun hasEnabledAddonFor(resource: String): Boolean {
+        val profile = permissions.activeProfile()
+        val grants = permissions.grantedKeys(profile)
+        if (grants.isEmpty()) return false
+        return runCatching { addonRepository.getInstalledAddons().first() }
             .getOrDefault(emptyList())
-            .any { addon -> addon.enabled && addon.resources.any { it.name == resource } }
+            .any { addon -> addon.enabled && addon.resources.any { it.name == resource } &&
+                trackingPermissionKey(addon, resource) in grants && permissions.activeProfile() == profile }
+    }
 
     fun player(
         target: AddonPlayerEventTarget,
         action: AddonPlayerAction,
         currentTimeMs: Long,
-        durationMs: Long
+        durationMs: Long,
+        profileId: Int = permissions.activeProfile()
     ) {
         dispatch(
             resource = ADDON_PLAYER_RESOURCE,
+            profileId = profileId,
             type = target.type,
             id = target.videoId,
             extra = listOf(
@@ -83,9 +91,10 @@ class AddonEventDispatcher @Inject constructor(
         )
     }
 
-    fun library(type: String, id: String, action: AddonLibraryAction) {
+    fun library(type: String, id: String, action: AddonLibraryAction, profileId: Int = permissions.activeProfile()) {
         dispatch(
             resource = ADDON_LIBRARY_RESOURCE,
+            profileId = profileId,
             type = type,
             id = id,
             extra = listOf("action" to action.wireValue)
@@ -96,11 +105,13 @@ class AddonEventDispatcher @Inject constructor(
         type: String,
         id: String,
         action: AddonLibraryAction,
-        videoIds: Collection<String>
+        videoIds: Collection<String>,
+        profileId: Int = permissions.activeProfile()
     ) {
         libraryVideoIdChunks(videoIds).forEach { chunk ->
             dispatch(
                 resource = ADDON_LIBRARY_RESOURCE,
+                profileId = profileId,
                 type = type,
                 id = id,
                 extra = listOf(
@@ -113,22 +124,26 @@ class AddonEventDispatcher @Inject constructor(
 
     private fun dispatch(
         resource: String,
+        profileId: Int,
         type: String,
         id: String,
         extra: List<Pair<String, String>>
     ) {
-        if (type.isBlank() || id.isBlank() || ServerItemRef.isServerId(id)) return
-        events.trySend(AddonEvent(resource, type, id, extra))
+        if (profileId != permissions.activeProfile() || type.isBlank() || id.isBlank() || ServerItemRef.isServerId(id)) return
+        events.trySend(AddonEvent(profileId, resource, type, id, extra))
     }
 
     private suspend fun route(event: AddonEvent) {
+        val grants = permissions.grantedKeys(event.profileId)
+        if (grants.isEmpty()) return
         val addons = runCatching { addonRepository.getInstalledAddons().first() }
             .getOrDefault(emptyList())
-            .filter { addon -> addon.enabled && addon.supportsResource(event.resource, event.type, event.id) }
+            .filter { addon -> addon.enabled && addon.supportsResource(event.resource, event.type, event.id) &&
+                trackingPermissionKey(addon, event.resource) in grants }
             .distinctBy { it.baseUrl }
         addons.forEach { addon ->
             val url = buildAddonEventUrl(addon.baseUrl, event.resource, event.type, event.id, event.extra)
-            queueFor(addon.baseUrl).trySend(AddonDelivery(addon.id, event.resource, url))
+            queueFor(addon.baseUrl).trySend(AddonDelivery(event.profileId, addon.id, addon.baseUrl, event.resource, url))
         }
     }
 
@@ -145,6 +160,14 @@ class AddonEventDispatcher @Inject constructor(
 
     private suspend fun send(delivery: AddonDelivery) {
         runCatching {
+            val grants = permissions.grantedKeys(delivery.profileId)
+            if (grants.isEmpty()) return
+            val installed = addonRepository.getInstalledAddons().first().any {
+                it.enabled && it.id == delivery.addonId && it.baseUrl == delivery.baseUrl &&
+                    it.resources.any { resource -> resource.name == delivery.resource } &&
+                    trackingPermissionKey(it, delivery.resource) in grants
+            }
+            if (!installed || permissions.activeProfile() != delivery.profileId) return
             withTimeout(EVENT_TIMEOUT_MS) { api.sendEvent(delivery.url).body()?.close() }
         }.onFailure { error ->
             if (error is CancellationException && error !is TimeoutCancellationException) throw error
@@ -187,6 +210,7 @@ private fun encodeAddonEventSegment(value: String): String =
     URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
 private data class AddonEvent(
+    val profileId: Int,
     val resource: String,
     val type: String,
     val id: String,
@@ -194,7 +218,9 @@ private data class AddonEvent(
 )
 
 private data class AddonDelivery(
+    val profileId: Int,
     val addonId: String,
+    val baseUrl: String,
     val resource: String,
     val url: String
 )

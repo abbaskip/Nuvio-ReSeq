@@ -1211,6 +1211,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
     }
 
     override suspend fun removeFromHistory(contentId: String, videoId: String?, season: Int?, episode: Int?) {
+        val owner = profileManager.activeProfileId.value
         if (!addonEventDispatcher.hasEnabledAddonFor(ADDON_LIBRARY_RESOURCE)) {
             removeFromHistoryInternal(contentId, videoId, season, episode)
             return
@@ -1218,22 +1219,33 @@ class WatchProgressRepositoryImpl @Inject constructor(
         val isEpisode = season != null || episode != null
         val wasWatched = runCatching { isWatched(contentId, videoId, season, episode).first() }.getOrDefault(true)
         val type = resolveAddonContentType(contentId, isEpisode)
+        val addonIds = if (wasWatched && isEpisode) addonRemovalIds(owner, contentId, videoId, season, episode) else emptyList()
         removeFromHistoryInternal(contentId, videoId, season, episode)
         if (!wasWatched) return
         if (!isEpisode) {
-            addonEventDispatcher.library(type, contentId, AddonLibraryAction.UNWATCHED)
+            addonEventDispatcher.library(type, contentId, AddonLibraryAction.UNWATCHED, owner)
         } else {
             addonEventDispatcher.libraryVideos(
                 type = type,
                 id = contentId,
                 action = AddonLibraryAction.UNWATCHED,
-                videoIds = listOf(addonEpisodeVideoId(contentId, videoId, season, episode))
+                profileId = owner,
+                videoIds = addonIds
             )
         }
     }
 
     private fun addonEpisodeVideoId(contentId: String, videoId: String?, season: Int?, episode: Int?): String =
         videoId?.takeIf { it.isNotBlank() && it != contentId } ?: "$contentId:${season ?: 0}:${episode ?: 0}"
+
+    private suspend fun addonRemovalIds(owner: Int, contentId: String, videoId: String?, season: Int?, episode: Int?): List<String> {
+        val tvdb = tvdbTracking
+        if (tvdb == null || !tvdb.isSelected(owner, contentId)) return listOf(addonEpisodeVideoId(contentId, videoId, season, episode))
+        val reference = buildTrackingMediaReference("series", contentId, videoId, seasonNumber = season, episodeNumber = episode)
+        val context = tvdb.selectionContext(owner, reference) ?: return emptyList()
+        return context.providerSources.orEmpty().filter { source -> source.episodeIds.any(context.episodeIds::contains) }
+            .map { it.videoId }.distinct()
+    }
 
     private suspend fun resolveAddonContentType(contentId: String, isEpisode: Boolean): String {
         val profileId = profileManager.activeProfileId.value
@@ -1299,23 +1311,24 @@ class WatchProgressRepositoryImpl @Inject constructor(
         episodes: List<Triple<Int, Int, String?>>
     ) {
         if (episodes.isEmpty()) return
+        val owner = profileManager.activeProfileId.value
         if (!addonEventDispatcher.hasEnabledAddonFor(ADDON_LIBRARY_RESOURCE)) {
             removeFromHistoryBatchInternal(contentId, videoId, episodes)
             return
         }
         val watchedEpisodes = runCatching { getWatchedShowEpisodes()[contentId] }.getOrNull()
         val type = resolveAddonContentType(contentId, isEpisode = true)
-        removeFromHistoryBatchInternal(contentId, videoId, episodes)
         val changedEpisodes = episodes.filter { (season, episode, _) ->
             watchedEpisodes?.contains(season to episode) ?: true
         }
+        val addonIds = changedEpisodes.flatMap { (season, episode, id) -> addonRemovalIds(owner, contentId, id, season, episode) }
+        removeFromHistoryBatchInternal(contentId, videoId, episodes)
         addonEventDispatcher.libraryVideos(
             type = type,
             id = contentId,
             action = AddonLibraryAction.UNWATCHED,
-            videoIds = changedEpisodes.map { (season, episode, episodeVideoId) ->
-                addonEpisodeVideoId(contentId, episodeVideoId, season, episode)
-            }
+            profileId = owner,
+            videoIds = addonIds
         )
     }
 
@@ -1397,23 +1410,35 @@ class WatchProgressRepositoryImpl @Inject constructor(
             isWatched(progress.contentId, progress.videoId, progress.season, progress.episode).first()
         }.getOrDefault(false)
         completeProgress(progress, profileId, broadcastTrackingHistory, watchedAt)
-        if (emitsAddonEvent && !wasWatched) {
-            emitAddonWatchedEvents(listOf(progress))
+        if (emitsAddonEvent && !wasWatched && progress.tvdbCoverageVerified != false) {
+            emitAddonWatchedEvents(listOf(progress), profileId)
         }
     }
 
-    private fun emitAddonWatchedEvents(progressList: List<WatchProgress>) {
+    private suspend fun emitAddonWatchedEvents(progressList: List<WatchProgress>, profileId: Int) {
         progressList.groupBy { it.contentType to it.contentId }.forEach { (key, items) ->
             val (type, contentId) = key
             val episodes = items.filter { it.season != null || it.episode != null }
             if (episodes.size < items.size) {
-                addonEventDispatcher.library(type, contentId, AddonLibraryAction.WATCHED)
+                addonEventDispatcher.library(type, contentId, AddonLibraryAction.WATCHED, profileId)
             } else {
                 addonEventDispatcher.libraryVideos(
                     type = type,
                     id = contentId,
                     action = AddonLibraryAction.WATCHED,
-                    videoIds = episodes.map { addonEpisodeVideoId(contentId, it.videoId, it.season, it.episode) }
+                    profileId = profileId,
+                    videoIds = episodes.flatMap { progress ->
+                        val tvdb = tvdbTracking
+                        if (tvdb == null || progress.providerDefaultPlayback || !tvdb.isSelected(profileId, contentId)) {
+                            listOf(addonEpisodeVideoId(contentId, progress.videoId, progress.season, progress.episode))
+                        } else {
+                            val ref = buildTrackingMediaReference(type, contentId, progress.videoId, seasonNumber = progress.season, episodeNumber = progress.episode)
+                            val context = progress.tvdbContext ?: tvdb.selectionContext(profileId, ref)
+                            val resolved = progress.copy(tvdbContext = context)
+                            val native = tvdb.nativeCompletedEpisodes(profileId, resolved).map { it.first }.toSet()
+                            context?.providerSources.orEmpty().filter { it.coordinates in native }.map { it.videoId }
+                        }
+                    }
                 )
             }
         }
@@ -1485,6 +1510,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
     }
 
     override suspend fun markAsCompletedBatch(progressList: List<WatchProgress>, watchedAt: Long?) {
+        val owner = profileManager.activeProfileId.value
         if (progressList.isEmpty()) return
         if (!addonEventDispatcher.hasEnabledAddonFor(ADDON_LIBRARY_RESOURCE)) {
             markAsCompletedBatchInternal(progressList, watchedAt)
@@ -1501,7 +1527,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
             }
         }
         markAsCompletedBatchInternal(progressList, watchedAt)
-        emitAddonWatchedEvents(changedProgress)
+        emitAddonWatchedEvents(changedProgress.filter { it.tvdbCoverageVerified != false }, owner)
     }
 
     private suspend fun markAsCompletedBatchInternal(progressList: List<WatchProgress>, watchedAt: Long?) {

@@ -37,6 +37,7 @@ import com.nuvio.tv.core.trakt.TraktPublicListSourceResolver
 import com.nuvio.tv.core.util.readAppLogoBytes
 import com.nuvio.tv.data.local.CollectionsDataStore
 import com.nuvio.tv.data.repository.TrackingAddonConsentController
+import com.nuvio.tv.data.repository.trackingConsentEndpoint
 import com.nuvio.tv.data.repository.isTrackingAddon
 import com.nuvio.tv.data.local.ExperienceModeDataStore
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
@@ -83,6 +84,7 @@ class AddonManagerViewModel @Inject constructor(
     private val tmdbCollectionSourceResolver: TmdbCollectionSourceResolver,
     private val traktPublicListSourceResolver: TraktPublicListSourceResolver,
     private val trackingAddonConsentController: TrackingAddonConsentController,
+    private val trackingPermissions: com.nuvio.tv.data.repository.TrackingAddonPermissions,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -131,6 +133,14 @@ class AddonManagerViewModel @Inject constructor(
     fun clearTransientMessage() {
         _uiState.update { it.copy(transientMessage = null, transientMessageIsError = false) }
     }
+
+    val pendingTrackingInstall = trackingAddonConsentController.pending
+    fun confirmTrackingInstall(pending: com.nuvio.tv.data.repository.PendingTrackingAddonInstall) {
+        viewModelScope.launch { trackingAddonConsentController.install(pending) }
+    }
+
+    fun dismissTrackingInstall(pending: com.nuvio.tv.data.repository.PendingTrackingAddonInstall) =
+        trackingAddonConsentController.dismiss(pending)
 
     fun installAddon() {
         val rawUrl = uiState.value.installUrl.trim()
@@ -225,7 +235,9 @@ class AddonManagerViewModel @Inject constructor(
 
     fun removeAddon(baseUrl: String) {
         pendingAddonOrder = null
+        val owner = trackingPermissions.activeProfile()
         viewModelScope.launch {
+            trackingPermissions.revoke(owner, baseUrl)
             addonRepository.removeAddon(baseUrl)
         }
     }
@@ -625,6 +637,7 @@ class AddonManagerViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 pendingChange = PendingChangeInfo(
+                    trackingProfileId = trackingPermissions.activeProfile(),
                     changeId = change.id,
                     proposedUrls = change.proposedUrls,
                     proposedCatalogOrderKeys = resolvedProposedCatalogOrderKeys,
@@ -707,13 +720,14 @@ class AddonManagerViewModel @Inject constructor(
 
     fun confirmPendingChange(trackingConsentGiven: Boolean = false) {
         val pending = _uiState.value.pendingChange ?: return
+        if (pending.trackingProfileId != trackingPermissions.activeProfile()) return
 
         _uiState.update { it.copy(pendingChange = pending.copy(isApplying = true, awaitingTrackingConsent = false)) }
 
         viewModelScope.launch {
             if (!trackingConsentGiven && pending.addedUrls.isNotEmpty()) {
-                val consentedUrls = pending.trackingConsentUrls.map { normalizeUrlForComparison(it) }.toSet()
-                val urlsNeedingConsent = pending.addedUrls.filter { normalizeUrlForComparison(it) !in consentedUrls }
+                val consentedUrls = pending.trackingConsentUrls.map(::trackingConsentEndpoint).toSet()
+                val urlsNeedingConsent = pending.addedUrls.filter { trackingConsentEndpoint(it) !in consentedUrls }
                 val trackingNames = if (urlsNeedingConsent.isEmpty()) {
                     emptyList()
                 } else {
@@ -734,7 +748,17 @@ class AddonManagerViewModel @Inject constructor(
                 }
             }
             if (!isCurrentPendingChange(pending.changeId)) return@launch
+            val webApproved = pending.trackingConsentUrls.map(::trackingConsentEndpoint).toSet()
+            val approved = pending.addedUrls.filter { trackingConsentGiven || trackingConsentEndpoint(it) in webApproved }
+            val manifests = if (approved.isEmpty()) emptyMap() else fetchAddedAddons(approved)
+            if (pending.trackingProfileId != trackingPermissions.activeProfile() || !isCurrentPendingChange(pending.changeId)) return@launch
+            for (url in pending.removedUrls) trackingPermissions.revoke(pending.trackingProfileId, url)
             addonRepository.setAddonOrder(pending.proposedUrls)
+            for ((url, addon) in manifests) {
+                if (addon != null && addon.isTrackingAddon && trackingConsentEndpoint(url) == trackingConsentEndpoint(addon.baseUrl)) {
+                    trackingPermissions.grant(pending.trackingProfileId, addon)
+                }
+            }
             applyCatalogPreferencesFromPending(pending, pending.proposedUrls)
             if (pending.collectionsChanged && pending.proposedCollectionsJson != null) {
                 try {

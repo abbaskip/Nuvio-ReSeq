@@ -3,6 +3,7 @@ package com.nuvio.tv.mobile
 
 import android.net.Uri
 import com.nuvio.tv.R
+import androidx.compose.ui.res.stringResource
 import android.widget.Toast
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -559,6 +560,20 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
 @Composable
 internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewModel = hiltViewModel(), close: () -> Unit) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val trackingInstall by vm.pendingTrackingInstall.collectAsStateWithLifecycle()
+    trackingInstall?.let { pending ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { vm.dismissTrackingInstall(pending) },
+            title = { androidx.compose.material3.Text(stringResource(R.string.addon_tracking_consent_title)) },
+            text = { androidx.compose.material3.Text(stringResource(R.string.addon_tracking_consent_body, pending.addon.displayName)) },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { vm.confirmTrackingInstall(pending) }) {
+                androidx.compose.material3.Text(stringResource(R.string.addon_tracking_consent_install))
+            } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { vm.dismissTrackingInstall(pending) }) {
+                androidx.compose.material3.Text(stringResource(R.string.action_cancel))
+            } }
+        )
+    }
     var remove by remember { mutableStateOf<String?>(null) }
     var ordering by rememberSaveable { mutableStateOf(false) }
     DisposableEffect(vm) { onDispose { vm.cancelAddonMove() } }

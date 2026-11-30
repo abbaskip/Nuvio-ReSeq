@@ -279,6 +279,7 @@ class LibraryRepositoryImpl @Inject constructor(
         item: LibraryEntryInput,
         mutation: () -> TrackingMembershipApplyResult
     ): TrackingMembershipApplyResult {
+        val owner = profileManager.activeProfileId.value
         if (!addonEventDispatcher.hasEnabledAddonFor(ADDON_LIBRARY_RESOURCE)) return mutation()
         val wasInLibrary = isInLibrary(item.itemId, item.itemType).first()
         val result = mutation()
@@ -286,6 +287,7 @@ class LibraryRepositoryImpl @Inject constructor(
         val isInLibraryNow = isInLibrary(item.itemId, item.itemType).first()
         if (wasInLibrary != isInLibraryNow) {
             addonEventDispatcher.library(
+                profileId = owner,
                 type = item.itemType,
                 id = item.itemId,
                 action = if (isInLibraryNow) AddonLibraryAction.LIBRARY_ADD else AddonLibraryAction.LIBRARY_REMOVE

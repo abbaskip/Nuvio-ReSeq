@@ -1083,26 +1083,33 @@ internal fun PlayerRuntimeController.emitAddonPlayerEvent(
     val positionMs = currentPlaybackPositionMs() ?: 0L
     val durationMs = currentPlaybackDurationMs().takeIf { it > 0 } ?: lastKnownDuration
     val active = activeAddonPlayerEventTarget
+    val rawId = currentVideoId?.takeIf { it.isNotBlank() } ?: contentId
+    val sample = rawId?.let {
+        com.nuvio.tv.data.repository.trackingAddonPosition(it, positionMs, durationMs, currentTvdbContext())
+    }
     if (action == AddonPlayerAction.STOP) {
         if (active == null) return
         activeAddonPlayerEventTarget = null
         lastAddonPlayerAction = null
-        addonEventDispatcher.player(active, AddonPlayerAction.STOP, positionMs, durationMs)
+        val stopped = sample?.takeIf { it.videoId == active.videoId } ?: lastAddonPosition
+        lastAddonPosition = null
+        if (stopped != null) addonEventDispatcher.player(active, AddonPlayerAction.STOP, stopped.positionMs, stopped.durationMs, profileId)
         return
     }
     val type = contentType ?: return
-    val videoId = currentVideoId?.takeIf { it.isNotBlank() } ?: contentId ?: return
-    val target = AddonPlayerEventTarget(type = type, videoId = videoId)
+    if (sample == null) return
+    val target = AddonPlayerEventTarget(type = type, videoId = sample.videoId)
     if (active != null && active != target) {
-        addonEventDispatcher.player(active, AddonPlayerAction.STOP, positionMs, durationMs)
+        lastAddonPosition?.let { addonEventDispatcher.player(active, AddonPlayerAction.STOP, it.positionMs, it.durationMs, profileId) }
         activeAddonPlayerEventTarget = null
         lastAddonPlayerAction = null
     }
     if (action == AddonPlayerAction.PAUSE && activeAddonPlayerEventTarget == null) return
+    lastAddonPosition = sample
     if (!resend && action == lastAddonPlayerAction && activeAddonPlayerEventTarget == target) return
     activeAddonPlayerEventTarget = target
     lastAddonPlayerAction = action
-    addonEventDispatcher.player(target, action, positionMs, durationMs)
+    addonEventDispatcher.player(target, action, sample.positionMs, sample.durationMs, profileId)
 }
 
 internal fun PlayerRuntimeController.emitScrobbleStart() {

@@ -98,6 +98,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
@@ -930,6 +931,7 @@ open class MainActivity : ComponentActivity() {
 
                     val pendingTrackingInstall by trackingAddonConsentController.pending.collectAsState()
                     pendingTrackingInstall?.let { pending ->
+                        val resources = LocalResources.current
                         TrackingAddonConsentDialog(
                             addonName = pending.addon.displayName.ifBlank { pending.addon.baseUrl },
                             onInstall = {
@@ -937,7 +939,7 @@ open class MainActivity : ComponentActivity() {
                                     val installed = trackingAddonConsentController.install(pending) ?: return@launch
                                     Toast.makeText(
                                         context,
-                                        context.getString(
+                                        resources.getString(
                                             R.string.addon_install_success,
                                             installed.displayName.ifBlank { installed.baseUrl }
                                         ),

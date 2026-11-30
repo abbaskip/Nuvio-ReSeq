@@ -16,6 +16,7 @@ import com.nuvio.tv.domain.model.WatchProgress
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -33,6 +34,13 @@ import org.junit.Test
  * watched anyway, until the provider reports it or it is unmarked.
  */
 class WatchProgressRepositoryProviderMarksTest {
+
+    @Test
+    fun `opening Home with no pending marks does not subscribe to the full provider history`() = runBlocking {
+        val harness = harness()
+        harness.awaitProvider(harness.repository)
+        verify(exactly = 0) { harness.provider.movieCompletionTimes(any()) }
+    }
 
     @Test
     fun `a single item marked with a provider as the source stays watched though the provider never reports it`() =
@@ -116,6 +124,7 @@ class WatchProgressRepositoryProviderMarksTest {
     }
 
     private class Harness(
+        val provider: TrackingProgressProvider,
         val watchedPreferences: WatchedItemsPreferences,
         val providerWatched: MutableStateFlow<Set<String>>,
         val providerReported: MutableStateFlow<Set<String>>,
@@ -159,7 +168,7 @@ class WatchProgressRepositoryProviderMarksTest {
         val authManager = mockk<AuthManager>(relaxed = true)
         every { authManager.isAuthenticated } returns false
 
-        return Harness(watchedPreferences, providerWatched, providerReported) {
+        return Harness(provider, watchedPreferences, providerWatched, providerReported) {
             WatchProgressRepositoryImpl(
                 watchProgressPreferences = progressPreferences,
                 traktSettingsDataStore = traktSettings,

@@ -441,10 +441,11 @@ class WatchProgressRepositoryImpl @Inject constructor(
         profileManager.resolvedActiveProfileId.flatMapLatest { profileId ->
             traktSettingsDataStore.resolvedWatchProgressSource(profileId).flatMapLatest { source ->
                 val provider = source.providerId?.let(trackingProgressProviders::provider)
-                if (provider == null) emptyFlow() else combine(
-                    provider.movieCompletionTimes(profileId),
-                    watchedItemsPreferences.observePendingProviderMarks(profileId)
-                ) { confirmed, pending -> profileId to pending.intersect(confirmed.keys) }
+                if (provider == null) emptyFlow() else
+                    watchedItemsPreferences.observePendingProviderMarks(profileId).flatMapLatest { pending ->
+                        if (pending.isEmpty()) emptyFlow() else provider.movieCompletionTimes(profileId)
+                            .map { confirmed -> profileId to pending.intersect(confirmed.keys) }
+                    }
             }
         }
             .collect { (profileId, reported) ->

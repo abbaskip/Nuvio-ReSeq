@@ -3582,4 +3582,13 @@
     <string name="rewatch_prompt_subtitle">Bắt đầu một phiên xem lại trên Simkl?</string>
     <string name="rewatch_prompt_confirm">Có</string>
     <string name="rewatch_prompt_dismiss">Không</string>
+    <string name="layout_cw_click_action">Khi chọn</string>
+    <string name="layout_cw_click_action_sub">Mở gì khi bạn chọn một mục trong Tiếp tục xem</string>
+    <string name="layout_cw_click_stream">Mở luồng phát</string>
+    <string name="layout_cw_click_stream_desc">Chọn một nguồn hoặc tiếp tục phát</string>
+    <string name="layout_cw_click_details">Mở Chi tiết</string>
+    <string name="layout_cw_click_details_desc">Mở trang chi tiết của nội dung</string>
+    <string name="layout_cw_click_details_upcoming">Chỉ chi tiết cho mục Sắp phát sóng</string>
+    <string name="layout_cw_click_details_upcoming_desc">Mở chi tiết cho tập chưa phát sóng, mở luồng phát cho các tập còn lại.</string>
+    <string name="sub_outline_width">Độ rộng viền</string>
 </resources>

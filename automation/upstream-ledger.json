@@ -3,55 +3,76 @@
   "commits": {
     "42cfca0ecc2395cf6cb5959a7cf2ccb3943efff3": {
       "outcome": "integrated",
-      "reason": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
-      "run": "20261104T233336Z-11b928",
-      "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
-      },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      },
+      "reason": "Previously integrated in eb1a5472380b33f9010f9ec19bb8f6f6a012955f, an ancestor of this candidate. Both commits have stable patch ID 9fce1c78924abedb9c1d1451437759176f849284, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. shorten tab dividers",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
-      }
+        "outcome": "integrated",
+        "reason": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
+        "run": "20261104T233336Z-11b928",
+        "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "2ba905a8ddd58699b7b8226e467318cda5756606": {
       "outcome": "integrated",
-      "reason": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
-      "run": "20261104T233336Z-11b928",
-      "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
-      },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      },
+      "reason": "Previously integrated in ccd64912e0b970656b8dc2453db06b9642f57f34, an ancestor of this candidate. Both commits have stable patch ID e48da4fb76a2e7ae77466e3f5dba5fbef8cbe993, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. match shuffle button to other actions",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
-      }
+        "outcome": "integrated",
+        "reason": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
+        "run": "20261104T233336Z-11b928",
+        "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Detail action styling, selected addon chip focus and trailer Back behaviour applied with existing ReSeq actions preserved. Remote/touch acceptance pending. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/HeroSection.kt": "100644 blob df87adb635689056cea34921eb5a8a06b5e98966",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/ShuffleButton.kt": null
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "facf25ec382026f7aa27477a81f578176e1ac5c7": {
       "outcome": "held",
@@ -421,29 +442,39 @@
     },
     "424a61c7ac307d77c75cb26ea71d443d785bbb6f": {
       "outcome": "integrated",
-      "reason": "Applied both follow-ups to reused stream matching and observer state after adapting the parent change. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
-      "run": "20261104T233336Z-11b928",
-      "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Applied both follow-ups to reused stream matching and observer state after adapting the parent change.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
-      },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      },
+      "reason": "Previously integrated in 4aad062ac340ff1c0616c4c3238503d5769c1b78, an ancestor of this candidate. Both commits have stable patch ID afbcd45f891be121f43fd5663d612c7469a16b64, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. Use state",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Applied both follow-ups to reused stream matching and observer state after adapting the parent change. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
-      }
+        "outcome": "integrated",
+        "reason": "Applied both follow-ups to reused stream matching and observer state after adapting the parent change. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
+        "run": "20261104T233336Z-11b928",
+        "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Applied both follow-ups to reused stream matching and observer state after adapting the parent change.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Applied both follow-ups to reused stream matching and observer state after adapting the parent change. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "ae868099630c7187f04313890483c0cc4bae52cf": {
       "outcome": "integrated",
@@ -1031,29 +1062,39 @@
     },
     "50f9e39e811423a46ff519c766a9cc2f45c2215b": {
       "outcome": "integrated",
-      "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
-      "run": "20261104T233336Z-11b928",
-      "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
-      },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      },
+      "reason": "Previously integrated in 5795d2d65fa2634f968ff1247ab47d9843b5bbf2, an ancestor of this candidate. Both commits have stable patch ID 5c2e7d36863428c52cc06ddd8c56a8f734941519, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(ui): correct slider value ordering in RTL layouts",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
-      }
+        "outcome": "integrated",
+        "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
+        "run": "20261104T233336Z-11b928",
+        "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "previous_review": {
+          "outcome": "held",
+          "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SettingsValueRows.kt": "100644 blob 70438413a5e329d873658d0d4986e34a88f84e19"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "e985a0fa869854bc3cd53c908b0f2a5ffb270e52": {
       "outcome": "integrated",
@@ -2375,11 +2416,21 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "bbf2d4388ff314f9ecff9c7bc29c25feec544ac7": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(nav): drop stale streams screen on back after binge skip",
-      "integration_commit": "514e1e1df2cb09d74e5ba2b977ae6645ee185161"
+      "reason": "Previously integrated in 514e1e1df2cb09d74e5ba2b977ae6645ee185161, an ancestor of this candidate. Both commits have stable patch ID 563bc00e72ed038391710b34eefc15a6a40c8592, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(nav): drop stale streams screen on back after binge skip",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(nav): drop stale streams screen on back after binge skip",
+        "integration_commit": "514e1e1df2cb09d74e5ba2b977ae6645ee185161"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt": "100644 blob 12665fe464327af231ae8eb6f46ea716f87de017"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "ca8bdce45b956ccd8ae35ece45e1e3c9d1873265": {
       "run": "20261108T221656Z-e8f1f6",
@@ -2595,11 +2646,26 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "19b8a0c2f40ba99b81c05d22e56d9ae4a2da9220": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): keep restored subtitle preference and let AutoSync search further",
-      "integration_commit": "fb0c0bdcd422a365317013123147a3b0be0eeb8d"
+      "reason": "Previously integrated in fb0c0bdcd422a365317013123147a3b0be0eeb8d, an ancestor of this candidate. Both commits have stable patch ID cbae20c62d61472f03e95b67a2a25108c8677874, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(player): keep restored subtitle preference and let AutoSync search further",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): keep restored subtitle preference and let AutoSync search further",
+        "integration_commit": "fb0c0bdcd422a365317013123147a3b0be0eeb8d"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 283a9f651449ec0633dd65aa6518f6aa053c412a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerScrobble.kt": "100644 blob da9c44536e4739d14f254afe3a738d647643b30a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTrackSelection.kt": "100644 blob ec1745a9ad26ed6a090babd59503ad172faf3d68",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTracks.kt": "100644 blob 8d9b7fe1769ac3d0703a2793f9f834b4f443be6f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncRunPolicy.kt": "100644 blob f8ac98cd2f7c1dd59d86dfd07365d10be6f623c4"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "248ed08bf24a29a1eaf2f0191394457019987e45": {
       "run": "20261108T221656Z-e8f1f6",
@@ -3000,11 +3066,21 @@
       "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
     },
     "43fa2bb9bdd207f4649107f72d17be40c8e53ef2": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: Keep AppCompatActivity in ProGuard rules for CloudStream extensions",
-      "integration_commit": "d7fac84b67791a852c1bc3487fd3394d8217e490"
+      "reason": "Previously integrated in d7fac84b67791a852c1bc3487fd3394d8217e490, an ancestor of this candidate. Both commits have stable patch ID 265a9c0834b28dcf012f76c163bbb420f9ace7b7, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. Keep AppCompatActivity in ProGuard rules for CloudStream extensions",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: Keep AppCompatActivity in ProGuard rules for CloudStream extensions",
+        "integration_commit": "d7fac84b67791a852c1bc3487fd3394d8217e490"
+      },
+      "reviewed_files": {
+        "app/proguard-rules.pro": "100644 blob 2cb4ebd6ea2670100c5be90a6b73c1b7d3831768"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "476d1d95a072f6096df6c2e76fddc95d07eb9041": {
       "run": "20261108T221656Z-e8f1f6",
@@ -3014,11 +3090,21 @@
       "integration_commit": "9e4a80c5294e36c2d8047a6a3ea25755322245c9"
     },
     "18c256fb6a8c0eb40092b589593a94e8f2f32947": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): end parallel reads at a short chunk instead of recursing",
-      "integration_commit": "6021f3d0c405f5fb4467c61e6cec89d32613defc"
+      "reason": "Previously integrated in 6021f3d0c405f5fb4467c61e6cec89d32613defc, an ancestor of this candidate. Both commits have stable patch ID 5f3ec286cdbdce5d385156c9b11b5bc1e562e71e, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(player): end parallel reads at a short chunk instead of recursing",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): end parallel reads at a short chunk instead of recursing",
+        "integration_commit": "6021f3d0c405f5fb4467c61e6cec89d32613defc"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/ParallelRangeDataSource.kt": "100644 blob 4c91d217cc4646392bb7f9e0a34bc4f6d01a6b0b"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "26949b898d50984334b1e0c896642e850b00f6ce": {
       "run": "20261108T221656Z-e8f1f6",
@@ -3028,11 +3114,21 @@
       "integration_commit": "c999b5966f63071c02c04c2203542261a70fff15"
     },
     "2fb930767f383e1129c30e106f38b0d96af0ce27": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(autosync): stop timeline load waiters from retrying a cancelled load forever",
-      "integration_commit": "18c2ca7a28442253e2e0560b0fbae9ec6f0e7e0c"
+      "reason": "Previously integrated in 18c2ca7a28442253e2e0560b0fbae9ec6f0e7e0c, an ancestor of this candidate. Both commits have stable patch ID 26912371c483f446aa5243545474ad545f1e84a0, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(autosync): stop timeline load waiters from retrying a cancelled load forever",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(autosync): stop timeline load waiters from retrying a cancelled load forever",
+        "integration_commit": "18c2ca7a28442253e2e0560b0fbae9ec6f0e7e0c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/EmbeddedSubtitleTimelineLoader.kt": "100644 blob 1157f1b8810769c7485e4070114f05e1bd3c440d"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "3eb236c40c7ca039d6a8b0c80a0a9d39b9350d34": {
       "outcome": "integrated",
@@ -3052,18 +3148,38 @@
       "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "0f2fe22b9ae475616f3bb4c852df409833952faa": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(updater): fall back to the system installer when the confirm screen is missing",
-      "integration_commit": "1081fc574edc79d63ec6a07fbe36647c540b7487"
+      "reason": "Previously integrated in 1081fc574edc79d63ec6a07fbe36647c540b7487, an ancestor of this candidate. Both commits have stable patch ID 839a20508db78d33d23f2652ef947b048e64080b, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(updater): fall back to the system installer when the confirm screen is missing",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(updater): fall back to the system installer when the confirm screen is missing",
+        "integration_commit": "1081fc574edc79d63ec6a07fbe36647c540b7487"
+      },
+      "reviewed_files": {
+        "app/src/full/java/com/nuvio/tv/updater/UpdateInstallResultReceiver.kt": "100644 blob c2f262b55df5d36ef0e6475a1c248dd24c182625"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "179469c8b1257a564810857b947cd78c6d576d16": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(updater): open security settings when the unknown sources screen is missing",
-      "integration_commit": "9eaa82f486e34ef5b9449140808cf979071ed211"
+      "reason": "Previously integrated in 9eaa82f486e34ef5b9449140808cf979071ed211, an ancestor of this candidate. Both commits have stable patch ID 10cc985c5108b38659508efe678007129e58718a, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(updater): open security settings when the unknown sources screen is missing",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(updater): open security settings when the unknown sources screen is missing",
+        "integration_commit": "9eaa82f486e34ef5b9449140808cf979071ed211"
+      },
+      "reviewed_files": {
+        "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "fce6ad835b77cb303eece4a5ca0f6f8ac29c8466": {
       "run": "20261108T221656Z-e8f1f6",
@@ -3073,11 +3189,21 @@
       "integration_commit": "3f5ecf62544c0195292f806954475da76ea20aff"
     },
     "1a5a5eadfab982587f30ea395ab866e781ffeba4": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(nav): accept a missing title on the stream and player routes",
-      "integration_commit": "18173223cfc3b85c152254cee51c93674d61362c"
+      "reason": "Previously integrated in 18173223cfc3b85c152254cee51c93674d61362c, an ancestor of this candidate. Both commits have stable patch ID 7ba59fea04b4bd4dbe7ce58dc634093a07830932, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(nav): accept a missing title on the stream and player routes",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(nav): accept a missing title on the stream and player routes",
+        "integration_commit": "18173223cfc3b85c152254cee51c93674d61362c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt": "100644 blob 12665fe464327af231ae8eb6f46ea716f87de017"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "3dcd45d66709e333b4e2227fd55c013a9fa12300": {
       "run": "20261108T221656Z-e8f1f6",
@@ -3111,11 +3237,21 @@
       "integration_commit": "a49e9e9ce23b15f858539cbd986711440b0eecc3"
     },
     "5a6f9a0b7a4815cf3deb148fed0c5a54fd6c01fd": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(settings): drop duplicate catalogs from the hero catalog picker",
-      "integration_commit": "fb6b7642835ce4a6d61f4faa26d3d051bca612ed"
+      "reason": "Previously integrated in fb6b7642835ce4a6d61f4faa26d3d051bca612ed, an ancestor of this candidate. Both commits have stable patch ID 0f57c848ca0c41745696fddddcfe21efa319e644, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(settings): drop duplicate catalogs from the hero catalog picker",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(settings): drop duplicate catalogs from the hero catalog picker",
+        "integration_commit": "fb6b7642835ce4a6d61f4faa26d3d051bca612ed"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "861d8673db43dc123459692694919762236ea9dd": {
       "outcome": "equivalent",
@@ -3287,22 +3423,32 @@
     },
     "42b1b64ff48f6780800832fbc99bdb493c55700e": {
       "outcome": "integrated",
-      "reason": "Honor pinned audio capabilities only when the existing optional AC-3 optical passthrough setting is enabled. Existing false default and normal audio path unchanged.",
-      "run": "20261110T030608Z-582262",
-      "base": "355741488519bb7ddf3d5909b7b0649d70412621",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Changes pinned optical output capabilities during forced AC-3 transcoding. Requires dedicated passthrough route coverage separate from the validated NNTP changes.",
-          "run": "20261110T030608Z-582262",
-          "base": "355741488519bb7ddf3d5909b7b0649d70412621"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Previously integrated in 97dc6a2310badd127906a8eab899f71b7c60007f, an ancestor of this candidate. Both commits have stable patch ID fc310536ada5dca96ebf7f899b4d8e7a8d6b42ad, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(player): honor pinned audio capabilities for forced AC-3 transcoding",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Honor pinned audio capabilities only when the existing optional AC-3 optical passthrough setting is enabled. Existing false default and normal audio path unchanged.",
+        "run": "20261110T030608Z-582262",
+        "base": "355741488519bb7ddf3d5909b7b0649d70412621",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Changes pinned optical output capabilities during forced AC-3 transcoding. Requires dedicated passthrough route coverage separate from the validated NNTP changes.",
+            "run": "20261110T030608Z-582262",
+            "base": "355741488519bb7ddf3d5909b7b0649d70412621"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "b5c1bca2287f8ba6a628e6714d0dae35bbf27c9a": {
       "outcome": "equivalent",
@@ -3649,9 +3795,20 @@
     },
     "e85b29072e8fb9529983bbf465f003ccf1a0e1c1": {
       "outcome": "integrated",
-      "reason": "Decode MIME query hints for routing, preserving literal plus and raw URL; new regression tests.",
-      "run": "20261111T150130Z-4bd1e4",
-      "base": "71ad4a3e6a1c0caba7143fc8ff75540b81270336"
+      "reason": "Previously integrated in 1583cbc0e9f33dbcb7a2c24ce9168f5384e8baba, an ancestor of this candidate. Both commits have stable patch ID 4806b09dfca52a927c75f15519a801e07b09bb8a, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. Preserve DASH routing for explicit MIME hints",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Decode MIME query hints for routing, preserving literal plus and raw URL; new regression tests.",
+        "run": "20261111T150130Z-4bd1e4",
+        "base": "71ad4a3e6a1c0caba7143fc8ff75540b81270336"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactoryTest.kt": "100644 blob 5a6d11c1f76d3942ca71931a31305d40d69a9e47"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "0726ac5c77552e6c3a6d66577d2709722a0c481c": {
       "outcome": "equivalent",
@@ -4085,22 +4242,32 @@
     },
     "707ceabd4883da2e10ae2111e06c8e948f244230": {
       "outcome": "integrated",
-      "reason": "Prepared upstream integration retained in the combined 9.9 source: fix subtitle color row focus and clipping. ReSeq-specific behavior preserved.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Cohesive subtitle font/appearance implementation and follow-up fixes. Compare both player engines, existing libass controls, uploaded-font server lifecycle, profile storage and Drive backup; later fixes cannot be applied independently of absent new components. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Previously integrated in 1c7fc7d52da8592fe07cd1dadb280ad995ba26ff, an ancestor of this candidate. Both commits have stable patch ID 5029e52c7501abe0f0fee100e540c7b4c6ad3e63, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix subtitle color row focus and clipping",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Prepared upstream integration retained in the combined 9.9 source: fix subtitle color row focus and clipping. ReSeq-specific behavior preserved.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Cohesive subtitle font/appearance implementation and follow-up fixes. Compare both player engines, existing libass controls, uploaded-font server lifecycle, profile storage and Drive backup; later fixes cannot be applied independently of absent new components. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SubtitleAppearanceEditor.kt": "100644 blob 337e0001e123ab7d8539ce0c80c4e19b308cf045"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "49486e8e82a15774295fb0641cd896a17dbcae79": {
       "outcome": "equivalent",
@@ -4124,22 +4291,32 @@
     },
     "d4c51d081bdd2d5d86b0401eaf90a49388b8faf0": {
       "outcome": "integrated",
-      "reason": "Prepared upstream integration retained in the combined 9.9 source: fix stale font flash when switching subtitle fonts. ReSeq-specific behavior preserved.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Cohesive subtitle font/appearance implementation and follow-up fixes. Compare both player engines, existing libass controls, uploaded-font server lifecycle, profile storage and Drive backup; later fixes cannot be applied independently of absent new components. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Previously integrated in ad6f17dbdc8538623958f28d04a99dad3a8d9e5d, an ancestor of this candidate. Both commits have stable patch ID 05b7a8bdb697041ae9a3a4a75b0a620cd0b5d85f, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix stale font flash when switching subtitle fonts",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Prepared upstream integration retained in the combined 9.9 source: fix stale font flash when switching subtitle fonts. ReSeq-specific behavior preserved.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Cohesive subtitle font/appearance implementation and follow-up fixes. Compare both player engines, existing libass controls, uploaded-font server lifecycle, profile storage and Drive backup; later fixes cannot be applied independently of absent new components. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StyledSubtitle.kt": "100644 blob 5af63d305cccc7e49e7e84cb414a765aab13f899"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "a4b96179b5530a6e2d97699f496732644ecd589c": {
       "outcome": "equivalent",
@@ -4953,22 +5130,32 @@
     },
     "f4e4d64b3e5b956b47323844b48d0c3cafe1ada8": {
       "outcome": "integrated",
-      "reason": "Prepared upstream integration retained in the combined 9.9 source: fix(player): focus the playing stream when the source panel opens. ReSeq-specific behavior preserved.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Playing-source focus touches protected ReSeq StreamSourcesSidePanel adaptation. Preserve shipped indexing/source ordering and test focus with selected/sorted/filtered sources; no protective hold removed. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Previously integrated in 311d380b3684b998079b2e38382f831eed5d6091, an ancestor of this candidate. Both commits have stable patch ID ed11c0ad83d27a8c7a94b4e75e2a9f2f4df33ac5, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(player): focus the playing stream when the source panel opens",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Prepared upstream integration retained in the combined 9.9 source: fix(player): focus the playing stream when the source panel opens. ReSeq-specific behavior preserved.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Playing-source focus touches protected ReSeq StreamSourcesSidePanel adaptation. Preserve shipped indexing/source ordering and test focus with selected/sorted/filtered sources; no protective hold removed. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StreamSourcesSidePanel.kt": "100644 blob ef0098c337e753736e19d79fd5853223e9f264ac"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "35e75a44ffaa941e23041558f86cc0d36710093e": {
       "outcome": "equivalent",
@@ -5477,22 +5664,32 @@
     },
     "c19a0e87a7f58a02888e7d4ada39f61a8f77fbe2": {
       "outcome": "integrated",
-      "reason": "Prepared upstream integration retained in the combined 9.9 source: fix(servers): keep media server subtitles when starting from the stream list. ReSeq-specific behavior preserved.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "integrated",
-          "reason": "Persist media-server sidecar subtitles after playback-info mapping so they are not overwritten. Source commit 0f72cc72f. Prepared in isolated unpublished branch only; Android build, unit/lint and compatibility acceptance are NOT passed: disk below mandatory 6 GiB reserve.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Previously integrated in 0f72cc72fc54e146351a478af33b7f5afe8adfde, an ancestor of this candidate. Both commits have stable patch ID baeed8a98e48993258a0daf277ecd5a244235a50, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(servers): keep media server subtitles when starting from the stream list",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Prepared upstream integration retained in the combined 9.9 source: fix(servers): keep media server subtitles when starting from the stream list. ReSeq-specific behavior preserved.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "integrated",
+            "reason": "Persist media-server sidecar subtitles after playback-info mapping so they are not overwritten. Source commit 0f72cc72f. Prepared in isolated unpublished branch only; Android build, unit/lint and compatibility acceptance are NOT passed: disk below mandatory 6 GiB reserve.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "05c741dbe10d06d4c9e1c0030cc4d9eca6af2380": {
       "outcome": "integrated",
@@ -6009,9 +6206,20 @@
     },
     "1768224fbacfa0c48f50e6ed72f0c7947d66c711": {
       "outcome": "integrated",
-      "reason": "Preserve subtitle side cues alone/shared positions; keep merged dialogue centered when cue positions differ. Upstream four regression fixtures included. Prepared on isolated current beta 10/dev descendant; full exact-candidate automated validation and compatibility evidence required before publication.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "reason": "Previously integrated in 48214694da344981081b48d42407729bd6c6072c, an ancestor of this candidate. Both commits have stable patch ID 10647ef86a7bdca0db8b7f51df1986a987bc2f29, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(subtitles): keep merged dialogue centered next to side cues",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Preserve subtitle side cues alone/shared positions; keep merged dialogue centered when cue positions differ. Upstream four regression fixtures included. Prepared on isolated current beta 10/dev descendant; full exact-candidate automated validation and compatibility evidence required before publication.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSubtitleUtils.kt": "100644 blob fecb61d6d9fbbfcf8c144050b2719069f8bc5cf7",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerSubtitleUtilsMergeTest.kt": "100644 blob 54bef0a071bafb410852ab9597f42fc01cce675e"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "89989cf2ba974dfd074416c5b035142968da95b6": {
       "outcome": "integrated",
@@ -6365,18 +6573,33 @@
       ]
     },
     "c7e7a4338f69366a4af40935f066a16a616e44d4": {
-      "outcome": "equivalent",
-      "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Silo playback reporting and renewal fix depends on pending Silo provider and profile-specific lifecycle fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-          "run": "20261118T145602Z-197fcf",
-          "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
-        }
-      ]
+      "outcome": "integrated",
+      "reason": "Previously integrated in 8cfa50c28d9a78a2494f6c8f1549b622f94887e9, an ancestor of this candidate. Both commits have stable patch ID e4c27d4606589c0f033f688f04950c0dc0f05121, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(servers): keep Silo reports going and renew like Silo's own app",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Silo playback reporting and renewal fix depends on pending Silo provider and profile-specific lifecycle fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+            "run": "20261118T145602Z-197fcf",
+            "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerPlayback.kt": "100644 blob 02ffb42d77ab7e0962ab44d6e69d76306e158628",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerRepository.kt": "100644 blob 1ba5142cf87d182d6ee3d56c160d7e03444b3d8b",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/silo/SiloPlayback.kt": "100644 blob c54d21935313f5f8f6fd00a91b3e38f1683086a5",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/silo/SiloProvider.kt": "100644 blob a2e14546cbcee2d074816084fa41e4be76b90145",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerTokenRenewalTest.kt": "100644 blob 6f0c4347e797bcac65aaf6a303a04935a0b5c667",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/silo/SiloProviderTest.kt": "100644 blob 29c1687b512ff6a8e30ee82053b3c25aa96fd416"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "fc5c10c3d2d5def54bb21e452291cb7b281b07b3": {
       "outcome": "equivalent",
@@ -6632,9 +6855,22 @@
     },
     "d1b9ba4ceb8917d892efb176d766593d4ccbdd96": {
       "outcome": "integrated",
-      "reason": "Hoist subtitle regex and sorted language aliases, bounded locale-aware display-name cache, reuse equivalent menu options with refreshed track/addon keys. Upstream locale and normalization fixtures included. Prepared on isolated current beta 10/dev descendant; full exact-candidate automated validation and compatibility evidence required before publication.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "reason": "Previously integrated in db12d4e3c1ffc7da189d4b31d15ad26d56f8cd53, an ancestor of this candidate. Both commits have stable patch ID ed8f233a4cc98bc3a9bdf206083a6e516df340ce, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. perf(player): stop resolving every subtitle language on each subtitle menu build",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Hoist subtitle regex and sorted language aliases, bounded locale-aware display-name cache, reuse equivalent menu options with refreshed track/addon keys. Upstream locale and normalization fixtures included. Prepared on isolated current beta 10/dev descendant; full exact-candidate automated validation and compatibility evidence required before publication.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSubtitleUtils.kt": "100644 blob fecb61d6d9fbbfcf8c144050b2719069f8bc5cf7",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt": "100644 blob e4fbefb167f09f6e894551dd80b89c32493f0311",
+        "app/src/main/java/com/nuvio/tv/ui/util/LanguageUtils.kt": "100644 blob db8a33a02a059ecd2933743fd58f83ed88fe383f",
+        "app/src/test/java/com/nuvio/tv/ui/util/LanguageLookupCacheTest.kt": "100644 blob 784e48d40bb3a7fd69a4565653a6916cf3e4411e"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "5b371fcd0d7ee080bb1de8de4d438882f67e8bfd": {
       "outcome": "equivalent",
@@ -6924,10 +7160,25 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "4ad1e8bc401df6cde8d7139dff402c3f818c2850": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: feat(home): add a hero trailer location that keeps posters collapsed.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Previously integrated in f3fc76570ca1610339737bd0dadce6fca7214eda, an ancestor of this candidate. Both commits have stable patch ID a17187cf7336b681252455b74fefed7592e618bc, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): add a hero trailer location that keeps posters collapsed",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: feat(home): add a hero trailer location that keeps posters collapsed.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/FocusedPosterTrailerPlaybackTarget.kt": "100644 blob 81d32b80324c2a6dcb92a99a4c6c41b818a634c2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 2e9cff9d1840e09e6d914186df070e313f2a27e4",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
+        "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "15286b68c48b1afc5632aa309ed3d4afc3b5a4d7": {
       "outcome": "equivalent",
@@ -7130,10 +7381,20 @@
       "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
     },
     "253eaf6d4de85932e08124ca9dc83eff060091b0": {
-      "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(detail): pause the trailer while cast or network pages cover the details.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "outcome": "integrated",
+      "reason": "Previously integrated in 2950c0d3deefe2de559b5488cd316c1ce857449a, an ancestor of this candidate. Both commits have stable patch ID eda4b0fee6c68cd2051b6004cae2626fd3fbc8ce, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(detail): pause the trailer while cast or network pages cover the details",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(detail): pause the trailer while cast or network pages cover the details.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "b5ebf10dd68e0b2907cc7fa07c562d23adcee95a": {
       "outcome": "equivalent",
@@ -7961,18 +8222,29 @@
     },
     "5f5c191997ff2f8bd87b5ba9bde939eb26e30324": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at d98af5eecb2ce7a6e0d2faffe04624e687be8211. fix(collections): continue folder trailers on the details page. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Folder-to-details trailer continuation must preserve the distinct ReSeq IPTV/VOD preview pool, chosen stream and transfer lifecycle. Engineering adaptation/acceptance queue; not a request to reopen declined functionality.",
-          "run": "20261122T150304Z-295620",
-          "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
-        }
-      ]
+      "reason": "Previously integrated in d98af5eecb2ce7a6e0d2faffe04624e687be8211, an ancestor of this candidate. Both commits have stable patch ID 1d2a60141df6a21ea99780bbe98cd5964cec5bce, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(collections): continue folder trailers on the details page",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at d98af5eecb2ce7a6e0d2faffe04624e687be8211. fix(collections): continue folder trailers on the details page. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Folder-to-details trailer continuation must preserve the distinct ReSeq IPTV/VOD preview pool, chosen stream and transfer lifecycle. Engineering adaptation/acceptance queue; not a request to reopen declined functionality.",
+            "run": "20261122T150304Z-295620",
+            "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/FolderDetailScreen.kt": "100644 blob 08bf95c95fbb6a08cce161e99eca0e02c91a53ac",
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/FolderDetailViewModel.kt": "100644 blob 605e0dac3a743d4ca0e8b1ce17332abb089be847"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "1981d7ff43cdde8f65940ef39b6e7cc7e98ee6a7": {
       "outcome": "equivalent",
@@ -8047,9 +8319,19 @@
     },
     "a0ec0aeaeaa8605467ad2df61754e9cda9fb706c": {
       "outcome": "integrated",
-      "reason": "Read persisted hero sources before first catalog-load mutation; preserve empty-selection defaults and cancellation. Three targeted JVM regressions added. Prepared in isolated RC3.1 descendant; exact validation required before publication.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Previously integrated in 319e9700397694fe5f64631ecd944424ab458800, an ancestor of this candidate. Both commits have stable patch ID be697ffd1c5bc8fa5feaa90bdb0007968d84a908, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(home): apply saved hero sources before the first catalog load",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Read persisted hero sources before first catalog-load mutation; preserve empty-selection defaults and cancellation. Three targeted JVM regressions added. Prepared in isolated RC3.1 descendant; exact validation required before publication.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 4aa80886cc421bf00f861393dcd39be437b1956b"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "09330465cb15b2ac728713ba4798532e3e0dcdb0": {
       "outcome": "equivalent",
@@ -8111,9 +8393,19 @@
     },
     "d2eeb3d0e9475e56e7beca921ad555e8d4ad9c66": {
       "outcome": "integrated",
-      "reason": "Declare Wi-Fi hardware optional, retaining Wi-Fi/network permissions and runtime support while avoiding implied required hardware. Prepared in isolated RC3.1 descendant; exact validation required before publication.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Previously integrated in f1e030e49d6a7f407703368d182ca687a58f44d2, an ancestor of this candidate. Both commits have stable patch ID 407312b517edb9035ac7adc52f3bc53fb19f1fc5, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(android): mark wifi as optional",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Declare Wi-Fi hardware optional, retaining Wi-Fi/network permissions and runtime support while avoiding implied required hardware. Prepared in isolated RC3.1 descendant; exact validation required before publication.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/AndroidManifest.xml": "100644 blob fc30d8fff7f630cb83bc2ea3a0e29e2c3561cfc0"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "8b6ac91b16aa52ea4f0e6f34f4f82d4e028b3060": {
       "outcome": "integrated",
@@ -8910,10 +9202,23 @@
     },
     "2ed752298654e7c731df73170e4ab67c0d7fae78": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at b89afd2c3c2d20eaf2b53de8e002446b56506151. fix(autosync): accept legacy ASS codec IDs and CR line breaks after bulk sections. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Previously integrated in b89afd2c3c2d20eaf2b53de8e002446b56506151, an ancestor of this candidate. Both commits have stable patch ID d938576ea373a647e712427b6c68a2b70b82f89b, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(autosync): accept legacy ASS codec IDs and CR line breaks after bulk sections",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at b89afd2c3c2d20eaf2b53de8e002446b56506151. fix(autosync): accept legacy ASS codec IDs and CR line breaks after bulk sections. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncSubtitleCueParser.kt": "100644 blob 4ae8389d1de67f90bd398ff311be8639749d668c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/EmbeddedSubtitleTimelineLoader.kt": "100644 blob 1157f1b8810769c7485e4070114f05e1bd3c440d",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncSubtitleCueParserTest.kt": "100644 blob 800b5a04fa104028cc9d7537cb318d8ba0bc89d9",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/EmbeddedSubtitleTimelineLoaderTest.kt": "100644 blob 846854075889d405fdf2764b342c7cc22462d2dc"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "b70adbb8357e5c5042c35824ed1f060cd9fa973a": {
       "outcome": "equivalent",
@@ -9069,10 +9374,24 @@
     },
     "61e54f7d0b24811c361d2781c707055a030b3ab0": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at 34047f62ade3cf6e27b1eaffec9611b50913f896. fix(home): let disk-cached covers bypass the network queue. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Previously integrated in 34047f62ade3cf6e27b1eaffec9611b50913f896, an ancestor of this candidate. Both commits have stable patch ID fef04e23e9094af652ea1aca8b548dbf16000674, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(home): let disk-cached covers bypass the network queue",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at 34047f62ade3cf6e27b1eaffec9611b50913f896. fix(home): let disk-cached covers bypass the network queue. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/core/image/CollectionCoverFetcherFactoryTest.kt": null,
+        "app/src/androidTest/java/com/nuvio/tv/core/image/CollectionCoverNetworkClientTest.kt": "100644 blob 2cc58201a3f895abf56ada0814bafdde616e5985",
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob 051f558a6b917ec674e120cd780ae26131d94d35",
+        "app/src/main/java/com/nuvio/tv/core/image/CollectionCoverFetcherFactory.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/image/CollectionCoverNetworkClient.kt": "100644 blob 17701e8cd94544156e83765d18e1fc550208fb49"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "e0be1a8e7ad56d5841848102d1fac2bd3b0c25e7": {
       "outcome": "irrelevant",
@@ -9154,10 +9473,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "928244de2d758103df997fae93915a6abdc0c54a": {
-      "outcome": "held",
-      "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Previously integrated in d849edf2c582194739eb3678c3f73b66bdacecdb, an ancestor of this candidate. Both commits have stable patch ID 0b038ca0dfb17431b8719c5b19be0622a75e36c1, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(player): keep the audio-track key from opening over the disc titles dialog",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Disc playback changes share media source construction, track selection and seeking with ReSeq. Stage as a coherent series and verify playlist/clip seeks, TrueHD, existing NNTP and non-disc fallback using media fixtures.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "ff09b664e47de11c7a80feaa95f6b2ef27ee1307": {
       "outcome": "equivalent",
@@ -9762,10 +10091,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "7435aab17951e4eee9cf54e30297a4f17047b82c": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Previously integrated in 569f007e7e7be7371bcc5279936dafadfc59c1cc, an ancestor of this candidate. Both commits have stable patch ID 8e0349e247ff51fd98f8ba4bb16c2fac3a0bfa0a, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(simkl): stop retrying a daily-quota 429 as if it were a burst",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklApiClient.kt": "100644 blob f9cb27af844448f9a0c4803906b50f6bd4e9d8f2"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "fb0c9b979718b8e5ca3732dfa4986e7262813e08": {
       "outcome": "held",
@@ -10591,10 +10930,23 @@
     },
     "75e79d4d5a3fcadaa56c718a9c74fefe66b612cd": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at 177e4ad92322213b6ca328526a7630926b8db4fe. fix(audiosync): filter HTML/multi-line lyrics and stop infinite provisional spinner. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Previously integrated in 177e4ad92322213b6ca328526a7630926b8db4fe, an ancestor of this candidate. Both commits have stable patch ID 1c611b7b8029eda63293013bc1f8d9f497667a33, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(audiosync): filter HTML/multi-line lyrics and stop infinite provisional spinner",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at 177e4ad92322213b6ca328526a7630926b8db4fe. fix(audiosync): filter HTML/multi-line lyrics and stop infinite provisional spinner. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSubtitleSyncController.kt": "100644 blob 3b0acc9c0c697a70f1ef0f700d76f1082cdc765a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncFallback.kt": "100644 blob 215fd70d345fa1fc972bf8f1b51b3a2283ec007a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleSpeechTrack.kt": "100644 blob ebdf3dd1a59343b62061f1aca222ac6af8010607",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSubtitleSyncTest.kt": "100644 blob e431222a3f1405d10aa3b24e4ef34884d401cf92"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "4df14575d39546b1619b96c972a7de65950131f4": {
       "outcome": "equivalent",
@@ -10847,10 +11199,21 @@
     },
     "5edbfbcfba24b490ec6d7374b5f3af141cfb701b": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at 40899470a6d79be0aa79abb349a89a3fd2afca1f. fix(sidebar): fade the modern sidebar blur with the collapse animation. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Previously integrated in 40899470a6d79be0aa79abb349a89a3fd2afca1f, an ancestor of this candidate. Both commits have stable patch ID 40cc7d0e9933563f7fe096ecd865112d0723c372, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(sidebar): fade the modern sidebar blur with the collapse animation",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at 40899470a6d79be0aa79abb349a89a3fd2afca1f. fix(sidebar): fade the modern sidebar blur with the collapse animation. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob f29562f781d075e3055daff501180f1e52813474",
+        "app/src/main/java/com/nuvio/tv/ModernSidebarBlurPanel.kt": "100644 blob d7ead4b4915d8b6687e4c5b2041e715cfffd08a3"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "b48e9d8d3623c6d51e94111bb494e28bc62c8d8d": {
       "outcome": "equivalent",
@@ -11648,6 +12011,76 @@
         "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25"
       },
       "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+    },
+    "da9fc268a88ba7682983262c0143824533cf0fe6": {
+      "outcome": "integrated",
+      "reason": "Previously integrated in 1e66d8411550af5539102aa6ba3ce81379419b85, an ancestor of this candidate. Both commits have stable patch ID 24b4f715d9e8edf4f0c3e71cb75d41854a070185, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(player): probe stream format through the playback http client",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+    },
+    "f09fb942ecc6d2d2d3be919252e173592b899989": {
+      "outcome": "integrated",
+      "reason": "Previously integrated in ebb36904657c7d37881dfc91bd371c0852c7edeb, an ancestor of this candidate. Both commits have stable patch ID e65d8885d6d5a4aa08a2de000875edf9049f64a6, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. Show Disabled on Home badge inline beside addon name in CatalogOrderScreen",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/CatalogOrderScreen.kt": "100644 blob e5a6276a0db25fe7fca8c28952e9e8a495950ffc"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+    },
+    "8e8a20726db5e280b73a01ac6b3e88718182ac6b": {
+      "outcome": "integrated",
+      "reason": "Previously integrated in 90aac97f1fa8392eed021a19c7c50de6f6fc9ab0, an ancestor of this candidate. Both commits have stable patch ID 2266ec86ffd10323d59a882b32d8e2fe4413a921, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. perf(mdblist): reuse the sync media index for personal rating lookups",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListUserRatings.kt": "100644 blob 68c37ddab3591bb4115d7e2a17088af0735f1158",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListUserRatingsTest.kt": "100644 blob c5fc313398f9707cb4f8455fb5ff7fc8aed45720"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+    },
+    "acfbd4a07ec9bf0847e7370cee61d95a948bc9f7": {
+      "outcome": "integrated",
+      "reason": "Previously integrated in a32a2b7afc838006c218b464cfc43f9150b87b67, an ancestor of this candidate. Both commits have stable patch ID 3f5c12b7dc4395bd84a96fa2ff51e96f783220ab, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(home): load hero catalogs eagerly when they are also home rows",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 4aa80886cc421bf00f861393dcd39be437b1956b"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+    },
+    "564e23b37f500b5e4af9527669b60786ddddd128": {
+      "outcome": "integrated",
+      "reason": "Previously integrated in 001f4ee06b427178e69e9963fe011151bb44e0fa, an ancestor of this candidate. Both commits have stable patch ID 9658354c87b15ddb0d4cb384ad0236e995a02e70, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): optional poster labels for the Modern layout",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
+        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob 15f6a8bfd6ab41d20ec37425773ad8c41eab55c6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/FolderDetailViewModel.kt": "100644 blob 605e0dac3a743d4ca0e8b1ce17332abb089be847",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 4b87e8755b6b3ab95916b18e9d3e61d38c84aad4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt": "100644 blob 97ee976e72beab6db3d67fb7419ed8909768e01e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
+        "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+    },
+    "b2e4871a5291f50e0d38ac62332b14f92a48416c": {
+      "outcome": "integrated",
+      "reason": "Previously integrated in 543d7d70f6a70cd3688f71e84762f2a125d9feea, an ancestor of this candidate. Both commits have stable patch ID 110999cb84b509025ac37384e978aa898424c857, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. Fix upward hero focus from season posters after player return and smooth bottom row reveal",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 065f14911595b92e10f8c42f5b4bf25a92989517",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4"
+      },
+      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     }
   }
 }

@@ -1,5 +1,16 @@
 # Recurring upstream sync
 
+## Standing rule for upstream decisions (30 November 2026)
+
+Compare every upstream commit absent from ReSeq with the current implementation, including merge resolutions. Apply this rule to all older records on their first review under this policy, including the 17 decisions of 16 November. The previous decisions remain historical evidence. A decision under this policy must identify the ReSeq files reviewed, including implementations with different paths. Reopen it when those files change.
+
+Merge independent improvements. For overlapping features, compare user experience, reliability, performance, maintenance and the cost of following upstream. Adopt the better implementation, carrying forward every ReSeq capability. When ReSeq is better, borrow upstream improvements. For conflicts, evaluate adaptation to ReSeq's identity, settings, playback engine or UI. Adapt worthwhile changes. Decline only for low benefit or demonstrated incompatibility with a named ReSeq function. Bring uncertain trade-offs to the maintainer with the benefit, conflict and rough engineering size.
+
+Record integrated, replaced, equivalent, declined or awaiting me. Identify adaptations, capabilities carried forward and improvements borrowed, with code evidence and regression tests. An unfinished engineering comparison remains open. Preserve earlier decisions and evidence. Group related commits in the report while recording provenance per commit. Report only new merges, replacements and carryovers, adaptations, borrowed improvements, declines with reasons, and open maintainer choices with benefit and size. Omit settled items.
+
+Run the full unit suites and targeted tests for adaptations and replacements. Device and memory profiling require a separate explicit request. Honour the Sports Hub publication hold. This review authorises installation of the finished signed upgrade on the Onn only after validation, with no Onn testing.
+
+
 The native Codex task runs Monday and Thursday at 02:00 Australia/Sydney on the
 Windows development PC. It uses this runbook and `scripts/upstream_sync.py`.
 This is an agent-assisted compatibility review, not a blind merge bot. No new CI

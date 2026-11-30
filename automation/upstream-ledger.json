@@ -3989,22 +3989,37 @@
       "automatic_reconsideration": false
     },
     "7d4875ea1a0e4fbe47b19674035cbb2699a88965": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Adapt metadata snapshot caching, air-time refresh and entry/title/click fixes together; preserve ReSeq canonical TVDB identity, freshness, TV Mix, no-next-up behavior and per-profile state. Require cache expiry, changed episode and background/foreground tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "ReSeq refreshes Continue Watching while Home is visible on TV and mobile. The upstream release clock uses released row dates and ReSeq per-series persisted revalidation deadlines. Existing foreground refresh and TVDB selection remain in charge.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Adapt metadata snapshot caching, air-time refresh and entry/title/click fixes together; preserve ReSeq canonical TVDB identity, freshness, TV Mix, no-next-up behavior and per-profile state. Require cache expiry, changed episode and background/foreground tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 2905ea5a18434d54efb7a615d15b06959d425d32",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingReleaseRefresh.kt": "100644 blob 6f163156c7c375307ba269a234af5967e1e595c8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob 81e16e56771f1df6fa31d98525c59841b9fd46fe",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob 9cb70bada7d7f1bf241812c61458c8fbcecd190a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 8587f05d716c830c4fe45f1d015b6813853681e3",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingReleaseRefreshTest.kt": "100644 blob 152750f59e5f6a40f227c057ce413ceeada6d30f"
+      },
+      "reviewed_head": "4eba3bb4f23e762be8003b12080d11c3d8514df7"
     },
     "f05eba678c0546569351c75d9930b414d969e8d6": {
       "outcome": "equivalent",
@@ -4212,22 +4227,43 @@
       "base": "03437926667ba94094233a515570604a465994de"
     },
     "6b6e37edf2ee2d0b6881a2714f6d4372cfb34348": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Adapt metadata snapshot caching, air-time refresh and entry/title/click fixes together; preserve ReSeq canonical TVDB identity, freshness, TV Mix, no-next-up behavior and per-profile state. Require cache expiry, changed episode and background/foreground tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "ReSeq now provides the upstream normal-tap preference on both TV and mobile. Stream remains the default. Explicit restart and manual source commands retain ReSeq TVDB verification, trailer handoff and TV Mix navigation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Adapt metadata snapshot caching, air-time refresh and entry/title/click fixes together; preserve ReSeq canonical TVDB identity, freshness, TV Mix, no-next-up behavior and per-profile state. Require cache expiry, changed episode and background/foreground tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
+        "app/src/main/java/com/nuvio/tv/domain/model/ContinueWatchingClickAction.kt": "100644 blob 296f96b50c6ef494eda5a4ccaa75863de432b84c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob 81e16e56771f1df6fa31d98525c59841b9fd46fe",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeUiState.kt": "100644 blob cbba8dd290ce2a6bd37e81e25e9edbffb0b95d54",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob 9cb70bada7d7f1bf241812c61458c8fbcecd190a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 2e9cff9d1840e09e6d914186df070e313f2a27e4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob ad18ee835ff363d890bf905d6cdab32543e5c98b",
+        "app/src/main/res/values/strings.xml": "100644 blob 9a1d814d73dd4e402eb801d1480e7f0ef3089c00",
+        "app/src/mobile/java/com/nuvio/tv/mobile/MobileCatalog.kt": "100644 blob 60c0cc64b911d2f1db98bfbe8350dd198d755c28",
+        "app/src/mobile/java/com/nuvio/tv/mobile/MobileHomeSettings.kt": "100644 blob 0ef9810b02df39fdd95758d3317ace58b7921d47",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingClickActionTest.kt": "100644 blob 7809ad283addfc892de7aa83d009a8a05daf1f5b"
+      },
+      "reviewed_head": "4eba3bb4f23e762be8003b12080d11c3d8514df7"
     },
     "4b87a8262d49e457c2df757b0976f0f74d6babdd": {
       "outcome": "equivalent",
@@ -8237,10 +8273,21 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "6d3008e8707b73bebef3771cefe5219bef41b727": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: fix(stream): pass the real resume percent to prepare. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "TV stream launch and mobile internal playback pass the real resume percentage to the shared pre-play gate. External playback uses the persisted launch position and per-profile saved duration, evaluated only when provider preparation is needed.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: fix(stream): pass the real resume percent to prepare. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+        "app/src/mobile/java/com/nuvio/tv/mobile/MobileVod.kt": "100644 blob 8a61e86199b62f7156e5d3d1bff8571bc9b02da5"
+      },
+      "reviewed_head": "59095e8965825169485143463aabb051f8b1e60c"
     },
     "f5b640bb43523c47e4fed5be92cdaf076aebbf59": {
       "outcome": "held",
@@ -8435,10 +8482,22 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "cbffc0afb9063cd5852fb59e5dd67e3c6b80acb5": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: fix(player): keep the external playback start across recreation. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "The shared external playback owner stores the real launch position before handing off to the player, recovers it from the same persisted record after process recreation and uses it for genuine per-provider completions. Removed the unused stream-screen writer on both app variants.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: fix(player): keep the external playback start across recreation. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/ExternalPlaybackTracker.kt": "100644 blob e4b65f713379a25e956af6e724ab2d427f1587d0",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
+        "app/src/test/java/com/nuvio/tv/core/player/ExternalTrackingStartTest.kt": "100644 blob 146165ba5a2ab3aa57c539b9e4b084245790e6ba"
+      },
+      "reviewed_head": "59095e8965825169485143463aabb051f8b1e60c"
     },
     "cf00645f516c6473c304e4f54f9c74073c1c0bd1": {
       "outcome": "irrelevant",
@@ -8537,10 +8596,39 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "6633806cf6be6f0eff28e864cd04cd6e46f4bd59": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "integrated",
+      "reason": "Internal and external stops now distinguish a genuine new viewing from resuming above the completion threshold. External launch position and playback ID survive process recreation. ReSeq TVDB compound identity and separate Simkl thresholds are preserved. Successful Trakt or MDBList writes are deduplicated per native episode and failed writes can retry.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Adapted on the shared tracking path. Genuine resumed-above-threshold completions are suppressed for Trakt and MDBList, repeated successful stops are deduplicated per playback and exact native episode, and a failed write can retry. Simkl independently uses its provider-specific threshold.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/core/player/ExternalPlaybackTracker.kt": "100644 blob e1584005bece33d4950bfa5d90ab10c117107b92",
+          "app/src/main/java/com/nuvio/tv/core/tracking/PlaybackCompletions.kt": "100644 blob a46b899a44e5129ffd761a630316b83b3b5106fa",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScrobblePolicy.kt": "100644 blob 1d79ca56541500214eb59ff843deacafef059fb3",
+          "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerScrobblePolicyTest.kt": "100644 blob 4174b79510440d3ac87887d3e0d45fa6623f988b"
+        },
+        "reviewed_head": "4eba3bb4f23e762be8003b12080d11c3d8514df7"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/ExternalPlaybackTracker.kt": "100644 blob e4b65f713379a25e956af6e724ab2d427f1587d0",
+        "app/src/main/java/com/nuvio/tv/core/tracking/PlaybackCompletions.kt": "100644 blob a46b899a44e5129ffd761a630316b83b3b5106fa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob f6c7a39a9c8f3876465385c868e9006fd3427bb6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScrobblePolicy.kt": "100644 blob 1d79ca56541500214eb59ff843deacafef059fb3",
+        "app/src/test/java/com/nuvio/tv/core/player/ExternalTrackingStartTest.kt": "100644 blob 146165ba5a2ab3aa57c539b9e4b084245790e6ba",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerScrobblePolicyTest.kt": "100644 blob 4174b79510440d3ac87887d3e0d45fa6623f988b"
+      },
+      "reviewed_head": "59095e8965825169485143463aabb051f8b1e60c"
     },
     "f103dded80186db888dd1fc2587eefcc3030c00d": {
       "outcome": "held",

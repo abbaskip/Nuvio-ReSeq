@@ -157,7 +157,11 @@
     <string name="cw_airs_today">يُعرض اليوم</string>
     <string name="cw_airs_tomorrow">يُعرض غدًا</string>
     <plurals name="cw_airs_in_days">
+        <item quantity="zero">يُعرض اليوم</item>
         <item quantity="one">يُعرض بعد يوم</item>
+        <item quantity="two">يُعرض بعد يومين</item>
+        <item quantity="few">يُعرض بعد %d أيام</item>
+        <item quantity="many">يُعرض بعد %d يومًا</item>
         <item quantity="other">يُعرض بعد %d يوم</item>
     </plurals>
     <!-- Short versions for compact card styles (wide/poster) -->
@@ -165,7 +169,11 @@
     <string name="cw_airs_today_short">اليوم</string>
     <string name="cw_airs_tomorrow_short">غدًا</string>
     <plurals name="cw_airs_in_days_short">
+        <item quantity="zero">اليوم</item>
         <item quantity="one">بعد يوم</item>
+        <item quantity="two">بعد يومين</item>
+        <item quantity="few">بعد %d أيام</item>
+        <item quantity="many">بعد %d يومًا</item>
         <item quantity="other">بعد %d يوم</item>
     </plurals>
     <string name="cw_action_go_to_details">التفاصيل</string>
@@ -2546,8 +2554,12 @@
     <!-- Debrid: selection count + size range labels -->
     <string name="debrid_selection_count_any">أي عدد</string>
     <plurals name="debrid_selection_count_value">
-        <item quantity="one">%d محدد</item>
-        <item quantity="other">محددة %d</item>
+        <item quantity="zero">لم يُحدَّد أي عنصر</item>
+        <item quantity="one">عنصر واحد محدد</item>
+        <item quantity="two">عنصران محددان</item>
+        <item quantity="few">%d عناصر محددة</item>
+        <item quantity="many">%d عنصرًا محددًا</item>
+        <item quantity="other">%d عنصر محدد</item>
     </plurals>
     <string name="debrid_size_range_any">أي حجم</string>
     <string name="debrid_size_range_up_to">حتى %1$d جيجابايت</string>

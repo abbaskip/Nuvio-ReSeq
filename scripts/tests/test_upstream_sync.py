@@ -9,6 +9,17 @@ import upstream_sync as sync
 
 
 class UpstreamSyncSafetyTest(unittest.TestCase):
+    def test_final_candidate_rechecks_even_reviews_current_at_begin(self):
+        run = {"id": "now", "commits": [], "review_scope": ["earlier", "held"]}
+        ledger = {"earlier": {"outcome": "equivalent", "reviewed_files": {"adapter": "old"}},
+                  "held": {"outcome": "awaiting me", "reviewed_files": {}, "run": "now"}}
+        sync.verify_candidate_reviews(run, ledger, {"adapter": "old"})
+        with self.assertRaisesRegex(RuntimeError, "earlier"):
+            sync.verify_candidate_reviews(run, ledger, {"adapter": "changed"})
+        ledger["held"]["run"] = "previous"
+        with self.assertRaisesRegex(RuntimeError, "held"):
+            sync.verify_candidate_reviews(run, ledger, {"adapter": "old"})
+
     def test_review_reopens_when_an_adapted_path_changes_or_appears(self):
         record = {"outcome": "replaced", "reviewed_files": {"new": None, "adapted": "old"}}
         self.assertTrue(sync.current_review(record, {"adapted": "old", "other": "different"}))

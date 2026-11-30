@@ -3174,4 +3174,8 @@
         <item quantity="other">%d مقطع</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">إظهار العنوان والسنة أسفل الملصقات في صفوف الرئيسية.</string>
+    <string name="audio_zero_dovi_l5_title">تجاهل بيانات Dolby Vision للشريط السينمائي (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">يصفّر إزاحات منطقة العرض النشطة في Dolby Vision L5 أثناء التشغيل. يصلح الأشرطة الداكنة أو شبه الشفافة على حواف الأشرطة السوداء في الملفات ذات بيانات L5 المعطوبة.</string>
+    <string name="settings_p2p_cache_memory_only">الذاكرة فقط</string>
+    <string name="settings_p2p_cache_memory_only_description">تبقى بيانات التورنت في الذاكرة ولا تُكتب على التخزين أبدًا. والرجوع للخلف يعيد تنزيلها.</string>
 </resources>

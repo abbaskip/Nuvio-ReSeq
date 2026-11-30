@@ -3309,4 +3309,8 @@
         <item quantity="other">%d 个片段</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">在首页各行的海报下方显示标题和年份。</string>
+    <string name="audio_zero_dovi_l5_title">忽略杜比视界黑边元数据（L5）</string>
+    <string name="audio_zero_dovi_l5_sub">播放时将 L5 有效画面区域的偏移量归零，修正因 L5 元数据错误而出现在黑边边缘的暗带或半透明条纹。</string>
+    <string name="settings_p2p_cache_memory_only">仅使用内存</string>
+    <string name="settings_p2p_cache_memory_only_description">种子数据仅保留在内存中，不会写入存储设备。向后拖动进度时会重新下载。</string>
 </resources>

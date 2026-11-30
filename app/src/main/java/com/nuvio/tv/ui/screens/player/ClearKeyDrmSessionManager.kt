@@ -26,6 +26,7 @@ import kotlin.io.encoding.Base64
  * `cenc:default_KID` or no PSSH at all play the same way, in DASH, HLS and MP4, and one session
  * serves every track. Text and image tracks are left as they are: their renderers take no DRM.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class ClearKeyDrmSessionManager(clearKeys: String) : DrmSessionManager {
 
     private val pairs: List<Pair<ByteArray, ByteArray>> = clearKeys.split(',').map { pair ->

@@ -3414,4 +3414,8 @@
         <item quantity="other">%d klipų</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Pradžios ekrano eilutėse po plakatais rodyti pavadinimą ir metus.</string>
+    <string name="audio_zero_dovi_l5_title">Nepaisyti „Dolby Vision“ juodų juostų metaduomenų (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Atkuriant L5 aktyviosios srities poslinkiai prilyginami nuliui. Taip pašalinami tamsūs ar pusiau permatomi ruožai ties juodų juostų kraštais, kai L5 metaduomenys klaidingi.</string>
+    <string name="settings_p2p_cache_memory_only">Tik atmintyje</string>
+    <string name="settings_p2p_cache_memory_only_description">Torento duomenys lieka operatyviojoje atmintyje ir neįrašomi į diską. Atsukus atgal jie atsisiunčiami dar kartą.</string>
 </resources>

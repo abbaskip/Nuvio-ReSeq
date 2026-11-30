@@ -2781,4 +2781,8 @@
         <item quantity="other">%d klip</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Vis titel og årstal under plakaterne i rækkerne på startskærmen.</string>
+    <string name="audio_zero_dovi_l5_title">Ignorer Dolby Vision-metadata for sorte bjælker (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Nulstiller L5-forskydninger for det aktive billedområde under afspilning. Retter mørke eller gennemsigtige striber langs de sorte bjælker i filer med forkerte L5-metadata.</string>
+    <string name="settings_p2p_cache_memory_only">Kun hukommelse</string>
+    <string name="settings_p2p_cache_memory_only_description">Torrentdata bliver i RAM og skrives ikke til lageret. Ved tilbagespoling hentes de igen.</string>
 </resources>

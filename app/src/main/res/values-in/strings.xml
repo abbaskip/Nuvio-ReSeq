@@ -2582,4 +2582,8 @@
         <item quantity="other">%d klip</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Tampilkan judul dan tahun di bawah poster pada baris di layar utama.</string>
+    <string name="audio_zero_dovi_l5_title">Abaikan metadata bilah hitam Dolby Vision (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Mengatur offset area aktif L5 ke nol saat pemutaran. Memperbaiki garis gelap atau tembus pandang di tepi bilah hitam pada berkas dengan metadata L5 yang rusak.</string>
+    <string name="settings_p2p_cache_memory_only">Hanya memori</string>
+    <string name="settings_p2p_cache_memory_only_description">Data torrent tetap di RAM dan tidak ditulis ke penyimpanan. Saat pemutaran dimundurkan, data diunduh kembali.</string>
 </resources>

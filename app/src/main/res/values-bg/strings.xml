@@ -3484,4 +3484,8 @@
         <item quantity="other">%d клипа</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Показва заглавието и годината под плакатите в редовете на началния екран.</string>
+    <string name="audio_zero_dovi_l5_title">Игнориране на метаданните за черните ленти на Dolby Vision (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Нулира отместването на активната област L5 при възпроизвеждане. Поправя тъмните или полупрозрачните ивици по краищата на черните ленти при грешни метаданни L5.</string>
+    <string name="settings_p2p_cache_memory_only">Само в паметта</string>
+    <string name="settings_p2p_cache_memory_only_description">Данните от торента остават в оперативната памет и не се записват на диск. При връщане назад се изтеглят отново.</string>
 </resources>

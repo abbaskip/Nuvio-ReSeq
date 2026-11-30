@@ -3250,4 +3250,8 @@
         <item quantity="other">%d klipova</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Prikaži naslov i godinu ispod postera u redovima na početnom ekranu.</string>
+    <string name="audio_zero_dovi_l5_title">Zanemari Dolby Vision metapodatke o crnim trakama (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Tokom reprodukcije postavlja pomake aktivne oblasti L5 na nulu. Ispravlja tamne ili poluprovidne pruge uz ivice crnih traka kada su L5 podaci neispravni.</string>
+    <string name="settings_p2p_cache_memory_only">Samo memorija</string>
+    <string name="settings_p2p_cache_memory_only_description">Podaci torenta ostaju u RAM-u i ne upisuju se na disk. Pri premotavanju unazad ponovo se preuzimaju.</string>
 </resources>

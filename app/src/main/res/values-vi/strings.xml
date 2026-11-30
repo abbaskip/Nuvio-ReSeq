@@ -3550,4 +3550,8 @@
         <item quantity="other">%d clip</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Hiển thị tiêu đề và năm dưới poster trong các hàng Trang chủ.</string>
+    <string name="audio_zero_dovi_l5_title">Bỏ qua siêu dữ liệu viền đen Dolby Vision (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Đặt độ lệch vùng hiển thị của Dolby Vision L5 về 0 khi phát lại. Khắc phục hiện tượng xuất hiện các dải tối hơn hoặc mờ đục dọc viền đen trên tệp có siêu dữ liệu L5 bị lỗi.</string>
+    <string name="settings_p2p_cache_memory_only">Chỉ bộ nhớ</string>
+    <string name="settings_p2p_cache_memory_only_description">Dữ liệu torrent chỉ giữ trên RAM và không bao giờ ghi vào bộ nhớ lưu trữ. Tua ngược sẽ phải tải xuống lại.</string>
 </resources>

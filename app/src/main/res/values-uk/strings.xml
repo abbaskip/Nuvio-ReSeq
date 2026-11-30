@@ -2815,4 +2815,8 @@
         <item quantity="other">%d фрагмента</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Показувати назву й рік під постерами в рядах головного екрана.</string>
+    <string name="audio_zero_dovi_l5_title">Ігнорувати метадані Dolby Vision для чорних смуг (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Обнуляє зсуви активної області L5 під час відтворення. Усуває темні або напівпрозорі смуги на краях чорних полів у файлах із помилковими метаданими L5.</string>
+    <string name="settings_p2p_cache_memory_only">Лише в пам’яті</string>
+    <string name="settings_p2p_cache_memory_only_description">Дані торента залишаються в оперативній пам’яті й не записуються на диск. Після перемотування назад вони завантажуються знову.</string>
 </resources>

@@ -3418,4 +3418,8 @@
         <item quantity="other">%d αποσπάσματα</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Εμφάνιση του τίτλου και του έτους κάτω από τις αφίσες στις σειρές της αρχικής οθόνης.</string>
+    <string name="audio_zero_dovi_l5_title">Αγνόηση μεταδεδομένων letterbox Dolby Vision (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Μηδενίζει τις μετατοπίσεις ενεργής περιοχής L5 του Dolby Vision κατά την αναπαραγωγή. Διορθώνει σκοτεινές ή ημιδιαφανείς λωρίδες στις άκρες του letterbox σε αρχεία με προβληματικά μεταδεδομένα L5.</string>
+    <string name="settings_p2p_cache_memory_only">Μόνο στη μνήμη</string>
+    <string name="settings_p2p_cache_memory_only_description">Τα δεδομένα του torrent παραμένουν στη RAM και δεν γράφονται στον δίσκο. Αν μετακινηθείτε προς τα πίσω, γίνεται νέα λήψη.</string>
 </resources>

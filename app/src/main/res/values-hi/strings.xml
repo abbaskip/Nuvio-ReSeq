@@ -1079,4 +1079,8 @@
         <item quantity="other">%d क्लिप</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">होम स्क्रीन की पंक्तियों में पोस्टर के नीचे शीर्षक और वर्ष दिखाएँ।</string>
+    <string name="audio_zero_dovi_l5_title">Dolby Vision की काली पट्टियों का मेटाडेटा अनदेखा करें (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">चलाते समय L5 के सक्रिय क्षेत्र का ऑफ़सेट शून्य करता है। गलत L5 मेटाडेटा के कारण काली पट्टियों के किनारों पर दिखने वाली गहरी या अर्धपारदर्शी धारियाँ ठीक करता है।</string>
+    <string name="settings_p2p_cache_memory_only">सिर्फ़ मेमोरी</string>
+    <string name="settings_p2p_cache_memory_only_description">टॉरेंट डेटा RAM में रहता है और स्टोरेज में नहीं लिखा जाता। पीछे जाने पर इसे फिर से डाउनलोड किया जाता है।</string>
 </resources>

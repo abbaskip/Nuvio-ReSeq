@@ -21,4 +21,8 @@
         <item quantity="other">%d clipes</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Mostrar o título e o ano por baixo dos cartazes nas filas do ecrã inicial.</string>
+    <string name="audio_zero_dovi_l5_title">Ignorar metadados das barras pretas do Dolby Vision (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Define como zero os deslocamentos da área ativa L5 durante a reprodução. Corrige faixas escuras ou translúcidas junto às bordas das barras pretas em ficheiros com metadados L5 incorretos.</string>
+    <string name="settings_p2p_cache_memory_only">Apenas memória</string>
+    <string name="settings_p2p_cache_memory_only_description">Os dados do torrent ficam na RAM e não são gravados no armazenamento. Ao recuar, são transferidos novamente.</string>
 </resources>

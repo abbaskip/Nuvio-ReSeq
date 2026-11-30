@@ -121,6 +121,8 @@ internal fun PlayerRuntimeController.selectDiscTitle(name: String) {
         discFeaturePositionMs = currentPlaybackPositionMs() ?: 0L
         saveWatchProgress()
         emitPauseScrobbleForCurrentProgress()
+        // The extra has no tracking identity. Close the feature while its own timeline is still active.
+        emitAddonPlayerEvent(com.nuvio.tv.data.repository.AddonPlayerAction.STOP)
     }
     val startMs = if (name == discFeatureTitle) discFeaturePositionMs else 0L
     Log.i(PlayerRuntimeController.TAG, "Playing disc title $name: ${playlist.segmentUrls.size} clips from ${startMs}ms")

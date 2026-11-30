@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.data.repository.AddonPlayerAction
 import com.nuvio.tv.data.repository.AddonPlayerEventTarget
+import com.nuvio.tv.data.repository.TrackingAddonPosition
+import com.nuvio.tv.data.repository.trackingAddonPosition
 import android.net.Uri
 import android.util.Log
 import androidx.media3.common.Player
@@ -1058,8 +1060,9 @@ private fun PlayerRuntimeController.tvdbScrobbleEvent(item: TrackingMediaReferen
 
 private fun PlayerRuntimeController.updateTvdbLiveScrobble(previous: TrackingScrobbleEvent?): TrackingScrobbleEvent? {
     val context = currentTvdbContext()?.takeIf { it.episodeIds.size > 1 } ?: return null
+    val duration = currentPlaybackDurationMs().takeIf { it > 0 } ?: lastKnownDuration
     if (!hasRenderedFirstFrame || !isPlaybackCurrentlyPlaying() ||
-        !context.permitsTracking(currentPlaybackDurationMs().takeIf { it > 0 } ?: lastKnownDuration)) return null
+        isPlayingDiscExtra() || !context.permitsTracking(duration)) return null
     val item = currentScrobbleItem ?: return null
     val current = tvdbScrobbleEvent(item, currentPlaybackProgressPercent().toDouble())
     if (!hasRequestedScrobbleStartForCurrentItem) {
@@ -1068,6 +1071,12 @@ private fun PlayerRuntimeController.updateTvdbLiveScrobble(previous: TrackingScr
         return previous ?: current
     } else if (previous?.media?.catalog?.tvdbContext == context &&
         context.activeProgressPart(previous.progressPercent) != context.activeProgressPart(current.progressPercent)) {
+        val rawId = currentVideoId?.takeIf { it.isNotBlank() } ?: contentId
+        if (rawId != null) {
+            val before = trackingAddonPosition(rawId, (duration * previous.progressPercent / 100).toLong(), duration, context)
+            val after = trackingAddonPosition(rawId, (duration * current.progressPercent / 100).toLong(), duration, context)
+            updateAddonTrackingAtBoundary(before, after)
+        }
         scope.launch {
             trackingScrobbleCoordinator.scrobbleBoundary(previous, current)
         }
@@ -1075,18 +1084,28 @@ private fun PlayerRuntimeController.updateTvdbLiveScrobble(previous: TrackingScr
     return current
 }
 
+internal fun PlayerRuntimeController.updateAddonTrackingAtBoundary(before: TrackingAddonPosition?, after: TrackingAddonPosition?) {
+    if (before?.videoId == after?.videoId) return
+    recordAddonPlayerEvent(AddonPlayerAction.STOP, before)
+    if (after != null) recordAddonPlayerEvent(AddonPlayerAction.START, after)
+}
+
 internal fun PlayerRuntimeController.emitAddonPlayerEvent(
     action: AddonPlayerAction,
     resend: Boolean = false
 ) {
-    if (isShortPlaceholderStream()) return
+    if (isPlayingDiscExtra() || isShortPlaceholderStream()) return
     val positionMs = currentPlaybackPositionMs() ?: 0L
     val durationMs = currentPlaybackDurationMs().takeIf { it > 0 } ?: lastKnownDuration
-    val active = activeAddonPlayerEventTarget
     val rawId = currentVideoId?.takeIf { it.isNotBlank() } ?: contentId
     val sample = rawId?.let {
-        com.nuvio.tv.data.repository.trackingAddonPosition(it, positionMs, durationMs, currentTvdbContext())
+        trackingAddonPosition(it, positionMs, durationMs, currentTvdbContext())
     }
+    recordAddonPlayerEvent(action, sample, resend)
+}
+
+private fun PlayerRuntimeController.recordAddonPlayerEvent(action: AddonPlayerAction, sample: TrackingAddonPosition?, resend: Boolean = false) {
+    val active = activeAddonPlayerEventTarget
     if (action == AddonPlayerAction.STOP) {
         if (active == null) return
         activeAddonPlayerEventTarget = null

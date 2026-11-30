@@ -8751,10 +8751,25 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "e8f4a8f0541ad5b329e4e0697a9063da7a870a47": {
-      "outcome": "irrelevant",
-      "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "awaiting me",
+      "reason": "ReSeq has the adapted session writes and readback, episode identity, visible controls and TV Mix integration on the review branch. Updating a canonical replay date on free, too-soon or session-unavailable playback requires AUTH V2 media:write. ReSeq production currently issues only V1 PIN tokens. A registered public V2 client ID, explicit reconnection, secure refresh handling and fixture validation are needed. Benefit: recent rewatches advance Continue Watching with either furthest setting. This is a bounded authentication integration across TV and mobile. No live accounts were used.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "irrelevant",
+        "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob f29562f781d075e3055daff501180f1e52813474",
+        "app/src/main/java/com/nuvio/tv/data/simkl/AndroidSimklAuthStorage.kt": "100644 blob b977fd7598552c39f5d3c257cce243d665feade9",
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklReplayDate.kt": "100644 blob ad913e6dc0fbd73b1d9367731182eaeac6c776a2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+      },
+      "reviewed_head": "03d60122b1da56948def4d8b7392ae11e98ce90f"
     },
     "db35dca2cc2cf78624a43d6f6449ab4896f8911b": {
       "outcome": "held",

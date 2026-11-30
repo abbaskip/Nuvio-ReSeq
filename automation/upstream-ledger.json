@@ -7548,34 +7548,127 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "761d188018dd8fb653ec2314d9c2e2395867b5bf": {
-      "outcome": "held",
-      "reason": "New rating source preference and tracking interfaces need comparison with ReSeq native Trakt/Simkl/MDBList state and canonical identity. Existing declined tracking changes remain declined. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 80c1fafa6, which ports upstream ratings merge 19811758d. Current implementation rechecked. TrackingRatings observes the profile\u2019s saved rating source, connected providers and changes. The existing ReSeq multi-provider path is retained. Source/fixture review; no live accounts used.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "New rating source preference and tracking interfaces need comparison with ReSeq native Trakt/Simkl/MDBList state and canonical identity. Existing declined tracking changes remain declined. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingProvider.kt": "100644 blob 31d34f902163c4b85d70866ce94d6ea9e5df2250",
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingRatings.kt": "100644 blob f3e14b72a92ff899b5cce7378785cfc29f233670",
+        "app/src/main/java/com/nuvio/tv/data/local/TraktSettingsDataStore.kt": "100644 blob 51750710997c9719f2b8b69aeae3c6b4b0e35435"
+      },
+      "reviewed_head": "0cac0acc366f0b0997338b9aec5bd98079930f5c"
     },
     "6f9754b465f4367ebce2a7b3d771651d9f5e1240": {
-      "outcome": "held",
-      "reason": "Simkl title ratings depend on pending rating-source feature; validate account/profile scope and error handling without live services. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 80c1fafa6, which ports upstream ratings merge 19811758d. Current implementation rechecked. SimklRatings reads titles from its current library snapshot and scopes rating writes/removals to the account. ReSeq retains its multi-provider ratings UI. Source/fixture review; no live accounts used.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Simkl title ratings depend on pending rating-source feature; validate account/profile scope and error handling without live services. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/di/TrackingModule.kt": "100644 blob 3aaa1af8070fa3fbbea1eabe5ad63a71352f86f3",
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklRatings.kt": "100644 blob 8236d14e9a21ae7fba24e3394b902952ce613b68",
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklSyncRepository.kt": "100644 blob d8be8a76feb06ff8b80c058a943dcbeb4c2b7c71",
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklTrackingProvider.kt": "100644 blob 74acf6b907e806cb28421c73fcd0fd5c8730ae17",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklRatingsTest.kt": "100644 blob c683add31eb565d366b6d2c25ba84cc78be87f64"
+      },
+      "reviewed_head": "0cac0acc366f0b0997338b9aec5bd98079930f5c"
     },
     "6055873d48bbc30b9dfab5900d9fcad1468b72ec": {
-      "outcome": "held",
-      "reason": "MDBList rating synchronization depends on pending rating-source feature and affects tracker state; require fixture-only title/episode identity, consent and profile regression coverage. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 80c1fafa6, which ports upstream ratings merge 19811758d. Current implementation rechecked. MdbListUserRatings reads the projected media index, validates the scoped response and addresses episodes by resolved IDs. Six MDBList rating fixtures passed on TV and mobile. Source/fixture review; no live accounts used.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "MDBList rating synchronization depends on pending rating-source feature and affects tracker state; require fixture-only title/episode identity, consent and profile regression coverage. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/di/MdbListModule.kt": "100644 blob 720eae04f4e205e355d729536022089eb712b83a",
+        "app/src/main/java/com/nuvio/tv/core/di/TrackingModule.kt": "100644 blob 3aaa1af8070fa3fbbea1eabe5ad63a71352f86f3",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListSyncEngine.kt": "100644 blob de7e20cd1485c2bee06af971bd720c1dac0a40ab",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListSyncModels.kt": "100644 blob 6ff0e58c7f37eb49b7a1ad8be3670f64dde55ac2",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListSyncRemote.kt": "100644 blob bfd7e47ef789ee3873d9637fa00ec4f21a5ac8b0",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListSyncRepository.kt": "100644 blob 533c757963c5a9c7043fd8be259aa07c44f6facd",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListTrackingProvider.kt": "100644 blob ab53cb1273dd8178fdfd9d312dd9c7318f87eebc",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListUserRatingDecoder.kt": "100644 blob 479b2f25481b4aa4f3f492daf72f6d875823ec48",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListUserRatings.kt": "100644 blob 68c37ddab3591bb4115d7e2a17088af0735f1158",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListSyncEngineTest.kt": "100644 blob 81ea873f8452578b8457424fcee91866060b0e8c",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListSyncTestFixtures.kt": "100644 blob c66e5ab940fde37227ae36c08d1b15e2b47c80ae",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListUserRatingsTest.kt": "100644 blob c5fc313398f9707cb4f8455fb5ff7fc8aed45720"
+      },
+      "reviewed_head": "0cac0acc366f0b0997338b9aec5bd98079930f5c"
     },
     "c4b07d284d0fa4a3ecbc8a634e8959ced233cb98": {
-      "outcome": "held",
-      "reason": "New title/episode rating UI and actions require correct TVDB split/combined episode identities, focus/long-press retention and native tracker compatibility; depends rating-source group. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 80c1fafa6, which ports upstream ratings merge 19811758d. Current implementation rechecked. Details chooses the source-specific star control when available and otherwise the existing ReSeq personal-rating control. Episode targets keep TVDB identity. Eight personal-rating model and fourteen service fixtures passed per flavor. Source/fixture review; no live accounts used.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "New title/episode rating UI and actions require correct TVDB split/combined episode identities, focus/long-press retention and native tracker compatibility; depends rating-source group. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodeOptionsOverlay.kt": "100644 blob d1bd40209a02f4cfd73bdef7b9fa9519859878f0",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 065f14911595b92e10f8c42f5b4bf25a92989517",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/HeroSection.kt": "100644 blob df87adb635689056cea34921eb5a8a06b5e98966",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsUiState.kt": "100644 blob d874f16c9b6f4d9d3d46ce056899d988cc4d1412",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 2ecca7c8f473c9644fe40e74935c90f14d138077",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/RatingActionButton.kt": "100644 blob a92d87b2d42caef02ad5307eb3a75c7d8e18573d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/RatingPanel.kt": "100644 blob 7a3ec753319a596386c28935887b07455121f3bf",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/RatingStars.kt": "100644 blob 69bbe9fa5e3898645bfc3c054b88168a7d8f61be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/RatingViewModel.kt": "100644 blob f8b7fbb335b13342ecbf264cf4ca1dd9e65468c6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SettingsDesignSystem.kt": "100644 blob f5598c099e91e255d3bbe2e95fdeee70563e727d",
+        "app/src/main/res/values-el/strings_ratings.xml": "100644 blob 086f11a519c3c2b63f0e4555d8812e1cfb4c7973",
+        "app/src/main/res/values-fr/strings_ratings.xml": "100644 blob e0e374db3d27c9d3cd2f581e4e7c0d8cfddc9233",
+        "app/src/main/res/values-iw/strings_ratings.xml": "100644 blob cc36d6c5d04a77b2ee45d4f93ff9d4ca30fda4d8",
+        "app/src/main/res/values-nl/strings_ratings.xml": "100644 blob 42a1f1c2ee03f4e264005ac0069e73ac00d56225",
+        "app/src/main/res/values-sk/strings_ratings.xml": "100644 blob 3fa6c255388fcc3c65495c94c676a4d14ca798a4",
+        "app/src/main/res/values-vi/strings_ratings.xml": "100644 blob 25eb312dd1cb13a8b05250f7be4b1461600b081b",
+        "app/src/main/res/values/strings_ratings.xml": "100644 blob 6092242909408c0c24199620e8fd15e2f4cd9a60"
+      },
+      "reviewed_head": "0cac0acc366f0b0997338b9aec5bd98079930f5c"
     },
     "62888d68808e504550eb47fdc20b44b60b628494": {
-      "outcome": "held",
-      "reason": "Rating-source picker depends tracking-rating interfaces/UI; ensure no duplicate settings and preserve defaults/account scope. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Integrated in reachable ReSeq 80c1fafa6, which ports upstream ratings merge 19811758d. Current implementation rechecked. TrackingSettingsScreen exposes the existing source picker and lists connected providers. Choosing an individual source preserves the ReSeq multi-provider fallback when that source is unset. Source/fixture review; no live accounts used.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rating-source picker depends tracking-rating interfaces/UI; ensure no duplicate settings and preserve defaults/account scope. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob fb343c4d4f099ba09d4ca8028511c9fe1c20a2be",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsViewModel.kt": "100644 blob 39702ded2c38a431761f33245f1fc8d5cd31dcb3",
+        "app/src/main/res/values-el/strings_ratings.xml": "100644 blob 086f11a519c3c2b63f0e4555d8812e1cfb4c7973",
+        "app/src/main/res/values-fr/strings_ratings.xml": "100644 blob e0e374db3d27c9d3cd2f581e4e7c0d8cfddc9233",
+        "app/src/main/res/values-iw/strings_ratings.xml": "100644 blob cc36d6c5d04a77b2ee45d4f93ff9d4ca30fda4d8",
+        "app/src/main/res/values-nl/strings_ratings.xml": "100644 blob 42a1f1c2ee03f4e264005ac0069e73ac00d56225",
+        "app/src/main/res/values-sk/strings_ratings.xml": "100644 blob 3fa6c255388fcc3c65495c94c676a4d14ca798a4",
+        "app/src/main/res/values-vi/strings_ratings.xml": "100644 blob 25eb312dd1cb13a8b05250f7be4b1461600b081b",
+        "app/src/main/res/values/strings_ratings.xml": "100644 blob 6092242909408c0c24199620e8fd15e2f4cd9a60",
+        "app/src/test/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsViewModelTest.kt": "100644 blob d3bc39d05d2f8366c46f4370e1f9b8c91adb6bfb"
+      },
+      "reviewed_head": "0cac0acc366f0b0997338b9aec5bd98079930f5c"
     },
     "19811758debce4b311f1fe20c85017f5789a5121": {
       "outcome": "equivalent",

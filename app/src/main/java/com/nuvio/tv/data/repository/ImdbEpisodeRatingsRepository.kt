@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
@@ -35,7 +36,8 @@ class ImdbEpisodeRatingsRepository @Inject constructor(
         tmdbId: Int?,
         addonEpisodes: List<AddonEpisodeAirDate>
     ): Map<Pair<Int, Int>, Double> {
-        return alignEpisodeRatings(addonEpisodes, getExternalEpisodes(imdbId, tmdbId))
+        val external = getExternalEpisodes(imdbId, tmdbId)
+        return withContext(Dispatchers.Default) { alignEpisodeRatings(addonEpisodes, external) }
     }
 
     private suspend fun getExternalEpisodes(

@@ -1,6 +1,12 @@
 package com.nuvio.tv.data.repository
 
 import java.time.LocalDate
+import com.nuvio.tv.domain.model.Meta
+
+/** Ratings calculated for a provider catalogue may finish after a source or TVDB order switch. */
+internal fun Meta?.acceptsEpisodeRatingsFrom(request: Meta): Boolean = this != null &&
+    id == request.id && episodeOrder?.effectiveType == null && request.episodeOrder?.effectiveType == null &&
+    videos == request.videos
 
 internal data class AddonEpisodeAirDate(
     val season: Int?,

@@ -19,6 +19,7 @@ import com.nuvio.tv.data.local.TraktAuthDataStore
 import com.nuvio.tv.data.local.TraktSettingsDataStore
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.repository.AddonEpisodeAirDate
+import com.nuvio.tv.data.repository.acceptsEpisodeRatingsFrom
 import com.nuvio.tv.data.repository.ImdbEpisodeRatingsRepository
 import com.nuvio.tv.data.repository.MDBListRepository
 import com.nuvio.tv.data.repository.TraktCommentsService
@@ -1652,7 +1653,7 @@ class MetaDetailsViewModel @Inject constructor(
 
                 if (tmdbId == null && imdbId == null) {
                     _uiState.update { state ->
-                        if (state.meta == null || state.meta.id != meta.id) {
+                        if (!state.meta.acceptsEpisodeRatingsFrom(meta)) {
                             state
                         } else {
                             state.copy(
@@ -1676,7 +1677,7 @@ class MetaDetailsViewModel @Inject constructor(
                 )
 
                 _uiState.update { state ->
-                    if (state.meta == null || state.meta.id != meta.id) {
+                    if (!state.meta.acceptsEpisodeRatingsFrom(meta)) {
                         state
                     } else {
                         state.copy(
@@ -1691,7 +1692,7 @@ class MetaDetailsViewModel @Inject constructor(
             } catch (error: Exception) {
                 Log.w(TAG, "Failed to load episode ratings for ${meta.id}: ${error.message}")
                 _uiState.update { state ->
-                    if (state.meta == null || state.meta.id != meta.id) {
+                    if (!state.meta.acceptsEpisodeRatingsFrom(meta)) {
                         state
                     } else {
                         state.copy(

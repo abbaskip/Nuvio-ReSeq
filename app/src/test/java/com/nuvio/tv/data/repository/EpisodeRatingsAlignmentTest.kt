@@ -1,10 +1,30 @@
 package com.nuvio.tv.data.repository
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import com.nuvio.tv.domain.model.EpisodeOrderStatus
+import com.nuvio.tv.domain.model.Meta
+import com.nuvio.tv.domain.model.Video
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.Test
 import java.time.LocalDate
 
 class EpisodeRatingsAlignmentTest {
+
+    @Test fun `a late provider rating result cannot replace TVDB or a different addon's episode layout`() {
+        val episode = Video("provider:1:1", "Pilot", "2020-01-01", null, season = 1, episode = 1, overview = null)
+        fun catalog(order: EpisodeOrderStatus?, rows: List<Video>) = mockk<Meta> {
+            every { id } returns "tt123456"
+            every { episodeOrder } returns order
+            every { videos } returns rows
+        }
+        val request = catalog(null, listOf(episode))
+        assertTrue(catalog(null, listOf(episode)).acceptsEpisodeRatingsFrom(request))
+        assertFalse(catalog(EpisodeOrderStatus(50, "dvd", "dvd"), listOf(episode)).acceptsEpisodeRatingsFrom(request))
+        assertFalse(catalog(null, listOf(episode.copy(id = "provider:3:1"))).acceptsEpisodeRatingsFrom(request))
+    }
 
     @Test
     fun `same seasons keep their numbers`() {

@@ -1010,6 +1010,7 @@ internal fun PlayerRuntimeController.currentPlaybackProgressPercent(): Float {
 
 internal fun PlayerRuntimeController.refreshScrobbleItem() {
     firstScrobblePercent = null
+    hasReportedSessionlessStart = false
     trackerPlaybackId = System.nanoTime()
     currentScrobbleItem = buildScrobbleItem()
     hasSentScrobbleStartForCurrentItem = false
@@ -1093,6 +1094,13 @@ internal fun PlayerRuntimeController.emitScrobbleStart() {
     if (context != null && !context.permitsTracking(currentPlaybackDurationMs().takeIf { it > 0 } ?: lastKnownDuration)) return
     val startLimit = if ((context?.episodeIds?.size ?: 0) > 1) WatchProgress.COMPLETED_THRESHOLD * 100 else 80f
     if (currentProgress >= startLimit) {
+        if (shouldSendStartAboveCompletionBar(hasReportedSessionlessStart, currentProgress)) {
+            val media = currentScrobbleItem ?: return
+            val event = tvdbScrobbleEvent(media, currentProgress.toDouble()).copy(sessionless = true,
+                startProgressPercent = currentProgress.toDouble())
+            hasReportedSessionlessStart = true
+            scope.launch { trackingScrobbleCoordinator.scrobble(TrackingScrobbleAction.START, event) }
+        }
         logScrobbleDiagnostic("start_skipped", "reason=completion_threshold progress=$currentProgress")
         return
     }
@@ -1191,7 +1199,7 @@ internal fun PlayerRuntimeController.emitScrobblePause(progressPercent: Float? =
     }
 
     val percent = progressPercent ?: currentPlaybackProgressPercent()
-    if (!shouldSendPauseScrobble(hasRequestedScrobbleStartForCurrentItem, false, percent)) {
+    if (!shouldSendPauseScrobble(hasRequestedScrobbleStartForCurrentItem, hasReportedSessionlessStart, percent)) {
         logScrobbleDiagnostic(
             "pause_skipped",
             "reason=policy active=$hasRequestedScrobbleStartForCurrentItem progress=$percent"
@@ -1199,7 +1207,8 @@ internal fun PlayerRuntimeController.emitScrobblePause(progressPercent: Float? =
         return
     }
     logScrobbleDiagnostic("pause_queued", "progress=$percent")
-    val event = tvdbScrobbleEvent(item, percent.toDouble())
+    val event = tvdbScrobbleEvent(item, percent.toDouble()).copy(sessionless = !hasRequestedScrobbleStartForCurrentItem)
+    hasReportedSessionlessStart = false
     scope.launch(kotlinx.coroutines.NonCancellable) {
         logScrobbleDiagnostic("pause_dispatching", "progress=$percent")
         val failures = trackingScrobbleCoordinator.scrobble(
@@ -1221,7 +1230,7 @@ internal fun PlayerRuntimeController.emitCompletionScrobbleStop(progressPercent:
 
 internal fun PlayerRuntimeController.emitStopScrobbleForCurrentProgress() {
     val progressPercent = currentPlaybackProgressPercent()
-    if (!shouldSendStopScrobble(hasRequestedScrobbleStartForCurrentItem, progressPercent)) {
+    if (!shouldSendStopScrobble(hasRequestedScrobbleStartForCurrentItem, hasReportedSessionlessStart, progressPercent)) {
         logScrobbleDiagnostic(
             "stop_current_skipped",
             "reason=policy active=$hasRequestedScrobbleStartForCurrentItem progress=$progressPercent"

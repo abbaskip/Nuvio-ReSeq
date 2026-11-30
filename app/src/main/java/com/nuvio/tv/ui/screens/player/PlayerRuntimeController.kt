@@ -777,6 +777,7 @@ class PlayerRuntimeController(
     internal var currentTraktEpisodeMappingKey: String? = null
     internal var hasSentScrobbleStartForCurrentItem: Boolean = false
     internal var firstScrobblePercent: Double? = null
+    internal var hasReportedSessionlessStart = false
     internal var trackerPlaybackId = System.nanoTime()
     internal var hasRequestedScrobbleStartForCurrentItem: Boolean = false
     internal var scrobbleStartRequestGeneration: Long = 0L

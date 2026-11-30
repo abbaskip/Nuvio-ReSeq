@@ -622,7 +622,7 @@ class HomeViewModel @Inject constructor(
             discoveredOlderNextUpItems.removeAll { item -> item.info.contentId in keys }
         }
         cwLastProcessedNextUpContentIds.removeAll(keys)
-        cwProcessedOlderSeedContentIds.removeAll(keys)
+        keys.forEach(cwProcessedOlderSeedContentIds::remove)
         // A run that disappeared can put the canonical seed back in the row, and the older-seed
         // path skips a series whose validation deadline is still fresh. Expire only this series.
         watchedSeriesStateHolder.clearValidationStateFor(keys)

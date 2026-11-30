@@ -201,15 +201,19 @@ class SimklTrackingHistoryWriter @Inject constructor(
             val enriched = snapshot.enrichMediaReference(ref)
             enriched to enriched.resolveAnimeEpisodeForSimkl()
         }
-        val (media, resolved) = candidates.singleOrNull() ?: return null
-        val episode = media.episode ?: return null
-        val rewatchId = snapshot.rewatchSessions.activeRewatchSessionIdForRemoval(
-            media = media,
-            seasonNumber = episode.season,
-            episodeNumber = episode.number,
-            animeEpisodeNumber = resolved.episode?.number,
-            library = snapshot.entries
-        ) ?: return null
-        return service.removeRewatchFromHistory(listOf(resolved), rewatchId)
+        if (candidates.isEmpty()) return null
+        val account = syncRepository.currentAuthScope()
+        val removals = candidates.map { (media, resolved) ->
+            val episode = media.episode ?: return null
+            val session = snapshot.rewatchSessions.activeRewatchSessionIdForRemoval(media,
+                episode.season, episode.number, resolved.episode?.number, snapshot.entries) ?: return null
+            session to resolved
+        }.groupBy({ it.first }, { it.second })
+        val receipts = removals.map { (session, episodes) ->
+            check(account == syncRepository.currentAuthScope()) { "Simkl account changed during rewatch removal" }
+            service.removeRewatchFromHistory(episodes, session)
+        }
+        return TrackingMutationResult(receipts.sumOf { it.attemptedCount }, receipts.sumOf { it.notFoundCount },
+            receipts.flatMap { it.resolutions })
     }
 }

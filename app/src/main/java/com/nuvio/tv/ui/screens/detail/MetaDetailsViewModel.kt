@@ -136,6 +136,7 @@ class MetaDetailsViewModel @Inject constructor(
     private val watchedSeriesStateHolder: com.nuvio.tv.data.local.WatchedSeriesStateHolder,
     val posterOptions: com.nuvio.tv.ui.components.posteroptions.PosterOptionsController,
     private val simklSyncRepository: com.nuvio.tv.data.simkl.SimklSyncRepository,
+    private val tvdbTrackingResolver: com.nuvio.tv.data.tvdb.TvdbTrackingResolver,
     private val simklTrackingHistoryWriter: com.nuvio.tv.data.simkl.SimklTrackingHistoryWriter,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -2519,6 +2520,20 @@ class MetaDetailsViewModel @Inject constructor(
      * already watched episode into a repeat viewing and pins the run the account holds. The local
      * watched state does not change, so the episode stays watched after the mark.
      */
+
+    private suspend fun resolveRewatchTargets(
+        video: Video, media: com.nuvio.tv.core.tracking.TrackingMediaReference,
+    ): List<com.nuvio.tv.core.tracking.TrackingMediaReference> {
+        val context = video.tvdbPlaybackContext()
+        val reference = media.copy(catalog = media.catalog?.copy(tvdbContext = context,
+            tvdbEpisodeIds = context?.episodeIds, providerDefault = context == null && video.episodeIdentity == null))
+        // A previous viewing cannot supply the missing half of a new rewatch.
+        val targets = tvdbTrackingResolver.resolveAll(profileManager.activeProfileId.value,
+            com.nuvio.tv.core.tracking.TrackingProviderId.SIMKL, reference)
+        check(!targets.isNullOrEmpty()) { "No verified Simkl episode mapping for this viewing" }
+        return targets
+    }
+
     private fun markEpisodeRewatched(video: Video) {
         val meta = _uiState.value.meta ?: return
         val season = video.season ?: return
@@ -2543,11 +2558,12 @@ class MetaDetailsViewModel @Inject constructor(
                     episodeNumber = episode,
                     episodeTitle = video.title
                 )
+                val targets = resolveRewatchTargets(video, media)
                 val result = simklTrackingHistoryWriter.addToHistory(
                     profileId = profileManager.activeProfileId.value,
                     // The user picked the rewatch action, so the write says so. The writer still
                     // owns the mode and plan gate and pins the open run only where it can take one.
-                    items = listOf(TrackingHistoryItem(media = media, isRewatch = true))
+                    items = targets.map { TrackingHistoryItem(media = it, isRewatch = true) }
                 )
                 check(result.notFoundCount == 0) { "Simkl did not match the episode" }
                 val rewatchStatus = result.resolutions
@@ -2613,9 +2629,10 @@ class MetaDetailsViewModel @Inject constructor(
                     episodeNumber = episode,
                     episodeTitle = video.title
                 )
+                val targets = resolveRewatchTargets(video, media)
                 val result = simklTrackingHistoryWriter.removeRewatchFromHistory(
                     profileId = profileManager.activeProfileId.value,
-                    items = listOf(media)
+                    items = targets
                 )
                 check(result != null && result.notFoundCount == 0) {
                     "Simkl did not find the rewatch to remove"

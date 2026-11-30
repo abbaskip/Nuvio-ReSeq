@@ -1290,33 +1290,43 @@
     },
     "2f16ec05032e0d17c4746854ca7bb709d5d22b18": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 28 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "integrated",
-        "reason": "Polish playback and accessibility labels",
-        "run": "20261104T105340Z-9770b7",
-        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-        "backlog_review": {
-          "classification": "direct",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "integrated",
+          "reason": "Polish playback and accessibility labels",
+          "run": "20261104T105340Z-9770b7",
+          "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+          "backlog_review": {
+            "classification": "direct",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-        }
+        "reviewed_files": {
+          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "eed08f0079533428c21d17c2e1baa2de31b6c9b9": {
       "outcome": "integrated",
@@ -1538,43 +1548,53 @@
     },
     "dc9a9fb6651e038220e73e47bbaccaac4733e0e2": {
       "outcome": "integrated",
-      "reason": "Rechecked Update strings.xml on the current tree. Reachable ReSeq commit 71d159a609c844c6cb6692dd3b3d612648b057cc has the same stable patch ID 93ec4eed267e7a05fd09a2b77a0897d6c12984d7 and every exact upstream hunk is present in the current files.",
+      "reason": "Rechecked all 25 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "equivalent",
-        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "outcome": "integrated",
+        "reason": "Rechecked Update strings.xml on the current tree. Reachable ReSeq commit 71d159a609c844c6cb6692dd3b3d612648b057cc has the same stable patch ID 93ec4eed267e7a05fd09a2b77a0897d6c12984d7 and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
-          "outcome": "integrated",
-          "reason": "Bulgarian wording corrections",
-          "run": "20261104T105340Z-9770b7",
-          "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-          "backlog_review": {
-            "classification": "direct",
-            "branch": "codex/backlog-functional-nov4",
-            "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
-            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          "outcome": "equivalent",
+          "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "outcome": "integrated",
+            "reason": "Bulgarian wording corrections",
+            "run": "20261104T105340Z-9770b7",
+            "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+            "backlog_review": {
+              "classification": "direct",
+              "branch": "codex/backlog-functional-nov4",
+              "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
+              "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+            },
+            "development_integration": {
+              "run": "20261104T233336Z-11b928",
+              "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+              "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+              "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+              "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+              "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+            }
           },
-          "development_integration": {
-            "run": "20261104T233336Z-11b928",
-            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-          }
+          "reviewed_files": {
+            "app/src/main/res/values-bg/strings.xml": "100644 blob 3db61003008badae10ea5b0f15e3364c85b0b123"
+          },
+          "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
         },
         "reviewed_files": {
-          "app/src/main/res/values-bg/strings.xml": "100644 blob 3db61003008badae10ea5b0f15e3364c85b0b123"
+          "app/src/main/res/values-bg/strings.xml": "100644 blob 420c5593fb94c9607d93fea06aceb5a04f2e131a"
         },
-        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-bg/strings.xml": "100644 blob 420c5593fb94c9607d93fea06aceb5a04f2e131a"
+        "app/src/main/res/values-bg/strings.xml": "100644 blob 8ab1664f406e85388a652ab6eddfcdf6ea92540b"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "3c33a58918b931a85dd12f7ac4ef5069413a6f98": {
       "outcome": "integrated",
@@ -2230,30 +2250,40 @@
     },
     "23c229109f02825236fc4822c4cca23a756162f6": {
       "outcome": "integrated",
-      "reason": "Rechecked Update Slovak subtitles strings in strings.xml on the current tree. Reachable ReSeq commit db79aa095236aacb8cedb703a2f81e044ec6f15f has the same stable patch ID 71d278690ef331dc60cb711960fa047c21613539 and every exact upstream hunk is present in the current files.",
+      "reason": "Rechecked all 5 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "equivalent",
-        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "outcome": "integrated",
+        "reason": "Rechecked Update Slovak subtitles strings in strings.xml on the current tree. Reachable ReSeq commit db79aa095236aacb8cedb703a2f81e044ec6f15f has the same stable patch ID 71d278690ef331dc60cb711960fa047c21613539 and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
-          "run": "20261108T221656Z-e8f1f6",
-          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "integrated",
-          "reason": "Applied to isolated beta 9 candidate with provenance: Update Slovak subtitles strings in strings.xml",
-          "integration_commit": "db79aa095236aacb8cedb703a2f81e044ec6f15f"
+          "outcome": "equivalent",
+          "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "integrated",
+            "reason": "Applied to isolated beta 9 candidate with provenance: Update Slovak subtitles strings in strings.xml",
+            "integration_commit": "db79aa095236aacb8cedb703a2f81e044ec6f15f"
+          },
+          "reviewed_files": {
+            "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+          },
+          "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
         },
         "reviewed_files": {
-          "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+          "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b"
         },
-        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b"
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 10ef8a2f8b738181a4051d9ba9c553a3aacb6cf1"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "747f7610cca01ac7d23dfd2b1139b77758f5949b": {
       "outcome": "equivalent",
@@ -2271,20 +2301,30 @@
     },
     "19886da732003cb784635aaa0b80112d0821828a": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 19 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: Update strings.xml",
-        "integration_commit": "b4d9e75a8a639dee0256ed7ed62f068fa2108791"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: Update strings.xml",
+          "integration_commit": "b4d9e75a8a639dee0256ed7ed62f068fa2108791"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 10ef8a2f8b738181a4051d9ba9c553a3aacb6cf1"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "c1c3ca78fea0de14e3f11675568892d4566528ca": {
       "outcome": "equivalent",
@@ -2354,20 +2394,30 @@
     },
     "3d65d94d6faebc54cd495121f83d16588afef477": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 1 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: fix(autosync): shorten the Polish synced label",
-        "integration_commit": "fefc4a1ae3fc0bff2919c29691783e155b1c2806"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: fix(autosync): shorten the Polish synced label",
+          "integration_commit": "fefc4a1ae3fc0bff2919c29691783e155b1c2806"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "f860daeb455a1919463639d30de23a936c9ca7c2": {
       "outcome": "integrated",
@@ -2481,11 +2531,21 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "e985563f54ef760d43b93c0ffd587d0e222613f8": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: Translate missing Latin American Spanish strings",
-      "integration_commit": "d3b552e8ff1f56fd5acd3a01ff2e342efd1277f0"
+      "reason": "Rechecked all 63 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: Translate missing Latin American Spanish strings",
+        "integration_commit": "d3b552e8ff1f56fd5acd3a01ff2e342efd1277f0"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/strings.xml": "100644 blob 49ddfc59d7f542037522364b51e2aa85c2dc92b8"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "a4d4f50545d8c2e66c8f03f690546f0eadc980da": {
       "outcome": "integrated",
@@ -2569,11 +2629,21 @@
       "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "bc4dfde92cb471cff8a506f6d40222127b96bae6": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
-      "integration_commit": "fe5a12f2c1ca382185a7f4c257736f92f9e20cda"
+      "reason": "Rechecked all 1 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
+        "integration_commit": "fe5a12f2c1ca382185a7f4c257736f92f9e20cda"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "bae406453157a2b0ec6e33895c97c518cb2e0aa4": {
       "outcome": "equivalent",
@@ -2730,30 +2800,40 @@
     },
     "eb3ee01d9a72dba56eebdc01e6abfdf374ba07fc": {
       "outcome": "integrated",
-      "reason": "Rechecked update latest missing strings on the current tree. Reachable ReSeq commit 888176f24bfe24ae4aa86f4152e69f4b095bcab7 has the same stable patch ID 262c719adb8a560be741931168a42be39207ecfc and every exact upstream hunk is present in the current files.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "equivalent",
-        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "outcome": "integrated",
+        "reason": "Rechecked update latest missing strings on the current tree. Reachable ReSeq commit 888176f24bfe24ae4aa86f4152e69f4b095bcab7 has the same stable patch ID 262c719adb8a560be741931168a42be39207ecfc and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
-          "run": "20261108T221656Z-e8f1f6",
-          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "integrated",
-          "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
-          "integration_commit": "888176f24bfe24ae4aa86f4152e69f4b095bcab7"
+          "outcome": "equivalent",
+          "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "integrated",
+            "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
+            "integration_commit": "888176f24bfe24ae4aa86f4152e69f4b095bcab7"
+          },
+          "reviewed_files": {
+            "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+          },
+          "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
         },
         "reviewed_files": {
-          "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+          "app/src/main/res/values-vi/strings.xml": "100644 blob ac72d1f8d70fabd3f3737b84f075e2bf0d9b98ee"
         },
-        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-vi/strings.xml": "100644 blob ac72d1f8d70fabd3f3737b84f075e2bf0d9b98ee"
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "ffa71adfc41cd3168a9dfbbb27b5d931bb551532": {
       "outcome": "equivalent",
@@ -2791,11 +2871,21 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "439bc8b833150b03abc9c0676764cd9d776b2d0f": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: i18n: add French strings for decoder release and autosync no-fit toast",
-      "integration_commit": "dcacf42c54c258c8ecc1dcdb51349601c8cda987"
+      "reason": "Rechecked all 3 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: i18n: add French strings for decoder release and autosync no-fit toast",
+        "integration_commit": "dcacf42c54c258c8ecc1dcdb51349601c8cda987"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 0413302c67db9a5960e65d7842f95dcd9c549a62"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "0e320e3c397c51d26923d6fcc7906a4b886e82c5": {
       "outcome": "equivalent",
@@ -2812,11 +2902,21 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "3c7fed5b457f4fd3106e2598634c5129a35d2cfc": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: i18n(hu): Add translation for latest strings",
-      "integration_commit": "55e8cc9dc5bf2e97e5cdb541fde10f578d8d0a27"
+      "reason": "Rechecked all 41 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: i18n(hu): Add translation for latest strings",
+        "integration_commit": "55e8cc9dc5bf2e97e5cdb541fde10f578d8d0a27"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-hu/strings.xml": "100644 blob af7754bba08b7cac02c4c5e31e92401709dfd636"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "6e0dd55a0678e230a765ee45a532ad2677685fd0": {
       "outcome": "equivalent",
@@ -2958,30 +3058,40 @@
     },
     "73ebee1e8c1d0a21f5cbd2da8cdf88bcbfe0064a": {
       "outcome": "integrated",
-      "reason": "Rechecked Update strings.xml on the current tree. Reachable ReSeq commit 1923df5c6c4434ad74812c7ff68176c9ec00e9e1 has the same stable patch ID 779e6dd18ecc22e269557221e638fec3b38a44c9 and every exact upstream hunk is present in the current files.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "equivalent",
-        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "outcome": "integrated",
+        "reason": "Rechecked Update strings.xml on the current tree. Reachable ReSeq commit 1923df5c6c4434ad74812c7ff68176c9ec00e9e1 has the same stable patch ID 779e6dd18ecc22e269557221e638fec3b38a44c9 and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
-          "run": "20261108T221656Z-e8f1f6",
-          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "integrated",
-          "reason": "Applied to isolated beta 9 candidate with provenance: Update strings.xml",
-          "integration_commit": "1923df5c6c4434ad74812c7ff68176c9ec00e9e1"
+          "outcome": "equivalent",
+          "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "integrated",
+            "reason": "Applied to isolated beta 9 candidate with provenance: Update strings.xml",
+            "integration_commit": "1923df5c6c4434ad74812c7ff68176c9ec00e9e1"
+          },
+          "reviewed_files": {
+            "app/src/main/res/values-ja/strings.xml": "100644 blob 914be24969ffadcca8dbc00fb5a596c091c346db"
+          },
+          "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
         },
         "reviewed_files": {
-          "app/src/main/res/values-ja/strings.xml": "100644 blob 914be24969ffadcca8dbc00fb5a596c091c346db"
+          "app/src/main/res/values-ja/strings.xml": "100644 blob 3fdfa5840c95a5dedf2026d3b1227b25173b064f"
         },
-        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-ja/strings.xml": "100644 blob 3fdfa5840c95a5dedf2026d3b1227b25173b064f"
+        "app/src/main/res/values-ja/strings.xml": "100644 blob 73196484b3849095300097ec33268194f1837254"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "0b37c38e64e355dd5576585e0cef617e207def0b": {
       "outcome": "equivalent",
@@ -3140,30 +3250,40 @@
     },
     "c7c6c1e442ab69f5a53e10ff8374605268231505": {
       "outcome": "integrated",
-      "reason": "Rechecked update latest missing strings on the current tree. Reachable ReSeq commit 5a443f81f8cd169db822fca5c7fa91fcaf3c5729 has the same stable patch ID db30a263594c82f98e862d21e2a4aa17d1edb5b9 and every exact upstream hunk is present in the current files.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "equivalent",
-        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "outcome": "integrated",
+        "reason": "Rechecked update latest missing strings on the current tree. Reachable ReSeq commit 5a443f81f8cd169db822fca5c7fa91fcaf3c5729 has the same stable patch ID db30a263594c82f98e862d21e2a4aa17d1edb5b9 and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
-          "run": "20261108T221656Z-e8f1f6",
-          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "integrated",
-          "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
-          "integration_commit": "5a443f81f8cd169db822fca5c7fa91fcaf3c5729"
+          "outcome": "equivalent",
+          "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "integrated",
+            "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
+            "integration_commit": "5a443f81f8cd169db822fca5c7fa91fcaf3c5729"
+          },
+          "reviewed_files": {
+            "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+          },
+          "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
         },
         "reviewed_files": {
-          "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+          "app/src/main/res/values-vi/strings.xml": "100644 blob ac72d1f8d70fabd3f3737b84f075e2bf0d9b98ee"
         },
-        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-vi/strings.xml": "100644 blob ac72d1f8d70fabd3f3737b84f075e2bf0d9b98ee"
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "155945acd60e1324de079e0f6e65008ba0ab6ceb": {
       "outcome": "equivalent",
@@ -3180,11 +3300,21 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "eae207ac30ea9cb25c096202ade12d0524771839": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: chore(i18n): complete Greek locale parity (night mode, LFE downmix, decoder release)",
-      "integration_commit": "fa27a6a02ef6d7e4af7d2fe7d38419e0dd21af97"
+      "reason": "Rechecked all 22 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: chore(i18n): complete Greek locale parity (night mode, LFE downmix, decoder release)",
+        "integration_commit": "fa27a6a02ef6d7e4af7d2fe7d38419e0dd21af97"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-el/strings.xml": "100644 blob 325e938546b0744fb3a141d9bb5794adff3e43a5"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "3b4c9d82a9fe8a0e6283f9543510002ca4035ded": {
       "outcome": "equivalent",
@@ -3202,30 +3332,40 @@
     },
     "cbc51b211273242368ace36a7eea879b50295109": {
       "outcome": "integrated",
-      "reason": "Rechecked i18n: add French strings for hero description auto-scroll on the current tree. Reachable ReSeq commit 6c8e85d4eef43d477319976650f69f0f1bb427cb has the same stable patch ID 15a05adb4832d59177f10790d1e636376562a5e1 and every exact upstream hunk is present in the current files.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "equivalent",
-        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "outcome": "integrated",
+        "reason": "Rechecked i18n: add French strings for hero description auto-scroll on the current tree. Reachable ReSeq commit 6c8e85d4eef43d477319976650f69f0f1bb427cb has the same stable patch ID 15a05adb4832d59177f10790d1e636376562a5e1 and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
-          "run": "20261108T221656Z-e8f1f6",
-          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "integrated",
-          "reason": "Applied to isolated beta 9 candidate with provenance: i18n: add French strings for hero description auto-scroll",
-          "integration_commit": "6c8e85d4eef43d477319976650f69f0f1bb427cb"
+          "outcome": "equivalent",
+          "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "integrated",
+            "reason": "Applied to isolated beta 9 candidate with provenance: i18n: add French strings for hero description auto-scroll",
+            "integration_commit": "6c8e85d4eef43d477319976650f69f0f1bb427cb"
+          },
+          "reviewed_files": {
+            "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25"
+          },
+          "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
         },
         "reviewed_files": {
-          "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25"
+          "app/src/main/res/values-fr/strings.xml": "100644 blob ed2a2cb91ffa24593ab80447a654ee7c6106e761"
         },
-        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-fr/strings.xml": "100644 blob ed2a2cb91ffa24593ab80447a654ee7c6106e761"
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 0413302c67db9a5960e65d7842f95dcd9c549a62"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "f7dce128daa0bf6d0778fe3f141ca5978a8ad493": {
       "outcome": "equivalent",
@@ -3243,20 +3383,30 @@
     },
     "0f2c2b0870c4bb6ae215a30e3589365c6a05fc56": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 150 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: i18n(sv) Add missing translation",
-        "integration_commit": "9259104319bd8bfe4e8fb3619fd2eb57dbd48a70"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: i18n(sv) Add missing translation",
+          "integration_commit": "9259104319bd8bfe4e8fb3619fd2eb57dbd48a70"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-sv/strings.xml": "100644 blob d018c30d2499d32100ed428592c8c4fa2e911d3a"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-sv/strings.xml": "100644 blob d018c30d2499d32100ed428592c8c4fa2e911d3a"
+        "app/src/main/res/values-sv/strings.xml": "100644 blob 872d6135e6e86589067ca143c935942e56c6199b"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "e5c5a5d5233d515df9a7edec63c566a2e709d9b3": {
       "outcome": "equivalent",
@@ -3330,30 +3480,40 @@
     },
     "2ed5bda7661ddeadbfa38f7cc867f4f80e0148a2": {
       "outcome": "integrated",
-      "reason": "Rechecked i18n(pl): add hero description auto-scroll strings on the current tree. Reachable ReSeq commit 8727d186189284f5410de9467d984cd0e797990d has the same stable patch ID 69f7ff938ccf361179d3d0ebcd7897d7a90dbe77 and every exact upstream hunk is present in the current files.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "equivalent",
-        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "outcome": "integrated",
+        "reason": "Rechecked i18n(pl): add hero description auto-scroll strings on the current tree. Reachable ReSeq commit 8727d186189284f5410de9467d984cd0e797990d has the same stable patch ID 69f7ff938ccf361179d3d0ebcd7897d7a90dbe77 and every exact upstream hunk is present in the current files.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
-          "run": "20261108T221656Z-e8f1f6",
-          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "integrated",
-          "reason": "Applied to isolated beta 9 candidate with provenance: i18n(pl): add hero description auto-scroll strings",
-          "integration_commit": "8727d186189284f5410de9467d984cd0e797990d"
+          "outcome": "equivalent",
+          "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "integrated",
+            "reason": "Applied to isolated beta 9 candidate with provenance: i18n(pl): add hero description auto-scroll strings",
+            "integration_commit": "8727d186189284f5410de9467d984cd0e797990d"
+          },
+          "reviewed_files": {
+            "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+          },
+          "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
         },
         "reviewed_files": {
-          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+          "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8"
         },
-        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+        "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126"
       },
-      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "43fa2bb9bdd207f4649107f72d17be40c8e53ef2": {
       "outcome": "integrated",
@@ -3559,20 +3719,30 @@
     },
     "f7f3a976d6ea49502774b6058bfee3868c7a7c05": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: i18n(hu): Add Hungarian auto-scroll strings",
-        "integration_commit": "49092dcae040909e01564b8de7f51675e0b0606f"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: i18n(hu): Add Hungarian auto-scroll strings",
+          "integration_commit": "49092dcae040909e01564b8de7f51675e0b0606f"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-hu/strings.xml": "100644 blob 62c6f34f76b6910609f302c9e4a332532dc9b29a"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-hu/strings.xml": "100644 blob 62c6f34f76b6910609f302c9e4a332532dc9b29a"
+        "app/src/main/res/values-hu/strings.xml": "100644 blob af7754bba08b7cac02c4c5e31e92401709dfd636"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "3eeb8b3d02025897a0a26915ff00bb0cd9ec7878": {
       "outcome": "declined",
@@ -4749,33 +4919,44 @@
     },
     "6faea6ad5cdfb66c528b5d483b88ed0433bca6ec": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "integrated",
-        "reason": "Both-engine chapter controls and title visibility adapted. Existing Exo preference/default retained; independent MPV chapter preference defaults true so previously available MPV chapters remain visible.",
-        "run": "20261115T150400Z-d7c158",
-        "base": "03437926667ba94094233a515570604a465994de",
-        "review_history": [
-          {
-            "outcome": "held",
-            "reason": "Raw both-engine chapter setting reuses Exo default false and would hide previously available MPV chapters. Preserve existing MPV availability and Exo preference via compatibility adaptation, then validate chapter navigation, titles and translated controls. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-            "run": "20261115T150400Z-d7c158",
-            "base": "03437926667ba94094233a515570604a465994de"
-          }
-        ],
-        "integrated_in_release": "0.1.0-beta.9.9",
-        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-        "maintainer_decision_date": "2026-11-16",
-        "review_required": false,
-        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "integrated",
+          "reason": "Both-engine chapter controls and title visibility adapted. Existing Exo preference/default retained; independent MPV chapter preference defaults true so previously available MPV chapters remain visible.",
+          "run": "20261115T150400Z-d7c158",
+          "base": "03437926667ba94094233a515570604a465994de",
+          "review_history": [
+            {
+              "outcome": "held",
+              "reason": "Raw both-engine chapter setting reuses Exo default false and would hide previously available MPV chapters. Preserve existing MPV availability and Exo preference via compatibility adaptation, then validate chapter navigation, titles and translated controls. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+              "run": "20261115T150400Z-d7c158",
+              "base": "03437926667ba94094233a515570604a465994de"
+            }
+          ],
+          "integrated_in_release": "0.1.0-beta.9.9",
+          "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+          "maintainer_decision_date": "2026-11-16",
+          "review_required": false,
+          "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
+          "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
-        "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "39e7301bf0abe97fc1c08f29a463b5d90ac839af": {
       "outcome": "integrated",
@@ -4884,7 +5065,60 @@
     },
     "1d56f7ee33547d807fa537e27f86b65efabbfba2": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 29 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "integrated",
+          "reason": "Only translations belonging to the approved 9.9 features were adapted by resource key. Unrelated strings and ReSeq-only keys retained; no bulk upstream resource replacement.",
+          "run": "20261115T150400Z-d7c158",
+          "base": "03437926667ba94094233a515570604a465994de",
+          "review_history": [
+            {
+              "outcome": "held",
+              "reason": "Review translated entries against their dependent subtitle/chapter/library/settings features and current ReSeq keys/placeholders. Preserve existing terminology and unrelated translations; do not bulk replace whole upstream resource files. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+              "run": "20261115T150400Z-d7c158",
+              "base": "03437926667ba94094233a515570604a465994de"
+            }
+          ],
+          "integrated_in_release": "0.1.0-beta.9.9",
+          "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+          "maintainer_decision_date": "2026-11-16",
+          "review_required": false,
+          "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
+    },
+    "57d4249b2b34f9bc96c6058a110326d2ea23e47c": {
+      "outcome": "equivalent",
+      "reason": "The two-parent upstream merge has no authored resolution: recomputing it with git show --remerge-diff --binary yielded an empty patch and the combined path inventory was empty. All constituent non-merge changes retain their own reviews; this decision covers only the merge itself.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {},
+      "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
+    },
+    "a51f73a7fcc0759cf1101bc241a5311d01cfcd62": {
+      "outcome": "integrated",
+      "reason": "Rechecked all 31 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
@@ -4907,42 +5141,9 @@
         "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
       },
       "reviewed_files": {
-        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 0413302c67db9a5960e65d7842f95dcd9c549a62"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
-    },
-    "57d4249b2b34f9bc96c6058a110326d2ea23e47c": {
-      "outcome": "equivalent",
-      "reason": "The two-parent upstream merge has no authored resolution: recomputing it with git show --remerge-diff --binary yielded an empty patch and the combined path inventory was empty. All constituent non-merge changes retain their own reviews; this decision covers only the merge itself.",
-      "run": "20261130T123337Z-210455",
-      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
-      "previous_review": {
-        "outcome": "equivalent",
-        "reason": "Audited git remerge-diff: no independent resolution patch. Constituent commit decisions remain authoritative, including all held functionality; this disposition does not integrate held parents.",
-        "run": "20261115T150400Z-d7c158",
-        "base": "03437926667ba94094233a515570604a465994de"
-      },
-      "reviewed_files": {},
-      "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
-    },
-    "a51f73a7fcc0759cf1101bc241a5311d01cfcd62": {
-      "outcome": "integrated",
-      "reason": "Only translations belonging to the approved 9.9 features were adapted by resource key. Unrelated strings and ReSeq-only keys retained; no bulk upstream resource replacement.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Review translated entries against their dependent subtitle/chapter/library/settings features and current ReSeq keys/placeholders. Preserve existing terminology and unrelated translations; do not bulk replace whole upstream resource files. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "d93b3a82c448595835fef886f521bf449a0bbb37": {
       "outcome": "equivalent",
@@ -5404,32 +5605,42 @@
     },
     "1fb2a9e9d6b5ec1f0a06c110af75e3ade431b9e7": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 1 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "integrated",
-        "reason": "Only translations belonging to the approved 9.9 features were adapted by resource key. Unrelated strings and ReSeq-only keys retained; no bulk upstream resource replacement.",
-        "run": "20261115T150400Z-d7c158",
-        "base": "03437926667ba94094233a515570604a465994de",
-        "review_history": [
-          {
-            "outcome": "held",
-            "reason": "Review translated entries against their dependent subtitle/chapter/library/settings features and current ReSeq keys/placeholders. Preserve existing terminology and unrelated translations; do not bulk replace whole upstream resource files. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-            "run": "20261115T150400Z-d7c158",
-            "base": "03437926667ba94094233a515570604a465994de"
-          }
-        ],
-        "integrated_in_release": "0.1.0-beta.9.9",
-        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-        "maintainer_decision_date": "2026-11-16",
-        "review_required": false,
-        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "integrated",
+          "reason": "Only translations belonging to the approved 9.9 features were adapted by resource key. Unrelated strings and ReSeq-only keys retained; no bulk upstream resource replacement.",
+          "run": "20261115T150400Z-d7c158",
+          "base": "03437926667ba94094233a515570604a465994de",
+          "review_history": [
+            {
+              "outcome": "held",
+              "reason": "Review translated entries against their dependent subtitle/chapter/library/settings features and current ReSeq keys/placeholders. Preserve existing terminology and unrelated translations; do not bulk replace whole upstream resource files. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+              "run": "20261115T150400Z-d7c158",
+              "base": "03437926667ba94094233a515570604a465994de"
+            }
+          ],
+          "integrated_in_release": "0.1.0-beta.9.9",
+          "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+          "maintainer_decision_date": "2026-11-16",
+          "review_required": false,
+          "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "34772fa1c91ef025c488e104194cfc941cd3d3e6": {
       "outcome": "equivalent",
@@ -5840,32 +6051,42 @@
     },
     "b0876102fc0999a0eb03f7646af1c86c2e308993": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 8 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "integrated",
-        "reason": "Only translations belonging to the approved 9.9 features were adapted by resource key. Unrelated strings and ReSeq-only keys retained; no bulk upstream resource replacement.",
-        "run": "20261115T150400Z-d7c158",
-        "base": "03437926667ba94094233a515570604a465994de",
-        "review_history": [
-          {
-            "outcome": "held",
-            "reason": "Review translated entries against their dependent subtitle/chapter/library/settings features and current ReSeq keys/placeholders. Preserve existing terminology and unrelated translations; do not bulk replace whole upstream resource files. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-            "run": "20261115T150400Z-d7c158",
-            "base": "03437926667ba94094233a515570604a465994de"
-          }
-        ],
-        "integrated_in_release": "0.1.0-beta.9.9",
-        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-        "maintainer_decision_date": "2026-11-16",
-        "review_required": false,
-        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "integrated",
+          "reason": "Only translations belonging to the approved 9.9 features were adapted by resource key. Unrelated strings and ReSeq-only keys retained; no bulk upstream resource replacement.",
+          "run": "20261115T150400Z-d7c158",
+          "base": "03437926667ba94094233a515570604a465994de",
+          "review_history": [
+            {
+              "outcome": "held",
+              "reason": "Review translated entries against their dependent subtitle/chapter/library/settings features and current ReSeq keys/placeholders. Preserve existing terminology and unrelated translations; do not bulk replace whole upstream resource files. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+              "run": "20261115T150400Z-d7c158",
+              "base": "03437926667ba94094233a515570604a465994de"
+            }
+          ],
+          "integrated_in_release": "0.1.0-beta.9.9",
+          "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+          "maintainer_decision_date": "2026-11-16",
+          "review_required": false,
+          "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-iw/strings.xml": "100644 blob 24d12215b085d470c0f20a57d1893acb9c45fdd3"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-iw/strings.xml": "100644 blob 24d12215b085d470c0f20a57d1893acb9c45fdd3"
+        "app/src/main/res/values-iw/strings.xml": "100644 blob 5b0bcc3cb3bb02add43f21c2c6df8fb0e00a26b6"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "659f759d6e0dce2e33175434f0817d1c42e36d38": {
       "outcome": "equivalent",
@@ -6784,10 +7005,20 @@
       "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
     },
     "9a6fc0c695002f9125b3d52f1c68b4e70b6e3a06": {
-      "outcome": "held",
-      "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "equivalent",
+      "reason": "Rechecked all 7 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "8f07453ef05d218971c835dee3282b417b9ef99b": {
       "outcome": "equivalent",
@@ -6855,10 +7086,20 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "d760530bc313e8b56de4fee36512833bdaf6c588": {
-      "outcome": "held",
-      "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "equivalent",
+      "reason": "Rechecked all 8 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 0413302c67db9a5960e65d7842f95dcd9c549a62"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "60eb9602a4276b7e98ea04381626e22cc82de0ed": {
       "outcome": "equivalent",
@@ -7190,19 +7431,29 @@
     },
     "7b684fc5ba3ecd032aa93455507f9c43daea7a8e": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 1 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-        "run": "20261118T145602Z-197fcf",
-        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+          "run": "20261118T145602Z-197fcf",
+          "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "ac58e313e70c39a3488f942f2f5dab146672f423": {
       "outcome": "irrelevant",
@@ -7835,20 +8086,31 @@
     },
     "8ab8234fc3861ad1af2e37eabb9f4be1b990192b": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
         "outcome": "equivalent",
-        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Drop YouTube from the trailer subtitles description.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-        "run": "20261122T150304Z-295620",
-        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "equivalent",
+          "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Drop YouTube from the trailer subtitles description.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+          "run": "20261122T150304Z-295620",
+          "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
+          "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
-        "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "e7b5cdfe81b8fe02e9c07d499d8019f2bd638d16": {
       "outcome": "equivalent",
@@ -7926,19 +8188,29 @@
     },
     "b5ebf10dd68e0b2907cc7fa07c562d23adcee95a": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 1 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
         "outcome": "equivalent",
-        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: i18n(es): shorten sidebar Settings label to \"Ajustes\".  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-        "run": "20261122T150304Z-295620",
-        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "equivalent",
+          "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: i18n(es): shorten sidebar Settings label to \"Ajustes\".  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+          "run": "20261122T150304Z-295620",
+          "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-es/strings.xml": "100644 blob 22b5a627fbe521baa4684e82a073c89d7b7314bc"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-es/strings.xml": "100644 blob 22b5a627fbe521baa4684e82a073c89d7b7314bc"
+        "app/src/main/res/values-es/strings.xml": "100644 blob b4c5580f1dc1f8e96f55da08800f78ae43ca6097"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "033cf9fe78f34d1540e42d62391186407ff5e467": {
       "outcome": "equivalent",
@@ -7956,9 +8228,20 @@
     },
     "4a74725e06d4fc52a5a05f8e7d6c9020aeaba20d": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: update latest missing strings.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Rechecked all 17 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: update latest missing strings.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940",
+        "app/src/main/res/values-vi/strings_servers.xml": "100644 blob aa40701eed9bb4c9da675c493fde9ca4756aca5a"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "87bbd5a8a41e48663b68dbe634b3d07fca514c7e": {
       "outcome": "equivalent",
@@ -8585,9 +8868,19 @@
     },
     "beebb2f35052713421b27802690adf827b61afa0": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Shorten the audio sync setting descriptions.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Rechecked all 6 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Shorten the audio sync setting descriptions.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values/audio_sync_strings.xml": "100644 blob 3571020f75c31a5fbd41bc1abf8122abba72a58a"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "07d2117d8c4da976da81195fd3a651ea61531044": {
       "outcome": "equivalent",
@@ -10259,19 +10552,29 @@
     },
     "9ee46e7a657089098f101ed085bd812877451b1d": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 1 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
-        "run": "20261125T150415Z-e29f9d",
-        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-hu/strings.xml": "100644 blob 62c6f34f76b6910609f302c9e4a332532dc9b29a"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-hu/strings.xml": "100644 blob 62c6f34f76b6910609f302c9e4a332532dc9b29a"
+        "app/src/main/res/values-hu/strings.xml": "100644 blob af7754bba08b7cac02c4c5e31e92401709dfd636"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "b236ee77dff6df18cc58af5e09754992e6cf9d5b": {
       "outcome": "equivalent",
@@ -10555,19 +10858,29 @@
     },
     "322c6f279353325ed5b55e7a81f016982fd8678e": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 1 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
-        "run": "20261125T150415Z-e29f9d",
-        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 10ef8a2f8b738181a4051d9ba9c553a3aacb6cf1"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "3b6cca41c0edcc2f6ce14f4f4d116b9595d78708": {
       "outcome": "held",
@@ -11308,10 +11621,21 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "1b0346611ffad7c7ab67586de71839c63926f4e5": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Rechecked all 12 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 10ef8a2f8b738181a4051d9ba9c553a3aacb6cf1",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "912a713c7d32dbc2141f53861622f5a4800a7444": {
       "outcome": "equivalent",
@@ -11379,20 +11703,31 @@
     },
     "7bcda25738d458e650b8b910810534b82ee537f0": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Retained for individual adaptation and acceptance: feat(settings): describe the watched threshold by playback percentage. Diff and impacted paths recorded in the scheduled review inventory.",
-        "run": "20261125T150415Z-e29f9d",
-        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Retained for individual adaptation and acceptance: feat(settings): describe the watched threshold by playback percentage. Diff and impacted paths recorded in the scheduled review inventory.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d",
+          "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d",
-        "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 10ef8a2f8b738181a4051d9ba9c553a3aacb6cf1",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "69ed85035f9d17d060753e2dbd67536b4f530082": {
       "outcome": "held",
@@ -11887,19 +12222,29 @@
     },
     "7d047b471736ab8158cbac5ad8ef02f628fab224": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 6 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
-        "run": "20261125T150415Z-e29f9d",
-        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-iw/strings.xml": "100644 blob 24d12215b085d470c0f20a57d1893acb9c45fdd3"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-iw/strings.xml": "100644 blob 24d12215b085d470c0f20a57d1893acb9c45fdd3"
+        "app/src/main/res/values-iw/strings.xml": "100644 blob 5b0bcc3cb3bb02add43f21c2c6df8fb0e00a26b6"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "c132e02753675af227ccbbb5026462f2e9926e0f": {
       "outcome": "equivalent",
@@ -11917,19 +12262,29 @@
     },
     "76cd525ebd4e7dc4a443e821e022e1e62378d14a": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 28 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
-        "run": "20261125T150415Z-e29f9d",
-        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "b983cdf9026e5f6a4fe61e572c191139c462e900": {
       "outcome": "equivalent",
@@ -12573,25 +12928,36 @@
     },
     "bfe4b93fee12588cccaab263f4ff89ff7640e5a0": {
       "outcome": "integrated",
-      "reason": "25c211562 imports 14 compatible French strings after comparison with current resources; ReSeq-specific wording retained. Rechecked the candidate after localising the new controls and declaring Media3 opt-in in the add-on adapter.",
+      "reason": "Rechecked all 14 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
         "outcome": "integrated",
-        "reason": "25c211562 imports 14 compatible French strings after comparison with current resources; ReSeq-specific wording retained.",
+        "reason": "25c211562 imports 14 compatible French strings after comparison with current resources; ReSeq-specific wording retained. Rechecked the candidate after localising the new controls and declaring Media3 opt-in in the add-on adapter.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "integrated",
+          "reason": "25c211562 imports 14 compatible French strings after comparison with current resources; ReSeq-specific wording retained.",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "reviewed_files": {
+            "app/src/main/res/values-fr/strings.xml": "100644 blob a72eed2bf98110678341cce08f2c80c2ce97281e",
+            "app/src/main/res/values-fr/usenet_ranking.xml": "100644 blob 226ac1375a0422b70c63677260fce257bd9544f5"
+          },
+          "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+        },
         "reviewed_files": {
-          "app/src/main/res/values-fr/strings.xml": "100644 blob a72eed2bf98110678341cce08f2c80c2ce97281e",
+          "app/src/main/res/values-fr/strings.xml": "100644 blob 1397f04447a26a9653179523a80d7dc03cd6b9a2",
           "app/src/main/res/values-fr/usenet_ranking.xml": "100644 blob 226ac1375a0422b70c63677260fce257bd9544f5"
         },
-        "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+        "reviewed_head": "ff936d15791e065a7baa7a4e5f1093067411736a"
       },
       "reviewed_files": {
-        "app/src/main/res/values-fr/strings.xml": "100644 blob 1397f04447a26a9653179523a80d7dc03cd6b9a2",
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 0413302c67db9a5960e65d7842f95dcd9c549a62",
         "app/src/main/res/values-fr/usenet_ranking.xml": "100644 blob 226ac1375a0422b70c63677260fce257bd9544f5"
       },
-      "reviewed_head": "ff936d15791e065a7baa7a4e5f1093067411736a"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "09cfe8c704e3e9a68400dc0ce727e9502bad88b8": {
       "outcome": "integrated",
@@ -12941,53 +13307,103 @@
     },
     "3a7d9faf1702bcb5bf4f44f8bde40ab33205548a": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
-      "reviewed_files": {
-        "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reviewed_files": {
+          "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "7efb285d48ecd862b2f71eb0c29cb228649cd6d2": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 3 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
-      "reviewed_files": {
-        "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reviewed_files": {
+          "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 70d8206e6739cf201a509a4e79427eec09513940"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "6f784a2d419a15d3a84d4ed80fa1e1079769b0dd": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
-      "reviewed_files": {
-        "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25"
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reviewed_files": {
+          "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 0413302c67db9a5960e65d7842f95dcd9c549a62"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "f0509416c66f751657a9307aee318f3deec1c680": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 5 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
-      "reviewed_files": {
-        "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reviewed_files": {
+          "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_files": {
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 10ef8a2f8b738181a4051d9ba9c553a3aacb6cf1"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "7e95bec281c76f1b86ffb242a0aee687abad0fa3": {
       "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "reason": "Rechecked all 3 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
-      "reviewed_files": {
-        "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25"
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reviewed_files": {
+          "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 0413302c67db9a5960e65d7842f95dcd9c549a62"
+      },
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "da9fc268a88ba7682983262c0143824533cf0fe6": {
       "outcome": "integrated",
@@ -13185,27 +13601,51 @@
     },
     "33df0563a180852c0d4f7f126f6c754f566b474c": {
       "outcome": "equivalent",
-      "reason": "Verified each changed resource key, including strings kept in separate Usenet and media-server files. Every touched value, formatting argument and XML attribute matches the upstream result. ReSeq retains unrelated keys. See verified-string-changes-extra.json.",
+      "reason": "Rechecked all 17 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified each changed resource key, including strings kept in separate Usenet and media-server files. Every touched value, formatting argument and XML attribute matches the upstream result. ReSeq retains unrelated keys. See verified-string-changes-extra.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reviewed_files": {
+          "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25",
+          "app/src/main/res/values-fr/usenet.xml": "100644 blob 3cf2aa0e4a08fcf367a93dc5e036c0ce4aa6e468",
+          "app/src/main/res/values-fr/usenet_ranking.xml": "100644 blob 226ac1375a0422b70c63677260fce257bd9544f5",
+          "app/src/main/res/values-fr/usenet_sources.xml": "100644 blob e726f67d6f4251e163a54754eb4350080a88be84"
+        },
+        "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
+      },
       "reviewed_files": {
-        "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25",
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 0413302c67db9a5960e65d7842f95dcd9c549a62",
         "app/src/main/res/values-fr/usenet.xml": "100644 blob 3cf2aa0e4a08fcf367a93dc5e036c0ce4aa6e468",
         "app/src/main/res/values-fr/usenet_ranking.xml": "100644 blob 226ac1375a0422b70c63677260fce257bd9544f5",
         "app/src/main/res/values-fr/usenet_sources.xml": "100644 blob e726f67d6f4251e163a54754eb4350080a88be84"
       },
-      "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "bd7d8d4245efc228b700225d397843593507418e": {
       "outcome": "equivalent",
-      "reason": "Verified each changed resource key, including strings kept in separate Usenet and media-server files. Every touched value, formatting argument and XML attribute matches the upstream result. ReSeq retains unrelated keys. See verified-string-changes-extra.json.",
+      "reason": "Rechecked all 2 changed translation keys in the current resource sets, including markup and formatting. Every key matches the upstream patch or its later upstream wording, or was removed from both. Retained other ReSeq translations. Key-by-key evidence: candidate-locale-keys.json.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified each changed resource key, including strings kept in separate Usenet and media-server files. Every touched value, formatting argument and XML attribute matches the upstream result. ReSeq retains unrelated keys. See verified-string-changes-extra.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reviewed_files": {
+          "app/src/main/res/values-el/strings.xml": "100644 blob 75ad9d94a55ae194e51227d83dcc562d7f15cab9",
+          "app/src/main/res/values-el/strings_servers.xml": "100644 blob e44bdeaa2b8237e3edbfc033211926e85eb9de0c"
+        },
+        "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
+      },
       "reviewed_files": {
-        "app/src/main/res/values-el/strings.xml": "100644 blob 75ad9d94a55ae194e51227d83dcc562d7f15cab9",
+        "app/src/main/res/values-el/strings.xml": "100644 blob 325e938546b0744fb3a141d9bb5794adff3e43a5",
         "app/src/main/res/values-el/strings_servers.xml": "100644 blob e44bdeaa2b8237e3edbfc033211926e85eb9de0c"
       },
-      "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
+      "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "c2d3317b40d8e534802276df8d68a0b4d9b19d3c": {
       "outcome": "equivalent",

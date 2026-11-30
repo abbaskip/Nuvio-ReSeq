@@ -3378,11 +3378,21 @@
       "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
     },
     "1c0fada0f336ad898f49bca4d45e3d117d96e276": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(updater): add corruption handler to update_settings DataStore",
-      "integration_commit": "8a03d1626ce16fdb8d8e790add76213c348cb9f0"
+      "outcome": "equivalent",
+      "reason": "UpdatePreferences already uses ReplaceFileCorruptionHandler on update_settings, returning emptyPreferences only on corruption. ReSeq retains its own update settings.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(updater): add corruption handler to update_settings DataStore",
+        "integration_commit": "8a03d1626ce16fdb8d8e790add76213c348cb9f0"
+      },
+      "reviewed_files": {
+        "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99"
+      },
+      "reviewed_head": "461ac0d84fea7c4e83d9fa16925e6ad322c9a131"
     },
     "8a70d4b5863bf90e632952f44723106c09dda89d": {
       "outcome": "equivalent",
@@ -3683,11 +3693,35 @@
       "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "476d1d95a072f6096df6c2e76fddc95d07eb9041": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(jobs): stop crashing when the job scheduler rejects or fails a request",
-      "integration_commit": "9e4a80c5294e36c2d8047a6a3ea25755322245c9"
+      "outcome": "equivalent",
+      "reason": "JobSchedulerExt.scheduleSafely catches scheduler failure and checks RESULT_SUCCESS. UpdateJobService uses it in all three scheduling paths; TvChannelRefreshJobService exits on failure before logging either immediate or periodic scheduling success.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "JobSchedulerExt.scheduleSafely catches scheduler failure. Both updater and TV refresh services use this helper; the refresh service leaves its pending flag intact on failure.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: fix(jobs): stop crashing when the job scheduler rejects or fails a request",
+          "integration_commit": "9e4a80c5294e36c2d8047a6a3ea25755322245c9"
+        },
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/updater/UpdateJobService.kt": "100644 blob fcf38de114be93e8e8f492ee1c0691b134143f42",
+          "app/src/main/java/com/nuvio/tv/core/sync/androidtv/TvChannelRefreshJobService.kt": "100644 blob 8b1cc7d8f8e47f17c53d023898c725df6499a613",
+          "app/src/main/java/com/nuvio/tv/core/util/JobSchedulerExt.kt": "100644 blob f41ffd8edf3f69b3bfda90a8bbd50ff4fe037e6c"
+        },
+        "reviewed_head": "461ac0d84fea7c4e83d9fa16925e6ad322c9a131"
+      },
+      "reviewed_files": {
+        "app/src/full/java/com/nuvio/tv/updater/UpdateJobService.kt": "100644 blob fcf38de114be93e8e8f492ee1c0691b134143f42",
+        "app/src/main/java/com/nuvio/tv/core/sync/androidtv/TvChannelRefreshJobService.kt": "100644 blob 8b1cc7d8f8e47f17c53d023898c725df6499a613",
+        "app/src/main/java/com/nuvio/tv/core/util/JobSchedulerExt.kt": "100644 blob f41ffd8edf3f69b3bfda90a8bbd50ff4fe037e6c"
+      },
+      "reviewed_head": "461ac0d84fea7c4e83d9fa16925e6ad322c9a131"
     },
     "18c256fb6a8c0eb40092b589593a94e8f2f32947": {
       "outcome": "integrated",
@@ -3707,11 +3741,21 @@
       "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "26949b898d50984334b1e0c896642e850b00f6ce": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): skip subtitle width measuring when the cue list empties",
-      "integration_commit": "c999b5966f63071c02c04c2203542261a70fff15"
+      "outcome": "equivalent",
+      "reason": "PlayerScreen captures the current subtitle cue list before dispatching width measurement, uses maxOfOrNull and exits when empty. Existing ReSeq subtitle styles still feed the same renderer.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): skip subtitle width measuring when the cue list empties",
+        "integration_commit": "c999b5966f63071c02c04c2203542261a70fff15"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 7d56dc637d28b79ed94d26a6ef9d6de43c00a1f9"
+      },
+      "reviewed_head": "461ac0d84fea7c4e83d9fa16925e6ad322c9a131"
     },
     "2fb930767f383e1129c30e106f38b0d96af0ce27": {
       "outcome": "integrated",
@@ -3782,11 +3826,21 @@
       "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "fce6ad835b77cb303eece4a5ca0f6f8ac29c8466": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: guard the system installer fallback",
-      "integration_commit": "3f5ecf62544c0195292f806954475da76ea20aff"
+      "outcome": "equivalent",
+      "reason": "UpdateViewModel guards the system installer launch with runCatching and recoverCatching, including ReSeq's other installer path and user-visible failure state.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: guard the system installer fallback",
+        "integration_commit": "3f5ecf62544c0195292f806954475da76ea20aff"
+      },
+      "reviewed_files": {
+        "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017"
+      },
+      "reviewed_head": "461ac0d84fea7c4e83d9fa16925e6ad322c9a131"
     },
     "1a5a5eadfab982587f30ea395ab866e781ffeba4": {
       "outcome": "integrated",
@@ -3806,11 +3860,21 @@
       "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
     },
     "3dcd45d66709e333b4e2227fd55c013a9fa12300": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(collections): hide file export below Android 10",
-      "integration_commit": "255ad5d57ea4c80fc6dfc20fb3d7ff5818443d55"
+      "outcome": "equivalent",
+      "reason": "Keep ReSeq collection export on Android versions below 10: CollectionManagementScreen uses CreateDocument there and the modern Downloads API on newer Android. Upstream hides the action because its Downloads implementation alone cannot support the older OS.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(collections): hide file export below Android 10",
+        "integration_commit": "255ad5d57ea4c80fc6dfc20fb3d7ff5818443d55"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/CollectionManagementScreen.kt": "100644 blob 78728d1096bd302900963c673397863bc340c1d5"
+      },
+      "reviewed_head": "461ac0d84fea7c4e83d9fa16925e6ad322c9a131"
     },
     "4692380a9d89ea81ba0910054c92fb5733815c34": {
       "outcome": "integrated",
@@ -3830,11 +3894,22 @@
       "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "39e9fa1e47d6d2735560ff6503b2b5f3256786ab": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(collections): keep editor source keys unique for repeated sources",
-      "integration_commit": "a49e9e9ce23b15f858539cbd986711440b0eecc3"
+      "outcome": "equivalent",
+      "reason": "CollectionEditorControls numbers occurrences of identical sources. FolderEditorContent uses these keys for its item rows, retained requesters and focus restoration; CollectionEditorViewModel also uses them for reordering.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(collections): keep editor source keys unique for repeated sources",
+        "integration_commit": "a49e9e9ce23b15f858539cbd986711440b0eecc3"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/CollectionEditorControls.kt": "100644 blob 8c62b4982bdf6b3e9f65392f8b7350ea04304518",
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/CollectionEditorFolderContent.kt": "100644 blob 155d94fa4615fddef1bed5919fc6aa7105ec3ec6"
+      },
+      "reviewed_head": "461ac0d84fea7c4e83d9fa16925e6ad322c9a131"
     },
     "5a6f9a0b7a4815cf3deb148fed0c5a54fd6c01fd": {
       "outcome": "integrated",

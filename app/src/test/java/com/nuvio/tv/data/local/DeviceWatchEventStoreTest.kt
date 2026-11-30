@@ -72,7 +72,8 @@ class DeviceWatchEventStoreTest {
                 coEvery { getWatchProgressSource(1) } returns WatchProgressSource.valueOf(selected.name)
             }, mockk(relaxed = true), mockk(relaxed = true), watched, mockk(relaxed = true),
             mockk(relaxed = true) { every { isAuthenticated } returns false }, mockk(relaxed = true), mockk(relaxed = true), profiles,
-            registry, TrackingHistoryWriterRegistry(emptySet()), mutations, mockk(relaxed = true), deviceEvents = Provider { events })
+            registry, TrackingHistoryWriterRegistry(emptySet()), mutations, mockk(relaxed = true),
+            deviceEvents = Provider { events }, addonEventDispatcher = mockk(relaxed = true))
 
         suspend fun rewatch(previous: WatchProgress = prior): WatchProgress {
             local.saveProgress(previous, 1)

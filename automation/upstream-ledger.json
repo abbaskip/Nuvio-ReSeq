@@ -1537,34 +1537,44 @@
       "reviewed_head": "1d27d621aa0333300cb6a8e1a3e709da3eec936e"
     },
     "dc9a9fb6651e038220e73e47bbaccaac4733e0e2": {
-      "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "outcome": "integrated",
+      "reason": "Rechecked Update strings.xml on the current tree. Reachable ReSeq commit 71d159a609c844c6cb6692dd3b3d612648b057cc has the same stable patch ID 93ec4eed267e7a05fd09a2b77a0897d6c12984d7 and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "integrated",
-        "reason": "Bulgarian wording corrections",
-        "run": "20261104T105340Z-9770b7",
-        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-        "backlog_review": {
-          "classification": "direct",
-          "branch": "codex/backlog-functional-nov4",
-          "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
-          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "integrated",
+          "reason": "Bulgarian wording corrections",
+          "run": "20261104T105340Z-9770b7",
+          "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+          "backlog_review": {
+            "classification": "direct",
+            "branch": "codex/backlog-functional-nov4",
+            "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
+            "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+          },
+          "development_integration": {
+            "run": "20261104T233336Z-11b928",
+            "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+            "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+            "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+            "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+            "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+          }
         },
-        "development_integration": {
-          "run": "20261104T233336Z-11b928",
-          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-        }
+        "reviewed_files": {
+          "app/src/main/res/values-bg/strings.xml": "100644 blob 3db61003008badae10ea5b0f15e3364c85b0b123"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-bg/strings.xml": "100644 blob 3db61003008badae10ea5b0f15e3364c85b0b123"
+        "app/src/main/res/values-bg/strings.xml": "100644 blob 420c5593fb94c9607d93fea06aceb5a04f2e131a"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "3c33a58918b931a85dd12f7ac4ef5069413a6f98": {
       "outcome": "integrated",
@@ -2219,21 +2229,31 @@
       "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "23c229109f02825236fc4822c4cca23a756162f6": {
-      "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "outcome": "integrated",
+      "reason": "Rechecked Update Slovak subtitles strings in strings.xml on the current tree. Reachable ReSeq commit db79aa095236aacb8cedb703a2f81e044ec6f15f has the same stable patch ID 71d278690ef331dc60cb711960fa047c21613539 and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: Update Slovak subtitles strings in strings.xml",
-        "integration_commit": "db79aa095236aacb8cedb703a2f81e044ec6f15f"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: Update Slovak subtitles strings in strings.xml",
+          "integration_commit": "db79aa095236aacb8cedb703a2f81e044ec6f15f"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-sk/strings.xml": "100644 blob 077bb29ad84c01c6517335e332b94c9ac2b8b91d"
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 629c240e89d8be8b72fb584a54ab8f0644c92a6b"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "747f7610cca01ac7d23dfd2b1139b77758f5949b": {
       "outcome": "equivalent",
@@ -2709,21 +2729,31 @@
       "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
     },
     "eb3ee01d9a72dba56eebdc01e6abfdf374ba07fc": {
-      "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "outcome": "integrated",
+      "reason": "Rechecked update latest missing strings on the current tree. Reachable ReSeq commit 888176f24bfe24ae4aa86f4152e69f4b095bcab7 has the same stable patch ID 262c719adb8a560be741931168a42be39207ecfc and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
-        "integration_commit": "888176f24bfe24ae4aa86f4152e69f4b095bcab7"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
+          "integration_commit": "888176f24bfe24ae4aa86f4152e69f4b095bcab7"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        "app/src/main/res/values-vi/strings.xml": "100644 blob ac72d1f8d70fabd3f3737b84f075e2bf0d9b98ee"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "ffa71adfc41cd3168a9dfbbb27b5d931bb551532": {
       "outcome": "equivalent",
@@ -2927,21 +2957,31 @@
       "integration_commit": "892c9f5ca942597bb125cc43507d396d9b32d598"
     },
     "73ebee1e8c1d0a21f5cbd2da8cdf88bcbfe0064a": {
-      "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "outcome": "integrated",
+      "reason": "Rechecked Update strings.xml on the current tree. Reachable ReSeq commit 1923df5c6c4434ad74812c7ff68176c9ec00e9e1 has the same stable patch ID 779e6dd18ecc22e269557221e638fec3b38a44c9 and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: Update strings.xml",
-        "integration_commit": "1923df5c6c4434ad74812c7ff68176c9ec00e9e1"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: Update strings.xml",
+          "integration_commit": "1923df5c6c4434ad74812c7ff68176c9ec00e9e1"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-ja/strings.xml": "100644 blob 914be24969ffadcca8dbc00fb5a596c091c346db"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-ja/strings.xml": "100644 blob 914be24969ffadcca8dbc00fb5a596c091c346db"
+        "app/src/main/res/values-ja/strings.xml": "100644 blob 3fdfa5840c95a5dedf2026d3b1227b25173b064f"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "0b37c38e64e355dd5576585e0cef617e207def0b": {
       "outcome": "equivalent",
@@ -3099,21 +3139,31 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "c7c6c1e442ab69f5a53e10ff8374605268231505": {
-      "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "outcome": "integrated",
+      "reason": "Rechecked update latest missing strings on the current tree. Reachable ReSeq commit 5a443f81f8cd169db822fca5c7fa91fcaf3c5729 has the same stable patch ID db30a263594c82f98e862d21e2a4aa17d1edb5b9 and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
-        "integration_commit": "5a443f81f8cd169db822fca5c7fa91fcaf3c5729"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: update latest missing strings",
+          "integration_commit": "5a443f81f8cd169db822fca5c7fa91fcaf3c5729"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-vi/strings.xml": "100644 blob 4a1bd6c6a5c9947fc36afdd67b67dd6a0d8f9749"
+        "app/src/main/res/values-vi/strings.xml": "100644 blob ac72d1f8d70fabd3f3737b84f075e2bf0d9b98ee"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "155945acd60e1324de079e0f6e65008ba0ab6ceb": {
       "outcome": "equivalent",
@@ -3151,21 +3201,31 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "cbc51b211273242368ace36a7eea879b50295109": {
-      "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "outcome": "integrated",
+      "reason": "Rechecked i18n: add French strings for hero description auto-scroll on the current tree. Reachable ReSeq commit 6c8e85d4eef43d477319976650f69f0f1bb427cb has the same stable patch ID 15a05adb4832d59177f10790d1e636376562a5e1 and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: i18n: add French strings for hero description auto-scroll",
-        "integration_commit": "6c8e85d4eef43d477319976650f69f0f1bb427cb"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: i18n: add French strings for hero description auto-scroll",
+          "integration_commit": "6c8e85d4eef43d477319976650f69f0f1bb427cb"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25"
+        "app/src/main/res/values-fr/strings.xml": "100644 blob ed2a2cb91ffa24593ab80447a654ee7c6106e761"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "f7dce128daa0bf6d0778fe3f141ca5978a8ad493": {
       "outcome": "equivalent",
@@ -3269,21 +3329,31 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "2ed5bda7661ddeadbfa38f7cc867f4f80e0148a2": {
-      "outcome": "equivalent",
-      "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+      "outcome": "integrated",
+      "reason": "Rechecked i18n(pl): add hero description auto-scroll strings on the current tree. Reachable ReSeq commit 8727d186189284f5410de9467d984cd0e797990d has the same stable patch ID 69f7ff938ccf361179d3d0ebcd7897d7a90dbe77 and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "integrated",
-        "reason": "Applied to isolated beta 9 candidate with provenance: i18n(pl): add hero description auto-scroll strings",
-        "integration_commit": "8727d186189284f5410de9467d984cd0e797990d"
+        "outcome": "equivalent",
+        "reason": "Compared every string changed by this commit with its parent and with the current ReSeq resources. All introduced or modified identifiers have the same text, formatting, markup and attributes, and removed identifiers are absent. ReSeq keeps its other translations. Per-key comparison saved in verified-string-changes.json.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "run": "20261108T221656Z-e8f1f6",
+          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+          "outcome": "integrated",
+          "reason": "Applied to isolated beta 9 candidate with provenance: i18n(pl): add hero description auto-scroll strings",
+          "integration_commit": "8727d186189284f5410de9467d984cd0e797990d"
+        },
+        "reviewed_files": {
+          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+        },
+        "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
       },
       "reviewed_files": {
-        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8"
       },
-      "reviewed_head": "d7c913eee19d69af843233a169a5016af49cf06f"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "43fa2bb9bdd207f4649107f72d17be40c8e53ef2": {
       "outcome": "integrated",
@@ -7604,24 +7674,39 @@
     },
     "4ad1e8bc401df6cde8d7139dff402c3f818c2850": {
       "outcome": "integrated",
-      "reason": "Previously integrated in f3fc76570ca1610339737bd0dadce6fca7214eda, an ancestor of this candidate. Both commits have stable patch ID a17187cf7336b681252455b74fefed7592e618bc, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): add a hero trailer location that keeps posters collapsed",
+      "reason": "Rechecked feat(home): add a hero trailer location that keeps posters collapsed on the current tree. Reachable ReSeq commit f3fc76570ca1610339737bd0dadce6fca7214eda has the same stable patch ID a17187cf7336b681252455b74fefed7592e618bc and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "equivalent",
-        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: feat(home): add a hero trailer location that keeps posters collapsed.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-        "run": "20261122T150304Z-295620",
-        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+        "outcome": "integrated",
+        "reason": "Previously integrated in f3fc76570ca1610339737bd0dadce6fca7214eda, an ancestor of this candidate. Both commits have stable patch ID a17187cf7336b681252455b74fefed7592e618bc, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): add a hero trailer location that keeps posters collapsed",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "equivalent",
+          "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: feat(home): add a hero trailer location that keeps posters collapsed.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+          "run": "20261122T150304Z-295620",
+          "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+        },
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/domain/model/FocusedPosterTrailerPlaybackTarget.kt": "100644 blob 81d32b80324c2a6dcb92a99a4c6c41b818a634c2",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 2e9cff9d1840e09e6d914186df070e313f2a27e4",
+          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
+          "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        },
+        "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/domain/model/FocusedPosterTrailerPlaybackTarget.kt": "100644 blob 81d32b80324c2a6dcb92a99a4c6c41b818a634c2",
         "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
         "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 2e9cff9d1840e09e6d914186df070e313f2a27e4",
-        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
-        "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
       },
-      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "15286b68c48b1afc5632aa309ed3d4afc3b5a4d7": {
       "outcome": "equivalent",
@@ -10754,19 +10839,29 @@
     },
     "7435aab17951e4eee9cf54e30297a4f17047b82c": {
       "outcome": "integrated",
-      "reason": "Previously integrated in 569f007e7e7be7371bcc5279936dafadfc59c1cc, an ancestor of this candidate. Both commits have stable patch ID 8e0349e247ff51fd98f8ba4bb16c2fac3a0bfa0a, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(simkl): stop retrying a daily-quota 429 as if it were a burst",
+      "reason": "Rechecked fix(simkl): stop retrying a daily-quota 429 as if it were a burst on the current tree. Reachable ReSeq commit 569f007e7e7be7371bcc5279936dafadfc59c1cc has the same stable patch ID 8e0349e247ff51fd98f8ba4bb16c2fac3a0bfa0a and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-        "run": "20261125T150415Z-e29f9d",
-        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        "outcome": "integrated",
+        "reason": "Previously integrated in 569f007e7e7be7371bcc5279936dafadfc59c1cc, an ancestor of this candidate. Both commits have stable patch ID 8e0349e247ff51fd98f8ba4bb16c2fac3a0bfa0a, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. fix(simkl): stop retrying a daily-quota 429 as if it were a burst",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/data/simkl/SimklApiClient.kt": "100644 blob f9cb27af844448f9a0c4803906b50f6bd4e9d8f2"
+        },
+        "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/simkl/SimklApiClient.kt": "100644 blob f9cb27af844448f9a0c4803906b50f6bd4e9d8f2"
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklApiClient.kt": "100644 blob 5afdda0ac9150d84c58fa6b8cbbd09efa26b3cb6"
       },
-      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "fb0c9b979718b8e5ca3732dfa4986e7262813e08": {
       "outcome": "held",
@@ -12251,14 +12346,25 @@
     },
     "2234825524037b54863f696e86cfbd3a794a0f9d": {
       "outcome": "integrated",
-      "reason": "ad3585869 exercises libmpv local ClearKey demuxer options.",
+      "reason": "Rechecked test(player): cover the libmpv ClearKey demuxer options on the current tree. Reachable ReSeq commit ad3585869f4509d0b9b50e9e278fb02594fdf243 has the same stable patch ID 0df6e9be4d9f7b54e653049331f620ced91af567 and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "ad3585869 exercises libmpv local ClearKey demuxer options.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob b9e74407134a840a94d6bbeb456a5b721de3c036",
+          "app/src/test/java/com/nuvio/tv/ui/screens/player/ClearKeyLavfOptionsTest.kt": "100644 blob d0e8b19acb03023f0e766c83db45c126b502e193"
+        },
+        "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+      },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob b9e74407134a840a94d6bbeb456a5b721de3c036",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob f19496c5779a72ee5c0695efb48edd2dfdca7c56",
         "app/src/test/java/com/nuvio/tv/ui/screens/player/ClearKeyLavfOptionsTest.kt": "100644 blob d0e8b19acb03023f0e766c83db45c126b502e193"
       },
-      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "3a40ffb117dc9829da13989975679edfbce38c0a": {
       "outcome": "integrated",
@@ -12380,35 +12486,51 @@
     },
     "3c8bf283e2bdea94f9cb355ddeb87c25ffc5cded": {
       "outcome": "integrated",
-      "reason": "007da1711 adds an optional memory-only torrent cache. Persistent and no-persistent-cache choices remain available. Rechecked the candidate after localising the new controls and declaring Media3 opt-in in the add-on adapter.",
+      "reason": "Rechecked feat(p2p): add a memory-only torrent cache option on the current tree. Reachable ReSeq commit 007da1711b7ea40aed0608d652c63312589be5ad has the same stable patch ID 66abc343c7d3f47d5bc02542185f9a22cbaf14f0 and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
         "outcome": "integrated",
-        "reason": "007da1711 adds an optional memory-only torrent cache. Persistent and no-persistent-cache choices remain available.",
+        "reason": "007da1711 adds an optional memory-only torrent cache. Persistent and no-persistent-cache choices remain available. Rechecked the candidate after localising the new controls and declaring Media3 opt-in in the add-on adapter.",
         "run": "20261130T123337Z-210455",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "integrated",
+          "reason": "007da1711 adds an optional memory-only torrent cache. Persistent and no-persistent-cache choices remain available.",
+          "run": "20261130T123337Z-210455",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "reviewed_files": {
+            "app/src/main/java/com/nuvio/tv/core/torrent/TorrentEngineConfig.kt": "100644 blob 73701e57eacf3362f3acb7b3044d84101069f0d4",
+            "app/src/main/java/com/nuvio/tv/core/torrent/TorrentService.kt": "100644 blob 381b7f925cc6f81e5d33b8567ac96788ee6fd88b",
+            "app/src/main/java/com/nuvio/tv/core/torrent/TorrentSettings.kt": "100644 blob a937d256962c5fac6e734afeb2e3cf3843333f8e",
+            "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackP2pSettings.kt": "100644 blob 4335768a900ee3e6164b09ca615f190cf63ede5f",
+            "app/src/main/res/values-pl/strings.xml": "100644 blob b33798fe79bf56bcb9ec63eab9312c511a34cb87",
+            "app/src/main/res/values/strings.xml": "100644 blob 47233c8ec84b57f08082a791a4475a649948f33b",
+            "app/src/test/java/com/nuvio/tv/core/torrent/TorrentEngineConfigTest.kt": "100644 blob 85f95918149f79279a0b19590cd09ca6ebe66881"
+          },
+          "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+        },
         "reviewed_files": {
           "app/src/main/java/com/nuvio/tv/core/torrent/TorrentEngineConfig.kt": "100644 blob 73701e57eacf3362f3acb7b3044d84101069f0d4",
           "app/src/main/java/com/nuvio/tv/core/torrent/TorrentService.kt": "100644 blob 381b7f925cc6f81e5d33b8567ac96788ee6fd88b",
           "app/src/main/java/com/nuvio/tv/core/torrent/TorrentSettings.kt": "100644 blob a937d256962c5fac6e734afeb2e3cf3843333f8e",
           "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackP2pSettings.kt": "100644 blob 4335768a900ee3e6164b09ca615f190cf63ede5f",
-          "app/src/main/res/values-pl/strings.xml": "100644 blob b33798fe79bf56bcb9ec63eab9312c511a34cb87",
+          "app/src/main/res/values-pl/strings.xml": "100644 blob 674917ea34346b405e144aa2d36338019165da5b",
           "app/src/main/res/values/strings.xml": "100644 blob 47233c8ec84b57f08082a791a4475a649948f33b",
           "app/src/test/java/com/nuvio/tv/core/torrent/TorrentEngineConfigTest.kt": "100644 blob 85f95918149f79279a0b19590cd09ca6ebe66881"
         },
-        "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+        "reviewed_head": "ff936d15791e065a7baa7a4e5f1093067411736a"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/core/torrent/TorrentEngineConfig.kt": "100644 blob 73701e57eacf3362f3acb7b3044d84101069f0d4",
         "app/src/main/java/com/nuvio/tv/core/torrent/TorrentService.kt": "100644 blob 381b7f925cc6f81e5d33b8567ac96788ee6fd88b",
         "app/src/main/java/com/nuvio/tv/core/torrent/TorrentSettings.kt": "100644 blob a937d256962c5fac6e734afeb2e3cf3843333f8e",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackP2pSettings.kt": "100644 blob 4335768a900ee3e6164b09ca615f190cf63ede5f",
-        "app/src/main/res/values-pl/strings.xml": "100644 blob 674917ea34346b405e144aa2d36338019165da5b",
-        "app/src/main/res/values/strings.xml": "100644 blob 47233c8ec84b57f08082a791a4475a649948f33b",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d",
         "app/src/test/java/com/nuvio/tv/core/torrent/TorrentEngineConfigTest.kt": "100644 blob 85f95918149f79279a0b19590cd09ca6ebe66881"
       },
-      "reviewed_head": "ff936d15791e065a7baa7a4e5f1093067411736a"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "a0887f3476a625a2f50ebb26402477c52f3e55ee": {
       "outcome": "integrated",
@@ -12887,21 +13009,39 @@
     },
     "564e23b37f500b5e4af9527669b60786ddddd128": {
       "outcome": "integrated",
-      "reason": "Previously integrated in 001f4ee06b427178e69e9963fe011151bb44e0fa, an ancestor of this candidate. Both commits have stable patch ID 9658354c87b15ddb0d4cb384ad0236e995a02e70, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): optional poster labels for the Modern layout",
+      "reason": "Rechecked feat(home): optional poster labels for the Modern layout on the current tree. Reachable ReSeq commit 001f4ee06b427178e69e9963fe011151bb44e0fa has the same stable patch ID 9658354c87b15ddb0d4cb384ad0236e995a02e70 and every exact upstream hunk is present in the current files.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Previously integrated in 001f4ee06b427178e69e9963fe011151bb44e0fa, an ancestor of this candidate. Both commits have stable patch ID 9658354c87b15ddb0d4cb384ad0236e995a02e70, and every upstream change hunk still matches the candidate at its destination (reverse applicability checked). Retained the landed implementation. feat(home): optional poster labels for the Modern layout",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
+          "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob 15f6a8bfd6ab41d20ec37425773ad8c41eab55c6",
+          "app/src/main/java/com/nuvio/tv/ui/screens/collection/FolderDetailViewModel.kt": "100644 blob 605e0dac3a743d4ca0e8b1ce17332abb089be847",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 4b87e8755b6b3ab95916b18e9d3e61d38c84aad4",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
+          "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt": "100644 blob 97ee976e72beab6db3d67fb7419ed8909768e01e",
+          "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
+          "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
+          "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        },
+        "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+      },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
-        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob 15f6a8bfd6ab41d20ec37425773ad8c41eab55c6",
+        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob d404459817eacf239103542913e4981e78c3fae4",
         "app/src/main/java/com/nuvio/tv/ui/screens/collection/FolderDetailViewModel.kt": "100644 blob 605e0dac3a743d4ca0e8b1ce17332abb089be847",
         "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 4b87e8755b6b3ab95916b18e9d3e61d38c84aad4",
         "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 35d0abb544de9fdf4504835372b158390463f07f",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt": "100644 blob 97ee976e72beab6db3d67fb7419ed8909768e01e",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
-        "app/src/main/res/values-pl/strings.xml": "100644 blob aa0ae1bbe9023ba4ba98b4e7a00e10054bed3bd7",
-        "app/src/main/res/values/strings.xml": "100644 blob f17372d19204942f89d35b6431c697c00af41582"
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 59e4a2e5d6012bb312936125acc27f2f64d8c9b8",
+        "app/src/main/res/values/strings.xml": "100644 blob 07a386e53ef9e3f0ecd05dc90d38e20babfd944d"
       },
-      "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+      "reviewed_head": "7403185887fd68927ee51d3ae3e963d65e26653f"
     },
     "b2e4871a5291f50e0d38ac62332b14f92a48416c": {
       "outcome": "integrated",

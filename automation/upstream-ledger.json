@@ -3281,11 +3281,32 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "5d925b21089b652612f1d2dd5eb680013235e549": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: Auto-scroll truncated hero descriptions on Home",
-      "integration_commit": "729b47f13e6611c775b3c405d5c04c27ca7089c1"
+      "outcome": "equivalent",
+      "reason": "ReSeq already reads the profile's heroDescriptionAutoScrollEnabled in LayoutPreferenceDataStore, LayoutSettingsViewModel and HomeViewModelPresentationPipeline. Classic, Grid and Modern pass the setting to HeroCarousel/ModernHomeHero; both render AutoScrollingText. ReSeq's focused hero and trailer behavior remains in the same components.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: Auto-scroll truncated hero descriptions on Home",
+        "integration_commit": "729b47f13e6611c775b3c405d5c04c27ca7089c1"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
+        "app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt": "100644 blob d8199105667a1647125ec243af16b65a4c242f07",
+        "app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt": "100644 blob 501f3b9da2f00e54f671f5f12601881d51e3e73c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ClassicHomeContent.kt": "100644 blob 788c060d77e47b7171961e2c92cf74ade7e74bb2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/GridHomeContent.kt": "100644 blob 679dd31c2d2e34de0d12d589f58c925f107e8892",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeUiState.kt": "100644 blob cbba8dd290ce2a6bd37e81e25e9edbffb0b95d54",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 4b87e8755b6b3ab95916b18e9d3e61d38c84aad4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 893934f229128adda8a30da15e99931911e47c2b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 5b3bf0eac446a91cd6a3130e50ace88ae87c7801",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt": "100644 blob 97ee976e72beab6db3d67fb7419ed8909768e01e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8"
+      },
+      "reviewed_head": "5638f1357e526066f7c74b463c97bb575f6c50d9"
     },
     "2670d72de41dcd7122a12e994ad08fa83c23da3f": {
       "outcome": "integrated",
@@ -5921,23 +5942,33 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "96358e296533b9748dc405fca8ca1d747706bcfc": {
-      "outcome": "integrated",
-      "reason": "Prepared upstream integration retained in the combined 9.9 source: fix(collections): scroll the hero description in folders following the home layout. ReSeq-specific behavior preserved.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "integrated",
-          "reason": "Folder follows existing Home hero auto-scroll and landscape-clearlogo preferences; no defaults changed. Source commit 4a70f23f6. Prepared in isolated unpublished branch only; Android build, unit/lint and compatibility acceptance are NOT passed: disk below mandatory 6 GiB reserve.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "outcome": "equivalent",
+      "reason": "FolderDetailViewModel reads both heroDescriptionAutoScrollEnabled and alwaysShowLandscapeClearlogo and forwards them in both folder layouts, including Modern. The collection uses the same Home hero rendering as the main screen.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Prepared upstream integration retained in the combined 9.9 source: fix(collections): scroll the hero description in folders following the home layout. ReSeq-specific behavior preserved.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "integrated",
+            "reason": "Folder follows existing Home hero auto-scroll and landscape-clearlogo preferences; no defaults changed. Source commit 4a70f23f6. Prepared in isolated unpublished branch only; Android build, unit/lint and compatibility acceptance are NOT passed: disk below mandatory 6 GiB reserve.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/FolderDetailViewModel.kt": "100644 blob 605e0dac3a743d4ca0e8b1ce17332abb089be847"
+      },
+      "reviewed_head": "5638f1357e526066f7c74b463c97bb575f6c50d9"
     },
     "11689894f02ddc7f81c513abc1de1afe9247db1c": {
       "outcome": "equivalent",
@@ -13105,21 +13136,32 @@
       "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "6d3008e8707b73bebef3771cefe5219bef41b727": {
-      "outcome": "integrated",
-      "reason": "TV stream launch and mobile internal playback pass the real resume percentage to the shared pre-play gate. External playback uses the persisted launch position and per-profile saved duration, evaluated only when provider preparation is needed.",
+      "outcome": "equivalent",
+      "reason": "ReSeq prepares tracking once with the actual resume percent for manual, cached and autoplay internal launches in StreamScreen.onInternalPlayerLaunching. ExternalPlaybackTracker computes externalStartPercent using position and saved duration after resolving identity. This preserves TVDB-aware preparation and prevents a new run being inferred from a resumed ending.",
       "run": "20261130T123337Z-210455",
       "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Retained for individual adaptation and acceptance: fix(stream): pass the real resume percent to prepare. Diff and impacted paths recorded in the scheduled review inventory.",
-        "run": "20261125T150415Z-e29f9d",
-        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        "outcome": "integrated",
+        "reason": "TV stream launch and mobile internal playback pass the real resume percentage to the shared pre-play gate. External playback uses the persisted launch position and per-profile saved duration, evaluated only when provider preparation is needed.",
+        "run": "20261130T123337Z-210455",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Retained for individual adaptation and acceptance: fix(stream): pass the real resume percent to prepare. Diff and impacted paths recorded in the scheduled review inventory.",
+          "run": "20261125T150415Z-e29f9d",
+          "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+        },
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
+          "app/src/mobile/java/com/nuvio/tv/mobile/MobileVod.kt": "100644 blob 8a61e86199b62f7156e5d3d1bff8571bc9b02da5"
+        },
+        "reviewed_head": "59095e8965825169485143463aabb051f8b1e60c"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 807f28aef62807c80755b7d60a7e5891156e4e4c",
         "app/src/mobile/java/com/nuvio/tv/mobile/MobileVod.kt": "100644 blob 8a61e86199b62f7156e5d3d1bff8571bc9b02da5"
       },
-      "reviewed_head": "59095e8965825169485143463aabb051f8b1e60c"
+      "reviewed_head": "5638f1357e526066f7c74b463c97bb575f6c50d9"
     },
     "f5b640bb43523c47e4fed5be92cdaf076aebbf59": {
       "outcome": "held",

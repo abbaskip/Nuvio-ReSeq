@@ -8370,6 +8370,226 @@
       "reason": "No independent merge resolution in git remerge-diff. Functional changes reviewed with their source commits.",
       "run": "20261125T150415Z-e29f9d",
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+    },
+    "87544aee2aa9b9699a765878f9f14f8d67c321bc": {
+      "outcome": "integrated",
+      "reason": "Classic HeroCarousel matched the upstream pre-fix focus behavior. Applied 2af35f98c; kept existing manual navigation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt": "100644 blob 501f3b9da2f00e54f671f5f12601881d51e3e73c"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "895209966824ed83bd6d1184c712eb1cc7831746": {
+      "outcome": "integrated",
+      "reason": "Adapted local ClearKey for add-on Media3 playback in cf301a4eb, preserving TVDB context, stream selection and the separate IPTV license handling.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/full/java/com/nuvio/tv/core/plugin/PluginRuntime.kt": "100644 blob 04227456b3060fe3afaa59de4f7612b65f50ba4d",
+        "app/src/main/java/com/nuvio/tv/data/local/StreamLinkCacheDataStore.kt": "100644 blob 743f67457a12b143c000f18f83e1a67028514437",
+        "app/src/main/java/com/nuvio/tv/data/mapper/StreamMapper.kt": "100644 blob 8277d9c2ebe8514b4881fb02b6083c6b960823c4",
+        "app/src/main/java/com/nuvio/tv/data/remote/dto/StreamResponseDto.kt": "100644 blob 79134bf79f0047522670dbdededdce18868010d7",
+        "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+        "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+        "app/src/main/java/com/nuvio/tv/domain/model/Stream.kt": "100644 blob 16db7a823ea548210172009b6a25508b2f133f01",
+        "app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt": "100644 blob 12665fe464327af231ae8eb6f46ea716f87de017",
+        "app/src/main/java/com/nuvio/tv/ui/navigation/Screen.kt": "100644 blob b048780b00ff3c21c5d9629b52fdfa026cb5d16d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/ClearKeyDrmSessionManager.kt": "100644 blob e3dfaf3a8936cde76a2061c105da764941dd4c08",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerNavigationArgs.kt": "100644 blob 7c26cdaec84e83205a9532845a1f7ec21b39e39b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerEngineFailover.kt": "100644 blob c4a247e87968e31e1758cba320d59d0656505da6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerServer.kt": "100644 blob f94a525655fd2723c19b23b6e2fbf942c3d61cff",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTorrent.kt": "100644 blob a1de58dbdd16a1bef3d4f7f204bb6834bd5b702f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTrackSelection.kt": "100644 blob ec1745a9ad26ed6a090babd59503ad172faf3d68",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerStreamRouteState.kt": "100644 blob 46abce9151aaef06c18e7ead52e71ffb28b77ca3",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 038d3a82818b4f8cf7dbeca33524c6f0cf209559",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be",
+        "app/src/test/java/com/nuvio/tv/domain/model/StreamClearKeysTest.kt": "100644 blob 97813b692aee6084d065b369840d11941692c325",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/ClearKeyDrmSessionManagerTest.kt": "100644 blob 4e816aa8196f471726844086aa37d204f7a16fce"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "c32f495ea010f6a7ad8a41b2e373563d867f7052": {
+      "outcome": "integrated",
+      "reason": "3deafe5fc carries the add-on key pairs into libmpv, keeping existing stream selection.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob b9e74407134a840a94d6bbeb456a5b721de3c036",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerEngineFailover.kt": "100644 blob c4a247e87968e31e1758cba320d59d0656505da6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob e70a6d8cd75390b5777c303ab936f525224b953d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 2a2a1897030c394f19c19bbfaed76af3783ed6be"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "2234825524037b54863f696e86cfbd3a794a0f9d": {
+      "outcome": "integrated",
+      "reason": "ad3585869 exercises libmpv local ClearKey demuxer options.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob b9e74407134a840a94d6bbeb456a5b721de3c036",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/ClearKeyLavfOptionsTest.kt": "100644 blob d0e8b19acb03023f0e766c83db45c126b502e193"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "3a40ffb117dc9829da13989975679edfbce38c0a": {
+      "outcome": "integrated",
+      "reason": "24570a2a9 includes add-on keys for guests following the host stream in Watch Party.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/party/PartyModels.kt": "100644 blob 74877d070ce7bd54ab293559edcda455b09b2c66",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerParty.kt": "100644 blob 0dbe76d3896b9cd833e93449070cb209e3a53f29",
+        "app/src/test/java/com/nuvio/tv/core/party/PartyStreamTest.kt": "100644 blob 5a8589cf5366b32849f7fc99bb4f13e8d6f5c352"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "3feea816de510a3147f1a4564bc6e6339bdc3feb": {
+      "outcome": "integrated",
+      "reason": "9307ee57f refreshes chapters on file changes and transient probe failure. Adapted to ReSeq MPV property observation and retained chapter visibility and Usenet reporting.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/MatroskaChapterLoader.kt": "100644 blob 0cfdf3afbc4f391fb967123fa47b57a1ab0a7915",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob b9e74407134a840a94d6bbeb456a5b721de3c036",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 5a8541cd5e809bca2d6832928ea81d589e282286",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerChapters.kt": "100644 blob 3d2bcc03c93ed09ef5b974351fb6e09267dea2f5",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerLifecycle.kt": "100644 blob daa1bf0a2f184ba5177c838b4065bbd3ee1d8d3b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob e70a6d8cd75390b5777c303ab936f525224b953d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpvEvents.kt": "100644 blob e7e4653d2de3497f28ff37fef5a3eb072d10b64d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob cda8bac7980da0bc492736ff0f19fbf2903ba41c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 675714523d70896e40e5acca436950df5915d835",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/MatroskaChapterLoaderTest.kt": "100644 blob b37168577d0b0449c71690ffc569422ef760ffbc",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerChaptersTest.kt": "100644 blob aa9b7411d3b7da32a0d44ea40484020a564bcd41"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "1f07d28e8650ceca792898666b6d528f0d589f81": {
+      "outcome": "integrated",
+      "reason": "46fae9e82 adds Hebrew ranking vocabulary for Direct Usenet.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/streams/StreamRanking.kt": "100644 blob 812c79de302b37212bb7c64473cd2872ded53562",
+        "app/src/main/java/com/nuvio/tv/core/streams/StreamRankingPresets.kt": "100644 blob 4f5243bb65f5ad0014d8755413dcf41814f5fc40"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "7ab33be7aa58e1c60da35e25da922019f591dca7": {
+      "outcome": "integrated",
+      "reason": "9cb3192b7 adds playback-time Dolby Vision L5 offset handling; paired with 4f0646b06 so enabling it remains a device-local choice.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/cpp/dovi_bridge.cpp": "100644 blob a6c501ea2034ed6e3a7c2b64b29803a018c03cf6",
+        "app/src/main/java/com/nuvio/tv/core/player/DolbyVisionExtractorsFactory.kt": "100644 blob b3ac50ea437185d6a17bba7f1b6e6eb4c0336c7d",
+        "app/src/main/java/com/nuvio/tv/core/player/DolbyVisionMatroskaTransformer.kt": "100644 blob 6870600c1ee4b2cf40cd3a7bd6e6ccd53c8b6030",
+        "app/src/main/java/com/nuvio/tv/core/player/DoviBridge.kt": "100644 blob 57788a8d89db5f4a13001d853f3b50a5042d8f2f",
+        "app/src/test/java/com/nuvio/tv/core/player/DolbyVisionLevel5SanitizationTest.kt": "100644 blob 2ea36fc145cd0ced31fffd70fa8811364dbb8b81"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "4d7bf07bd58181c43b81517f7cc7523b0aaeaf84": {
+      "outcome": "integrated",
+      "reason": "4f0646b06 exposes the L5 correction as an opt-in while retaining ReSeq decoder settings.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/settings/PlaybackSettingsOrganizationTest.kt": "100644 blob 8462ca14f52c264e180c5f9d446f8a510922a2bf",
+        "app/src/main/cpp/dovi_bridge.cpp": "100644 blob a6c501ea2034ed6e3a7c2b64b29803a018c03cf6",
+        "app/src/main/java/com/nuvio/tv/core/player/DolbyVisionExtractorsFactory.kt": "100644 blob b3ac50ea437185d6a17bba7f1b6e6eb4c0336c7d",
+        "app/src/main/java/com/nuvio/tv/core/player/DolbyVisionMatroskaTransformer.kt": "100644 blob 6870600c1ee4b2cf40cd3a7bd6e6ccd53c8b6030",
+        "app/src/main/java/com/nuvio/tv/core/player/DoviBridge.kt": "100644 blob 57788a8d89db5f4a13001d853f3b50a5042d8f2f",
+        "app/src/main/java/com/nuvio/tv/data/local/DeviceLocalPlayerPreferences.kt": "100644 blob 40a3f2c2e9becfc2e0b5e8fec50e9c16a59dfc9b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackSettingsScreen.kt": "100644 blob 2868aac58427d2d9a552127bc901e301297518d4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackSettingsSections.kt": "100644 blob 6057081610144a66ca63235bc6de2e44a94824b4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackSettingsViewModel.kt": "100644 blob b762ac4104cd4bab9d2002ab98d3d2ba6c0f1901",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackVideoSettings.kt": "100644 blob 10e329ca5188ac6223f3babe7e14102dac67bfa7",
+        "app/src/main/res/values-tr/strings.xml": "100644 blob 41169fa9826af4ecc5c3bd444071938fd111feea",
+        "app/src/main/res/values/strings.xml": "100644 blob 47233c8ec84b57f08082a791a4475a649948f33b",
+        "app/src/test/java/com/nuvio/tv/core/player/DolbyVisionLevel5SanitizationTest.kt": "100644 blob 2ea36fc145cd0ced31fffd70fa8811364dbb8b81",
+        "app/src/test/java/com/nuvio/tv/data/local/DeviceLocalPlayerPreferencesTest.kt": "100644 blob 4b9e1a777edafac2f1a89ced1e9b07ea9bec5244"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "3c14893c10c9bc067471a0b9b175b050b277f169": {
+      "outcome": "integrated",
+      "reason": "76bf4ab09 updates the torrent engine to 0.1.7 without replacing the ReSeq playback engine.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob bc1c065fbaf83b6c407793480762b19953687e2c",
+        "app/libs/lib-nuvio-engine-android-0.1.6.aar": null,
+        "app/libs/lib-nuvio-engine-android-0.1.7.aar": "100644 blob 9780e0a41016b7e413860ea53efadb96a3c3f9ea"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "3c8bf283e2bdea94f9cb355ddeb87c25ffc5cded": {
+      "outcome": "integrated",
+      "reason": "007da1711 adds an optional memory-only torrent cache. Persistent and no-persistent-cache choices remain available.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/torrent/TorrentEngineConfig.kt": "100644 blob 73701e57eacf3362f3acb7b3044d84101069f0d4",
+        "app/src/main/java/com/nuvio/tv/core/torrent/TorrentService.kt": "100644 blob 381b7f925cc6f81e5d33b8567ac96788ee6fd88b",
+        "app/src/main/java/com/nuvio/tv/core/torrent/TorrentSettings.kt": "100644 blob a937d256962c5fac6e734afeb2e3cf3843333f8e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackP2pSettings.kt": "100644 blob 4335768a900ee3e6164b09ca615f190cf63ede5f",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob b33798fe79bf56bcb9ec63eab9312c511a34cb87",
+        "app/src/main/res/values/strings.xml": "100644 blob 47233c8ec84b57f08082a791a4475a649948f33b",
+        "app/src/test/java/com/nuvio/tv/core/torrent/TorrentEngineConfigTest.kt": "100644 blob 85f95918149f79279a0b19590cd09ca6ebe66881"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "a0887f3476a625a2f50ebb26402477c52f3e55ee": {
+      "outcome": "integrated",
+      "reason": "787f67b88 integrates equal-priority indexer mixing and displayed-size ties into existing Direct Usenet search.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/server/UsenetRankingPhone.kt": "100644 blob 50f42e61892ae28bb0c127629087a51b204a2259",
+        "app/src/main/java/com/nuvio/tv/core/server/UsenetSourcesConfigServer.kt": "100644 blob 1e383e8494a48f94a1de659d88f7ccba9dbf1e54",
+        "app/src/main/java/com/nuvio/tv/core/streams/StreamRanking.kt": "100644 blob 812c79de302b37212bb7c64473cd2872ded53562",
+        "app/src/main/java/com/nuvio/tv/core/usenet/NewznabProtocol.kt": "100644 blob 657daab57d6b21afe396c62e5bd5f6069e960a6a",
+        "app/src/test/java/com/nuvio/tv/core/server/UsenetSourcesConfigServerTest.kt": "100644 blob 5a3ba343e572653b3ba579db33d30297e789a45c",
+        "app/src/test/java/com/nuvio/tv/core/streams/StreamRankingEngineTest.kt": "100644 blob 03bc4c7ad5a8c33c0edca1fcf23dbfebf94262d0",
+        "app/src/test/java/com/nuvio/tv/core/usenet/NewznabProtocolTest.kt": "100644 blob 7863fbf8c614cd4e3ebc22256960cc4e4cb7ec31"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "bfe4b93fee12588cccaab263f4ff89ff7640e5a0": {
+      "outcome": "integrated",
+      "reason": "25c211562 imports 14 compatible French strings after comparison with current resources; ReSeq-specific wording retained.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob a72eed2bf98110678341cce08f2c80c2ce97281e",
+        "app/src/main/res/values-fr/usenet_ranking.xml": "100644 blob 226ac1375a0422b70c63677260fce257bd9544f5"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "09cfe8c704e3e9a68400dc0ce727e9502bad88b8": {
+      "outcome": "integrated",
+      "reason": "25c211562 imports 86 compatible Hungarian strings after comparison with current resources; ReSeq-specific wording retained.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/res/values-hu/audio_sync_strings.xml": "100644 blob ae63c886479fda293927dffb57a40cffe4f4487d",
+        "app/src/main/res/values-hu/strings.xml": "100644 blob dbccdbf31d6277c223d1d2e741420c76c589c3a1",
+        "app/src/main/res/values-hu/strings_servers.xml": "100644 blob 99aabde82a8898e4789ebabd5b42d8231e3d00f9"
+      },
+      "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
     }
   }
 }

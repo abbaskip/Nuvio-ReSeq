@@ -3445,4 +3445,8 @@
         <item quantity="other">%d clip</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Mostra il titolo e l’anno sotto le locandine nelle righe della Home.</string>
+    <string name="audio_zero_dovi_l5_title">Ignora i metadati Dolby Vision delle bande nere (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Azzera gli scostamenti L5 dell’area attiva durante la riproduzione. Corregge le strisce scure o traslucide ai bordi delle bande nere nei file con metadati L5 errati.</string>
+    <string name="settings_p2p_cache_memory_only">Solo memoria</string>
+    <string name="settings_p2p_cache_memory_only_description">I dati del torrent rimangono nella RAM e non vengono scritti su disco. Tornando indietro vengono scaricati di nuovo.</string>
 </resources>

@@ -3550,4 +3550,8 @@
         <item quantity="other">%d clips</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Afficher le titre et l’année sous les affiches dans les rangées de l’accueil.</string>
+    <string name="audio_zero_dovi_l5_title">Ignorer les métadonnées Dolby Vision des bandes noires (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Remet à zéro les décalages de zone active L5 de Dolby Vision pendant la lecture. Corrige les liserés plus sombres ou translucides le long des bords des bandes noires sur les fichiers dont les métadonnées L5 sont erronées.</string>
+    <string name="settings_p2p_cache_memory_only">En mémoire uniquement</string>
+    <string name="settings_p2p_cache_memory_only_description">Les données de torrent restent en RAM et ne sont jamais écrites sur le stockage. Un retour arrière les télécharge de nouveau.</string>
 </resources>

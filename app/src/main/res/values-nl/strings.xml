@@ -3488,4 +3488,8 @@
         <item quantity="other">%d fragmenten</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Toon de titel en het jaar onder posters in de rijen op het startscherm.</string>
+    <string name="audio_zero_dovi_l5_title">Dolby Vision-letterboxmetadata negeren (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Zet de offsets van het actieve beeldgebied in Dolby Vision L5 op nul tijdens het afspelen. Verhelpt donkere of doorschijnende balken langs de letterboxranden bij bestanden met defecte L5-metadata.</string>
+    <string name="settings_p2p_cache_memory_only">Alleen geheugen</string>
+    <string name="settings_p2p_cache_memory_only_description">Torrentgegevens blijven in het RAM en worden nooit naar de opslag geschreven. Bij terugspoelen worden ze opnieuw gedownload.</string>
 </resources>

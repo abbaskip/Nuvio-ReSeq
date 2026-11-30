@@ -3297,4 +3297,8 @@
         <item quantity="other">%dটি ক্লিপ</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">হোম স্ক্রিনের সারিগুলিতে পোস্টারের নিচে নাম ও বছর দেখান।</string>
+    <string name="audio_zero_dovi_l5_title">Dolby Vision-এর কালো বারের মেটাডেটা উপেক্ষা করুন (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">চালানোর সময় L5 সক্রিয় এলাকার অফসেট শূন্য করে। ভুল L5 মেটাডেটার কারণে কালো বারের কিনারায় দেখা দেওয়া কালচে বা আধা স্বচ্ছ দাগ ঠিক করে।</string>
+    <string name="settings_p2p_cache_memory_only">শুধু মেমরি</string>
+    <string name="settings_p2p_cache_memory_only_description">টরেন্টের ডেটা শুধু RAM-এ থাকে, স্টোরেজে লেখা হয় না। পিছিয়ে গেলে আবার ডাউনলোড হয়।</string>
 </resources>

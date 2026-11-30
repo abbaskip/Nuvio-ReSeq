@@ -3510,4 +3510,8 @@
         <item quantity="other">%d クリップ</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">ホーム画面の各行でポスターの下にタイトルと年を表示します。</string>
+    <string name="audio_zero_dovi_l5_title">Dolby Vision の黒帯メタデータ（L5）を無視</string>
+    <string name="audio_zero_dovi_l5_sub">再生時に L5 の有効領域のオフセットをゼロにします。L5 メタデータに誤りがあるファイルで、黒帯の境界に出る暗い縞や半透明の縞を解消します。</string>
+    <string name="settings_p2p_cache_memory_only">メモリのみ</string>
+    <string name="settings_p2p_cache_memory_only_description">トレントのデータは RAM にのみ保持され、ストレージには書き込まれません。巻き戻すと再度ダウンロードします。</string>
 </resources>

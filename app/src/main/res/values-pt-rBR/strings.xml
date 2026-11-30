@@ -3503,4 +3503,8 @@
     <string name="episodes_last_watch_mdblist_pending">O registro de visualização foi removido deste dispositivo. Aguardando a confirmação do MDBList.</string>
     <string name="subtitle_style_customize_ass">Personalizar o estilo das legendas ASS/SSA</string>
     <string name="layout_modern_poster_labels_sub">Mostrar o título e o ano abaixo dos pôsteres nas fileiras da tela inicial.</string>
+    <string name="audio_zero_dovi_l5_title">Ignorar metadados das barras pretas do Dolby Vision (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Zera os deslocamentos da área ativa L5 durante a reprodução. Corrige faixas escuras ou translúcidas nas bordas das barras pretas em arquivos com metadados L5 incorretos.</string>
+    <string name="settings_p2p_cache_memory_only">Somente memória</string>
+    <string name="settings_p2p_cache_memory_only_description">Os dados do torrent ficam na RAM e não são gravados no armazenamento. Ao voltar no vídeo, os dados são baixados novamente.</string>
 </resources>

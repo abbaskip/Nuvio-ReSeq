@@ -2353,4 +2353,8 @@
         <item quantity="other">%d Clips</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Titel und Jahr unter den Postern in den Reihen der Startseite anzeigen.</string>
+    <string name="audio_zero_dovi_l5_title">Dolby-Vision-Metadaten für schwarze Balken ignorieren (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Setzt bei der Wiedergabe die L5-Versatzwerte des aktiven Bildbereichs auf null. Behebt dunkle oder durchscheinende Streifen am Rand der schwarzen Balken bei fehlerhaften L5-Metadaten.</string>
+    <string name="settings_p2p_cache_memory_only">Nur Arbeitsspeicher</string>
+    <string name="settings_p2p_cache_memory_only_description">Torrentdaten verbleiben im RAM und werden nicht auf den Datenträger geschrieben. Beim Zurückspulen werden sie erneut heruntergeladen.</string>
 </resources>

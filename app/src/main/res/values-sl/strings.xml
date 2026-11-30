@@ -2257,4 +2257,8 @@
         <item quantity="other">%d posnetkov</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Prikaži naslov in leto pod plakati v vrsticah na začetnem zaslonu.</string>
+    <string name="audio_zero_dovi_l5_title">Prezri metapodatke Dolby Vision za črne robove (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Med predvajanjem nastavi odmike aktivnega območja L5 na nič. Odpravi temne ali prosojne proge ob črnih robovih pri datotekah z napačnimi metapodatki L5.</string>
+    <string name="settings_p2p_cache_memory_only">Samo pomnilnik</string>
+    <string name="settings_p2p_cache_memory_only_description">Podatki torrenta ostanejo v pomnilniku RAM in se ne zapisujejo na disk. Pri previjanju nazaj se znova prenesejo.</string>
 </resources>

@@ -157,7 +157,7 @@ class SimklTrackingScrobblerTest {
             scrobbleResult(
                 outcome = SimklScrobbleOutcome.SCROBBLE,
                 progress = 95.0,
-                rewatchId = 4711L
+                rewatchId = 4711L, rewatchStatus = SimklRewatchStatus.ACTIVE
             )
         )
 
@@ -176,7 +176,7 @@ class SimklTrackingScrobblerTest {
             scrobbleResult(
                 outcome = SimklScrobbleOutcome.SCROBBLE,
                 progress = 95.0,
-                rewatchId = 4711L
+                rewatchId = 4711L, rewatchStatus = SimklRewatchStatus.COMPLETED
             )
         )
 
@@ -564,11 +564,23 @@ class SimklTrackingScrobblerTest {
         scrobbler.scrobble(TrackingScrobbleAction.STOP, event(progressPercent = 95.0))
         coVerify(exactly = 0) { mutationService.editReplayDate(any(), any()) }
 
-        accountAnswers(scrobbleResult(SimklScrobbleOutcome.SCROBBLE, 95.0,
-            rewatchStatus = SimklRewatchStatus.TOO_SOON))
-        scrobbler.scrobble(TrackingScrobbleAction.STOP, event(progressPercent = 95.0, playbackId = 43))
-        coVerify(exactly = 1) { mutationService.editReplayDate(any(), scope) }
+        for ((index, echoedSession) in listOf(null, 22L).withIndex()) {
+            accountAnswers(scrobbleResult(SimklScrobbleOutcome.SCROBBLE, 95.0,
+                rewatchStatus = SimklRewatchStatus.TOO_SOON, rewatchId = echoedSession))
+            scrobbler.scrobble(TrackingScrobbleAction.STOP, event(progressPercent = 95.0, playbackId = 43L + index))
+        }
+        coVerify(exactly = 2) { mutationService.editReplayDate(any(), scope) }
         coVerify(exactly = 0) { syncRepository.rememberEditedReplay(any(), any()) }
+    }
+
+    @Test
+    fun `a session ID on a refused movie stop does not consume the rewatch grant`() = runBlocking {
+        connect()
+        accountAnswers(scrobbleResult(SimklScrobbleOutcome.SCROBBLE, 95.0,
+            rewatchStatus = SimklRewatchStatus.TOO_SOON, rewatchId = 22))
+        scrobbler.scrobble(TrackingScrobbleAction.STOP,
+            event(progressPercent = 95.0, kind = TrackingMediaKind.MOVIE))
+        verify(exactly = 0) { consentRepository.releaseGrant(any()) }
     }
 
     private fun event(

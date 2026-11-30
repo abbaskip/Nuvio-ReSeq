@@ -129,12 +129,20 @@ class SimklTrackingScrobbler @Inject constructor(
         if (action != TrackingScrobbleAction.START) {
             syncRepository.commitScrobble(result)
         }
+        // Simkl can return the active session ID even when it refuses this particular watch.
+        val recordedSession = result.outcome == SimklScrobbleOutcome.SCROBBLE && when (result.rewatchStatus) {
+            SimklRewatchStatus.ACTIVE, SimklRewatchStatus.COMPLETED, SimklRewatchStatus.CLOSED -> true
+            else -> false
+        }
+        val editOriginalDate = when (result.rewatchStatus) {
+            SimklRewatchStatus.TOO_SOON, SimklRewatchStatus.PRO_REQUIRED -> true
+            null -> !recordRewatch && result.rewatchId == null
+            else -> false
+        }
         if (dateScope != null && syncRepository.state.value.profileId == dateScope.profileId &&
             action == TrackingScrobbleAction.STOP && playbackHadSession &&
             enrichedEvent.progressPercent >= completionThresholdPercent &&
-            result.outcome == SimklScrobbleOutcome.SCROBBLE && result.rewatchId == null &&
-            ((!recordRewatch && result.rewatchStatus == null) || result.rewatchStatus in
-                setOf(SimklRewatchStatus.TOO_SOON, SimklRewatchStatus.PRO_REQUIRED, SimklRewatchStatus.NOT_ELIGIBLE))) {
+            result.outcome == SimklScrobbleOutcome.SCROBBLE && editOriginalDate) {
             knownSnapshot.canonicalReplayDateEdit(enrichedEvent.media, completedAt)?.let { edit ->
                 replayDateWrites.record(enrichedEvent) {
                     val updated = mutationService.editReplayDate(edit.body, dateScope)
@@ -151,7 +159,7 @@ class SimklTrackingScrobbler @Inject constructor(
                 TRACKING_SCROBBLE_DIAGNOSTIC_TAG,
                 "simkl rewatch action=${action.wireValue} status=" +
                     "${result.rewatchStatus?.name?.lowercase() ?: "none"} " +
-                    "rewatching=${result.rewatchId != null}"
+                    "recordedSession=$recordedSession"
             )
         }
         // Simkl named the plan the account is on, and it is not the one this client had cached: every
@@ -174,7 +182,7 @@ class SimklTrackingScrobbler @Inject constructor(
             // A dismissal is for the playback it happened during: the playback has ended, so the
             // series may be asked about again the next time it plays.
             rewatchConsentRepository.clearDismissal(enrichedEvent.media)
-            if (result.rewatchId != null) {
+            if (recordedSession) {
                 // A rewatch was actually recorded, so the yes before the playback has done its job.
                 // For a movie this is the only release it gets, since movie sessions are never read.
                 // A show keeps the grant until a running session is seen above: its session only

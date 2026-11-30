@@ -73,7 +73,8 @@ class SimklRewatchPlanLoadTest {
 
         coVerifyOrder {
             fixture.authRepository.ensurePlanLoaded()
-            fixture.engine.synchronize(any())
+            if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") fixture.engine.reloadHistory()
+            else fixture.engine.synchronize(any())
         }
     }
 
@@ -83,7 +84,7 @@ class SimklRewatchPlanLoadTest {
 
         fixture.repository.refresh(TrackingRefreshIntent.USER_INITIATED)
 
-        coVerify(exactly = 1) { fixture.engine.synchronize(any()) }
+        fixture.verifyManualRefresh()
         coVerify(exactly = 0) { fixture.authRepository.ensurePlanLoaded() }
     }
 
@@ -93,13 +94,20 @@ class SimklRewatchPlanLoadTest {
 
         fixture.repository.refresh(TrackingRefreshIntent.USER_INITIATED)
 
-        coVerify(exactly = 1) { fixture.engine.synchronize(any()) }
+        fixture.verifyManualRefresh()
         coVerify(exactly = 0) { fixture.authRepository.ensurePlanLoaded() }
     }
 
     private class Fixture(mode: SimklRewatchMode, accountType: String?) {
+        fun verifyManualRefresh() {
+            coVerify(exactly = 1) {
+                if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") engine.reloadHistory()
+                else engine.synchronize(any())
+            }
+        }
         val engine = mockk<SimklSyncEngine>().also { engine ->
             coEvery { engine.synchronize(any()) } answers { firstArg() }
+            coEvery { engine.reloadHistory() } returns SimklSyncSnapshot()
         }
         val authRepository = mockk<SimklAuthRepository>(relaxed = true)
         private val settingsDataStore = TraktSettingsDataStore(

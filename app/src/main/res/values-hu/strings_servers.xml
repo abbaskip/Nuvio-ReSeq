@@ -12,7 +12,7 @@
     <string name="servers_username">Felhasználónév</string>
     <string name="servers_password">Jelszó</string>
     <string name="servers_connect">Csatlakozás</string>
-    <string name="servers_connecting">Csatlakozás…</string>
+    <string name="servers_connecting">Csatlakozás...</string>
     <string name="servers_libraries">Könyvtárak</string>
     <string name="servers_libraries_description">A kiválasztott könyvtárak megjelennek a kezdőlap soraiban, a keresésben és a streamtalálatok között.</string>
     <string name="servers_no_libraries">Ennek a felhasználónak nincs elérhető film- vagy sorozatkönyvtára.</string>
@@ -60,14 +60,14 @@
     <string name="servers_failure_remote_playback">A Plex csak Plex Pass vagy Remote Watch Pass segítségével engedélyezi a lejátszást erről a szerverről az otthoni hálózaton kívül.</string>
     <string name="plex_add_description">Jelentkezzen be egy kóddal a plex.tv/link címen.</string>
     <string name="plex_sign_in_subtitle">Kapcsolja össze ezt a tévét Plex-fiókjával. Plex jelszava itt soha nem kerül megadásra.</string>
-    <string name="servers_code_starting">Kód lekérése…</string>
+    <string name="servers_code_starting">Kód lekérése...</string>
     <string name="plex_code_instructions">Telefonján vagy számítógépén nyissa meg a %1$s-et, jelentkezzen be a Plex-be, és írja be ezt a kódot.</string>
-    <string name="plex_code_waiting">Várakozás a kód megadására…</string>
+    <string name="plex_code_waiting">Várakozás a kód megadására...</string>
     <string name="servers_code_expired">Ez a kód lejárt.</string>
     <string name="servers_new_code">Új kód</string>
     <string name="plex_servers_title">Válasszon egy szervert</string>
     <string name="plex_servers_subtitle">Ön %1$s néven van bejelentkezve a Plex-be.</string>
-    <string name="plex_servers_finding">Szerverek keresése…</string>
+    <string name="plex_servers_finding">Szerverek keresése...</string>
     <string name="plex_servers_checking">Az egyes szerverek elérhetőségének ellenőrzése…</string>
     <string name="plex_servers_none">Nem Plex Media Server érhető el ehhez a fiókhoz.</string>
     <string name="plex_server_owned">A szervered</string>
@@ -86,7 +86,7 @@
     <string name="servers_pin_title">PIN: %1$s</string>
     <string name="servers_pin_hint">PIN</string>
     <string name="servers_pin_wrong">Hibás PIN. Próbáld újra.</string>
-    <string name="servers_signing_in">Bejelentkezés…</string>
+    <string name="servers_signing_in">Bejelentkezés...</string>
     <string name="silo_add_description">Jelentkezzen be kóddal vagy Silo fiókjával.</string>
     <string name="silo_address_subtitle">Írja be a szerver címét, amellyel megnyitja a Silo-et egy böngészőben.</string>
     <string name="silo_address_hint">https://silo.example.com</string>

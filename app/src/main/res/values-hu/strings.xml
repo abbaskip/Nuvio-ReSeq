@@ -311,7 +311,7 @@
     <string name="detail_lists_fallback">Listák</string>
     <string name="detail_lists_subtitle">Válaszd ki, melyik listába kerüljön be ez a tartalom.</string>
     <string name="action_save">Mentés</string>
-    <string name="action_saving">Mentés\u2026</string>
+    <string name="action_saving">Mentés...</string>
 
     <string name="appearance_language">Alkalmazás nyelve</string>
     <string name="appearance_language_subtitle">Rendszernyelv felülbírálása</string>
@@ -499,7 +499,7 @@
     <string name="tracking_status_waiting">Várakozás jóváhagyásra</string>
     <string name="tracking_status_connecting">Csatlakozás</string>
     <string name="tracking_finish_connection">Kapcsolat jóváhagyásának befejezése</string>
-    <string name="tracking_connecting_provider">%1$s csatlakoztatása folyamatban…</string>
+    <string name="tracking_connecting_provider">%1$s csatlakoztatása folyamatban...</string>
     <string name="tracking_watch_progress_dialog_subtitle">Válaszd ki, melyik szolgáltatás adja meg, hol hagytad abba a lejátszást, és mi kerüljön a Megtekintés folytatása sorba. A lejátszási adatokat minden csatlakoztatott szolgáltatás megkapja.</string>
     <string name="tracking_library_source_dialog_subtitle">Válaszd ki a Könyvtár adatforrását. A lejátszási adatokat minden csatlakoztatott szolgáltatás megkapja.</string>
     <string name="tracking_trakt_progress_required">Akkor érhető el, ha a Trakt a megtekintési előrehaladás forrása</string>
@@ -531,7 +531,7 @@
     <string name="essential_stream_selection_subtitle">Válassz kézzel, vagy játszd le automatikusan az első elérhető streamet.</string>
     <string name="essential_autoplay_next_episode">Következő epizód automatikus lejátszása</string>
     <string name="essential_autoplay_next_episode_subtitle">A stream befejezése után lépj a következő epizódra.</string>
-    <string name="external_auto_next_loading">Következő epizód betöltése…</string>
+    <string name="external_auto_next_loading">Következő epizód betöltése...</string>
     <string name="essential_p2p_streams">P2P streamek</string>
     <string name="essential_p2p_streams_subtitle">Peer-to-peer stream források engedélyezése.</string>
     <string name="essential_subtitle_language_subtitle">Előnyben részesített felirat nyelv.</string>
@@ -644,7 +644,7 @@
     <string name="account_stat_plugins">bővítmény</string>
     <string name="account_stat_library">könyvtár</string>
     <string name="account_stat_progress">folyamatban</string>
-    <string name="account_stat_watched">megnézve</string>
+    <string name="account_stat_watched">megtekintett</string>
     <string name="settings_integrations_section">Integrációk</string>
     <string name="settings_integrations_section_subtitle">Elérhető integrációk kezelése</string>
     <string name="settings_tmdb_subtitle">Metaadat-bővítés beállításai</string>
@@ -658,7 +658,7 @@
     <string name="cd_increase">Növelés</string>
     <string name="action_cancel">Mégse</string>
     <string name="action_switch">Váltás</string>
-    <string name="action_apply">Alkalmaz</string>
+    <string name="action_apply">Alkalmazás</string>
     <string name="sub_opacity">Átlátszatlanság</string>
     <string name="action_none">Nincs</string>
     <string name="action_back">Vissza</string>
@@ -682,8 +682,8 @@
     <string name="supporter_membership_view">Tagság megtekintése</string>
     <string name="supporter_membership_manage">Tagság kezelése</string>
     <string name="supporter_membership_refresh">Frissítés</string>
-    <string name="supporter_membership_refreshing">Frissítés…</string>
-    <string name="supporter_membership_loading">Tagság betöltése…</string>
+    <string name="supporter_membership_refreshing">Frissítés...</string>
+    <string name="supporter_membership_loading">Tagság betöltése...</string>
     <string name="supporter_membership_unable_load">A tagsági státusz nem tölthető be. Kérjük, próbáld újra.</string>
     <string name="supporter_membership_you_are">A státuszod:</string>
     <string name="supporter_membership_thank_you">Köszönjük!</string>
@@ -700,7 +700,7 @@
     <string name="supporters_tab">Támogatók</string>
     <string name="sponsors_tab">Szponzorok</string>
     <string name="contributors_tab">Közreműködők</string>
-    <string name="supporters_loading">Támogatók betöltése\u2026</string>
+    <string name="supporters_loading">Támogatók betöltése...</string>
     <string name="supporters_empty">Még nincsenek támogatók.</string>
     <string name="supporters_error_title">A támogatók betöltése sikertelen</string>
     <string name="supporters_no_message">Nem érkezett üzenet.</string>
@@ -709,13 +709,13 @@
     <string name="supporters_since">A Nuvio támogatója %1$s óta</string>
     <string name="supporters_since_unknown">A Nuvio büszke támogatója</string>
     <string name="supporters_open_donations">Támogatási oldal megnyitása</string>
-    <string name="sponsors_loading">Szponzorok betöltése…</string>
+    <string name="sponsors_loading">Szponzorok betöltése...</string>
     <string name="sponsors_empty">Még nincsenek szponzorok.</string>
     <string name="sponsors_error_title">A szponzorok betöltése sikertelen</string>
     <string name="sponsors_detail_copy">A szponzorok a fejlesztés különböző területeinek támogatásával segítenek előrevinni a Nuviót.</string>
     <string name="sponsors_channel_unavailable">A szponzorációs csatorna nem érhető el.</string>
     <string name="sponsors_open_channel">Szponzorációs csatorna megnyitása</string>
-    <string name="contributors_loading">GitHub közreműködők betöltése\u2026</string>
+    <string name="contributors_loading">GitHub közreműködők betöltése...</string>
     <string name="contributors_empty">Még nincsenek közreműködők.</string>
     <string name="contributors_error_title">A közreműködők betöltése sikertelen</string>
     <string name="contributors_total_contributions">Összesen %1$d hozzájárulás</string>
@@ -830,11 +830,11 @@
     <string name="audio_night_mode_value">Éjszakai mód: %1$s</string>
     <string name="audio_night_mode_off">Ki</string>
     <string name="audio_night_mode_light">Enyhe</string>
-    <string name="audio_night_mode_light_desc">Enyhe erősítés, legfeljebb +6 dB</string>
+    <string name="audio_night_mode_light_desc">Finom kiemelés, legfeljebb +6 dB</string>
     <string name="audio_night_mode_medium">Közepes</string>
-    <string name="audio_night_mode_medium_desc">A párbeszédek jól hallható erősítése, legfeljebb +10 dB</string>
+    <string name="audio_night_mode_medium_desc">Jól érthető párbeszéd, legfeljebb +10 dB</string>
     <string name="audio_night_mode_strong">Erős</string>
-    <string name="audio_night_mode_strong_desc">Legfeljebb +15 dB, késő esti megtekintéshez, alacsony hangerőn</string>
+    <string name="audio_night_mode_strong_desc">Legfeljebb +15 dB, késő esti nézéshez alacsony hangerőn</string>
     <string name="audio_remember_delay_per_device">Hangkésleltetés megjegyzése eszközönként</string>
     <string name="audio_remember_delay_per_device_sub">Menti és visszaállítja a lejátszón belüli hangkésleltetést az aktuális hangkimenethez</string>
     <string name="audio_advanced_section">Speciális hangbeállítások</string>
@@ -1219,7 +1219,7 @@
     <string name="web_custom_poster_error_connection">Kapcsolódási hiba</string>
     <string name="web_custom_poster_current">Jelenlegi:</string>
     <string name="web_custom_poster_none">Nincs megadva URL-minta</string>
-    <string name="web_custom_poster_loading">Betöltés…</string>
+    <string name="web_custom_poster_loading">Betöltés...</string>
     <string name="web_custom_poster_placeholders_info">Helyőrzők: a {id} minden elérhető tartalomazonosítót továbbít. A {imdb_id}, {tmdb_id}, {tvdb_id}, {kitsu_id} egyetlen azonosítótípust céloz; ha nem elérhető, az eredeti poszter marad. A {imdb_id|tmdb_id|kitsu_id} felsorolja a támogatott azonosítótípusokat; a megfelelő lesz használva, egyébként az eredeti poszter marad. A helyőrzőt a ? jellel teheted opcionálissá, ilyenkor kihagyás helyett üres értéket kap: {imdb_id?}. További helyőrzők: {id_type}, {typed_id}, {type}, {shape}.</string>
     <string name="mdblist_name">MDBList</string>
     <string name="mdblist_tracking_description">Megtekintési előzmények és lejátszási előrehaladás szinkronizálása az eszközök között</string>
@@ -1229,7 +1229,7 @@
     <string name="mdblist_awaiting_instruction">Olvasd be a QR-kódot, vagy írd be ezt a kódot az alábbi címen.</string>
     <string name="mdblist_qr_description">QR-kód az MDBList-fiókod csatlakoztatásához</string>
     <string name="mdblist_status_enter_code">Hagyd jóvá a kapcsolatot az MDBList-fiókodban.</string>
-    <string name="mdblist_status_syncing">Megtekintési előzmények és lejátszási előrehaladás szinkronizálása…</string>
+    <string name="mdblist_status_syncing">Megtekintési előzmények és lejátszási előrehaladás szinkronizálása...</string>
     <string name="mdblist_last_synced">Utoljára szinkronizálva: %1$s</string>
     <string name="mdblist_disconnect_title">Leválasztod az MDBList-fiókot?</string>
     <string name="mdblist_disconnect_subtitle">Leválasztás után ez a profil nem küld több megtekintési adatot. Az MDBList-előzményeid megmaradnak.</string>
@@ -1398,7 +1398,7 @@
     <string name="debrid_stream_encodes_preferred">Preferált kódekek</string>
     <string name="debrid_stream_encodes_required">Kötelező kódekek</string>
     <string name="debrid_stream_encodes_excluded">Kizárt kódekek</string>
-    <string name="debrid_stream_languages_preferred">Előnyben részesített nyelvek</string>
+    <string name="debrid_stream_languages_preferred">Preferált nyelvek</string>
     <string name="debrid_stream_languages_required">Kötelező nyelvek</string>
     <string name="debrid_stream_languages_excluded">Kizárt nyelvek</string>
     <string name="debrid_stream_release_groups_required">Kötelező kiadói csoportok (Release groups)</string>
@@ -1499,15 +1499,15 @@
     <string name="trakt_connected_as">Csatlakoztatva %1$s néven</string>
     <string name="trakt_account_login">Fiókbejelentkezés</string>
     <string name="trakt_awaiting_instruction">Látogass el a trakt.tv/activate oldalra, és írd be ezt a kódot:</string>
-    <string name="trakt_waiting_approval">Várakozás a jóváhagyásra…</string>
-    <string name="qr_login_approved">Sikeres jóváhagyás. Bejelentkezés befejezése\u2026</string>
-    <string name="qr_login_pending">Várakozás a telefonos jóváhagyásra\u2026</string>
+    <string name="trakt_waiting_approval">Várakozás a jóváhagyásra...</string>
+    <string name="qr_login_approved">Sikeres jóváhagyás. Bejelentkezés befejezése...</string>
+    <string name="qr_login_pending">Várakozás a telefonos jóváhagyásra...</string>
     <string name="qr_login_expired">A QR-kód lejárt. Kérj új kódot.</string>
     <string name="qr_login_preparing">QR bejelentkezés előkészítése...</string>
     <string name="qr_login_device_auth_failed">Nem sikerült az eszköz hitelesítése</string>
     <string name="qr_login_scan_prompt">Szkenneld be a QR-kódot és jelentkezz be a telefonodon</string>
     <string name="qr_login_start_failed">A QR bejelentkezés indítása sikertelen</string>
-    <string name="qr_login_signing_in">Bejelentkezés…</string>
+    <string name="qr_login_signing_in">Bejelentkezés...</string>
     <string name="qr_login_success">Sikeres bejelentkezés</string>
     <string name="qr_login_exchange_failed">Nem sikerült befejezni a QR-kódos bejelentkezést</string>
     <string name="trakt_code_expires">A kód %1$s múlva lejár</string>
@@ -1601,7 +1601,7 @@
     <string name="debug_manual_signin_subtitle">Bejelentkezés e-maillel és jelszóval (Supabase hitelesítés)</string>
     <string name="debug_email_placeholder">E-mail</string>
     <string name="debug_password_placeholder">Jelszó</string>
-    <string name="debug_signing_in">Bejelentkezés\u2026</string>
+    <string name="debug_signing_in">Bejelentkezés...</string>
     <string name="debug_sign_in">Bejelentkezés</string>
     <string name="debug_error_dialog_title">Lejátszási hiba</string>
     <string name="debug_error_dialog_subtitle">Hiba történt a lejátszás során.\n\nHiba: Szimulált teszthiba – ez nem valódi összeomlás. A forrás HTTP 503 (Service Unavailable) kódot küldött.</string>
@@ -1611,7 +1611,7 @@
     <string name="debug_generate_library_subtitle">Véletlenszerű filmek és sorozatok hozzáadása a könyvtárhoz tesztelés céljából</string>
     <string name="debug_generate_library_placeholder">Elemek száma</string>
     <string name="debug_generate_library_button">Generálás</string>
-    <string name="debug_generating_library">Generálás\u2026</string>
+    <string name="debug_generating_library">Generálás...</string>
 
     <string name="profile_title">Profilok</string>
     <string name="profile_subtitle">Fiókhoz tartozó felhasználói profilok kezelése</string>
@@ -1630,7 +1630,7 @@
     <string name="profile_avatar_color">Avatar színe</string>
     <string name="profile_use_primary_addons">Elsődleges profil kiegészítőinek használata</string>
     <string name="profile_use_primary_plugins">Elsődleges profil bővítményeinek használata</string>
-    <string name="profile_creating">Létrehozás\u2026</string>
+    <string name="profile_creating">Létrehozás...</string>
     <string name="profile_create_btn">Létrehozás</string>
     <string name="profile_confirm">Megerősítés</string>
     <string name="profile_delete">Törlés</string>
@@ -1667,7 +1667,7 @@
     <string name="profile_copy_settings_subtitle">Válassz forrásprofilt. A támogatott TV-beállításait egyszeri másolással átveszi ez a profil a jelenlegi beállításai helyett.</string>
     <string name="profile_copy_settings_from">Másolás innen</string>
     <string name="profile_copy_settings_action">Beállítások másolása</string>
-    <string name="profile_copy_settings_copying">Másolás…</string>
+    <string name="profile_copy_settings_copying">Másolás...</string>
     <string name="profile_copy_settings_apply">Alkalmazás</string>
     <string name="profile_copy_settings_credentials_off">API-kulcsok: másolás nélkül</string>
     <string name="profile_copy_settings_credentials_on">API-kulcsok: a hiányzók másolása</string>
@@ -1692,7 +1692,7 @@
     <string name="profile_pin_save">PIN mentése</string>
     <string name="profile_pin_unlock_title">%1$s feloldása</string>
     <string name="profile_pin_unlock_subtitle">A folytatáshoz add meg a 4 jegyű PIN-kódot.</string>
-    <string name="profile_pin_verifying">Ellenőrzés\u2026</string>
+    <string name="profile_pin_verifying">Ellenőrzés...</string>
     <string name="profile_pin_unlock_action">Feloldás</string>
     <string name="profile_pin_overlay_unlock_heading">Add meg a PIN-kódot a belépéshez (%1$s).</string>
     <string name="profile_pin_overlay_set_heading">Hozz létre egy 4 jegyű PIN-kódot a következőhöz: %1$s.</string>
@@ -1781,7 +1781,7 @@
     <string name="stream_retry">Újra</string>
     <string name="stream_no_streams">Nem találhatók streamek</string>
     <string name="stream_no_streams_hint">Próbálj meg több kiegészítőt telepíteni a források kereséséhez</string>
-    <string name="stream_finding_source">Forrás keresése…</string>
+    <string name="stream_finding_source">Forrás keresése...</string>
     <string name="debrid_resolving_stream">Debrid-stream feloldása</string>
     <string name="debrid_stale_stream">Ez a Debrid eredmény lejárt. Streamek frissítése.</string>
     <string name="debrid_missing_api_key">Adj hozzá egy Debrid API-kulcsot a Beállításokban.</string>
@@ -1815,7 +1815,7 @@
     <string name="settings_p2p_clear_cache_title">Torrent-gyorsítótár törlése</string>
     <string name="settings_p2p_clear_cache_usage">Használt tárhely: %1$s</string>
     <string name="settings_p2p_clear_cache_usage_pending">A foglalt tárhelyet a P2P indítása után mérjük. Válaszd ki a gyorsítótár törléséhez</string>
-    <string name="settings_p2p_clear_cache_clearing">Inaktív torrentadatok törlése…</string>
+    <string name="settings_p2p_clear_cache_clearing">Inaktív torrentadatok törlése...</string>
     <string name="settings_p2p_clear_cache_playback_active">A gyorsítótár törlése előtt állítsd le a P2P-lejátszást</string>
     <string name="settings_p2p_clear_cache_done">%1$s inaktív torrentadat törölve</string>
     <string name="settings_p2p_clear_cache_failed">Nem sikerült törölni a torrent-gyorsítótárat</string>
@@ -1829,20 +1829,20 @@
     <string name="stream_episode_label">S%1$d E%2$d</string>
 
     <string name="player_no_external_player">Nem található külső lejátszó</string>
-    <string name="player_loading_preparing">Stream előkészítése…</string>
-    <string name="player_loading_detecting_format">Stream formátumának észlelése…</string>
-    <string name="external_player_loading_skip_segments">Átugrandó szakaszok betöltése…</string>
-    <string name="player_loading_subtitles">Feliratok lekérése…</string>
-    <string name="player_loading_subtitles_from">Feliratok lekérése %1$d kiegészítőből…</string>
-    <string name="player_loading_subtitles_progress">Feliratok lekérése… (%1$d / %2$d)</string>
+    <string name="player_loading_preparing">Stream előkészítése...</string>
+    <string name="player_loading_detecting_format">Stream formátumának észlelése...</string>
+    <string name="external_player_loading_skip_segments">Átugrandó szakaszok betöltése...</string>
+    <string name="player_loading_subtitles">Feliratok lekérése...</string>
+    <string name="player_loading_subtitles_from">Feliratok lekérése %1$d kiegészítőből...</string>
+    <string name="player_loading_subtitles_progress">Feliratok lekérése... (%1$d / %2$d)</string>
     <string name="player_loading_subtitles_addon">Feliratok: %1$s (%2$d / %3$d)</string>
-    <string name="player_loading_building">Lejátszó előkészítése…</string>
-    <string name="player_loading_starting">Stream indítása…</string>
-    <string name="player_loading_buffering">Pufferelés…</string>
-    <string name="player_loading_fallback_pcm_audio">Hangsáv inicializálása sikertelen - váltás PCM hangra…</string>
-    <string name="player_loading_fallback_hevc_decoder">Dekóder inicializálása sikertelen - váltás HEVC dekódolóra…</string>
+    <string name="player_loading_building">Lejátszó előkészítése...</string>
+    <string name="player_loading_starting">Stream indítása...</string>
+    <string name="player_loading_buffering">Pufferelés...</string>
+    <string name="player_loading_fallback_pcm_audio">Hangsáv inicializálása sikertelen - váltás PCM hangra...</string>
+    <string name="player_loading_fallback_hevc_decoder">Dekóder inicializálása sikertelen - váltás HEVC dekódolóra...</string>
     <string name="player_engine_switching_title">Lejátszó motor váltása</string>
-    <string name="player_engine_switching_message">Sikertelen indítás. Váltás erre: %1$s…</string>
+    <string name="player_engine_switching_message">Sikertelen indítás. Váltás erre: %1$s...</string>
     <string name="player_engine_switching_manual_message">Váltás erre: %1$s...</string>
     <string name="player_engine_switch_title">Váltás erre: %1$s?</string>
     <string name="player_engine_switch_message">A videó az aktuális pozíciótól újratöltődik.</string>
@@ -1854,11 +1854,11 @@
     <string name="subtitle_timing_select_addon_first">Először válassz egy kiegészítőből származó feliratsávot.</string>
     <string name="subtitle_auto_sync_select_addon_track">Az automatikus szinkronizáláshoz válassz egy kiegészítőből származó feliratsávot.</string>
     <string name="subtitle_auto_sync_applied">Szinkronizálva: %1$s</string>
-    <string name="subtitle_timing_loading">Feliratsorok betöltése…</string>
+    <string name="subtitle_timing_loading">Feliratsorok betöltése...</string>
     <string name="subtitle_timing_no_lines_found">Nem találhatók feliratsorok ezen a ponton.</string>
     <string name="subtitle_timing_press_back_cancel">Nyomd meg a Vissza gombot a megszakításhoz</string>
     <string name="subtitle_timing_captured_at">Rögzítve: %1$s</string>
-    <string name="subtitle_timing_capturing">Rögzítés…</string>
+    <string name="subtitle_timing_capturing">Rögzítés...</string>
 
     <!-- ParentalGuideOverlay -->
     <string name="parental_nudity">Meztelenség</string>
@@ -2017,7 +2017,7 @@
 
     <!-- PostPlayOverlay -->
     <string name="next_episode_label">Következő epizód</string>
-    <string name="next_episode_finding_source">Forrás keresése\u2026</string>
+    <string name="next_episode_finding_source">Forrás keresése...</string>
     <string name="next_episode_playing_via">Lejátszás %2$d mp múlva innen: %1$s</string>
     <string name="next_episode_play">Lejátszás</string>
     <string name="player_next_episode_prompt_title">Folytatod a megtekintést?</string>
@@ -2067,7 +2067,7 @@
     <string name="search_no_results_subtitle">Próbálkozz más kulcsszavakkal</string>
     <string name="search_error_no_catalogs">Nincsenek kereshető katalógusok a telepített kiegészítőkben</string>
 
-    <string name="library_syncing">Trakt könyvtár szinkronizálása\u2026</string>
+    <string name="library_syncing">Trakt könyvtár szinkronizálása...</string>
     <string name="library_title">Könyvtár</string>
     <string name="library_filter_list">Lista</string>
     <string name="library_filter_type">Típus</string>
@@ -2156,7 +2156,7 @@
     <string name="library_status_on_hold">Félretéve</string>
     <string name="library_status_completed">Befejezve</string>
     <string name="library_status_dropped">Félbehagyva</string>
-    <string name="library_syncing_library">Könyvtár szinkronizálása\u2026</string>
+    <string name="library_syncing_library">Könyvtár szinkronizálása...</string>
     <string name="library_type_all">Összes</string>
     <string name="library_empty_trakt_not_auth_title">A Trakt nincs csatlakoztatva</string>
     <string name="library_empty_trakt_not_auth_subtitle">Csatlakoztasd a Trakt-fiókodat a Beállításokban a Trakt-könyvtárad megtekintéséhez</string>
@@ -2165,7 +2165,7 @@
     <string name="library_list_create_dialog_title">Lista létrehozása</string>
     <string name="library_list_edit_dialog_title">Lista szerkesztése</string>
     <string name="library_sync_btn">Szinkronizálás</string>
-    <string name="library_syncing_btn">Szinkronizálás\u2026</string>
+    <string name="library_syncing_btn">Szinkronizálás...</string>
     <string name="cloud_library_connect_action">Fiók csatlakoztatása</string>
     <string name="cloud_library_connect_message">Csatlakoztass egy fiókot a Csatlakoztatott szolgáltatások beállításainál, hogy böngészhesd a felhőkönyvtáradban lévő lejátszható fájlokat.</string>
     <string name="cloud_library_connect_title">Nincs csatlakoztatott felhőtárhely-fiók</string>
@@ -2180,7 +2180,7 @@
     <string name="cloud_library_no_files_title">Nincsenek lejátszható fájlok</string>
     <string name="cloud_library_no_playable_files">Nincsenek lejátszható fájlok</string>
     <string name="cloud_library_one_playable_file">1 lejátszható fájl</string>
-    <string name="cloud_library_opening">Megnyitás…</string>
+    <string name="cloud_library_opening">Megnyitás...</string>
     <string name="cloud_library_play_failed">Nem sikerült lejátszani ezt a felhőfájlt.</string>
     <string name="cloud_library_play_file">Fájl lejátszása</string>
     <string name="cloud_library_playable_file_count">%1$d lejátszható fájl</string>
@@ -2202,7 +2202,7 @@
     <string name="cloud_library_error_disabled">A Felhőkönyvtár le van tiltva.</string>
 
     <!-- AccountSettingsContent -->
-    <string name="account_loading">Betöltés\u2026</string>
+    <string name="account_loading">Betöltés...</string>
     <string name="account_sync_description">Könyvtár, megtekintési előzmények, bővítmények és beépülő modulok szinkronizálása az eszközök között.</string>
     <string name="account_sync_restart_note">A szinkronizálás nem valós idejű az aktív eszközök között. Indítsd újra ezt az eszközt bejelentkezés után, vagy ha máshol végzett módosításokat szeretnél érvényesíteni.</string>
     <string name="account_signin_qr_title">Bejelentkezés QR-kóddal</string>
@@ -2211,7 +2211,7 @@
     <string name="account_signin_email_subtitle">Add meg a saját üzemeltetésű szerveren lévő fiókod e-mail címét és jelszavát</string>
     <string name="account_signed_in_label">Bejelentkezve</string>
     <string name="account_total_label">Összesen</string>
-    <string name="account_loading_sync">Szinkronizálási adatok betöltése\u2026</string>
+    <string name="account_loading_sync">Szinkronizálási adatok betöltése...</string>
     <string name="account_sign_out">Kijelentkezés</string>
     <string name="account_sign_out_confirm_title">Kijelentkezel?</string>
     <string name="account_sign_out_confirm_subtitle">Újra be kell majd jelentkezned, hogy a könyvtár, a megtekintési állapot, a bővítmények és a beépülő modulok szinkronizálódjanak ezen az eszközön.</string>
@@ -2232,7 +2232,7 @@
     <string name="auth_email_placeholder">E-mail cím</string>
     <string name="auth_password_placeholder">Jelszó</string>
     <string name="auth_email_sign_in">Bejelentkezés</string>
-    <string name="auth_email_signing_in">Bejelentkezés\u2026</string>
+    <string name="auth_email_signing_in">Bejelentkezés...</string>
     <string name="server_options_content_description">Szerverbeállítások</string>
     <string name="server_options_connect_custom">Csatlakozás egyéni szerverhez</string>
     <string name="server_options_change_custom">Csatlakozás másik szerverhez</string>
@@ -2241,7 +2241,7 @@
     <string name="custom_server_description">Add meg a szerver rendszergazdája által megadott Backend URL-t.</string>
     <string name="custom_server_url_placeholder">https://backend.example.com</string>
     <string name="custom_server_check">Szerver ellenőrzése</string>
-    <string name="custom_server_checking">Ellenőrzés\u2026</string>
+    <string name="custom_server_checking">Ellenőrzés...</string>
     <string name="custom_server_review_title">Egyéni szerver áttekintése</string>
     <string name="custom_server_review_description">A felderítési dokumentum érvényes. A csatlakozással kijelentkezel a jelenlegi szerverről, és az alkalmazás újraindul. Erősítsd meg, hogy a szerver a sajátod, vagy megbízol benne.</string>
     <string name="custom_server_verified_label">Felderített backend</string>
@@ -2254,7 +2254,7 @@
     <string name="custom_server_warning_private">Ez egy privát hálózati szervernek tűnik, de az alkalmazás így sem tudja ellenőrizni, ki üzemelteti.</string>
     <string name="custom_server_warning_credentials">A szerver üzemeltetője megkaphatja a fiókod hitelesítési adatait, és hozzáférhet a szerveren keresztül szinkronizált adatokhoz.</string>
     <string name="custom_server_trust_action">Megbízom ebben a szerverben</string>
-    <string name="custom_server_switching">Váltás\u2026</string>
+    <string name="custom_server_switching">Váltás...</string>
     <string name="official_server_title">Visszaváltasz a hivatalos szerverre?</string>
     <string name="official_server_description">Kijelentkezel az egyéni szerverről, és az alkalmazás a hivatalos szolgáltatással indul újra.</string>
     <string name="official_server_action">Hivatalos szerver használata</string>
@@ -2276,7 +2276,7 @@
 
     <string name="auth_qr_title">Bejelentkezés QR-kóddal</string>
     <string name="auth_qr_tagline">Nézd a könyvtáradat bárhol</string>
-    <string name="auth_qr_finishing">Bejelentkezés befejezése\u2026</string>
+    <string name="auth_qr_finishing">Bejelentkezés befejezése...</string>
     <string name="auth_qr_code_label">Kód: %1$s</string>
     <string name="auth_qr_expires">%1$s múlva lejár</string>
     <string name="auth_qr_scan_instruction">Olvasd be a QR-kódot, vagy add meg a rövid kódot a böngészőben.</string>
@@ -2286,9 +2286,9 @@
     <string name="auth_qr_continue_without_account">Folytatás fiók nélkül</string>
     <string name="auth_qr_connected">Fiókod csatlakoztatva van ezen a TV-n.</string>
     <string name="auth_qr_synced_data">Szinkronizált adataid</string>
-    <string name="auth_qr_generating">QR-kód generálása\u2026</string>
+    <string name="auth_qr_generating">QR-kód generálása...</string>
     <string name="auth_qr_unavailable">A QR-kód nem elérhető. Próbáld újra a frissítéssel.</string>
-    <string name="auth_qr_please_wait">Kérjük, várj\u2026</string>
+    <string name="auth_qr_please_wait">Kérjük, várj...</string>
     <string name="auth_qr_continue">Folytatás</string>
     <string name="auth_qr_back">Vissza</string>
     <string name="auth_qr_terms_prefix">A regisztrációval / bejelentkezéssel elfogadom a</string>
@@ -2301,7 +2301,7 @@
     <string name="sync_generate_done">Kész</string>
     <string name="sync_generate_pin_label">Válassz PIN-kódot (4-8 karakter)</string>
     <string name="sync_generate_pin_placeholder">PIN-kód megadása</string>
-    <string name="sync_generate_generating">Generálás\u2026</string>
+    <string name="sync_generate_generating">Generálás...</string>
     <string name="sync_generate_code_btn">Kód generálása</string>
 
     <string name="sync_claim_title">Eszköz összekapcsolása</string>
@@ -2312,7 +2312,7 @@
     <string name="sync_claim_code_placeholder">XXXX-XXXX-XXXX-XXXX-XXXX</string>
     <string name="sync_claim_pin_label">PIN</string>
     <string name="sync_claim_pin_placeholder">PIN-kód megadása</string>
-    <string name="sync_claim_linking">Összekapcsolás\u2026</string>
+    <string name="sync_claim_linking">Összekapcsolás...</string>
 
     <string name="plugin_readonly_notice">Az elsődleges profil bővítményeit használod – ezek nem módosíthatók</string>
     <string name="plugin_repositories_section">Tárolók (%1$d)</string>
@@ -2347,7 +2347,7 @@
     <string name="plugin_updated_format">Frissítve: %1$s</string>
     <string name="plugin_test_btn">Teszt</string>
     <string name="plugin_test_results">Teszteredmények (%1$d forrás)</string>
-    <string name="plugin_and_more">\u2026 és még %1$d</string>
+    <string name="plugin_and_more">... és még %1$d</string>
     <string name="plugin_providers_count">%1$d szolgáltató</string>
     <string name="plugin_enabled">Engedélyezve</string>
     <string name="plugin_disabled">Letiltva</string>
@@ -2369,7 +2369,7 @@
     <string name="profile_delete_confirm_title">Törlöd a profilt?</string>
     <string name="profile_delete_confirm_subtitle">Ez véglegesen törli a profilt és annak minden adatát, beleértve a könyvtárat, az előzményeket és a kiegészítő beállításokat. Ez a művelet nem vonható vissza.</string>
     <string name="profile_delete_btn">Profil törlése</string>
-    <string name="profile_saving">Mentés\u2026</string>
+    <string name="profile_saving">Mentés...</string>
 
     <string name="cast_detail_error">Valami hiba történt</string>
     <string name="cast_detail_retry">Újra</string>
@@ -2390,7 +2390,7 @@
     <string name="update_available">Frissítés elérhető</string>
     <string name="update_downloading">Frissítés letöltése</string>
     <string name="update_download">Letöltés</string>
-    <string name="update_downloading_ellipsis">Letöltés\u2026</string>
+    <string name="update_downloading_ellipsis">Letöltés...</string>
     <string name="update_downloading_progress">Letöltés %1$d%%</string>
     <string name="update_preparing_download">Letöltés előkészítése</string>
     <string name="update_release_notes">Kiadási megjegyzések</string>
@@ -2407,7 +2407,7 @@
     <string name="account_unlink">Leválasztás</string>
 
     <!-- EpisodeRatingsSection -->
-    <string name="ratings_loading">Epizódértékelések betöltése\u2026</string>
+    <string name="ratings_loading">Epizódértékelések betöltése...</string>
     <string name="ratings_unavailable">Az epizódértékelések nem érhetők el.</string>
     <string name="ratings_load_error">Nem sikerült betölteni az epizódértékeléseket.</string>
     <string name="ratings_season_summary">%1$d. évad – %2$d rész</string>
@@ -2415,7 +2415,7 @@
     <!-- SearchDiscoverSection -->
     <string name="discover_title">Felfedezés</string>
     <string name="discover_load_more">Továbbiak betöltése</string>
-    <string name="discover_loading">Betöltés\u2026</string>
+    <string name="discover_loading">Betöltés...</string>
     <string name="discover_filter_type">Típus</string>
     <string name="discover_filter_catalog">Katalógus</string>
     <string name="discover_filter_genre">Műfaj</string>
@@ -2451,7 +2451,7 @@
     <string name="settings_rounded_ui">Lekerekített felület</string>
     <string name="cd_expand_sidebar">Oldalsáv kibontása</string>
 
-    <string name="update_checking">Frissítések keresése\u2026</string>
+    <string name="update_checking">Frissítések keresése...</string>
     <string name="update_waiting_for_stable">Amint megjelenik a következő stabil kiadás, megkapod</string>
     <string name="update_download_complete">A letöltés befejeződött. Telepítésre kész.</string>
     <string name="update_installed_automatically">Automatikusan frissítve, amíg az eszköz tétlen volt</string>
@@ -2623,12 +2623,12 @@
     <string name="collections_mode_url">URL-ből</string>
     <string name="collections_paste_clipboard">Beillesztés vágólapról</string>
     <string name="collections_validate">Ellenőrzés</string>
-    <string name="collections_paste_hint">Ide illeszd be a gyűjtemények JSON-t…</string>
+    <string name="collections_paste_hint">Ide illeszd be a gyűjtemények JSON-t...</string>
     <string name="collections_file_description">A nuvio-collections.json beolvasása a Letöltések mappából.</string>
     <string name="collections_load_file">Fájl betöltése</string>
     <string name="collections_file_loaded">Fájl betöltve (%1$d karakter)</string>
     <string name="collections_fetch_url">URL lekérése</string>
-    <string name="collections_fetching">Lekérés…</string>
+    <string name="collections_fetching">Lekérés...</string>
     <string name="collections_valid_json">Érvényes JSON</string>
     <string name="collections_valid_summary">%1$d gyűjtemény, %2$d mappa</string>
     <string name="collections_confirm_import">Importálás megerősítése</string>
@@ -2921,9 +2921,9 @@
     <string name="player_torrent_buffered_status">%1$s pufferelve · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
     <string name="player_torrent_stats">%1$d peer · %2$d seeder · %3$d%%</string>
-    <string name="player_torrent_connecting_peers">Kapcsolódás a peerekhez…</string>
-    <string name="player_torrent_fetching_metadata">Torrent-metaadatok lekérése…</string>
-    <string name="player_torrent_preparing_stream">Torrentstream előkészítése…</string>
+    <string name="player_torrent_connecting_peers">Kapcsolódás a peerekhez...</string>
+    <string name="player_torrent_fetching_metadata">Torrent-metaadatok lekérése...</string>
+    <string name="player_torrent_preparing_stream">Torrentstream előkészítése...</string>
     <string name="player_torrent_connecting_status">%1$s · %2$s · %3$s</string>
     <string name="player_torrent_loading_status">%1$s letöltve · %2$s · %3$s</string>
     <string name="player_track_audio_fallback">Hang %1$d</string>
@@ -3027,10 +3027,10 @@
     <string name="error_open_browser_failed">Nem sikerült megnyitni a böngészőt</string>
     <string name="simkl_missing_credentials">Hiányzó SIMKL_CLIENT_ID</string>
     <string name="simkl_status_enter_code">Írd be a kódot a Simklen a csatlakozás befejezéséhez</string>
-    <string name="simkl_status_waiting">Várakozás a Simkl jóváhagyására…</string>
+    <string name="simkl_status_waiting">Várakozás a Simkl jóváhagyására...</string>
     <string name="simkl_status_connected">Csatlakoztatva a Simklhez</string>
     <string name="simkl_status_disconnected">Leválasztva a Simklről</string>
-    <string name="simkl_status_syncing">Simkl szinkronizálása…</string>
+    <string name="simkl_status_syncing">Simkl szinkronizálása...</string>
     <string name="simkl_status_synced">A Simkl szinkronizálás befejeződött</string>
     <string name="simkl_watch_progress_selected">A Nézés folytatásához a Simkl van kiválasztva</string>
     <string name="simkl_library_source_selected">A Könyvtárhoz a Simkl van kiválasztva</string>
@@ -3099,7 +3099,7 @@
     <!-- Torrent service / TorrServer binary errors -->
 
     <!-- Player runtime: stream / external link errors -->
-    <string name="player_torrent_starting_engine">P2P-motor indítása…</string>
+    <string name="player_torrent_starting_engine">P2P-motor indítása...</string>
     <string name="player_torrent_rebuffer_status">%1$s pufferelve</string>
     <string name="player_stream_error_invalid_external_url">Érvénytelen külső URL</string>
     <string name="player_stream_error_open_external_link_failed">Nem sikerült megnyitni a külső linket</string>
@@ -3179,7 +3179,7 @@
     <string name="debrid_picker_required_encodes_subtitle">Megköveteli az AV1, HEVC, AVC és hasonló kódekeket.</string>
     <string name="debrid_picker_excluded_encodes_title">Kizárt kódekek</string>
     <string name="debrid_picker_excluded_encodes_subtitle">Elrejti a kiválasztott kódekeket.</string>
-    <string name="debrid_picker_preferred_languages_title">Előnyben részesített nyelvek</string>
+    <string name="debrid_picker_preferred_languages_title">Preferált nyelvek</string>
     <string name="debrid_picker_preferred_languages_subtitle">Előre sorolja a preferált hangnyelveket.</string>
     <string name="debrid_picker_required_languages_title">Kötelező nyelvek</string>
     <string name="debrid_picker_required_languages_subtitle">Csak a kiválasztott nyelveket tartalmazó streamek megjelenítése.</string>
@@ -3222,10 +3222,10 @@
     <string name="web_debrid_restore_default">Alapértelmezett visszaállítása</string>
     <string name="web_debrid_save_settings">Beállítások mentése</string>
     <string name="web_debrid_status_load_error">A Debrid beállítások betöltése nem sikerült</string>
-    <string name="web_status_saving">Mentés…</string>
+    <string name="web_status_saving">Mentés...</string>
     <string name="web_status_saved_streams">Mentve. Az új streamek ezeket a beállításokat használják.</string>
     <string name="web_status_could_not_save">A mentés nem sikerült</string>
-    <string name="web_stream_badge_importing">Importálás…</string>
+    <string name="web_stream_badge_importing">Importálás...</string>
     <string name="web_stream_badge_imported">Jelvény URL importálva.</string>
     <string name="web_stream_badge_import_error">A jelvények importálása meghiúsult.</string>
     <string name="web_stream_badge_deleted">Jelvény URL törölve.</string>
@@ -3370,8 +3370,8 @@
     <string name="random_episode_include_watched">Összes epizód</string>
     <string name="random_episode_empty_subtitle">Nincsenek elérhető epizódok a véletlen lejátszáshoz.</string>
     <string name="random_episode_caught_up">Minden epizódot megnéztél már. Válaszd az Összes epizód lehetőséget az újranézéshez.</string>
-    <string name="random_episode_loading">Epizódok betöltése…</string>
-    <string name="shuffle_starting">Véletlen lejátszás indítása…</string>
+    <string name="random_episode_loading">Epizódok betöltése...</string>
+    <string name="shuffle_starting">Véletlen lejátszás indítása...</string>
     <string name="shuffle_choose_episodes">Válaszd ki, mely epizódok kerüljenek a véletlen lejátszásba.</string>
     <string name="shuffle_preview_title">A kisorsolt epizód</string>
     <string name="shuffle_play_episode">Epizód lejátszása</string>
@@ -3461,7 +3461,7 @@
     <string name="autosync_status_not_needed">Nem szükséges</string>
     <string name="autosync_status_in_progress">Folyamatban</string>
     <string name="autosync_status_no_fit">Lehet, hogy nem egyezik</string>
-    <string name="autosync_status_no_reference">Nincs beágyazott felirat</string>
+    <string name="autosync_status_no_reference">Nincsenek beágyazott feliratok</string>
     <string name="autosync_status_failed">Sikertelen</string>
     <string name="iptv_immediate_tier">IPTV VOD az azonnali lejátszási források között</string>
     <string name="iptv_fallback_tier">IPTV VOD a tartalék források között</string>
@@ -3472,7 +3472,7 @@
     <string name="choose_watch_time">Idő kiválasztása</string>
     <string name="choose_past_watch_time">Válassz érvényes múltbeli időpontot.</string>
     <string name="episodes_last_watch_mdblist_pending">A megtekintés törölve lett erről az eszközről. Várakozás az MDBList megerősítésére.</string>
-    <string name="subtitle_style_customize_ass">ASS/SSA formázás testreszabása</string>
+    <string name="subtitle_style_customize_ass">ASS/SSA-stílus testreszabása</string>
     <string name="player_disc_titles">Lemez címei</string>
     <string name="player_disc_title_feature">Főfilm · %1$d perc</string>
     <string name="player_disc_title_extra">Extra · %1$d perc</string>
@@ -3483,4 +3483,8 @@
         <item quantity="other">%d klip</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">A cím és az év megjelenítése a plakátok alatt a kezdőképernyő soraiban.</string>
+    <string name="audio_zero_dovi_l5_title">Dolby Vision letterbox-metaadatok (L5) figyelmen kívül hagyása</string>
+    <string name="audio_zero_dovi_l5_sub">Lejátszás közben nullázza a Dolby Vision L5 aktív képterület-eltolásait. Megszünteti a sötétebb vagy áttetsző sávokat a kép szélein a hibás L5-metaadatokat tartalmazó fájloknál.</string>
+    <string name="settings_p2p_cache_memory_only">Csak memória</string>
+    <string name="settings_p2p_cache_memory_only_description">A torrentadatok a RAM-ban maradnak, és sosem kerülnek a tárhelyre. Visszatekeréskor újra le kell tölteni őket.</string>
 </resources>

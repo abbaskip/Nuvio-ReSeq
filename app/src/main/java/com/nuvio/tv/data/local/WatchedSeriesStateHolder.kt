@@ -48,8 +48,11 @@ class WatchedSeriesStateHolder @Inject constructor(
     val fullyWatchedSeriesIds: StateFlow<Set<String>> = _fullyWatchedSeriesIds.asStateFlow()
 
     /** Per-series revalidation deadline (contentId → epochMs when re-check is needed). */
-    @Volatile
-    private var revalidateAfterMap: Map<String, Long> = emptyMap()
+    private val deadlines = MutableStateFlow<Map<String, Long>>(emptyMap())
+    val revalidationDeadlines = deadlines.asStateFlow()
+    private var revalidateAfterMap: Map<String, Long>
+        get() = deadlines.value
+        set(value) { deadlines.value = value }
     @Volatile private var validatedSeeds: Map<String, String> = emptyMap()
     @Volatile
     private var loadedForProfileId: Int? = null

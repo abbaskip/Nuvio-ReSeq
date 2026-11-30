@@ -9,6 +9,14 @@ import upstream_sync as sync
 
 
 class UpstreamSyncSafetyTest(unittest.TestCase):
+    def test_review_reopens_when_an_adapted_path_changes_or_appears(self):
+        record = {"outcome": "replaced", "reviewed_files": {"new": None, "adapted": "old"}}
+        self.assertTrue(sync.current_review(record, {"adapted": "old", "other": "different"}))
+        self.assertFalse(sync.current_review(record, {"adapted": "new"}))
+        self.assertFalse(sync.current_review(record, {"adapted": "old", "new": "added"}))
+        self.assertFalse(sync.current_review({"outcome": "integrated"}, {}))
+        self.assertFalse(sync.current_review({**record, "outcome": "awaiting me"}, {"adapted": "old"}))
+
     def test_durable_acceptance_metadata_is_not_downgraded(self):
         tracked = {"outcome": "integrated", "reason": "adapted", "integration_status": "source only"}
         durable = dict(tracked, integration_status="historical acceptance", integrated_dev_commit="release")
@@ -126,8 +134,9 @@ class UpstreamSyncSafetyTest(unittest.TestCase):
                      "accepted_adaptation": {"release_commit": "released"},
                      "historical_review_before_reconciliation": {"outcome": "held"}}
             sync.save(Path(directory) / sync.LEDGER, {"schema": 1, "commits": {"abc": entry}})
-            sync.review({"id": "run", "base": "base", "worktree": directory, "commits": [{"sha": "abc"}]},
-                        Namespace(commit="abc", outcome="integrated", reason="Rechecked unchanged adaptation"))
+            with patch.object(sync, "git", side_effect=["reviewed-head", ""]):
+                sync.review({"id": "run", "base": "base", "worktree": directory, "commits": [{"sha": "abc"}]},
+                            Namespace(commit="abc", outcome="integrated", reason="Rechecked unchanged adaptation"))
             saved = json.loads((Path(directory) / sync.LEDGER).read_text())["commits"]["abc"]
             for key in ("raw_upstream", "accepted_adaptation", "historical_review_before_reconciliation"):
                 self.assertEqual(saved[key], entry[key])

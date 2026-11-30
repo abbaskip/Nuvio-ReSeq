@@ -47,8 +47,8 @@ is needed. The existing `reseq-release.yml` remains the only publication path.
    changed paths, merge resolutions and dependencies. Classify fixes, security,
    performance, new features, dependency/API and architecture changes. Record
    each decision with `review --run ID --commit FULL_SHA --outcome integrated|
-   equivalent|irrelevant|held --reason "specific evidence"`. The tracked ledger
-   preserves reviewed decisions across runs. Do not repeatedly analyze held
+   replaced|equivalent|declined|"awaiting me" --reason "specific evidence"`. The tracked ledger
+   preserves reviewed decisions across runs. Track pending reviews and reevaluate affected
    commits unless their dependencies, ReSeq implementation or user decision
    changed; surface their existing hold and continue independent work. Retain
    held branches/reports. For a run with no code changes, persist ledger changes

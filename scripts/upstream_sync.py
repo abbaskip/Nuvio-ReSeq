@@ -23,7 +23,8 @@ ORIGIN = "https://github.com/abbaskip/Nuvio-ReSeq.git"
 UPSTREAM = "https://github.com/NuvioMedia/NuvioTV.git"
 UPSTREAM_REF = "refs/remotes/nuvio-upstream/dev"
 LEDGER = "automation/upstream-ledger.json"
-STATUSES = ("integrated", "equivalent", "irrelevant", "held")
+FINAL_OUTCOMES = ("integrated", "replaced", "equivalent", "declined")
+STATUSES = (*FINAL_OUTCOMES, "awaiting me")
 GIT_ACTIONS = {"show", "diff", "log", "status", "cherry", "rev-parse", "merge-base",
                "cherry-pick", "merge", "add", "commit", "ls-files", "diff-tree", "rev-list"}
 MIN_BUILD_FREE = 6 * 1024**3
@@ -79,12 +80,27 @@ def choose_base(dev, released):
     raise RuntimeError("Development and latest published release diverged; compare before choosing a base")
 
 
-def upstream_inventory(base, upstream, cwd, ledger):
+def review_tree(revision, cwd):
+    objects = git("ls-tree", "-r", "-z", revision, cwd=cwd)
+    return {path: metadata for row in objects.split("\0") if row
+            for metadata, path in [row.split("\t", 1)]}
+
+
+def current_review(decision, tree):
+    paths = decision.get("reviewed_files")
+    return (decision.get("outcome") in FINAL_OUTCOMES and isinstance(paths, dict)
+            and all(tree.get(path) == expected for path, expected in paths.items()))
+
+
+def upstream_inventory(base, upstream, cwd, ledger, review_ref=None):
+    tree = review_tree(review_ref or base, cwd)
     cherry = {line[2:]: line[0] for line in git("cherry", base, upstream, cwd=cwd).splitlines()}
     commits = []
     # Merge resolutions can introduce functional changes absent from both sides.
     # They need review records too, even though git cherry only compares patches.
     for sha in git("rev-list", "--reverse", "--topo-order", f"{base}..{upstream}", cwd=cwd).splitlines():
+        if current_review(ledger["commits"].get(sha, {}), tree):
+            continue
         parents = git("show", "-s", "--format=%P", sha, cwd=cwd).split()
         is_merge = len(parents) > 1
         diff_args = ["diff-tree", "--no-commit-id", "--name-only", "-r"]
@@ -122,7 +138,7 @@ def reconcile_review_ledgers(previous, current):
     for sha, decision in previous["commits"].items():
         tracked = current["commits"].get(sha)
         if tracked is None:
-            if decision["outcome"] == "integrated":
+            if decision["outcome"] in ("integrated", "replaced"):
                 raise RuntimeError("Candidate lost an integrated historical record; reconcile preserved ancestry")
             current["commits"][sha] = decision
         elif tracked != decision:
@@ -194,12 +210,12 @@ def begin(args, root, state):
             reconcile_review_ledgers(previous, ledger)
             if ledger["commits"]:
                 save(ledger_path, ledger)
-        commits = upstream_inventory(base, upstream, root, ledger)
+        commits = upstream_inventory(base, upstream, root, ledger, start)
         run = {"schema": 1, "id": run_id, "dry_run": args.dry_run, "branch": branch,
                "worktree": str(worktree), "dev": dev, "base": base, "upstream": upstream,
                "latest_tag": latest["tag_name"], "commits": commits, "validation": None,
                "compatibility": None, "device": None, "publication": None,
-               "pending_parent": pending}
+               "pending_parent": pending, "review_scope": git("rev-list", f"{base}..{upstream}", cwd=root).splitlines()}
         save(state / "runs" / f"{run_id}.json", run)
         print(json.dumps({"run": run_id, "worktree": str(worktree), "base": base, "dev": dev,
                           "latest_tag": latest["tag_name"], "upstream": upstream,
@@ -230,10 +246,20 @@ def review(run, args):
     previous = ledger["commits"].get(args.commit, {})
     protected = {key:previous[key] for key in ("requires_decision", "decision_context", "raw_upstream", "accepted_adaptation",
                                                   "historical_review_before_reconciliation", "accepted_adaptation_successors") if key in previous}
-    if previous.get("requires_decision") and args.outcome in ("integrated", "equivalent"):
+    if previous.get("requires_decision") and args.outcome in ("integrated", "replaced", "equivalent"):
         raise RuntimeError("This functional hold requires the maintainer's design decision; lint approval does not clear it")
     ledger["commits"][args.commit] = {"outcome": args.outcome, "reason": args.reason,
                                       "run": run["id"], "base": run["base"], **protected}
+    entry = ledger["commits"][args.commit]
+    if previous:
+        entry["previous_review"] = previous
+    if args.outcome in FINAL_OUTCOMES or args.outcome == "awaiting me":
+        source = next(c for c in run["commits"] if c["sha"] == args.commit)
+        head = git("rev-parse", "HEAD", cwd=run["worktree"])
+        tree = review_tree(head, run["worktree"])
+        paths = set(source.get("files", [])) | set(getattr(args, "reseq_path", []) or [])
+        entry["reviewed_files"] = {p: tree.get(p) for p in sorted(paths)}
+        entry["reviewed_head"] = head
     save(path, ledger)
     # Any decision change requires fresh compatibility and exact-commit validation.
     run["validation"] = run["compatibility"] = run["device"] = None
@@ -338,9 +364,9 @@ def attest(run, args):
 
 
 def enforce_held_changes(run, ledger, head):
-    held = {c["sha"] for c in run["commits"] if ledger[c["sha"]]["outcome"] == "held" or
-            ledger[c["sha"]].get("requires_decision") or
-            ledger[c["sha"]].get("raw_upstream", {}).get("outcome") == "held"}
+    scope = set(run.get("review_scope", [c["sha"] for c in run["commits"]]))
+    held = {sha for sha, record in ledger.items() if sha in scope and (record["outcome"] in ("held", "declined", "awaiting me") or
+            record.get("requires_decision") or record.get("raw_upstream", {}).get("outcome") == "held")}
     if not held: return
     worktree = run["worktree"]
     for sha in held:
@@ -476,7 +502,7 @@ def gate(run, state):
     if pending and not ancestor(pending["head"], head, cwd=worktree):
         raise RuntimeError("Candidate lost its preserved integration ancestry")
     candidate_runs = {run["id"], *pending.get("runs", [])}
-    integrated = [c for c in run["commits"] if ledger[c["sha"]]["outcome"] == "integrated" and
+    integrated = [c for c in run["commits"] if ledger[c["sha"]]["outcome"] in ("integrated", "replaced") and
                   ledger[c["sha"]].get("run") in candidate_runs]
     if not integrated and not has_releasable_changes(run["base"], head, worktree):
         raise RuntimeError("No application changes or new upstream integrations to release")
@@ -595,6 +621,7 @@ def main():
     for name in ("review", "configure", "git", "preserve", "probe-device", "validate", "attest", "gate", "publish", "finish", "enable"):
         p = sub.add_parser(name); p.add_argument("--run", required=True)
         if name == "review":
+            p.add_argument("--reseq-path", action="append", help="ReSeq implementation or test dependency, repeatable")
             p.add_argument("--commit", required=True); p.add_argument("--outcome", choices=STATUSES, required=True)
             p.add_argument("--reason", required=True)
         if name == "configure":

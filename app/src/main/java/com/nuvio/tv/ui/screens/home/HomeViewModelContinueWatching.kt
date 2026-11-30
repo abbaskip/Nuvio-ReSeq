@@ -383,6 +383,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                     }
                     synchronized(cwEnrichedNextUpOverlay) {
                         cwEnrichedNextUpOverlay.keys.removeAll { it !in activeSeedContentIds }
+                        cwDiskSeededNextUpOverlayIds.retainAll(activeSeedContentIds)
                     }
                 }
 
@@ -405,6 +406,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                 // so that fresh builds use enriched titles/thumbnails from the start.
                 if (cwEnrichedNextUpOverlay.isEmpty() && cachedNextUp.isNotEmpty()) {
                     cachedNextUp.forEach { cached ->
+                        cwDiskSeededNextUpOverlayIds.add(cached.contentId)
                         cwEnrichedNextUpOverlay[cached.contentId] = NextUpInfo(
                             contentId = cached.contentId,
                             contentType = cached.contentType,
@@ -814,8 +816,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                                                 persistSnapshot = false
                                             )
                                             val nextContentMs = cwBadgeNextSeasonMs[seed.contentId]
-                                            val deadline = nextContentMs
-                                                ?: (System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000)
+                                            val deadline = noNextUpRecheckAt(nextContentMs, System.currentTimeMillis())
                                             fullyWatchedSeriesIds.updateWithValidation(
                                                 fullyWatchedSeriesIds.fullyWatchedSeriesIds.value,
                                                 setOf(seed.contentId), mapOf(seed.contentId to deadline),
@@ -1402,6 +1403,7 @@ private suspend fun HomeViewModel.enrichVisibleContinueWatchingItems(
 
     val metaCache = cwMetaCache
     val enrichmentSemaphore = Semaphore(CW_MAX_ENRICHMENT_CONCURRENCY)
+    val refreshedNextUp = ConcurrentHashMap.newKeySet<String>()
     val enrichedItems = finalItems
         .mapIndexed { index, item ->
             async(Dispatchers.IO) {
@@ -1432,7 +1434,7 @@ private suspend fun HomeViewModel.enrichVisibleContinueWatchingItems(
                         is ContinueWatchingItem.NextUp -> {
                             val overlay = cwEnrichedNextUpOverlay[item.info.contentId]
                             if (overlay != null &&
-                                item.info.sameOverlayEpisode(overlay) &&
+                                item.info.canReuseEnrichment(overlay, item.info.contentId in cwDiskSeededNextUpOverlayIds) &&
                                 (tvdbOrderStore?.cachedSelection(pipelineProfileId, item.info.contentId) == null || overlay.tvdbContext != null)
                             ) {
                                 // Recalculate hasAired/isReleaseAlert from current time
@@ -1462,7 +1464,9 @@ private suspend fun HomeViewModel.enrichVisibleContinueWatchingItems(
                                     item.copy(info = overlay)
                                 }
                             } else {
-                                enrichNextUpItem(item, metaCache, debug)
+                                enrichNextUpItem(item, metaCache, debug).also { enriched ->
+                                    if (enriched !== item) refreshedNextUp.add(item.info.contentId)
+                                }
                             }
                         }
                     }
@@ -1494,6 +1498,10 @@ private suspend fun HomeViewModel.enrichVisibleContinueWatchingItems(
         enrichedItems
     }
 
+    val currentLease = continueWatchingRepository.projection.value?.lease
+    if (currentLease == null || currentLease.profileId != pipelineProfileId ||
+        currentLease.epoch != pipelineLease.epoch || currentLease.source != pipelineLease.source) return@coroutineScope false
+
     // Save enriched next-up info to in-memory overlay so the next CW cycle's
     // cached/partial/normal emissions use enriched data from the start,
     // preventing title/thumbnail flickering between addon and TMDB values.
@@ -1501,6 +1509,7 @@ private suspend fun HomeViewModel.enrichVisibleContinueWatchingItems(
         when (item) {
             is ContinueWatchingItem.NextUp -> {
                 cwEnrichedNextUpOverlay[item.info.contentId] = item.info
+                if (item.info.contentId in refreshedNextUp) cwDiskSeededNextUpOverlayIds.remove(item.info.contentId)
             }
             is ContinueWatchingItem.InProgress -> {
                 cwEnrichedInProgressOverlay[item.progress.contentId] = item
@@ -1664,8 +1673,7 @@ private suspend fun HomeViewModel.buildNextUpItem(
         // next successful meta resolution.
         if (cachedMeta != null) {
             val nextContentMs = cwBadgeNextSeasonMs[progress.contentId]
-            val deadline = nextContentMs
-                ?: (System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000)
+            val deadline = noNextUpRecheckAt(nextContentMs, System.currentTimeMillis())
             fullyWatchedSeriesIds.updateWithValidation(
                 fullyWatchedSeriesIds.fullyWatchedSeriesIds.value,
                 setOf(progress.contentId),
@@ -2476,9 +2484,18 @@ private fun extractImdbIdFromContentId(contentId: String): String? {
     return regex.find(contentId)?.value
 }
 
+/** A release date can bring the next check forward. Undated catalog additions get a daily check. */
+internal fun noNextUpRecheckAt(nextReleaseMs: Long?, nowMs: Long): Long {
+    val tomorrow = nowMs + java.util.concurrent.TimeUnit.DAYS.toMillis(1)
+    return nextReleaseMs?.coerceIn(nowMs, tomorrow) ?: tomorrow
+}
+
 internal fun NextUpInfo.sameOverlayEpisode(other: NextUpInfo): Boolean =
     contentId == other.contentId && season == other.season && episode == other.episode &&
         videoId == other.videoId && tvdbEpisodeId == other.tvdbEpisodeId && tvdbContext == other.tvdbContext
+
+internal fun NextUpInfo.canReuseEnrichment(overlay: NextUpInfo, seededFromDisk: Boolean): Boolean =
+    !seededFromDisk && sameOverlayEpisode(overlay)
 
 internal fun NextUpInfo.withSeriesFieldsFrom(source: NextUpInfo): NextUpInfo = copy(
     name = source.name.takeIf { it.isNotBlank() } ?: name,

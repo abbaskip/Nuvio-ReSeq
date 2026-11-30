@@ -6,6 +6,15 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ContinueWatchingNextUpOverlayTest {
+    @Test fun `negative lookup refreshes at the release and at least daily when dates are missing or distant`() {
+        val now = 100_000L
+        val day = java.util.concurrent.TimeUnit.DAYS.toMillis(1)
+        assertEquals(now, noNextUpRecheckAt(now - 1, now))
+        assertEquals(now + 5_000, noNextUpRecheckAt(now + 5_000, now))
+        assertEquals(now + day, noNextUpRecheckAt(null, now))
+        assertEquals(now + day, noNextUpRecheckAt(now + 2 * day, now))
+    }
+
     private fun info(episode: Int = 6, description: String? = null) = NextUpInfo(
         contentId = "tt43691412",
         contentType = "series",
@@ -29,6 +38,15 @@ class ContinueWatchingNextUpOverlayTest {
         assertEquals(true, original.sameOverlayEpisode(original))
         assertEquals(false, original.sameOverlayEpisode(original.copy(tvdbEpisodeId = 456L)))
         assertEquals(false, original.sameOverlayEpisode(original.copy(videoId = "dvd:1:6")))
+    }
+
+    @Test fun `disk metadata displays immediately and only fresh matching episode metadata skips lookup`() {
+        val current = info()
+        val cached = current.copy(name = "Enriched series title")
+        assertEquals("Enriched series title", current.withSeriesFieldsFrom(cached).name)
+        assertEquals(false, current.canReuseEnrichment(cached, seededFromDisk = true))
+        assertEquals(true, current.canReuseEnrichment(cached, seededFromDisk = false))
+        assertEquals(false, current.canReuseEnrichment(cached.copy(tvdbEpisodeId = 456L), seededFromDisk = false))
     }
 
     @Test

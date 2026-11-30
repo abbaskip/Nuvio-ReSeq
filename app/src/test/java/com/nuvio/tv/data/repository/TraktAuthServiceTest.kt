@@ -56,12 +56,13 @@ class TraktAuthServiceTest {
         coEvery { traktAuthDataStore.getCurrentState() } returns authState
         coEvery { traktApi.refreshToken(any()) } returns Response.error(503, "unavailable".toResponseBody())
 
-        val service = TraktAuthService(
+        val service = spyk(TraktAuthService(
             context = mockk<Context>(relaxed = true),
             traktApi = traktApi,
             traktAuthDataStore = traktAuthDataStore,
             authSessionNoticeDataStore = authSessionNoticeDataStore
-        )
+        ))
+        every { service.hasRequiredCredentials() } returns true
 
         assertFalse(service.refreshTokenIfNeeded(force = true))
         assertFalse(service.refreshTokenIfNeeded(force = true))

@@ -1413,6 +1413,7 @@ private suspend fun HomeViewModel.enrichVisibleContinueWatchingItems(
                                 overlay.progress.videoId == item.progress.videoId &&
                                 overlay.progress.season == item.progress.season &&
                                 overlay.progress.episode == item.progress.episode && !overlay.chooseEpisode &&
+                                overlay.progress.tvdbContext == item.progress.tvdbContext &&
                                 (tvdbOrderStore?.cachedSelection(pipelineProfileId, item.progress.contentId) == null ||
                                     overlay.progress.tvdbContext != null)
                             ) {
@@ -1431,8 +1432,7 @@ private suspend fun HomeViewModel.enrichVisibleContinueWatchingItems(
                         is ContinueWatchingItem.NextUp -> {
                             val overlay = cwEnrichedNextUpOverlay[item.info.contentId]
                             if (overlay != null &&
-                                overlay.season == item.info.season &&
-                                overlay.episode == item.info.episode &&
+                                item.info.sameOverlayEpisode(overlay) &&
                                 (tvdbOrderStore?.cachedSelection(pipelineProfileId, item.info.contentId) == null || overlay.tvdbContext != null)
                             ) {
                                 // Recalculate hasAired/isReleaseAlert from current time
@@ -2476,6 +2476,33 @@ private fun extractImdbIdFromContentId(contentId: String): String? {
     return regex.find(contentId)?.value
 }
 
+internal fun NextUpInfo.sameOverlayEpisode(other: NextUpInfo): Boolean =
+    contentId == other.contentId && season == other.season && episode == other.episode &&
+        videoId == other.videoId && tvdbEpisodeId == other.tvdbEpisodeId && tvdbContext == other.tvdbContext
+
+internal fun NextUpInfo.withSeriesFieldsFrom(source: NextUpInfo): NextUpInfo = copy(
+    name = source.name.takeIf { it.isNotBlank() } ?: name,
+    poster = source.poster ?: poster,
+    backdrop = source.backdrop ?: backdrop,
+    logo = source.logo ?: logo,
+    genres = source.genres.ifEmpty { genres },
+    releaseInfo = source.releaseInfo ?: releaseInfo,
+    contentLanguage = source.contentLanguage ?: contentLanguage,
+    mdbListRatings = source.mdbListRatings ?: mdbListRatings
+)
+
+/** [withSeriesFieldsFrom] for a card that was in progress, e.g. an episode marked watched mid-way. */
+internal fun NextUpInfo.withSeriesFieldsFrom(source: ContinueWatchingItem.InProgress): NextUpInfo = copy(
+    name = source.progress.name.takeIf { it.isNotBlank() } ?: name,
+    poster = source.progress.poster ?: poster,
+    backdrop = source.progress.backdrop ?: backdrop,
+    logo = source.progress.logo ?: logo,
+    genres = source.genres.ifEmpty { genres },
+    releaseInfo = source.releaseInfo ?: releaseInfo,
+    contentLanguage = source.contentLanguage ?: contentLanguage,
+    mdbListRatings = source.mdbListRatings ?: mdbListRatings
+)
+
 /** Applies enriched overlay from the previous enrichment cycle to avoid
  *  flickering between addon meta and TMDB-enriched values during fresh builds. */
 internal suspend fun HomeViewModel.applyContinueWatchingEnrichmentOverlay(
@@ -2487,10 +2514,14 @@ internal suspend fun HomeViewModel.applyContinueWatchingEnrichmentOverlay(
         val mapped = items.map { item ->
             when (item) {
                 is ContinueWatchingItem.NextUp -> {
-                    val overlay = cwEnrichedNextUpOverlay[item.info.contentId] ?: return@map item
-                    if (overlay.season != item.info.season || overlay.episode != item.info.episode) {
+                    val overlay = cwEnrichedNextUpOverlay[item.info.contentId]
+                    if (overlay == null) {
+                        val previous = cwEnrichedInProgressOverlay[item.info.contentId] ?: return@map item
+                        return@map item.copy(info = item.info.withSeriesFieldsFrom(previous))
+                    }
+                    if (!item.info.sameOverlayEpisode(overlay)) {
                         cwEnrichedNextUpOverlay.remove(item.info.contentId)
-                        return@map item
+                        return@map item.copy(info = item.info.withSeriesFieldsFrom(overlay))
                     }
                     // Recalculate hasAired from current time so stale overlays
                     // don't keep episodes stuck in "upcoming".
@@ -2543,7 +2574,8 @@ internal suspend fun HomeViewModel.applyContinueWatchingEnrichmentOverlay(
                 }
                 is ContinueWatchingItem.InProgress -> {
                     val overlay = cwEnrichedInProgressOverlay[item.progress.contentId] ?: return@map item
-                    if (overlay.progress.season != item.progress.season || overlay.progress.episode != item.progress.episode) return@map item
+                    if (overlay.progress.season != item.progress.season || overlay.progress.episode != item.progress.episode ||
+                        overlay.progress.tvdbContext != item.progress.tvdbContext) return@map item
                     item.copy(
                         progress = item.progress.copy(
                             name = overlay.progress.name.takeIf { it.isNotBlank() } ?: item.progress.name,

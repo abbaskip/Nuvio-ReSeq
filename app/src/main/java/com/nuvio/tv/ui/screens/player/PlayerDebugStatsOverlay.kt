@@ -150,14 +150,14 @@ internal fun PlayerDebugStatsOverlay(
                     transfer.firstReadMs?.let { add(counter("First range wait", "$it ms")) }
                     if (transfer.filledArticles > 0) add(counter("NNTP filled", transfer.filledArticles.toString()))
                     for (provider in transfer.providers) {
-                        val reply = provider.firstReplyMs?.let { " Â· first BODY reply $it ms" }.orEmpty()
-                        val bytes = provider.bytes?.let { " Â· " + android.text.format.Formatter.formatShortFileSize(context, it) }.orEmpty()
-                        val average = provider.smoothedReplyMs?.let { String.format(Locale.US, " Â· TTFB %.0f ms", it) }.orEmpty()
+                        val reply = provider.firstReplyMs?.let { " · first BODY reply $it ms" }.orEmpty()
+                        val bytes = provider.bytes?.let { " · " + android.text.format.Formatter.formatShortFileSize(context, it) }.orEmpty()
+                        val average = provider.smoothedReplyMs?.let { String.format(Locale.US, " · TTFB %.0f ms", it) }.orEmpty()
                         val attempted = provider.hits + provider.missing
                         val completion = if (attempted > 0)
-                            String.format(Locale.US, " Â· %.1f%%", 100.0 * provider.hits / attempted) else ""
+                            String.format(Locale.US, " · %.1f%%", 100.0 * provider.hits / attempted) else ""
                         val name = provider.displayName?.let { "$it · " }.orEmpty()
-                        add(counter("NNTP #${provider.number}", "$name${provider.hits} read Â· ${provider.missing} missing Â· ${provider.failures} errors$completion$bytes$reply$average"))
+                        add(counter("NNTP #${provider.number}", "$name${provider.hits} read · ${provider.missing} missing · ${provider.failures} errors$completion$bytes$reply$average"))
                     }
                 }
                 addAll(withContext(Dispatchers.IO) { sampler.sample(snapshot) })

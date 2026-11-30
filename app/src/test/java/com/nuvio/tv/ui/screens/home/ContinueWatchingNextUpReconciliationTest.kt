@@ -163,6 +163,21 @@ class ContinueWatchingNextUpReconciliationTest {
         assertNotEquals(continueWatchingItemKey(finished), continueWatchingItemKey(inProgress("other")))
     }
 
+    @Test
+    fun `only the displayed rewatch can be closed from either the TV or mobile action`() {
+        val card = nextUp("series", season = 4, episode = 2, seedSeason = 4, seedEpisode = 1).info
+            .copy(lastWatched = 500L)
+        val run = com.nuvio.tv.core.tracking.RewatchRunPosition("series", seasonNumber = 2, episodeNumber = 9,
+            markedAtEpochMs = 500L, tvdbMarks = listOf(com.nuvio.tv.core.tracking.RewatchEpisodeMark(7, 555, 500)))
+        org.junit.Assert.assertTrue(rewatchCardOwnsRun(card, 4, 1, run, run))
+        org.junit.Assert.assertTrue(rewatchCardOwnsRun(card, 4, 2, run, run))
+        org.junit.Assert.assertFalse(rewatchCardOwnsRun(card, 2, 9, run, run))
+        org.junit.Assert.assertFalse(rewatchCardOwnsRun(card, 4, 2, null, run))
+        org.junit.Assert.assertFalse(rewatchCardOwnsRun(card.copy(lastWatched = 400L), 4, 2, run, run))
+        val newerSession = run.copy(tvdbMarks = listOf(com.nuvio.tv.core.tracking.RewatchEpisodeMark(8, 555, 500)))
+        org.junit.Assert.assertFalse(rewatchCardOwnsRun(card, 4, 2, run, newerSession))
+    }
+
     private fun nextUp(
         contentId: String,
         season: Int,

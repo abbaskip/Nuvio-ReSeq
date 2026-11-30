@@ -56,6 +56,17 @@ class SimklRewatchWriterTest {
     }
 
     @Test
+    fun `a later session in the same close operation cannot switch accounts`() = runBlocking {
+        val engine = RecordingEngine(response(200))
+        val original = testSimklAuthorization().scope
+        every { syncRepository.currentAuthScope() } returns original.copy(generation = original.generation + 1)
+        val writer = SimklRewatchWriter(SimklMutationService(client(engine)), FakeRemote(emptyList()), syncRepository)
+
+        assertFalse(writer.closeRewatchSession(show(), REWATCH_ID, original))
+        assertTrue(engine.paths.isEmpty())
+    }
+
+    @Test
     fun `a delayed close cannot write through a different profile`() = runBlocking {
         val engine = RecordingEngine(response(200))
         every { syncRepository.currentAuthScope() } returns testSimklAuthorization().scope.copy(profileId = 99)

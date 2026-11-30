@@ -23,6 +23,9 @@ import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.normalizeLanguageCode
 import com.nuvio.tv.domain.model.countryToLanguageCode
 import com.nuvio.tv.ui.util.parseEpisodeReleaseDate
+import com.nuvio.tv.core.tracking.RewatchRunPosition
+import com.nuvio.tv.data.simkl.rewatchSessionMediaReference
+import com.nuvio.tv.data.simkl.runningRewatchSessionsOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CancellationException
@@ -310,7 +313,10 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
             val nextUpSeeds = progressSnapshot.seeds
             @Suppress("UNCHECKED_CAST")
             val daysCap = settingsSnapshot[0] as Int
-            val dismissedNextUp = settingsSnapshot[1] as Set<String>
+            val dismissedNextUp = withoutLiveRewatchDismissals(
+                settingsSnapshot[1] as Set<String>,
+                nextUpSeeds.mapNotNull { it.rewatchRun }
+            )
             val showUnairedNextUp = settingsSnapshot[2] as Boolean
             val nextUpFromFurthestEpisode = settingsSnapshot[3] as Boolean
             val continueWatchingSortMode = settingsSnapshot[4] as ContinueWatchingSortMode
@@ -2989,9 +2995,62 @@ internal fun HomeViewModel.removeContinueWatchingPipeline(
     contentId: String, season: Int? = null, episode: Int? = null, isNextUp: Boolean = false
 ) {
     val profileId = profileManager.activeProfileId.value
+    val clicked = if (isNextUp) {
+        (uiState.value.continueWatchingItems + uiState.value.upcomingItems)
+            .filterIsInstance<ContinueWatchingItem.NextUp>()
+            .firstOrNull { it.info.contentId == contentId }?.info
+    } else null
+    val run = clicked?.let { card ->
+        simklSyncRepository.state.value.snapshot.rewatchRuns.firstOrNull { candidate ->
+            candidate.matches(contentId) && candidate.markedAtEpochMs == card.lastWatched
+        }
+    }
+    val account = run?.let { simklSyncRepository.currentAuthScope() }
     viewModelScope.launch {
+        if (profileManager.activeProfileId.value != profileId) return@launch
+        if (run != null && clicked != null && account != null && account.profileId == profileId) {
+            val settled = continueWatchingRepository.settledProgress.first()
+            if (settled.lease.profileId != profileId) return@launch
+            val seed = settled.seeds.firstOrNull { it.contentId == contentId }
+            if (seed?.rewatchRun != null && !rewatchCardOwnsRun(clicked, season, episode, seed.rewatchRun, run)) return@launch
+            if (seed?.rewatchRun == run) {
+                val lockKey = "$profileId:${account.generation}:$contentId"
+                if (!cwPendingRewatchCloseContentIds.add(lockKey)) return@launch
+                try {
+                    val snapshot = simklSyncRepository.state.value.snapshot
+                    if (simklSyncRepository.currentAuthScope() != account || run !in snapshot.rewatchRuns) return@launch
+                    val sessions = snapshot.rewatchSessions.runningRewatchSessionsOf(run.contentId)
+                    if (sessions.isEmpty()) return@launch
+                    for (session in sessions) {
+                        val id = session.rewatchId ?: return@launch
+                        val media = session.rewatchSessionMediaReference() ?: return@launch
+                        if (!simklRewatchWriter.closeRewatchSession(media, id, account)) return@launch
+                    }
+                    if (simklSyncRepository.currentAuthScope() != account) return@launch
+                    (run.matchKeys + run.contentId + contentId).distinct().forEach {
+                        traktSettingsDataStore.removeDismissedNextUpKeysForContent(it, profileId)
+                    }
+                    // The account read-back updates the live row. A series-wide removal here would
+                    // also hide the original progress or a later rewatch in this mix of providers.
+                } finally {
+                    cwPendingRewatchCloseContentIds.remove(lockKey)
+                }
+                return@launch
+            }
+        }
+        if (profileManager.activeProfileId.value != profileId) return@launch
         continueWatchingRepository.remove(setOf(contentId), profileId, nextUpOnly = isNextUp)
         if (isNextUp) traktSettingsDataStore.addDismissedNextUpKey(nextUpDismissKey(contentId, season, episode))
         else watchProgressRepository.removeProgress(contentId = contentId, season = null, episode = null)
     }
 }
+
+/** TV passes the seed pair and mobile passes the offered episode. Both must name the visible card. */
+internal fun rewatchCardOwnsRun(
+    info: NextUpInfo, season: Int?, episode: Int?,
+    projectedRun: RewatchRunPosition?, accountRun: RewatchRunPosition
+): Boolean =
+    projectedRun == accountRun && accountRun.matches(info.contentId) &&
+        info.lastWatched == accountRun.markedAtEpochMs && season != null && episode != null &&
+        ((season == info.seedSeason && episode == info.seedEpisode) ||
+            (season == info.season && episode == info.episode))

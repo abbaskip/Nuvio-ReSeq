@@ -39,8 +39,12 @@ class SimklRewatchWriter @Inject constructor(
      * The sessions are read back in the background: Continue Watching follows the session list, so
      * the run leaves the row once the read sees the new state.
      */
-    suspend fun closeRewatchSession(media: TrackingMediaReference, rewatchId: Long): Boolean {
-        val account = syncRepository.currentAuthScope()
+    suspend fun closeRewatchSession(
+        media: TrackingMediaReference,
+        rewatchId: Long,
+        account: SimklAuthScope = syncRepository.currentAuthScope()
+    ): Boolean {
+        if (syncRepository.currentAuthScope() != account) return false
         val closed = try {
             service.closeRewatchSession(media = media, rewatchId = rewatchId, account = account)
         } catch (error: CancellationException) {

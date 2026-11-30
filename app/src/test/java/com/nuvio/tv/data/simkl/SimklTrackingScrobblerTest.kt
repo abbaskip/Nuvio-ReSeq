@@ -486,10 +486,11 @@ class SimklTrackingScrobblerTest {
      * The account with the episode the event names already watched, two months back, so a finished
      * playback of it is a repeat viewing the app can ask about.
      */
-    private fun watchedEpisode() {
-        val watchedAt = "2026-08-01T20:00:00Z"
+    private fun watchedEpisode(profileId: Int? = null) {
+        val watchedAt = "2020-08-01T20:00:00Z"
         every { syncRepository.state } returns MutableStateFlow(
             SimklSyncState(
+                profileId = profileId,
                 snapshot = SimklSyncSnapshot(
                     entries = listOf(
                         SimklLibraryEntry(
@@ -515,6 +516,7 @@ class SimklTrackingScrobblerTest {
     }
 
     private fun connect(accountType: String? = "vip") {
+        every { authRepository.replayDateScope() } returns null
         every { authRepository.state } returns MutableStateFlow(
             SimklAuthState(isAuthenticated = true, accountType = accountType)
         )
@@ -528,6 +530,45 @@ class SimklTrackingScrobblerTest {
         coEvery {
             mutationService.scrobble(any(), any(), any(), any())
         } returns result
+    }
+
+    @Test
+    fun `free account with date permission edits one watched episode after completion even when tracking is off`() = runBlocking {
+        connect(accountType = "free")
+        watchedEpisode(profileId = 1)
+        val scope = SimklAuthScope(1, 2)
+        every { authRepository.replayDateScope() } returns scope
+        coEvery { mutationService.editReplayDate(any(), scope) } returns true
+        accountAnswers(scrobbleResult(SimklScrobbleOutcome.SCROBBLE, 95.0))
+        val finished = event(progressPercent = 95.0)
+
+        scrobbler.scrobble(TrackingScrobbleAction.PAUSE, finished)
+        scrobbler.scrobble(TrackingScrobbleAction.STOP, finished.copy(allowCompletion = false))
+        coVerify(exactly = 0) { mutationService.editReplayDate(any(), any()) }
+        repeat(2) { scrobbler.scrobble(TrackingScrobbleAction.STOP, finished) }
+
+        coVerify(exactly = 1) { mutationService.editReplayDate(any(), scope) }
+        coVerify(exactly = 1) { syncRepository.rememberEditedReplay(scope, any()) }
+    }
+
+    @Test
+    fun `a refusal inside two days edits the original date while a recorded session keeps its own date`() = runBlocking {
+        connect()
+        watchedEpisode(profileId = 1)
+        val scope = SimklAuthScope(1, 3)
+        every { authRepository.replayDateScope() } returns scope
+        settingsDataStore.setSimklRewatchMode(SimklRewatchMode.AUTOMATIC)
+        coEvery { mutationService.editReplayDate(any(), scope) } returns false
+        accountAnswers(scrobbleResult(SimklScrobbleOutcome.SCROBBLE, 95.0,
+            rewatchStatus = SimklRewatchStatus.ACTIVE, rewatchId = 22))
+        scrobbler.scrobble(TrackingScrobbleAction.STOP, event(progressPercent = 95.0))
+        coVerify(exactly = 0) { mutationService.editReplayDate(any(), any()) }
+
+        accountAnswers(scrobbleResult(SimklScrobbleOutcome.SCROBBLE, 95.0,
+            rewatchStatus = SimklRewatchStatus.TOO_SOON))
+        scrobbler.scrobble(TrackingScrobbleAction.STOP, event(progressPercent = 95.0, playbackId = 43))
+        coVerify(exactly = 1) { mutationService.editReplayDate(any(), scope) }
+        coVerify(exactly = 0) { syncRepository.rememberEditedReplay(any(), any()) }
     }
 
     private fun event(

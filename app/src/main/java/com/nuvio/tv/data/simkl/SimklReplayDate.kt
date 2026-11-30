@@ -12,11 +12,16 @@ internal data class SimklReplayDateEdit(val titleKey: String, val receipt: Simkl
 /** The date endpoint takes Simkl's episode numbers. Resolve the original library row first. */
 internal fun SimklSyncSnapshot.canonicalReplayDateEdit(media: TrackingMediaReference, at: Long): SimklReplayDateEdit? {
     val target = media.episode ?: return null
-    val entry = entries.singleOrNull {
-        !it.isRewatch && !it.isMovieEntry() && it.media?.toTrackingExternalIds()?.sharesIdentityWith(media.ids) == true
+    val entry = entries.singleOrNull { candidate ->
+        val ids = candidate.media?.toTrackingExternalIds() ?: return@singleOrNull false
+        !candidate.isRewatch && !candidate.isMovieEntry() &&
+            (media.ids.simkl == null || ids.simkl == null || media.ids.simkl == ids.simkl) &&
+            ids.sharesIdentityWith(media.ids)
     } ?: return null
     val ids = entry.media?.toTrackingExternalIds()?.toSimklJsonObjectOrNull() ?: return null
-    val row = entry.seasons.flatMap { season -> season.episodes.map { season.number to it } }.singleOrNull { (season, episode) ->
+    val row = entry.seasons.asSequence().flatMap { season ->
+        season.episodes.asSequence().map { season.number to it }
+    }.singleOrNull { (season, episode) ->
         if (target.tvdbId != null) episode.ids?.tvdbId == target.tvdbId else
             (season ?: 1) == (target.season ?: 1) && episode.number == target.number
     } ?: return null

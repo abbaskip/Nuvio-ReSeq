@@ -12,7 +12,7 @@ class SimklReplayDateTest {
 
     @Test fun `date edit uses canonical library numbering and never writes a session or an unverified episode`() {
         val entry = SimklLibraryEntry(mediaType = SimklMediaType.ANIME,
-            show = SimklMedia(ids = mapOf("simkl" to JsonPrimitive(20))),
+            show = SimklMedia(ids = mapOf("simkl" to JsonPrimitive(20), "imdb" to JsonPrimitive("tt1234567"))),
             seasons = listOf(SimklSeason(1, listOf(SimklEpisode(40, "2026-01-01T00:00:00Z", ids = SimklEpisodeIds(991))))))
         val snapshot = SimklSyncSnapshot(entries = listOf(entry, entry.copy(isRewatch = true, rewatchId = 77)))
         val media = TrackingMediaReference(kind = TrackingMediaKind.ANIME, ids = TrackingExternalIds(simkl = 20),
@@ -27,6 +27,8 @@ class SimklReplayDateTest {
         assertEquals(40, episode.getValue("number").jsonPrimitive.int)
         assertEquals(watchedAt, parseSimklUtcEpochMs(episode.getValue("watched_at").jsonPrimitive.content))
         assertFalse("rewatch_id" in title)
+        val conflictingTitle = media.copy(ids = TrackingExternalIds(simkl = 21, imdb = "tt1234567"))
+        assertNull(snapshot.canonicalReplayDateEdit(conflictingTitle, watchedAt))
         assertNull(snapshot.canonicalReplayDateEdit(media.copy(episode = TrackingEpisode(1, 40, tvdbId = 992)), watchedAt))
         assertNull(snapshot.canonicalReplayDateEdit(media, watchedAt - 2 * 86_400_000))
     }
@@ -44,7 +46,7 @@ class SimklReplayDateTest {
         val original = "2026-01-01T00:00:00Z"
         val edited = "2026-01-02T18:00:00Z"
         val media = SimklMedia(ids = mapOf("imdb" to JsonPrimitive("tt1234567"), "simkl" to JsonPrimitive(20)))
-        val entry = SimklLibraryEntry(show = media, status = SimklListStatus.WATCHING, seasons = listOf(
+        val entry = SimklLibraryEntry(show = media, status = SimklListStatus.COMPLETED, seasons = listOf(
             SimklSeason(1, listOf(SimklEpisode(2, edited, ids = SimklEpisodeIds(202)), SimklEpisode(8, original)))))
         val receipt = SimklDatedReplay(1, 2, 202, parseSimklUtcEpochMs(edited)!!)
         val state = SimklSyncSnapshot(entries = listOf(entry), editedReplays = mapOf(entry.stableKey()!! to listOf(receipt)))

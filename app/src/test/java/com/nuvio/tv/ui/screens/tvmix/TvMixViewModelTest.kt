@@ -143,6 +143,16 @@ class TvMixViewModelTest {
         assertEquals(episodes.first().id, restart.video.id)
     }
 
+    @Test fun `a stale finale prompt cannot edit a same-named mix in the next profile`() = runTest(dispatcher) {
+        finishOrdered(true)
+        profile.value = 2
+        // A queued remote click can arrive before the profile observer closes the dialog.
+        vm.resolveFinishedShow(false)
+        runCurrent()
+        assertTrue(saved.value.single().shows.single().awaitingRestart)
+        coVerify(exactly = 0) { store.updateShow(2, any(), any(), any()) }
+    }
+
     @Test fun `preview is stable play starts session and autoplay advances without prompt`() = runTest(dispatcher) {
         vm.open("mix"); runCurrent()
         val first = vm.state.value.selection!!

@@ -28,6 +28,7 @@ data class TvMixUiState(
     val error: String? = null,
     val continuePrompt: Boolean = false,
     val finishedShow: TvMixShow? = null,
+    val finishedShowProfileId: Int? = null,
     val autoStart: Boolean = false
 )
 
@@ -78,7 +79,7 @@ class TvMixViewModel @Inject constructor(
         val profileId = profiles.activeProfileId.value
         previous = _state.value.selection?.key ?: previous
         request?.cancel()
-        _state.update { it.copy(selection = null, loading = true, error = null, finishedShow = null) }
+        _state.update { it.copy(selection = null, loading = true, error = null, finishedShow = null, finishedShowProfileId = null) }
         request = viewModelScope.launch {
             try {
                 val mix = store.observe(profileId).first().firstOrNull { it.id == id }
@@ -130,6 +131,7 @@ class TvMixViewModel @Inject constructor(
                 val selected = draw?.let { ordered[it.key] ?: it }
                 if (profiles.activeProfileId.value == profileId) _state.update { it.copy(
                     selection = selected.takeIf { prompt == null }, loading = false, finishedShow = prompt,
+                    finishedShowProfileId = profileId.takeIf { prompt != null },
                     error = if (selected == null && prompt == null) {
                         if (failedSourceShows.isNotEmpty()) "No playable sources found for the remaining shows in this mix. Try again or change sources."
                         else "No eligible episodes available. Try another selection or change the mix."
@@ -172,7 +174,7 @@ class TvMixViewModel @Inject constructor(
             if (profiles.activeProfileId.value != playing.profileId || state.value.mixId != playing.mixId) return@launch
             val show = if (pick.finalEpisode && canPrompt) store.observe(playing.profileId).first()
                 .firstOrNull { it.id == playing.mixId }?.shows?.firstOrNull { it.id == showId } else null
-            if (show != null) _state.update { it.copy(finishedShow = show, autoStart = false) }
+            if (show != null) _state.update { it.copy(finishedShow = show, finishedShowProfileId = playing.profileId, autoStart = false) }
             else selectNext(skipShow = showId.takeIf { pick.finalEpisode })
         }
     }
@@ -183,8 +185,10 @@ class TvMixViewModel @Inject constructor(
     }
 
     fun resolveFinishedShow(restart: Boolean) {
-        val mixId = state.value.mixId ?: return
-        val show = state.value.finishedShow ?: return
+        val prompt = state.value
+        val mixId = prompt.mixId ?: return
+        val show = prompt.finishedShow ?: return
+        if (prompt.finishedShowProfileId != profiles.activeProfileId.value) return
         write { profile ->
             store.updateShow(profile, mixId, show.id) {
                 if (restart) it.copy(awaitingRestart = false, restartRequestedAt = System.currentTimeMillis()) else null

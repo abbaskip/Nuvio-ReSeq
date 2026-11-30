@@ -55,7 +55,8 @@ data class TrackingScrobbleEvent(
 data class TrackingMutationResult(
     val attemptedCount: Int,
     val notFoundCount: Int = 0,
-    val resolutions: List<TrackingMutationResolution> = emptyList()
+    val resolutions: List<TrackingMutationResolution> = emptyList(),
+    val addedCount: Int = 0
 ) {
     val resolvedListStatuses: List<TrackingListStatus>
         get() = resolutions.mapNotNull(TrackingMutationResolution::listStatus)
@@ -67,7 +68,8 @@ data class TrackingMutationResult(
 data class TrackingMutationResolution(
     val listStatus: TrackingListStatus? = null,
     val mediaKind: TrackingMediaKind? = null,
-    val providerSubtype: String? = null
+    val providerSubtype: String? = null,
+    val rewatchStatus: String? = null
 )
 
 interface TrackingListWriter {

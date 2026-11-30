@@ -75,4 +75,5 @@
     <string name="party_shared_by">شاركه %1$s</string>
     <string name="party_invite_scan">امسح بهاتفك للانضمام</string>
     <string name="party_invite_qr">رمز QR لدعوة المشاهدة الجماعية</string>
+    <string name="party_episode_format">S%1$d E%2$d</string>
 </resources>

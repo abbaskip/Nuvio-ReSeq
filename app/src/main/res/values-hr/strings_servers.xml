@@ -104,4 +104,6 @@
     <string name="library_servers_empty_title">Nema odabranih biblioteka</string>
     <string name="library_servers_empty_message">Odaberi koje se biblioteke prikazuju u Postavkama, pod Sadržaj i otkrivanje, zatim Medijski poslužitelji.</string>
     <string name="library_server_load_failed">Nije moguće učitati %1$s</string>
+    <string name="servers_address_hint">http://192.168.1.10:8096</string>
+    <string name="servers_signed_in_as">%1$s · %2$s</string>
 </resources>

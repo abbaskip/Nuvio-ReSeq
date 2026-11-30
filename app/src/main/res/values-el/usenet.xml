@@ -119,4 +119,5 @@
     <string name="usenet_badge_season_pack">PACK ΣΕΖΟΝ</string>
     <string name="usenet_badge_episode_failed">E%1$02d ΑΠΕΤΥΧΕ</string>
     <string name="usenet_badge_episode_played">E%1$02d ΠΡΟΒΛΗΘΗΚΕ</string>
+    <string name="usenet_title">Usenet</string>
 </resources>

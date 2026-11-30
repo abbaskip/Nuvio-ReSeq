@@ -3591,4 +3591,6 @@
     <string name="addon_tracking_consent_install">Instalar</string>
     <string name="addon_tracking_consent_title">Addon de seguimiento</string>
     <string name="addon_tracking_consent_unchecked">Sin marcar</string>
+    <string name="autoplay_fallback_startup_timeout_value">%1$ds</string>
+    <string name="sub_font_serif">Serif</string>
 </resources>

@@ -103,4 +103,6 @@
     <string name="usenet_ranking_condition_field">Πεδίο συνθήκης</string>
     <string name="usenet_ranking_condition_operator">Τελεστής συνθήκης</string>
     <string name="usenet_ranking_import_hint">Μοιραστείτε ενσωματωμένα προφίλ Nuvio χωρίς κωδικούς πρόσβασης παρόχων ή κλειδιά indexer. Η εισαγωγή φορτώνει ένα πρόχειρο· ελέγξτε το και αποθηκεύστε για εφαρμογή.</string>
+    <string name="usenet_ranking_field_group">Release group</string>
+    <string name="usenet_ranking_hd_sdr">1080p / SDR</string>
 </resources>

@@ -104,4 +104,5 @@
     <string name="usenet_ranking_condition_field">Pole podmienky</string>
     <string name="usenet_ranking_condition_operator">Operátor podmienky</string>
     <string name="usenet_ranking_import_hint">Zdieľajte natívne profily Nuvio bez hesiel poskytovateľov alebo kľúčov indexerov. Import načíta koncept; pred použitím ho skontrolujte a uložte.</string>
+    <string name="usenet_ranking_hd_sdr">1080p / SDR</string>
 </resources>

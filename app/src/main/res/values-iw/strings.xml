@@ -3605,4 +3605,6 @@
     <string name="audio_downmix_lfe_level_sub">מערבב את ערוץ הסאבוופר (LFE) אל שאר הרמקולים במקום להשמיט אותו. רק לפריסות ללא LFE, כמו 2.0.</string>
     <string name="audio_downmix_lfe_level_desc">בשימוש כשלפריסת ה-Downmix אין ערוץ LFE. חל מההפעלה הבאה.</string>
     <string name="audio_downmix_lfe_level_off">כבוי</string>
+    <string name="audio_downmix_lfe_level_full">100%</string>
+    <string name="audio_downmix_lfe_level_half">50%</string>
 </resources>

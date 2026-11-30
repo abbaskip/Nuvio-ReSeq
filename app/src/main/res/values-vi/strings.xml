@@ -138,7 +138,7 @@
     <string name="error_stream_tried_issues">Đã thử các tiện ích phát trực tuyến: %1$s. Không thể tải luồng phát cho id=%2$s (type=%3$s). Lỗi: %4$s.</string>
 
     <string name="continue_watching">Tiếp tục xem</string>
-    <string name="cw_upcoming">Sắp chiếu</string>
+    <string name="cw_upcoming">Sắp phát sóng</string>
     <string name="cw_next_up">Tiếp theo</string>
     <string name="cw_next_up_short">Kế tiếp</string>
     <string name="cw_new_episode">Tập mới</string>
@@ -931,8 +931,8 @@
     <string name="sub_hdr_brightness">Độ sáng phụ đề HDR</string>
     <string name="sub_hdr_dim_player_controls">Làm mờ nút điều khiển trình phát khi bật HDR</string>
     <string name="sub_hdr_dim_player_controls_sub">Áp dụng độ sáng HDR cho nút điều khiển trình phát và danh sách hiển thị trên video HDR và Dolby Vision</string>
-    <string name="sub_advanced_section">Hiển thị phụ đề nâng cao</string>
-    <string name="sub_libass">Dùng libass cho phụ đề ASS/SSA</string>
+    <string name="sub_advanced_section">Kết xuất phụ đề nâng cao</string>
+    <string name="sub_libass">Sử dụng libass cho phụ đề ASS/SSA</string>
     <string name="sub_libass_sub">Thử nghiệm: kết xuất ASS/SSA nâng cao (kiểu chữ, định vị, hoạt ảnh)</string>
     <string name="sub_libass_mode">Chế độ kết xuất libass</string>
     <string name="sub_libass_render_scale">Độ phân giải kết xuất phụ đề</string>
@@ -1097,7 +1097,7 @@
     <string name="layout_next_up_furthest_episode">Tiếp theo từ tập xa nhất</string>
     <string name="layout_next_up_furthest_episode_sub">Hiển thị tập tiếp theo dựa trên tập xa nhất đã xem. Tắt khi xem lại để dùng tập vừa xem gần nhất.</string>
     <string name="layout_show_unaired_next_up">Hiển thị tập tiếp theo chưa phát sóng</string>
-    <string name="layout_show_unaired_next_up_sub">Bao gồm các tập sắp tới trong Tiếp tục xem trước khi phát sóng.</string>
+    <string name="layout_show_unaired_next_up_sub">Bao gồm các tập sắp phát sóng trong Tiếp tục xem trước khi phát sóng.</string>
     <string name="layout_cw_card_style_card">Thẻ</string>
     <string name="layout_cw_card_style_wide">Ngang</string>
     <string name="layout_cw_card_style_poster">Poster</string>
@@ -1106,10 +1106,10 @@
     <string name="layout_cw_sort_default">Mặc định</string>
     <string name="layout_cw_sort_default_desc">Sắp xếp tất cả mục theo độ gần đây</string>
     <string name="layout_cw_sort_streaming">Kiểu phát luồng</string>
-    <string name="layout_cw_sort_streaming_desc">Mục đã phát hành trước, sắp tới ở sau cùng</string>
-    <string name="layout_cw_sort_split_upcoming">Tách hàng Sắp ra mắt</string>
-    <string name="layout_cw_sort_split_upcoming_desc">Chuyển các tập chưa phát sóng vào hàng Sắp ra mắt riêng biệt.</string>
-    <string name="upcoming_section_title">Sắp ra mắt</string>
+    <string name="layout_cw_sort_streaming_desc">Mục đã phát hành trước, sắp phát sóng ở sau cùng</string>
+    <string name="layout_cw_sort_split_upcoming">Tách hàng Sắp phát sóng</string>
+    <string name="layout_cw_sort_split_upcoming_desc">Chuyển các tập chưa phát sóng vào hàng Sắp phát sóng riêng biệt.</string>
+    <string name="upcoming_section_title">Sắp phát sóng</string>
     <string name="layout_trailer_button">Hiển thị nút Trailer</string>
     <string name="layout_trailer_button_sub">Hiển thị nút trailer trên trang chi tiết (chỉ khi có trailer).</string>
     <string name="layout_trailer_play_in_background">Phát ở phông nền</string>
@@ -1351,13 +1351,13 @@
     <string name="debrid_stream_max_results_count">%1$d luồng</string>
     <string name="debrid_stream_sort_title">Sắp xếp kết quả</string>
     <string name="debrid_stream_sort_subtitle">Chọn cách sắp xếp kết quả</string>
-    <string name="debrid_stream_sort_original">Thứ tự ban đầu</string>
+    <string name="debrid_stream_sort_original">Thứ tự gốc</string>
     <string name="debrid_stream_sort_best_quality">Chất lượng cao nhất trước</string>
     <string name="debrid_stream_sort_largest">Lớn nhất trước</string>
     <string name="debrid_stream_sort_smallest">Nhỏ nhất trước</string>
     <string name="debrid_stream_sort_best_audio">Âm thanh tốt nhất trước</string>
     <string name="debrid_stream_sort_language">Ngôn ngữ trước</string>
-    <string name="debrid_stream_sort_default">Thứ tự ban đầu</string>
+    <string name="debrid_stream_sort_default">Thứ tự gốc</string>
     <string name="debrid_stream_sort_quality">Chất lượng cao nhất</string>
     <string name="debrid_stream_sort_size_desc">Lớn nhất trước</string>
     <string name="debrid_stream_sort_size_asc">Nhỏ nhất trước</string>
@@ -1543,7 +1543,7 @@
     <string name="trakt_continue_watching_window">Cửa sổ Xem tiếp</string>
     <string name="trakt_continue_watching_subtitle">Lịch sử Trakt được dùng cho mục Tiếp tục xem</string>
     <string name="trakt_unaired_next_up">Tập tiếp theo chưa phát sóng</string>
-    <string name="trakt_unaired_next_up_subtitle">Hiển thị các tập sắp tới trước khi phát sóng</string>
+    <string name="trakt_unaired_next_up_subtitle">Hiển thị các tập sắp phát sóng trước khi phát sóng</string>
     <string name="trakt_unaired_shown">Hiển thị</string>
     <string name="trakt_unaired_hidden">Ẩn</string>
     <string name="trakt_unaired_now_shown">Tập tiếp theo chưa phát sóng hiện đang hiển thị</string>
@@ -1575,7 +1575,7 @@
     <string name="trakt_cw_window_title">Cửa sổ Tiếp tục Xem</string>
     <string name="trakt_cw_window_subtitle">Chọn mức độ hoạt động Trakt hiển thị trong Tiếp tục Xem.</string>
     <string name="trakt_unaired_dialog_title">Tập tiếp theo chưa phát sóng</string>
-    <string name="trakt_unaired_dialog_subtitle">Chọn có hiển thị các tập sắp phát hành trong Tiếp tục Xem hay không.</string>
+    <string name="trakt_unaired_dialog_subtitle">Chọn có hiển thị các tập sắp phát sóng trong Tiếp tục Xem hay không.</string>
     <string name="trakt_show_unaired">Hiển thị tập chưa phát sóng</string>
     <string name="trakt_hide_unaired">Ẩn tập chưa phát sóng</string>
     <string name="trakt_all_history">Toàn bộ lịch sử</string>

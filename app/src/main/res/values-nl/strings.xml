@@ -3158,8 +3158,8 @@
     <string name="episodes_remove_partial_watch">Gedeeltelijke kijkvoortgang verwijderen</string>
     <string name="episodes_partial_watch_removed">Gedeeltelijke kijkvoortgang verwijderd</string>
     <string name="episodes_partial_watch_failed">Het verwijderen van de gedeeltelijke kijkvoortgang kon niet worden voltooid</string>
-    <string name="playback_exo_chapters_title">Hoofdstukken tonen (ExoPlayer)</string>
-    <string name="playback_exo_chapters_sub">Leest hoofdstukken uit MKV-bestanden om ze op de voortgangsbalk te markeren en ertussen te springen. Hiervoor zijn een paar kleine extra verzoeken nodig zodra het afspelen start. mpv toont altijd hoofdstukken.</string>
+    <string name="playback_exo_chapters_title">Hoofdstukken tonen</string>
+    <string name="playback_exo_chapters_sub">Leest hoofdstukken uit MKV-bestanden om ze op de voortgangsbalk te markeren en ertussen te springen.</string>
     <string name="playback_unavailable">Afspelen niet beschikbaar</string>
     <string name="playback_unavailable_message">Deze titel kan met je huidige configuratie niet worden afgespeeld.</string>
     <string name="detail_more_like_this_powered_by_simkl">Mogelijk gemaakt door Simkl</string>

@@ -101,4 +101,9 @@
     <string name="library_servers_empty_title">Geen bibliotheken geselecteerd</string>
     <string name="library_servers_empty_message">Kies welke bibliotheken je wilt tonen in Instellingen, onder Inhoud &amp; ontdekken, en dan Mediaservers.</string>
     <string name="library_server_load_failed">Kon %1$s niet laden</string>
+    <string name="library_source_servers">Servers</string>
+    <string name="servers_address_hint">http://192.168.1.10:8096</string>
+    <string name="servers_section_connected">Servers</string>
+    <string name="servers_signed_in_as">%1$s · %2$s</string>
+    <string name="stream_info_server">Server</string>
 </resources>

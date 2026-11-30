@@ -2383,7 +2383,7 @@
     <string name="cast_detail_retry">Réessayer</string>
     <string name="cast_detail_filmography">Filmographie</string>
     <string name="cast_detail_born">Naissance&#160;: %1$s</string>
-    <string name="cast_detail_born_died">Naissance&#160;: %1$s — †%2$s</string>
+    <string name="cast_detail_born_died">Naissance&#160;: %1$s — Décès&#160;: %2$s</string>
     <string name="cast_detail_age">%1$d ans</string>
 
     <string name="catalog_see_all_from">depuis %1$s</string>
@@ -3459,7 +3459,7 @@
     <string name="sub_font_serif">Avec empattement</string>
     <string name="sub_font_mono">Chasse fixe</string>
     <string name="sub_font_import">Importer depuis le téléphone</string>
-    <string name="sub_font_import_desc">Ajoutez une police .ttf ou .otf jusqu’à 10&#160;Mo. Les polices importées restent sur cette TV.</string>
+    <string name="sub_font_import_desc">Ajoutez une police .ttf ou .otf jusqu’à 10 Mo. Les polices importées restent sur cette TV.</string>
     <string name="sub_font_import_qr">Scannez avec votre téléphone pour ajouter une police .ttf ou .otf</string>
     <string name="sub_font_missing">Police indisponible sur cet appareil. Utilisation de la police par défaut.</string>
     <string name="sub_font_remove">Retirer %1$s</string>
@@ -3476,7 +3476,7 @@
     <string name="web_subtitle_font_choose">Choisir le fichier de police</string>
     <string name="web_subtitle_font_uploading">Téléversement…</string>
     <string name="web_subtitle_font_added">Ajoutée à votre TV</string>
-    <string name="web_subtitle_font_error">Impossible d’importer cette police. Choisissez un fichier .ttf ou .otf valide de moins de 10&#160;Mo.</string>
+    <string name="web_subtitle_font_error">Impossible d’importer cette police. Choisissez un fichier .ttf ou .otf valide de moins de 10 Mo.</string>
     <string name="web_subtitle_font_connection_error">Erreur de connexion</string>
     <string name="autoplay_fallback_next_source">Repli vers la source correspondante suivante en cas d’échec</string>
     <string name="autoplay_fallback_next_source_sub">Si un flux échoue ou ne démarre pas à temps, essayer le prochain flux lisible dans le groupe de sources actuel.</string>

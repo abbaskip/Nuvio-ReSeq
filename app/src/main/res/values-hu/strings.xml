@@ -99,7 +99,7 @@
 
     <string name="home_no_addons">Nincsenek telepített kiegészítők. A kezdéshez adj hozzá egyet.</string>
     <string name="home_no_catalog_addons">Nincsenek katalóguskiegészítők. Telepíts egyet a tartalom megtekintéséhez.</string>
-    <string name="auth_notice_nuvio_logged_out">Kijelentkeztél a Nuvio-ból. Kérlek, jelentkezz be újra.</string>
+    <string name="auth_notice_nuvio_logged_out">A Nuvio kijelentkeztetett. Kérjük, jelentkezz be újra.</string>
     <string name="auth_notice_trakt_logged_out">Kijelentkeztél a Traktból. Csatlakozz újra.</string>
     <string name="error_generic">Hiba történt</string>
 
@@ -245,9 +245,9 @@
     <string name="detail_comments_episode_picker_title">Epizód kiválasztása</string>
     <string name="detail_comments_episode_picker_subtitle">Válassz egy epizódot a Trakt-kritikák megtekintéséhez</string>
     <string name="detail_section_network">Csatorna</string>
-    <string name="detail_section_production">Stúdiók</string>
+    <string name="detail_section_production">Gyártás</string>
     <string name="detail_comments_empty">Még nincsenek Trakt-kritikák.</string>
-    <string name="detail_comments_error">Jelenleg nem sikerült betölteni a Trakt véleményeket.</string>
+    <string name="detail_comments_error">Jelenleg nem sikerült betölteni a Trakt-kritikákat.</string>
     <string name="detail_trailer_loading">Előzetes betöltése...</string>
     <string name="detail_trailer_error">Jelenleg nem sikerült betölteni az előzetest.</string>
     <string name="detail_comments_spoiler_hidden">Spoileres kritika. Nyomd meg az OK gombot a felfedéshez.</string>
@@ -474,7 +474,7 @@
     <string name="settings_content_discovery_addons_subtitle">Kiegészítők, katalógussorrend és gyűjtemények kezelése</string>
     <string name="settings_content_discovery_plugins_subtitle">Tárolók és streamszolgáltatók kezelése</string>
     <string name="settings_plugins">Bővítmények</string>
-    <string name="settings_plugins_subtitle">Tárhelyek és szolgáltatók.</string>
+    <string name="settings_plugins_subtitle">Tárolók és szolgáltatók</string>
     <string name="settings_integration">Integrációk</string>
     <string name="settings_playback">Lejátszás</string>
     <string name="settings_trakt_subtitle">Trakt-kapcsolat kezelése</string>
@@ -638,7 +638,7 @@
     <string name="advanced_confirm_exit_subtitle">Kilépéskor az alkalmazás teljes leállítása és a memória felszabadítása. A megerősítéshez kétszer kell megnyomni a Vissza gombot.</string>
     <string name="confirm_exit_toast">A kilépéshez nyomd meg újra a Vissza gombot</string>
     <string name="settings_debug">Hibakeresés</string>
-    <string name="settings_plugins_section_subtitle">Tárhelyek, szolgáltatók és beépülő modulok kezelése.</string>
+    <string name="settings_plugins_section_subtitle">Tárolók, szolgáltatók és bővítményállapotok kezelése</string>
     <string name="settings_account_section_subtitle">Fiók- és szinkronizálási állapot</string>
     <string name="account_stat_addons">kiegészítő</string>
     <string name="account_stat_plugins">bővítmény</string>
@@ -677,8 +677,8 @@
     <string name="supporters_contributors_qr_subtitle">Nyisd meg a linket a telefonodon, és támogasd a Nuviót.</string>
     <string name="supporters_contributors_qr_hint">Irányítsd a kamerád a QR-kódra, vagy használd az alábbi gombot.</string>
     <string name="supporters_contributors_back_button">Vissza a részletekhez</string>
-    <string name="supporter_membership_title">Nuvio támogatói tagság</string>
-    <string name="supporter_membership_description">A Nuvio támogatása segít fedezni az infrastruktúra és a folyamatos fejlesztés költségeit, miközben az alapélmény mindenki számára ingyenes marad.</string>
+    <string name="supporter_membership_title">Nuvio-támogatói tagság</string>
+    <string name="supporter_membership_description">A Nuvio támogatása segít fedezni az infrastruktúra és a folyamatos fejlesztés költségeit, miközben az alapfunkciók mindenki számára ingyenesek maradnak.</string>
     <string name="supporter_membership_view">Tagság megtekintése</string>
     <string name="supporter_membership_manage">Tagság kezelése</string>
     <string name="supporter_membership_refresh">Frissítés</string>
@@ -691,7 +691,7 @@
     <string name="supporter_membership_tier_supporter">Támogató</string>
     <string name="supporter_membership_tier_supporter_plus">Támogató Plusz</string>
     <string name="supporter_membership_connected_title">Patreon csatlakoztatva</string>
-    <string name="supporter_membership_connected_description">Ezen a Patreon-fiókon nem található aktív Nuvio-tagsági szint. Nézd meg az elérhető lehetőségeket, vagy frissítsd az állapotot a Patreon-tagság módosítása után.</string>
+    <string name="supporter_membership_connected_description">Nem található aktív Nuvio-szint ezen a Patreon-fiókon. Nézd meg az elérhető lehetőségeket, vagy ha módosítottad a Patreon-tagságodat, frissíts.</string>
     <string name="supporter_membership_scan_support">Tagság megtekintése QR-kóddal</string>
     <string name="supporter_membership_scan_support_description">Nyisd meg a támogatói tagság oldalát a telefonodon.</string>
     <string name="supporter_membership_scan_manage">Tagság kezelése QR-kóddal</string>
@@ -759,7 +759,7 @@
     <string name="playback_auto_skip_segments_sub">Válaszd ki, mely szakaszokat ugorja át automatikusan.</string>
     <string name="auto_skip_intro">Intró / főcímdal</string>
     <string name="auto_skip_intro_sub">Intrók és animék főcímdalainak automatikus átugrása.</string>
-    <string name="auto_skip_recap">Összefoglaló</string>
+    <string name="auto_skip_recap">Összefoglaló (Recap)</string>
     <string name="auto_skip_recap_sub">Összefoglalók automatikus átugrása.</string>
     <string name="auto_skip_outro">Outró / zárócím</string>
     <string name="auto_skip_outro_sub">Outrók és animék zárócímeinek automatikus átugrása.</string>
@@ -779,7 +779,7 @@
     <string name="playback_release_decoder_on_background">Dekóder felszabadítása a háttérben</string>
     <string name="playback_release_decoder_on_background_sub">Felszabadítja a videódekódert, amikor a Nuvio a háttérbe kerül. Kapcsold be, ha az alkalmazásba visszatérve dekóderhiba miatt nem működik a lejátszás. Visszatéréskor a lejátszó újratöltődik, a képernyőkímélő után is.</string>
     <string name="playback_external_forward_subtitles">Feliratok továbbítása a külső lejátszónak</string>
-    <string name="playback_external_forward_subtitles_sub">Töltsd le a feliratokat az előnyben részesített nyelven a bővítményekből, és add át a külső lejátszónak.</string>
+    <string name="playback_external_forward_subtitles_sub">A feliratok letöltése a preferált nyelven a kiegészítőkből, és átadásuk a külső lejátszónak.</string>
     <string name="playback_external_send_skip_segments">Intró- és outró-időbélyegek küldése</string>
     <string name="playback_external_send_skip_segments_sub">Átadja az intrók és stáblisták átugrásához szükséges időbélyegeket a külső lejátszónak. Csak az ezt támogató lejátszókban működik; a többi figyelmen kívül hagyja.</string>
     <string name="playback_section_subtitles">Feliratok</string>
@@ -973,7 +973,7 @@
     <string name="autoplay_next_episode_fallback">Tartalék megoldás, ha nincs sorozatnézési csoport</string>
     <string name="autoplay_next_episode_fallback_sub">Automatikusan az első elérhető stream kiválasztása, ha nem található sorozatnézési csoport. Ha ki van kapcsolva, a stream-választó jelenik meg helyette.</string>
     <string name="autoplay_prefer_binge_group">Sorozatnézési csoport előnyben részesítése (következő epizód)</string>
-    <string name="autoplay_prefer_binge_group_sub">Először ugyanazzal a forrásprofillal próbálkozzon (azonos bővítmény/minőségi csoport), mielőtt a normál automatikus lejátszási szabályokat alkalmazná.</string>
+    <string name="autoplay_prefer_binge_group_sub">Először ugyanazzal a forrásprofillal (azonos kiegészítő/minőségi csoport) próbálkozik, a szokásos automatikus lejátszási szabályok előtt.</string>
     <string name="autoplay_reuse_binge_group">Sorozatnézési csoport újrafelhasználása</string>
     <string name="autoplay_reuse_binge_group_sub">Megjegyzi és újra felhasználja az utolsó sorozatnézési csoportot a munkamenetek között (Nézés folytatása, Részletek stb.).</string>
     <string name="autoplay_threshold_pct">Százalék</string>
@@ -984,8 +984,8 @@
     <string name="autoplay_threshold_min_title">Küszöbérték (perc)</string>
     <string name="autoplay_threshold_min_sub">Tartalék megoldás, ha nincs outró időbélyeg.</string>
     <string name="autoplay_scope_all">Minden forrás</string>
-    <string name="autoplay_scope_addons">Csak a telepített bővítmények</string>
-    <string name="autoplay_scope_plugins">Csak az engedélyezett beépülő modulok</string>
+    <string name="autoplay_scope_addons">Csak telepített kiegészítők</string>
+    <string name="autoplay_scope_plugins">Csak engedélyezett bővítmények</string>
     <string name="autoplay_scope">Automatikus lejátszás forrásköre</string>
     <string name="autoplay_timeout_title">Stream kiválasztási időkorlát</string>
     <string name="autoplay_timeout_sub">Várakozási idő a bővítményekre a kiválasztás előtt.</string>
@@ -1001,12 +1001,12 @@
     <string name="autoplay_mode_manual_desc">Mindig megjelenik a források listája, és te választasz.</string>
     <string name="autoplay_mode_first_desc">Az első elérhető forrás automatikus elindítása.</string>
     <string name="autoplay_mode_regex_desc">Az első olyan forrás lejátszása, amelynek szövege illeszkedik a regex-mintára.</string>
-    <string name="autoplay_scope_all_desc">Az automatikus lejátszás telepített bővítményeket és beépülő modulokat is használhat.</string>
-    <string name="autoplay_scope_addons_desc">Csak a telepített bővítményekből származó streameket veszi figyelembe.</string>
-    <string name="autoplay_scope_plugins_desc">Csak az engedélyezett beépülő modulokból származó streameket veszi figyelembe.</string>
+    <string name="autoplay_scope_all_desc">Az automatikus lejátszás a telepített kiegészítőket és az engedélyezett bővítményeket is használhatja.</string>
+    <string name="autoplay_scope_addons_desc">Az automatikus lejátszás csak a telepített kiegészítőkből származó streameket veszi figyelembe.</string>
+    <string name="autoplay_scope_plugins_desc">Az automatikus lejátszás csak az engedélyezett bővítményekből származó streameket veszi figyelembe.</string>
     <string name="autoplay_threshold_pct_desc">Megjelenítés a lejátszási százalék alapján, ha nincs outró jelző.</string>
     <string name="autoplay_threshold_min_desc">Megjelenítés ennyi perccel az epizód vége előtt, ha nincs outró jelző.</string>
-    <string name="autoplay_regex_matches">Illeszkedik a stream nevére/címére/leírására/bővítményére/URL-jére. Példa: 4K|2160p|Remux</string>
+    <string name="autoplay_regex_matches">A stream nevére, címére, leírására, kiegészítőjére vagy URL-jére illeszkedik. Például: 4K|2160p|Remux</string>
     <string name="autoplay_regex_presets">Előbeállítások</string>
     <string name="autoplay_invalid_regex">Érvénytelen regex-minta</string>
 
@@ -1066,7 +1066,7 @@
     <string name="layout_section_detail_desc">Az adatlap és az epizódok képernyőjének beállításai</string>
     <string name="layout_overall_ratings">Általános értékelések</string>
     <string name="layout_overall_ratings_sub_on">A normál és a TMDB-értékelések láthatók.</string>
-    <string name="layout_overall_ratings_sub_off">A normál és a TMDB értékelések rejtve vannak. A részletek oldalon az MDBList szolgáltatóbeállításai élveznek elsőbbséget.</string>
+    <string name="layout_overall_ratings_sub_off">A normál és a TMDB-értékelések rejtve vannak. Az adatlapon az MDBList szolgáltatóbeállításai élveznek elsőbbséget.</string>
     <string name="layout_episode_ratings">Epizódértékelések</string>
     <string name="layout_episode_ratings_sub">Válaszd ki, mely epizódértékelések legyenek láthatók.</string>
     <string name="layout_ratings_show">Megjelenítés</string>
@@ -1189,7 +1189,7 @@
     <string name="layout_reset_default">Visszaállítás alapértelmezettre</string>
     <string name="layout_custom">Egyéni</string>
     <string name="layout_custom_poster_title">Egyéni poszterforrás</string>
-    <string name="layout_custom_poster_description">Adj meg egy külső szolgáltatás posztereihez tartozó URL-mintát. Ha az adott tartalomhoz egy helyőrző értéke nem érhető el, az eredeti poszter jelenik meg.</string>
+    <string name="layout_custom_poster_description">Adj meg egy külső szolgáltatásból származó poszter-URL-mintát. Ha egy helyőrzőnek nincs értéke egy adott címhez, a Nuvio az eredeti posztert használja.</string>
     <string name="layout_custom_poster_clear">Törlés</string>
     <string name="layout_custom_poster_active">✓ Egyéni poszterforrás használatban</string>
     <string name="layout_custom_poster_qr">Beállítás telefonon</string>
@@ -1245,7 +1245,7 @@
 
     <string name="mdblist_title">MDBList-ÉRTÉKELÉSEK</string>
     <string name="mdblist_enable_title">MDBList-értékelések engedélyezése</string>
-    <string name="mdblist_enable_subtitle">Értékelések lekérése külső szolgáltatóktól a részletek képernyőn</string>
+    <string name="mdblist_enable_subtitle">Külső szolgáltatóktól származó értékelések megjelenítése az adatlapon</string>
     <string name="mdblist_api_key_title">API-kulcs</string>
     <string name="mdblist_api_key_subtitle">Szükséges az értékelések lekéréséhez az MDBListről</string>
     <string name="mdblist_ratings_credentials_subtitle">Használd a Követés menüben csatlakoztatott MDBList-fiókodat, vagy adj meg külön API-kulcsot az értékelésekhez.</string>
@@ -1334,8 +1334,8 @@
     <string name="debrid_prepare_instant_playback">Linkek előkészítése</string>
     <string name="debrid_prepare_instant_playback_description">Lejátszható linkek feloldása a lejátszás indítása előtt.</string>
     <string name="debrid_prepare_stream_count">Előkészítendő linkek száma</string>
-    <string name="debrid_prepare_stream_count_warning">Lehetőség szerint használj alacsonyabb számot. A Debrid szolgáltatások korlátozhatják, hogy egy adott időtartam alatt hány linket lehet feloldani. Egy film vagy epizód megnyitása akkor is beleszámíthat ezekbe a korlátokba, ha nem nyomod meg a Megtekintés gombot, mivel a linkek előre elő vannak készítve.</string>
-    <string name="debrid_prepare_count_one">1 forrás</string>
+    <string name="debrid_prepare_stream_count_warning">Lehetőleg alacsony értéket használj. A csatlakoztatott szolgáltatások korlátozhatják (rate-limit), hogy egy adott időszakon belül hány link oldható fel. Egy film vagy epizód adatlapjának megnyitása is beleszámíthat ezekbe a korlátokba – még akkor is, ha nem nyomsz a Lejátszás gombra –, mert a Nuvio előre előkészíti a linkeket.</string>
+    <string name="debrid_prepare_count_one">1 link</string>
     <string name="debrid_prepare_count_many">%1$d link</string>
     <string name="debrid_stream_max_results_title">Maximális találatszám</string>
     <string name="debrid_stream_max_results_subtitle">A megjelenő Direct Debrid források számának korlátozása.</string>
@@ -1420,7 +1420,7 @@
     <string name="settings_stream_player_badges_description">Válaszd ki, melyik jelvénycsomagot használja a lejátszó.</string>
     <string name="settings_stream_player_badges_same">Ugyanaz, mint a streamjelvényeknél</string>
     <string name="settings_stream_addon_logo_title">Kiegészítő logója</string>
-    <string name="settings_stream_addon_logo_description">A bővítmény logójának és nevének megjelenítése a stream források mellett.</string>
+    <string name="settings_stream_addon_logo_description">A kiegészítő logójának és nevének megjelenítése a streamforrások mellett.</string>
     <string name="settings_stream_display_section">Megjelenítés</string>
     <string name="settings_stream_badge_position_title">Jelvény pozíciója</string>
     <string name="settings_stream_badge_position_description">Válaszd ki, hogy a Fusion- és a méretjelvények a streamkártyák felett vagy alatt jelenjenek meg.</string>
@@ -1450,7 +1450,7 @@
     <string name="action_delete">Törlés</string>
 
     <!-- Anime-Skip -->
-    <string name="animeskip_title">Anime-kihagyás (Skip)</string>
+    <string name="animeskip_title">Anime Skip</string>
     <string name="animeskip_subtitle">Az Anime Skip ügyfél-azonosító (Client ID) beállítása az animék intróinak és outróinak átugrásához</string>
     <string name="animeskip_enable_title">Anime Skip engedélyezése</string>
     <string name="animeskip_enable_subtitle">Időbélyegek lekérése az anime-skip.com oldalról</string>
@@ -1465,7 +1465,7 @@
     <string name="tmdb_title">TMDB-adatbővítés</string>
     <string name="tmdb_subtitle">Válaszd ki, mely metaadat-mezők származzanak a TMDB-ről</string>
     <string name="tmdb_enable_title">TMDB-adatbővítés engedélyezése</string>
-    <string name="tmdb_enable_subtitle">A TMDB használata metaadat-forrásként a bővítmények adatainak kiegészítéséhez</string>
+    <string name="tmdb_enable_subtitle">A TMDB használata metaadat-forrásként a kiegészítők adatainak kibővítéséhez</string>
     <string name="tmdb_modern_home_title">Engedélyezés Modern nézetben</string>
     <string name="tmdb_modern_home_subtitle">TMDB adatbővítés alkalmazása a Modern kezdőlap kiemelt elemeire és a fókuszált kártyákra.</string>
     <string name="tmdb_enrich_continue_watching_title">Nézés folytatása bővítése</string>
@@ -1487,7 +1487,7 @@
     <string name="tmdb_episodes_title">Epizódok</string>
     <string name="tmdb_episodes_subtitle">Epizódcímek, leírások, bélyegképek és játékidő a TMDB-ről</string>
     <string name="tmdb_trailers_title">Előzetesek</string>
-    <string name="tmdb_trailers_subtitle">Előzetes jelöltek a TMDB videókból a részletek oldal előzetes szekciójához</string>
+    <string name="tmdb_trailers_subtitle">Előzetesek a TMDB videóiból az adatlap Előzetesek részéhez</string>
     <string name="tmdb_more_like_this_title">Hasonló tartalmak</string>
     <string name="tmdb_more_like_this_subtitle">TMDB ajánlások az adatlapon és a lejátszás utáni képernyőn</string>
     <string name="tmdb_collections_title">Gyűjtemények</string>
@@ -1531,7 +1531,7 @@
     <string name="trakt_setting_on">Be</string>
     <string name="trakt_setting_off">Ki</string>
     <string name="trakt_watch_progress_trakt_selected">Megtekintési előrehaladás forrása: Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Megtekintési folyamat forrása: Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">Megtekintési előrehaladás forrása: Nuvio Sync</string>
     <string name="trakt_continue_watching_window">Nézés folytatása időablak</string>
     <string name="trakt_continue_watching_subtitle">A Nézés folytatása sorhoz figyelembe vett Trakt-előzmények</string>
     <string name="trakt_unaired_next_up">Még adásba nem került epizódok</string>
@@ -1541,9 +1541,9 @@
     <string name="trakt_unaired_now_shown">A még adásba nem került következő epizódok mostantól láthatók</string>
     <string name="trakt_unaired_now_hidden">A még adásba nem került következő epizódok mostantól rejtettek</string>
     <string name="trakt_comments_title">Hozzászólások</string>
-    <string name="trakt_comments_subtitle">Trakt vélemények megjelenítése a részletek oldalon</string>
+    <string name="trakt_comments_subtitle">Trakt-kritikák megjelenítése az adatlapon</string>
     <string name="trakt_comments_dialog_title">Hozzászólások</string>
-    <string name="trakt_comments_dialog_subtitle">Válaszd ki, hogy a részletek oldal megjelenítse-e a Trakt véleményeket, ha csatlakozva vagy.</string>
+    <string name="trakt_comments_dialog_subtitle">Válaszd ki, hogy az adatlap megjelenítse-e a Trakt-kritikákat, ha csatlakozva vagy.</string>
     <string name="trakt_comments_now_shown">A Trakt-kritikák mostantól láthatóak</string>
     <string name="trakt_comments_now_hidden">A Trakt-kritikák mostantól rejtettek</string>
     <string name="trakt_more_like_this_source_title">„Hasonló tartalmak” forrása</string>
@@ -1729,23 +1729,23 @@
     <string name="addon_installing">Telepítés</string>
     <string name="addon_install_btn">Telepítés</string>
     <string name="addon_install_success">Telepítve: %1$s</string>
-    <string name="addon_error_invalid_url">Adj meg egy érvényes bővítmény URL-t</string>
+    <string name="addon_error_invalid_url">Adj meg egy érvényes kiegészítő-URL-t</string>
     <string name="addon_error_invalid_scheme">A kiegészítő URL-jének http-vel vagy https-sel kell kezdődnie</string>
     <string name="addon_installed_section">Telepítve</string>
     <string name="addon_empty">Nincsenek telepített kiegészítők. A kezdéshez adj hozzá egyet.</string>
     <string name="addon_remove">Eltávolítás</string>
-    <string name="addon_delete_confirm_title">Törlöd a bővítményt?</string>
+    <string name="addon_delete_confirm_title">Kiegészítő törlése?</string>
     <string name="addon_delete_confirm_message">Biztosan törölni szeretnéd?</string>
     <string name="addon_delete_no">Nem</string>
     <string name="addon_delete_yes">Igen</string>
     <string name="addons_badge_disabled">Kikapcsolva</string>
     <string name="addon_manage_from_phone_title">Kezelés telefonról</string>
-    <string name="addon_manage_from_phone_subtitle">Olvasd be a QR-kódot a bővítmények és a kezdőlap katalógusainak telefonos kezeléséhez</string>
+    <string name="addon_manage_from_phone_subtitle">Olvasd be a QR-kódot a kiegészítők, katalógusok és gyűjtemények telefonos kezeléséhez</string>
     <string name="addon_manage_addons_only_from_phone_subtitle">Olvasd be a QR-kódot kiegészítők telepítéséhez vagy eltávolításához a telefonodról</string>
     <string name="addon_manage_collections_from_phone_subtitle">Olvasd be a QR-kódot a gyűjtemények telefonos kezeléséhez</string>
     <string name="addon_reorder_title">Kezdőlap katalógusainak sorrendje</string>
     <string name="addon_reorder_subtitle">A katalógus- és gyűjteménysorok sorrendje a kezdőlapon (Klasszikus + Modern + Rács)</string>
-    <string name="addon_qr_scan_instruction">Olvasd be a telefonoddal a bővítmények és katalógusok kezeléséhez</string>
+    <string name="addon_qr_scan_instruction">Olvasd be a telefonoddal a kiegészítők, katalógusok és gyűjtemények kezeléséhez</string>
     <string name="addon_qr_addons_only_scan_instruction">Olvasd be a telefonoddal kiegészítők telepítéséhez vagy eltávolításához</string>
     <string name="addon_qr_collections_scan_instruction">Olvasd be a telefonoddal a gyűjtemények kezeléséhez</string>
     <string name="addon_qr_close">Bezárás</string>
@@ -1968,7 +1968,7 @@
     <string name="audio_downmix_lfe_level_full">100%</string>
     <string name="subtitle_dialog_title">Feliratok</string>
     <string name="subtitle_no_builtin">Nincs elérhető beépített felirat</string>
-    <string name="subtitle_loading_addon">Külső feliratok betöltése a bővítményekből\u2026</string>
+    <string name="subtitle_loading_addon">Feliratok betöltése a kiegészítőkből...</string>
     <string name="subtitle_no_addon">Nincs elérhető felirat a kiegészítőkből</string>
     <string name="subtitle_text_color">Szöveg színe</string>
     <string name="subtitle_outline_color">Körvonal színe</string>
@@ -2203,7 +2203,7 @@
 
     <!-- AccountSettingsContent -->
     <string name="account_loading">Betöltés...</string>
-    <string name="account_sync_description">Könyvtár, megtekintési előzmények, bővítmények és beépülő modulok szinkronizálása az eszközök között.</string>
+    <string name="account_sync_description">Könyvtár, megtekintési előrehaladás, kiegészítők és bővítmények szinkronizálása az eszközök között.</string>
     <string name="account_sync_restart_note">A szinkronizálás nem valós idejű az aktív eszközök között. Indítsd újra ezt az eszközt bejelentkezés után, vagy ha máshol végzett módosításokat szeretnél érvényesíteni.</string>
     <string name="account_signin_qr_title">Bejelentkezés QR-kóddal</string>
     <string name="account_signin_qr_subtitle">Olvasd be a QR-kódot, és fejezd be a bejelentkezést e-mailben a telefonodon</string>
@@ -2214,7 +2214,7 @@
     <string name="account_loading_sync">Szinkronizálási adatok betöltése...</string>
     <string name="account_sign_out">Kijelentkezés</string>
     <string name="account_sign_out_confirm_title">Kijelentkezel?</string>
-    <string name="account_sign_out_confirm_subtitle">Újra be kell majd jelentkezned, hogy a könyvtár, a megtekintési állapot, a bővítmények és a beépülő modulok szinkronizálódjanak ezen az eszközön.</string>
+    <string name="account_sign_out_confirm_subtitle">Újra be kell majd jelentkezned, hogy a könyvtár, a megtekintési előrehaladás, a kiegészítők és a bővítmények szinkronizálódjanak ezen az eszközön.</string>
     <string name="account_error_signin_required">Előbb jelentkezz be egy fiókkal.</string>
     <string name="account_signin_create_title">Bejelentkezés / Fiók létrehozása</string>
     <string name="account_signin_create_desc">Használd az e-mail címed és jelszavad a bejelentkezéshez vagy új fiók létrehozásához.</string>
@@ -2260,7 +2260,7 @@
     <string name="official_server_action">Hivatalos szerver használata</string>
     <string name="custom_server_error_invalid_url">Adj meg egy érvényes HTTP vagy HTTPS Backend URL-t.</string>
     <string name="custom_server_error_official_active">Az api.nuvio.tv a hivatalos szerver, és már ez van kiválasztva.</string>
-    <string name="custom_server_error_official_available">Az api.nuvio.tv a hivatalos szerver. Zárd be ezt a párbeszédpanelt, és válaszd a Hivatalos szerver használata lehetőséget a visszaváltáshoz.</string>
+    <string name="custom_server_error_official_available">Az api.nuvio.tv a hivatalos szerver. Zárd be ezt az ablakot, és a visszaváltáshoz válaszd a Hivatalos szerver használata lehetőséget.</string>
     <string name="custom_server_error_connection">Nem sikerült elérni a felderítési végpontot. Ellenőrizd az URL-t és a szerver elérhetőségét.</string>
     <string name="custom_server_error_http">A felderítési végpont HTTP %1$d választ adott.</string>
     <string name="custom_server_error_response_too_large">A felderítési dokumentum nagyobb a megengedettnél.</string>
@@ -2399,7 +2399,7 @@
     <string name="update_unknown_sources">A folytatáshoz engedélyezd a telepítést ismeretlen forrásokból.</string>
     <!-- AccountScreen -->
     <string name="account_title">Fiók</string>
-    <string name="account_sign_in_description">Jelentkezz be a könyvtár, a megtekintési előzmények és a bővítmények eszközök közötti szinkronizálásához. A könyvtár és az előzmények szinkronizálása csak akkor működik, ha a Trakt nincs csatlakoztatva.</string>
+    <string name="account_sign_in_description">Jelentkezz be a könyvtár, a megtekintési előrehaladás, a kiegészítők és a bővítmények eszközök közötti szinkronizálásához. Ha a Trakt nincs csatlakoztatva, a könyvtár a Nuvio Synccel szinkronizálódik, a megtekintési előrehaladáshoz pedig a Trakt és a Nuvio Sync is használható.</string>
     <string name="account_sync_code_title">Szinkronizációs kód</string>
     <string name="account_sync_code_description">Szinkronizálás az eszközök között fiók létrehozása nélkül.</string>
     <string name="account_linked_devices">Összekapcsolt eszközök (%1$d)</string>
@@ -2652,7 +2652,7 @@
     <string name="collections_editor_folder_title">Mappa címe</string>
     <string name="collections_editor_cover">Borító</string>
     <string name="collections_editor_cover_none">Nincs</string>
-    <string name="collections_editor_cover_emoji">Hangulatjel</string>
+    <string name="collections_editor_cover_emoji">Emoji</string>
     <string name="collections_editor_cover_image_url">Kép URL-je</string>
     <string name="collections_editor_focus_gif">Fókusz GIF</string>
     <string name="collections_editor_play_gif">GIF lejátszása fókuszáláskor</string>

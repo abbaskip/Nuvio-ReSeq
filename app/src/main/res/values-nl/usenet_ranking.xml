@@ -103,4 +103,6 @@
     <string name="usenet_ranking_condition_field">Veld van voorwaarde</string>
     <string name="usenet_ranking_condition_operator">Operator van voorwaarde</string>
     <string name="usenet_ranking_import_hint">Deel native Nuvio-profielen zonder wachtwoorden van providers of sleutels van indexers. Importeren laadt een concept; controleer het en kies Opslaan om het toe te passen.</string>
+    <string name="usenet_ranking_hd_sdr">1080p / SDR</string>
+    <string name="usenet_ranking_score">Score</string>
 </resources>

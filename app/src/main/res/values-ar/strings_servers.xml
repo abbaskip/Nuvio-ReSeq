@@ -104,4 +104,6 @@
     <string name="library_source_servers">الخوادم</string>
     <string name="library_servers_empty_title">لم تُحدَّد مكتبات</string>
     <string name="library_server_load_failed">تعذّر تحميل %1$s</string>
+    <string name="servers_address_hint">http://192.168.1.10:8096</string>
+    <string name="servers_signed_in_as">%1$s · %2$s</string>
 </resources>

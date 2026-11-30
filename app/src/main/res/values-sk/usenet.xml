@@ -119,4 +119,5 @@
     <string name="usenet_badge_season_pack">BALÍK SÉRIE</string>
     <string name="usenet_badge_episode_failed">E%1$02d ZLYHALO</string>
     <string name="usenet_badge_episode_played">E%1$02d PREHRANÉ</string>
+    <string name="usenet_title">Usenet</string>
 </resources>

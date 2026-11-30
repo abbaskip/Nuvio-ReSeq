@@ -18,8 +18,8 @@
     <string name="sub_preview_text">Every story begins with a little curiosity.</string>
     <string name="sub_font">Font</string>
     <string name="sub_font_default">Default</string>
-    <string name="sub_font_serif">Serif</string>
-    <string name="sub_font_mono">Monospace</string>
+  <string name="sub_font_serif">Με πατούρες (Serif)</string>
+  <string name="sub_font_mono">Σταθερού πλάτους (Monospace)</string>
     <string name="sub_font_import">Import from Phone</string>
     <string name="sub_font_import_desc">Add a .ttf or .otf font up to 10 MB. Imported fonts stay on this TV.</string>
     <string name="sub_font_import_qr">Scan with your phone to add a .ttf or .otf font</string>

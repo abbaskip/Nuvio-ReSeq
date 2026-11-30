@@ -12225,16 +12225,36 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "326b7c94a7ef2aa95c61e175948f039b27dc093f": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "declined",
+      "reason": "The only diff adds the contributor's temporary tv-apk-build.yml for an ARM32 fork APK. ReSeq's signed TV release workflow already builds and validates five variants. Running a second signing workflow adds no user feature. The three named Simkl behaviors are reviewed in their actual code commits.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        ".github/workflows/tv-apk-build.yml": null
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "17f7a3b7920853ac768339fe02568d6ea61c8e4c": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: feat(build): give the fork release its own app id so it installs next to the official app. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "declined",
+      "reason": "The only change replaces the full release application ID with the contributor fork's ID. ReSeq already has distinct signed TV and mobile package identities and upgrades preserve logins. Adopting this ID would install a second app.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: feat(build): give the fork release its own app id so it installs next to the official app. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "90ee0b33d12944108027457f3253444251b3b656": {
       "outcome": "held",
@@ -12243,10 +12263,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "3ed4259546b55ac0b8d48bddd06d6b41a88f0390": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "declined",
+      "reason": "The entire diff makes the temporary fork workflow continue past a failed unit suite. ReSeq's signed release requires passing tests; copying this would weaken that release gate without adding playback functionality.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        ".github/workflows/tv-apk-build.yml": null
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "1ced1fa41d39674bbbe7f555357fe76e5e22abe0": {
       "outcome": "held",
@@ -12321,10 +12351,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "f191b43325be548f534f27a614d312b77b339d88": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: build(ci): pass the introdb api url into the release build. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "The temporary upstream workflow merely wrote INTRODB_API_URL into project properties. ReSeq's release workflow prepares approved project properties through ci_app_config.py, and app/build.gradle.kts reads INTRODB_API_URL in each relevant build flavor.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: build(ci): pass the introdb api url into the release build. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        ".github/workflows/tv-apk-build.yml": null
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "c52e203d2e63f76fcf48b8245b470a84a4b232c4": {
       "outcome": "held",
@@ -12381,10 +12421,21 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "40f0176b2673e9b20f932a9029122a7a99c74f6d": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: chore(build): drop the fork build workflow and application id from the PR. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "This removes the contributor's temporary TV workflow and temporary release package name. ReSeq has neither override and keeps its gated signed TV and mobile application IDs. The contributor-only additions have separate decline records.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: chore(build): drop the fork build workflow and application id from the PR. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        ".github/workflows/tv-apk-build.yml": null,
+        "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "322c6f279353325ed5b55e7a81f016982fd8678e": {
       "outcome": "equivalent",
@@ -12413,10 +12464,20 @@
       "reviewed_head": "7b1371fa0702cfa9feceb4a5090cee3ca80c52b5"
     },
     "3b6cca41c0edcc2f6ce14f4f4d116b9595d78708": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: style(settings): drop an unused import. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "SettingsDesignSystem is identical to the final upstream file. Its unused import is absent and the settings build succeeds. Source comparison recorded in simkl-series-current-files.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: style(settings): drop an unused import. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SettingsDesignSystem.kt": "100644 blob f5598c099e91e255d3bbe2e95fdeee70563e727d"
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "d566d9ede4a6ec6d5bd75e3f239aed7e769aac7f": {
       "outcome": "held",
@@ -12425,10 +12486,21 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "3e47c1886cd850bc723b2255ce009fab5a4e01c8": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "SimklRewatchMode and its policy tests match the final upstream files; the three persisted settings use a single OFF default. Source comparison recorded in simkl-series-current-files.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklRewatchMode.kt": "100644 blob 754aff6859ddb51e2eb0a128d5aefde660afdd66",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklRewatchPolicyTest.kt": "100644 blob fb6ed4693b5ff5cbf23fb988e51171232a2d11b3"
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "4641e74d124a98c2f028f5c4fdff019f2baa6fd4": {
       "outcome": "held",
@@ -12697,10 +12769,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "4169be2844a24bd3d4e62d3216d06c29049ea0b9": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "The final upstream SimklSyncRemote implementation reads show and anime session rows with detailed episode dates and IDs. Upstream later removed the movie-library scan in 4ec0db1e9: movies lack an episode run. ReSeq keeps movie scrobble receipts separately. Source comparison recorded in simkl-series-current-files.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklSyncRemote.kt": "100644 blob a6642dca8bb0a4284f949f053d051723784777dc"
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "499d835b71ec090584c3fa7399a2189c011f4c50": {
       "outcome": "held",
@@ -12838,10 +12920,20 @@
       "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "14a84d3b1d60ab4595a2a73a88eec7bbf758502e": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "SimklMutationServiceTest contains the upstream transport fixture asserting the allow_rewatch request and actual booked episode in the response. Its source matches the final upstream file. Source comparison recorded in simkl-series-current-files.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklMutationServiceTest.kt": "100644 blob 0a1b7280e8b60e46c9a378627402874361c85462"
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "ef1e98c33e5b555620b9293af80e68f9d34b5ab5": {
       "outcome": "held",
@@ -12963,10 +13055,21 @@
       "reviewed_head": "9425c1cb1b0fe546ca5f538e756613a6799fbb27"
     },
     "3e5497ad124decb8ba9cc22dccedc5ad0cc34d7b": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "SimklRewatchConsentRepository watches the active profile and clears its pending question and remembered answers on a change. The implementation and tests match the final upstream files. Source comparison recorded in simkl-series-current-files.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklRewatchConsentRepository.kt": "100644 blob 8ea58f84fccc7fc85b415a896e30500f4193a876",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklRewatchConsentRepositoryTest.kt": "100644 blob dace19b4a0509f261f828d0bf8a99b7302194db6"
+      },
+      "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
     },
     "4f5e874ed24f766f5aee2ebf3a8463e4bb1bc7c5": {
       "outcome": "held",

@@ -1,5 +1,11 @@
 name: Combined candidate native playback acceptance
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full candidate commit
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
@@ -11,8 +17,9 @@ jobs:
     steps:
       - name: Fetch the exact public candidate without credentials or submodules
         env:
-          CANDIDATE: fd40634add8a904e4b0aca9c6554c7ad1224654e
+          CANDIDATE: ${{ inputs.candidate }}
         run: |
+          [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]]
           git init
           git fetch --depth=1 https://github.com/abbaskip/Nuvio-ReSeq.git "$CANDIDATE"
           git checkout --detach FETCH_HEAD

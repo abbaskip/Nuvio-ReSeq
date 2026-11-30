@@ -1,0 +1,351 @@
+diff --git a/internal/engine/pools.go b/internal/engine/pools.go
+index 54c5158..f9c81b7 100644
+--- a/internal/engine/pools.go
++++ b/internal/engine/pools.go
+@@ -55,17 +55,18 @@ type poolLease struct {
+ 	counts []providerCount // Parallel to clients.
+ }
+ 
+-type providerCount struct{ articles, bytes, missing, errors atomic.Int64 }
++type providerCount struct{ articles, bytes, missing, errors, firstBodyReply atomic.Int64 }
+ 
+ // providerReport is what one provider did for a session. It names the provider
+ // only by its index in the request's servers: never a host or an account.
+ type providerReport struct {
+-	Server   int     `json:"server"`
+-	Articles int64   `json:"articles"`
+-	Bytes    int64   `json:"bytes"`
+-	Missing  int64   `json:"missing"`
+-	Errors   int64   `json:"errors"`
+-	TTFBMs   float64 `json:"ttfbMs,omitempty"`
++	Server           int     `json:"server"`
++	Articles         int64   `json:"articles"`
++	Bytes            int64   `json:"bytes"`
++	Missing          int64   `json:"missing"`
++	Errors           int64   `json:"errors"`
++	FirstBodyReplyMS *int64  `json:"firstBodyReplyMs,omitempty"`
++	TTFBMs           float64 `json:"ttfbMs,omitempty"`
+ }
+ 
+ // maxBrokenArticles bounds what a lease remembers; past it, retries simply follow order.
+@@ -128,6 +129,9 @@ func (l *poolLease) count(ctx context.Context, index int, body *nntppool.Article
+ 		c.articles.Add(1)
+ 		if body != nil {
+ 			c.bytes.Add(int64(body.BytesDecoded))
++			if body.FirstReply > 0 {
++				c.firstBodyReply.CompareAndSwap(0, int64(body.FirstReply))
++			}
+ 		}
+ 	case ctx.Err() != nil:
+ 	case errors.Is(err, nntppool.ErrArticleNotFound):
+@@ -147,6 +151,10 @@ func (l *poolLease) providerReports() []providerReport {
+ 		c := &l.counts[i]
+ 		report := providerReport{Server: l.source[i], Articles: c.articles.Load(), Bytes: c.bytes.Load(),
+ 			Missing: c.missing.Load(), Errors: c.errors.Load()}
++		if ns := c.firstBodyReply.Load(); ns > 0 {
++			ms := ns / 1000000
++			report.FirstBodyReplyMS = &ms
++		}
+ 		if stats := client.Stats().Providers; len(stats) > 0 && stats[0].TTFB > 0 {
+ 			report.TTFBMs = float64(stats[0].TTFB.Microseconds()) / 1000
+ 		}
+diff --git a/internal/engine/reseq_selection.go b/internal/engine/reseq_selection.go
+new file mode 100644
+index 0000000..8adbdfe
+--- /dev/null
++++ b/internal/engine/reseq_selection.go
+@@ -0,0 +1,76 @@
++package engine
++
++import (
++	"errors"
++	"regexp"
++	"strconv"
++	"strings"
++	"unicode/utf16"
++)
++
++// ReSeq accepts literal substrings and RE2 expressions. A filter applies even
++// when the add-on also supplies a file index or episode.
++func compileReSeqFilters(filters []string) (func(string) bool, error) {
++	if len(filters) > 32 {
++		return nil, errors.New("too many NZB filename filters")
++	}
++	patterns := make([]*regexp.Regexp, 0, len(filters))
++	for _, filter := range filters {
++		if filter == "" || len(utf16.Encode([]rune(filter))) > 512 {
++			return nil, errors.New("invalid NZB filename filter")
++		}
++		expression := "(?i)" + regexp.QuoteMeta(filter)
++		if strings.HasPrefix(filter, "/") {
++			end := strings.LastIndexByte(filter, '/')
++			if end < 1 {
++				return nil, errors.New("invalid NZB filename filter")
++			}
++			expression = filter[1:end]
++			switch filter[end+1:] {
++			case "":
++			case "i":
++				expression = "(?i)" + expression
++			default:
++				return nil, errors.New("unsupported NZB filename filter flags")
++			}
++		}
++		compiled, err := regexp.Compile(expression)
++		if err != nil {
++			return nil, errors.New("unsupported NZB filename filter")
++		}
++		patterns = append(patterns, compiled)
++	}
++	return func(name string) bool {
++		for _, re := range patterns {
++			if re.MatchString(name) {
++				return true
++			}
++		}
++		return len(patterns) == 0
++	}, nil
++}
++
++var reseqEpisodePatterns = []*regexp.Regexp{
++	regexp.MustCompile(`(?i)s\s*(\d{1,3})\s*e\s*(\d{1,4})`),
++	regexp.MustCompile(`(?i)(?:^|\D)(\d{1,2})x(\d{1,4})`),
++	regexp.MustCompile(`(?i)\bep?[.\s]?(\d{1,4})\b`),
++}
++
++func reseqEpisode(name string, season, episode int) (matches, numbered bool) {
++	name = name[strings.LastIndexAny(name, "/\\")+1:]
++	for _, pattern := range reseqEpisodePatterns {
++		m := pattern.FindStringSubmatch(name)
++		if m == nil {
++			continue
++		}
++		e, _ := strconv.Atoi(m[len(m)-1])
++		if len(m) == 3 {
++			s, _ := strconv.Atoi(m[1])
++			if s != season {
++				return false, true
++			}
++		}
++		return e == episode || multiEpisodeMatch(name, season, episode), true
++	}
++	return false, false
++}
+diff --git a/internal/engine/reseq_selection_test.go b/internal/engine/reseq_selection_test.go
+new file mode 100644
+index 0000000..4febc43
+--- /dev/null
++++ b/internal/engine/reseq_selection_test.go
+@@ -0,0 +1,62 @@
++package engine
++
++import (
++	"context"
++	"github.com/javi11/nntppool/v4"
++	"testing"
++	"time"
++)
++
++func TestReSeqRulesCombineFileFilterWithIndexOrEpisode(t *testing.T) {
++	filter, err := compileReSeqFilters([]string{"My.Show", "/special[12]/i"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	idx := 1
++	for _, tc := range []struct {
++		selection Selection
++		name      string
++		index     int
++		want      bool
++	}{
++		{Selection{FileIdx: &idx}, "My.Show.mkv", 1, true},
++		{Selection{FileIdx: &idx}, "Other.mkv", 1, false},
++		{Selection{FileIdx: &idx}, "My.Show.mkv", 0, false},
++		{Selection{Season: 2, Episode: 3}, "My.Show.EP.03.mkv", 0, true},
++		{Selection{Season: 2, Episode: 3}, "SPECIAL1.S 2 E 3.mkv", 0, true},
++		{Selection{Season: 2, Episode: 3}, "SPECIAL2.S02E02-E04.mkv", 0, true},
++		{Selection{Season: 2, Episode: 3}, "Other.S02E03.mkv", 0, false},
++		{Selection{Season: 2, Episode: 3}, "my.show.S01E03.mkv", 0, false},
++		{Selection{Season: 2, Episode: 3}, "MY-SHOW.S02E03.mkv", 0, false},
++	} {
++		s := tc.selection
++		s.eligible = filter
++		match, err := s.matcher()
++		if err != nil {
++			t.Fatal(err)
++		}
++		got, err := match(tc.name, tc.index)
++		if err != nil || got != tc.want {
++			t.Errorf("%q got %v, %v; want %v", tc.name, got, err, tc.want)
++		}
++	}
++	for _, filters := range [][]string{{"/broken/x"}, {"/[/"}, {""}, make([]string, 33)} {
++		if _, err := compileReSeqFilters(filters); err == nil {
++			t.Error("invalid filters accepted")
++		}
++	}
++}
++
++func TestFirstBodyLatencyBelongsToSessionAndProvider(t *testing.T) {
++	l := poolLease{counts: make([]providerCount, 2)}
++	l.count(context.Background(), 0, nil, nntppool.ErrArticleNotFound)
++	if l.counts[0].firstBodyReply.Load() != 0 {
++		t.Fatal("miss counted as BODY latency")
++	}
++	for i, d := range []time.Duration{5 * time.Millisecond, 9 * time.Millisecond, 13 * time.Millisecond} {
++		l.count(context.Background(), i%2, &nntppool.ArticleBody{FirstReply: d}, nil)
++	}
++	if l.counts[0].firstBodyReply.Load() != int64(5*time.Millisecond) || l.counts[1].firstBodyReply.Load() != int64(9*time.Millisecond) {
++		t.Fatal("first provider reply lost")
++	}
++}
+diff --git a/internal/engine/select.go b/internal/engine/select.go
+index b85bec7..e54a945 100644
+--- a/internal/engine/select.go
++++ b/internal/engine/select.go
+@@ -18,6 +18,8 @@ import (
+ )
+ 
+ type Selection struct {
++	ReSeqFilters    []string `json:"reseqFilters,omitempty"`
++	eligible        func(string) bool
+ 	FileIdx         *int   `json:"fileIdx,omitempty"`
+ 	FileMustInclude string `json:"fileMustInclude,omitempty"`
+ 	Season          int    `json:"season,omitempty"`
+@@ -101,7 +103,7 @@ func (s Selection) episodeOnly() bool {
+ 
+ // whole reports a request for the release's main video, with no file or episode selector.
+ func (s Selection) whole() bool {
+-	return s.FileIdx == nil && s.FileMustInclude == "" && s.Episode == 0
++	return s.FileIdx == nil && s.FileMustInclude == "" && len(s.ReSeqFilters) == 0 && s.Episode == 0
+ }
+ 
+ // setSize is the NZB size of an archive set, an upper bound for any entry in it.
+@@ -161,6 +163,17 @@ func (s Selection) matcher() (func(string, int) (bool, error), error) {
+ 	}
+ 	var matchingTime time.Duration
+ 	return func(name string, index int) (bool, error) {
++		if s.eligible != nil {
++			if !isVideo(name) || !s.eligible(name) {
++				return false, nil
++			}
++			if s.FileIdx == nil && s.Episode > 0 {
++				matches, numbered := reseqEpisode(name, s.Season, s.Episode)
++				if numbered {
++					return matches, nil
++				}
++			}
++		}
+ 		if s.FileIdx != nil {
+ 			return index == *s.FileIdx, nil
+ 		}
+@@ -194,6 +207,13 @@ func sniff(ctx context.Context, f *File) ([]byte, error) {
+ }
+ 
+ func Select(ctx context.Context, files []*File, s Selection) (*Content, error) {
++	if s.ReSeqFilters != nil {
++		filter, err := compileReSeqFilters(s.ReSeqFilters)
++		if err != nil {
++			return nil, err
++		}
++		s.eligible = filter
++	}
+ 	c, err := selectPass(ctx, files, s)
+ 	if !par2Worth(ctx, err, files) {
+ 		return c, err
+@@ -277,6 +297,17 @@ func selectContent(ctx context.Context, files []*File, s Selection, allowFallbac
+ 			}
+ 		}
+ 		if allowFallback {
++			if s.eligible != nil {
++				if !s.eligible(c.Name) && !s.eligible(originalName) {
++					return false, nil
++				}
++				_, named := reseqEpisode(c.Name, s.Season, s.Episode)
++				_, subjectNamed := reseqEpisode(originalName, s.Season, s.Episode)
++				if named || subjectNamed {
++					videoCount++
++					return false, nil
++				}
++			}
+ 			videoCount++ // Conflicting videos also make a release ambiguous.
+ 			if !episodeMarkerRE.MatchString(c.Name) && !episodeMarkerRE.MatchString(originalName) {
+ 				fallback = c
+@@ -358,7 +389,7 @@ func selectContent(ctx context.Context, files []*File, s Selection, allowFallbac
+ 		}
+ 		// A season of Blu-ray discs posted without folders names no episode; its
+ 		// playlists do. Probing each of its hundreds of clips would not.
+-		if discs := looseDiscs(files); discs != nil {
++		if discs := looseDiscs(files); discs != nil && len(s.ReSeqFilters) == 0 {
+ 			return looseDiscEpisode(ctx, discs, s)
+ 		}
+ 	}
+@@ -437,13 +468,13 @@ func selectContent(ctx context.Context, files []*File, s Selection, allowFallbac
+ 				return nil, ctx.Err()
+ 			}
+ 			if err == nil && !bytes.HasPrefix(head, []byte("Rar!\x1a\x07")) {
+-				if name, video := recoveredVideo(f, head); video {
++				if name, video := recoveredVideo(f, head); video && (s.eligible == nil || s.eligible(name)) {
+ 					return &Content{Name: name, Size: f.Size(), direct: f}, nil
+ 				}
+ 			}
+ 		}
+ 	}
+-	skipBroken := s.FileIdx == nil && (s.FileMustInclude != "" || s.Episode > 0)
++	skipBroken := s.FileIdx == nil && (s.FileMustInclude != "" || len(s.ReSeqFilters) > 0 || s.Episode > 0)
+ 	// Without a selector an archive serves its largest video. Disc folders
+ 	// (BDMV/STREAM) hold menus and extras before the feature.
+ 	var largest *Content
+@@ -552,7 +583,7 @@ func selectContent(ctx context.Context, files []*File, s Selection, allowFallbac
+ 					name += ".mkv"
+ 				}
+ 				c := &Content{Name: name, Size: f.Size(), direct: f}
+-				if s.FileMustInclude != "" || s.Episode > 0 {
++				if s.FileMustInclude != "" || s.eligible != nil || s.Episode > 0 {
+ 					matched, err := consider(c, f.Index, f.Name)
+ 					if err != nil {
+ 						return nil, err
+diff --git a/third_party/nntppool/client.go b/third_party/nntppool/client.go
+index c25739d..616a57e 100644
+--- a/third_party/nntppool/client.go
++++ b/third_party/nntppool/client.go
+@@ -24,7 +24,8 @@ const (
+ 
+ // ArticleBody holds the decoded result of a BODY command.
+ type ArticleBody struct {
+-	MessageID string
++	FirstReply time.Duration
++	MessageID  string
+ 
+ 	// Decoded payload bytes. Nil when the body was streamed to an io.Writer.
+ 	Bytes []byte
+@@ -279,6 +280,7 @@ func (c *Client) finishBody(messageID string, w io.Writer, respCh <-chan Respons
+ 
+ 	body := &ArticleBody{
+ 		MessageID:     messageID,
++		FirstReply:    resp.FirstReply,
+ 		BytesDecoded:  resp.Meta.BytesDecoded,
+ 		BytesConsumed: resp.Meta.BytesConsumed,
+ 		Encoding:      mapFormat(resp.Meta.Format),
+diff --git a/third_party/nntppool/nntp.go b/third_party/nntppool/nntp.go
+index ecf5ffa..c0b74f4 100644
+--- a/third_party/nntppool/nntp.go
++++ b/third_party/nntppool/nntp.go
+@@ -288,6 +288,7 @@ func (l lane) escalated(post430 bool) lane {
+ }
+ 
+ type Response struct {
++	FirstReply time.Duration
+ 	StatusCode int
+ 	Status     string
+ 
+@@ -1973,7 +1974,8 @@ func (c *NNTPConnection) readerLoop() {
+ 					fb = respStart
+ 				}
+ 				if sentAt := req.sentAt.Load(); sentAt != 0 {
+-					recordTTFB(c.stats, fb.Sub(time.Unix(0, sentAt)))
++					resp.FirstReply = fb.Sub(time.Unix(0, sentAt))
++					recordTTFB(c.stats, resp.FirstReply)
+ 				}
+ 				recordSpeed(c.stats, n, time.Since(fb))
+ 			}

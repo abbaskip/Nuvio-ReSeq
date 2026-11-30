@@ -256,7 +256,9 @@ fun ContinueWatchingSection(
                 items = items,
                 key = { _, progress -> continueWatchingItemKey(progress) }
             ) { index, progress ->
-                val requester = focusRequesters.getOrPut(index) { FocusRequester() }
+                val requester = focusRequesters[index] ?: remember(index) {
+                    FocusRequester().also { focusRequesters[index] = it }
+                }
                 val focusModifier = Modifier.focusRequester(requester)
                 val stableOnClick = remember(progress) { { onItemClick(progress) } }
                 val stableOnLongPress = remember(progress) { { optionsItem = progress } }

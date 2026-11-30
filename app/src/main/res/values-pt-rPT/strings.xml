@@ -3397,4 +3397,13 @@
     <string name="addon_tracking_consent_install">Instalar</string>
     <string name="addon_tracking_consent_title">Extensão de acompanhamento</string>
     <string name="addon_tracking_consent_unchecked">Não marcado</string>
+    <string name="appearance_app_icon_confirmation_message">Mudar para %1$s irá fechar o Nuvio ReSeq. A faixa da TV poderá exigir o reinício do dispositivo antes de atualizar. Seleciona OK para continuar.</string>
+    <string name="appearance_launcher_artwork_subtitle">Escolhe como o Nuvio ReSeq aparece no ecrã principal da tua TV</string>
+    <string name="licenses_attributions_simkl_body">O Nuvio ReSeq liga-se ao Simkl para autenticação de conta, listas de interesses, histórico de visualizações, progresso de reprodução e scrobbling. Os dados de acompanhamento de filmes, séries e anime são fornecidos pelo Simkl. O Nuvio ReSeq não é afiliado nem aprovado pelo Simkl.</string>
+    <string name="profile_background_member_note">Os URLs de fundo personalizados podem ser configurados a partir do painel web do Nuvio ReSeq.</string>
+    <string name="simkl_sync_info_description">O Nuvio ReSeq verifica automaticamente o Simkl no máximo uma vez a cada %1$d minutos. As alterações feitas através de outra aplicação ou do site do Simkl podem demorar esse tempo a aparecer.</string>
+    <string name="simkl_sync_info_manual">As alterações feitas no Nuvio ReSeq são enviadas para o Simkl imediatamente. Usa Sincronizar agora sempre que quiseres que o Nuvio ReSeq verifique alterações remotas mais cedo.</string>
+    <string name="tracking_library_source_dialog_subtitle">Escolhe o serviço que o Nuvio ReSeq lê para a tua Biblioteca. A reprodução faz scrobble para todos os serviços ligados.</string>
+    <string name="tracking_sources_subtitle">Escolhe onde o Nuvio ReSeq lê a tua biblioteca e o progresso de visualização. A reprodução faz scrobble para todos os serviços ligados.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">Escolhe o serviço que o Nuvio ReSeq lê para retomar e Continuar a ver. O scrobbling mantém-se ativo para todos os serviços ligados.</string>
 </resources>

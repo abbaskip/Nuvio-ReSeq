@@ -3601,4 +3601,5 @@
     <string name="stream_info_hud">HUD</string>
     <string name="trakt_more_like_this_source_simkl">Simkl</string>
     <string name="web_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
+    <string name="appearance_app_icon_confirmation_message">عند التبديل إلى %1$s سيُغلق Nuvio ReSeq. وقد يحتاج بانر التلفاز إلى إعادة تشغيل الجهاز قبل تحديثه. اضغط زر موافق للمتابعة.</string>
 </resources>

@@ -3593,4 +3593,6 @@
     <string name="addon_tracking_consent_unchecked">Sin marcar</string>
     <string name="autoplay_fallback_startup_timeout_value">%1$ds</string>
     <string name="sub_font_serif">Serif</string>
+    <string name="autoplay_fallback_max_sources_sub">Número máximo de fuentes adicionales que se probarán en el nivel actual antes de mostrar el error.</string>
+    <string name="autoplay_fallback_next_source_sub">Si una transmisión falla o no se inicia a tiempo, se probará la siguiente transmisión reproducible del nivel de fuentes actual.</string>
 </resources>

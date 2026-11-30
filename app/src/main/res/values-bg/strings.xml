@@ -3526,4 +3526,11 @@
     <string name="layout_cw_click_details_upcoming_desc">За неизлъчени епизоди се отварят подробностите, а за останалите – потокът</string>
     <string name="sub_outline_width">Дебелина на контура</string>
     <string name="simkl_reconnect_same_account">Влезте със същия акаунт в Simkl, който сте използвали преди.</string>
+    <string name="addon_tracking_consent_title">Добавка за проследяване</string>
+    <string name="addon_tracking_consent_body">%1$s получава данни какво пускате, поставяте на пауза и спирате, докъде сте гледали, какво добавяте или премахвате от библиотеката и какво отбелязвате като гледано или негледано. Данните напускат ReSeq и се обработват от разработчика на добавката и свързаната услуга.</string>
+    <string name="addon_tracking_consent_checkbox">Съгласявам се да споделям с добавката данните си за гледане и библиотеката си.</string>
+    <string name="addon_tracking_consent_checked">Избрано</string>
+    <string name="addon_tracking_consent_unchecked">Не е избрано</string>
+    <string name="addon_tracking_consent_cancel">Отказ</string>
+    <string name="addon_tracking_consent_install">Инсталиране</string>
 </resources>

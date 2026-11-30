@@ -3351,4 +3351,11 @@
     <string name="layout_cw_click_details_upcoming_desc">尚未播出的剧集打开详情，其他剧集打开播放源</string>
     <string name="sub_outline_width">描边宽度</string>
     <string name="simkl_reconnect_same_account">请使用之前的同一个 Simkl 账号登录。</string>
+    <string name="addon_tracking_consent_title">观看跟踪插件</string>
+    <string name="addon_tracking_consent_body">%1$s 会收到你播放、暂停和停止的内容及播放进度、从媒体库添加或移除的内容，以及标记为已看或未看的内容。这些数据将发送到 ReSeq 之外，由插件开发者和所连接的服务处理。</string>
+    <string name="addon_tracking_consent_checkbox">我同意向此插件分享我的观看活动和媒体库。</string>
+    <string name="addon_tracking_consent_checked">已勾选</string>
+    <string name="addon_tracking_consent_unchecked">未勾选</string>
+    <string name="addon_tracking_consent_cancel">取消</string>
+    <string name="addon_tracking_consent_install">安装</string>
 </resources>

@@ -3584,4 +3584,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Abre los detalles de los episodios que aún no se han estrenado y la reproducción para los demás.</string>
     <string name="sub_outline_width">Ancho del contorno</string>
     <string name="simkl_reconnect_same_account">Inicia sesión con la misma cuenta de Simkl que usaste antes.</string>
+    <string name="addon_tracking_consent_body">%1$s es un addon de seguimiento. Nuvio le enviará tu actividad: lo que reproduces, pausas o detienes, incluida la posición de reproducción; lo que agregas o quitas de tu biblioteca; y lo que marcas como visto o no visto. Estos datos salen de Nuvio y los gestionan el desarrollador del addon y el servicio al que se conecta.</string>
+    <string name="addon_tracking_consent_cancel">Cancelar</string>
+    <string name="addon_tracking_consent_checkbox">Acepto compartir mi actividad de reproducción y mi biblioteca con este addon</string>
+    <string name="addon_tracking_consent_checked">Marcado</string>
+    <string name="addon_tracking_consent_install">Instalar</string>
+    <string name="addon_tracking_consent_title">Addon de seguimiento</string>
+    <string name="addon_tracking_consent_unchecked">Sin marcar</string>
 </resources>

@@ -2960,4 +2960,11 @@
     <string name="layout_cw_click_details_upcoming_desc">U dosud neodvysílaných epizod otevřít podrobnosti, u ostatních stream</string>
     <string name="sub_outline_width">Tloušťka obrysu</string>
     <string name="simkl_reconnect_same_account">Přihlaste se stejným účtem Simkl jako předtím.</string>
+    <string name="addon_tracking_consent_title">Doplněk pro sledování aktivity</string>
+    <string name="addon_tracking_consent_body">%1$s získá údaje o tom, co přehráváte, pozastavíte či zastavíte, o pozici přehrávání, přidání a odebrání položek v knihovně a označení jako zhlédnuté či nezhlédnuté. Údaje opouštějí ReSeq a zpracovává je autor doplňku a připojená služba.</string>
+    <string name="addon_tracking_consent_checkbox">Souhlasím se sdílením aktivity sledování a knihovny s tímto doplňkem.</string>
+    <string name="addon_tracking_consent_checked">Zaškrtnuto</string>
+    <string name="addon_tracking_consent_unchecked">Nezaškrtnuto</string>
+    <string name="addon_tracking_consent_cancel">Zrušit</string>
+    <string name="addon_tracking_consent_install">Instalovat</string>
 </resources>

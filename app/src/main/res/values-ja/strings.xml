@@ -3552,4 +3552,11 @@
     <string name="layout_cw_click_details_upcoming_desc">未放送のエピソードは詳細を、それ以外はストリームを開きます</string>
     <string name="sub_outline_width">縁取りの太さ</string>
     <string name="simkl_reconnect_same_account">以前と同じ Simkl アカウントでログインしてください。</string>
+    <string name="addon_tracking_consent_title">視聴履歴を共有するアドオン</string>
+    <string name="addon_tracking_consent_body">%1$s には、何を再生、一時停止、停止したか、再生位置、ライブラリへの追加と削除、視聴済み・未視聴の設定が送信されます。これらのデータは ReSeq の外部に送信され、アドオンの開発者と接続先のサービスによって処理されます。</string>
+    <string name="addon_tracking_consent_checkbox">視聴状況とライブラリをこのアドオンと共有することに同意します。</string>
+    <string name="addon_tracking_consent_checked">選択済み</string>
+    <string name="addon_tracking_consent_unchecked">未選択</string>
+    <string name="addon_tracking_consent_cancel">キャンセル</string>
+    <string name="addon_tracking_consent_install">インストール</string>
 </resources>

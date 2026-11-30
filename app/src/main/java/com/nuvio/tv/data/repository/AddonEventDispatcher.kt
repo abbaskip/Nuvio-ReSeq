@@ -171,7 +171,7 @@ class AddonEventDispatcher @Inject constructor(
             withTimeout(EVENT_TIMEOUT_MS) { api.sendEvent(delivery.url).body()?.close() }
         }.onFailure { error ->
             if (error is CancellationException && error !is TimeoutCancellationException) throw error
-            Log.w(TAG, "${delivery.addonId} ${delivery.resource} event failed", error)
+            Log.w(TAG, "${delivery.resource} event failed (${error.javaClass.simpleName})")
         }
     }
 

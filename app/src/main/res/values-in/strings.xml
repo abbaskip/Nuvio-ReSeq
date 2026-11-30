@@ -2624,4 +2624,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Buka detail untuk episode yang belum tayang dan streaming untuk yang lain</string>
     <string name="sub_outline_width">Ketebalan garis tepi</string>
     <string name="simkl_reconnect_same_account">Masuk dengan akun Simkl yang sama seperti sebelumnya.</string>
+    <string name="addon_tracking_consent_title">Pengaya pelacakan</string>
+    <string name="addon_tracking_consent_body">%1$s menerima informasi tentang apa yang Anda putar, jeda, dan hentikan, posisi pemutaran, apa yang ditambahkan atau dihapus dari pustaka, serta apa yang ditandai sudah atau belum ditonton. Data ini keluar dari ReSeq dan diproses oleh pengembang pengaya serta layanan yang terhubung.</string>
+    <string name="addon_tracking_consent_checkbox">Saya setuju membagikan aktivitas menonton dan pustaka saya kepada pengaya ini.</string>
+    <string name="addon_tracking_consent_checked">Dicentang</string>
+    <string name="addon_tracking_consent_unchecked">Tidak dicentang</string>
+    <string name="addon_tracking_consent_cancel">Batal</string>
+    <string name="addon_tracking_consent_install">Instal</string>
 </resources>

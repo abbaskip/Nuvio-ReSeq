@@ -2395,4 +2395,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Für noch nicht ausgestrahlte Folgen die Details öffnen, sonst den Stream</string>
     <string name="sub_outline_width">Konturstärke</string>
     <string name="simkl_reconnect_same_account">Melde dich mit demselben Simkl-Konto an wie zuvor.</string>
+    <string name="addon_tracking_consent_title">Tracking-Add-on</string>
+    <string name="addon_tracking_consent_body">%1$s erhält Informationen darüber, was du startest, pausierst oder stoppst, einschließlich der Wiedergabeposition. Auch Ergänzungen und Löschungen in deiner Mediathek sowie Markierungen als gesehen oder ungesehen werden übermittelt. Diese Daten verlassen ReSeq und werden vom Entwickler des Add-ons und dem verbundenen Dienst verarbeitet.</string>
+    <string name="addon_tracking_consent_checkbox">Ich möchte meine Wiedergabeaktivität und meine Mediathek mit diesem Add-on teilen.</string>
+    <string name="addon_tracking_consent_checked">Ausgewählt</string>
+    <string name="addon_tracking_consent_unchecked">Nicht ausgewählt</string>
+    <string name="addon_tracking_consent_cancel">Abbrechen</string>
+    <string name="addon_tracking_consent_install">Installieren</string>
 </resources>

@@ -9,11 +9,13 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 
 data class PendingTrackingAddonInstall(
     val installUrl: String,
     val addon: Addon,
-    val profileId: Int
+    val profileId: Int,
+    val alreadyInstalled: Boolean
 )
 
 @Singleton
@@ -26,11 +28,11 @@ class TrackingAddonConsentController @Inject constructor(
     private var decision: CompletableDeferred<Boolean>? = null
 
     @Synchronized
-    fun request(installUrl: String, addon: Addon): Deferred<Boolean> {
+    fun request(installUrl: String, addon: Addon, alreadyInstalled: Boolean = false): Deferred<Boolean> {
         decision?.complete(false)
         val newDecision = CompletableDeferred<Boolean>()
         decision = newDecision
-        _pending.value = PendingTrackingAddonInstall(installUrl, addon, permissions.activeProfile())
+        _pending.value = PendingTrackingAddonInstall(installUrl, addon, permissions.activeProfile(), alreadyInstalled)
         return newDecision
     }
 
@@ -50,7 +52,11 @@ class TrackingAddonConsentController @Inject constructor(
         }
         try {
             if (permissions.activeProfile() != pending.profileId) return null
-            addonRepository.addAddon(pending.installUrl)
+            if (pending.alreadyInstalled) {
+                if (addonRepository.getInstalledAddons().first().none { it.baseUrl == pending.addon.baseUrl && it.id == pending.addon.id }) return null
+            } else {
+                addonRepository.addAddon(pending.installUrl)
+            }
             if (permissions.activeProfile() != pending.profileId) return null
             permissions.grant(pending.profileId, pending.addon)
             answer?.complete(true)

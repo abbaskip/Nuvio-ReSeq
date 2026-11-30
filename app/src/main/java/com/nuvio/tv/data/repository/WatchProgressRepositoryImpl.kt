@@ -1217,7 +1217,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
             return
         }
         val isEpisode = season != null || episode != null
-        val wasWatched = runCatching { isWatched(contentId, videoId, season, episode).first() }.getOrDefault(true)
+        val wasWatched = runCatching { isWatched(contentId, videoId, season, episode).first() }.getOrDefault(false)
         val type = resolveAddonContentType(contentId, isEpisode)
         val addonIds = if (wasWatched && isEpisode) addonRemovalIds(owner, contentId, videoId, season, episode) else emptyList()
         removeFromHistoryInternal(contentId, videoId, season, episode)
@@ -1319,7 +1319,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
         val watchedEpisodes = runCatching { getWatchedShowEpisodes()[contentId] }.getOrNull()
         val type = resolveAddonContentType(contentId, isEpisode = true)
         val changedEpisodes = episodes.filter { (season, episode, _) ->
-            watchedEpisodes?.contains(season to episode) ?: true
+            watchedEpisodes?.contains(season to episode) == true
         }
         val addonIds = changedEpisodes.flatMap { (season, episode, id) -> addonRemovalIds(owner, contentId, id, season, episode) }
         removeFromHistoryBatchInternal(contentId, videoId, episodes)

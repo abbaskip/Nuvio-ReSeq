@@ -3456,4 +3456,11 @@
     <string name="layout_cw_click_details_upcoming_desc">Dar nerodytoms serijoms atverti informaciją, o kitoms – srautą</string>
     <string name="sub_outline_width">Kontūro storis</string>
     <string name="simkl_reconnect_same_account">Prisijunkite naudodami tą pačią „Simkl“ paskyrą kaip anksčiau.</string>
+    <string name="addon_tracking_consent_title">Veiklos stebėjimo priedas</string>
+    <string name="addon_tracking_consent_body">%1$s gauna duomenis apie tai, ką paleidžiate, pristabdote ar sustabdote, atkūrimo vietą, bibliotekos papildymus ir pašalinimus bei žymas „peržiūrėta“ ir „neperžiūrėta“. Šie duomenys perduodami už „ReSeq“ ribų, juos tvarko priedo kūrėjas ir susieta paslauga.</string>
+    <string name="addon_tracking_consent_checkbox">Sutinku bendrinti savo žiūrėjimo veiklą ir biblioteką su šiuo priedu.</string>
+    <string name="addon_tracking_consent_checked">Pažymėta</string>
+    <string name="addon_tracking_consent_unchecked">Nepažymėta</string>
+    <string name="addon_tracking_consent_cancel">Atšaukti</string>
+    <string name="addon_tracking_consent_install">Įdiegti</string>
 </resources>

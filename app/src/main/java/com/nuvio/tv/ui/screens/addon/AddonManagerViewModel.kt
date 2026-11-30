@@ -135,6 +135,13 @@ class AddonManagerViewModel @Inject constructor(
     }
 
     val pendingTrackingInstall = trackingAddonConsentController.pending
+    val trackingGrants = trackingPermissions.activeGrants
+
+    fun setTrackingAllowed(addon: Addon, allowed: Boolean) {
+        val owner = trackingPermissions.activeProfile()
+        if (allowed) trackingAddonConsentController.request(addon.baseUrl, addon, alreadyInstalled = true)
+        else viewModelScope.launch { trackingPermissions.revoke(owner, addon.baseUrl) }
+    }
     fun confirmTrackingInstall(pending: com.nuvio.tv.data.repository.PendingTrackingAddonInstall) {
         viewModelScope.launch { trackingAddonConsentController.install(pending) }
     }

@@ -2382,4 +2382,11 @@
     <string name="layout_cw_click_details_upcoming_desc">இன்னும் ஒளிபரப்பாகாத அத்தியாயங்களுக்கு விவரங்களையும் மற்றவற்றுக்கு ஸ்ட்ரீமையும் திற</string>
     <string name="sub_outline_width">விளிம்பின் தடிமன்</string>
     <string name="simkl_reconnect_same_account">முன்பு பயன்படுத்திய அதே Simkl கணக்கில் உள்நுழையவும்.</string>
+    <string name="addon_tracking_consent_title">பார்வைச் செயல்பாட்டைக் கண்காணிக்கும் துணைநிரல்</string>
+    <string name="addon_tracking_consent_body">%1$s நீங்கள் எதை இயக்குகிறீர்கள், இடைநிறுத்துகிறீர்கள் அல்லது நிறுத்துகிறீர்கள், எதுவரை பார்த்தீர்கள், நூலகத்தில் எதைச் சேர்க்கிறீர்கள் அல்லது அகற்றுகிறீர்கள், எதைப் பார்த்ததாக அல்லது பார்க்காததாகக் குறிக்கிறீர்கள் என்பவற்றைப் பெறும். இந்தத் தரவு ReSeq இலிருந்து வெளியே அனுப்பப்பட்டு, துணைநிரல் உருவாக்குநராலும் இணைக்கப்பட்ட சேவையாலும் கையாளப்படும்.</string>
+    <string name="addon_tracking_consent_checkbox">என் பார்வைச் செயல்பாட்டையும் நூலகத்தையும் இந்தத் துணைநிரலுடன் பகிர ஒப்புக்கொள்கிறேன்.</string>
+    <string name="addon_tracking_consent_checked">தேர்ந்தெடுக்கப்பட்டது</string>
+    <string name="addon_tracking_consent_unchecked">தேர்ந்தெடுக்கப்படவில்லை</string>
+    <string name="addon_tracking_consent_cancel">ரத்து செய்</string>
+    <string name="addon_tracking_consent_install">நிறுவு</string>
 </resources>

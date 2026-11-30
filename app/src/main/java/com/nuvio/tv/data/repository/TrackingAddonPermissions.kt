@@ -9,6 +9,10 @@ import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import java.io.IOException
 
 /** Add-ons may be shared with the primary profile. Consent to send a viewer's history is personal. */
@@ -21,6 +25,12 @@ class TrackingAddonPermissions @Inject constructor(
 
     private fun store(profileId: Int) = stores.get(profileId, "tracking_addon_permissions")
     private val permissions = stringSetPreferencesKey("allowed_resources")
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val activeGrants = profiles.activeProfileId.flatMapLatest { id ->
+        store(id).data.map { it[permissions].orEmpty() }.onStart { emit(emptySet()) }
+            .catch { if (it is IOException) emit(emptySet()) else throw it }
+    }
 
     suspend fun grant(profileId: Int, addon: Addon) {
         if (activeProfile() != profileId) return
@@ -45,6 +55,10 @@ class TrackingAddonPermissions @Inject constructor(
 
 internal fun trackingPermissionKey(addon: Addon, resource: String) =
     "${trackingEndpointHash(addon.baseUrl)}:${addon.id}:$resource"
+
+internal fun Addon.hasTrackingConsent(grants: Set<String>): Boolean = resources.any {
+    it.name in setOf(ADDON_PLAYER_RESOURCE, ADDON_LIBRARY_RESOURCE) && trackingPermissionKey(this, it.name) in grants
+}
 
 private fun trackingEndpointHash(baseUrl: String): String {
     val bytes = MessageDigest.getInstance("SHA-256").digest(trackingConsentEndpoint(baseUrl).toByteArray(Charsets.UTF_8))

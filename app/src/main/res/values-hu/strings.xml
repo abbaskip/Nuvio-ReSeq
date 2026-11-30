@@ -3525,4 +3525,11 @@
     <string name="layout_cw_click_details_upcoming_desc">A még adásba nem került epizódoknál az adatlap, a többinél a stream nyílik meg</string>
     <string name="sub_outline_width">Körvonal vastagsága</string>
     <string name="simkl_reconnect_same_account">Jelentkezz be a korábban használt Simkl-fiókoddal.</string>
+    <string name="addon_tracking_consent_body">A(z) %1$s egy aktivitáskövető kiegészítő. A Nuvio elküldi neki a tevékenységedet: mit indítasz el, szüneteltetsz és állítasz le (a lejátszási pozícióval együtt), mit adsz hozzá a könyvtáradhoz vagy távolítasz el onnan, és mit jelölsz megtekintettként vagy nem megtekintettként. Ezek az adatok elhagyják a Nuviót, és a kiegészítő fejlesztője, valamint az általa használt szolgáltatás kezeli őket.</string>
+    <string name="addon_tracking_consent_cancel">Mégse</string>
+    <string name="addon_tracking_consent_checkbox">Hozzájárulok, hogy a megtekintési aktivitásomat és a könyvtáramat megosszam ezzel a kiegészítővel</string>
+    <string name="addon_tracking_consent_checked">Bejelölve</string>
+    <string name="addon_tracking_consent_install">Telepítés</string>
+    <string name="addon_tracking_consent_title">Aktivitáskövető kiegészítő</string>
+    <string name="addon_tracking_consent_unchecked">Nincs bejelölve</string>
 </resources>

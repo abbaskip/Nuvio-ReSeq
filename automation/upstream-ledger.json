@@ -12081,6 +12081,102 @@
         "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2aab3c3cffd44447f11b038bf13e0e31bab44ab4"
       },
       "reviewed_head": "450552a75f40973eaaa6870ce1c499075f7400f5"
+    },
+    "e9764e9d38a24a6f5e1b15b86deb06567c7b5990": {
+      "outcome": "integrated",
+      "reason": "Already landed in 85ad83f89. ReSeq shares the series lookup, uses namesakes, country and year to reject ambiguous releases, and has live source fixtures for same-title US and UK series. Keeps the existing playback engine.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/BuiltInUsenetService.kt": "100644 blob ca97f8537c461c505f91c9fb09162f0bd99f8c73",
+        "app/src/main/java/com/nuvio/tv/core/usenet/NewznabProtocol.kt": "100644 blob 657daab57d6b21afe396c62e5bd5f6069e960a6a",
+        "app/src/main/java/com/nuvio/tv/data/remote/api/TmdbApi.kt": "100644 blob 01face02c843cc3fb7a89aca67932073a6aab2e7",
+        "app/src/test/java/com/nuvio/tv/core/usenet/BuiltInUsenetServiceTest.kt": "100644 blob 5f8caa2ee442dba2a7398a707468b807b75dcb23",
+        "app/src/test/java/com/nuvio/tv/core/usenet/NewznabProtocolTest.kt": "100644 blob 7863fbf8c614cd4e3ebc22256960cc4e4cb7ec31"
+      },
+      "reviewed_head": "da203d2b5ef9b761366a782fd5589f0de658378c"
+    },
+    "415363d06974d6da122db63b399663786c6563a0": {
+      "outcome": "integrated",
+      "reason": "Already landed in f75f9c28f. Home schedules detail prefetch independently of hero availability, uses the source-sufficient shortcut, and retains ReSeq metadata mapping.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob e3c5de6a160954ad498dd5e747174b4ee258e527",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 4b87e8755b6b3ab95916b18e9d3e61d38c84aad4"
+      },
+      "reviewed_head": "da203d2b5ef9b761366a782fd5589f0de658378c"
+    },
+    "3a28f5a2e43e7c950bc45ba630bdf7b0e3b71719": {
+      "outcome": "integrated",
+      "reason": "Already landed in 60c6adc5c. Plugin type reaches navigation, source switching and PlayerMediaSourceFactory MIME selection. ReSeq retains its player routing and authenticated HTTP probe.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob c6fb25d53f83f74a2364ef37d7a165a3d70f339c",
+        "app/src/main/java/com/nuvio/tv/domain/model/Plugin.kt": "100644 blob 4c7dfc0e7ded30ffee1ce0e2da262b9149b540f0",
+        "app/src/main/java/com/nuvio/tv/domain/model/Stream.kt": "100644 blob 16db7a823ea548210172009b6a25508b2f133f01",
+        "app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt": "100644 blob 12665fe464327af231ae8eb6f46ea716f87de017",
+        "app/src/main/java/com/nuvio/tv/ui/navigation/Screen.kt": "100644 blob b048780b00ff3c21c5d9629b52fdfa026cb5d16d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob 223f25d282eabb113f38e901f8c56aed4432d31b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerNavigationArgs.kt": "100644 blob 7c26cdaec84e83205a9532845a1f7ec21b39e39b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 00ce5a2cbe721340c6635e21f5d107749fcd9f6a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreenViewModel.kt": "100644 blob 628feb44e12471edb619b5aa7d8a4f055edda4d8",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactoryTest.kt": "100644 blob 5a6d11c1f76d3942ca71931a31305d40d69a9e47"
+      },
+      "reviewed_head": "da203d2b5ef9b761366a782fd5589f0de658378c"
+    },
+    "09266a242972ed1444eb0877d53cf8072d2eb88b": {
+      "outcome": "integrated",
+      "reason": "Already landed in 8e8242b86. ReSeq caches the current visible MDBList library projection by snapshot identity, invalidates absent data, and retains profile and TVDB identity handling.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListLibraryService.kt": "100644 blob 3c94a3d0e2aca02232c046f3db636ee6b89f43b3",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListSyncRepository.kt": "100644 blob 533c757963c5a9c7043fd8be259aa07c44f6facd",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListLibraryServiceTest.kt": "100644 blob 81b88d0e7e9a732e95455964661f62bfc9344158",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListLibraryTestFixtures.kt": "100644 blob 534317dc82c0468a9bd5605da92921dcda3417b3",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListSyncRepositoryTest.kt": "100644 blob 4f27406c8e046f33fa469ff64a3c8b926dbc1abd"
+      },
+      "reviewed_head": "da203d2b5ef9b761366a782fd5589f0de658378c"
+    },
+    "aa5680749548683b4453d03644f4d9bb5ca56af6": {
+      "outcome": "integrated",
+      "reason": "Already landed in 332681450. Details can read the credential-bound cached ratings immediately. ReSeq filters ratings by user settings and keeps normal network refresh.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListRatingsLoader.kt": "100644 blob 142eeca53050c4c2cda1f36f8bbf7d3c7f938683",
+        "app/src/main/java/com/nuvio/tv/data/repository/MDBListRepository.kt": "100644 blob f5b7e39cf65053d4701c6c1570b20a86b55871dd",
+        "app/src/main/java/com/nuvio/tv/ui/components/MDBListRatingsRow.kt": "100644 blob 2d8a4f2e269a1c391214092b2a1d7d8883ae76ab",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 2ecca7c8f473c9644fe40e74935c90f14d138077",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListRatingsLoaderTest.kt": "100644 blob dddb1eeae7771d37bcbb38ae542c9ee2c5b13e00",
+        "app/src/test/java/com/nuvio/tv/data/repository/MDBListRepositoryTest.kt": "100644 blob f9fceffb0ead55c08ee14b48dd18d848ee76941d"
+      },
+      "reviewed_head": "da203d2b5ef9b761366a782fd5589f0de658378c"
+    },
+    "d0925c79e04b04f646e9810cc804b8c73dfae774": {
+      "outcome": "integrated",
+      "reason": "Already landed in 96f5394f8. Classic HeroCarousel resolves and renders the age and status badges with the shared localized badge helpers also used in Modern.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt": "100644 blob 501f3b9da2f00e54f671f5f12601881d51e3e73c",
+        "app/src/main/java/com/nuvio/tv/ui/components/HeroMetaBadges.kt": "100644 blob 04516b48d40c93746f2b4ed93dde15baebbdd01c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 5b3bf0eac446a91cd6a3130e50ace88ae87c7801"
+      },
+      "reviewed_head": "da203d2b5ef9b761366a782fd5589f0de658378c"
+    },
+    "7f7e3c6f493b25f7b804a6b80b6e521c7327ec78": {
+      "outcome": "equivalent",
+      "reason": "ReSeq binds TvReorderList directly to installed Addon objects keyed by baseUrl, including virtual sources. It has no upstream second lookup from a stale order key to a deleted row. Keeping the object-bound TV list preserves existing virtual IPTV and Usenet actions.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerScreen.kt": "100644 blob df4b1bb120e7cff9aa507cbc4b2382a42760ccde"
+      },
+      "reviewed_head": "da203d2b5ef9b761366a782fd5589f0de658378c"
     }
   }
 }

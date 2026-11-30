@@ -114,7 +114,8 @@ class SimklMutationService internal constructor(
      */
     suspend fun closeRewatchSession(
         media: TrackingMediaReference,
-        rewatchId: Long
+        rewatchId: Long,
+        account: SimklAuthScope
     ): Boolean {
         require(media.hasResolvableIdentity) { "Simkl mutation requires a media ID or title for the item" }
         val response = client.execute(
@@ -124,7 +125,8 @@ class SimklMutationService internal constructor(
                 query = SIMKL_ALLOW_REWATCH_QUERY,
                 body = buildSimklRewatchCloseBody(media, rewatchId, json),
                 retryPolicy = SimklRetryPolicy.SYNC_WRITE
-            )
+            ),
+            expectedAuthScope = account
         )
         val closed = response.status in 200..299 || response.isSoftSuccess
         if (!closed) {

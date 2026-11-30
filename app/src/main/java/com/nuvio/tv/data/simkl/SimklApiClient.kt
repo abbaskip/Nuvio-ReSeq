@@ -124,8 +124,9 @@ class SimklApiClient(
             repeat(maxAttempts) { attempt ->
                 val response = try {
                     executeRateLimited(request.method) {
-                        if (request.requiredV2Scope != null && authorization() != requestAuthorization) {
-                            throw SimklApiException(409, "auth_scope_changed", "Simkl connection changed before the date edit")
+                        if ((expectedAuthScope != null || request.requiredV2Scope != null) &&
+                            authorization() != requestAuthorization) {
+                            throw SimklApiException(409, "auth_scope_changed", "Simkl connection changed before the request")
                         }
                         engine.execute(
                             method = request.method.name,

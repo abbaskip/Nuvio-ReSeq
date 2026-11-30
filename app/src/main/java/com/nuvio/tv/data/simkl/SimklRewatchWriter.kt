@@ -4,6 +4,7 @@ import android.util.Log
 import com.nuvio.tv.core.tracking.TrackingMediaReference
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,11 +41,14 @@ class SimklRewatchWriter @Inject constructor(
      */
     suspend fun closeRewatchSession(media: TrackingMediaReference, rewatchId: Long): Boolean {
         val account = syncRepository.currentAuthScope()
-        val closed = runCatching {
-            service.closeRewatchSession(media = media, rewatchId = rewatchId)
-        }.onFailure { error ->
+        val closed = try {
+            service.closeRewatchSession(media = media, rewatchId = rewatchId, account = account)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
             Log.w(TAG, "Failed to close the Simkl rewatch session: ${error.message}")
-        }.getOrDefault(false)
+            return false
+        }
         refreshRewatchSessions(account) { sessions ->
             sessions.none { session ->
                 session.rewatchId == rewatchId && session.isRunningRewatchSession()
@@ -70,11 +74,14 @@ class SimklRewatchWriter @Inject constructor(
                 delays = SIMKL_REWATCH_SESSION_READ_DELAYS_MS,
                 read = read@{ window ->
                     if (syncRepository.currentAuthScope() != account) return@read null
-                    runCatching { remote.fetchRewatchSessions(window) }
-                        .onFailure { error ->
-                            Log.w(TAG, "Could not read the rewatch sessions back: ${error.message}")
-                        }
-                        .getOrNull()
+                    try {
+                        remote.fetchRewatchSessions(window)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        Log.w(TAG, "Could not read the rewatch sessions back: ${error.message}")
+                        null
+                    }
                 },
                 settled = settled,
             )

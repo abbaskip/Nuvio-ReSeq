@@ -30,6 +30,7 @@ class SimklRewatchWriterTest {
      */
     private val syncRepository = mockk<SimklSyncRepository>(relaxed = true) {
         every { state } returns MutableStateFlow(SimklSyncState())
+        every { currentAuthScope() } returns testSimklAuthorization().scope
     }
 
     @Test
@@ -52,6 +53,16 @@ class SimklRewatchWriterTest {
         assertFalse("\"status\"" in engine.bodies.single())
         // The state is read back in the background, seconds later, and not waited for.
         assertEquals(0, remote.reads.get())
+    }
+
+    @Test
+    fun `a delayed close cannot write through a different profile`() = runBlocking {
+        val engine = RecordingEngine(response(200))
+        every { syncRepository.currentAuthScope() } returns testSimklAuthorization().scope.copy(profileId = 99)
+        val writer = SimklRewatchWriter(SimklMutationService(client(engine)), FakeRemote(emptyList()), syncRepository)
+
+        assertFalse(writer.closeRewatchSession(show(), REWATCH_ID))
+        assertTrue(engine.paths.isEmpty())
     }
 
     @Test

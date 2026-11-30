@@ -152,7 +152,13 @@ internal class UsenetSidecar(private val context: Context) {
                 }
             }.getOrNull()
         }
-        override fun transferStats(): UsenetTransferStats? = report()?.let(::nativeTransferStats)
+        private val providerNames by lazy {
+            val stats = UsenetSourceStats.get(context)
+            servers.map { endpoint ->
+                stats.providerName(endpoint) ?: runCatching { java.net.URI(endpoint).host }.getOrNull()
+            }
+        }
+        override fun transferStats(): UsenetTransferStats? = report()?.let { nativeTransferStats(it, providerNames) }
         override fun isIdle(): Boolean {
             if (System.nanoTime() - lastActivity < TimeUnit.HOURS.toNanos(2)) return false
             val current = report()?.optJSONObject("store")?.optLong("requests") ?: return false

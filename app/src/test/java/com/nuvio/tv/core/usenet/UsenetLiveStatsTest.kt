@@ -12,7 +12,8 @@ class UsenetLiveStatsTest {
                 {"server":1,"articles":20,"bytes":15000000,"missing":0,"errors":1,"ttfbMs":210.0},
                 {"server":0,"articles":900,"bytes":700000000,"missing":3,"ttfbMs":84.5,"firstBodyReplyMs":12}
             ],"ranges":[{"startMs":10.0,"firstByteMs":26.0}]}
-        """.trimIndent()))
+        """.trimIndent()), listOf("Primary", "Backup"))
+        assertEquals(listOf("Primary", "Backup"), stats.providers.map { it.displayName })
         assertEquals(715000000L, stats.decodedBytes)
         assertEquals(920L, stats.fetchedArticles)
         assertEquals(2L, stats.filledArticles)

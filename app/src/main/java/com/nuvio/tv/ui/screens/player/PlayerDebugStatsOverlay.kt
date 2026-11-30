@@ -31,6 +31,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.tv.material3.LocalTextStyle
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.tv.material3.Text
@@ -50,7 +57,8 @@ internal enum class DebugStatSeverity {
 internal data class DebugStat(
     val label: String,
     val value: String,
-    val severity: DebugStatSeverity = DebugStatSeverity.NORMAL
+    val severity: DebugStatSeverity = DebugStatSeverity.NORMAL,
+    val inSection: Boolean = false
 ) {
     val warn: Boolean get() = severity != DebugStatSeverity.NORMAL
 
@@ -68,7 +76,11 @@ internal data class PlayerSnapshot(
     val durationMs: Long,
     val droppedFrames: Int,
     val fileSizeBytes: Long?,
-    val nativeMemoryBytes: Long? = null
+    val nativeMemoryBytes: Long? = null,
+    val positionMs: Long,
+    val ready: Boolean,
+    val buffering: Boolean,
+    val playWhenReady: Boolean
 )
 
 @OptIn(UnstableApi::class)
@@ -80,6 +92,10 @@ internal fun PlayerDebugStatsOverlay(
 ) {
     val context = LocalContext.current
     val sampler = remember(sourceUrl, context) { DebugStatsSampler(context) }
+    val labelMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelStyle = LocalTextStyle.current.merge(LabelStyle)
+    val stallMonitor = remember(sourceUrl) { PlaybackStallMonitor() }
     var stats by remember(sourceUrl) { mutableStateOf(emptyList<DebugStat>()) }
     var probedFileSize by remember(sourceUrl) { mutableStateOf<Long?>(null) }
 
@@ -114,7 +130,11 @@ internal fun PlayerDebugStatsOverlay(
                     durationMs = runCatching { it.duration }.getOrNull() ?: -1L,
                     droppedFrames = runCatching { it.videoDecoderCounters?.droppedBufferCount }.getOrNull() ?: 0,
                     fileSizeBytes = viewModel.getCurrentFileSizeBytes() ?: probedFileSize,
-                    nativeMemoryBytes = viewModel.getPlayerNativeMemoryBytes()
+                    nativeMemoryBytes = viewModel.getPlayerNativeMemoryBytes(),
+                    positionMs = it.currentPosition,
+                    ready = it.playbackState == Player.STATE_READY,
+                    buffering = it.playbackState == Player.STATE_BUFFERING,
+                    playWhenReady = it.playWhenReady
                 )
             }
             val type = DebugStat("type", viewModel.getStreamTypeLabel())
@@ -122,19 +142,22 @@ internal fun PlayerDebugStatsOverlay(
             val transferStats = withContext(Dispatchers.IO) { UsenetPlayback.transferStats(streamUrl) }
             stats = buildList {
                 add(type)
+                stallMonitor.sample(snapshot, transferStats, android.os.SystemClock.elapsedRealtime())?.let(::add)
                 transferStats?.let { transfer ->
-                    add(DebugStat("NNTP articles", transfer.fetchedArticles.toString()))
-                    add(DebugStat("NNTP decoded", android.text.format.Formatter.formatShortFileSize(context, transfer.decodedBytes)))
-                    transfer.firstReadMs?.let { add(DebugStat("First range wait", "$it ms")) }
-                    if (transfer.filledArticles > 0) add(DebugStat("NNTP filled", transfer.filledArticles.toString()))
+                    fun counter(label: String, value: String) = DebugStat(label, value, inSection = true)
+                    add(counter("NNTP articles", transfer.fetchedArticles.toString()))
+                    add(counter("NNTP decoded", android.text.format.Formatter.formatShortFileSize(context, transfer.decodedBytes)))
+                    transfer.firstReadMs?.let { add(counter("First range wait", "$it ms")) }
+                    if (transfer.filledArticles > 0) add(counter("NNTP filled", transfer.filledArticles.toString()))
                     for (provider in transfer.providers) {
-                        val reply = provider.firstReplyMs?.let { " · first BODY reply $it ms" }.orEmpty()
-                        val bytes = provider.bytes?.let { " · " + android.text.format.Formatter.formatShortFileSize(context, it) }.orEmpty()
-                        val average = provider.smoothedReplyMs?.let { String.format(Locale.US, " · TTFB %.0f ms", it) }.orEmpty()
+                        val reply = provider.firstReplyMs?.let { " Â· first BODY reply $it ms" }.orEmpty()
+                        val bytes = provider.bytes?.let { " Â· " + android.text.format.Formatter.formatShortFileSize(context, it) }.orEmpty()
+                        val average = provider.smoothedReplyMs?.let { String.format(Locale.US, " Â· TTFB %.0f ms", it) }.orEmpty()
                         val attempted = provider.hits + provider.missing
-                        val completion = if (provider.missing > 0 && attempted > 0)
-                            String.format(Locale.US, " · %.1f%%", 100.0 * provider.hits / attempted) else ""
-                        add(DebugStat("NNTP #${provider.number}", "${provider.hits} read · ${provider.missing} missing · ${provider.failures} errors$completion$bytes$reply$average"))
+                        val completion = if (attempted > 0)
+                            String.format(Locale.US, " Â· %.1f%%", 100.0 * provider.hits / attempted) else ""
+                        val name = provider.displayName?.let { "$it · " }.orEmpty()
+                        add(counter("NNTP #${provider.number}", "$name${provider.hits} read Â· ${provider.missing} missing Â· ${provider.failures} errors$completion$bytes$reply$average"))
                     }
                 }
                 addAll(withContext(Dispatchers.IO) { sampler.sample(snapshot) })
@@ -152,30 +175,61 @@ internal fun PlayerDebugStatsOverlay(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        stats.forEach { stat ->
-            Row {
-                Text(
-                    text = stat.label,
-                    modifier = Modifier.width(64.dp),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF8A8A8A)
-                )
-                val (color, fontWeight) = when (stat.severity) {
-                    DebugStatSeverity.DANGER -> Color(0xFFF44336) to FontWeight.Bold
-                    DebugStatSeverity.WARNING -> Color(0xFFFFB300) to FontWeight.Bold
-                    DebugStatSeverity.NORMAL -> Color(0xFFF0F0F0) to FontWeight.Normal
+        var index = 0
+        while (index < stats.size) {
+            if (stats[index].inSection) {
+                val section = stats.drop(index).takeWhile { it.inSection }
+                val labelWidth = with(density) {
+                    section.maxOf { labelMeasurer.measure(it.label, labelStyle).size.width }.toDp()
                 }
-                Text(
-                    text = stat.value,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
-                    fontWeight = fontWeight,
-                    color = color
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    SectionDivider(labelWidth)
+                    section.forEach { DebugStatRow(it) }
+                    SectionDivider(labelWidth)
+                }
+                index += section.size
+            } else {
+                DebugStatRow(stats[index])
+                index++
             }
         }
+    }
+}
+
+private val LabelStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+
+@Composable
+private fun SectionDivider(width: Dp) {
+    Box(
+        modifier = Modifier
+            .padding(vertical = 2.dp)
+            .width(width)
+            .height(1.dp)
+            .background(Color(0x33FFFFFF))
+    )
+}
+
+@Composable
+private fun DebugStatRow(stat: DebugStat) {
+    Row {
+        Text(
+            text = stat.label,
+            modifier = Modifier.width(64.dp),
+            style = LocalTextStyle.current.merge(LabelStyle),
+            color = Color(0xFF8A8A8A)
+        )
+        val (color, fontWeight) = when (stat.severity) {
+            DebugStatSeverity.DANGER -> Color(0xFFF44336) to FontWeight.Bold
+            DebugStatSeverity.WARNING -> Color(0xFFFFB300) to FontWeight.Bold
+            DebugStatSeverity.NORMAL -> Color(0xFFF0F0F0) to FontWeight.Normal
+        }
+        Text(
+            text = stat.value,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+            fontWeight = fontWeight,
+            color = color
+        )
     }
 }
 

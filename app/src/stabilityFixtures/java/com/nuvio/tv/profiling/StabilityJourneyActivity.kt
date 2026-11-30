@@ -275,7 +275,7 @@ class StabilityJourneyActivity : ComponentActivity() {
                         val video = details.uiState.value.meta!!.videos.single { it.displayEpisode == 5 }
                         check(details.uiState.value.watchedEpisodes.contains(video.season to video.episode) ||
                             details.uiState.value.episodeProgressMap[video.season to video.episode]?.isCompleted() == true)
-                        details.onEvent(com.nuvio.tv.ui.screens.detail.MetaDetailsEvent.OnToggleEpisodeWatched(video))
+                        details.onEvent(com.nuvio.tv.ui.screens.detail.MetaDetailsEvent.OnToggleEpisodeWatched(video, watchedAt = null))
                         delay(5_000)
                         route = "home"
                         home.setHomeContentActive(true)
@@ -594,7 +594,7 @@ class StabilityJourneyActivity : ComponentActivity() {
         val video = details.uiState.value.meta!!.videos.single { it.displayEpisode == 5 }
         home.setHomeContentActive(false)
         route = "details"
-        details.onEvent(com.nuvio.tv.ui.screens.detail.MetaDetailsEvent.OnToggleEpisodeWatched(video))
+        details.onEvent(com.nuvio.tv.ui.screens.detail.MetaDetailsEvent.OnToggleEpisodeWatched(video, watchedAt = null))
         delay(5_000)
         route = "home"
         home.setHomeContentActive(true)

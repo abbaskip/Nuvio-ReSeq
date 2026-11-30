@@ -2172,34 +2172,45 @@
       "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
     },
     "f07acf60384dd08d9cffcc8566b239fa8d4e557e": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "default_metadata_adaptation": {
-        "branch": "feature/fresh-install-defaults",
-        "scope": "Only series with no selected TVDB order; current profile/order-scoped caches; canonical Trakt references retain bypass.",
-        "validation": "Full JVM regression suite passed, including alternate-order boundaries and upstream same-number/title/index fixtures.",
-        "status": "validated development candidate, unreleased"
-      },
-      "review_history": [
-        {
-          "run": "20261108T221656Z-e8f1f6",
-          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "held",
-          "reason": "Read-side same-number preference can select a different episode when selected-order and addon numbering collide. Exercise canonical split/alternate identity fixtures before adopting this policy.",
-          "default_metadata_adaptation": {
-            "branch": "feature/fresh-install-defaults",
-            "scope": "Only series with no selected TVDB order; current profile/order-scoped caches; canonical Trakt references retain bypass.",
-            "validation": "Full JVM regression suite passed, including alternate-order boundaries and upstream same-number/title/index fixtures.",
-            "status": "validated development candidate, unreleased"
+      "outcome": "equivalent",
+      "reason": "ReSeq already borrows the upstream read shortcut in TraktEpisodeMappingService.resolveAddonEpisodeMapping: the default catalogue keeps matching episode coordinates before any Trakt lookup. ReSeq also scopes the cache by profile and selected TVDB order and retains alternate-order remapping when catalogue structures differ. Applying the unconditional upstream shortcut would lose that mapping.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "default_metadata_adaptation": {
+          "branch": "feature/fresh-install-defaults",
+          "scope": "Only series with no selected TVDB order; current profile/order-scoped caches; canonical Trakt references retain bypass.",
+          "validation": "Full JVM regression suite passed, including alternate-order boundaries and upstream same-number/title/index fixtures.",
+          "status": "validated development candidate, unreleased"
+        },
+        "review_history": [
+          {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "held",
+            "reason": "Read-side same-number preference can select a different episode when selected-order and addon numbering collide. Exercise canonical split/alternate identity fixtures before adopting this policy.",
+            "default_metadata_adaptation": {
+              "branch": "feature/fresh-install-defaults",
+              "scope": "Only series with no selected TVDB order; current profile/order-scoped caches; canonical Trakt references retain bypass.",
+              "validation": "Full JVM regression suite passed, including alternate-order boundaries and upstream same-number/title/index fixtures.",
+              "status": "validated development candidate, unreleased"
+            }
           }
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob b13d247b0d03d58abc5efa233ae83be033f0d144",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktEpisodeMappingServiceTest.kt": "100644 blob a32a27ba590ab58e6a319483d1027595f05035a6"
+      },
+      "reviewed_head": "3b2ce240c166307557063fb0bad35a433cc94e12"
     },
     "4b7da3744d19f57cf70983d226b7dc87e93aa6aa": {
       "run": "20261108T221656Z-e8f1f6",
@@ -2514,34 +2525,46 @@
       "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
     },
     "b1bf4bd836ba2024ab2b177cde379a99a6205ec7": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "default_metadata_adaptation": {
-        "branch": "feature/fresh-install-defaults",
-        "scope": "Only series with no selected TVDB order; current profile/order-scoped caches; canonical Trakt references retain bypass.",
-        "validation": "Full JVM regression suite passed, including alternate-order boundaries and upstream same-number/title/index fixtures.",
-        "status": "validated development candidate, unreleased"
-      },
-      "review_history": [
-        {
-          "run": "20261108T221656Z-e8f1f6",
-          "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "held",
-          "reason": "Write-side same-number preference changes tracker identity when two valid orders contain the same number. Preserve the approved TVDB canonical mapping and test collision fixtures alongside the read-side change.",
-          "default_metadata_adaptation": {
-            "branch": "feature/fresh-install-defaults",
-            "scope": "Only series with no selected TVDB order; current profile/order-scoped caches; canonical Trakt references retain bypass.",
-            "validation": "Full JVM regression suite passed, including alternate-order boundaries and upstream same-number/title/index fixtures.",
-            "status": "validated development candidate, unreleased"
+      "outcome": "equivalent",
+      "reason": "TraktEpisodeMappingService.resolveEpisodeMapping already uses the upstream same-number-before-index write preference only under default metadata, after title matching. Selected TVDB orders retain their verified remapping and canonical tracker path. Replacing this with unconditional same numbering would misidentify alternate and compound episodes.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "default_metadata_adaptation": {
+          "branch": "feature/fresh-install-defaults",
+          "scope": "Only series with no selected TVDB order; current profile/order-scoped caches; canonical Trakt references retain bypass.",
+          "validation": "Full JVM regression suite passed, including alternate-order boundaries and upstream same-number/title/index fixtures.",
+          "status": "validated development candidate, unreleased"
+        },
+        "review_history": [
+          {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "held",
+            "reason": "Write-side same-number preference changes tracker identity when two valid orders contain the same number. Preserve the approved TVDB canonical mapping and test collision fixtures alongside the read-side change.",
+            "default_metadata_adaptation": {
+              "branch": "feature/fresh-install-defaults",
+              "scope": "Only series with no selected TVDB order; current profile/order-scoped caches; canonical Trakt references retain bypass.",
+              "validation": "Full JVM regression suite passed, including alternate-order boundaries and upstream same-number/title/index fixtures.",
+              "status": "validated development candidate, unreleased"
+            }
           }
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMapping.kt": "100644 blob 5f9b854ee2e7911e42e104f65f06dde582f1aba9",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob b13d247b0d03d58abc5efa233ae83be033f0d144",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktEpisodeMappingServiceTest.kt": "100644 blob a32a27ba590ab58e6a319483d1027595f05035a6"
+      },
+      "reviewed_head": "3b2ce240c166307557063fb0bad35a433cc94e12"
     },
     "60f85970c26f536f8ce0d1d7a2296db2dd2194ec": {
       "run": "20261108T221656Z-e8f1f6",
@@ -3551,22 +3574,36 @@
       "base": "03437926667ba94094233a515570604a465994de"
     },
     "0b7dce79a6f8c5aace43257f4ef83d6cd6ee9324": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "ReSeq has profile-generation guards, refresh signals and backoff. Adapt signed-out polling/rejected-token handling without losing sign-in refresh or profile cache isolation; test those lifecycles before promotion. No approval of held TVDB identity replacements. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Adapted in 3b2ce240c after the maintainer reopened the November 16 set. ReSeq keeps its cancellable refresh signals and provider-specific episode history. A signed-out poll now exits before fetching, and token refresh logs only the HTTP status and credential disposition. Ported signed-out and temporary refresh failure fixtures. Combined regression validation pending.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "ReSeq has profile-generation guards, refresh signals and backoff. Adapt signed-out polling/rejected-token handling without losing sign-in refresh or profile cache isolation; test those lifecycles before promotion. No approval of held TVDB identity replacements. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktAuthService.kt": "100644 blob 5c4c59dba7106308108e04d43ae213d44805427c",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob f615225a4610f144cc9c12822de946c907c982d1",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktAuthServiceTest.kt": "100644 blob 60ecfa6fab9e3300bd15d54fbf54ab893529be93",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktProgressServiceFailureTest.kt": "100644 blob 2c551af2a254675cea1fc952d7d135761b5f6cd9",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktProgressServiceRefreshTest.kt": "100644 blob 296e06fe828c4c838ef037c12b743b97aa8e4cde"
+      },
+      "reviewed_head": "3b2ce240c166307557063fb0bad35a433cc94e12"
     },
     "f3e1b2569f91f12d7e60c77e47071f1a58938f9f": {
       "outcome": "equivalent",

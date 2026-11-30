@@ -5,7 +5,7 @@ permissions:
 jobs:
   engine:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
         with:
@@ -14,13 +14,16 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: '1.27.2'
           cache: false
       - name: Prepare dependencies and record the source revision
         run: |
           test "$(git rev-parse HEAD)" = 1f64198502f8455da0a2f885f1b58e43b5c3a3da
           curl --fail --silent --show-error --location https://raw.githubusercontent.com/abbaskip/Nuvio-ReSeq/6aa54a3c9ceed6489a3923178a636df7834f3175/native/usenet/tests/retained_readers_test.go --output internal/engine/reseq_retained_readers_test.go
           echo 'c36aba75cacc421663f53729c02de1b7f5adc5740d36d2ea22374748509bce12  internal/engine/reseq_retained_readers_test.go' | sha256sum --check -
+          curl -fsSL https://raw.githubusercontent.com/abbaskip/Nuvio-ReSeq/c58a4f27cba16009fe81c9b315675348beb6244c/native/usenet/reseq-compatibility.patch -o "$RUNNER_TEMP/compat.patch"
+          echo "6d03569242f5b936c8367979985a9ff7833f366e53dff23140a44a5919b74e1c  $RUNNER_TEMP/compat.patch" | sha256sum -c -
+          git apply "$RUNNER_TEMP/compat.patch"
           go mod download
       - name: Run the engine and provider-pool suites with race detection
         env:
@@ -36,4 +39,16 @@ jobs:
           name: pinned-engine-host-results
           path: ${{ runner.temp }}/engine-tests.jsonl
           if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Install pinned Android native toolchain
+        run: sdkmanager 'ndk;29.0.14206865' 'cmake;3.22.1'
+      - name: Build signed-candidate native inputs
+        run: |
+          python3 scripts/build_android.py --ndk "$ANDROID_HOME/ndk/29.0.14206865" --cmake "$ANDROID_HOME/cmake/3.22.1/bin/cmake" --release-repository abbaskip/Nuvio-ReSeq
+          python3 scripts/check_prebuilts.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: reseq-native-android
+          path: prebuilt/
           retention-days: 14

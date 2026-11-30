@@ -61,7 +61,7 @@ jobs:
         if: matrix.revision != 'mobile'
         run: |
           classes='com.nuvio.tv.ui.screens.settings.PlaybackSettingsOrganizationTest,com.nuvio.tv.ui.screens.player.UpstreamSourceChipFocusTvTest,com.nuvio.tv.livetv.ui.LiveTvOrderDialogTest,com.nuvio.tv.ui.screens.home.TvMixHomeTvTest,com.nuvio.tv.ui.screens.detail.EpisodeShuffleTvTest'
-          for suite in com.nuvio.tv.livetv.data.EpgTitleSearchTest com.nuvio.tv.livetv.ui.GuideSearchDialogTvTest com.nuvio.tv.ui.screens.detail.TrailerHandoffTvTest com.nuvio.tv.livetv.sports.SportsMatchCentreTvTest; do
+          for suite in com.nuvio.tv.livetv.data.EpgTitleSearchTest com.nuvio.tv.livetv.ui.GuideSearchDialogTvTest com.nuvio.tv.ui.screens.detail.TrailerHandoffTvTest com.nuvio.tv.livetv.sports.SportsMatchCentreTvTest com.nuvio.tv.ui.screens.profile.ProfileEditorFocusTest com.nuvio.tv.ui.screens.collection.CollectionFocusAndScrollTest; do
             if [[ -f "app/src/androidTest/java/${suite//.//}.kt" ]]; then classes+=",$suite"; fi
           done
           echo "TV_TEST_CLASSES=$classes" >> "$GITHUB_ENV"

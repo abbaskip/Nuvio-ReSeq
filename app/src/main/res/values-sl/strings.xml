@@ -2261,4 +2261,8 @@
     <string name="audio_zero_dovi_l5_sub">Med predvajanjem nastavi odmike aktivnega območja L5 na nič. Odpravi temne ali prosojne proge ob črnih robovih pri datotekah z napačnimi metapodatki L5.</string>
     <string name="settings_p2p_cache_memory_only">Samo pomnilnik</string>
     <string name="settings_p2p_cache_memory_only_description">Podatki torrenta ostanejo v pomnilniku RAM in se ne zapisujejo na disk. Pri previjanju nazaj se znova prenesejo.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">Izklopljeno</string>
+    <string name="rewatch_prompt_confirm">ja</string>
+    <string name="rewatch_prompt_dismiss">št</string>
 </resources>

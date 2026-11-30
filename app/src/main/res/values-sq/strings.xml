@@ -2976,4 +2976,8 @@
     <string name="audio_zero_dovi_l5_sub">Vendos në zero zhvendosjet e zonës aktive L5 gjatë luajtjes. Korrigjon vijat e errëta ose gjysmë të tejdukshme përgjatë shiritave të zinj te skedarët me metadata të gabuara L5.</string>
     <string name="settings_p2p_cache_memory_only">Vetëm në kujtesë</string>
     <string name="settings_p2p_cache_memory_only_description">Të dhënat e torrentit qëndrojnë në RAM dhe nuk shkruhen në disk. Kur kthehesh prapa, ato shkarkohen përsëri.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">Joaktiv</string>
+    <string name="rewatch_prompt_confirm">Po</string>
+    <string name="rewatch_prompt_dismiss">Jo</string>
 </resources>

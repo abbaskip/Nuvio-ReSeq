@@ -3202,4 +3202,8 @@
     <string name="audio_zero_dovi_l5_sub">Обнуляет смещения активной области L5 при воспроизведении. Устраняет тёмные или полупрозрачные полосы по краям чёрных полей в файлах с ошибочными метаданными L5.</string>
     <string name="settings_p2p_cache_memory_only">Только в памяти</string>
     <string name="settings_p2p_cache_memory_only_description">Данные торрента остаются в оперативной памяти и не записываются на диск. При перемотке назад они загружаются заново.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">Выкл</string>
+    <string name="rewatch_prompt_confirm">Да</string>
+    <string name="rewatch_prompt_dismiss">Нет</string>
 </resources>

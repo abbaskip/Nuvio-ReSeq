@@ -3313,4 +3313,8 @@
     <string name="audio_zero_dovi_l5_sub">播放時將 L5 有效畫面區域的偏移量歸零，修正因 L5 中繼資料錯誤而出現在黑邊邊緣的暗帶或半透明條紋。</string>
     <string name="settings_p2p_cache_memory_only">僅使用記憶體</string>
     <string name="settings_p2p_cache_memory_only_description">種子資料只保留在記憶體中，不會寫入儲存裝置。倒轉時會重新下載。</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">關閉</string>
+    <string name="rewatch_prompt_confirm">是</string>
+    <string name="rewatch_prompt_dismiss">否</string>
 </resources>

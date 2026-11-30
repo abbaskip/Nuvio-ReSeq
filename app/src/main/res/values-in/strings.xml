@@ -2586,4 +2586,7 @@
     <string name="audio_zero_dovi_l5_sub">Mengatur offset area aktif L5 ke nol saat pemutaran. Memperbaiki garis gelap atau tembus pandang di tepi bilah hitam pada berkas dengan metadata L5 yang rusak.</string>
     <string name="settings_p2p_cache_memory_only">Hanya memori</string>
     <string name="settings_p2p_cache_memory_only_description">Data torrent tetap di RAM dan tidak ditulis ke penyimpanan. Saat pemutaran dimundurkan, data diunduh kembali.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="rewatch_prompt_confirm">Ya</string>
+    <string name="rewatch_prompt_dismiss">Tidak</string>
 </resources>

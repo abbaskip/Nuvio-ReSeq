@@ -2344,4 +2344,7 @@
     <string name="audio_zero_dovi_l5_sub">இயக்கும்போது L5 செயலில் உள்ள படப்பகுதியின் இடப்பெயர்வுகளைப் பூஜ்ஜியமாக்கும். தவறான L5 மெட்டாடேட்டா உள்ள கோப்புகளில் கருப்புப் பட்டைகளின் விளிம்பில் தோன்றும் இருண்ட அல்லது ஒளி ஊடுருவும் கோடுகளைச் சரிசெய்யும்.</string>
     <string name="settings_p2p_cache_memory_only">நினைவகத்தில் மட்டும்</string>
     <string name="settings_p2p_cache_memory_only_description">டொரண்ட் தரவு RAM இல் மட்டுமே இருக்கும்; சேமிப்பகத்தில் எழுதப்படாது. பின்னோக்கிச் சென்றால் மீண்டும் பதிவிறக்கப்படும்.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="rewatch_prompt_confirm">ஆம்</string>
+    <string name="rewatch_prompt_dismiss">இல்லை</string>
 </resources>

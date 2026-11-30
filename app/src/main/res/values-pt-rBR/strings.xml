@@ -3507,4 +3507,6 @@
     <string name="audio_zero_dovi_l5_sub">Zera os deslocamentos da área ativa L5 durante a reprodução. Corrige faixas escuras ou translúcidas nas bordas das barras pretas em arquivos com metadados L5 incorretos.</string>
     <string name="settings_p2p_cache_memory_only">Somente memória</string>
     <string name="settings_p2p_cache_memory_only_description">Os dados do torrent ficam na RAM e não são gravados no armazenamento. Ao voltar no vídeo, os dados são baixados novamente.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="rewatch_prompt_dismiss">Não</string>
 </resources>

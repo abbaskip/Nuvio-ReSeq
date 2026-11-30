@@ -3514,4 +3514,8 @@
     <string name="audio_zero_dovi_l5_sub">再生時に L5 の有効領域のオフセットをゼロにします。L5 メタデータに誤りがあるファイルで、黒帯の境界に出る暗い縞や半透明の縞を解消します。</string>
     <string name="settings_p2p_cache_memory_only">メモリのみ</string>
     <string name="settings_p2p_cache_memory_only_description">トレントのデータは RAM にのみ保持され、ストレージには書き込まれません。巻き戻すと再度ダウンロードします。</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">オフ</string>
+    <string name="rewatch_prompt_confirm">はい</string>
+    <string name="rewatch_prompt_dismiss">いいえ</string>
 </resources>

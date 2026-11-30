@@ -3418,4 +3418,8 @@
     <string name="audio_zero_dovi_l5_sub">Atkuriant L5 aktyviosios srities poslinkiai prilyginami nuliui. Taip pašalinami tamsūs ar pusiau permatomi ruožai ties juodų juostų kraštais, kai L5 metaduomenys klaidingi.</string>
     <string name="settings_p2p_cache_memory_only">Tik atmintyje</string>
     <string name="settings_p2p_cache_memory_only_description">Torento duomenys lieka operatyviojoje atmintyje ir neįrašomi į diską. Atsukus atgal jie atsisiunčiami dar kartą.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">Išjungta</string>
+    <string name="rewatch_prompt_confirm">Taip</string>
+    <string name="rewatch_prompt_dismiss">Ne</string>
 </resources>

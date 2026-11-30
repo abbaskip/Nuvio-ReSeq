@@ -1208,4 +1208,8 @@
     <string name="audio_zero_dovi_l5_sub">Nullstiller forskyvningen av det aktive bildeområdet i L5 under avspilling. Retter mørke eller gjennomskinnelige striper langs kantene av svarte felt i filer med feil L5-metadata.</string>
     <string name="settings_p2p_cache_memory_only">Kun minne</string>
     <string name="settings_p2p_cache_memory_only_description">Torrentdata blir i RAM og skrives ikke til lagring. Når du spoler tilbake, lastes dataene ned på nytt.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">Av</string>
+    <string name="rewatch_prompt_confirm">Ja</string>
+    <string name="rewatch_prompt_dismiss">Nei</string>
 </resources>

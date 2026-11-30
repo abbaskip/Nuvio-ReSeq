@@ -2922,4 +2922,8 @@
     <string name="audio_zero_dovi_l5_sub">Při přehrávání vynuluje posuny aktivní oblasti L5. U souborů s chybnými metadaty L5 opraví tmavé nebo průsvitné pásy podél okrajů černých pruhů.</string>
     <string name="settings_p2p_cache_memory_only">Pouze v paměti</string>
     <string name="settings_p2p_cache_memory_only_description">Data torrentu zůstanou v paměti RAM a nezapisují se na disk. Při posunu zpět se stáhnou znovu.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">Vypnuto</string>
+    <string name="rewatch_prompt_confirm">Ano</string>
+    <string name="rewatch_prompt_dismiss">Ne</string>
 </resources>

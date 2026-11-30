@@ -3313,4 +3313,8 @@
     <string name="audio_zero_dovi_l5_sub">播放时将 L5 有效画面区域的偏移量归零，修正因 L5 元数据错误而出现在黑边边缘的暗带或半透明条纹。</string>
     <string name="settings_p2p_cache_memory_only">仅使用内存</string>
     <string name="settings_p2p_cache_memory_only_description">种子数据仅保留在内存中，不会写入存储设备。向后拖动进度时会重新下载。</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">关闭</string>
+    <string name="rewatch_prompt_confirm">是</string>
+    <string name="rewatch_prompt_dismiss">否</string>
 </resources>

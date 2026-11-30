@@ -3640,4 +3640,7 @@
     </plurals>
     <string name="audio_zero_dovi_l5_title">Ignoruj metadane czarnych pasów Dolby Vision (L5)</string>
     <string name="audio_zero_dovi_l5_sub">Zeruje przesunięcia aktywnego obszaru L5 podczas odtwarzania. Usuwa ciemne lub półprzezroczyste smugi przy krawędziach czarnych pasów w plikach z błędnymi metadanymi L5.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="rewatch_prompt_confirm">Tak</string>
+    <string name="rewatch_prompt_dismiss">Nie</string>
 </resources>

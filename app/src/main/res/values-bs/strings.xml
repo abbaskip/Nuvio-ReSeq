@@ -1578,4 +1578,7 @@
     <string name="audio_zero_dovi_l5_sub">Tokom reprodukcije postavlja pomake aktivnog područja L5 na nulu. Ispravlja tamne ili poluprozirne pruge uz rubove crnih traka kada su metapodaci L5 neispravni.</string>
     <string name="settings_p2p_cache_memory_only">Samo memorija</string>
     <string name="settings_p2p_cache_memory_only_description">Podaci torrenta ostaju u RAM-u i ne zapisuju se na disk. Pri premotavanju unazad preuzimaju se ponovo.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="rewatch_prompt_confirm">Da</string>
+    <string name="rewatch_prompt_dismiss">br</string>
 </resources>

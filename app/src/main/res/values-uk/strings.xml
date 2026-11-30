@@ -2819,4 +2819,7 @@
     <string name="audio_zero_dovi_l5_sub">Обнуляє зсуви активної області L5 під час відтворення. Усуває темні або напівпрозорі смуги на краях чорних полів у файлах із помилковими метаданими L5.</string>
     <string name="settings_p2p_cache_memory_only">Лише в пам’яті</string>
     <string name="settings_p2p_cache_memory_only_description">Дані торента залишаються в оперативній пам’яті й не записуються на диск. Після перемотування назад вони завантажуються знову.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="rewatch_prompt_confirm">Так</string>
+    <string name="rewatch_prompt_dismiss">немає</string>
 </resources>

@@ -3449,4 +3449,6 @@
     <string name="audio_zero_dovi_l5_sub">Azzera gli scostamenti L5 dell’area attiva durante la riproduzione. Corregge le strisce scure o traslucide ai bordi delle bande nere nei file con metadati L5 errati.</string>
     <string name="settings_p2p_cache_memory_only">Solo memoria</string>
     <string name="settings_p2p_cache_memory_only_description">I dati del torrent rimangono nella RAM e non vengono scritti su disco. Tornando indietro vengono scaricati di nuovo.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="rewatch_prompt_confirm">Sì</string>
 </resources>

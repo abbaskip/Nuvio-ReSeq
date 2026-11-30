@@ -3301,4 +3301,8 @@
     <string name="audio_zero_dovi_l5_sub">চালানোর সময় L5 সক্রিয় এলাকার অফসেট শূন্য করে। ভুল L5 মেটাডেটার কারণে কালো বারের কিনারায় দেখা দেওয়া কালচে বা আধা স্বচ্ছ দাগ ঠিক করে।</string>
     <string name="settings_p2p_cache_memory_only">শুধু মেমরি</string>
     <string name="settings_p2p_cache_memory_only_description">টরেন্টের ডেটা শুধু RAM-এ থাকে, স্টোরেজে লেখা হয় না। পিছিয়ে গেলে আবার ডাউনলোড হয়।</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">বন্ধ</string>
+    <string name="rewatch_prompt_confirm">হ্যাঁ</string>
+    <string name="rewatch_prompt_dismiss">না</string>
 </resources>

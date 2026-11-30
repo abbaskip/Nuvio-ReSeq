@@ -1083,4 +1083,7 @@
     <string name="audio_zero_dovi_l5_sub">चलाते समय L5 के सक्रिय क्षेत्र का ऑफ़सेट शून्य करता है। गलत L5 मेटाडेटा के कारण काली पट्टियों के किनारों पर दिखने वाली गहरी या अर्धपारदर्शी धारियाँ ठीक करता है।</string>
     <string name="settings_p2p_cache_memory_only">सिर्फ़ मेमोरी</string>
     <string name="settings_p2p_cache_memory_only_description">टॉरेंट डेटा RAM में रहता है और स्टोरेज में नहीं लिखा जाता। पीछे जाने पर इसे फिर से डाउनलोड किया जाता है।</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="rewatch_prompt_confirm">हाँ</string>
+    <string name="rewatch_prompt_dismiss">नहीं</string>
 </resources>

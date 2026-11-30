@@ -1850,4 +1850,8 @@
     <string name="audio_zero_dovi_l5_sub">Nollställer L5-förskjutningarna för den aktiva bildytan under uppspelning. Korrigerar mörka eller halvgenomskinliga ränder längs de svarta fälten i filer med felaktiga L5-metadata.</string>
     <string name="settings_p2p_cache_memory_only">Endast minne</string>
     <string name="settings_p2p_cache_memory_only_description">Torrentdata ligger kvar i RAM och skrivs inte till lagringen. När du spolar tillbaka hämtas de igen.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_off">Av</string>
+    <string name="rewatch_prompt_confirm">Ja</string>
+    <string name="rewatch_prompt_dismiss">Nej</string>
 </resources>

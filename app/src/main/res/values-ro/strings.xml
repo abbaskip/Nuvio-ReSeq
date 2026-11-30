@@ -916,4 +916,7 @@
     <string name="audio_zero_dovi_l5_sub">Setează la zero decalajele zonei active L5 în timpul redării. Corectează dungile întunecate sau translucide de la marginea benzilor negre în fișierele cu metadate L5 eronate.</string>
     <string name="settings_p2p_cache_memory_only">Doar în memorie</string>
     <string name="settings_p2p_cache_memory_only_description">Datele torrentului rămân în RAM și nu sunt scrise pe disc. Dacă derulezi înapoi, sunt descărcate din nou.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="rewatch_prompt_confirm">Da</string>
+    <string name="rewatch_prompt_dismiss">Nu</string>
 </resources>

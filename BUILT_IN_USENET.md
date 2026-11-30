@@ -1,6 +1,6 @@
 # Built-in Usenet sources
 
-In **Settings → Integrations → Usenet streaming**, enable **Search built-in indexers**, add an NNTP
+In **Settings â†’ Integrations â†’ Usenet streaming**, enable **Search built-in indexers**, add an NNTP
 provider, and add a Newznab-compatible indexer. No stream addon is needed for
 this source. Existing addon sources can still be used alongside it.
 
@@ -135,7 +135,7 @@ two minutes and has three steps:
    never moved to a plain port. Another port must be 10% faster than the current
    one to replace it. If ports opened different numbers of connections, the
    tuner compares them again at the lowest successful count.
-3. **Connections.** On that port it measures 4, 8, 12, 16, 24, 32, 48, … up to
+3. **Connections.** On that port it measures 4, 8, 12, 16, 24, 32, 48, â€¦ up to
    the limit less a tenth (at least one), and stops after two steps that add
    less than 3%. It also measures the saved allowance when within the usable
    range. Before raising it, the tuner repeats the saved and proposed counts
@@ -208,8 +208,7 @@ IMDb id and numbering, taken from the first of these that gives them:
 The catalog's own numbers are never used with an IMDb id: they restart with each
 season's entry or run past a thousand, so an episode none of these maps is not
 searched rather than searched as another one. The release keeps the numbering
-it was searched by, and the engine picks its file in a pack by it, also when
-the release is reused as the last link. IMDb and TMDB video ids are searched as
+it was searched by, and the engine picks its file in a pack by those numbers. IMDb and TMDB video ids are searched as
 before and never look at the meta or Simkl.
 
 The **Built-in Usenet** result group appears once every indexer answered,
@@ -217,7 +216,7 @@ independently of addon/plugin searches; if an indexer is slow, it shows what cam
 after 5 seconds and fills in from there. **Show results as each indexer answers**
 (off by default, under Search results) updates the list as each indexer finishes
 instead. Each result is named after its resolution and indexer, such as
-`Usenet • 4K • geek`. Sort by resolution, size, age or indexer priority. Native Balanced, Best Quality, Smaller Files and 1080p / SDR profiles add quality tiers, release-group scores and conditional rules. Choose a preset and an optional preferred language on the TV, or edit and preview a custom profile from the phone setup page. Sorting applies only to this built-in Usenet group; addon-supplied NZBs and other sources keep their existing order. See [Native sorting profiles](docs/USENET_SORTING.md).
+`Usenet â€¢ 4K â€¢ geek`. Sort by resolution, size, age or indexer priority. Native Balanced, Best Quality, Smaller Files and 1080p / SDR profiles add quality tiers, release-group scores and conditional rules. Choose a preset and an optional preferred language on the TV, or edit and preview a custom profile from the phone setup page. Sorting applies only to this built-in Usenet group; addon-supplied NZBs and other sources keep their existing order. See [Native sorting profiles](docs/USENET_SORTING.md).
 Filters cover minimum resolution, maximum size, maximum age, CAM/screener
 releases, full Blu-ray/DVD discs (off by default: a Blu-ray disc plays from its feature clip; remuxes always show) and result count. Passworded NZBs are always excluded. Unknown sizes
 or dates are excluded when their corresponding maximum filter is enabled.
@@ -345,7 +344,7 @@ for good. An NZB served from the NZB cache is not a download, and neither is one
 for a release that fails to open; a release that fails for good counts as
 unavailable. The grabs left that the indexer itself reports are on its row in
 the sources list. A release counts for the indexer whose search listed it in
-this session, or whose key its reused link names, and a release's played or
+this session, and a release's played or
 unavailable result counts at most once every 12 hours.
 
 A card per provider shows the articles it served, its completion (the share of

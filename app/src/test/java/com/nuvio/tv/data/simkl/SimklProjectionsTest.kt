@@ -12,6 +12,31 @@ import org.junit.Test
 
 class SimklProjectionsTest {
     @Test
+    fun `a playback row is a position to resume, whatever its percentage`() {
+        listOf(86.0, 90.0, 96.0).forEachIndexed { index, percent ->
+            val session = SimklPlaybackSession(
+                id = 12346L + index,
+                progress = percent,
+                pausedAt = "2024-04-30T22:13:00Z",
+                type = "episode",
+                episode = SimklPlaybackEpisode(season = 1, number = 3, title = "Chapter Three"),
+                show = media(39687, "tt4574334", runtime = 50)
+            )
+
+            val progress = SimklSyncSnapshot(playback = listOf(session))
+                .toSimklProgressEntries()
+                .single()
+
+            // The account keeps a playback row only for a stop it answered as a pause, so the row
+            // stays the position to resume even above the eighty percent of its source. A watch the
+            // account recorded arrives as history and replaces it.
+            assertTrue(progress.isProviderPlaybackPosition)
+            assertFalse(progress.isCompleted())
+            assertTrue(progress.isInProgress())
+        }
+    }
+
+    @Test
     fun `library presentation uses status names without provider prefix`() {
         assertEquals(
             listOf("Watching", "Plan to Watch", "On Hold", "Completed", "Dropped"),

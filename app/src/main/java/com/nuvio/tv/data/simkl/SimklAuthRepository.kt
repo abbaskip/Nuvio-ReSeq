@@ -29,6 +29,9 @@ class SimklAuthRepository(
 
     fun hasRequiredCredentials(): Boolean = configuration.clientId.isNotBlank() || configuration.v2ClientId.isNotBlank()
 
+    fun canReconnectForReplayDates(): Boolean =
+        configuration.v2ClientId.isNotBlank() && storage.authorization()?.let { it.v2ClientId == null } == true
+
     internal fun replayDateScope(): SimklAuthScope? = storage.authorization()?.takeIf {
         !it.v2ClientId.isNullOrBlank() && "media:write" in it.grantedScopes
     }?.scope
@@ -37,6 +40,12 @@ class SimklAuthRepository(
         val authScope = storage.currentScope()
         if (!hasRequiredCredentials()) throw SimklAuthException(SimklAuthError.MISSING_CLIENT_ID)
         if (configuration.v2ClientId.isNotBlank()) {
+            if (storage.state.value.isAuthenticated && storage.state.value.accountId == null) {
+                refreshUserSettings(scope = authScope)
+                if (!storage.isCurrent(authScope) || storage.state.value.accountId == null) {
+                    throw SimklAuthException(SimklAuthError.INVALID_PIN_RESPONSE)
+                }
+            }
             val challenge = apiClient.deviceGrant.start()
             if (!storage.saveDeviceChallenge(challenge.session, challenge.privateCode, authScope)) {
                 throw SimklAuthException(SimklAuthError.PIN_INVALIDATED)
@@ -128,6 +137,13 @@ class SimklAuthRepository(
                     return SimklPinPollResult.Expired
                 }
                 else -> throw error
+            }
+        }
+        if (priorToken != null) {
+            val existingId = storage.state.value.accountId
+            if (existingId == null || apiClient.deviceGrant.accountId(tokens) != existingId) {
+                if (storage.deviceCode(session, scope) == code) storage.clearPinSession(SimklAuthError.DIFFERENT_ACCOUNT, scope)
+                throw SimklAuthException(SimklAuthError.DIFFERENT_ACCOUNT)
             }
         }
         if (storage.deviceCode(session, scope) != code ||

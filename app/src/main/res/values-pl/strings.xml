@@ -3677,4 +3677,5 @@
     <string name="settings_tracking_rewatch_pro_not_now">Nie teraz</string>
     <string name="rewatch_prompt_title">Ten tytuł został już obejrzany do końca.</string>
     <string name="rewatch_prompt_subtitle">Rozpocząć nową sesję oglądania w Simkl?</string>
+    <string name="simkl_reconnect_same_account">Zaloguj się na to samo konto Simkl co wcześniej.</string>
 </resources>

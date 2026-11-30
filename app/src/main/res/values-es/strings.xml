@@ -3552,4 +3552,5 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="layout_cw_click_details_upcoming">Detalles solo para próximos episodios</string>
     <string name="layout_cw_click_details_upcoming_desc">Abrir los detalles de los episodios que aún no se han emitido y la transmisión para los demás</string>
     <string name="sub_outline_width">Grosor del contorno</string>
+    <string name="simkl_reconnect_same_account">Inicia sesión con la misma cuenta de Simkl que antes.</string>
 </resources>

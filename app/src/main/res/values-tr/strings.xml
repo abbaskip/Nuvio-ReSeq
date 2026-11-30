@@ -3569,4 +3569,5 @@
     <string name="layout_cw_click_details_upcoming">Yalnızca Yaklaşan Bölümler İçin Ayrıntılar</string>
     <string name="layout_cw_click_details_upcoming_desc">Henüz yayınlanmamış bölümler için ayrıntıları aç, diğerleri için yayını aç</string>
     <string name="sub_outline_width">Dış Çizgi Kalınlığı</string>
+    <string name="simkl_reconnect_same_account">Daha önce kullandığınız Simkl hesabıyla oturum açın.</string>
 </resources>

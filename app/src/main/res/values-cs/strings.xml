@@ -2959,4 +2959,5 @@
     <string name="layout_cw_click_details_upcoming">Podrobnosti jen u chystaných epizod</string>
     <string name="layout_cw_click_details_upcoming_desc">U dosud neodvysílaných epizod otevřít podrobnosti, u ostatních stream</string>
     <string name="sub_outline_width">Tloušťka obrysu</string>
+    <string name="simkl_reconnect_same_account">Přihlaste se stejným účtem Simkl jako předtím.</string>
 </resources>

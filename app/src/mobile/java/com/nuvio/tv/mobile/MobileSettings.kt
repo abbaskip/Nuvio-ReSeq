@@ -359,6 +359,7 @@ private fun TrackerSettings(trakt: TraktViewModel = hiltViewModel(), simkl: Simk
     if (s.mode == SimklConnectionMode.CONNECTED) {
         Label(s.username ?: "Connected")
         Action("Sync Simkl", onClick = simkl::onSyncNow)
+        if (s.canReconnectForReplayDates) Action(stringResource(R.string.servers_sign_in_again), onClick = simkl::onConnect)
         SectionTitle(stringResource(R.string.settings_tracking_rewatch_title))
         SimklRewatchMode.entries.forEach { mode ->
             val label = when (mode) {

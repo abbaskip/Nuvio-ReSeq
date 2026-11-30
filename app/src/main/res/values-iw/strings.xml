@@ -3593,4 +3593,5 @@
     <string name="layout_cw_click_details_upcoming">פרטים עבור פרקים עתידיים בלבד</string>
     <string name="layout_cw_click_details_upcoming_desc">פתיחת פרטי הפרקים שטרם שודרו, ומקור הצפייה עבור שאר הפרקים</string>
     <string name="sub_outline_width">עובי המתאר</string>
+    <string name="simkl_reconnect_same_account">יש להיכנס עם אותו חשבון Simkl ששימש אותך קודם.</string>
 </resources>

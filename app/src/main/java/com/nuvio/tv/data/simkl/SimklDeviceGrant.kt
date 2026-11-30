@@ -49,6 +49,15 @@ internal class SimklDeviceGrant(
         return tokens(response, current.clientId)
     }
 
+    suspend fun accountId(tokens: SimklDeviceTokens): Long? {
+        val client = config.copy(clientId = tokens.clientId)
+        val result = engine.execute("GET", buildSimklApiUrl(client, "/users/settings"),
+            simklRequestHeaders(client, tokens.accessToken), "")
+        if (result.status !in 200..299) throw SimklApiException(result.status, null, "Simkl account verification failed")
+        return Json.parseToJsonElement(result.body).jsonObject["account"]?.jsonObject
+            ?.string("id")?.toLongOrNull()?.takeIf { it > 0 }
+    }
+
     private suspend fun post(path: String, clientId: String, fields: Map<String, String>): JsonObject {
         if (clientId.isBlank()) throw SimklAuthException(SimklAuthError.MISSING_CLIENT_ID)
         val form = FormBody.Builder().add("client_id", clientId)

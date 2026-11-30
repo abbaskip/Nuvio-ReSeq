@@ -3239,4 +3239,5 @@
     <string name="layout_cw_click_details_upcoming">Сведения только для будущих серий</string>
     <string name="layout_cw_click_details_upcoming_desc">Для ещё не вышедших серий открывать сведения, для остальных — поток</string>
     <string name="sub_outline_width">Толщина обводки</string>
+    <string name="simkl_reconnect_same_account">Войдите в ту же учётную запись Simkl, что и раньше.</string>
 </resources>

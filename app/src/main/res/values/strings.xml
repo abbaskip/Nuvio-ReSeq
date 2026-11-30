@@ -3129,6 +3129,7 @@
     <string name="simkl_description">Connect Simkl to sync lists, watched history, playback progress, and scrobbles.</string>
     <string name="simkl_connect">Connect Simkl</string>
     <string name="simkl_disconnect">Disconnect Simkl</string>
+    <string name="simkl_reconnect_same_account">Sign in with the same Simkl account as before.</string>
     <string name="simkl_disconnect_title">Disconnect Simkl?</string>
     <string name="simkl_disconnect_subtitle">This removes the Simkl account and cached Simkl data from this profile.</string>
     <string name="simkl_connected_as">Connected as %1$s</string>

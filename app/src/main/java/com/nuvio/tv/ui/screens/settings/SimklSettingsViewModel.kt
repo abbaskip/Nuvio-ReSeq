@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 data class SimklSettingsUiState(
     val mode: SimklConnectionMode = SimklConnectionMode.DISCONNECTED,
     val credentialsConfigured: Boolean = true,
+    val canReconnectForReplayDates: Boolean = false,
     val isLoading: Boolean = false,
     val isPolling: Boolean = false,
     val username: String? = null,
@@ -62,6 +63,7 @@ class SimklSettingsViewModel @Inject constructor(
                     current.copy(
                         mode = state.mode,
                         credentialsConfigured = authRepository.hasRequiredCredentials(),
+                        canReconnectForReplayDates = authRepository.canReconnectForReplayDates(),
                         isPolling = state.mode == SimklConnectionMode.AWAITING_APPROVAL && current.isPolling,
                         username = state.username,
                         userCode = state.pinSession?.userCode,
@@ -254,6 +256,7 @@ class SimklSettingsViewModel @Inject constructor(
         SimklAuthError.PIN_EXPIRED,
         SimklAuthError.PIN_INVALIDATED -> context.getString(R.string.simkl_error_code_expired)
         SimklAuthError.AUTHORIZATION_REVOKED -> context.getString(R.string.simkl_error_authorization_revoked)
+        SimklAuthError.DIFFERENT_ACCOUNT -> context.getString(R.string.simkl_reconnect_same_account)
         SimklAuthError.INVALID_PIN_RESPONSE,
         SimklAuthError.NETWORK -> context.getString(R.string.simkl_error_network)
     }

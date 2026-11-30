@@ -3291,4 +3291,5 @@
     <string name="layout_cw_click_details_upcoming">Detalji samo za predstojeće epizode</string>
     <string name="layout_cw_click_details_upcoming_desc">Za epizode koje još nisu emitovane otvaraju se detalji, a za ostale strim</string>
     <string name="sub_outline_width">Debljina obruba</string>
+    <string name="simkl_reconnect_same_account">Prijavite se na isti Simkl nalog kao i ranije.</string>
 </resources>

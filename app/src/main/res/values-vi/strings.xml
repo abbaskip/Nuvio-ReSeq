@@ -3591,4 +3591,5 @@
     <string name="layout_cw_click_details_upcoming">Chỉ chi tiết cho mục Sắp phát sóng</string>
     <string name="layout_cw_click_details_upcoming_desc">Mở chi tiết cho tập chưa phát sóng, mở luồng phát cho các tập còn lại.</string>
     <string name="sub_outline_width">Độ rộng viền</string>
+    <string name="simkl_reconnect_same_account">Đăng nhập bằng tài khoản Simkl bạn đã dùng trước đó.</string>
 </resources>

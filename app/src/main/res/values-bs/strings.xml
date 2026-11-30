@@ -1615,4 +1615,5 @@
     <string name="layout_cw_click_details_upcoming">Detalji samo za nadolazeće epizode</string>
     <string name="layout_cw_click_details_upcoming_desc">Za još neemitovane epizode otvorite detalje, a za ostale prijenos</string>
     <string name="sub_outline_width">Debljina obruba</string>
+    <string name="simkl_reconnect_same_account">Prijavite se istim Simkl računom kao i ranije.</string>
 </resources>

@@ -1120,4 +1120,5 @@
     <string name="layout_cw_click_details_upcoming">केवल आगामी एपिसोड का विवरण</string>
     <string name="layout_cw_click_details_upcoming_desc">जो एपिसोड अभी प्रसारित नहीं हुए हैं उनका विवरण खोलें और बाकी के लिए स्ट्रीम खोलें</string>
     <string name="sub_outline_width">रूपरेखा की मोटाई</string>
+    <string name="simkl_reconnect_same_account">उसी Simkl खाते से साइन इन करें जिसका आपने पहले इस्तेमाल किया था।</string>
 </resources>

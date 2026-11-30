@@ -3338,4 +3338,5 @@
     <string name="layout_cw_click_details_upcoming">শুধু আসন্ন পর্বের বিস্তারিত</string>
     <string name="layout_cw_click_details_upcoming_desc">এখনও প্রচারিত হয়নি এমন পর্বের বিস্তারিত এবং অন্যগুলির স্ট্রিম খুলুন</string>
     <string name="sub_outline_width">রূপরেখার পুরুত্ব</string>
+    <string name="simkl_reconnect_same_account">আগের সেই একই Simkl অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</string>
 </resources>

@@ -62,4 +62,5 @@
     <string name="layout_cw_click_details_upcoming">Detalhes apenas para os próximos episódios</string>
     <string name="layout_cw_click_details_upcoming_desc">Abrir os detalhes dos episódios que ainda não foram transmitidos e a transmissão dos restantes</string>
     <string name="sub_outline_width">Espessura do contorno</string>
+    <string name="simkl_reconnect_same_account">Inicie sessão com a mesma conta Simkl que usou anteriormente.</string>
 </resources>

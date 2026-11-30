@@ -3551,4 +3551,5 @@
     <string name="layout_cw_click_details_upcoming">未放送のエピソードのみ詳細を開く</string>
     <string name="layout_cw_click_details_upcoming_desc">未放送のエピソードは詳細を、それ以外はストリームを開きます</string>
     <string name="sub_outline_width">縁取りの太さ</string>
+    <string name="simkl_reconnect_same_account">以前と同じ Simkl アカウントでログインしてください。</string>
 </resources>

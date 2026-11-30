@@ -1245,4 +1245,5 @@
     <string name="layout_cw_click_details_upcoming">Detaljer bare for kommende episoder</string>
     <string name="layout_cw_click_details_upcoming_desc">Åpne detaljer for episoder som ennå ikke er sendt, og strømmen for resten</string>
     <string name="sub_outline_width">Konturtykkelse</string>
+    <string name="simkl_reconnect_same_account">Logg inn med den samme Simkl-kontoen som før.</string>
 </resources>

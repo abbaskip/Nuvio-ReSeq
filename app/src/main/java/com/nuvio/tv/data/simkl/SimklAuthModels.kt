@@ -15,6 +15,7 @@ enum class SimklAuthError {
     PIN_EXPIRED,
     PIN_INVALIDATED,
     AUTHORIZATION_REVOKED,
+    DIFFERENT_ACCOUNT,
     NETWORK
 }
 
@@ -39,6 +40,7 @@ data class SimklAuthState(
 ) {
     val mode: SimklConnectionMode
         get() = when {
+            pinSession?.usesDeviceGrant == true -> SimklConnectionMode.AWAITING_APPROVAL
             isAuthenticated -> SimklConnectionMode.CONNECTED
             pinSession != null -> SimklConnectionMode.AWAITING_APPROVAL
             else -> SimklConnectionMode.DISCONNECTED

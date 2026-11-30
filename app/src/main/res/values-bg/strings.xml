@@ -3525,4 +3525,5 @@
     <string name="layout_cw_click_details_upcoming">Подробности само за предстоящи епизоди</string>
     <string name="layout_cw_click_details_upcoming_desc">За неизлъчени епизоди се отварят подробностите, а за останалите – потокът</string>
     <string name="sub_outline_width">Дебелина на контура</string>
+    <string name="simkl_reconnect_same_account">Влезте със същия акаунт в Simkl, който сте използвали преди.</string>
 </resources>

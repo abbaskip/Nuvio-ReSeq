@@ -211,6 +211,7 @@ internal fun SimklAccountDialog(
                                 state.username ?: stringResource(R.string.simkl_user_fallback)
                             ),
                             connectedDescription = stringResource(R.string.simkl_description),
+                            onReconnect = onStartConnection.takeIf { state.canReconnectForReplayDates },
                             statusMessage = state.statusMessage,
                             errorMessage = state.errorMessage,
                             isLoading = state.isLoading,
@@ -493,7 +494,8 @@ internal fun ConnectedTrackingAccountContent(
     stats: TraktProgressService.TraktCachedStats? = null,
     isStatsLoading: Boolean = false,
     onVisit: (() -> Unit)? = null,
-    onInfo: (() -> Unit)? = null
+    onInfo: (() -> Unit)? = null,
+    onReconnect: (() -> Unit)? = null
 ) {
     TrackingConnectedWordmark(
         brand = brand,
@@ -532,6 +534,13 @@ internal fun ConnectedTrackingAccountContent(
             loading = isLoading,
             enabled = !isLoading,
             onClick = onSync
+        )
+    }
+    if (onReconnect != null) {
+        TrackingBrandFooterButton(
+            text = stringResource(R.string.servers_sign_in_again),
+            onClick = onReconnect,
+            enabled = !isLoading
         )
     }
     val visibleStatus = errorMessage ?: statusMessage

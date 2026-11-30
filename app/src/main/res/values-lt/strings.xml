@@ -3455,4 +3455,5 @@
     <string name="layout_cw_click_details_upcoming">Informacija tik apie būsimas serijas</string>
     <string name="layout_cw_click_details_upcoming_desc">Dar nerodytoms serijoms atverti informaciją, o kitoms – srautą</string>
     <string name="sub_outline_width">Kontūro storis</string>
+    <string name="simkl_reconnect_same_account">Prisijunkite naudodami tą pačią „Simkl“ paskyrą kaip anksčiau.</string>
 </resources>

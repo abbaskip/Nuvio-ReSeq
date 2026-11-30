@@ -2856,4 +2856,5 @@
     <string name="layout_cw_click_details_upcoming">Відомості лише для майбутніх серій</string>
     <string name="layout_cw_click_details_upcoming_desc">Для серій, які ще не вийшли, відкривати відомості, а для решти — потік</string>
     <string name="sub_outline_width">Товщина обведення</string>
+    <string name="simkl_reconnect_same_account">Увійдіть до того самого облікового запису Simkl, що й раніше.</string>
 </resources>

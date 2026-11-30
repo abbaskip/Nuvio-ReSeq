@@ -2298,4 +2298,5 @@
     <string name="layout_cw_click_details_upcoming">Podrobnosti samo za prihajajoče epizode</string>
     <string name="layout_cw_click_details_upcoming_desc">Za epizode, ki še niso bile predvajane, odpre podrobnosti, za druge pa tok</string>
     <string name="sub_outline_width">Debelina obrisa</string>
+    <string name="simkl_reconnect_same_account">Prijavite se z istim računom Simkl kot prej.</string>
 </resources>

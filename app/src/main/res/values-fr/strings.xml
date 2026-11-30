@@ -3591,4 +3591,5 @@
     <string name="layout_cw_click_details_upcoming">Détails pour les épisodes à venir uniquement</string>
     <string name="layout_cw_click_details_upcoming_desc">Ouvrir les détails des épisodes pas encore diffusés, et les flux pour les autres</string>
     <string name="sub_outline_width">Épaisseur du contour</string>
+    <string name="simkl_reconnect_same_account">Connectez-vous avec le même compte Simkl que précédemment.</string>
 </resources>

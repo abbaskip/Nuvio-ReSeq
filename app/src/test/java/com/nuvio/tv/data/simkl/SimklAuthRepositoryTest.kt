@@ -63,6 +63,32 @@ class SimklAuthRepositoryTest {
     }
 
     @Test
+    fun `reconnecting keeps the old account and cache unless the V2 account ID matches`() = runTest {
+        for (id in listOf(42, 81)) {
+            val h = Harness(response(200, challenge), response(200, deviceTokens("new-grant")),
+                response(200, """{"account":{"id":$id}}"""), response(200, """{"account":{"id":42}}"""), configuration = deviceConfig)
+            val scope = h.storage.currentScope()
+            h.storage.completePinAuthorization("legacy-grant", scope)
+            h.storage.saveIdentity("viewer", 42, scope = scope)
+            assertTrue(h.repository.canReconnectForReplayDates())
+            h.repository.startPinAuth()
+            assertEquals(SimklConnectionMode.AWAITING_APPROVAL, h.storage.state.value.mode)
+            assertEquals("legacy-grant", h.storage.accessToken())
+            val result = runCatching { h.repository.pollPin() }
+            if (id == 42) {
+                assertEquals(SimklPinPollResult.Authorized, result.getOrThrow())
+                assertEquals("new-grant", h.storage.accessToken())
+            } else {
+                assertEquals(SimklAuthError.DIFFERENT_ACCOUNT, (result.exceptionOrNull() as SimklAuthException).error)
+                assertEquals("legacy-grant", h.storage.accessToken())
+                assertEquals("viewer", h.storage.state.value.username)
+            }
+            assertEquals(SimklConnectionMode.CONNECTED, h.storage.state.value.mode)
+            assertEquals(scope, h.storage.currentScope())
+        }
+    }
+
+    @Test
     fun `existing PIN token remains usable when the application gains a V2 client ID`() = runTest {
         val h = Harness(response(200, "{}"), configuration = deviceConfig)
         h.storage.completePinAuthorization("legacy-fixture", h.storage.currentScope())

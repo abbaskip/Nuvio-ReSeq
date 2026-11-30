@@ -3614,4 +3614,5 @@
     <string name="layout_cw_click_details_upcoming">Detaily iba pre nadchádzajúce</string>
     <string name="layout_cw_click_details_upcoming_desc">Otvoriť detaily pre epizódy, ktoré ešte neboli vysielané, a stream pre ostatné</string>
     <string name="sub_outline_width">Šírka obrysu</string>
+    <string name="simkl_reconnect_same_account">Prihláste sa rovnakým účtom Simkl ako predtým.</string>
 </resources>

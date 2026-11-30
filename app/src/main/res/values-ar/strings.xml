@@ -3215,4 +3215,5 @@
     <string name="layout_cw_click_details_upcoming">التفاصيل للحلقات القادمة فقط</string>
     <string name="layout_cw_click_details_upcoming_desc">يفتح التفاصيل للحلقات التي لم تُعرض بعد، والمصدر لبقية الحلقات</string>
     <string name="sub_outline_width">سماكة الإطار</string>
+    <string name="simkl_reconnect_same_account">سجّل الدخول باستخدام حساب Simkl نفسه الذي استخدمته سابقًا.</string>
 </resources>

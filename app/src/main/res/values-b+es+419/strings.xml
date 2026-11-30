@@ -3583,4 +3583,5 @@
     <string name="layout_cw_click_details_upcoming">Mostrar detalles solo de próximos episodios</string>
     <string name="layout_cw_click_details_upcoming_desc">Abre los detalles de los episodios que aún no se han estrenado y la reproducción para los demás.</string>
     <string name="sub_outline_width">Ancho del contorno</string>
+    <string name="simkl_reconnect_same_account">Inicia sesión con la misma cuenta de Simkl que usaste antes.</string>
 </resources>

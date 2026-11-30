@@ -953,4 +953,5 @@
     <string name="layout_cw_click_details_upcoming">Detalii doar pentru episoadele viitoare</string>
     <string name="layout_cw_click_details_upcoming_desc">Deschide detaliile episoadelor nedifuzate și fluxul pentru celelalte</string>
     <string name="sub_outline_width">Grosimea conturului</string>
+    <string name="simkl_reconnect_same_account">Conectează-te cu același cont Simkl folosit anterior.</string>
 </resources>

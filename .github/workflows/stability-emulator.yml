@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Fetch the exact public candidate without credentials or submodules
         env:
-          CANDIDATE: d1ca91af8befd794bf9256f7ce9e969f86311833
+          CANDIDATE: fd40634add8a904e4b0aca9c6554c7ad1224654e
         run: |
           git init
           git fetch --depth=1 https://github.com/abbaskip/Nuvio-ReSeq.git "$CANDIDATE"
@@ -42,8 +42,8 @@ jobs:
           script: |
             adb shell svc wifi disable
             adb shell svc data disable
-            ./gradlew :app:connectedFullDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.nuvio.tv.core.usenet.NativeUsenetPlaybackTest -PstabilityFixtures=true -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process --max-workers=1
-            python3 -c "from pathlib import Path;import xml.etree.ElementTree as E;cases=[t for p in Path('app/build/outputs/androidTest-results').rglob('*.xml') for t in E.parse(p).iter('testcase') if t.get('classname','').endswith('NativeUsenetPlaybackTest')];assert len(cases)==1 and all(c.find('failure') is None and c.find('error') is None and c.find('skipped') is None for c in cases),cases"
+            ./gradlew :app:connectedFullDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.nuvio.tv.core.usenet.NativeUsenetPlaybackTest,com.nuvio.tv.ui.screens.settings.UsenetSourcesCardTest -PstabilityFixtures=true -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process --max-workers=1
+            python3 -c "from pathlib import Path;import xml.etree.ElementTree as E;cases=[t for p in Path('app/build/outputs/androidTest-results').rglob('*.xml') for t in E.parse(p).iter('testcase') if t.get('classname','').endswith(('NativeUsenetPlaybackTest','UsenetSourcesCardTest'))];assert len({(t.get('classname'),t.get('name')) for t in cases})==6 and all(c.find('failure') is None and c.find('error') is None and c.find('skipped') is None for c in cases),cases"
       - uses: actions/upload-artifact@v6
         if: always()
         with:

@@ -1,28 +1,12 @@
-# Nuvio Usenet engine dependency
+# Android Usenet playback engine
 
-The Go engine is maintained in https://github.com/NuvioMedia/nuvio-usenet-engine.
-This directory contains only the Android adapter, pinned release metadata,
-download verification and license notices. No Go engine source is embedded.
+The TV and mobile players launch the upstream Go engine from the APK. The four ABI inputs under `prebuilt/` are tracked in Git and checked against `prebuilt/manifest.json` before packaging. A clean build can use them offline.
 
-Normal app builds download the exact four ABI assets named by
-`prebuilt/manifest.json` and verify their SHA-256 checksums. Cached assets work
-offline. The APK packages the executable as `libnuvio_usenet.so`; protocol 1,
-stdin bootstrap and session lifecycle are unchanged.
+For an engine update, start from the exact revision in `engine-source.json`. Apply `reseq-compatibility.patch` with `git apply`. The patch preserves ReSeq add-on filename filters and first BODY-response measurements. Copy `tests/retained_readers_test.go` into the engine’s `internal/engine` test directory. Run the engine and provider-pool suites with race detection against their loopback fixtures.
 
-To develop the engine, clone the engine repository separately and run:
+Use the pinned Go and Android NDK versions in the manifest. From the patched engine checkout, build with its `scripts/build_android.py` and verify with `scripts/check_prebuilts.py`. The upstream build applies the Android time32 compatibility fix for older ARM32 devices. Copy all four verified PIE files and their source and binary hashes into this project. Set the manifest storage to `git` and record the patch SHA-256. The app’s `native/usenet/scripts/check_prebuilts.py` verifies the inputs independently.
 
-```sh
-./gradlew :app:assembleFullDebug -PbuildUsenetFromSource=true -PusenetEngineSourceDir=/absolute/path/to/nuvio-usenet-engine
-```
-
-Source builds require Go, NDK and CMake as documented in the engine repository.
-They do not replace the pinned release cache. To update the dependency, publish
-and verify a new engine release, copy its manifest here, update the source
-revision in `engine-source.json`, and refresh the license notices.
-
-Source and release hosting both use `NuvioMedia/nuvio-usenet-engine`.
-Publish and verify assets there before updating the app pin; a source-only
-repository copy does not copy GitHub Release assets.
+Source and licensing details are in `engine-source.json` and `licenses/`. The Android integration is adapted from NuvioMedia/NuvioTV at `0398a480f`.
 
 The integration was carried over from `haaihond/NuvioTV:full-nntp` at
 `671f1b1d76d6d19333892ed339dad3c9f0a66320`, onto official `dev`.

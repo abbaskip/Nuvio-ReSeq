@@ -2920,58 +2920,96 @@
       "automatic_reconsideration": false
     },
     "88c27bbdebd55d5360565c5e8de84b91d67ccfd7": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261110T030608Z-582262",
-      "base": "355741488519bb7ddf3d5909b7b0649d70412621",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "ReSeq now retains tracker-backed cards with missing TVDB metadata and uses show-level shuffle focus identity. Compare upstream retention and cross-layout focus keys with the timed shuffle regressions before merging.",
-          "run": "20261110T030608Z-582262",
-          "base": "355741488519bb7ddf3d5909b7b0649d70412621"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "equivalent",
+      "reason": "ReSeq's CwCardPublication.settle keeps the preceding presented card until that series has a settled answer, across cold start and profile-scoped durable presentation. It also honours explicit removals and lease revisions. Adding upstream's transient previous-row overlay would create a second owner of card lifetime. Kept the durable reducer and borrowed the separate stable focus key in 4f8f8e57c.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261110T030608Z-582262",
+        "base": "355741488519bb7ddf3d5909b7b0649d70412621",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "ReSeq now retains tracker-backed cards with missing TVDB metadata and uses show-level shuffle focus identity. Compare upstream retention and cross-layout focus keys with the timed shuffle regressions before merging.",
+            "run": "20261110T030608Z-582262",
+            "base": "355741488519bb7ddf3d5909b7b0649d70412621"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/cw/CwCardPublication.kt": "100644 blob d697908a985ebd651eac179fafe39e7240bc4a2d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliation.kt": "100644 blob c1824f0f0c204beca5e30bdbd0e078d16ed611f2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 9174108c79b11a058b0424e0972e9f1954f00dcd",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeModels.kt": "100644 blob bbaaffc9d6cb042c631c7dfdb4942df12ecd7e53",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliationTest.kt": "100644 blob fb6fb105fef9408344bc9f4a39ddc8555177d475"
+      },
+      "reviewed_head": "4f8f8e57ca6f77471e2345c93dc9263d487285ba"
     },
     "4eb7dda70739aa48d25985bfe04af77b83f8d8cf": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261110T030608Z-582262",
-      "base": "355741488519bb7ddf3d5909b7b0649d70412621",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "ReSeq now retains tracker-backed cards with missing TVDB metadata and uses show-level shuffle focus identity. Compare upstream retention and cross-layout focus keys with the timed shuffle regressions before merging.",
-          "run": "20261110T030608Z-582262",
-          "base": "355741488519bb7ddf3d5909b7b0649d70412621"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Adapted in 4f8f8e57c. Classic, Grid and Modern retain the focus key when a series card advances to its next episode. ReSeq shuffle cards keep their own identity and TV Mix previews remain accessible. Included the upstream changed-episode key regression.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261110T030608Z-582262",
+        "base": "355741488519bb7ddf3d5909b7b0649d70412621",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "ReSeq now retains tracker-backed cards with missing TVDB metadata and uses show-level shuffle focus identity. Compare upstream retention and cross-layout focus keys with the timed shuffle regressions before merging.",
+            "run": "20261110T030608Z-582262",
+            "base": "355741488519bb7ddf3d5909b7b0649d70412621"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob 15f6a8bfd6ab41d20ec37425773ad8c41eab55c6",
+        "app/src/main/java/com/nuvio/tv/ui/components/GridContinueWatchingSection.kt": "100644 blob 698bf2fce44d1dc04d5017c4679a85909e5dec4d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeModels.kt": "100644 blob bbaaffc9d6cb042c631c7dfdb4942df12ecd7e53",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliationTest.kt": "100644 blob fb6fb105fef9408344bc9f4a39ddc8555177d475"
+      },
+      "reviewed_head": "4f8f8e57ca6f77471e2345c93dc9263d487285ba"
     },
     "24d71a532ab91f5adeaf9e175ab6a4df09c9798e": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261110T030608Z-582262",
-      "base": "355741488519bb7ddf3d5909b7b0649d70412621",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "ReSeq now retains tracker-backed cards with missing TVDB metadata and uses show-level shuffle focus identity. Compare upstream retention and cross-layout focus keys with the timed shuffle regressions before merging.",
-          "run": "20261110T030608Z-582262",
-          "base": "355741488519bb7ddf3d5909b7b0649d70412621"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "equivalent",
+      "reason": "The merge has no additional resolution in git show --remerge-diff. Card retention is covered by CwCardPublication and stable series focus is integrated in 4f8f8e57c, preserving TV Mix and shuffle-specific cards. Both constituent changes have been reviewed on the current tree.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261110T030608Z-582262",
+        "base": "355741488519bb7ddf3d5909b7b0649d70412621",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "ReSeq now retains tracker-backed cards with missing TVDB metadata and uses show-level shuffle focus identity. Compare upstream retention and cross-layout focus keys with the timed shuffle regressions before merging.",
+            "run": "20261110T030608Z-582262",
+            "base": "355741488519bb7ddf3d5909b7b0649d70412621"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/cw/CwCardPublication.kt": "100644 blob d697908a985ebd651eac179fafe39e7240bc4a2d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeModels.kt": "100644 blob bbaaffc9d6cb042c631c7dfdb4942df12ecd7e53"
+      },
+      "reviewed_head": "4f8f8e57ca6f77471e2345c93dc9263d487285ba"
     },
     "7c30df17869140a196bb2f2c264017812c8f2ba3": {
       "outcome": "integrated",

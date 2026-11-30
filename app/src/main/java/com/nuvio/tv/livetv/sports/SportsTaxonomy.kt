@@ -86,6 +86,12 @@ internal object SportsTaxonomy {
         val hits = found.values.toList()
         var direct = hits.filter { !it.alias.contextual }
         if (direct.isEmpty()) return null
+        // An explicit competing sport can qualify a shared league name, even when a
+        // sponsor or club in the programme description is also a rugby-league clue.
+        if (" super league " in text && direct.any { it.node.parentId == null &&
+                it.node.sportId !in superLeagueCompatibleSports }) {
+            direct = direct.filterNot { it.node.sportId == "rugby-league" }
+        }
         // A shared competition label cannot outweigh an explicit sport qualifier.
         val ambiguous = direct.filter { it.alias.term in sharedTerms }.map { it.alias.term }.toSet()
         val shared = ambiguous.flatMap { sharedTerms[it].orEmpty() }.toSet()
@@ -116,14 +122,26 @@ internal object SportsTaxonomy {
     }
     /** A unique competition abbreviation plus an explicit fixture pairing is useful EPG evidence.
      * Bare or shared acronyms remain unresolved; this does not broaden generic metadata matching. */
+    private val superLeagueCompatibleSports = setOf("rugby-league", "rugby-union", "football-soccer")
     private val fixturePair = Regex("\\s(?:v|vs\\.?|versus)\\s", RegexOption.IGNORE_CASE)
+    // Use full club names: town names and "Warriors" alone are shared with other sports.
+    private val rugbyLeagueCues = listOf("rugby", "betfred", "wigan warriors", "leeds rhinos", "warrington wolves",
+        "st helens rlfc", "hull kr", "hull fc", "catalans dragons", "castleford tigers", "leigh leopards",
+        "wakefield trinity", "huddersfield giants", "bradford bulls")
     fun classifyProgramme(title: String, description: String?): Node? {
-        classify(title, description)?.let { return it }
+        val classified = classify(title, description)
+        if (classified != null) return classified
+        if (title.contains("super league", ignoreCase = true) || description.orEmpty().contains("super league", ignoreCase = true)) {
+            val text = " " + normalize(title + " " + description.orEmpty()) + " "
+            if (rugbyLeagueCues.any { SportsCatalog.hasWord(text, it) } && SportsCatalog.hasWord(text, "super league")) {
+                return byId["rugby-league.professional-leagues.super-league"]
+            }
+        }
         if (!fixturePair.containsMatchIn(title + " " + description.orEmpty())) return null
         val text = " " + normalize(title + " " + description.orEmpty()) + " "
         val nodes = text.trim().split(' ').distinct().flatMap { word ->
             if (word.length !in 3..6) emptyList() else index[word].orEmpty().filter { (_, a) ->
-                a.contextual && a.term == word
+                a.contextual && a.term == word && word != "ashes"
             }.map { it.first }
         }.distinctBy { it.id }
         return nodes.singleOrNull()?.takeIf { it.children.isEmpty() }

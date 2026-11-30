@@ -804,7 +804,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
                 if (liveCompetitionsOnly) "|live-competitions" else "")
         if (!currentOnly) guideScans[dayStart]?.takeIf { it.key == scanKey }
             ?.let { return it.events.map { event -> guideState(event, now) } }
-        val diskKey = if (scanKey == null) "" else SportsGuideCache.digest(listOf("4", scanKey.selection, scanKey.start.toString(), scanKey.end.toString(),
+        val diskKey = if (scanKey == null) "" else SportsGuideCache.digest(listOf("5", scanKey.selection, scanKey.start.toString(), scanKey.end.toString(),
             scanKey.fingerprint.orEmpty(), scanKey.revision.orEmpty(), scanKey.channels, scanKey.leagues,
             scanKey.shift.toString()) + scanKey.words)
         if (scanKey != null) guideCacheDir?.let { dir -> SportsGuideCache.read(dir, dayStart, diskKey, checkCancelled) }?.let { saved ->
@@ -821,6 +821,12 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val fallbackWords = (SportsCatalog.leagues + leagues).distinctBy { it.id }
             .filter { l -> !l.id.startsWith("taxonomy/") }
             .flatMap { l -> l.guideWords.map { norm(it).trim() to l } }
+            // The taxonomy requires independent sport evidence for these shared names.
+            .filterNot { (word, league) ->
+                (league.sport == Sport.RUGBY_LEAGUE && word == "super league") ||
+                    (league.sport == Sport.CRICKET && (word == "ashes" || word == "the ashes"))
+            }
+        val fallbackByFirstWord = fallbackWords.withIndex().groupBy { it.value.first.substringBefore(' ') }
         val classifiedLeagues = leagues.associateBy { SportsCompetitions.canonicalId(it.id) }
         fun classifiedLeague(node: SportsTaxonomy.Node): League? =
             classifiedLeagues[SportsCompetitions.canonicalId("taxonomy/" + node.id)]
@@ -893,7 +899,11 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             val classified = classify(p)
             val league = if (classified != null) classifiedLeague(classified)
                 else if (fallbackLeagues.containsKey(p.title to p.description)) fallbackLeagues[p.title to p.description]
-                else fallbackWords.filter { (w, _) -> hasWord(nt, w) || hasWord(nd, w) }.let { candidates ->
+                else (nt + nd).splitToSequence(' ').distinct()
+                    .flatMap { fallbackByFirstWord[it].orEmpty().asSequence() }
+                    .filter { (_, candidate) -> hasWord(nt, candidate.first) || hasWord(nd, candidate.first) }
+                    .sortedBy { it.index } // Preserve provider order when strengths tie.
+                    .map { it.value }.toList().let { candidates ->
                     val titleHits = candidates.filter { (w, _) -> hasWord(nt, w) }.ifEmpty { candidates }
                     fun strength(candidate: Pair<String, League>): Int {
                         val (word, l) = candidate

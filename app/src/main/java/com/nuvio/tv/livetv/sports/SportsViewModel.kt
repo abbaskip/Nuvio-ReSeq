@@ -87,10 +87,10 @@ class SportsViewModel @Inject constructor(
 
     /** One complete page per publication. Collection is tied to the visible Sports screen. */
     internal fun page(request: SportsPageRequest): kotlinx.coroutines.flow.Flow<SportsPageLists> {
-        val feed = combine(events, known, now) { events, known, now -> Triple(events, known, now) }
+        val feed = combine(events, known, now, ::SportsDisplayFeed)
         val channels = combine(hasChannels, repo.channelsMatched, playingKey) { has, matched, key -> Triple(has, matched, key) }
-        return combine(feed, pageFilters, matches, channels) { (events, known, now), filters, matches, (has, matched, key) ->
-            SportsPageLists.build(request, filters, events, known, matches, now, repo.dayStart(request.day),
+        return combine(feed, pageFilters, matches, channels) { display, filters, matches, (has, matched, key) ->
+            SportsPageLists.build(request, filters, display, matches, repo.dayStart(request.day),
                 repo.dayStart(request.day + 1), has, matched, key)
         }.flowOn(Dispatchers.Default).buffer(kotlinx.coroutines.channels.Channel.CONFLATED)
     }

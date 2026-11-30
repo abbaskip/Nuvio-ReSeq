@@ -12,6 +12,19 @@ class SportsPageListsTest {
     private fun event(id: String, start: Long, state: GameState, source: EventSource = EventSource.ESPN) =
         SportsEvent(id, nba, start, true, state, id, null, null, null, null, source = source)
 
+    @Test fun matchProgressReusesDisplayedEventsAndGuideOrClockChangesRefreshThem() {
+        val fixture = event("scheduled", now, GameState.PRE, EventSource.VERIFIED_SCHEDULE).copy(endMs = now + hour)
+        val source = listOf(fixture)
+        val feed = SportsDisplayFeed(source, source, now)
+        val filters = SportsPageFilters(SportsSettings(), SportsFollows(), setOf(nba), emptyList())
+        fun page(ready: Boolean) = SportsPageLists.build(SportsPageRequest(0, CHIP_ALL, null),
+            filters, feed, emptyMap(), day, day + 24 * hour, true, ready, null)
+        assertSame(feed.events, feed.known)
+        assertSame(page(false).events, page(true).events)
+        assertTrue(SportsDisplayFeed(source, source, now + hour).events.isEmpty())
+        assertEquals("replacement", SportsDisplayFeed(source, listOf(fixture.copy(id = "replacement")), now).known.single().id)
+    }
+
     @Test fun allEventsTvNowAndTeamRowsMatchTheReleasedExpressions() {
         val replay = event("Replay", now - hour, GameState.PRE, EventSource.GUIDE).copy(
             endMs = now + hour, guideHits = listOf("ch" to EpgProgram(now - hour, now + hour, "Replay")))
@@ -31,8 +44,8 @@ class SportsPageListsTest {
                 val expected = SportsEventListings.onMyChannels(SportsEventListings.allEvents(knownDisplay, start, start + 24 * hour, now),
                     matches, true, ready, now) { isMine(it, follows) }
                 for (chip in listOf(CHIP_ALL, CHIP_TV_NOW, CHIP_MINE)) {
-                    val page = SportsPageLists.build(SportsPageRequest(offset, chip, "result"), filters, events, known,
-                        matches, now, start, start + 24 * hour, true, ready, null)
+                    val page = SportsPageLists.build(SportsPageRequest(offset, chip, "result"), filters, SportsDisplayFeed(events, known, now),
+                        matches, start, start + 24 * hour, true, ready, null)
                     assertEquals(expected, page.dayEvents)
                     assertEquals(expected.count { it.state == GameState.LIVE }, page.liveCount)
                     assertSame(matches, page.matches)

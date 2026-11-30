@@ -17,6 +17,41 @@ class SportsTvNowDiscoveryTest {
     private val channel = LiveChannel("506", "playlist", "Test", "AU: Fox Sports 506 HD",
         null, null, null, "sports", "Sports", 1, "https://example.invalid")
 
+    @Test fun ambiguousCompetitionWordsRequireSportEvidenceDuringGuideDiscovery() {
+        val listings = listOf(
+            "Fussball: FC Vaduz vs FC Zurich" to "Brack Super League",
+            "Stevie Nicks: Wild at Heart" to "A concert documentary about rising from the ashes.",
+            "Super League" to "Championship coverage",
+            "Basketball: Super League" to "Betfred Super League coverage follows later",
+            "Betfred Super League" to "Live match",
+            "Super League: Wigan Warriors v Leeds Rhinos" to "Round six",
+            "The Ashes Cricket" to "England v Australia",
+            "Stevie Nicks: Wild at Heart" to "How she rose from the ashes of a former band",
+            "Super League" to "Live rugby coverage",
+            "Super League" to "Betfred presents the round",
+            "Fußball: Vaduz vs Zürich" to "Brack Super League")
+        val channels = listings.indices.associate { it.toString() to channel.copy(key = it.toString()) }
+        every { db.visitSportsPrograms(any(), any(), any(), any(), any()) } answers {
+            listings.forEachIndexed { i, (title, desc) ->
+                lastArg<(String, EpgProgram) -> Unit>().invoke(i.toString(), EpgProgram(now, now + hour, title, desc))
+            }
+        }
+        val events = SportsMatcher(db).tvNowEvents(SportsCatalog.all, emptyList(), channels, 0, now)
+        fun sport(i: Int) = events.firstOrNull { event -> event.guideHits.any { it.first == i.toString() } }
+            ?.let { SportsCatalog.league(it.leagueId)?.sport }
+        assertEquals(Sport.FOOTBALL, sport(0))
+        assertNull(sport(1))
+        assertNotEquals(Sport.RUGBY_LEAGUE, sport(2))
+        assertEquals(Sport.BASKETBALL, sport(3))
+        assertEquals(Sport.RUGBY_LEAGUE, sport(4))
+        assertEquals(Sport.RUGBY_LEAGUE, sport(5))
+        assertEquals(Sport.CRICKET, sport(6))
+        assertNull(sport(7))
+        assertEquals(Sport.RUGBY_LEAGUE, sport(8))
+        assertEquals(Sport.RUGBY_LEAGUE, sport(9))
+        assertEquals(Sport.FOOTBALL, sport(10))
+    }
+
     @Test fun repeatedSchedulesRetainEveryAiringAndChannelWhileSharingProgrammeValues() {
         val channels = (0..10000).associate { i -> "$i" to channel.copy(key = "$i", name = "Fixture Cricket $i") }
         val first = EpgProgram(now, now + hour, "Australia vs England - Live Test Cricket", "Test cricket coverage")

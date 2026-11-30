@@ -16,6 +16,12 @@ internal data class SportsPageFilters(
     }
 }
 
+/** The displayed game state depends on the event feeds and clock, never on channel-match progress. */
+internal class SportsDisplayFeed(rawEvents: List<SportsEvent>, rawKnown: List<SportsEvent>, val now: Long) {
+    val events = SportsEventListings.display(rawEvents, now)
+    val known = if (rawKnown === rawEvents) events else SportsEventListings.display(rawKnown, now)
+}
+
 internal class SportsPageLists(
     val request: SportsPageRequest,
     val filters: SportsPageFilters,
@@ -33,10 +39,11 @@ internal class SportsPageLists(
 ) {
     companion object {
         fun build(request: SportsPageRequest, filters: SportsPageFilters,
-            rawEvents: List<SportsEvent>, rawKnown: List<SportsEvent>, matches: Map<String, List<ChannelMatch>>,
-            now: Long, start: Long, end: Long, hasChannels: Boolean, matched: Boolean, playingKey: String?): SportsPageLists {
-            val events = SportsEventListings.display(rawEvents, now)
-            val known = SportsEventListings.display(rawKnown, now)
+            feed: SportsDisplayFeed, matches: Map<String, List<ChannelMatch>>,
+            start: Long, end: Long, hasChannels: Boolean, matched: Boolean, playingKey: String?): SportsPageLists {
+            val events = feed.events
+            val known = feed.known
+            val now = feed.now
             val (settings, follows, active, sports) = filters
             val chip = filters.chip(request.chip)
             val mine = { event: SportsEvent -> isMine(event, follows) }

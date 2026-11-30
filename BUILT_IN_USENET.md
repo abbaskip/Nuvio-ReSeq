@@ -4,7 +4,7 @@ In **Settings → Integrations → Usenet streaming**, enable **Search built-in 
 provider, and add a Newznab-compatible indexer. No stream addon is needed for
 this source. Existing addon sources can still be used alongside it.
 
-The first time a profile turns it on, here or on its row among the addons, a
+The first time a profile turns it on in Usenet settings, a
 notice explains that searches and downloads go directly from the device with
 the user's own accounts: indexers and providers see the device's IP address,
 keys and logins stay in the profile, and every search uses API hits on each

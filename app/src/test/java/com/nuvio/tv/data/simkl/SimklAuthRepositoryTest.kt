@@ -496,7 +496,7 @@ class SimklAuthRepositoryTest {
                 username = username,
                 accountId = accountId,
                 hasFetchedUserSettings = true,
-                accountType = accountType,
+                accountType = accountType ?: profile.state.accountType,
                 settingsActivityWatermark = settingsActivityWatermark
                     ?: profile.state.settingsActivityWatermark
             )

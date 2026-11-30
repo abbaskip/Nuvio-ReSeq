@@ -307,10 +307,16 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
             cwPipelineRefreshTrigger,
             // A history edit can finish after its seed was emitted. Resolve the new
             // projection even if the remaining history and settings no longer change.
-            continueWatchingRepository.projection.filterNotNull().map { it.epoch }.distinctUntilChanged()
-        ) { progressSnapshot, settingsSnapshot, _, _ ->
+            continueWatchingRepository.projection.filterNotNull().map { it.epoch }.distinctUntilChanged(),
+            cwOptimisticRewatchRuns
+        ) { progressSnapshot, settingsSnapshot, _, _, pendingRuns ->
             val items = progressSnapshot.items
-            val nextUpSeeds = progressSnapshot.seeds
+            val nextUpSeeds = if (pendingRuns.isEmpty()) progressSnapshot.seeds else progressSnapshot.seeds.map { seed ->
+                val pending = seed.rewatchRun?.let { pendingRuns[it.contentId] } ?: return@map seed
+                // An unconfirmed native episode number cannot identify a split or combined TVDB episode.
+                val selected = tvdbOrderStore?.selected(progressSnapshot.lease.profileId, listOf(seed.contentId))
+                if (selected != null) seed else seed.withPendingRewatchMark(pending)
+            }
             @Suppress("UNCHECKED_CAST")
             val daysCap = settingsSnapshot[0] as Int
             val dismissedNextUp = withoutLiveRewatchDismissals(

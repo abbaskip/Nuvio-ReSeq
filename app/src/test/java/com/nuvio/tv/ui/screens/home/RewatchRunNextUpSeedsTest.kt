@@ -406,6 +406,30 @@ class RewatchRunNextUpSeedsTest {
         assertFalse(accountCaughtUpWithOptimisticRun(listOf(run(SHOW, 1, 24, 2_000L)), optimistic))
     }
 
+    @Test
+    fun `pending mark advances only its confirmed run and does not move ordinary tracking`() {
+        val base = seed(SHOW, 1, 2, 1000L)
+        val confirmed = run(SHOW, 1, 2, 1000L)
+        val pending = run(SHOW, 1, 3, 2000L)
+        assertSame(base, base.withPendingRewatchMark(pending))
+        val active = base.copy(rewatchRun = confirmed)
+        assertEquals(3, active.withPendingRewatchMark(pending).episode)
+        assertSame(active, active.withPendingRewatchMark(pending.copy(contentId = OTHER_SHOW)))
+        assertSame(active, active.withPendingRewatchMark(pending.copy(episodeNumber = 1)))
+        assertSame(active, active.withPendingRewatchMark(pending.copy(markedAtEpochMs = 999L)))
+    }
+
+    @Test
+    fun `a changed verified TVDB identity invalidates only that series even when its native number is unchanged`() {
+        val mark = com.nuvio.tv.core.tracking.RewatchEpisodeMark(9, 120, 1000)
+        val active = run(SHOW, 1, 2, 1000).copy(tvdbMarks = listOf(mark))
+        val other = run(OTHER_SHOW, 1, 2, 300)
+        val corrected = active.copy(tvdbMarks = listOf(mark.copy(tvdbEpisodeId = 121)))
+        assertEquals(setOf(SHOW), changedRewatchRunKeys(listOf(active, other), listOf(corrected, other)))
+        val retimed = active.copy(tvdbMarks = listOf(mark.copy(watchedAtEpochMs = 1200)))
+        assertTrue(changedRewatchRunKeys(listOf(active), listOf(retimed)).isEmpty())
+    }
+
     private fun seed(
         contentId: String,
         season: Int,

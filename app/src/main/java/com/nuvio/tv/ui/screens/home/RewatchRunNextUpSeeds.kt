@@ -63,7 +63,8 @@ internal fun changedRewatchRunKeys(
         when {
             after == null -> changed += before
             after.seasonNumber != before.seasonNumber ||
-                after.episodeNumber != before.episodeNumber -> {
+                after.episodeNumber != before.episodeNumber ||
+                (after.tvdbMarks != before.tvdbMarks && after.tvdbAnchorKey() != before.tvdbAnchorKey()) -> {
                 changed += before
                 changed += after
             }
@@ -151,4 +152,22 @@ internal fun isRewatchRunCard(
 ): Boolean {
     val run = runs.firstOrNull { candidate -> candidate.matches(contentId) } ?: return false
     return run.seasonNumber == seedSeason && run.episodeNumber == seedEpisode
+}
+
+/** The pending marker only advances a confirmed Simkl seed for its own current run. */
+internal fun WatchProgress.withPendingRewatchMark(pending: RewatchRunPosition): WatchProgress {
+    val confirmed = rewatchRun ?: return this
+    if (!pending.matches(contentId) || pending.contentId != confirmed.contentId || pending.markedAtEpochMs <= lastWatched ||
+        !pending.isAtOrPast(confirmed) || pending.tvdbMarks != confirmed.tvdbMarks) return this
+    return com.nuvio.tv.core.tracking.applyRewatchRunPositions(listOf(this), listOf(pending)).single()
+}
+
+/** A corrected canonical mark can move the selected TVDB episode even at the same native number. */
+private fun RewatchRunPosition.tvdbAnchorKey(): Pair<Set<Pair<Long, Long>>, Set<Pair<Long, Long>>>? {
+    if (tvdbMarks.isEmpty()) return null
+    val newest = tvdbMarks.maxOf { it.watchedAtEpochMs ?: Long.MIN_VALUE }
+    val all = tvdbMarks.mapTo(mutableSetOf()) { it.sessionId to it.tvdbEpisodeId }
+    val latest = tvdbMarks.filter { (it.watchedAtEpochMs ?: Long.MIN_VALUE) == newest }
+        .mapTo(mutableSetOf()) { it.sessionId to it.tvdbEpisodeId }
+    return all to latest
 }

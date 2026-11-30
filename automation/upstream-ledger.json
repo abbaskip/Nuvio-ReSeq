@@ -1629,24 +1629,34 @@
       }
     },
     "49d83006a90fb3462ee54de18b1e64520818601d": {
-      "outcome": "integrated",
-      "reason": "Portuguese server resources",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+      "outcome": "equivalent",
+      "reason": "Verified each changed resource key, including strings kept in separate Usenet and media-server files. Every touched value, formatting argument and XML attribute matches the upstream result. ReSeq retains unrelated keys. See verified-string-changes-extra.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Portuguese server resources",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        }
       },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      }
+      "reviewed_files": {
+        "app/src/main/res/values-pt-rBR/strings_servers.xml": "100644 blob d41da8c108f4de34f2712c1cd32b44ed7d1311a8"
+      },
+      "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
     },
     "99fbd65d8c16928d1fe11bf3f9812c4b5aaaca8f": {
       "outcome": "irrelevant",
@@ -11283,10 +11293,20 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "1b5826181407ad7aa904091400fc364d94e061ce": {
-      "outcome": "held",
-      "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Verified each changed resource key, including strings kept in separate Usenet and media-server files. Every touched value, formatting argument and XML attribute matches the upstream result. ReSeq retains unrelated keys. See verified-string-changes-extra.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-fr/usenet_sources.xml": "100644 blob e726f67d6f4251e163a54754eb4350080a88be84"
+      },
+      "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
     },
     "fcaf1c723a57fe8b88215db638990b75801a7c94": {
       "outcome": "equivalent",
@@ -12177,6 +12197,40 @@
         "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerScreen.kt": "100644 blob df4b1bb120e7cff9aa507cbc4b2382a42760ccde"
       },
       "reviewed_head": "da203d2b5ef9b761366a782fd5589f0de658378c"
+    },
+    "96017015f6c2c00fcfbd923e8e86e71cabb401c2": {
+      "outcome": "equivalent",
+      "reason": "Verified each changed resource key, including strings kept in separate Usenet and media-server files. Every touched value, formatting argument and XML attribute matches the upstream result. ReSeq retains unrelated keys. See verified-string-changes-extra.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/res/values-iw/usenet_sources.xml": "100644 blob ab777eec22419f0a604afc940d60ab02a48dae54"
+      },
+      "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
+    },
+    "33df0563a180852c0d4f7f126f6c754f566b474c": {
+      "outcome": "equivalent",
+      "reason": "Verified each changed resource key, including strings kept in separate Usenet and media-server files. Every touched value, formatting argument and XML attribute matches the upstream result. ReSeq retains unrelated keys. See verified-string-changes-extra.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob f76f818f24132fc48d8e6f69687073e262a29c25",
+        "app/src/main/res/values-fr/usenet.xml": "100644 blob 3cf2aa0e4a08fcf367a93dc5e036c0ce4aa6e468",
+        "app/src/main/res/values-fr/usenet_ranking.xml": "100644 blob 226ac1375a0422b70c63677260fce257bd9544f5",
+        "app/src/main/res/values-fr/usenet_sources.xml": "100644 blob e726f67d6f4251e163a54754eb4350080a88be84"
+      },
+      "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
+    },
+    "bd7d8d4245efc228b700225d397843593507418e": {
+      "outcome": "equivalent",
+      "reason": "Verified each changed resource key, including strings kept in separate Usenet and media-server files. Every touched value, formatting argument and XML attribute matches the upstream result. ReSeq retains unrelated keys. See verified-string-changes-extra.json.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/res/values-el/strings.xml": "100644 blob 75ad9d94a55ae194e51227d83dcc562d7f15cab9",
+        "app/src/main/res/values-el/strings_servers.xml": "100644 blob e44bdeaa2b8237e3edbfc033211926e85eb9de0c"
+      },
+      "reviewed_head": "a856d0ba7a4d71b62c8ea93ca7ef0e460459e3cf"
     }
   }
 }

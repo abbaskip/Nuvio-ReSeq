@@ -9,10 +9,14 @@ jobs:
     env:
       CI_USE_DEBUG_SIGNING: 'true'
     steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: d1ca91af8befd794bf9256f7ce9e969f86311833
-          persist-credentials: false
+      - name: Fetch the exact public candidate without credentials or submodules
+        env:
+          CANDIDATE: d1ca91af8befd794bf9256f7ce9e969f86311833
+        run: |
+          git init
+          git fetch --depth=1 https://github.com/abbaskip/Nuvio-ReSeq.git "$CANDIDATE"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
       - uses: ./.github/actions/gradle
         with:
           encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}

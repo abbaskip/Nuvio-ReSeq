@@ -5,7 +5,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
 import com.nuvio.tv.domain.model.Addon
-import java.security.MessageDigest
+import okio.ByteString.Companion.encodeUtf8
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
@@ -54,16 +54,14 @@ class TrackingAddonPermissions @Inject constructor(
 }
 
 internal fun trackingPermissionKey(addon: Addon, resource: String) =
-    "${trackingEndpointHash(addon.baseUrl)}:${addon.id}:$resource"
+    "${trackingEndpointHash(addon.baseUrl)}:${addon.id.encodeUtf8().sha256().hex()}:$resource"
 
 internal fun Addon.hasTrackingConsent(grants: Set<String>): Boolean = resources.any {
-    it.name in setOf(ADDON_PLAYER_RESOURCE, ADDON_LIBRARY_RESOURCE) && trackingPermissionKey(this, it.name) in grants
+    grants.isNotEmpty() && (it.name == ADDON_PLAYER_RESOURCE || it.name == ADDON_LIBRARY_RESOURCE) &&
+        trackingPermissionKey(this, it.name) in grants
 }
 
-private fun trackingEndpointHash(baseUrl: String): String {
-    val bytes = MessageDigest.getInstance("SHA-256").digest(trackingConsentEndpoint(baseUrl).toByteArray(Charsets.UTF_8))
-    return bytes.joinToString("") { "%02x".format(it) }
-}
+private fun trackingEndpointHash(baseUrl: String): String = trackingConsentEndpoint(baseUrl).encodeUtf8().sha256().hex()
 
 /** URL paths and configuration tokens are case-sensitive. */
 internal fun trackingConsentEndpoint(url: String): String {

@@ -87,6 +87,7 @@ class UsenetSettings @Inject constructor(@ApplicationContext private val context
             .putString("downloadUserAgent", value.downloadUserAgent)
             .remove("userAgent").apply()
         state.value = value
+        UsenetPlayback.onSettingsChanged()
     }
 
     companion object {

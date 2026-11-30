@@ -62,12 +62,13 @@ val buildTasks = abis.map { (abi, target) ->
         if (!buildFromSource) {
             val expected = (prebuiltMetadata["binarySha256"] as Map<*, *>)[abi] as String
             val offline = gradle.startParameter.isOffline
-            val baseUrl = prebuiltMetadata["downloadBaseUrl"] as? String
-                ?: error("Usenet manifest has no downloadBaseUrl. Rebuild and publish the native assets.")
+            val bundled = prebuiltMetadata["storage"] == "git"
+            val baseUrl = prebuiltMetadata["downloadBaseUrl"] as? String ?: ""
             doLast {
                 output.get().asFile.parentFile.mkdirs()
                 check(expected.matches(Regex("[0-9a-f]{64}"))) { "Invalid Usenet checksum for $abi" }
                 if (!prebuilt.exists() || UsenetBinary.sha256(prebuilt) != expected) {
+                    check(!bundled) { "Missing or corrupt tracked Usenet binary for $abi. Restore it from this checkout." }
                     check(!offline) {
                         "Usenet $abi prebuilt is missing or corrupt. Run once online to download it, or use -PbuildUsenetFromSource=true."
                     }

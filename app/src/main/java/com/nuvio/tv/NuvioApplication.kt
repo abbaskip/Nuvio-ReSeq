@@ -99,6 +99,8 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         // Before super.onCreate(): Hilt creates injected services there, and the budget is read once.
         MemoryBudget.init(this)
         com.nuvio.tv.core.usenet.UsenetMemoryProfile.init(this)
+        com.nuvio.tv.core.usenet.UsenetPlayback.initialize(this)
+        registerActivityLifecycleCallbacks(com.nuvio.tv.core.usenet.UsenetAppLifecycle())
         val sentrySetting = SentryInitializer.preload(this)
         super.onCreate()
         com.nuvio.tv.core.report.ReportLog.start(java.io.File(filesDir, "problem_reports"), android.os.Process.myPid())

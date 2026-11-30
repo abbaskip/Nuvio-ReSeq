@@ -7,13 +7,13 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 internal class UsenetHttpSession(val file: UsenetFile, private val articles: Closeable, private val trace: UsenetStartupTrace? = null) :
-    NanoHTTPD("127.0.0.1", 0), Closeable {
+    NanoHTTPD("127.0.0.1", 0), PlaybackSession {
     private val firstGet = java.util.concurrent.atomic.AtomicBoolean()
     private val path = "/usenet/" + UUID.randomUUID() + "/video." + file.name.substringAfterLast('.').lowercase()
-    val url get() = "http://127.0.0.1:$listeningPort$path"
+    override val url get() = "http://127.0.0.1:$listeningPort$path"
     @Volatile private var lastRead = System.nanoTime()
-    fun transferStats() = trace?.snapshot()
-    fun isIdle() = System.nanoTime() - lastRead > TimeUnit.HOURS.toNanos(2)
+    override fun transferStats() = trace?.snapshot()
+    override fun isIdle() = System.nanoTime() - lastRead > TimeUnit.HOURS.toNanos(2)
 
     override fun serve(session: IHTTPSession): Response {
         if (session.uri != path) return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "")
@@ -88,7 +88,7 @@ internal class UsenetHttpSession(val file: UsenetFile, private val articles: Clo
 
     companion object {
         private val sessionUrl = Regex("""http://127\.0\.0\.1:\d+/usenet/[\da-f-]{36}/video\.[\da-z]+""")
-        fun isSessionUrl(url: String) = url.startsWith("http://127.0.0.1:") && sessionUrl.matches(url)
+        fun isSessionUrl(url: String) = url.startsWith("http://127.0.0.1:") && (sessionUrl.matches(url) || UsenetEngineUrls.isPlaybackRoute(url))
         private val rangePattern = Regex("""bytes=(\d*)-(\d*)""", RegexOption.IGNORE_CASE)
         internal fun parseRange(value: String, size: Long): LongRange? {
             val match = rangePattern.matchEntire(value.trim()) ?: return null

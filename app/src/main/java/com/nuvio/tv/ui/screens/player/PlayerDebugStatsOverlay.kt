@@ -118,15 +118,23 @@ internal fun PlayerDebugStatsOverlay(
                 )
             }
             val type = DebugStat("type", viewModel.getStreamTypeLabel())
+            val streamUrl = viewModel.getCurrentStreamUrl()
+            val transferStats = withContext(Dispatchers.IO) { UsenetPlayback.transferStats(streamUrl) }
             stats = buildList {
                 add(type)
-                UsenetPlayback.transferStats(viewModel.getCurrentStreamUrl())?.let { transfer ->
+                transferStats?.let { transfer ->
                     add(DebugStat("NNTP articles", transfer.fetchedArticles.toString()))
                     add(DebugStat("NNTP decoded", android.text.format.Formatter.formatShortFileSize(context, transfer.decodedBytes)))
                     transfer.firstReadMs?.let { add(DebugStat("First range wait", "$it ms")) }
+                    if (transfer.filledArticles > 0) add(DebugStat("NNTP filled", transfer.filledArticles.toString()))
                     for (provider in transfer.providers) {
                         val reply = provider.firstReplyMs?.let { " · first BODY reply $it ms" }.orEmpty()
-                        add(DebugStat("NNTP #${provider.number}", "${provider.hits} read · ${provider.missing} missing · ${provider.failures} errors$reply"))
+                        val bytes = provider.bytes?.let { " · " + android.text.format.Formatter.formatShortFileSize(context, it) }.orEmpty()
+                        val average = provider.smoothedReplyMs?.let { String.format(Locale.US, " · TTFB %.0f ms", it) }.orEmpty()
+                        val attempted = provider.hits + provider.missing
+                        val completion = if (provider.missing > 0 && attempted > 0)
+                            String.format(Locale.US, " · %.1f%%", 100.0 * provider.hits / attempted) else ""
+                        add(DebugStat("NNTP #${provider.number}", "${provider.hits} read · ${provider.missing} missing · ${provider.failures} errors$completion$bytes$reply$average"))
                     }
                 }
                 addAll(withContext(Dispatchers.IO) { sampler.sample(snapshot) })

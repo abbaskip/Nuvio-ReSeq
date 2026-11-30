@@ -482,6 +482,10 @@ class StreamScreenViewModel @Inject constructor(
         streamLoadJob = null
         streamBadgePresentationJob?.cancel()
         streamBadgePresentationRequestId += 1
+        if (forceRefresh) {
+            usenetSelectionStarted = false
+            UsenetPlayback.cancelPreparation(usenetPrefetchOwner)
+        }
         if (forceRefresh || _uiState.value.addonStreams.isEmpty()) {
             badgedAddonNames = emptySet()
         }
@@ -1474,6 +1478,8 @@ class StreamScreenViewModel @Inject constructor(
     }
 
     suspend fun resolveStreamForPlayback(stream: Stream, saveLastLink: Boolean = true): StreamPlaybackInfo? {
+        usenetSelectionStarted = true
+        if (stream.usenet == null) UsenetPlayback.cancelPreparation(usenetPrefetchOwner)
         if (saveLastLink && playerSettingsDataStore.playerSettings.first().streamAutoPlayFallbackActive) {
             return resolveAutoPlayStreamForPlayback(stream)
         }
@@ -1774,8 +1780,22 @@ class StreamScreenViewModel @Inject constructor(
     // Foreground gate for the stuck-loader timeout; healthy external playback
     // backgrounds us (ON_STOP). True at init since the screen starts visible.
     private val hostInForeground = MutableStateFlow(true)
+    private val usenetPrefetchOwner = Any()
+    private var usenetSelectionStarted = false
+
+    init {
+        viewModelScope.launch {
+            kotlinx.coroutines.flow.combine(_uiState, hostInForeground) { state, visible ->
+                if (visible) state.allStreams.firstOrNull { it.usenet != null } else null
+            }.distinctUntilChanged().collectLatest { first ->
+                if (first == null) UsenetPlayback.cancelPreparation(usenetPrefetchOwner)
+                else if (!usenetSelectionStarted) UsenetPlayback.prepare(usenetPrefetchOwner, first, videoId, season, episode)
+            }
+        }
+    }
 
     fun onHostStopped() {
+        UsenetPlayback.cancelPreparation(usenetPrefetchOwner)
         hostInForeground.value = false
     }
     private var externalOverlayHideJob: kotlinx.coroutines.Job? = null
@@ -1943,6 +1963,7 @@ class StreamScreenViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        UsenetPlayback.cancelPreparation(usenetPrefetchOwner)
         super.onCleared()
         usenetPrepareJob?.cancel()
         pendingUsenetPlayback.release()

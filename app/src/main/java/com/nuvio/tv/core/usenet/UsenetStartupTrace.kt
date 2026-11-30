@@ -23,12 +23,13 @@ internal data class UsenetMemoryProfile(val cacheBytes: Int, val window: Int, va
 }
 
 internal data class ProviderArticleStats(
-    val number: Int, val hits: Long, val missing: Long, val failures: Long, val firstReplyMs: Long?
+    val number: Int, val hits: Long, val missing: Long, val failures: Long, val firstReplyMs: Long?,
+    val bytes: Long? = null, val smoothedReplyMs: Double? = null
 )
 
 internal data class UsenetTransferStats(
     val fetchedArticles: Long, val decodedBytes: Long, val firstReadMs: Long?,
-    val providers: List<ProviderArticleStats> = emptyList()
+    val providers: List<ProviderArticleStats> = emptyList(), val filledArticles: Long = 0
 )
 
 /** Only fixed stage labels and numeric counters reach logcat. Never include exception text. */

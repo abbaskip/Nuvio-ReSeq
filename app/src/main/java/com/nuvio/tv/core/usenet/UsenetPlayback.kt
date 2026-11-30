@@ -12,7 +12,45 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 internal object UsenetPlayback {
-    private val sessions = LinkedHashMap<String, UsenetHttpSession>()
+    private val sessions = LinkedHashMap<String, PlaybackSession>()
+    @Volatile private var appContext: Context? = null
+    private val sidecar = lazy { UsenetSidecar(requireNotNull(appContext)) }
+    private fun engine() = if (appContext == null) null else sidecar.value
+    fun onVisibilityChanged(visible: Boolean) {
+        val context = appContext ?: return
+        if (sidecar.isInitialized() || (visible && UsenetSettings.read(context).prewarmOnLaunch)) engine()?.foreground(visible)
+    }
+    fun onSettingsChanged() { if (sidecar.isInitialized()) sidecar.value.settingsChanged() }
+    fun cancelPreparation(owner: Any) { if (sidecar.isInitialized()) sidecar.value.cancelPreparation(owner) }
+    fun prepare(owner: Any, stream: Stream, videoId: String?, season: Int?, episode: Int?) {
+        val (s, e) = requestEpisode(videoId, season, episode)
+        val (targetSeason, targetEpisode) = engineEpisode(stream, s, e)
+        engine()?.prepare(owner, stream, targetSeason, targetEpisode)
+    }
+
+    fun initialize(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    // Called under the native open mutex. Removing an unleased session under
+    // the registry lock makes a racing retain either succeed or fail atomically.
+    fun reserveSlot(): String? = synchronized(sessions) {
+        if (sessions.size >= 2) {
+            val evicted = sessions.keys.firstOrNull { it !in readers }
+                ?: throw UsenetFailure("All Usenet sessions are in use.")
+            release(evicted)
+        }
+        sessions.keys.singleOrNull()
+    }
+
+    fun register(session: PlaybackSession, original: Stream) {
+        synchronized(sessions) {
+            sessions[session.url] = session
+            originalStreams[session.url] = original
+        }
+        cleanup
+    }
+
     private val originalStreams = LinkedHashMap<String, Stream>()
     private val reportedDirectPlayback = mutableSetOf<String>()
 
@@ -43,8 +81,10 @@ internal object UsenetPlayback {
     private val cleanup by lazy {
         Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "Usenet session cleanup").apply { isDaemon = true } }.apply {
             scheduleWithFixedDelay({
-                val idle = synchronized(sessions) { sessions.values.filter { it.isIdle() && it.url !in readers }.map { it.url } }
-                idle.forEach(::release)
+                val snapshot = synchronized(sessions) { sessions.values.filter { it.url !in readers } }
+                for (session in snapshot.filter { it.isIdle() }) synchronized(sessions) {
+                    if (sessions[session.url] === session && session.url !in readers) release(session.url)
+                }
             }, 1, 1, TimeUnit.MINUTES)
         }
     }
@@ -98,7 +138,9 @@ internal object UsenetPlayback {
         var awaitingHandoff: Stream? = null
         try {
             val result = kotlinx.coroutines.withTimeoutOrNull(120_000L) {
-                resolveWithinDeadline(stream, engineSeason, engineEpisode, trace, context).also { awaitingHandoff = it }
+                val resolved = engine()?.resolve(stream, engineSeason, engineEpisode)
+                    ?: resolveWithinDeadline(stream, engineSeason, engineEpisode, trace, context)
+                resolved.also { awaitingHandoff = it }
             } ?: throw UsenetFailure("Timed out preparing this Usenet release.")
             awaitingHandoff = null
             success = true

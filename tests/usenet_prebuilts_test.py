@@ -35,6 +35,17 @@ class PrebuiltDownloadTest(unittest.TestCase):
         self.requests.append(url)
         return io.BytesIO(self.payload)
 
+    def test_tracked_engine_accepts_only_the_exact_reviewed_build_offline(self):
+        fetch(self.root, self.opener)
+        self.manifest.pop("downloadBaseUrl")
+        self.manifest["storage"] = "git"
+        self.write_manifest()
+        offline = lambda *args, **kwargs: self.fail("Tracked native inputs must work offline")
+        fetch(self.root, offline)
+        (self.root / "prebuilt" / ABIS[0] / "libnuvio_usenet.so").write_bytes(b"other build")
+        with self.assertRaisesRegex(ValueError, "corrupt tracked Usenet binary"):
+            fetch(self.root, offline)
+
     def test_fetches_all_abis_and_reuses_verified_cache(self):
         fetch(self.root, self.opener)
         self.assertEqual(self.requests, [f"{self.manifest['downloadBaseUrl']}/libnuvio_usenet-{abi}.so" for abi in ABIS])

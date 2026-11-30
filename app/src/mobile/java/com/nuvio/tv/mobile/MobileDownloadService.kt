@@ -55,6 +55,7 @@ internal class MobileDownloadService : Service() {
         }
         running[key] = url
         val headers = JSONObject(intent.getStringExtra("headers") ?: "{}")
+        val lease = UsenetPlayback.retain(url)
         scope.launch {
             fun status(message: String, active: Boolean) {
                 media.transfers.update { it + (key to DownloadStatus(video, message, active)) }
@@ -75,6 +76,7 @@ internal class MobileDownloadService : Service() {
                 status(if (error is DownloadFailure) error.message.orEmpty() else "Download failed. Check storage or try another source.", false)
             } finally {
                 UsenetPlayback.release(url)
+                lease?.close()
                 running.remove(key)
                 if (running.isEmpty()) stopSelf()
             }

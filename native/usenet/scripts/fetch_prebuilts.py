@@ -14,6 +14,12 @@ from check_prebuilts import ABIS, ROOT, read_manifest
 
 def fetch(root=ROOT, opener=urlopen):
     data = read_manifest(root)
+    if data.get("storage") == "git":
+        for abi in ABIS:
+            path = root / "prebuilt" / abi / "libnuvio_usenet.so"
+            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != data["binarySha256"][abi]:
+                raise ValueError(f"Missing or corrupt tracked Usenet binary for {abi}. Restore it from this checkout.")
+        return
     base = data.get("downloadBaseUrl", "")
     if not re.fullmatch(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+", base):
         raise ValueError("Manifest must pin a GitHub release downloadBaseUrl")

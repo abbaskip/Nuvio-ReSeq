@@ -125,6 +125,7 @@ internal fun UsenetSettingsContent(
                             checked = playback.allowPrivateNetwork,
                             onToggle = { sourcesViewModel.updatePlayback(playback.copy(allowPrivateNetwork = !playback.allowPrivateNetwork)) }
                         )
+                        UsenetEngineSettings(playback, sourcesViewModel::updatePlayback)
                         SourceField("Search/API User-Agent", playback.searchUserAgent,
                             { value -> if (com.nuvio.tv.core.usenet.isValidUserAgent(value))
                                 sourcesViewModel.updatePlayback(playback.copy(searchUserAgent = value)) })

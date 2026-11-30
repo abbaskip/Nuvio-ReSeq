@@ -75,13 +75,13 @@ class MdbListTrackingScrobbler @Inject constructor(
         sync.ensureLoaded()
         suspend fun write(): Boolean {
             return try {
-            val media = episodeMappings.toMdbListNumbering(event.media, sync.currentProjection().mediaIndex)
-            if (sync.currentScope() != scope) return false
-            service.scrobble(scope, action, event.copy(media = media))
-        } catch (error: Throwable) {
-            Log.w(TRACKING_SCROBBLE_DIAGNOSTIC_TAG, "mdblist adapter failed action=${action.wireValue} error=${error.javaClass.simpleName}:${error.message} ${event.scrobbleDiagnosticSummary()}", error)
-            throw error
-        }
+                val media = episodeMappings.toMdbListNumbering(event.media, sync.currentProjection().mediaIndex)
+                if (sync.currentScope() != scope) return false
+                service.scrobble(scope, action, event.copy(media = media))
+            } catch (error: Throwable) {
+                Log.w(TRACKING_SCROBBLE_DIAGNOSTIC_TAG, "mdblist adapter failed action=${action.wireValue} error=${error.javaClass.simpleName} ${event.scrobbleDiagnosticSummary()}", error)
+                throw error
+            }
         }
         if (completesPlayback) completions.record(event, ::write) else write()
         Log.d(TRACKING_SCROBBLE_DIAGNOSTIC_TAG, "mdblist adapter complete action=${action.wireValue} ${event.scrobbleDiagnosticSummary()}")

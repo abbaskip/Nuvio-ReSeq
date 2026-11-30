@@ -14422,10 +14422,8 @@
           "da",
           "de",
           "hi",
-          "hr",
           "in",
           "ja",
-          "nl",
           "no",
           "ro",
           "ru",
@@ -15565,16 +15563,6 @@
           "ta",
           "uk"
         ]
-      },
-      "levels": {
-        "3": 1
-      },
-      "severity": 3
-    },
-    "35b9e351c4627cbb44e9312957b88598bfc6b48741b1838d519c6099b67622bc": {
-      "count": 1,
-      "details": {
-        "message": "42a05ec5828fb1a5f4e0f3ecdf799b394e3dcf836a822149a7c638c4d1ae651d"
       },
       "levels": {
         "3": 1
@@ -38106,10 +38094,8 @@
           "da",
           "de",
           "hi",
-          "hr",
           "in",
           "ja",
-          "nl",
           "no",
           "ro",
           "ru",
@@ -47388,16 +47374,6 @@
         "2": 1
       },
       "severity": 2
-    },
-    "a2969b042d563879e25a3efda0b15f880e6d549df1f47bfc0b02e7b864e32a0f": {
-      "count": 1,
-      "details": {
-        "message": "42a05ec5828fb1a5f4e0f3ecdf799b394e3dcf836a822149a7c638c4d1ae651d"
-      },
-      "levels": {
-        "3": 1
-      },
-      "severity": 3
     },
     "a29a38b321d5c46bf4182312a14ecf91405766c6988f7c69c99791b86261a92e": {
       "count": 1,
@@ -64179,16 +64155,6 @@
         "3": 1
       },
       "severity": 3
-    },
-    "da86ecd0974041e3d57ee38677ef56389a57ecd4d7e10278e0a8a64539bb9f73": {
-      "count": 1,
-      "details": {
-        "message": "bf88453b81bdfd0ce49419a3edee8ade55bfb650ffb91979875b80a7c2b7aeb9"
-      },
-      "levels": {
-        "2": 1
-      },
-      "severity": 2
     },
     "da8cb202b7315a271eaf77024f07827522f51fe4bb850392602ac93d729f4850": {
       "count": 1,

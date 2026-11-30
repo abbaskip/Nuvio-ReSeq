@@ -3534,22 +3534,33 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "e12bc8752f87012ee9a196bd1527865a2d21364f": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261110T030608Z-582262",
-      "base": "355741488519bb7ddf3d5909b7b0649d70412621",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Adds a navigation-triggered sync and changes startup pull order. Review foreground polling and player-session gating before integrating this overlapping implementation.",
-          "run": "20261110T030608Z-582262",
-          "base": "355741488519bb7ddf3d5909b7b0649d70412621"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Integrated in d4c2cb42b and adapted in d4876351b. Watch state can load after credentials and add-ons, concurrently with catalogs and library. Navigation returns on TV and mobile use the throttled account-scoped pull, and a profile switch cancels before the watch pull starts.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261110T030608Z-582262",
+        "base": "355741488519bb7ddf3d5909b7b0649d70412621",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Adds a navigation-triggered sync and changes startup pull order. Review foreground polling and player-session gating before integrating this overlapping implementation.",
+            "run": "20261110T030608Z-582262",
+            "base": "355741488519bb7ddf3d5909b7b0649d70412621"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 60f9a12c974dfc0ee43d27b1a0877c5e5142a60c",
+        "app/src/main/java/com/nuvio/tv/core/sync/StartupSyncService.kt": "100644 blob 6819ed5aed08f5d5e16f50d8ac71add565392f44"
+      },
+      "reviewed_head": "c37a6837f8b340980b56d0bd756eebcffedbb58e"
     },
     "48bef4f36ef99b66cfdbab7d0ba9733760577f18": {
       "outcome": "equivalent",
@@ -4908,22 +4919,38 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "5924f3c95f8d6db5866fbe7af74079b7203d1cd7": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Adapt metadata snapshot caching, air-time refresh and entry/title/click fixes together; preserve ReSeq canonical TVDB identity, freshness, TV Mix, no-next-up behavior and per-profile state. Require cache expiry, changed episode and background/foreground tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Adapted in c37a6837f. ReSeq retains its profile-scoped, episode-order-sensitive persisted negative seeds. Added the upstream daily recheck bound and distinction between a displayed disk overlay and a fully refreshed matching episode. Added tests for recheck times and TVDB overlay reuse.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Adapt metadata snapshot caching, air-time refresh and entry/title/click fixes together; preserve ReSeq canonical TVDB identity, freshness, TV Mix, no-next-up behavior and per-profile state. Require cache expiry, changed episode and background/foreground tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/ContinueWatchingEnrichmentCache.kt": "100644 blob e61da63c372f3e6aeb23ea579bdbdd1d6a8ebb06",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 2905ea5a18434d54efb7a615d15b06959d425d32",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNoNextUpSeeds.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob b0caf768d110940b72d66a1b1d2158ef96eab10e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 6726dddcf5ddc3b703c76a5d9517d18f82822e13",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpOverlayTest.kt": "100644 blob 8591b4b6e1da7568ab78d23d3c7b2d7879df99da",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNoNextUpSeedsTest.kt": null
+      },
+      "reviewed_head": "c37a6837f8b340980b56d0bd756eebcffedbb58e"
     },
     "7d4875ea1a0e4fbe47b19674035cbb2699a88965": {
       "outcome": "integrated",

@@ -11,14 +11,17 @@ internal fun orderedMixEpisode(show: TvMixShow, meta: Meta, projection: CwProjec
     val aliases = setOfNotNull(meta.id, show.id, show.imdbId)
     val member = aliases.firstNotNullOfOrNull(projection.members::get)
     val restartAt = show.restartRequestedAt
+    // A restart can be continued outside the mix before this show is drawn again.
+    val pendingSince = restartAt?.takeUnless { requestedAt ->
+        member?.progress?.let { it.isReplayAnchor && it.lastWatched >= requestedAt } == true
+    }
     val current = member?.inProgress?.takeIf { pause ->
-        !pause.chooseEpisode && (restartAt == null || pause.lastWatched >= restartAt &&
-            watchable.resolvedEpisodeForPlayback(pause.tvdbContext, pause.videoId)?.episodeListKey == first.episodeListKey)
+        !pause.chooseEpisode && (pendingSince == null || pause.lastWatched >= pendingSince)
     }
     val next = member?.nextUp
     val video = when {
         current != null -> watchable.resolvedEpisodeForPlayback(current.tvdbContext, current.videoId)
-        restartAt != null -> first
+        pendingSince != null -> first
         member?.inProgress != null -> null
         next != null && !next.chooseEpisode && next.hasAired -> watchable.resolvedEpisodeForPlayback(next.tvdbContext, next.videoId)
         member != null || hasHistory || !historyReady || aliases.any { !projection.completed[it].isNullOrEmpty() } -> null

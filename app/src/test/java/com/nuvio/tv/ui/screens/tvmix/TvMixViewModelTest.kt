@@ -105,6 +105,33 @@ class TvMixViewModelTest {
         assertTrue(resume.streamRoute(1).contains("startFromBeginning=false"))
     }
 
+    @Test fun `restart follows a newer provider rewatch in selected TVDB order but ignores a stale run`() {
+        val restartAt = 1_000_000L
+        val show = mix.shows.single().copy(restartRequestedAt = restartAt)
+        val first = episodes[2].copy(episodeIdentity = EpisodeIdentity(900, 50, "dvd",
+            EpisodeCoordinates(1, 1), EpisodeCoordinates(1, 3), streamVideoId = episodes[2].id,
+            streamCoordinates = EpisodeCoordinates(1, 1), usesSelectedOrderForStreams = true))
+        val next = episodes[0].copy(episodeIdentity = EpisodeIdentity(901, 50, "dvd",
+            EpisodeCoordinates(1, 2), EpisodeCoordinates(1, 1), streamVideoId = episodes[0].id,
+            streamCoordinates = EpisodeCoordinates(1, 2), usesSelectedOrderForStreams = true))
+        every { meta.videos } returns listOf(next, first)
+        val card = mockk<CachedNextUpItem> {
+            every { chooseEpisode } returns false
+            every { hasAired } returns true
+            every { tvdbContext } returns next.tvdbPlaybackContext()
+            every { videoId } returns "old-provider-id"
+        }
+        val seed = mockk<WatchProgress> { every { isReplayAnchor } returns true }
+        for (source in listOf("SIMKL", "TRAKT")) {
+            val cw = CwProjection(profileId = 1, source = source,
+                members = mapOf(show.id to CwMember(progress = seed, nextUp = card)))
+            every { seed.lastWatched } returns restartAt - 1
+            assertEquals(first.episodeListKey, orderedMixEpisode(show, meta, cw, true, true)?.video?.episodeListKey)
+            every { seed.lastWatched } returns restartAt + 1
+            assertEquals(next.episodeListKey, orderedMixEpisode(show, meta, cw, true, true)?.video?.episodeListKey)
+        }
+    }
+
     private fun TestScope.finishOrdered(canShowPrompt: Boolean) {
         prepareOrdered()
         every { meta.videos } returns listOf(episodes.first())

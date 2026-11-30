@@ -7206,10 +7206,22 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "c908813442e121ffba32eb67d2487d6403a23590": {
-      "outcome": "held",
-      "reason": "Profile editor/avatar focus changes require current ReSeq avatar editor, profile isolation, remote and touch fixture comparison. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "integrated",
+      "reason": "Production profile editor and grid match upstream. Imported its missing ProfileEditorFocusTest in 6e67342d9. Hosted TV candidate job 142044189413 tested application 70061d933; profile and collection tests were required and 58 instrumented tests passed.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile editor/avatar focus changes require current ReSeq avatar editor, profile isolation, remote and touch fixture comparison. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/profile/ProfileEditorFocusTest.kt": "100644 blob 2906e98122660c01193a477bac313e3a5138a302",
+        "app/src/main/java/com/nuvio/tv/ui/components/AvatarPickerGrid.kt": "100644 blob b82a395708de731eeaa23f2045815a6688bdd51d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/profile/ProfileSelectionScreen.kt": "100644 blob d545855d01af7c2180fb8d82ab2673bbefb4beae"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "2575ddb19d68bb4e29fa1690507be1ea4c7fb246": {
       "outcome": "equivalent",
@@ -7256,10 +7268,20 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "279bc109046896981e92bd3bf72bd678c1450e77": {
-      "outcome": "held",
-      "reason": "Collection-import initial focus must retain current import/error/empty/touch workflows; queued for acceptance fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-      "run": "20261118T145602Z-197fcf",
-      "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      "outcome": "equivalent",
+      "reason": "ReSeq's CollectionManagementScreen ImportContent preserves focus on the selected mode tab, including after a tab change. CollectionFocusAndScrollTest.importContent_switchingModeTabsKeepsFocusOnSelectedTab ran in passing TV candidate job 142044189413 on 70061d933. Retained ReSeq's additional restoration behavior.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Collection-import initial focus must retain current import/error/empty/touch workflows; queued for acceptance fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+        "run": "20261118T145602Z-197fcf",
+        "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/CollectionManagementScreen.kt": "100644 blob 78728d1096bd302900963c673397863bc340c1d5"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "dc4ee4e387b1d4d06505f3871d195d95380c9879": {
       "outcome": "equivalent",
@@ -8600,9 +8622,19 @@
     },
     "7d0757ccf238148e3b9444afb1aaf8e0d4a294c5": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: allow HTTP/2 for streams with proxyHeaders.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "allow HTTP/2 for streams with proxyHeaders. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: ProxyHeadersProtocolTest.kt. PlayerPlaybackNetworking keeps the primary on HTTP/1.1, adding an HTTP/2 retry for eligible proxy headers. ProxyHeadersProtocolTest (4/4 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: allow HTTP/2 for streams with proxyHeaders.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/ProxyHeadersProtocolTest.kt": "100644 blob 9fb28756fe5ca80aae7aacc270d20611daa16fc9"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "2cba17e43c41d541bae126f28503c79289d6cd4e": {
       "outcome": "equivalent",
@@ -8612,9 +8644,19 @@
     },
     "8305282151b6edc61ef4f1885cc1bc4d18297edc": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: test(tv): cover HTTP/1.1 default and retry.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "test(tv): cover HTTP/1.1 default and retry. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: ProxyHeadersProtocolTest.kt. PlayerPlaybackNetworking keeps the primary on HTTP/1.1, adding an HTTP/2 retry for eligible proxy headers. ProxyHeadersProtocolTest (4/4 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: test(tv): cover HTTP/1.1 default and retry.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/ProxyHeadersProtocolTest.kt": "100644 blob 9fb28756fe5ca80aae7aacc270d20611daa16fc9"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "5b38442d7761c32c4c7a8dcf5b789d4c6f466eab": {
       "outcome": "equivalent",
@@ -8807,9 +8849,19 @@
     },
     "51926df7f72bf8a801ad4689d4d27a701ad2d6e8": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Keep the next catalog row visible when dragging reorder up on TV..  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Keep the next catalog row visible when dragging reorder up on TV.. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Keep the next catalog row visible when dragging reorder up on TV..  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "bba6ed0d8ac26e443f7e5761f8efb044313c5d9e": {
       "outcome": "equivalent",
@@ -8831,9 +8883,19 @@
     },
     "0d5d75c8572c81350d135ebad95cbb6ff2799ab3": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Show the catalog reorder header fully when the first row is at the top..  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Show the catalog reorder header fully when the first row is at the top.. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Show the catalog reorder header fully when the first row is at the top..  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "c5fd3a9415ca1c8effe2fca3f1585c549d601239": {
       "outcome": "equivalent",
@@ -8843,9 +8905,19 @@
     },
     "2dac63cd04eb49a74ef0e014bc07500f43cc97de": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Virtualize TV catalog reorder so off-screen rows stay out of composition..  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Virtualize TV catalog reorder so off-screen rows stay out of composition.. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Virtualize TV catalog reorder so off-screen rows stay out of composition..  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "1935efd9720826aa8f2ed102889187253e3dd8dd": {
       "outcome": "equivalent",
@@ -8861,51 +8933,134 @@
     },
     "e06a33e5f35cbc055b274a4063f77f7afc7630a4": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): keep virtualization when moving slot is off-screen.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "fix(tv-reorder): keep virtualization when moving slot is off-screen. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt, TvReorderListLayoutTest.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): keep virtualization when moving slot is off-screen.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696",
+        "app/src/test/java/com/nuvio/tv/ui/components/TvReorderListLayoutTest.kt": "100644 blob c827055a4fc459cbb97f16942f6e8c030f0e53f6"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "3a48cde1277201aad323c3ec1a2659b3f93f9479": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): fall back to inherited bring-into-view before header is measured.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "fix(tv-reorder): fall back to inherited bring-into-view before header is measured. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): fall back to inherited bring-into-view before header is measured.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "e98c824f29c1dc1b4e80b40cf8005b58384cd525": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): clear stale drag offsets whenever items change outside move mode.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "fix(tv-reorder): clear stale drag offsets whenever items change outside move mode. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): clear stale drag offsets whenever items change outside move mode.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "8e97933bc53332bd36f9e88574de2889854d629c": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): route back cancel solely through BackHandler.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "fix(tv-reorder): route back cancel solely through BackHandler. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): route back cancel solely through BackHandler.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "e545c227433358dda25af702afe973cd48ee4751": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: refactor(tv-reorder): keep non-UI jobs and bookkeeping out of snapshot state.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "refactor(tv-reorder): keep non-UI jobs and bookkeeping out of snapshot state. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: refactor(tv-reorder): keep non-UI jobs and bookkeeping out of snapshot state.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "e57f288757c1366e4ff172f2600c5941f7e7e23a": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): support variable row heights in slot layout.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "fix(tv-reorder): support variable row heights in slot layout. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt, TvReorderListLayoutTest.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): support variable row heights in slot layout.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696",
+        "app/src/test/java/com/nuvio/tv/ui/components/TvReorderListLayoutTest.kt": "100644 blob c827055a4fc459cbb97f16942f6e8c030f0e53f6"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "65c583377ca642f492c14d07c5458e32b691c24b": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): drive slot layout from visual order, not lagging items.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "fix(tv-reorder): drive slot layout from visual order, not lagging items. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt, TvReorderListLayoutTest.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): drive slot layout from visual order, not lagging items.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696",
+        "app/src/test/java/com/nuvio/tv/ui/components/TvReorderListLayoutTest.kt": "100644 blob c827055a4fc459cbb97f16942f6e8c030f0e53f6"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "b8942df69fdc291643023fdf7c98184caee5d342": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): polish cancel scroll, exit settle and edge cases.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "fix(tv-reorder): polish cancel scroll, exit settle and edge cases. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): polish cancel scroll, exit settle and edge cases.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "a3df4c47c3c33d4343928c5b8832635d40cca901": {
       "outcome": "equivalent",
@@ -8963,9 +9118,19 @@
     },
     "08dff5d0261d3858f796f9d296544c5d57f852c9": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): keep moving card visible when reaching list top.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "fix(tv-reorder): keep moving card visible when reaching list top. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(tv-reorder): keep moving card visible when reaching list top.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "383f4d28dedb9f65b8b27556249894326ce73c5b": {
       "outcome": "equivalent",
@@ -9068,9 +9233,20 @@
     },
     "7510f46430f2c5bd7b13d39dc78f7d25511af8cc": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Account for header offset in TvReorderList cancel scroll, add contentPadding support, and stop key repeat immediately.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Account for header offset in TvReorderList cancel scroll, add contentPadding support, and stop key repeat immediately. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: TvReorderList.kt, TvReorderListLayoutTest.kt. ReSeq uses this same reorder component in the collection, folder, source, add-on and catalogue editors. TvReorderListLayoutTest (20/20 TV/mobile cases at 9dead9f1f); collection navigation also passed on 70061d933 in hosted TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Account for header offset in TvReorderList cancel scroll, add contentPadding support, and stop key repeat immediately.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696",
+        "app/src/test/java/com/nuvio/tv/ui/components/TvReorderListLayoutTest.kt": "100644 blob c827055a4fc459cbb97f16942f6e8c030f0e53f6"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "22b2d4d75665c7c9c51baf11e041085f1da49c12": {
       "outcome": "equivalent",
@@ -9134,9 +9310,20 @@
     },
     "aa3bd46a6c4ea18cfd0f61203c6b1bb70700f569": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Add focus and scroll regression tests for collection editor.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Add focus and scroll regression tests for collection editor. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: CollectionFocusAndScrollTest.kt, MDBListSettingsReorderFocusTest.kt. Both fixture sources match current upstream; collection fixtures were executed on application 70061d933 in successful TV job 142044189413. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Add focus and scroll regression tests for collection editor.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/collection/CollectionFocusAndScrollTest.kt": "100644 blob dfca49ff652b91be2f36fbede2e6a9f81a876484",
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/settings/MDBListSettingsReorderFocusTest.kt": "100644 blob a0d72b69ef77d10428d7b04dfeed16bdee23ba02"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "0e2eb7ffdcb6f2000106606644979354a82d0141": {
       "outcome": "equivalent",
@@ -9396,9 +9583,23 @@
     },
     "ea844530c0f79e3407d4949d190d17a531cb5789": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Make audio sync locks more reliable and recognition steadier.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Make audio sync locks more reliable and recognition steadier. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: AudioSyncTracker.kt, SubtitleAudioAligner.kt, AsrSyncEngine.kt, AsrMatchingTest.kt, AudioSyncLockReliabilityTest.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Make audio sync locks more reliable and recognition steadier.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleAudioAligner.kt": "100644 blob 8d2d1dffe7a79128b301ce8bfa510bdf1f68421a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/asr/AsrSyncEngine.kt": "100644 blob 518c1dddf064997fe1bfbcb7add0285d94d94bef",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/AsrMatchingTest.kt": "100644 blob fe6d132fe4429b24e8d01d6210b9674a59026aa3",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncLockReliabilityTest.kt": "100644 blob 87520a50a71ec68760e15989d32eaa80e3bb2d36"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "a02de8b8bf75ad0f7d11e404ab21e7e3f68ab3af": {
       "outcome": "integrated",
@@ -9432,27 +9633,70 @@
     },
     "e65ca2b6dd3857cd27e2d4d60ce4bc53ef4899de": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Confirm ambiguous speech-activity matches by where lines start.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Confirm ambiguous speech-activity matches by where lines start. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: AudioSyncTracker.kt, SubtitleAudioAligner.kt, SubtitleSpeechTrack.kt, SpeechStartsTest.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Confirm ambiguous speech-activity matches by where lines start.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleAudioAligner.kt": "100644 blob 8d2d1dffe7a79128b301ce8bfa510bdf1f68421a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleSpeechTrack.kt": "100644 blob ebdf3dd1a59343b62061f1aca222ac6af8010607",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/SpeechStartsTest.kt": "100644 blob b2b4ddcf7a24f30610fd7345820683c271dccbcb"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "be973f6bc13ee2e18ae6f845ec3337c03cda4c42": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Lock on the audio around the playhead when the whole-film lock fails.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Lock on the audio around the playhead when the whole-film lock fails. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: AudioSyncTracker.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Lock on the audio around the playhead when the whole-film lock fails.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "bdfaf6f5d8548312087af897a512b3143cb061dc": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Prefer the 0.1% stretched rate when overlap and line starts both clearly favour it.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Prefer the 0.1% stretched rate when overlap and line starts both clearly favour it. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: AudioSyncTracker.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Prefer the 0.1% stretched rate when overlap and line starts both clearly favour it.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "a94907606235baead6fe4076b474c9a2f98f05c7": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Withdraw a speech-activity lock that minutes of audio no longer support.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Withdraw a speech-activity lock that minutes of audio no longer support. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: AudioSyncTracker.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Withdraw a speech-activity lock that minutes of audio no longer support.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "d86b769d11fd6d778daf5eb717d88150694f120e": {
       "outcome": "integrated",
@@ -9488,9 +9732,20 @@
     },
     "8183651d3a632b20a4413c16a1e6aacccb109e81": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Reuse the aligner's work buffers within a search.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Reuse the aligner's work buffers within a search. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: SubtitleAudioAligner.kt, SubtitleSpeechTrack.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Reuse the aligner's work buffers within a search.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleAudioAligner.kt": "100644 blob 8d2d1dffe7a79128b301ce8bfa510bdf1f68421a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleSpeechTrack.kt": "100644 blob ebdf3dd1a59343b62061f1aca222ac6af8010607"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "beebb2f35052713421b27802690adf827b61afa0": {
       "outcome": "equivalent",
@@ -9542,15 +9797,35 @@
     },
     "27ece104aa938bc6f7769475088b8a7d8260acf5": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Size the aligner's FFTs to the subtitle side and reuse cached frame-rate results.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Size the aligner's FFTs to the subtitle side and reuse cached frame-rate results. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: SubtitleAudioAligner.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Size the aligner's FFTs to the subtitle side and reuse cached frame-rate results.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleAudioAligner.kt": "100644 blob 8d2d1dffe7a79128b301ce8bfa510bdf1f68421a"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "0ccfff7a1b58012b715d8d3bc8c53731ec45f66f": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Prefer the 23.976-based PAL rate unless 25/24 clearly fits better.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Prefer the 23.976-based PAL rate unless 25/24 clearly fits better. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: AudioSyncTracker.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Prefer the 23.976-based PAL rate unless 25/24 clearly fits better.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "181369c88dc88820f4a114fc9349ced6b58b853c": {
       "outcome": "integrated",
@@ -9570,9 +9845,21 @@
     },
     "157426e47e0314c0ddf3c3a42a00a062c788c4f5": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Wait for a frame rate that clearly beats the other rate families.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Wait for a frame rate that clearly beats the other rate families. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: AudioSyncTracker.kt, SubtitleCandidatePool.kt, AudioSyncLockReliabilityTest.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Wait for a frame rate that clearly beats the other rate families.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleCandidatePool.kt": "100644 blob 215830d54a45757801d3adeeeb4e3be314fef1b6",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncLockReliabilityTest.kt": "100644 blob 87520a50a71ec68760e15989d32eaa80e3bb2d36"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "c34a73c3f6c2d1831c6638d56e79e819ee5030d8": {
       "outcome": "equivalent",
@@ -9632,9 +9919,21 @@
     },
     "28928d4667670d17c6d1a08db7e762ce3ebfeda9": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Let a relock use its whole \u00b11.5 s search instead of only the centre.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Let a relock use its whole \u00b11.5 s search instead of only the centre. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: AudioSyncTracker.kt, SubtitleAudioAligner.kt, AudioSubtitleSyncTest.kt. The AutoSync tracker, candidate pool and aligner remain wired together in the player. AudioSyncLockReliabilityTest (3/3 TV/mobile cases at 9dead9f1f), AudioSubtitleSyncTest (12/12 TV/mobile cases at 9dead9f1f), SpeechStartsTest (3/3 TV/mobile cases at 9dead9f1f), AsrMatchingTest (18/18 TV/mobile cases at 9dead9f1f) No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Let a relock use its whole \u00b11.5 s search instead of only the centre.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSyncTracker.kt": "100644 blob ce9824b1799098c09ac26ebf08feef19b4fb9f8f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleAudioAligner.kt": "100644 blob 8d2d1dffe7a79128b301ce8bfa510bdf1f68421a",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/audiosync/AudioSubtitleSyncTest.kt": "100644 blob e431222a3f1405d10aa3b24e4ef34884d401cf92"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "d7df9740404f744c4ad2a51c4d8565316bc0db36": {
       "outcome": "integrated",
@@ -11369,10 +11668,20 @@
       "reviewed_head": "b76b265df3d5ad66301b23acba0aba5c7c15ce46"
     },
     "1a18710234a173686f4e4f8c63d3ed79cd61d5e6": {
-      "outcome": "held",
-      "reason": "Retained for individual adaptation and acceptance: perf(subtitles): bump nuvio-libass to v0.0.14 with Laskco's libass fork. Diff and impacted paths recorded in the scheduled review inventory.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "perf(subtitles): bump nuvio-libass to v0.0.14 with Laskco's libass fork. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: nuvio-libass-release.aar. app/build.gradle.kts packages this exact nuvio-libass AAR. The ASS renderer and ReSeq's subtitle options retain the same implementation. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Retained for individual adaptation and acceptance: perf(subtitles): bump nuvio-libass to v0.0.14 with Laskco's libass fork. Diff and impacted paths recorded in the scheduled review inventory.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/libs/nuvio-libass-release.aar": "100644 blob 3ee8a391dce0cb16f27fc99c9e2170531b36b41e"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "d91e9069b27cb4f1ecc7fd2b69e2625418a817c3": {
       "outcome": "equivalent",
@@ -12384,10 +12693,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "71a8fea2cea003fac9caf474cb8a26038484b423": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(ui): start the rewatch question on the answer that does not write. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: RewatchPromptOverlay.kt. Upstream itself revised the first two focus choices. ReSeq uses the final RewatchPromptOverlay: first-frame focus lands on Yes; a remote click is required to grant. MainActivity wires the profile-scoped consent repository. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/RewatchPromptOverlay.kt": "100644 blob 94b1aae6becd135d087895f341a7f87849007e87"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "e4216c2a8c85819a2436202253b23cf4fd52ed98": {
       "outcome": "equivalent",
@@ -12611,16 +12930,36 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "052ff861225424c37068610b752fec53ad6e7210": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(ui): start the rewatch question on the recording answer. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: RewatchPromptOverlay.kt. Upstream itself revised the first two focus choices. ReSeq uses the final RewatchPromptOverlay: first-frame focus lands on Yes; a remote click is required to grant. MainActivity wires the profile-scoped consent repository. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/RewatchPromptOverlay.kt": "100644 blob 94b1aae6becd135d087895f341a7f87849007e87"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "06c6b164ea59223afd239b60f643ea912fd45371": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "fix(ui): start the rewatch question on Yes from the first frame. ReSeq already carries upstream's current implementation through 21c0e2475 in every file touched by this change: RewatchPromptOverlay.kt. Upstream itself revised the first two focus choices. ReSeq uses the final RewatchPromptOverlay: first-frame focus lands on Yes; a remote click is required to grant. MainActivity wires the profile-scoped consent repository. No additional port was necessary.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/RewatchPromptOverlay.kt": "100644 blob 94b1aae6becd135d087895f341a7f87849007e87"
+      },
+      "reviewed_head": "36f39f1925e2719de9a678bb6fffed275e56fc93"
     },
     "ba5c708cc395325e07ce77d18a4ab43ea5516e83": {
       "outcome": "held",

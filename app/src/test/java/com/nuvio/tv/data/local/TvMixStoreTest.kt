@@ -1,5 +1,7 @@
 package com.nuvio.tv.data.local
 
+import com.nuvio.tv.domain.model.TvMixPlayMode
+
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
@@ -61,6 +63,27 @@ class TvMixStoreTest {
         store().restore(2, emptyMap())
         assertTrue(store().observe(2).first().isEmpty())
         assertFalse(store().observe(1).first().isEmpty())
+    }
+
+    @Test fun `legacy backup inherits its mix setting and follows subsequent changes`() = runTest {
+        val oldJson = """{"id":"legacy","name":"Legacy","shows":[{"id":"a","name":"A","type":"series"}],"unwatchedOnly":true}"""
+        store().restore(1, mapOf("mix:legacy" to oldJson))
+        val restored = store().observe(1).first().single()
+        assertEquals(TvMixPlayMode.SHUFFLE_UNWATCHED, restored.modeFor(restored.shows.single()))
+        val changed = restored.withDefault(TvMixPlayMode.IN_ORDER)
+        assertEquals(TvMixPlayMode.IN_ORDER, changed.modeFor(changed.shows.single()))
+    }
+
+    @Test fun `explicit show override survives default change and backup restore`() = runTest {
+        val show = mix.shows.first()
+        val saved = mix.withOverride(show, TvMixPlayMode.SHUFFLE_ALL).withDefault(TvMixPlayMode.IN_ORDER)
+        store().save(1, saved)
+        store().restore(2, store().export(1))
+        val restored = store().observe(2).first().single()
+        assertEquals(TvMixPlayMode.IN_ORDER, restored.effectiveDefault)
+        assertEquals(TvMixPlayMode.SHUFFLE_ALL, restored.modeFor(restored.shows.first()))
+        val inherited = restored.withOverride(show, null).withDefault(TvMixPlayMode.SHUFFLE_UNWATCHED)
+        assertEquals(TvMixPlayMode.SHUFFLE_UNWATCHED, inherited.modeFor(inherited.shows.first()))
     }
 
     @Test fun `invalid backup is rejected before existing mixes are replaced`() = runTest {

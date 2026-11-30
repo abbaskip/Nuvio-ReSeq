@@ -3,6 +3,8 @@ package com.nuvio.tv.domain.model
 import java.net.URLEncoder
 import kotlin.random.Random
 
+enum class TvMixPlayMode { SHUFFLE_ALL, SHUFFLE_UNWATCHED, IN_ORDER }
+
 /** A profile-owned collection. Episode metadata and streams are deliberately not persisted. */
 data class TvMixShow(
     val id: String,
@@ -10,7 +12,8 @@ data class TvMixShow(
     val poster: String? = null,
     val type: String = "series",
     val imdbId: String? = null,
-    val addonBaseUrl: String? = null
+    val addonBaseUrl: String? = null,
+    val modeOverride: TvMixPlayMode? = null
 ) {
     fun sameShow(other: TvMixShow) = id == other.id ||
         (!imdbId.isNullOrBlank() && imdbId == other.imdbId) || id == other.imdbId || imdbId == other.id
@@ -20,8 +23,17 @@ data class TvMix(
     val id: String,
     val name: String,
     val shows: List<TvMixShow> = emptyList(),
-    val unwatchedOnly: Boolean = false
+    val unwatchedOnly: Boolean = false,
+    private val defaultMode: TvMixPlayMode? = null
 ) {
+    val effectiveDefault: TvMixPlayMode get() = defaultMode ?:
+        if (unwatchedOnly) TvMixPlayMode.SHUFFLE_UNWATCHED else TvMixPlayMode.SHUFFLE_ALL
+
+    fun modeFor(show: TvMixShow): TvMixPlayMode = show.modeOverride ?: effectiveDefault
+    fun withDefault(mode: TvMixPlayMode) = copy(defaultMode = mode, unwatchedOnly = mode == TvMixPlayMode.SHUFFLE_UNWATCHED)
+    fun withOverride(show: TvMixShow, mode: TvMixPlayMode?) = copy(shows = shows.map {
+        if (it.sameShow(show)) it.copy(modeOverride = mode) else it
+    })
     fun adding(show: TvMixShow): TvMix = if (shows.any { it.sameShow(show) }) this else copy(shows = shows + show)
     fun preview(): MetaPreview {
         val art = "tvmix-art:" + shows.mapNotNull { it.poster?.takeIf(String::isNotBlank) }.distinct().take(4)

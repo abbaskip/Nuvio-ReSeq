@@ -224,7 +224,8 @@ def fixture(account=None):
                         data = {"id": "org.reseq.archivefixture", "version": "1.0.0", "name": "Archive fixture",
                                 "resources": ["stream"], "types": ["series"], "idPrefixes": ["qaseries"], "catalogs": []}
                     elif path.startswith("/archive/stream/"):
-                        data = {"streams": [{"name": "Archive print", "url": address + "/files/qaseries/archive.mp4",
+                        video_id = Path(path).stem
+                        data = {"streams": [{"name": "Archive print", "url": f"{address}/files/{video_id}/archive.mp4",
                                              "description": "Alternate archive release with original audio and restored credits. " * 6 + "End of release notes.",
                                              "behaviorHints": {"proxyHeaders": {"request": {"X-Fixture": "offline"}}}}]}
                     elif path.endswith("/manifest.json"):
@@ -256,9 +257,9 @@ def fixture(account=None):
                     self.wfile.write(payload)
                     return
                 if path.startswith("/files/"):
-                    files.append(path)
                     if offline.is_set() or self.headers.get("X-Fixture") != "offline":
                         return self.send_error(403)
+                    files.append(path)
                     self.send_response(200)
                     self.send_header("Content-Type", "video/mp4")
                     video = clip

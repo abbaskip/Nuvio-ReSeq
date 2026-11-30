@@ -23,7 +23,8 @@ data class SimklPinSession(
     val userCode: String,
     val verificationUri: String,
     val expiresAtEpochMs: Long,
-    val intervalSeconds: Int
+    val intervalSeconds: Int,
+    val usesDeviceGrant: Boolean = false
 )
 
 data class SimklAuthState(

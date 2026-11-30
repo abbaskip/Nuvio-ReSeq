@@ -55,6 +55,16 @@ class ApkServicesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Actual APK is missing"):
             verify(self.apks(packaged), self.values)
 
+    def test_configured_simkl_v2_registration_must_be_present_and_distinct(self):
+        old_apks = self.apks()
+        self.values["SIMKL_V2_CLIENT_ID"] = "fixture-new-public-id"
+        with self.assertRaisesRegex(ValueError, "missing configured service SIMKL_V2_CLIENT_ID"):
+            verify(old_apks, self.values)
+        self.assertEqual(5, len(verify(self.apks(), self.values)))
+        self.values["SIMKL_V2_CLIENT_ID"] = self.values["SIMKL_CLIENT_ID"]
+        with self.assertRaisesRegex(ValueError, "own registered"):
+            verify(self.apks(), self.values)
+
     def test_one_wrong_variant_cannot_be_hidden_by_a_valid_universal_apk(self):
         apks = self.apks()
         with zipfile.ZipFile(apks[-1], "w") as archive:

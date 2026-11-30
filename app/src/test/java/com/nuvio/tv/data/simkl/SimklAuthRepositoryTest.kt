@@ -11,6 +11,67 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class SimklAuthRepositoryTest {
+    private val deviceConfig = SimklApiConfiguration("legacy", "nuvio", "1", v2ClientId = "public-v2")
+    private val challenge = """{"device_code":"private+code","user_code":"ABCD-1234","verification_uri":"https://simkl.com/pin","verification_uri_complete":"https://simkl.com/pin?user_code=ABCD-1234","expires_in":900,"interval":5}"""
+    private fun deviceTokens(token: String, scope: String = "media:write") =
+        """{"token_type":"Bearer","access_token":"$token","refresh_token":"refresh-fixture","scope":"$scope","expires_in":600}"""
+
+    @Test
+    fun `device connects with the granted scopes and refreshes before the next dated write`() = runTest {
+        val h = Harness(response(200, challenge), response(400, """{"error":"slow_down"}"""),
+            response(400, """{"error":"authorization_pending"}"""), response(200, deviceTokens("first")),
+            response(200, "{}"), response(200, deviceTokens("second")), response(201, "{}"), configuration = deviceConfig)
+        val session = h.repository.startPinAuth()
+        assertEquals("ABCD-1234", session.userCode)
+        assertEquals("https://simkl.com/pin?user_code=ABCD-1234", session.verificationUri)
+        assertEquals(SimklPinPollResult.Pending, h.repository.pollPin())
+        assertEquals(10, h.storage.state.value.pinSession?.intervalSeconds)
+        assertEquals(SimklPinPollResult.Pending, h.repository.pollPin())
+        assertEquals(SimklPinPollResult.Authorized, h.repository.pollPin())
+        val scope = h.repository.replayDateScope()
+        assertEquals(h.storage.currentScope(), scope)
+        assertTrue(h.engine.requests.none { "private" in it.url || "refresh-fixture" in it.url })
+        h.now = 601_000
+        h.client.execute(SimklApiRequest(SimklHttpMethod.POST, "/sync/history/edit-dates",
+            requiredV2Scope = "media:write"), expectedAuthScope = scope)
+        val refresh = h.engine.requests[h.engine.requests.lastIndex - 1]
+        assertTrue("grant_type=refresh_token" in refresh.body)
+        val write = h.engine.requests.last()
+        assertTrue("client_id=public-v2" in write.url)
+        assertEquals("Bearer second", write.headers["Authorization"])
+    }
+
+    @Test
+    fun `read-only device approval cannot create a write grant`() = runTest {
+        val h = Harness(response(200, challenge), response(200, deviceTokens("fixture", "media:read")), configuration = deviceConfig)
+        h.repository.startPinAuth()
+        val error = runCatching { h.repository.pollPin() }.exceptionOrNull()
+        assertTrue(error is SimklAuthException)
+        assertNull(h.repository.replayDateScope())
+        assertFalse(h.storage.state.value.isAuthenticated)
+    }
+
+    @Test
+    fun `cancelled or switched profile does not receive an in-flight device grant`() = runTest {
+        for (switch in listOf(false, true)) {
+            val h = Harness(response(200, challenge), response(200, deviceTokens("fixture")), configuration = deviceConfig)
+            h.repository.startPinAuth()
+            h.engine.beforeResponse = { if (switch) h.storage.switchProfile(2) else h.repository.cancelPinAuth() }
+            assertEquals(SimklPinPollResult.Invalidated, h.repository.pollPin())
+            assertNull(h.storage.authorization())
+        }
+    }
+
+    @Test
+    fun `existing PIN token remains usable when the application gains a V2 client ID`() = runTest {
+        val h = Harness(response(200, "{}"), configuration = deviceConfig)
+        h.storage.completePinAuthorization("legacy-fixture", h.storage.currentScope())
+        h.repository.refreshUserSettings()
+        assertNull(h.repository.replayDateScope())
+        assertTrue("client_id=legacy" in h.engine.requests.single().url)
+        assertEquals("Bearer legacy-fixture", h.engine.requests.single().headers["Authorization"])
+    }
+
     @Test
     fun `pin creation persists documented session fields`() = runTest {
         val harness = Harness(
@@ -180,6 +241,7 @@ class SimklAuthRepositoryTest {
             engine = engine,
             configuration = configuration,
             authorization = storage::authorization,
+            deviceStorage = storage,
             onUnauthorized = { authorization ->
                 storage.clearAuth(
                     error = SimklAuthError.AUTHORIZATION_REVOKED,
@@ -207,8 +269,32 @@ class SimklAuthRepositoryTest {
 
         override fun authorization(): SimklAuthorization? {
             val token = currentProfile().token ?: return null
-            return SimklAuthorization(currentScope(), token)
+            val grant = currentProfile().deviceGrant
+            return SimklAuthorization(currentScope(), token, grant?.clientId, grant?.scopes.orEmpty())
         }
+
+        override fun deviceTokens(scope: SimklAuthScope) = currentProfile().deviceGrant.takeIf { isCurrent(scope) }
+
+        override fun saveDeviceTokens(tokens: SimklDeviceTokens, scope: SimklAuthScope, expectedAccessToken: String?, expectedSession: SimklPinSession?): Boolean {
+            if (currentProfile().token != expectedAccessToken || (expectedSession != null && state.value.pinSession != expectedSession)) return false
+            return mutate(scope) {
+                it.deviceGrant = tokens
+                it.token = tokens.accessToken
+                if (expectedSession != null) it.privateCode = null
+                it.state = it.state.copy(isAuthenticated = true, pinSession = it.state.pinSession.takeIf { expectedSession == null })
+            }
+        }
+
+        override fun saveDeviceChallenge(session: SimklPinSession, privateCode: String, scope: SimklAuthScope, expectedSession: SimklPinSession?): Boolean {
+            if (expectedSession != null && state.value.pinSession != expectedSession) return false
+            return mutate(scope) {
+                it.privateCode = privateCode
+                it.state = it.state.copy(pinSession = session)
+            }
+        }
+
+        override fun deviceCode(session: SimklPinSession, scope: SimklAuthScope) =
+            currentProfile().privateCode.takeIf { isCurrent(scope) && state.value.pinSession == session }
 
         override fun savePinSession(session: SimklPinSession, scope: SimklAuthScope): Boolean =
             mutate(scope) { profile ->
@@ -263,6 +349,8 @@ class SimklAuthRepositoryTest {
             val profile = currentProfile()
             if (expectedAccessToken != null && profile.token != expectedAccessToken) return false
             profile.token = null
+            profile.deviceGrant = null
+            profile.privateCode = null
             profile.state = SimklAuthState(error = error)
             generation += 1L
             publish()
@@ -309,6 +397,8 @@ class SimklAuthRepositoryTest {
 
         private data class StoredProfile(
             var token: String? = null,
+            var deviceGrant: SimklDeviceTokens? = null,
+            var privateCode: String? = null,
             var state: SimklAuthState = SimklAuthState()
         )
     }

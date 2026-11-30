@@ -236,6 +236,7 @@ object NetworkModule {
         engine = OkHttpSimklEngine(okHttpClient),
         configuration = configuration,
         authorization = storage::authorization,
+        deviceStorage = storage,
         onUnauthorized = { authorization ->
             storage.clearAuth(
                 error = SimklAuthError.AUTHORIZATION_REVOKED,

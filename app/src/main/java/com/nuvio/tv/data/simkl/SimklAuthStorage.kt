@@ -21,6 +21,10 @@ interface SimklAuthStorage {
     fun currentScope(): SimklAuthScope
     fun isCurrent(scope: SimklAuthScope): Boolean
     fun authorization(): SimklAuthorization?
+    fun deviceTokens(scope: SimklAuthScope): SimklDeviceTokens?
+    fun saveDeviceTokens(tokens: SimklDeviceTokens, scope: SimklAuthScope, expectedAccessToken: String?, expectedSession: SimklPinSession? = null): Boolean
+    fun saveDeviceChallenge(session: SimklPinSession, privateCode: String, scope: SimklAuthScope, expectedSession: SimklPinSession? = null): Boolean
+    fun deviceCode(session: SimklPinSession, scope: SimklAuthScope): String?
     fun accessToken(): String? = authorization()?.accessToken
     fun savePinSession(session: SimklPinSession, scope: SimklAuthScope = currentScope()): Boolean
     fun clearPinSession(

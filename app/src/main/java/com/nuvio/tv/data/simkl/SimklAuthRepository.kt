@@ -27,7 +27,7 @@ class SimklAuthRepository(
 
     val state: StateFlow<SimklAuthState> = storage.state
 
-    fun hasRequiredCredentials(): Boolean = configuration.clientId.isNotBlank()
+    fun hasRequiredCredentials(): Boolean = configuration.clientId.isNotBlank() || configuration.v2ClientId.isNotBlank()
 
     internal fun replayDateScope(): SimklAuthScope? = storage.authorization()?.takeIf {
         !it.v2ClientId.isNullOrBlank() && "media:write" in it.grantedScopes
@@ -36,6 +36,13 @@ class SimklAuthRepository(
     suspend fun startPinAuth(): SimklPinSession = mutex.withLock {
         val authScope = storage.currentScope()
         if (!hasRequiredCredentials()) throw SimklAuthException(SimklAuthError.MISSING_CLIENT_ID)
+        if (configuration.v2ClientId.isNotBlank()) {
+            val challenge = apiClient.deviceGrant.start()
+            if (!storage.saveDeviceChallenge(challenge.session, challenge.privateCode, authScope)) {
+                throw SimklAuthException(SimklAuthError.PIN_INVALIDATED)
+            }
+            return@withLock challenge.session
+        }
         val response = executeAuthRequest(SimklApiRequest(SimklHttpMethod.GET, "/oauth/pin", requiresAuthentication = false))
         val payload = decodePinResponse(response.body)
         val userCode = payload.userCode?.trim()?.takeIf(String::isNotBlank)
@@ -66,6 +73,7 @@ class SimklAuthRepository(
             storage.clearPinSession(SimklAuthError.PIN_EXPIRED, authScope)
             return@withLock SimklPinPollResult.Expired
         }
+        if (session.usesDeviceGrant) return@withLock pollDeviceGrant(session, authScope)
         if (!PIN_PATTERN.matches(session.userCode)) {
             storage.clearPinSession(SimklAuthError.PIN_INVALIDATED, authScope)
             return@withLock SimklPinPollResult.Invalidated
@@ -98,6 +106,40 @@ class SimklAuthRepository(
         }
         if (payload.result == "KO") return@withLock SimklPinPollResult.Pending
         throw SimklAuthException(SimklAuthError.INVALID_PIN_RESPONSE)
+    }
+
+    private suspend fun pollDeviceGrant(session: SimklPinSession, scope: SimklAuthScope): SimklPinPollResult {
+        val code = storage.deviceCode(session, scope) ?: return SimklPinPollResult.Invalidated
+        val priorToken = storage.authorization()?.accessToken
+        val tokens = try {
+            apiClient.deviceGrant.poll(code)
+        } catch (error: SimklApiException) {
+            if (storage.deviceCode(session, scope) != code) return SimklPinPollResult.Invalidated
+            when (error.errorCode) {
+                "authorization_pending" -> return SimklPinPollResult.Pending
+                "slow_down" -> {
+                    if (!storage.saveDeviceChallenge(session.copy(intervalSeconds = session.intervalSeconds + 5), code, scope, session)) {
+                        return SimklPinPollResult.Invalidated
+                    }
+                    return SimklPinPollResult.Pending
+                }
+                "expired_token" -> {
+                    storage.clearPinSession(SimklAuthError.PIN_EXPIRED, scope)
+                    return SimklPinPollResult.Expired
+                }
+                else -> throw error
+            }
+        }
+        if (storage.deviceCode(session, scope) != code ||
+            !storage.saveDeviceTokens(tokens, scope, priorToken, session)) return SimklPinPollResult.Invalidated
+        try {
+            refreshUserSettings(scope = scope)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // The grant succeeded; ordinary sync will retry the profile read.
+        }
+        return SimklPinPollResult.Authorized
     }
 
     suspend fun refreshUserSettings(

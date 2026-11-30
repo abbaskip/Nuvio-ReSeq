@@ -71,8 +71,10 @@ class SimklApiClient(
     private val onUnauthorized: (SimklAuthorization) -> Unit,
     private val nowEpochMs: () -> Long = System::currentTimeMillis,
     private val sleep: suspend (Long) -> Unit = { delay(it) },
-    private val retryJitterMs: () -> Long = { Random.nextLong(RETRY_JITTER_BOUND_MS + 1L) }
+    private val retryJitterMs: () -> Long = { Random.nextLong(RETRY_JITTER_BOUND_MS + 1L) },
+    private val deviceStorage: SimklAuthStorage? = null
 ) {
+    internal val deviceGrant = SimklDeviceGrant(engine, configuration, nowEpochMs)
     private val requestMutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
     private var nextGetAtEpochMs = 0L
@@ -112,10 +114,11 @@ class SimklApiClient(
             } else {
                 null
             }
-            val token = requestAuthorization?.accessToken
-            val v2Client = requestAuthorization?.v2ClientId?.takeIf { it.isNotBlank() }
+            val activeAuthorization = requestAuthorization?.let { refreshDeviceGrantIfNeeded(it) }
+            val token = activeAuthorization?.accessToken
+            val v2Client = activeAuthorization?.v2ClientId?.takeIf { it.isNotBlank() }
             if (request.requiredV2Scope != null && (v2Client == null ||
-                    request.requiredV2Scope !in requestAuthorization?.grantedScopes.orEmpty())) {
+                    request.requiredV2Scope !in activeAuthorization?.grantedScopes.orEmpty())) {
                 throw SimklApiException(null, "v2_scope_required", "Simkl authorisation does not include the required scope")
             }
             val requestConfiguration = v2Client?.let { configuration.copy(clientId = it) } ?: configuration
@@ -125,7 +128,7 @@ class SimklApiClient(
                 val response = try {
                     executeRateLimited(request.method) {
                         if ((expectedAuthScope != null || request.requiredV2Scope != null) &&
-                            authorization() != requestAuthorization) {
+                            authorization() != activeAuthorization) {
                             throw SimklApiException(409, "auth_scope_changed", "Simkl connection changed before the request")
                         }
                         engine.execute(
@@ -174,7 +177,7 @@ class SimklApiClient(
                     SimklResponseAction.SUCCESS -> return@withLock response.toApiResponse()
                     SimklResponseAction.SOFT_SUCCESS -> return@withLock response.toApiResponse(true)
                     SimklResponseAction.REAUTHENTICATE -> {
-                        requestAuthorization?.let(onUnauthorized)
+                        activeAuthorization?.let(onUnauthorized)
                         throw response.toApiException(json)
                     }
                     SimklResponseAction.FAIL -> throw response.toApiException(json)
@@ -196,6 +199,25 @@ class SimklApiClient(
             }
             error("Simkl request loop completed without a response")
         }
+    }
+
+    private suspend fun refreshDeviceGrantIfNeeded(current: SimklAuthorization): SimklAuthorization {
+        val storage = deviceStorage ?: return current
+        if (current.v2ClientId == null) return current
+        val tokens = storage.deviceTokens(current.scope)
+            ?: throw SimklApiException(409, "auth_scope_changed", "Simkl connection changed")
+        if (tokens.expiresAtMs - nowEpochMs() > 60_000L) return current
+        // Called inside requestMutex, so concurrent scrobbles and syncs share one refresh.
+        val refreshed = try {
+            deviceGrant.refresh(tokens)
+        } catch (error: SimklApiException) {
+            if (error.errorCode == "invalid_grant") onUnauthorized(current)
+            throw error
+        }
+        if (!storage.saveDeviceTokens(refreshed, current.scope, current.accessToken)) {
+            throw SimklApiException(409, "auth_scope_changed", "Simkl connection changed during refresh")
+        }
+        return SimklAuthorization(current.scope, refreshed.accessToken, refreshed.clientId, refreshed.scopes)
     }
 
     private suspend fun <T> executeRateLimited(

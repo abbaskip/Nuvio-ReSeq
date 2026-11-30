@@ -7,7 +7,8 @@ data class SimklApiConfiguration(
     val clientId: String,
     val appName: String,
     val appVersion: String,
-    val baseUrl: String = "https://api.simkl.com"
+    val baseUrl: String = "https://api.simkl.com",
+    val v2ClientId: String = ""
 )
 
 fun buildSimklApiUrl(
@@ -41,6 +42,7 @@ fun simklRequestHeaders(
 
 fun defaultSimklApiConfiguration(): SimklApiConfiguration = SimklApiConfiguration(
     clientId = BuildConfig.SIMKL_CLIENT_ID,
+    v2ClientId = BuildConfig.SIMKL_V2_CLIENT_ID,
     appName = BuildConfig.SIMKL_APP_NAME.ifBlank { "nuvio" },
     appVersion = BuildConfig.VERSION_NAME.ifBlank { "dev" }
 )

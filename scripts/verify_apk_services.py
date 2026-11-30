@@ -47,7 +47,12 @@ def properties(path: Path) -> dict[str, str]:
 
 def verify(apks: list[Path], values: dict[str, str], forbidden: str | list[str] = "") -> list[dict]:
     forbidden_values = [forbidden] if isinstance(forbidden, str) else forbidden
-    for name in REQUIRED:
+    configured = REQUIRED
+    if values.get("SIMKL_V2_CLIENT_ID", "").strip():
+        if values["SIMKL_V2_CLIENT_ID"] == values.get("SIMKL_CLIENT_ID"):
+            raise ValueError("Simkl V2 requires its own registered public client ID")
+        configured += ("SIMKL_V2_CLIENT_ID",)
+    for name in configured:
         value = values.get(name, "").strip()
         normalized = value.lower().replace("_", "-").replace(" ", "-")
         if not value or any(word in normalized for word in PLACEHOLDERS):
@@ -73,7 +78,7 @@ def verify(apks: list[Path], values: dict[str, str], forbidden: str | list[str] 
         if not dex:
             raise ValueError(f"APK contains no DEX payload: {apk.name}")
         literals = {value for data in dex.values() for value in dex_strings(data)}
-        for name in REQUIRED:
+        for name in configured:
             if values[name] not in literals:
                 raise ValueError(f"Actual APK is missing configured service {name}: {apk.name}")
         if any(value and value in literals for value in forbidden_values):

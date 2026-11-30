@@ -59,7 +59,44 @@ class AndroidSimklAuthStorage @Inject constructor(
     override fun authorization(): SimklAuthorization? {
         val current = activeCredentials
         val token = current.accessToken?.takeIf(String::isNotBlank) ?: return null
-        return SimklAuthorization(scope = current.scope(), accessToken = token)
+        return SimklAuthorization(current.scope(), token, current.deviceTokens?.clientId, current.deviceTokens?.scopes.orEmpty())
+    }
+
+    override fun deviceTokens(scope: SimklAuthScope): SimklDeviceTokens? =
+        activeCredentials.takeIf { it.scope() == scope }?.deviceTokens
+
+    override fun saveDeviceTokens(tokens: SimklDeviceTokens, scope: SimklAuthScope, expectedAccessToken: String?, expectedSession: SimklPinSession?): Boolean =
+        synchronized(stateLock) {
+            val current = activeCredentials
+            if (current.scope() != scope || current.accessToken != expectedAccessToken) return@synchronized false
+            if (expectedSession != null && state.value.pinSession != expectedSession) return@synchronized false
+            val metadata = if (expectedSession != null) metadata().copy(pinSession = null) else metadata()
+            preferences.edit()
+                .putString(profileKey(DEVICE_TOKENS_KEY, current.profileId), encrypt(json.encodeToString(tokens)))
+                .remove(profileKey(TOKEN_KEY, current.profileId))
+                .also { if (expectedSession != null) it.remove(profileKey(DEVICE_CODE_KEY, current.profileId)) }
+                .putString(profileKey(METADATA_KEY, current.profileId), json.encodeToString(metadata))
+                .apply()
+            activeCredentials = current.copy(accessToken = tokens.accessToken, deviceTokens = tokens)
+            publish(metadata = metadata)
+            true
+        }
+
+    override fun saveDeviceChallenge(session: SimklPinSession, privateCode: String, scope: SimklAuthScope, expectedSession: SimklPinSession?): Boolean =
+        synchronized(stateLock) {
+            val current = activeCredentials
+            if (current.scope() != scope || (expectedSession != null && state.value.pinSession != expectedSession)) return@synchronized false
+            val metadata = metadata().copy(pinSession = session)
+            preferences.edit()
+                .putString(profileKey(DEVICE_CODE_KEY, current.profileId), encrypt(privateCode))
+                .putString(profileKey(METADATA_KEY, current.profileId), json.encodeToString(metadata)).apply()
+            publish(metadata = metadata)
+            true
+        }
+
+    override fun deviceCode(session: SimklPinSession, scope: SimklAuthScope): String? = synchronized(stateLock) {
+        if (!isCurrent(scope) || !session.usesDeviceGrant || state.value.pinSession != session) null
+        else loadEncrypted(DEVICE_CODE_KEY, scope.profileId)
     }
 
     override fun savePinSession(session: SimklPinSession, scope: SimklAuthScope): Boolean =
@@ -71,6 +108,7 @@ class AndroidSimklAuthStorage @Inject constructor(
 
     override fun clearPinSession(error: SimklAuthError?, scope: SimklAuthScope): Boolean =
         mutate(scope) { current ->
+            saveEncrypted(DEVICE_CODE_KEY, null, current.profileId)
             val metadata = metadata().copy(pinSession = null)
             saveMetadata(metadata, current.profileId)
             publish(metadata = metadata, error = error)
@@ -80,7 +118,9 @@ class AndroidSimklAuthStorage @Inject constructor(
         val normalized = token.trim().takeIf(String::isNotBlank) ?: return false
         return mutate(scope) { current ->
             val metadata = metadata().copy(pinSession = null)
-            activeCredentials = current.copy(accessToken = normalized)
+            activeCredentials = current.copy(accessToken = normalized, deviceTokens = null)
+            saveEncrypted(DEVICE_TOKENS_KEY, null, current.profileId)
+            saveEncrypted(DEVICE_CODE_KEY, null, current.profileId)
             saveEncrypted(TOKEN_KEY, normalized, current.profileId)
             saveMetadata(metadata, current.profileId)
             publish(metadata = metadata)
@@ -125,7 +165,9 @@ class AndroidSimklAuthStorage @Inject constructor(
         if (expectedAccessToken != null && current.accessToken != expectedAccessToken) {
             return@synchronized false
         }
-        activeCredentials = current.copy(generation = current.generation + 1L, accessToken = null)
+        activeCredentials = ActiveCredentials(current.profileId, current.generation + 1L, null)
+        saveEncrypted(DEVICE_TOKENS_KEY, null, current.profileId)
+        saveEncrypted(DEVICE_CODE_KEY, null, current.profileId)
         saveEncrypted(TOKEN_KEY, null, current.profileId)
         val metadata = SimklStoredAuthMetadata()
         saveMetadata(metadata, current.profileId)
@@ -137,11 +179,13 @@ class AndroidSimklAuthStorage @Inject constructor(
         preferences.edit()
             .remove(profileKey(METADATA_KEY, profileId))
             .remove(profileKey(TOKEN_KEY, profileId))
+            .remove(profileKey(DEVICE_TOKENS_KEY, profileId))
+            .remove(profileKey(DEVICE_CODE_KEY, profileId))
             .apply()
         synchronized(stateLock) {
             val current = activeCredentials
             if (profileId == current.profileId) {
-                activeCredentials = current.copy(generation = current.generation + 1L, accessToken = null)
+                activeCredentials = ActiveCredentials(current.profileId, current.generation + 1L, null)
                 publish(metadata = SimklStoredAuthMetadata())
             }
         }
@@ -151,26 +195,23 @@ class AndroidSimklAuthStorage @Inject constructor(
         preferences.edit().clear().apply()
         synchronized(stateLock) {
             val current = activeCredentials
-            activeCredentials = current.copy(generation = current.generation + 1L, accessToken = null)
+            activeCredentials = ActiveCredentials(current.profileId, current.generation + 1L, null)
             publish(metadata = SimklStoredAuthMetadata())
         }
     }
 
-    private fun load(profileId: Int) {
+    private fun load(profileId: Int) = synchronized(stateLock) {
         val metadata = preferences.getString(profileKey(METADATA_KEY, profileId), null)
             ?.let { runCatching { json.decodeFromString<SimklStoredAuthMetadata>(it) }.getOrNull() }
             ?: SimklStoredAuthMetadata()
-        val accessToken = loadEncrypted(TOKEN_KEY, profileId)
-        synchronized(stateLock) {
-            val current = activeCredentials
-            val generation = if (profileId == current.profileId) {
-                current.generation
-            } else {
-                current.generation + 1L
-            }
-            activeCredentials = ActiveCredentials(profileId, generation, accessToken)
-            publish(metadata = metadata)
+        val deviceTokens = loadEncrypted(DEVICE_TOKENS_KEY, profileId)?.let {
+            runCatching { json.decodeFromString<SimklDeviceTokens>(it) }.getOrNull()
         }
+        val accessToken = deviceTokens?.accessToken ?: loadEncrypted(TOKEN_KEY, profileId)
+        val current = activeCredentials
+        val generation = if (profileId == current.profileId) current.generation else current.generation + 1L
+        activeCredentials = ActiveCredentials(profileId, generation, accessToken, deviceTokens)
+        publish(metadata = metadata)
     }
 
     private fun metadata(): SimklStoredAuthMetadata = SimklStoredAuthMetadata(
@@ -273,7 +314,8 @@ class AndroidSimklAuthStorage @Inject constructor(
     private data class ActiveCredentials(
         val profileId: Int,
         val generation: Long,
-        val accessToken: String?
+        val accessToken: String?,
+        val deviceTokens: SimklDeviceTokens? = null
     ) {
         fun scope() = SimklAuthScope(profileId = profileId, generation = generation)
     }
@@ -282,6 +324,8 @@ class AndroidSimklAuthStorage @Inject constructor(
         const val PREFERENCES_NAME = "nuvio_simkl_auth"
         const val METADATA_KEY = "metadata"
         const val TOKEN_KEY = "access_token"
+        const val DEVICE_TOKENS_KEY = "device_tokens"
+        const val DEVICE_CODE_KEY = "device_code"
         const val KEYSTORE_PROVIDER = "AndroidKeyStore"
         const val KEY_ALIAS = "com.nuvio.tv.simkl.credentials.v1"
         const val TRANSFORMATION = "AES/GCM/NoPadding"

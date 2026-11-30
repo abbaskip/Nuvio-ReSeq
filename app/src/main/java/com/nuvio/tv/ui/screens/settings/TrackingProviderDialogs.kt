@@ -2,8 +2,6 @@
 
 package com.nuvio.tv.ui.screens.settings
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -43,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -152,18 +149,25 @@ internal fun SimklAccountDialog(
     onDisconnect: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
     val logo = rememberRawSvgPainter(R.raw.simkl_tv_wordmark, 220.dp)
     var showSyncInfo by rememberSaveable { mutableStateOf(false) }
-    var browserError by rememberSaveable { mutableStateOf(false) }
     if (state.mode == SimklConnectionMode.CONNECTED) {
+        var phoneLink by rememberSaveable { mutableStateOf<String?>(null) }
+        val link = phoneLink
+        if (link != null) {
+            SimklPhoneLinkDialog(
+                title = stringResource(if (link == SIMKL_SYNC_GUIDE_URL) R.string.simkl_sync_info_docs else R.string.simkl_visit),
+                url = link,
+                onDismiss = { phoneLink = null }
+            )
+            return
+        }
         val glyph = rememberRawSvgPainter(R.raw.simkl_tv_glyph, 150.dp)
         ConnectedTrackingAccountDialog(
             brand = TrackingDialogBrand.SIMKL,
             glyph = glyph,
             onDismiss = {
                 if (showSyncInfo) {
-                    browserError = false
                     showSyncInfo = false
                 } else {
                     onDismiss()
@@ -182,24 +186,8 @@ internal fun SimklAccountDialog(
                     if (infoVisible) {
                         SimklSyncInfoContent(
                             logo = logo,
-                            browserError = browserError,
-                            onOpenGuide = {
-                                browserError = false
-                                runCatching {
-                                    context.startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse(SIMKL_SYNC_GUIDE_URL)
-                                        )
-                                    )
-                                }.onFailure {
-                                    browserError = true
-                                }
-                            },
-                            onBack = {
-                                browserError = false
-                                showSyncInfo = false
-                            }
+                            onOpenGuide = { phoneLink = SIMKL_SYNC_GUIDE_URL },
+                            onBack = { showSyncInfo = false }
                         )
                     } else {
                         ConnectedTrackingAccountContent(
@@ -217,20 +205,8 @@ internal fun SimklAccountDialog(
                             isLoading = state.isLoading,
                             onSync = onSync,
                             onDisconnect = onDisconnect,
-                            onVisit = {
-                                runCatching {
-                                    context.startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse(SIMKL_WEBSITE_URL)
-                                        )
-                                    )
-                                }
-                            },
-                            onInfo = {
-                                browserError = false
-                                showSyncInfo = true
-                            }
+                            onVisit = { phoneLink = SIMKL_WEBSITE_URL },
+                            onInfo = { showSyncInfo = true }
                         )
                     }
                 }
@@ -585,7 +561,6 @@ internal fun ConnectedTrackingAccountContent(
 @Composable
 private fun SimklSyncInfoContent(
     logo: Painter,
-    browserError: Boolean,
     onOpenGuide: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -629,12 +604,6 @@ private fun SimklSyncInfoContent(
         style = MaterialTheme.typography.bodyMedium,
         color = Color.White.copy(alpha = 0.78f)
     )
-    if (browserError) {
-        TrackingBrandMessage(
-            text = stringResource(R.string.error_open_browser_failed),
-            isError = true
-        )
-    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -942,47 +911,44 @@ internal fun formatTrackingDuration(valueMs: Long): String {
     }
 }
 
-/**
- * Shown when a free Simkl account tries to turn rewatch recording on.
- *
- * Simkl stores rewatch sessions for Pro and VIP accounts only, so the picker keeps its previous value
- * until the plan allows the change. Mobile opens the page with the Pro offer through `LocalUriHandler`,
- * which TV does not have at this layer, so the link is opened through an `Intent` in `runCatching`,
- * the same as TV does elsewhere, and a failed open is reported in the dialog, not a silent click.
- */
 @Composable
 internal fun SimklRewatchUpgradeDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    var browserFailed by remember { mutableStateOf(false) }
-
-    NuvioDialog(
-        onDismiss = onDismiss,
+    SimklPhoneLinkDialog(
         title = stringResource(R.string.settings_tracking_rewatch_pro_title),
         subtitle = stringResource(R.string.settings_tracking_rewatch_pro_description),
-        width = 560.dp,
-        suppressFirstKeyUp = false
-    ) {
-        if (browserFailed) {
-            Text(
-                text = stringResource(R.string.error_open_browser_failed),
-                style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.colors.Error
+        url = SIMKL_VIP_URL,
+        onDismiss = onDismiss
+    )
+}
+
+@Composable
+private fun SimklPhoneLinkDialog(
+    title: String,
+    url: String,
+    onDismiss: () -> Unit,
+    subtitle: String? = null
+) {
+    NuvioDialog(onDismiss = onDismiss, title = title, subtitle = subtitle, width = 560.dp) {
+        val qr = remember(url) { runCatching { QrCodeGenerator.generate(url, 420, margin = 4) }.getOrNull() }
+        if (qr != null) {
+            Image(
+                bitmap = qr.asImageBitmap(),
+                contentDescription = stringResource(R.string.cd_qr_code),
+                modifier = Modifier.align(Alignment.CenterHorizontally).size(144.dp),
+                contentScale = ContentScale.Fit
             )
         }
+        Text(
+            text = url,
+            style = MaterialTheme.typography.bodyMedium,
+            color = NuvioTheme.colors.TextPrimary,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
+        )
         SettingsDialogActionRow {
             SettingsDialogActionButton(
-                text = stringResource(R.string.settings_tracking_rewatch_pro_not_now),
-                onClick = onDismiss
-            )
-            SettingsDialogActionButton(
-                text = stringResource(R.string.settings_tracking_rewatch_pro_upgrade),
-                onClick = {
-                    browserFailed = false
-                    val opened = runCatching {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SIMKL_VIP_URL)))
-                    }.isSuccess
-                    browserFailed = !opened
-                },
+                text = stringResource(R.string.action_close),
+                onClick = onDismiss,
                 primary = true
             )
         }

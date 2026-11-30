@@ -1,6 +1,9 @@
 package com.nuvio.tv.data.repository
 
 import com.nuvio.tv.data.remote.api.AddonApi
+import com.nuvio.tv.TestPreferencesStore
+import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.data.local.ProfileDataStoreFactory
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.AddonResource
 import com.nuvio.tv.domain.model.ContentType
@@ -14,6 +17,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.ResponseBody
@@ -160,6 +164,50 @@ class AddonEventDispatcherTest {
             delivered += firstArg<String>()
             Response.success(ResponseBody.create(null, "{}"))
         }
+    }
+
+    @Test
+    fun `grant survives recreation and stays with its profile endpoint and approved resources`() = runBlocking {
+        val active = MutableStateFlow(1)
+        val profiles = mockk<ProfileManager> { every { activeProfileId } returns active }
+        val stores = mapOf(1 to TestPreferencesStore(), 2 to TestPreferencesStore())
+        val factory = mockk<ProfileDataStoreFactory> {
+            every { get(any(), "tracking_addon_permissions") } answers { stores.getValue(firstArg()) }
+        }
+        val addon = trackingAddon("https://addon.example/cfg?key=A", resources = listOf("library"))
+        val permissions = TrackingAddonPermissions(factory, profiles)
+        assertTrue(permissions.grantedKeys(1).isEmpty())
+        permissions.grant(1, addon)
+        val restored = TrackingAddonPermissions(factory, profiles)
+        assertEquals(setOf(trackingPermissionKey(addon, "library")), restored.grantedKeys(1))
+        active.value = 2
+        permissions.grant(1, addon.copy(resources = listOf(AddonResource("player", emptyList(), null))))
+        assertTrue(restored.grantedKeys(2).isEmpty())
+        assertTrue(restored.grantedKeys(1).isEmpty())
+        active.value = 1
+        assertFalse(trackingPermissionKey(addon, "player") in restored.grantedKeys(1))
+        restored.revoke(1, "https://addon.example/cfg/manifest.json?key=A")
+        assertTrue(permissions.grantedKeys(1).isEmpty())
+    }
+
+    @Test
+    fun `confirming an old prompt cannot grant a replacement install or another profile`() = runBlocking {
+        val permissions = mockk<TrackingAddonPermissions>(relaxed = true)
+        var profile = 1
+        every { permissions.activeProfile() } answers { profile }
+        val repo = mockk<AddonRepository>(relaxed = true)
+        val controller = TrackingAddonConsentController(repo, permissions)
+        val addon = trackingAddon("https://addon.example/")
+        val old = controller.request(addon.baseUrl, addon)
+        val stale = controller.pending.value!!
+        val replacement = controller.request(addon.baseUrl, addon)
+        assertFalse(old.await())
+        assertEquals(null, controller.install(stale))
+        profile = 2
+        assertEquals(null, controller.install(controller.pending.value!!))
+        assertFalse(replacement.await())
+        coVerify(exactly = 0) { repo.addAddon(any()) }
+        coVerify(exactly = 0) { permissions.grant(any(), any()) }
     }
 
     @Test

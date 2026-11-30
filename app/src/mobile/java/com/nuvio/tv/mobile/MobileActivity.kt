@@ -16,6 +16,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
+import com.nuvio.tv.data.simkl.SimklRewatchConsentRepository
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -53,6 +56,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MobileActivity : androidx.fragment.app.FragmentActivity() {
     @Inject internal lateinit var casting: MobileCasting
+    @Inject lateinit var rewatchConsent: SimklRewatchConsentRepository
     @Inject lateinit var themes: ThemeDataStore
     @Inject lateinit var offlineWatches: com.nuvio.tv.data.repository.OfflineWatchQueue
     @Inject internal lateinit var trailerNetwork: MobileTrailerNetwork
@@ -131,7 +135,10 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
                             else -> CompositionLocalProvider(LocalSelectedProfile provides { id -> unlockedProfile = id },
                                 LocalCasting provides casting,
                                 LocalTrailerNetwork provides trailerNetwork,
-                                LocalContentColor provides MaterialTheme.colorScheme.onSurface) { MobileShell(active, sports.get()) }
+                                LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                                MobileShell(active, sports.get())
+                                MobileRewatchPrompt(rewatchConsent)
+                            }
                         }
                     }
                 }
@@ -344,6 +351,21 @@ internal fun Action(text: String, modifier: Modifier = Modifier, selected: Boole
     Box(modifier.then(face).then(action)
         .heightIn(min = 48.dp).widthIn(min = 48.dp).padding(horizontal = 10.dp),
         contentAlignment = if (settings) Alignment.CenterStart else Alignment.Center) { Label(text, strong = selected == true) }
+}
+
+@Composable
+private fun MobileRewatchPrompt(consent: SimklRewatchConsentRepository) {
+    val question by consent.question.collectAsStateWithLifecycle()
+    question?.let {
+        LaunchedEffect(it) { consent.markQuestionShown() }
+        AlertDialog(
+            onDismissRequest = consent::dismiss,
+            title = { Text(stringResource(R.string.rewatch_prompt_title)) },
+            text = { Text(stringResource(R.string.rewatch_prompt_subtitle)) },
+            confirmButton = { TextButton(onClick = consent::grant) { Text(stringResource(R.string.rewatch_prompt_confirm)) } },
+            dismissButton = { TextButton(onClick = consent::decline) { Text(stringResource(R.string.rewatch_prompt_dismiss)) } }
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

@@ -25,6 +25,9 @@ import com.nuvio.tv.ui.screens.profile.ProfileSelectionViewModel
 import com.nuvio.tv.ui.screens.settings.*
 import com.nuvio.tv.data.local.*
 import com.nuvio.tv.data.simkl.SimklConnectionMode
+import com.nuvio.tv.data.simkl.SimklRewatchMode
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
 import kotlinx.coroutines.launch
 
 private enum class SettingsPage(val title: String) {
@@ -353,7 +356,30 @@ private fun TrackerSettings(trakt: TraktViewModel = hiltViewModel(), simkl: Simk
         t.verificationUrl?.let { Action("Open Trakt") { uri.openUri(it) } } }
     (t.errorMessage ?: t.statusMessage)?.let { Label(it) }
     SectionTitle("Simkl")
-    if (s.mode == SimklConnectionMode.CONNECTED) { Label(s.username ?: "Connected"); Action("Sync Simkl", onClick = simkl::onSyncNow) }
+    if (s.mode == SimklConnectionMode.CONNECTED) {
+        Label(s.username ?: "Connected")
+        Action("Sync Simkl", onClick = simkl::onSyncNow)
+        SectionTitle(stringResource(R.string.settings_tracking_rewatch_title))
+        SimklRewatchMode.entries.forEach { mode ->
+            val label = when (mode) {
+                SimklRewatchMode.OFF -> R.string.settings_tracking_rewatch_off
+                SimklRewatchMode.SEMI_AUTOMATIC -> R.string.settings_tracking_rewatch_semi
+                SimklRewatchMode.AUTOMATIC -> R.string.settings_tracking_rewatch_automatic
+            }
+            Action(stringResource(label), selected = mode == sources.simklRewatchMode) { tracking.setSimklRewatchMode(mode) }
+        }
+        val upgrade by tracking.rewatchUpgradeRequested.collectAsStateWithLifecycle()
+        if (upgrade) AlertDialog(
+            onDismissRequest = tracking::dismissRewatchUpgrade,
+            title = { Text(stringResource(R.string.settings_tracking_rewatch_pro_title)) },
+            text = { Text(stringResource(R.string.settings_tracking_rewatch_pro_description)) },
+            confirmButton = { TextButton(onClick = {
+                tracking.dismissRewatchUpgrade()
+                uri.openUri("https://simkl.com/vip/")
+            }) { Text(stringResource(R.string.settings_tracking_rewatch_pro_upgrade)) } },
+            dismissButton = { TextButton(onClick = tracking::dismissRewatchUpgrade) { Text(stringResource(R.string.settings_tracking_rewatch_pro_not_now)) } }
+        )
+    }
     else { Action("Connect Simkl", onClick = simkl::onConnect); s.userCode?.let { Label(it) }
         s.verificationUri?.let { Action("Open Simkl") { uri.openUri(it) } } }
     (s.errorMessage ?: s.statusMessage)?.let { Label(it) }

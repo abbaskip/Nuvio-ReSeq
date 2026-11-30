@@ -66,6 +66,9 @@ jobs:
         with:
           name: emulator-apks
           path: fixture
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
       - name: Prepare the TV image on a clean hosted runner
         run: |
           test -x "$ANDROID_HOME/emulator/emulator" || sdkmanager emulator

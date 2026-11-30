@@ -87,9 +87,21 @@ def review_tree(revision, cwd):
 
 
 def current_review(decision, tree):
+    return decision.get("outcome") in FINAL_OUTCOMES and reviewed_paths_match(decision, tree)
+
+
+def reviewed_paths_match(decision, tree):
     paths = decision.get("reviewed_files")
-    return (decision.get("outcome") in FINAL_OUTCOMES and isinstance(paths, dict)
+    return (isinstance(paths, dict)
             and all(tree.get(path) == expected for path, expected in paths.items()))
+
+
+def verify_candidate_reviews(run, ledger, tree):
+    for sha in run.get("review_scope", [c["sha"] for c in run["commits"]]):
+        record = ledger.get(sha, {})
+        held_this_run = record.get("outcome") == "awaiting me" and record.get("run") == run["id"]
+        if not (current_review(record, tree) or held_this_run and reviewed_paths_match(record, tree)):
+            raise RuntimeError(f"Review {sha} against the current candidate before publication")
 
 
 def upstream_inventory(base, upstream, cwd, ledger, review_ref=None):
@@ -239,7 +251,7 @@ def load_run(state, run_id):
 
 
 def review(run, args):
-    if args.commit not in {c["sha"] for c in run["commits"]}:
+    if args.commit not in run.get("review_scope", [c["sha"] for c in run["commits"]]):
         raise RuntimeError("Commit is not in this run's inventory")
     path = Path(run["worktree"]) / LEDGER
     ledger = json.loads(path.read_text()) if path.exists() else {"schema": 1, "commits": {}}
@@ -254,10 +266,14 @@ def review(run, args):
     if previous:
         entry["previous_review"] = previous
     if args.outcome in FINAL_OUTCOMES or args.outcome == "awaiting me":
-        source = next(c for c in run["commits"] if c["sha"] == args.commit)
+        source = next((c for c in run["commits"] if c["sha"] == args.commit), None)
         head = git("rev-parse", "HEAD", cwd=run["worktree"])
         tree = review_tree(head, run["worktree"])
-        paths = set(source.get("files", [])) | set(getattr(args, "reseq_path", []) or [])
+        # A later integration can invalidate a review that was current at begin.
+        paths = set(previous.get("reviewed_files", {}))
+        if source:
+            paths.update(source.get("files", []))
+        paths.update(getattr(args, "reseq_path", []) or [])
         entry["reviewed_files"] = {p: tree.get(p) for p in sorted(paths)}
         entry["reviewed_head"] = head
     save(path, ledger)
@@ -494,8 +510,7 @@ def gate(run, state):
     if not run["device"] or run["device"]["status"] not in ("passed", "not-required"):
         raise RuntimeError("Required device testing has not passed")
     ledger = json.loads((worktree / LEDGER).read_text())["commits"]
-    if any(c["sha"] not in ledger for c in run["commits"]):
-        raise RuntimeError("Unreviewed upstream commits remain")
+    verify_candidate_reviews(run, ledger, review_tree(head, worktree))
     pending = run.get("pending_parent") or {}
     if pending and not ancestor(pending["head"], head, cwd=worktree):
         raise RuntimeError("Candidate lost its preserved integration ancestry")

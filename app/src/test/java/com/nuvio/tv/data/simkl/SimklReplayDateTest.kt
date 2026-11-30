@@ -76,6 +76,19 @@ class SimklReplayDateTest {
         }
     }
 
+    @Test fun `a date edit waiting to retry does not follow a profile or grant switch`() = runTest {
+        var connection = SimklAuthorization(scope, "fixture", "v2-fixture", setOf("media:write"))
+        var calls = 0
+        val client = SimklApiClient(SimklHttpEngine { _, _, _, _ ->
+            calls++
+            SimklRawHttpResponse(503, "")
+        }, SimklApiConfiguration("v1-fixture", "test", "test"), { connection }, {},
+            sleep = { connection = connection.copy(scope = SimklAuthScope(6, 2)) }, retryJitterMs = { 0L })
+        val failure = runCatching { SimklMutationService(client).editReplayDate("{}", scope) }.exceptionOrNull()
+        assertTrue(failure is SimklApiException)
+        assertEquals(1, calls)
+    }
+
     @Test fun `v1 wrong scopes and profile switches never dispatch a date edit`() = runTest {
         var calls = 0
         var connection = SimklAuthorization(scope, "fixture")

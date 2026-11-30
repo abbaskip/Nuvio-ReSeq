@@ -3601,4 +3601,8 @@
     <string name="addon_tracking_consent_install">התקנה</string>
     <string name="addon_tracking_consent_title">תוסף מעקב</string>
     <string name="addon_tracking_consent_unchecked">לא מסומן</string>
+    <string name="audio_downmix_lfe_level">רמת LFE ב-Downmix</string>
+    <string name="audio_downmix_lfe_level_sub">מערבב את ערוץ הסאבוופר (LFE) אל שאר הרמקולים במקום להשמיט אותו. רק לפריסות ללא LFE, כמו 2.0.</string>
+    <string name="audio_downmix_lfe_level_desc">בשימוש כשלפריסת ה-Downmix אין ערוץ LFE. חל מההפעלה הבאה.</string>
+    <string name="audio_downmix_lfe_level_off">כבוי</string>
 </resources>

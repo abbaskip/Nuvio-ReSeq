@@ -1009,6 +1009,8 @@ internal fun PlayerRuntimeController.currentPlaybackProgressPercent(): Float {
 }
 
 internal fun PlayerRuntimeController.refreshScrobbleItem() {
+    firstScrobblePercent = null
+    trackerPlaybackId = System.nanoTime()
     currentScrobbleItem = buildScrobbleItem()
     hasSentScrobbleStartForCurrentItem = false
     hasRequestedScrobbleStartForCurrentItem = false
@@ -1040,10 +1042,14 @@ internal fun PlayerRuntimeController.buildScrobbleItem(): TrackingMediaReference
 }
 
 private fun PlayerRuntimeController.tvdbScrobbleEvent(item: TrackingMediaReference, percent: Double): TrackingScrobbleEvent {
-    val context = currentTvdbContext() ?: return TrackingScrobbleEvent(
-        item.copy(catalog = item.catalog?.copy(providerDefault = navigationArgs.tvdbContextJson == "provider")), percent)
-    return TrackingScrobbleEvent(item.copy(catalog = item.catalog?.copy(tvdbEpisodeIds = context.episodeIds, tvdbContext = context,
-        tvdbCoverageVerified = context.permitsTracking(currentPlaybackDurationMs().takeIf { it > 0 } ?: lastKnownDuration))), percent)
+    val context = currentTvdbContext()
+    val catalog = if (context == null) item.catalog?.copy(providerDefault = navigationArgs.tvdbContextJson == "provider")
+        else item.catalog?.copy(tvdbEpisodeIds = context.episodeIds, tvdbContext = context,
+            tvdbCoverageVerified = context.permitsTracking(currentPlaybackDurationMs().takeIf { it > 0 } ?: lastKnownDuration))
+    return TrackingScrobbleEvent(item.copy(catalog = catalog), percent,
+        contentEndPercent = currentContentEndPercent(),
+        hasPlaybackSession = firstScrobblePercent != null, startProgressPercent = firstScrobblePercent,
+        playbackId = trackerPlaybackId)
 }
 
 private fun PlayerRuntimeController.updateTvdbLiveScrobble(previous: TrackingScrobbleEvent?): TrackingScrobbleEvent? {
@@ -1092,6 +1098,7 @@ internal fun PlayerRuntimeController.emitScrobbleStart() {
     }
 
     hasRequestedScrobbleStartForCurrentItem = true
+    if (firstScrobblePercent == null) firstScrobblePercent = currentProgress.toDouble()
     val requestGeneration = ++scrobbleStartRequestGeneration
     logScrobbleDiagnostic("start_queued", "requestGeneration=$requestGeneration")
     scope.launch {
@@ -1151,7 +1158,7 @@ internal fun PlayerRuntimeController.emitScrobbleStop(progressPercent: Float? = 
 
     val percent = provided ?: currentPlaybackProgressPercent()
     logScrobbleDiagnostic("stop_queued", "progress=$percent")
-    val event = tvdbScrobbleEvent(item, percent.toDouble())
+    val event = tvdbScrobbleEvent(item, percent.toDouble()).copy(sessionless = firstScrobblePercent == null)
     scope.launch(kotlinx.coroutines.NonCancellable) {
         logScrobbleDiagnostic("stop_dispatching", "progress=$percent")
         val failures = trackingScrobbleCoordinator.scrobble(
@@ -1184,7 +1191,7 @@ internal fun PlayerRuntimeController.emitScrobblePause(progressPercent: Float? =
     }
 
     val percent = progressPercent ?: currentPlaybackProgressPercent()
-    if (!shouldSendPauseScrobble(hasRequestedScrobbleStartForCurrentItem, percent)) {
+    if (!shouldSendPauseScrobble(hasRequestedScrobbleStartForCurrentItem, false, percent)) {
         logScrobbleDiagnostic(
             "pause_skipped",
             "reason=policy active=$hasRequestedScrobbleStartForCurrentItem progress=$percent"

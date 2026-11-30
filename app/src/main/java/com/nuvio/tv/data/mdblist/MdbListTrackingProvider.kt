@@ -2,6 +2,7 @@ package com.nuvio.tv.data.mdblist
 
 import android.util.Log
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.tracking.TRACKING_COMPLETION_BAR_PERCENT
 import com.nuvio.tv.core.tracking.TRACKING_SCROBBLE_DIAGNOSTIC_TAG
 import com.nuvio.tv.core.tracking.TrackingCapability
 import com.nuvio.tv.core.tracking.TrackingHistoryItem
@@ -54,6 +55,13 @@ class MdbListTrackingScrobbler @Inject constructor(
 ) : TrackingScrobbler {
     override val providerId = TrackingProviderId.MDBLIST
 
+    /*
+     * MDBList records a watch on a stop at or above the bar. One playback can report more than one
+     * stop when it is interrupted and resumed; the player's run id lets the repeat be dropped
+     * without touching a later, separate viewing.
+     */
+    private val completions = com.nuvio.tv.core.tracking.PlaybackCompletions()
+
     override suspend fun scrobble(action: TrackingScrobbleAction, event: TrackingScrobbleEvent) {
         val scope = sync.currentScope()
         val authenticated = auth.state.value.isAuthenticated
@@ -62,15 +70,20 @@ class MdbListTrackingScrobbler @Inject constructor(
             Log.d(TRACKING_SCROBBLE_DIAGNOSTIC_TAG, "mdblist adapter skipped action=${action.wireValue} reason=not_authenticated")
             return
         }
+        val completesPlayback = event.allowCompletion && action == TrackingScrobbleAction.STOP &&
+            event.progressPercent >= TRACKING_COMPLETION_BAR_PERCENT
         sync.ensureLoaded()
-        try {
+        suspend fun write(): Boolean {
+            return try {
             val media = episodeMappings.toMdbListNumbering(event.media, sync.currentProjection().mediaIndex)
-            if (sync.currentScope() != scope) return
+            if (sync.currentScope() != scope) return false
             service.scrobble(scope, action, event.copy(media = media))
         } catch (error: Throwable) {
             Log.w(TRACKING_SCROBBLE_DIAGNOSTIC_TAG, "mdblist adapter failed action=${action.wireValue} error=${error.javaClass.simpleName}:${error.message} ${event.scrobbleDiagnosticSummary()}", error)
             throw error
         }
+        }
+        if (completesPlayback) completions.record(event, ::write) else write()
         Log.d(TRACKING_SCROBBLE_DIAGNOSTIC_TAG, "mdblist adapter complete action=${action.wireValue} ${event.scrobbleDiagnosticSummary()}")
     }
 }

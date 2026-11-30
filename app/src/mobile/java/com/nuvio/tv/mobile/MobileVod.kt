@@ -100,7 +100,9 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
                 PlayerPreference.EXTERNAL -> vm.launchExternalPlayer(prepared, url, startFromBeginning = fromBeginning, context = context)
                 PlayerPreference.ASK_EVERY_TIME -> choice = prepared
                 PlayerPreference.INTERNAL -> {
-                    vm.onInternalPlayerLaunching(url)
+                    val resumePercent = if (fromBeginning) 0.0 else
+                        (vm.watchProgress.value?.progressPercentage ?: 0f) * 100.0
+                    vm.onInternalPlayerLaunching(prepared, resumePercent)
                     play(target.player(url, prepared, fromBeginning = fromBeginning))
                 }
                 null -> message = "Player preferences are loading. Try this source again."

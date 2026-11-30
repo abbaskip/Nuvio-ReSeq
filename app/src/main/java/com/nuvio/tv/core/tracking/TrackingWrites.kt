@@ -49,7 +49,12 @@ data class TrackingHistoryItem(
 data class TrackingScrobbleEvent(
     val media: TrackingMediaReference,
     val progressPercent: Double,
-    val allowCompletion: Boolean = true
+    val allowCompletion: Boolean = true,
+    val contentEndPercent: Double? = null,
+    val sessionless: Boolean = false,
+    val hasPlaybackSession: Boolean = false,
+    val startProgressPercent: Double? = null,
+    val playbackId: Long = 0L
 )
 
 data class TrackingMutationResult(
@@ -106,8 +111,11 @@ interface TrackingHistoryWriter {
 
 interface TrackingScrobbler {
     val providerId: TrackingProviderId
+    val acceptsSessionlessScrobbles: Boolean get() = false
+    suspend fun needsPlaybackPreparation(): Boolean = false
     val seekScrobblePolicy: TrackingSeekScrobblePolicy
         get() = TrackingSeekScrobblePolicy.NONE
 
     suspend fun scrobble(action: TrackingScrobbleAction, event: TrackingScrobbleEvent)
+    suspend fun preparePlayback(media: TrackingMediaReference, progressPercent: Double = 0.0) = Unit
 }

@@ -46,7 +46,10 @@ data class WatchProgress(
     /** Local undo identity, never included in tracker scrobble/history payloads. */
     val deviceWatchEventId: String? = null,
     /** Read-only native timeline percentage for CW's pre-translation minimum. */
-    val nativeProgressPercent: Float? = null
+    val nativeProgressPercent: Float? = null,
+    /** A provider's open playback position is distinct from its verified history. */
+    val isProviderPlaybackPosition: Boolean = false,
+    @Transient val rewatchRun: com.nuvio.tv.core.tracking.RewatchRunPosition? = null
 ) : TrackingAttributedItem {
     override val trackingContentId: String
         get() = contentId
@@ -82,13 +85,14 @@ data class WatchProgress(
     /**
      * Returns true if the content has been watched past the threshold (default 90%)
      */
-    fun isCompleted(threshold: Float = completionThreshold()): Boolean = tvdbCoverageVerified != false && progressPercentage >= threshold
+    fun isCompleted(threshold: Float = completionThreshold()): Boolean =
+        !isProviderPlaybackPosition && tvdbCoverageVerified != false && progressPercentage >= threshold
 
     /**
      * Returns true if the content has been started but not completed
      */
     fun isInProgress(startThreshold: Float = STARTED_THRESHOLD, endThreshold: Float = completionThreshold()): Boolean =
-        progressPercentage >= startThreshold && (progressPercentage < endThreshold || tvdbCoverageVerified == false)
+        progressPercentage >= startThreshold && !isCompleted(endThreshold)
 
     fun hasRemovableEpisodePause(): Boolean = season != null && episode != null &&
         progressPercentage > 0f && progressPercentage < 1f && !isCompleted()

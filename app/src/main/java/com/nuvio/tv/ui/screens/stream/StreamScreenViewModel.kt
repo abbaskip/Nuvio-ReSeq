@@ -1741,8 +1741,9 @@ class StreamScreenViewModel @Inject constructor(
     /** The mobile transfer service owns the prepared local session until its file copy finishes. */
     fun handoffToDownload(url: String?) = pendingUsenetPlayback.handoff(url)
 
-    fun onInternalPlayerLaunching(url: String?) {
-        pendingUsenetPlayback.handoff(url)
+    suspend fun onInternalPlayerLaunching(info: StreamPlaybackInfo, resumePercent: Double) {
+        buildScrobbleItem(info)?.let { trackingScrobbleCoordinator.preparePlayback(it, resumePercent) }
+        pendingUsenetPlayback.handoff(info.url)
         streamRepository.setLocalPluginSearchPaused(true)
         updateUiStateIfChanged {
             it.copy(showDirectAutoPlayOverlay = false, directAutoPlayMessage = null)

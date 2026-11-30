@@ -208,7 +208,7 @@ fun StreamScreen(
     fun launchInternalPlayer(playbackInfo: StreamPlaybackInfo) {
         scope.coroutineLaunch {
             val prepared = viewModel.attachTvdbContext(playbackInfo)
-            viewModel.onInternalPlayerLaunching(prepared.url)
+            viewModel.onInternalPlayerLaunching(prepared, (resumePercent ?: 0f) * 100.0)
             onStreamSelected(prepared)
         }
     }
@@ -280,7 +280,7 @@ fun StreamScreen(
                 else -> {
                     scope.coroutineLaunch {
                         val prepared = viewModel.attachTvdbContext(playbackInfo)
-                        viewModel.onInternalPlayerLaunching(prepared.url)
+                        viewModel.onInternalPlayerLaunching(prepared, (resumePercent ?: 0f) * 100.0)
                         onAutoPlayResolved(prepared)
                     }
                 }
@@ -378,7 +378,7 @@ fun StreamScreen(
                 }
                 else -> {
                     val prepared = viewModel.attachTvdbContext(playbackInfo)
-                    viewModel.onInternalPlayerLaunching(prepared.url)
+                    viewModel.onInternalPlayerLaunching(prepared, (resumePercent ?: 0f) * 100.0)
                     onAutoPlayResolved(prepared)
                     viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
                 }

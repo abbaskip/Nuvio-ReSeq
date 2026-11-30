@@ -92,6 +92,23 @@ class TrackingScrobbleCoordinator @Inject constructor(
         }
     }
 
+    suspend fun preparePlayback(media: TrackingMediaReference, progressPercent: Double = 0.0) {
+        for (scrobbler in providerRegistry.connectedScrobblers()) {
+            try {
+                if (!scrobbler.needsPlaybackPreparation()) continue
+                val event = TrackingScrobbleEvent(media, progressPercent)
+                val request = if (tvdb == null) event else tvdb.scrobbleEvents(
+                    scrobbler.providerId, TrackingScrobbleAction.START, event, progressOnly = true,
+                )?.singleOrNull()?.second
+                if (request != null) scrobbler.preparePlayback(request.media, request.progressPercent)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w("TrackingScrobble", "Could not prepare ${scrobbler.providerId} for playback", error)
+            }
+        }
+    }
+
     private suspend fun dispatch(
         scrobblers: Collection<TrackingScrobbler>,
         action: TrackingScrobbleAction,
@@ -135,7 +152,7 @@ suspend fun dispatchTrackingScrobble(
     action: TrackingScrobbleAction,
     event: TrackingScrobbleEvent
 ): List<TrackingScrobbleFailure> = supervisorScope {
-    scrobblers.map { scrobbler ->
+    scrobblers.filter { !event.sessionless || it.acceptsSessionlessScrobbles }.map { scrobbler ->
         async {
             try {
                 scrobbler.scrobble(action, event)

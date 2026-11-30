@@ -1114,6 +1114,8 @@ private fun isMalformedNextUpSeedContentId(contentId: String?): Boolean {
 
 private fun choosePreferredNextUpSeed(items: List<WatchProgress>, nextUpFromFurthestEpisode: Boolean = true): WatchProgress? {
     if (items.isEmpty()) return null
+    val newest = items.maxBy(WatchProgress::lastWatched)
+    items.firstOrNull { it.rewatchRun != null && it.lastWatched >= newest.lastWatched }?.let { return it }
     val bestRank = items.minOf(::nextUpSeedSourceRank)
     return items
         .asSequence()
@@ -1728,6 +1730,12 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress): Watch
     val meta = resolveMetaForProgress(seed, cwMetaCache) ?: return null
     if (!meta.tvdbOrder) return null
     val videos = meta.videos.map { it.asTvdbVideo() }
+    seed.rewatchRun?.let { run ->
+        val video = run.selectedTvdbAnchor(videos) ?: return null
+        return seed.copy(videoId = video.id, season = video.season, episode = video.episode,
+            tvdbEpisodeId = video.episodeIdentity?.trackingEpisodeId,
+            tvdbEpisodeIds = video.episodeIdentity?.trackingEpisodeIds, tvdbContext = video.tvdbPlaybackContext())
+    }
     val furthest = layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
     val requireCurrentWatch = com.nuvio.tv.BuildConfig.FLAVOR == "mobile" && !furthest &&
         seed.trackingProviderId == "mdblist"
@@ -2062,11 +2070,12 @@ private suspend fun HomeViewModel.findNextUpEpisodeFromMetaSeed(
     val committed = progressFlow.first()
     val watchedTimes = watchProgressRepository.watchedEpisodeTimes(contentId).first()
     val key = season to episode
-    val history = if (key in committed) committed else committed + (key to progress)
+    val replay = progress.rewatchRun != null
+    val history = if (replay) mapOf(key to progress) else if (key in committed) committed else committed + (key to progress)
     val choice = com.nuvio.tv.ui.screens.detail.SeriesNextToWatch(appContext).resolve(
         contentId, progress.contentType, meta.name, meta.videos.map { it.asTvdbVideo() }, meta.tvdbOrder,
-        null, history, if (meta.tvdbOrder) emptySet() else watchedTimes.keys,
-        layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()) { watchedTimes }
+        null, history, if (meta.tvdbOrder || replay) emptySet() else watchedTimes.keys,
+        !replay && layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()) { if (replay) emptyMap() else watchedTimes }
     val shared = meta.videos.firstOrNull { it.id == choice.nextVideoId && it.season == choice.nextSeason &&
         it.episode == choice.nextEpisode && it.available != false }
     // Keep Home's existing unaired release alerts and legacy single-season addon numbering.
@@ -2424,6 +2433,7 @@ internal fun buildNextUpSeedCacheKey(
         append(progress.episode ?: -1)
         append("|unaired=")
         append(showUnairedNextUp)
+        progress.rewatchRun?.let { append("|rewatch=").append(it.markedAtEpochMs) }
         progress.tvdbContext?.let { append("|tvdb=").append(it.storageKey(progress.contentId)) }
         if (progress.excludedNextUpSeasons.isNotEmpty()) {
             append("|excluded=")

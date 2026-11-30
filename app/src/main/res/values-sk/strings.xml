@@ -3573,4 +3573,32 @@
         <item quantity="other">%d klipov</item>
     </plurals>
     <string name="layout_modern_poster_labels_sub">Zobrazovať názov a rok pod plagátmi v riadkoch domovskej obrazovky.</string>
+    <string name="episodes_cd_rewatched">Opakované pozretie</string>
+    <string name="episodes_mark_rewatched">Označiť ako opakované pozretie</string>
+    <string name="episodes_mark_not_rewatched">Zrušiť opakované pozretie</string>
+    <string name="detail_episode_marked_rewatched">Epizóda označená ako opakované pozretie</string>
+    <string name="detail_episode_marked_not_rewatched">Opakované pozretie zrušené</string>
+    <string name="detail_rewatch_too_soon">Simkl nezaznamenal opakované pozretie: epizóda bola pozretá pred menej ako 48 hodinami.</string>
+    <string name="detail_rewatch_not_recorded">Simkl nezaznamenal opakované pozretie.</string>
+    <string name="settings_tracking_completion_title">Hranica pozretia</string>
+    <string name="settings_tracking_completion_subtitle">Percento prehratia potrebné na označenie titulu ako pozretého. Ak sú dostupné značky záverečných titulkov, majú prednosť.</string>
+    <string name="settings_tracking_completion_value">%1$s %%</string>
+    <string name="settings_tracking_rewatch_title">Sledovať opakované pozretia</string>
+    <string name="settings_tracking_rewatch_subtitle">Zaznamenávať opakované pozretia titulov dokončených pred viac ako 2 dňami ako samostatné relácie opakovaného pozretia v Simkl a sledovať aktívne behy v Continue Watching.</string>
+    <string name="settings_tracking_rewatch_dialog_title">Sledovať opakované pozretia</string>
+    <string name="settings_tracking_rewatch_dialog_subtitle">Relácie opakovaného pozretia vyžadujú Simkl PRO alebo VIP a vytvárajú sa len pre tituly, ktoré ste už dokončili.</string>
+    <string name="settings_tracking_rewatch_off">Vypnuté</string>
+    <string name="settings_tracking_rewatch_off_subtitle">Nezaznamenávať opakované pozretia do Simkl ani nezobrazovať aktívne relácie opakovaného pozretia v Continue Watching.</string>
+    <string name="settings_tracking_rewatch_semi">Semi-automaticky</string>
+    <string name="settings_tracking_rewatch_semi_subtitle">Opýta sa raz pred začatím novej relácie opakovaného pozretia. Keď je aktívna, zvyšné epizódy v behu sa zaznamenajú automaticky.</string>
+    <string name="settings_tracking_rewatch_automatic">Automaticky</string>
+    <string name="settings_tracking_rewatch_automatic_subtitle">Automaticky začať reláciu opakovaného pozretia a zaznamenať opakované pozretia vždy, keď prehráte dokončený titul.</string>
+    <string name="settings_tracking_rewatch_pro_title">Zaznamenávanie opakovaných pozretí vyžaduje Simkl PRO alebo VIP.</string>
+    <string name="settings_tracking_rewatch_pro_description">Simkl zaznamenáva opakované pozretia len pre účty Pro alebo VIP. Relácie, ktoré už na účte Simkl máte, tam ostanú aj po zmene plánu.</string>
+    <string name="settings_tracking_rewatch_pro_upgrade">Prejsť na Pro</string>
+    <string name="settings_tracking_rewatch_pro_not_now">Teraz nie</string>
+    <string name="rewatch_prompt_title">Tento titul ste už dokončili.</string>
+    <string name="rewatch_prompt_subtitle">Začať reláciu opakovaného pozretia v Simkl?</string>
+    <string name="rewatch_prompt_confirm">Áno</string>
+    <string name="rewatch_prompt_dismiss">Nie</string>
 </resources>

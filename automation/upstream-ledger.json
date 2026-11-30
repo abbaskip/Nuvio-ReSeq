@@ -3263,40 +3263,80 @@
       "base": "71ad4a3e6a1c0caba7143fc8ff75540b81270336"
     },
     "aaf8ed3508ed626d5919c92a3202c9b76efc5979": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Review together: non-series watched actions and pending external-provider marks alter watched-source reconciliation. Adapt to ReSeq TVDB identity, source switching and custom content types; exercise marks, unmarks, profile switching and native trackers before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Adapted in 29bccbda4 for single-video add-on watched actions and dated marking in TV and mobile while retaining Live TV exclusions, TV Mix actions and series TVDB eligibility. Full candidate validation pending.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Review together: non-series watched actions and pending external-provider marks alter watched-source reconciliation. Adapt to ReSeq TVDB identity, source switching and custom content types; exercise marks, unmarks, profile switching and native trackers before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/ContentType.kt": "100644 blob 976cae5e24fc92a0384abf4a681f4f180d4ec3b1",
+        "app/src/main/java/com/nuvio/tv/domain/model/Meta.kt": "100644 blob 4b8266ee0994e0200b626f7e3b72dea5d5681cbf",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsController.kt": "100644 blob 69b556eb2cf791f7fadf51ac63283d792a0db021",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsDialog.kt": "100644 blob 72f52afec1476c4665aa66d32cf44f3684b7ad5e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/collection/FolderDetailViewModel.kt": "100644 blob 605e0dac3a743d4ca0e8b1ce17332abb089be847",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/HeroSection.kt": "100644 blob df87adb635689056cea34921eb5a8a06b5e98966",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 2ecca7c8f473c9644fe40e74935c90f14d138077",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob f920ae3777122fc3f27afc6cc81b7232de367aa1",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 4aa80886cc421bf00f861393dcd39be437b1956b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelLibraryActions.kt": "100644 blob e4155e2190df1bcaf5c1844ab6c138179f82aaff",
+        "app/src/test/java/com/nuvio/tv/domain/model/WatchedAsOneItemTest.kt": "100644 blob e7348d528ef130a3bf88989d151ad226a8f5964e",
+        "app/src/test/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsControllerWatchedTest.kt": "100644 blob 3f79c4b8c3427c984370fdb091685d49543687eb",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomePosterWatchedTest.kt": "100644 blob 49c88ee4714340337458acd5c1bfaa8c21bca2cb"
+      },
+      "reviewed_head": "fd25f3dd52f90ce7c83a8869ea7750c1a46ff61b"
     },
     "bd09e354f86d9e516f5b690d365727b013a4ed8b": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Review together: non-series watched actions and pending external-provider marks alter watched-source reconciliation. Adapt to ReSeq TVDB identity, source switching and custom content types; exercise marks, unmarks, profile switching and native trackers before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Adapted in fd25f3dd5 to keep local single-item marks until the selected profile provider confirms the item. Uses ReSeq profile-bound completion history and preserves TVDB canonical writes and cached profile decoding. Full candidate validation pending.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Review together: non-series watched actions and pending external-provider marks alter watched-source reconciliation. Adapt to ReSeq TVDB identity, source switching and custom content types; exercise marks, unmarks, profile switching and native trackers before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingProgressProvider.kt": "100644 blob ca7bd22b35fe883cf842f91aa52c58c0b8a1c6e2",
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7182d1f62946be2216299f676d1df202b5c08282",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedItemsPreferences.kt": "100644 blob d60d24487677d5261ae8e16d2a1bc81d4388416e",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob f3714db10b60b2f408273ceeeb3f24697adde0c8",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProgressProvider.kt": "100644 blob 34c1dadcf1e9bcdfdccdc0dadb84b0479a36ce0d",
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 5941115024fc1fc32049de8a0277955bfcf64df6",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourcePendingMarksTest.kt": "100644 blob e3733a617423777d4cd40fc0396d9d8a7d971bd1",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedItemsPendingProviderMarksTest.kt": "100644 blob 106b36725527ba7c07b079b24ea27c3fff94513d",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProviderMarksTest.kt": "100644 blob 53cf6ddff2d83a5dda4b762a18b2f5f6e925400a"
+      },
+      "reviewed_head": "fd25f3dd52f90ce7c83a8869ea7750c1a46ff61b"
     },
     "3e21b7a2c80935b134541730cb5441ac30d6e1ae": {
       "outcome": "equivalent",
@@ -5681,9 +5721,19 @@
     },
     "362b911407f7136f3dcd4bf856b5052f0b26f491": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Remove minBufferMs ceiling from back buffer duration in performance mode.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Kept NuvioExoPlayerPerformanceHelper.kt. Compared every added, modified and removed path in 362b91140 against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Remove minBufferMs ceiling from back buffer duration in performance mode.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioExoPlayerPerformanceHelper.kt": "100644 blob 4688e43194908e825dbac3da0d9abc267055a6e2"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "48557a8940d57da17dd038f7c80fc7d35021ddc8": {
       "outcome": "equivalent",
@@ -5723,15 +5773,35 @@
     },
     "e4afd2e3dd82176f3cd1d9306d42803928fa078f": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(profile): keep avatar picker focus overrides on the start side in RTL.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Kept AvatarPickerGrid.kt. Compared every added, modified and removed path in e4afd2e3d against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(profile): keep avatar picker focus overrides on the start side in RTL.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/AvatarPickerGrid.kt": "100644 blob b82a395708de731eeaa23f2045815a6688bdd51d"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "35157436e10c9ba26680d8edd89141f39f63ad07": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(profile): link the side panel to the avatar grid on the end side in RTL.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Kept ProfileSelectionScreen.kt. Compared every added, modified and removed path in 35157436e against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: fix(profile): link the side panel to the avatar grid on the end side in RTL.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/profile/ProfileSelectionScreen.kt": "100644 blob d545855d01af7c2180fb8d82ab2673bbefb4beae"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "1391e6bdc2f27547c63dea28f92b272f8487645b": {
       "outcome": "equivalent",
@@ -5783,9 +5853,20 @@
     },
     "9723270ac5c5f36bc4b97441dedebb7ae0eec3c0": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Pick any trailer caption when the preferred subtitle language is none.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Kept TrailerPlaybackSource.kt, TrailerSubtitleTest.kt. Compared every added, modified and removed path in 9723270ac against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Pick any trailer caption when the preferred subtitle language is none.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/trailer/TrailerPlaybackSource.kt": "100644 blob 298d7e2784ed5421a0aeb18fc7ea1b797b3f987d",
+        "app/src/test/java/com/nuvio/tv/data/trailer/TrailerSubtitleTest.kt": "100644 blob b52b9d3892ab976051a4702576c69b3574ed1d0b"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "7f4e21436cff671583569f9a55897fd0ca59da94": {
       "outcome": "equivalent",
@@ -6419,9 +6500,19 @@
     },
     "1935dc4cfa6f63bdca051960aa2f830ac9e31b42": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Discard recognition results from a forgotten audio track or stream.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Kept AsrSyncEngine.kt. Compared every added, modified and removed path in 1935dc4cf against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Discard recognition results from a forgotten audio track or stream.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/asr/AsrSyncEngine.kt": "100644 blob 518c1dddf064997fe1bfbcb7add0285d94d94bef"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "27ece104aa938bc6f7769475088b8a7d8260acf5": {
       "outcome": "equivalent",
@@ -6509,21 +6600,54 @@
     },
     "86f3220ef4df806268acedf21b774167c2120e34": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Place speech-activity syncs 100 ms earlier.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Kept SubtitleAudioAligner.kt. Compared every added, modified and removed path in 86f3220ef against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Place speech-activity syncs 100 ms earlier.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/SubtitleAudioAligner.kt": "100644 blob 8d2d1dffe7a79128b301ce8bfa510bdf1f68421a"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "b207161b980529d16ab8cb09f16b9f9072ba8757": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Download the ORT speech model from the NuvioMedia speech-models mirror.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Kept audio_sync_NOTICE.md, AsrModel.kt. Compared every added, modified and removed path in b207161b9 against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Download the ORT speech model from the NuvioMedia speech-models mirror.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/assets/licenses/audio_sync_NOTICE.md": "100644 blob 01a4ec7b926af16e45f76d09060599f98bde78fe",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/audiosync/asr/AsrModel.kt": "100644 blob 36010a9bf66e6adb8f962eb539a4fde826dcc978"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "9a823204ba8b7866a222ecae4046d589fa10bb09": {
       "outcome": "equivalent",
-      "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Pick audio sampling from a dialog and reword the audio sync settings.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      "reason": "Kept AudioSyncSettingsItems.kt, audio_sync_strings.xml, audio_sync_strings.xml. Compared every added, modified and removed path in 9a823204b against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Final cumulative beta.3 implementation already shipped in current RC3/RC3.1, including this intermediate source change or its final reviewed adaptation: Pick audio sampling from a dialog and reword the audio sync settings.  Evidence: released ancestry through dbe32e250/f980a67a0/bed68e9ec to ba3a28278, docs/UPSTREAM_BETA3_INTEGRATION.md, and reviews/beta3-source-correspondence.json (91 identical of 142 main/test paths, 51 ReSeq-adapted paths). Do not replay intermediate patches or replace ReSeq adaptations. Existing historical declines remain separate and unchanged. No new validation inferred from old reports.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/AudioSyncSettingsItems.kt": "100644 blob fd53d8e330fdf1c8618e8e4165052127a712a9ce",
+        "app/src/main/res/values-pl/audio_sync_strings.xml": "100644 blob fca1badcfb8b8bbdd470a32017cd1f527dacf329",
+        "app/src/main/res/values/audio_sync_strings.xml": "100644 blob 3571020f75c31a5fbd41bc1abf8122abba72a58a"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "c66bafc3c42996bbd8cbc6c620108bc21106959d": {
       "outcome": "equivalent",
@@ -7245,10 +7369,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "eef42e1731c83bff61436822fc71c58c97a73dd2": {
-      "outcome": "held",
-      "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Kept NntpProviderTesterTest.kt. Compared every added, modified and removed path in eef42e173 against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream Usenet series uses a separate engine and settings. ReSeq already supports NNTP, seek, archives and mobile casting; evaluate additive behaviour without duplicating configuration or regressing existing playback.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/core/usenet/NntpProviderTesterTest.kt": "100644 blob 315e60cc575a93fe6405c0129aa077483a4364de"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "7d602f9fddf180381518046584beb314d0ad5d65": {
       "outcome": "irrelevant",
@@ -8243,10 +8377,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "d4d07ab8a94f2a7dbd886d69cfbc3e0b15b97586": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Kept SimklSyncRepositoryStorageTest.kt. Compared every added, modified and removed path in d4d07ab8a against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklSyncRepositoryStorageTest.kt": "100644 blob 3df2b7bf334ac1ae0bc6b4dc7427424d31b82d27"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "2fd6e46950a8b899de1b6a83c88a7e4a6534597d": {
       "outcome": "held",
@@ -8374,10 +8518,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "b221fe2aaf22c14ebd8063659c2728809cfae4fd": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Kept SimklTrackingScrobblerTest.kt. Compared every added, modified and removed path in b221fe2aa against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklTrackingScrobblerTest.kt": "100644 blob 1f55c061bf4a37337a6a4eb891a4aea2aa8452dd"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "2577ee27c9845fb67ee48b8af1a9631ec361020a": {
       "outcome": "held",
@@ -8386,10 +8540,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "2150c9ee9121c33c9cc6898de27f67fe2b258af1": {
-      "outcome": "held",
-      "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Kept MdbListTrackingScrobblerTest.kt. Compared every added, modified and removed path in 2150c9ee9 against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Rewatch/session series overlaps ReSeq canonical episode identities, per-tracker completion policy and offline watch receipts. Compare final aggregate and exercise first watches, rewatches and profile changes before enabling.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListTrackingScrobblerTest.kt": "100644 blob 81073e5b382b662f07e830e1da0ba8b46a61e293"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "5811f6022c7f11be624f9f152f699f477538f5fe": {
       "outcome": "held",
@@ -8821,10 +8985,20 @@
       "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
     },
     "383bfbd09539415438210b6305bff8793cda84e5": {
-      "outcome": "held",
-      "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      "outcome": "equivalent",
+      "reason": "Kept usenet_ranking.xml. Compared every added, modified and removed path in 383bfbd09 against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Locale delta requires key-level comparison to adapted ReSeq terminology and supported source strings. Avoid replacing whole locale resources.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-iw/usenet_ranking.xml": "100644 blob af1155c6635d116db2dcb822876c549ceade7255"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     },
     "16021a0beda5bb3a4e2f04053a392a2f3a59d453": {
       "outcome": "held",
@@ -9342,6 +9516,52 @@
         "app/src/main/res/values-hu/strings_servers.xml": "100644 blob 99aabde82a8898e4789ebabd5b42d8231e3d00f9"
       },
       "reviewed_head": "25c21156242423d57f1b7a4bf77aec1995a1d700"
+    },
+    "e448661e142dac26ca1c684d5acff8934d58f26b": {
+      "outcome": "equivalent",
+      "reason": "Kept nuvio-libass-release.aar, SubtitleCharsetDetector.kt, NuvioAssMatroskaExtractor.kt. Compared every added, modified and removed path in e448661e1 against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/libs/nuvio-libass-release.aar": "100644 blob 3ee8a391dce0cb16f27fc99c9e2170531b36b41e",
+        "app/src/main/java/com/nuvio/tv/core/player/SubtitleCharsetDetector.kt": "100644 blob a17abdf025e0a52e5fa6e18a63ea25b0c6400fab",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioAssMatroskaExtractor.kt": "100644 blob 6afdfefc5ee360a359651d8db6b22239737b503e"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
+    },
+    "a356cad129acc1a2f5e37b8c2104f22ab81814fc": {
+      "outcome": "equivalent",
+      "reason": "Kept AddonManagerFocusRestorationTest.kt, TvReorderList.kt, TvReorderListLayoutTest.kt. Compared every added, modified and removed path in a356cad12 against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/addon/AddonManagerFocusRestorationTest.kt": "100644 blob e9ed9af603e97224bbdd5602988b6c9b8a708f65",
+        "app/src/main/java/com/nuvio/tv/ui/components/TvReorderList.kt": "100644 blob f6a3d33d57a229af07e4ba39cbfcfaf66e3c9696",
+        "app/src/test/java/com/nuvio/tv/ui/components/TvReorderListLayoutTest.kt": "100644 blob c827055a4fc459cbb97f16942f6e8c030f0e53f6"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
+    },
+    "91c72eed4753e9fd74c4e13a4e9aad4ffec6e5a3": {
+      "outcome": "equivalent",
+      "reason": "Kept HeroCarousel.kt. Compared every added, modified and removed path in 91c72eed4 against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt": "100644 blob 501f3b9da2f00e54f671f5f12601881d51e3e73c"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
+    },
+    "58983d2ed9b2d4518709026b8f515358afc0d874": {
+      "outcome": "equivalent",
+      "reason": "Kept SearchDiscoverSection.kt, RtlKeyUtils.kt, RtlKeyUtilsTest.kt. Compared every added, modified and removed path in 58983d2ed against the combined ReSeq tree; file contents and modes match exactly. The requested upstream change is already present and replay would duplicate it.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchDiscoverSection.kt": "100644 blob ceafe5ef9c3e44d0e04a013266b1108861063c27",
+        "app/src/main/java/com/nuvio/tv/ui/util/RtlKeyUtils.kt": "100644 blob 549a2f7fd0c93ef7674f041a75b9a7e4ef63a0ab",
+        "app/src/test/java/com/nuvio/tv/ui/util/RtlKeyUtilsTest.kt": "100644 blob d5dc972a6bee6c9089820b58b7c1dd52d27e6920"
+      },
+      "reviewed_head": "29bccbda49e268547cb4653f6e96271269981579"
     }
   }
 }

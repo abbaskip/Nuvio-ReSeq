@@ -43,9 +43,13 @@ fun SimklSyncSnapshot.toSimklWatchedProjection(): SimklWatchedProjection {
         val confirmed = editedReplays[entry.stableKey()].orEmpty()
         entry.seasons.forEach { season ->
             season.episodes.forEach episodeLoop@ { episode ->
-                val seasonNumber = episode.tvdb?.season ?: season.number ?: return@episodeLoop
-                val episodeNumber = episode.tvdb?.episode ?: episode.number ?: return@episodeLoop
                 val episodeWatchedAt = parseSimklUtcEpochMs(episode.watchedAt) ?: return@episodeLoop
+                val replay = confirmed.firstOrNull { it.watchedAt == episodeWatchedAt && it.season == season.number &&
+                    it.episode == episode.number && it.tvdbId == episode.ids?.tvdbId }
+                // A flat anime history row can omit both season and TVDB coordinates.
+                // Recover its playback position only after the original episode and date match.
+                val seasonNumber = episode.tvdb?.season ?: season.number ?: replay?.playbackSeason ?: return@episodeLoop
+                val episodeNumber = episode.tvdb?.episode ?: replay?.playbackEpisode ?: episode.number ?: return@episodeLoop
                 hasEpisodeHistory = true
                 watchedItems += entry.toWatchedItem(
                     contentId,
@@ -57,9 +61,7 @@ fun SimklSyncSnapshot.toSimklWatchedProjection(): SimklWatchedProjection {
                     episodeNumber,
                     episode.ids?.tvdbId
                 ).let { item ->
-                    if (confirmed.any { it.watchedAt == episodeWatchedAt && it.season == season.number &&
-                            it.episode == episode.number && it.tvdbId == episode.ids?.tvdbId })
-                        item.copy(confirmedProviderReplay = true) else item
+                    if (replay != null) item.copy(confirmedProviderReplay = true) else item
                 }
             }
         }

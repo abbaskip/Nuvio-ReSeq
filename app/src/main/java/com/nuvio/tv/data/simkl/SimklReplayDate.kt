@@ -5,7 +5,10 @@ import kotlinx.serialization.json.*
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class SimklDatedReplay(val season: Int?, val episode: Int, val tvdbId: Long?, val watchedAt: Long)
+data class SimklDatedReplay(
+    val season: Int?, val episode: Int, val tvdbId: Long?, val watchedAt: Long,
+    val playbackSeason: Int? = null, val playbackEpisode: Int? = null
+)
 
 internal data class SimklReplayDateEdit(val titleKey: String, val receipt: SimklDatedReplay, val body: String)
 
@@ -16,7 +19,12 @@ internal fun SimklSyncSnapshot.canonicalReplayDateEdit(media: TrackingMediaRefer
         val ids = candidate.media?.toTrackingExternalIds() ?: return@singleOrNull false
         !candidate.isRewatch && !candidate.isMovieEntry() &&
             (media.ids.simkl == null || ids.simkl == null || media.ids.simkl == ids.simkl) &&
-            ids.sharesIdentityWith(media.ids)
+            ids.sharesIdentityWith(media.ids) &&
+            // Simkl can split an anime into titles with the same series-level IMDb ID.
+            // Only a verified TVDB episode can disambiguate those titles.
+            (target.tvdbId == null || candidate.seasons.any { season ->
+                season.episodes.any { it.ids?.tvdbId == target.tvdbId }
+            })
     } ?: return null
     val ids = entry.media?.toTrackingExternalIds()?.toSimklJsonObjectOrNull() ?: return null
     val row = entry.seasons.asSequence().flatMap { season ->
@@ -44,8 +52,10 @@ internal fun SimklSyncSnapshot.canonicalReplayDateEdit(media: TrackingMediaRefer
     val body = buildJsonObject {
         put(if (entry.mediaType == SimklMediaType.ANIME) "anime" else "shows", buildJsonArray { add(title) })
     }.toString()
+    val flatAnime = row.first == null && entry.mediaType == SimklMediaType.ANIME
     return SimklReplayDateEdit(entry.stableKey() ?: return null,
-        SimklDatedReplay(row.first, number, row.second.ids?.tvdbId, canonicalTime), body)
+        SimklDatedReplay(row.first, number, row.second.ids?.tvdbId, canonicalTime,
+            if (flatAnime) target.season ?: 1 else null, if (flatAnime) target.number else null), body)
 }
 
 /** A 201 can report a refusal or a partial update. One request represents exactly one episode. */

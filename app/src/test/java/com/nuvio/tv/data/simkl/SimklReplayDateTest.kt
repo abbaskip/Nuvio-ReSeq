@@ -47,6 +47,37 @@ class SimklReplayDateTest {
         assertFalse(confirmed("{}"))
     }
 
+    @Test fun `shared anime series ID edits only the title containing the verified TVDB episode`() {
+        fun part(simkl: Int, tvdb: Long) = SimklLibraryEntry(mediaType = SimklMediaType.ANIME,
+            show = SimklMedia(ids = mapOf("imdb" to JsonPrimitive("tt1234567"), "simkl" to JsonPrimitive(simkl))),
+            seasons = listOf(SimklSeason(null, listOf(SimklEpisode(1, "2026-01-01T00:00:00Z", ids = SimklEpisodeIds(tvdb))))))
+        val first = part(20, 100)
+        val second = part(30, 200)
+        val snapshot = SimklSyncSnapshot(entries = listOf(first, second))
+        val media = TrackingMediaReference(kind = TrackingMediaKind.ANIME, ids = TrackingExternalIds(imdb = "tt1234567"),
+            episode = TrackingEpisode(2, 1, tvdbId = 200))
+        val at = java.time.Instant.parse("2026-01-03T00:00:00Z").toEpochMilli()
+        val edit = requireNotNull(snapshot.canonicalReplayDateEdit(media, at))
+        assertEquals(second.stableKey(), edit.titleKey)
+        val title = Json.parseToJsonElement(edit.body).jsonObject.getValue("anime").jsonArray.single().jsonObject
+        assertEquals(30, title.getValue("ids").jsonObject.getValue("simkl").jsonPrimitive.int)
+        assertEquals(1, title.getValue("episodes").jsonArray.single().jsonObject.getValue("number").jsonPrimitive.int)
+        val readBack = second.copy(seasons = listOf(SimklSeason(null,
+            listOf(SimklEpisode(1, "2026-01-03T00:00:00Z", ids = SimklEpisodeIds(200))))))
+        val confirmed = snapshot.copy(entries = listOf(first, readBack),
+            editedReplays = mapOf(edit.titleKey to listOf(edit.receipt)))
+        for (furthest in listOf(false, true)) {
+            val anchor = SimklSnapshotProjection.create(confirmed).nextUp(furthest).single()
+            assertTrue(anchor.confirmedProviderReplay)
+            assertEquals(2, anchor.season)
+            assertEquals(1, anchor.episode)
+        }
+        assertFalse(snapshot.copy(editedReplays = confirmed.editedReplays)
+            .toSimklWatchedProjection().items.any { it.confirmedProviderReplay })
+        assertNull(snapshot.canonicalReplayDateEdit(media.copy(episode = TrackingEpisode(1, 1)), at))
+        assertNull(snapshot.copy(entries = listOf(part(20, 200), second)).canonicalReplayDateEdit(media, at))
+    }
+
     @Test fun `only the exact read back date overrides furthest and survives a stored snapshot`() {
         val original = "2026-01-01T00:00:00Z"
         val edited = "2026-01-02T18:00:00Z"

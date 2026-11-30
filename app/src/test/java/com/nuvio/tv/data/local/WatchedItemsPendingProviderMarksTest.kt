@@ -71,6 +71,16 @@ class WatchedItemsPendingProviderMarksTest {
         // A Nuvio sync snapshot that no longer has it, taken after it was pushed.
         preferences.replaceWithRemoteItems(remoteItems = emptyList(), lastSuccessfulPushMs = 100L, profileId = 1)
 
+        preferences.markAsWatched(item(VIDEO), profileId = 1)
+        assertEquals(emptySet<String>(), preferences.observePendingProviderMarks(1).first())
+    }
+
+    @Test
+    fun `a later remote upsert does not revive an earlier deleted pending mark`() = runTest {
+        val preferences = harness()
+        preferences.markAsWatched(item(VIDEO), profileId = 1, pendingProviderMark = true)
+        preferences.applyRemoteChanges(emptyList(), listOf(Triple(VIDEO, null, null)), profileId = 1)
+        preferences.applyRemoteChanges(listOf(item(VIDEO)), emptyList(), profileId = 1)
         assertEquals(emptySet<String>(), preferences.observePendingProviderMarks(1).first())
     }
 

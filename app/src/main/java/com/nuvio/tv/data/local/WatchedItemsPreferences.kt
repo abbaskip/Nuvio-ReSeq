@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
 import com.google.gson.Gson
@@ -151,6 +152,13 @@ class WatchedItemsPreferences @Inject constructor(
         if (pending.isEmpty()) return emptySet()
         val storedKeys = preferences[watchedItemsKey].orEmpty().mapTo(HashSet(), ::extractWatchedItemKey)
         return pending.filterTo(linkedSetOf()) { contentId -> buildWatchedKey(contentId, null, null) in storedKeys }
+    }
+
+    private fun MutablePreferences.reconcilePendingMarks(watchedKeys: Set<Triple<String, Int?, Int?>>) {
+        val pending = this[pendingProviderMarksKey].orEmpty()
+        if (pending.isEmpty()) return
+        val retained = pending.filterTo(mutableSetOf()) { Triple(it, null, null) in watchedKeys }
+        if (retained.size != pending.size) this[pendingProviderMarksKey] = retained
     }
 
     fun isWatched(contentId: String, season: Int? = null, episode: Int? = null): Flow<Boolean> {
@@ -330,6 +338,7 @@ class WatchedItemsPreferences @Inject constructor(
                 .map { gson.toJson(it) }
                 .toSet()
             afterCount = itemsByKey.size
+            preferences.reconcilePendingMarks(itemsByKey.keys)
         }
         Log.d(TAG, "applyRemoteChanges: profile=$profileId before=$beforeCount after=$afterCount upserts=${upserts.size} deletes=${deletes.size}")
     }
@@ -370,6 +379,7 @@ class WatchedItemsPreferences @Inject constructor(
             preferences[watchedItemsKey] = deduped.values
                 .map { gson.toJson(it) }
                 .toSet()
+            preferences.reconcilePendingMarks(deduped.keys)
             Log.d(TAG, "replaceWithRemoteItems: profile=$profileId stored=${deduped.size} preservedLocal=$preservedLocalItems")
         }
         return preservedLocalItems

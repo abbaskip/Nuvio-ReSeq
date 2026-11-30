@@ -12,6 +12,12 @@ jobs:
           repository: NuvioMedia/nuvio-usenet-engine
           ref: 1f64198502f8455da0a2f885f1b58e43b5c3a3da
           persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: 6aa54a3c9ceed6489a3923178a636df7834f3175
+          path: .reseq-fixtures
+          sparse-checkout: native/usenet/tests
+          persist-credentials: false
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -19,6 +25,8 @@ jobs:
       - name: Prepare dependencies and record the source revision
         run: |
           test "$(git rev-parse HEAD)" = 1f64198502f8455da0a2f885f1b58e43b5c3a3da
+          test "$(git -C .reseq-fixtures rev-parse HEAD)" = 6aa54a3c9ceed6489a3923178a636df7834f3175
+          cp .reseq-fixtures/native/usenet/tests/retained_readers_test.go internal/engine/reseq_retained_readers_test.go
           go mod download
       - name: Run the engine and provider-pool suites with race detection
         env:
@@ -26,7 +34,7 @@ jobs:
           GOTOOLCHAIN: local
         run: |
           set -o pipefail
-          go test -race -json ./internal/engine github.com/javi11/nntppool/v4 -timeout 9m | tee "$RUNNER_TEMP/engine-tests.jsonl"
+          go test -race -json ./... github.com/javi11/nntppool/v4 -timeout 9m | tee "$RUNNER_TEMP/engine-tests.jsonl"
       - name: Preserve individual host fixture results
         if: always()
         uses: actions/upload-artifact@v6

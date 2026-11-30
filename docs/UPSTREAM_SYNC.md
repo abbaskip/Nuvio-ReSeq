@@ -63,8 +63,8 @@ Each job uses the Android TV profile and fixture-only backend settings. A change
    changed paths, merge resolutions and dependencies. Classify fixes, security,
    performance, new features, dependency/API and architecture changes. Record
    each decision with `review --run ID --commit FULL_SHA --outcome integrated|
-   equivalent|irrelevant|held --reason "specific evidence"`. The tracked ledger
-   preserves reviewed decisions across runs. Do not repeatedly analyze held
+   replaced|equivalent|declined|"awaiting me" --reason "specific evidence"`. The tracked ledger
+   preserves reviewed decisions across runs. Track pending reviews and reevaluate affected
    commits unless their dependencies, ReSeq implementation or user decision
    changed; surface their existing hold and continue independent work. Retain
    held branches/reports. For a run with no code changes, persist ledger changes
@@ -336,7 +336,7 @@ remain unavailable, with recovered GitHub CI evidence kept separately.
 The newest durable report and shared ledger supersede the older queue narrative.
 Beta 9.9 and beta 10 are published; the prepared November 16 candidate and approved
 adaptations are ancestors of fetched dev/latest beta 10. Do not replay them.
-Seventeen explicit maintainer do-not-integrate records must not be reopened.
+The 30 November standing rule explicitly reopens the 17 decisions of 16 November. Compare each with current ReSeq and preserve its historical decision.
 Private historical evidence metadata is newer than the tracked source checkpoint:
 reconcile it without downgrading evidence or changing decisions. Conflicting
 decisions must fail closed for reconciliation, never be silently overwritten.

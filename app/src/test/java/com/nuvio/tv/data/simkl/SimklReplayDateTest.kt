@@ -8,7 +8,8 @@ import org.junit.Test
 
 class SimklReplayDateTest {
     private val scope = SimklAuthScope(5, 1)
-    private val success = """{"updated":{"episodes":1,"statuses":[{}]},"errors":[],"not_found":{"episodes":[],"shows":[],"movies":[]}}"""
+    private val request = """{"shows":[{"ids":{"simkl":20,"imdb":"tt1234567"},"episodes":[{"number":2,"watched_at":"2026-01-02T18:00:00Z"}]}]}"""
+    private val success = """{"updated":{"episodes":1,"statuses":[{"request":{"ids":{"simkl":20,"imdb":"tt1234567"}}}]},"errors":[],"not_found":{"episodes":[],"shows":[],"movies":[]}}"""
 
     @Test fun `date edit uses canonical library numbering and never writes a session or an unverified episode`() {
         val entry = SimklLibraryEntry(mediaType = SimklMediaType.ANIME,
@@ -36,8 +37,10 @@ class SimklReplayDateTest {
     }
 
     @Test fun `partial and refused edits never confirm a new history date`() {
-        fun confirmed(body: String) = SimklApiResponse(201, body, emptyMap()).confirmedEpisodeDateEdit()
+        fun confirmed(body: String) = SimklApiResponse(201, body, emptyMap()).confirmedEpisodeDateEdit(request)
         assertTrue(confirmed(success))
+        assertFalse(confirmed(success.replace("\"simkl\":20", "\"simkl\":21")))
+        assertFalse(confirmed(success.replace("\"ids\"", "\"missing_ids\"")))
         assertFalse(confirmed(success.replace("\"errors\":[]", "\"errors\":[{}]")))
         assertFalse(confirmed(success.replace("\"episodes\":[]", "\"episodes\":[{}]")))
         assertFalse(confirmed(success.replace("\"episodes\":1", "\"episodes\":0")))
@@ -109,7 +112,7 @@ class SimklReplayDateTest {
         }
         assertEquals(0, calls)
         connection = SimklAuthorization(scope, "fixture", "v2-fixture", setOf("media:write"))
-        assertTrue(service.editReplayDate("{}", scope))
+        assertTrue(service.editReplayDate(request, scope))
         assertEquals(1, calls)
     }
 }

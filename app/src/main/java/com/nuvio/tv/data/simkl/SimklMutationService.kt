@@ -36,7 +36,7 @@ class SimklMutationService internal constructor(
     internal suspend fun editReplayDate(body: String, scope: SimklAuthScope): Boolean =
         client.execute(SimklApiRequest(SimklHttpMethod.POST, "/sync/history/edit-dates",
             body = body, retryPolicy = SimklRetryPolicy.SYNC_WRITE, requiredV2Scope = "media:write"),
-            expectedAuthScope = scope).confirmedEpisodeDateEdit()
+            expectedAuthScope = scope).confirmedEpisodeDateEdit(body)
 
     suspend fun moveToList(
         items: Collection<TrackingMediaReference>,

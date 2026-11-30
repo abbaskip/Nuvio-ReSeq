@@ -49,13 +49,22 @@ internal fun SimklSyncSnapshot.canonicalReplayDateEdit(media: TrackingMediaRefer
 }
 
 /** A 201 can report a refusal or a partial update. One request represents exactly one episode. */
-internal fun SimklApiResponse.confirmedEpisodeDateEdit(): Boolean {
+internal fun SimklApiResponse.confirmedEpisodeDateEdit(requestBody: String): Boolean {
     if (status != 201) return false
     val response = runCatching { Json.parseToJsonElement(body) as? JsonObject }.getOrNull() ?: return false
     val updated = response["updated"] as? JsonObject ?: return false
     val missing = response["not_found"] as? JsonObject ?: return false
+    val status = (updated["statuses"] as? JsonArray)?.singleOrNull() as? JsonObject ?: return false
+    val echoedIds = (status["request"] as? JsonObject)?.get("ids") as? JsonObject ?: return false
+    val sent = runCatching { Json.parseToJsonElement(requestBody).jsonObject }.getOrNull() ?: return false
+    val titles = (sent["shows"] ?: sent["anime"]) as? JsonArray ?: return false
+    val sentIds = (titles.singleOrNull() as? JsonObject)?.get("ids") as? JsonObject ?: return false
+    val shared = sentIds.keys.intersect(echoedIds.keys) - "type"
+    if (shared.isEmpty() || shared.any { key ->
+            val id = (sentIds[key] as? JsonPrimitive)?.contentOrNull
+            id.isNullOrBlank() || id != (echoedIds[key] as? JsonPrimitive)?.contentOrNull
+        }) return false
     return (updated["episodes"] as? JsonPrimitive)?.intOrNull == 1 &&
-        (updated["statuses"] as? JsonArray)?.size == 1 &&
         (response["errors"] as? JsonArray)?.isEmpty() == true &&
         listOf("movies", "shows", "episodes").all { (missing[it] as? JsonArray)?.isEmpty() == true } &&
         missing.values.all { (it as? JsonArray)?.isEmpty() == true }

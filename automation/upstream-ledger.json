@@ -6939,58 +6939,121 @@
       "reviewed_head": "0df83a28a18df0843771cd31b5ab0a87c72d456c"
     },
     "868e6a4f0b5c9799d24eb1a7f26d616c8b2b6986": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "New optional tracking-addon consent/events overlap native Trakt/Simkl/MDBList and canonical TVDB episode identity. Compare routing, profile isolation and consent; prevent duplicate events and incorrect numbering before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Integrated the Stremio player and library event protocol through ReSeq's provider episode identity, per-profile grant and installed endpoint checks. Disc extras are excluded, compound episode boundaries use the verified episode timeline. See c14e056d2 and a85dff5ab. The full TV Gradle phase on 2e7efd437 passed; the later lint verdict in job 142039868220 was separately held. Mobile job 142039868086 passed. No release was made.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "New optional tracking-addon consent/events overlap native Trakt/Simkl/MDBList and canonical TVDB episode identity. Compare routing, profile isolation and consent; prevent duplicate events and incorrect numbering before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 1fb706a8e12f61d554dbfb5407ac1aeabb11003c",
+        "app/src/main/java/com/nuvio/tv/core/deeplink/DeepLinkHandler.kt": "100644 blob c3faa9f417d1e0499aa685561dd4d70c49b5b3b1",
+        "app/src/main/java/com/nuvio/tv/core/player/ExternalPlaybackTracker.kt": "100644 blob a8660247fa20e9b3ec2a540b4671eadc5ea7c466",
+        "app/src/main/java/com/nuvio/tv/data/remote/api/AddonApi.kt": "100644 blob f981a7d71695859b93fbdf847853fc7b2601669e",
+        "app/src/main/java/com/nuvio/tv/data/repository/AddonEventDispatcher.kt": "100644 blob fb7e765c9eb3f10bf45d394540c9f1bf581a375a",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob 044e4d7f3ca3ed3569cab09ad8da4209b01cea90",
+        "app/src/main/java/com/nuvio/tv/data/repository/TrackingAddonConsentController.kt": "100644 blob 9a4cab4a07da026a7218a356c334da8b7519e726",
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 1028a4eb52494b0e67a3b77b63c224f01a2b3432",
+        "app/src/main/java/com/nuvio/tv/ui/components/TrackingAddonConsentDialog.kt": "100644 blob 547963ef67b0d3aea1f180b316480b706fdb7454",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerScreen.kt": "100644 blob a1537da825492a4acb889d12c652555ae7a0f68d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerUiState.kt": "100644 blob 46a9b620e3fe3ae906a06a09f0d269683fe912a9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerViewModel.kt": "100644 blob a3105c528d226e282d7a0923dac787d6a5fe4ece",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerViewModel.kt": "100644 blob 443a9f45945df84907ea6651ca561a0d6da57661",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 75382fad2786766cf235335a5c5f72b4287e3126",
+        "app/src/main/res/values/strings.xml": "100644 blob 8f4e801bf58197e544a49667ccdc00dc26d92ed8",
+        "app/src/test/java/com/nuvio/tv/data/repository/LibraryRepositoryTrackingTest.kt": "100644 blob e5ef440cfb60c88e6b18a378bb42c3891d02fbac",
+        "app/src/test/java/com/nuvio/tv/data/repository/TrackingPlaybackScenariosTest.kt": "100644 blob d8d8aace7d77c51ef7d5418931e9661e2d2c4ed9",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressMetadataRetryTest.kt": "100644 blob 8736f44136d27c4dcb093774455a4e4cd27c10f0",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProfileIsolationTest.kt": "100644 blob 3e3f14fc778615cba3d297bbebc7349cab4d141e",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProviderMarksTest.kt": "100644 blob 890264a4553fb08664aff06cfb061ed51b907797"
+      },
+      "reviewed_head": "44b370c2f9feca6b38bba0bea47a495e89ebb91f"
     },
     "9c86bb0e07c70992673903b4c3498b172ce5a2e4": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "New optional tracking-addon consent/events overlap native Trakt/Simkl/MDBList and canonical TVDB episode identity. Compare routing, profile isolation and consent; prevent duplicate events and incorrect numbering before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Integrated the event and installation feedback into ReSeq with profile changes, revoked grants, stale requests and repeated installations covered. Each tracking consent dialog has its own identity after f25f9908b. The full TV Gradle phase on 2e7efd437 passed; the later lint verdict in job 142039868220 was separately held. Mobile job 142039868086 passed. No release was made.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "New optional tracking-addon consent/events overlap native Trakt/Simkl/MDBList and canonical TVDB episode identity. Compare routing, profile isolation and consent; prevent duplicate events and incorrect numbering before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/ExternalPlaybackTracker.kt": "100644 blob a8660247fa20e9b3ec2a540b4671eadc5ea7c466",
+        "app/src/main/java/com/nuvio/tv/data/repository/AddonEventDispatcher.kt": "100644 blob fb7e765c9eb3f10bf45d394540c9f1bf581a375a",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob 044e4d7f3ca3ed3569cab09ad8da4209b01cea90",
+        "app/src/main/java/com/nuvio/tv/data/repository/TrackingAddonConsentController.kt": "100644 blob 9a4cab4a07da026a7218a356c334da8b7519e726",
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 1028a4eb52494b0e67a3b77b63c224f01a2b3432",
+        "app/src/main/java/com/nuvio/tv/ui/components/TrackingAddonConsentDialog.kt": "100644 blob 547963ef67b0d3aea1f180b316480b706fdb7454",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerScreen.kt": "100644 blob a1537da825492a4acb889d12c652555ae7a0f68d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerViewModel.kt": "100644 blob a3105c528d226e282d7a0923dac787d6a5fe4ece",
+        "app/src/test/java/com/nuvio/tv/data/repository/AddonEventDispatcherTest.kt": "100644 blob be316384d50f5049db32f5ec6ff96977bd53520c"
+      },
+      "reviewed_head": "44b370c2f9feca6b38bba0bea47a495e89ebb91f"
     },
     "d1215e03eeb9ea347120b4c5c3c16c44c367e27d": {
-      "outcome": "held",
-      "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "New optional tracking-addon consent/events overlap native Trakt/Simkl/MDBList and canonical TVDB episode identity. Compare routing, profile isolation and consent; prevent duplicate events and incorrect numbering before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "maintainer_decision": "do-not-integrate",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "automatic_reconsideration": false
+      "outcome": "integrated",
+      "reason": "Integrated QR installation consent into ReSeq's existing local control page, scoped to the current profile, add-on endpoint and tracking resource. The same grant is checked on later dispatch. The full TV Gradle phase on 2e7efd437 passed; the later lint verdict in job 142039868220 was separately held. Mobile job 142039868086 passed. No release was made.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Explicit maintainer decision on 16 November 2026: do not integrate for 9.9. Preserve ReSeq CW, tracking, TVDB and existing behavior. Do not automatically replay or re-raise this item; a new explicit maintainer instruction is required.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "New optional tracking-addon consent/events overlap native Trakt/Simkl/MDBList and canonical TVDB episode identity. Compare routing, profile isolation and consent; prevent duplicate events and incorrect numbering before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "maintainer_decision": "do-not-integrate",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "automatic_reconsideration": false
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/server/AddonConfigServer.kt": "100644 blob 2ceb1beb45f687ba0d7ca48825334983bfca045b",
+        "app/src/main/java/com/nuvio/tv/core/server/AddonConfigServerModels.kt": "100644 blob 272ab9154f98c7bdeec0e2f3b21e16138f419684",
+        "app/src/main/java/com/nuvio/tv/core/server/AddonWebPage.kt": "100644 blob d5abd9749d0f464025a5dbabb7028481eb0c977a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerUiState.kt": "100644 blob 46a9b620e3fe3ae906a06a09f0d269683fe912a9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerViewModel.kt": "100644 blob a3105c528d226e282d7a0923dac787d6a5fe4ece"
+      },
+      "reviewed_head": "44b370c2f9feca6b38bba0bea47a495e89ebb91f"
     },
     "9ce49f45122d30af2aed3d954a9641771d7fa2b2": {
       "outcome": "equivalent",

@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -53,12 +54,17 @@ class PlaylistRefreshJoinTest {
             val db = EpgDatabase(context)
             try {
                 val repo = LiveTvRepository(context, prefs, db, mockk(relaxed = true))
-                val background = async(Dispatchers.IO) { repo.refreshInternal(false, false) }
-                assertTrue(started.await(15, TimeUnit.SECONDS))
-                val button = async(start = CoroutineStart.UNDISPATCHED) { repo.updatePlaylist(source) }
-                release.countDown()
-                background.await()
-                button.await()
+                val finished = withTimeoutOrNull(45_000) {
+                    val background = async(Dispatchers.IO) { repo.refreshInternal(false, false) }
+                    assertTrue("Automatic refresh did not request the fixture playlist", started.await(15, TimeUnit.SECONDS))
+                    val button = async(start = CoroutineStart.UNDISPATCHED) { repo.updatePlaylist(source) }
+                    release.countDown()
+                    background.await()
+                    button.await()
+                    true
+                }
+                assertTrue("Playlist refresh did not finish: requests=${server.requestCount}, status=${repo.status.value}",
+                    finished == true)
                 assertEquals(1, server.requestCount)
                 assertEquals(listOf("overlap|a|First"), repo.channels.value.map { it.key })
             } finally { release.countDown(); db.close() }

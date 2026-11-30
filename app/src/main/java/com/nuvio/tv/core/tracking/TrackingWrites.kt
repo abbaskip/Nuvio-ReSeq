@@ -6,6 +6,8 @@ enum class TrackingScrobbleAction(val wireValue: String) {
     STOP("stop")
 }
 
+internal const val TRACKING_COMPLETION_BAR_PERCENT = 80.0
+
 enum class TrackingSeekScrobblePolicy {
     NONE,
     STOP_AND_RESTART
@@ -27,7 +29,9 @@ enum class TrackingListStatus(val wireValue: String) {
 data class TrackingHistoryItem(
     val media: TrackingMediaReference,
     val watchedAtEpochMs: Long? = null,
-    val userSelectedWatchTime: Boolean = false
+    val userSelectedWatchTime: Boolean = false,
+    val rewatchId: Long? = null,
+    val isRewatch: Boolean = false
 ) {
     /**
      * Whether this mark describes a whole series rather than something that was watched.

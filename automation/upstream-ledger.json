@@ -969,29 +969,39 @@
     },
     "9cd91e83398719fd1aa0be886ce7a773faf172b0": {
       "outcome": "integrated",
-      "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
-      "run": "20261104T233336Z-11b928",
-      "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
-      },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      },
+      "reason": "Already incorporated: fix(ui): correct stream info value ordering. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/StreamInfoOverlay.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
-      }
+        "outcome": "integrated",
+        "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
+        "run": "20261104T233336Z-11b928",
+        "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "previous_review": {
+          "outcome": "held",
+          "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StreamInfoOverlay.kt": "100644 blob d38ff311bb42a142814ab86065de1fe1963051cb"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "1a96f01ff0729b19b6bb93667c9357402f79b35e": {
       "outcome": "integrated",
@@ -1047,29 +1057,39 @@
     },
     "e985a0fa869854bc3cd53c908b0f2a5ffb270e52": {
       "outcome": "integrated",
-      "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
-      "run": "20261104T233336Z-11b928",
-      "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
-      },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      },
+      "reason": "Already incorporated: fix(ui): preserve negative subtitle offset ordering. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleStyleSidePanel.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
-      }
+        "outcome": "integrated",
+        "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
+        "run": "20261104T233336Z-11b928",
+        "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "previous_review": {
+          "outcome": "held",
+          "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleStyleSidePanel.kt": "100644 blob 712776ceebfd9223b04e6ac0f48c152cc6aabc9f"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "fb6feae978420a55299aa635bccdb012d20d824f": {
       "outcome": "integrated",
@@ -1099,29 +1119,39 @@
     },
     "567aee0d77bb53ffe2e374599608fd715f962d3a": {
       "outcome": "integrated",
-      "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
-      "run": "20261104T233336Z-11b928",
-      "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
-      },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      },
+      "reason": "Already incorporated: refactor(ui): clean up RTL subtitle delay handling. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
-      }
+        "outcome": "integrated",
+        "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
+        "run": "20261104T233336Z-11b928",
+        "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "previous_review": {
+          "outcome": "held",
+          "reason": "RTL formatting is limited to values. The 7.2 VPN classifier remains intact. RTL and remote navigation acceptance pending. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt": "100644 blob e4fbefb167f09f6e894551dd80b89c32493f0311"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "5cc28ccdc898c3d949a57d797360e0f38a3394b3": {
       "outcome": "integrated",
@@ -1157,29 +1187,39 @@
     },
     "d1984d15cd7dbdc1fe21d480e3f9745d0e4bcb39": {
       "outcome": "integrated",
-      "reason": "Applied shared logo helper, scroll and settings persistence corrections to ReSeq settings. Navigation and persistence acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
-      "run": "20261104T233336Z-11b928",
-      "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Applied shared logo helper, scroll and settings persistence corrections to ReSeq settings. Navigation and persistence acceptance pending.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
-      },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      },
+      "reason": "Already incorporated: Fix blocked scroll in advanced settings. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/settings/DiagnosticsCard.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
       "previous_review": {
-        "outcome": "held",
-        "reason": "Applied shared logo helper, scroll and settings persistence corrections to ReSeq settings. Navigation and persistence acceptance pending. Candidate implementation awaits release validation.",
-        "run": "20261104T071715Z-378778",
-        "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
-      }
+        "outcome": "integrated",
+        "reason": "Applied shared logo helper, scroll and settings persistence corrections to ReSeq settings. Navigation and persistence acceptance pending. Source consolidated on the beta 7.6 base; local validation and affected isolated Onn fixtures passed. No beta publication authorised.",
+        "run": "20261104T233336Z-11b928",
+        "base": "dd3cbe18f7c8cb5dfa17be1a7464b4cc3045b141",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Applied shared logo helper, scroll and settings persistence corrections to ReSeq settings. Navigation and persistence acceptance pending.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        },
+        "previous_review": {
+          "outcome": "held",
+          "reason": "Applied shared logo helper, scroll and settings persistence corrections to ReSeq settings. Navigation and persistence acceptance pending. Candidate implementation awaits release validation.",
+          "run": "20261104T071715Z-378778",
+          "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+        }
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/DiagnosticsCard.kt": "100644 blob 1a5be42ce047201061cb933bc5d379511abc5f1a"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "09295b14587157d6f2c693cde0fe4e7a0b6a07b6": {
       "outcome": "integrated",
@@ -1467,23 +1507,33 @@
     },
     "3c33a58918b931a85dd12f7ac4ef5069413a6f98": {
       "outcome": "integrated",
-      "reason": "Portuguese party resources",
-      "run": "20261104T105340Z-9770b7",
-      "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-      "backlog_review": {
-        "classification": "direct",
-        "branch": "codex/backlog-functional-nov4",
-        "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
-        "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+      "reason": "Already incorporated: Add files via upload. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/res/values-pt-rBR/strings_party.xml. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Portuguese party resources",
+        "run": "20261104T105340Z-9770b7",
+        "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+        "backlog_review": {
+          "classification": "direct",
+          "branch": "codex/backlog-functional-nov4",
+          "evidence": "Cherry-picked into isolated translation candidate. All changed keys exist in default resources with matching placeholders.",
+          "status": "combined device acceptance complete; approved for beta 7.7 promotion"
+        },
+        "development_integration": {
+          "run": "20261104T233336Z-11b928",
+          "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
+          "evidence": "docs/CONSOLIDATION_2026-11-05.md",
+          "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
+          "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
+          "release_evidence": "docs/BETA_7_7_PROMOTION.md"
+        }
       },
-      "development_integration": {
-        "run": "20261104T233336Z-11b928",
-        "input": "a4f1a08124bdf840d5bfb74b32277d3d4af28cb9",
-        "evidence": "docs/CONSOLIDATION_2026-11-05.md",
-        "status": "combined acceptance complete; maintainer approved beta 7.7 publication",
-        "requirements": "Preserve canonical TVDB identity, enabled ReSeq source families and complete fallback; no upstream replacement of those requirements.",
-        "release_evidence": "docs/BETA_7_7_PROMOTION.md"
-      }
+      "reviewed_files": {
+        "app/src/main/res/values-pt-rBR/strings_party.xml": "100644 blob 0275d85860b1a7f3c5b69b00ed54386431c8061a"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "aeb3ed62937bfb0d2c28a3b3b8ac5948834b1534": {
       "outcome": "irrelevant",
@@ -1876,11 +1926,21 @@
       "integration_commit": "bbf99bb90700ad6f81c298ab3e97c24178a904a6"
     },
     "17707bad97c591206df6551bb791925b4be7b80e": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(autosync): keep the add-on subtitle the user chose for the series",
-      "integration_commit": "f56de9421bdf7acf3e0fa8bd589f0a1202a04ca5"
+      "reason": "Already incorporated: fix(autosync): keep the add-on subtitle the user chose for the series. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTracks.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(autosync): keep the add-on subtitle the user chose for the series",
+        "integration_commit": "f56de9421bdf7acf3e0fa8bd589f0a1202a04ca5"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTracks.kt": "100644 blob 8d9b7fe1769ac3d0703a2793f9f834b4f443be6f"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "8da2078532aecd3698bc6de405ad19f189052253": {
       "run": "20261108T221656Z-e8f1f6",
@@ -1897,11 +1957,23 @@
       "integration_commit": "fefc4a1ae3fc0bff2919c29691783e155b1c2806"
     },
     "f860daeb455a1919463639d30de23a936c9ca7c2": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(autosync): confirm a no-fit only from full references",
-      "integration_commit": "ed4b74e146e31ce09f52163292ee99879b145d5a"
+      "reason": "Already incorporated: fix(autosync): confirm a no-fit only from full references. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncNoFitTracker.kt, app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt, app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncNoFitTrackerTest.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(autosync): confirm a no-fit only from full references",
+        "integration_commit": "ed4b74e146e31ce09f52163292ee99879b145d5a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncNoFitTracker.kt": "100644 blob e0956f45c106d04b369cfa73c15efb5276151997",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 472eea19fdf35e65338520f090065e77a05957a3",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncNoFitTrackerTest.kt": "100644 blob a5111b9d05b6b4148b0afd3e6bfc646b5cc9686b"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "00754edfb7ad55fb8abef0f7bc663e7c8b816402": {
       "run": "20261108T221656Z-e8f1f6",
@@ -1911,11 +1983,21 @@
       "integration_commit": "00d5149c4b2d2814ff3cab4ceac3bf13bcde64a5"
     },
     "995f57ab02c9a9616010e4fa7a527c8be7987561": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: refactor(autosync): compile the ASS override block regex once",
-      "integration_commit": "905a7827c292ebb2f65176fef911ff7022b0f90d"
+      "reason": "Already incorporated: refactor(autosync): compile the ASS override block regex once. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncSubtitleCueParser.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: refactor(autosync): compile the ASS override block regex once",
+        "integration_commit": "905a7827c292ebb2f65176fef911ff7022b0f90d"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncSubtitleCueParser.kt": "100644 blob 4ae8389d1de67f90bd398ff311be8639749d668c"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "fd95a7cafa9d2ce1111c7e8c417593ce6cf018aa": {
       "run": "20261108T221656Z-e8f1f6",
@@ -1945,11 +2027,21 @@
       "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
     },
     "212940d5d236aa3f2f0593fd329f974f10b4bab8": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(profiles): let Back leave the profile PIN screen",
-      "integration_commit": "db63cdfab92cd1278ff773cdc52e3cdbb752d30c"
+      "reason": "Already incorporated: fix(profiles): let Back leave the profile PIN screen. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/profile/ProfileSelectionScreen.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(profiles): let Back leave the profile PIN screen",
+        "integration_commit": "db63cdfab92cd1278ff773cdc52e3cdbb752d30c"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/profile/ProfileSelectionScreen.kt": "100644 blob d545855d01af7c2180fb8d82ab2673bbefb4beae"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "6c858a1020f013359e2f4ae6f50a9a1c73301524": {
       "run": "20261108T221656Z-e8f1f6",
@@ -1965,11 +2057,21 @@
       "integration_commit": "d3b552e8ff1f56fd5acd3a01ff2e342efd1277f0"
     },
     "a4d4f50545d8c2e66c8f03f690546f0eadc980da": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: Translate new Watch party chat note",
-      "integration_commit": "39e967a2ea209d346e2cbc8511b168c4de3425f7"
+      "reason": "Already incorporated: Translate new Watch party chat note. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/res/values-b+es+419/strings_party.xml. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: Translate new Watch party chat note",
+        "integration_commit": "39e967a2ea209d346e2cbc8511b168c4de3425f7"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/strings_party.xml": "100644 blob e64bc1115752f21bddabffab1fc03ff00c477989"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "4b74d724a82dda115944e71e02c4288daf156873": {
       "run": "20261108T221656Z-e8f1f6",
@@ -1979,11 +2081,21 @@
       "integration_commit": "39814f92727cd64bce9434e8816a54d320c633ed"
     },
     "1b6acb8ee06082edd1ee558f87ebd85ef8c7d288": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: Translate new Watch party chat note",
-      "integration_commit": "81e08fd3f7ac31009397e4e80e10284735918c68"
+      "reason": "Already incorporated: Translate new Watch party chat note. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/res/values-b+es+419/strings_party.xml. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: Translate new Watch party chat note",
+        "integration_commit": "81e08fd3f7ac31009397e4e80e10284735918c68"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/strings_party.xml": "100644 blob e64bc1115752f21bddabffab1fc03ff00c477989"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "14a6d759f7525a13f799c8cf87eabc4bdf12e0ec": {
       "run": "20261108T221656Z-e8f1f6",
@@ -2187,18 +2299,41 @@
       "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
     },
     "6312eb2a8ba2a256d743186f2d446a313d5fd67f": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(skip-intro): drop open-ended Anime-Skip segments and prefer AniSkip",
-      "integration_commit": "cf52e07a238d2b840694b824f69cca8cbcdb3063"
+      "reason": "Already incorporated: fix(skip-intro): drop open-ended Anime-Skip segments and prefer AniSkip. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/data/remote/api/SkipIntroApi.kt, app/src/main/java/com/nuvio/tv/data/repository/SkipIntroRepository.kt, app/src/test/java/com/nuvio/tv/data/repository/AnimeSkipIntervalsTest.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(skip-intro): drop open-ended Anime-Skip segments and prefer AniSkip",
+        "integration_commit": "cf52e07a238d2b840694b824f69cca8cbcdb3063"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/remote/api/SkipIntroApi.kt": "100644 blob 867e76a379d1e99d59e91b0603a8d83cdc99fc2a",
+        "app/src/main/java/com/nuvio/tv/data/repository/SkipIntroRepository.kt": "100644 blob 794bdf73fd2bde106c6faa39acccc8b8c1714840",
+        "app/src/test/java/com/nuvio/tv/data/repository/AnimeSkipIntervalsTest.kt": "100644 blob 30f3de77b4233c9cc9c208ad80ff673febc3e353"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "a3192c3d227a38377d5dc0c896705ea0d83f25b5": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(skip-intro): pick the most complete Anime-Skip entry for an episode",
-      "integration_commit": "93cefd952fac8f04d01a4b07537db1b5f96d70b3"
+      "reason": "Already incorporated: fix(skip-intro): pick the most complete Anime-Skip entry for an episode. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/data/repository/SkipIntroRepository.kt, app/src/test/java/com/nuvio/tv/data/repository/AnimeSkipIntervalsTest.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(skip-intro): pick the most complete Anime-Skip entry for an episode",
+        "integration_commit": "93cefd952fac8f04d01a4b07537db1b5f96d70b3"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/SkipIntroRepository.kt": "100644 blob 794bdf73fd2bde106c6faa39acccc8b8c1714840",
+        "app/src/test/java/com/nuvio/tv/data/repository/AnimeSkipIntervalsTest.kt": "100644 blob 30f3de77b4233c9cc9c208ad80ff673febc3e353"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "01f7c3cea2b9858c2e84367c3503e053ac7f471a": {
       "run": "20261108T221656Z-e8f1f6",
@@ -2227,11 +2362,21 @@
       "reason": "Merge reproduces its parents with no independent resolution in git show --remerge-diff. Constituent changes reviewed individually."
     },
     "cb06272bd87097204f7f4e5856ac4352610fba33": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(skip-intro): query Anime-Skip for Kitsu/MAL even without an IntroDB mapping",
-      "integration_commit": "bcd62c1eddcea0d017f0684575d47616707ac4e5"
+      "reason": "Already incorporated: fix(skip-intro): query Anime-Skip for Kitsu/MAL even without an IntroDB mapping. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/data/repository/SkipIntroRepository.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(skip-intro): query Anime-Skip for Kitsu/MAL even without an IntroDB mapping",
+        "integration_commit": "bcd62c1eddcea0d017f0684575d47616707ac4e5"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/SkipIntroRepository.kt": "100644 blob 794bdf73fd2bde106c6faa39acccc8b8c1714840"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "c6e9c6395d6a4f73608f740873509902a27ffda3": {
       "run": "20261108T221656Z-e8f1f6",
@@ -2254,18 +2399,42 @@
       "integration_commit": "729b47f13e6611c775b3c405d5c04c27ca7089c1"
     },
     "2670d72de41dcd7122a12e994ad08fa83c23da3f": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: Address review feedback on auto-scrolling hero descriptions",
-      "integration_commit": "d1cab2fc6739fe50946dcd15fa338f0e52e05942"
+      "reason": "Already incorporated: Address review feedback on auto-scrolling hero descriptions. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt, app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt, app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt, app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: Address review feedback on auto-scrolling hero descriptions",
+        "integration_commit": "d1cab2fc6739fe50946dcd15fa338f0e52e05942"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt": "100644 blob d8199105667a1647125ec243af16b65a4c242f07",
+        "app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt": "100644 blob 501f3b9da2f00e54f671f5f12601881d51e3e73c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 5b3bf0eac446a91cd6a3130e50ace88ae87c7801",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt": "100644 blob 97ee976e72beab6db3d67fb7419ed8909768e01e"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "42843eabcac1b56744440057780f8fa7655298f0": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: Fix stuck carousel hold and visible jump on trailer pause",
-      "integration_commit": "852e63edcdf0647d77dd69de154bb9c90b3cbeb2"
+      "reason": "Already incorporated: Fix stuck carousel hold and visible jump on trailer pause. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt, app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: Fix stuck carousel hold and visible jump on trailer pause",
+        "integration_commit": "852e63edcdf0647d77dd69de154bb9c90b3cbeb2"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt": "100644 blob d8199105667a1647125ec243af16b65a4c242f07",
+        "app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt": "100644 blob 501f3b9da2f00e54f671f5f12601881d51e3e73c"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "136392bd9399d32168097f8af1be579204ed3cff": {
       "run": "20261108T221656Z-e8f1f6",
@@ -2423,11 +2592,21 @@
       "integration_commit": "18c2ca7a28442253e2e0560b0fbae9ec6f0e7e0c"
     },
     "3eb236c40c7ca039d6a8b0c80a0a9d39b9350d34": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): read a stored playback speed of any number type",
-      "integration_commit": "a7ac686bde170bcd068025daa837bb697fd26bfb"
+      "reason": "Already incorporated: fix(player): read a stored playback speed of any number type. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/data/local/TrackPreferenceDataStore.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(player): read a stored playback speed of any number type",
+        "integration_commit": "a7ac686bde170bcd068025daa837bb697fd26bfb"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/TrackPreferenceDataStore.kt": "100644 blob 5f8e2fdec54d84e5e35c5a4c4b7af04e90ae533a"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "0f2fe22b9ae475616f3bb4c852df409833952faa": {
       "run": "20261108T221656Z-e8f1f6",
@@ -2465,11 +2644,21 @@
       "integration_commit": "255ad5d57ea4c80fc6dfc20fb3d7ff5818443d55"
     },
     "4692380a9d89ea81ba0910054c92fb5733815c34": {
-      "run": "20261108T221656Z-e8f1f6",
-      "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
       "outcome": "integrated",
-      "reason": "Applied to isolated beta 9 candidate with provenance: fix(auth): ignore storage errors in the diagnostics report queue",
-      "integration_commit": "d40a0e5c3737a8c8f4866fbc0f7eb5dd02b3cbda"
+      "reason": "Already incorporated: fix(auth): ignore storage errors in the diagnostics report queue. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/data/repository/AuthDiagnosticReportRepository.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "run": "20261108T221656Z-e8f1f6",
+        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+        "outcome": "integrated",
+        "reason": "Applied to isolated beta 9 candidate with provenance: fix(auth): ignore storage errors in the diagnostics report queue",
+        "integration_commit": "d40a0e5c3737a8c8f4866fbc0f7eb5dd02b3cbda"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/AuthDiagnosticReportRepository.kt": "100644 blob 196576aaaa37a0e662949e9d770c2f01b4d76cfe"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "39e9fa1e47d6d2735560ff6503b2b5f3256786ab": {
       "run": "20261108T221656Z-e8f1f6",
@@ -2801,22 +2990,33 @@
     },
     "97015f17bdd4a47556d12b2c98ef6b0feeccfb3d": {
       "outcome": "integrated",
-      "reason": "End Credits/outro chapters in the second half of a movie contribute to post-play recommendation timing; existing post-credits tail handling retained.",
-      "run": "20261110T030608Z-582262",
-      "base": "355741488519bb7ddf3d5909b7b0649d70412621",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Changes post-play recommendation timing using end credits chapters. Requires separate timing regression coverage for ReSeq player engines.",
-          "run": "20261110T030608Z-582262",
-          "base": "355741488519bb7ddf3d5909b7b0649d70412621"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Already incorporated: fix(post-play): use End Credits chapters for movie recommendation timing. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationTiming.kt, app/src/test/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationTimingTest.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "End Credits/outro chapters in the second half of a movie contribute to post-play recommendation timing; existing post-credits tail handling retained.",
+        "run": "20261110T030608Z-582262",
+        "base": "355741488519bb7ddf3d5909b7b0649d70412621",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Changes post-play recommendation timing using end credits chapters. Requires separate timing regression coverage for ReSeq player engines.",
+            "run": "20261110T030608Z-582262",
+            "base": "355741488519bb7ddf3d5909b7b0649d70412621"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationTiming.kt": "100644 blob b75290f0cc7b611fe5667dc4650411ad165fdf71",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationTimingTest.kt": "100644 blob dd4d698465b4c4d3996a3f306471120570b5bf25"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "17ddebe7398d7c95aee8762b5ed2f3de9a7a307e": {
       "outcome": "equivalent",
@@ -2919,22 +3119,34 @@
     },
     "35942ba5c14906e4f7d431d58766cf8eea0fd595": {
       "outcome": "integrated",
-      "reason": "Bounded prefix reads and time limits integrated with the VOD HLS init repair.",
-      "run": "20261111T150130Z-4bd1e4",
-      "base": "71ad4a3e6a1c0caba7143fc8ff75540b81270336",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Depends on HLS init repair review; retain bounded-read improvement with its parent in validation queue.",
-          "run": "20261111T150130Z-4bd1e4",
-          "base": "71ad4a3e6a1c0caba7143fc8ff75540b81270336"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Already incorporated: fix(player): read only the start of segments in the HLS SPS check. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/HlsParameterSetInit.kt, app/src/main/java/com/nuvio/tv/ui/screens/player/HlsParameterSetInitDataSource.kt, app/src/test/java/com/nuvio/tv/ui/screens/player/HlsParameterSetInitTest.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Bounded prefix reads and time limits integrated with the VOD HLS init repair.",
+        "run": "20261111T150130Z-4bd1e4",
+        "base": "71ad4a3e6a1c0caba7143fc8ff75540b81270336",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Depends on HLS init repair review; retain bounded-read improvement with its parent in validation queue.",
+            "run": "20261111T150130Z-4bd1e4",
+            "base": "71ad4a3e6a1c0caba7143fc8ff75540b81270336"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/HlsParameterSetInit.kt": "100644 blob 0a00da3c6abd83f796fb3427fd7a79fc1589b6a8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/HlsParameterSetInitDataSource.kt": "100644 blob 5d2c6dd66ccb56e6627fd134394797253685dbbe",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/HlsParameterSetInitTest.kt": "100644 blob 630eba24d5dee71faf0a1e48c6fbf4a6a928eca7"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "94efd91a6dae47741b23ca9e28a50f8e39b28948": {
       "outcome": "equivalent",
@@ -2944,9 +3156,19 @@
     },
     "a71108dc993339e861bfda0cef6b3d0c33b417f0": {
       "outcome": "integrated",
-      "reason": "Existing Home description auto-scroll retains controls and cycle bounds, with text-size-aware reading pace.",
-      "run": "20261111T150130Z-4bd1e4",
-      "base": "71ad4a3e6a1c0caba7143fc8ff75540b81270336"
+      "reason": "Already incorporated: fix(home): slow the hero description auto-scroll to a reading pace. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Existing Home description auto-scroll retains controls and cycle bounds, with text-size-aware reading pace.",
+        "run": "20261111T150130Z-4bd1e4",
+        "base": "71ad4a3e6a1c0caba7143fc8ff75540b81270336"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt": "100644 blob d8199105667a1647125ec243af16b65a4c242f07"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "b8c166824e01fa63633343e6d53471c31ce76c90": {
       "outcome": "equivalent",
@@ -3124,22 +3346,34 @@
     },
     "8a0b393ce8afd28de3ef86f492fc5b5865ce4ed3": {
       "outcome": "integrated",
-      "reason": "Prepared upstream integration retained in the combined 9.9 source: match font upload page to the other phone pages. ReSeq-specific behavior preserved.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Cohesive subtitle font/appearance implementation and follow-up fixes. Compare both player engines, existing libass controls, uploaded-font server lifecycle, profile storage and Drive backup; later fixes cannot be applied independently of absent new components. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Already incorporated: match font upload page to the other phone pages. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/core/server/SubtitleFontUploadServer.kt, app/src/main/java/com/nuvio/tv/core/server/SubtitleFontWebPage.kt, app/src/main/java/com/nuvio/tv/ui/screens/settings/SubtitleFontsViewModel.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Prepared upstream integration retained in the combined 9.9 source: match font upload page to the other phone pages. ReSeq-specific behavior preserved.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Cohesive subtitle font/appearance implementation and follow-up fixes. Compare both player engines, existing libass controls, uploaded-font server lifecycle, profile storage and Drive backup; later fixes cannot be applied independently of absent new components. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/server/SubtitleFontUploadServer.kt": "100644 blob 7af5afac77e19c2c945cc9b46f08e42d159a6359",
+        "app/src/main/java/com/nuvio/tv/core/server/SubtitleFontWebPage.kt": "100644 blob c1859c284b406408d8f721d00e90aef8366d2539",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SubtitleFontsViewModel.kt": "100644 blob 765429adae19cf98279328243516342b8046db45"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "a1f935fd09385548e6c47752b91f39110ecd1a1e": {
       "outcome": "equivalent",
@@ -3625,22 +3859,35 @@
     },
     "1b54716f7c2da09f7e8249818519a21498f441c0": {
       "outcome": "integrated",
-      "reason": "Prepared upstream integration retained in the combined 9.9 source: Strip HDR10+ metadata OBUs from AV1 streams. ReSeq-specific behavior preserved.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "AV1 HDR10+ OBU parsing and Matroska handling need malformed/truncated bitstream, Dolby RPU/static metadata preservation and current extractor regression tests before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Already incorporated: Strip HDR10+ metadata OBUs from AV1 streams. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/core/player/Av1Hdr10PlusStripper.java, app/src/main/java/com/nuvio/tv/core/player/DolbyVisionMatroskaTransformer.kt, app/src/main/java/com/nuvio/tv/core/player/dvmkv/MatroskaExtractor.java, app/src/test/java/com/nuvio/tv/core/player/Av1Hdr10PlusStripperTest.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Prepared upstream integration retained in the combined 9.9 source: Strip HDR10+ metadata OBUs from AV1 streams. ReSeq-specific behavior preserved.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "AV1 HDR10+ OBU parsing and Matroska handling need malformed/truncated bitstream, Dolby RPU/static metadata preservation and current extractor regression tests before promotion. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/Av1Hdr10PlusStripper.java": "100644 blob a937db663f6dce1ed169765a63364da7b495c1e4",
+        "app/src/main/java/com/nuvio/tv/core/player/DolbyVisionMatroskaTransformer.kt": "100644 blob 6870600c1ee4b2cf40cd3a7bd6e6ccd53c8b6030",
+        "app/src/main/java/com/nuvio/tv/core/player/dvmkv/MatroskaExtractor.java": "100644 blob 43a28a6778b9a29e022b78c572fa37d79bf396d8",
+        "app/src/test/java/com/nuvio/tv/core/player/Av1Hdr10PlusStripperTest.kt": "100644 blob c6bfa355744be44beb483ba4f0230e63bc8de137"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "aa4f5cd42004605d733fd4c302d6e69af8ccb76e": {
       "outcome": "equivalent",
@@ -4115,22 +4362,32 @@
     },
     "05addea1885ce3c43b4256ddb6fbd7c6a8390413": {
       "outcome": "integrated",
-      "reason": "Tracker-aware empty-state wording/layout adapted while retaining ReSeq custom filters and actions; translated keys merged by name.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Tracker-aware library empty states move account/settings actions and translated text. Preserve ReSeq custom filters and remote/touch discoverability; apply coherent feature plus merge-resolution wording with tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Already incorporated: fix(library): readable empty state title and keep it on screen. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/library/LibraryScreen.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Tracker-aware empty-state wording/layout adapted while retaining ReSeq custom filters and actions; translated keys merged by name.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Tracker-aware library empty states move account/settings actions and translated text. Preserve ReSeq custom filters and remote/touch discoverability; apply coherent feature plus merge-resolution wording with tests. Source triage only; deeper compatibility review and required Android validation remain queued. Build blocked by <6 GiB free; no new product approval inferred.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/library/LibraryScreen.kt": "100644 blob 9ebc69e1d8b9e40b1f323b32b62ccb4bb95321c9"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "9981725ab85621ebe5c4b58353df2678a4888f19": {
       "outcome": "integrated",
@@ -4550,10 +4807,20 @@
       "base": "03437926667ba94094233a515570604a465994de"
     },
     "c91ecb4ff11cc27578a1b2adba59807ec5923bb2": {
-      "outcome": "equivalent",
-      "reason": "Original Ambient keyboard patch and final e0e830b601 have identical stable patch IDs; final effective reapplication selected, not this superseded history.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de"
+      "outcome": "integrated",
+      "reason": "Already incorporated: fix(ambient): hide the on-screen keyboard when ambient mode starts. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/ambient/AmbientModeHost.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Original Ambient keyboard patch and final e0e830b601 have identical stable patch IDs; final effective reapplication selected, not this superseded history.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/ambient/AmbientModeHost.kt": "100644 blob f14d123f3c614b1c7153e4d73ecffc8e45cb89ad"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "670875f344c7b1274ca4ab964b9e0b5e73345b4b": {
       "outcome": "equivalent",
@@ -4575,22 +4842,32 @@
     },
     "e0e830b60147e128df744da987b184f47cf8e646": {
       "outcome": "integrated",
-      "reason": "Prepared upstream integration retained in the combined 9.9 source: Reapply \"Merge pull request #4626 from oathzed/fix/ambient-hide-keyboard-4625\". ReSeq-specific behavior preserved.",
-      "run": "20261115T150400Z-d7c158",
-      "base": "03437926667ba94094233a515570604a465994de",
-      "review_history": [
-        {
-          "outcome": "integrated",
-          "reason": "Hide both Compose and platform keyboard when entering Ambient; selected effective reapplication after temporary upstream revert. Source commit a86dddb6c. Prepared in isolated unpublished branch only; Android build, unit/lint and compatibility acceptance are NOT passed: disk below mandatory 6 GiB reserve.",
-          "run": "20261115T150400Z-d7c158",
-          "base": "03437926667ba94094233a515570604a465994de"
-        }
-      ],
-      "integrated_in_release": "0.1.0-beta.9.9",
-      "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
-      "maintainer_decision_date": "2026-11-16",
-      "review_required": false,
-      "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      "reason": "Already incorporated: Reapply \"Merge pull request #4626 from oathzed/fix/ambient-hide-keyboard-4625\". git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/ambient/AmbientModeHost.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Prepared upstream integration retained in the combined 9.9 source: Reapply \"Merge pull request #4626 from oathzed/fix/ambient-hide-keyboard-4625\". ReSeq-specific behavior preserved.",
+        "run": "20261115T150400Z-d7c158",
+        "base": "03437926667ba94094233a515570604a465994de",
+        "review_history": [
+          {
+            "outcome": "integrated",
+            "reason": "Hide both Compose and platform keyboard when entering Ambient; selected effective reapplication after temporary upstream revert. Source commit a86dddb6c. Prepared in isolated unpublished branch only; Android build, unit/lint and compatibility acceptance are NOT passed: disk below mandatory 6 GiB reserve.",
+            "run": "20261115T150400Z-d7c158",
+            "base": "03437926667ba94094233a515570604a465994de"
+          }
+        ],
+        "integrated_in_release": "0.1.0-beta.9.9",
+        "integration_status": "Integrated in dev 9.9; full JVM/lint/minified/signing checks passed; both TVs upgraded for maintainer-authorized trial; publication awaiting approval",
+        "maintainer_decision_date": "2026-11-16",
+        "review_required": false,
+        "integrated_dev_commit": "8d346b464fbf77abf336ddaa835d857f9979a1a4"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/ambient/AmbientModeHost.kt": "100644 blob f14d123f3c614b1c7153e4d73ecffc8e45cb89ad"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "2491dccef148efa83b8d758e183ad68487487f83": {
       "outcome": "held",
@@ -4799,32 +5076,57 @@
       ]
     },
     "4247d5cb18994ac9868927dbdf74abcf78a1a8b9": {
-      "outcome": "equivalent",
-      "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Plex honest probe/stop-report correction depends on pending Plex provider; retain with provider queue. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-          "run": "20261118T145602Z-197fcf",
-          "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
-        }
-      ]
+      "outcome": "integrated",
+      "reason": "Already incorporated: fix(servers): keep Plex probes and stop reports honest. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/data/mediaserver/plex/PlexAccountClient.kt, app/src/main/java/com/nuvio/tv/data/mediaserver/plex/PlexProvider.kt, app/src/test/java/com/nuvio/tv/data/mediaserver/plex/PlexAccountClientTest.kt, app/src/test/java/com/nuvio/tv/data/mediaserver/plex/PlexProviderTest.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Plex honest probe/stop-report correction depends on pending Plex provider; retain with provider queue. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+            "run": "20261118T145602Z-197fcf",
+            "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/plex/PlexAccountClient.kt": "100644 blob d3a92cd8c16e34ca7afe62a8d8c2203908e24fb1",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/plex/PlexProvider.kt": "100644 blob 2724fd188909ae9c51ecb243ab6d4a9511787116",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/plex/PlexAccountClientTest.kt": "100644 blob 1de49de7765b5e337e884afef63d386014b4d54a",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/plex/PlexProviderTest.kt": "100644 blob 641e54ebb73a90e7c68ba95b099f53cb44d56303"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "bb7b85d36e447bedef85f1420c262fb6e5a984b0": {
-      "outcome": "equivalent",
-      "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Shared server sign-in refactor depends on pending provider dialogs and must preserve existing Jellyfin/Emby authentication usability. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-          "run": "20261118T145602Z-197fcf",
-          "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
-        }
-      ]
+      "outcome": "integrated",
+      "reason": "Already incorporated: refactor(servers): share the sign-in screens and wording. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/settings/PlexSignInDialog.kt, app/src/main/java/com/nuvio/tv/ui/screens/settings/ServerSignInSteps.kt, app/src/main/res/values/strings_servers.xml. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Shared server sign-in refactor depends on pending provider dialogs and must preserve existing Jellyfin/Emby authentication usability. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+            "run": "20261118T145602Z-197fcf",
+            "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/PlexSignInDialog.kt": "100644 blob 24785e19d3c2544262247e6b47e4e7c6295dcaf2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/ServerSignInSteps.kt": "100644 blob 6f58154e87dc047d338a2b3cdc05db8055dcfb41",
+        "app/src/main/res/values/strings_servers.xml": "100644 blob 6377c72deb9850b0ead3ff89412e75fd4c052712"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "f12c35d0d7f9cbcc4d3671bf7b854aae399b78e4": {
       "outcome": "equivalent",
@@ -4867,18 +5169,28 @@
       "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
     },
     "87b344693340804258eece1c30391f7d059059eb": {
-      "outcome": "equivalent",
-      "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Description auto-scroll timing is user-facing; compare current home/folder scroll preferences and readability with representative remote/RTL fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-          "run": "20261118T145602Z-197fcf",
-          "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
-        }
-      ]
+      "outcome": "integrated",
+      "reason": "Already incorporated: fix(home): give hero descriptions more time before and after auto-scroll. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Description auto-scroll timing is user-facing; compare current home/folder scroll preferences and readability with representative remote/RTL fixtures. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+            "run": "20261118T145602Z-197fcf",
+            "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt": "100644 blob d8199105667a1647125ec243af16b65a4c242f07"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "07241ff06c56ed5474b9b3bca107f0d64b23b8aa": {
       "outcome": "equivalent",
@@ -4887,18 +5199,28 @@
       "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
     },
     "28b075d350aeda6c78b8e367be236a3af4f2718b": {
-      "outcome": "equivalent",
-      "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Classic hero RTL readability fix queued for mirrored draw bounds and current ReSeq layout/hero fixture validation; LTR gradient must remain unchanged. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-          "run": "20261118T145602Z-197fcf",
-          "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
-        }
-      ]
+      "outcome": "integrated",
+      "reason": "Already incorporated: fix(home): mirror the Classic hero gradient in RTL layouts. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Classic hero RTL readability fix queued for mirrored draw bounds and current ReSeq layout/hero fixture validation; LTR gradient must remain unchanged. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+            "run": "20261118T145602Z-197fcf",
+            "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt": "100644 blob 501f3b9da2f00e54f671f5f12601881d51e3e73c"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "791e24967e7fb4bc6debc89f619100c148a07b93": {
       "outcome": "equivalent",
@@ -5031,18 +5353,29 @@
       "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
     },
     "51ebccc1c86e583ca9e82b24a4416dc35563a8e6": {
-      "outcome": "equivalent",
-      "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Filmography exclusion changes content availability; compare talk-show guest classification and mixed cast credits before accepting a content-filter behavior change. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-          "run": "20261118T145602Z-197fcf",
-          "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
-        }
-      ]
+      "outcome": "integrated",
+      "reason": "Already incorporated: fix(cast): hide talk show guest appearances from filmography. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/core/tmdb/TmdbMetadataService.kt, app/src/test/java/com/nuvio/tv/core/tmdb/TmdbMetadataServiceTest.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Filmography exclusion changes content availability; compare talk-show guest classification and mixed cast credits before accepting a content-filter behavior change. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+            "run": "20261118T145602Z-197fcf",
+            "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tmdb/TmdbMetadataService.kt": "100644 blob 5cc4837157d57caff3a4446664cefbc9ff601f89",
+        "app/src/test/java/com/nuvio/tv/core/tmdb/TmdbMetadataServiceTest.kt": "100644 blob e4f39a0719a4e7acb492182fa5720cf8151d7097"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "3ff5e2b41a9dba282c57e7602e401df09dabe703": {
       "outcome": "equivalent",
@@ -5097,18 +5430,28 @@
       "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
     },
     "fd140199dcd692302d772fe2cb4c0a33ab19ea7c": {
-      "outcome": "equivalent",
-      "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
-      "run": "20261122T150304Z-295620",
-      "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
-      "review_history": [
-        {
-          "outcome": "held",
-          "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
-          "run": "20261118T145602Z-197fcf",
-          "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
-        }
-      ]
+      "outcome": "integrated",
+      "reason": "Already incorporated: i18n: add French strings for Plex and Silo servers. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/res/values-fr/strings_servers.xml. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "equivalent",
+        "reason": "Verified patch-equivalent in already published RC3.1 base ba3a28278, following the separately authorised beta.3 integration and RC release. This was a routine engineering/validation queue entry, not a protected design hold. Source is unchanged by this reconciliation; do not replay. Public release ancestry, beta.3 integration report and cross-chat release authorisation provide provenance.",
+        "run": "20261122T150304Z-295620",
+        "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c",
+        "review_history": [
+          {
+            "outcome": "held",
+            "reason": "Locale additions depend on pending server/rating/subtitle features or touch existing ReSeq terminology. Reconcile individual keys, placeholders and supplied translations against current ReSeq; avoid bulk replacement and duplicate resource names. Source triage retained with full patch; compatibility adaptation and targeted tests remain queued, not established by compilation or historical evidence.",
+            "run": "20261118T145602Z-197fcf",
+            "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings_servers.xml": "100644 blob af61ff3123293b9019ddb43230cd0ad672ca66bf"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "2b02219d5e585ff976618f1ff3bb4703692b04ba": {
       "outcome": "equivalent",
@@ -6590,10 +6933,20 @@
     },
     "695a51e9cc374dcf7f650ac650d3bfdba1dee3e7": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at 3a3bf43de54aa1bbdb50d31ce5a4a94baa59a54e. fix(player): keep the Skip Intro button rounded while it fades. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Already incorporated: fix(player): keep the Skip Intro button rounded while it fades. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/SkipIntroButton.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at 3a3bf43de54aa1bbdb50d31ce5a4a94baa59a54e. fix(player): keep the Skip Intro button rounded while it fades. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SkipIntroButton.kt": "100644 blob 4961686869cbaf545c25aa4f7999d136d2f8ff54"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "a858d82e2d3f75c73c37ffd1dd6ab082a71bd54c": {
       "outcome": "irrelevant",
@@ -6622,10 +6975,20 @@
     },
     "485c8a07cbe67ce012c40abf184a2f456a706ffc": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at 9506c8b9908e040e2e51d7245a9b71503fc64fce. perf(trailer): fade the background trailer without an offscreen layer. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Already incorporated: perf(trailer): fade the background trailer without an offscreen layer. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/components/BackgroundTrailerLayer.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at 9506c8b9908e040e2e51d7245a9b71503fc64fce. perf(trailer): fade the background trailer without an offscreen layer. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/BackgroundTrailerLayer.kt": "100644 blob 6dd8391e1a2da927e0c813b81d9aad48a02c5e65"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "a740755e0f5a43874b3fee1ac808fdfc4c3884e7": {
       "outcome": "irrelevant",
@@ -6737,17 +7100,39 @@
     },
     "4db6cbabdf8e1d56d1833aa6918f647e926d8597": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at f81fb1cbd7b43b0fd68853ac0222dda6673fad6a. feat(player): show a format badge for styled subtitles instead of the codec. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Already incorporated: feat(player): show a format badge for styled subtitles instead of the codec. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/CustomDefaultTrackNameProvider.kt, app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTracks.kt, app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at f81fb1cbd7b43b0fd68853ac0222dda6673fad6a. feat(player): show a format badge for styled subtitles instead of the codec. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/CustomDefaultTrackNameProvider.kt": "100644 blob 529c193cf6fc0ccba071705eb0a3e5de3ad329b4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTracks.kt": "100644 blob 8d9b7fe1769ac3d0703a2793f9f834b4f443be6f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt": "100644 blob e4fbefb167f09f6e894551dd80b89c32493f0311"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "8efa5ca57c338bf260b5b72c7ea92aeb9389f254": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at 67c16f5cc2b1f457a90b786c8201cdcbc29a7e7b. fix(player): show the track label as the built-in subtitle title. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Already incorporated: fix(player): show the track label as the built-in subtitle title. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at 67c16f5cc2b1f457a90b786c8201cdcbc29a7e7b. fix(player): show the track label as the built-in subtitle title. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt": "100644 blob e4fbefb167f09f6e894551dd80b89c32493f0311"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "23850e9d569c7be160835472ad1795ffb83f5f4e": {
       "outcome": "irrelevant",
@@ -7004,10 +7389,21 @@
     },
     "4b71d71aed0fa953fec2f6cc8ecbcc2f8d7d6591": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at ab3156521944632ccbd2cb29a2674707c7e6886e. [verified] fix(debrid): match ampersand filename variants. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Already incorporated: [verified] fix(debrid): match ampersand filename variants. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/core/debrid/DebridFileSelection.kt, app/src/test/java/com/nuvio/tv/core/debrid/DebridFileSelectorParityTest.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at ab3156521944632ccbd2cb29a2674707c7e6886e. [verified] fix(debrid): match ampersand filename variants. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/debrid/DebridFileSelection.kt": "100644 blob b1e933fc0d265bdaeeb842467624ad9b82d87bdf",
+        "app/src/test/java/com/nuvio/tv/core/debrid/DebridFileSelectorParityTest.kt": "100644 blob 1ea8c337a61a09ab4a4a06af2963c912a62cdb47"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "6e4a3cf1e4ef2c976e477b5a0f4b43c48343b302": {
       "outcome": "irrelevant",
@@ -8236,10 +8632,20 @@
     },
     "08733d81ca25aa1d11e27103aed41e622cac79eb": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at f2d59aa92ed6ce22d826ac796a39e24f424ddd1b. perf(details): draw the loading skeleton shimmer without recomposing. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Already incorporated: perf(details): draw the loading skeleton shimmer without recomposing. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/components/Skeletons.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at f2d59aa92ed6ce22d826ac796a39e24f424ddd1b. perf(details): draw the loading skeleton shimmer without recomposing. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/Skeletons.kt": "100644 blob 6684705ac8b77aeaafbfd54a68e4400cdeefc710"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "f8555767467cad910f11684bbac68b6ba0345b4b": {
       "outcome": "irrelevant",
@@ -8304,10 +8710,20 @@
     },
     "79f56fdf9f217438d23e6a7799654eb6681329ad": {
       "outcome": "integrated",
-      "reason": "Ported to isolated TV/mobile source at f02556f9ee812b966cb3c4aefb2638a98f9195ac. fix(detail): shrink rating stars evenly when the dialog is narrow. Requires combined validation.",
-      "run": "20261125T150415Z-e29f9d",
-      "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
-      "integration_status": "isolated candidate; publication unverified"
+      "reason": "Already incorporated: fix(detail): shrink rating stars evenly when the dialog is narrow. git cherry identifies the upstream patch in the ReSeq base; every affected file is also byte-identical on current ReSeq and upstream 21c0e2475: app/src/main/java/com/nuvio/tv/ui/screens/detail/RatingStars.kt. Retained that shared implementation.",
+      "run": "20261130T123337Z-210455",
+      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported to isolated TV/mobile source at f02556f9ee812b966cb3c4aefb2638a98f9195ac. fix(detail): shrink rating stars evenly when the dialog is narrow. Requires combined validation.",
+        "run": "20261125T150415Z-e29f9d",
+        "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9",
+        "integration_status": "isolated candidate; publication unverified"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/RatingStars.kt": "100644 blob 69bbe9fa5e3898645bfc3c054b88168a7d8f61be"
+      },
+      "reviewed_head": "697a3573647048c15ea9833a011b5a1a8516532b"
     },
     "5edbfbcfba24b490ec6d7374b5f3af141cfb701b": {
       "outcome": "integrated",

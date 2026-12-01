@@ -121,7 +121,13 @@ class SimklApiClient(
                     request.requiredV2Scope !in activeAuthorization?.grantedScopes.orEmpty())) {
                 throw SimklApiException(null, "v2_scope_required", "Simkl authorisation does not include the required scope")
             }
-            val requestConfiguration = v2Client?.let { configuration.copy(clientId = it) } ?: configuration
+            // Stored legacy tokens remain bound to the client that issued them.
+            val requestConfiguration = when {
+                v2Client != null -> configuration.forDeviceClient(v2Client)
+                activeAuthorization == null && configuration.v2ClientId.isNotBlank() ->
+                    configuration.forDeviceClient(configuration.v2ClientId)
+                else -> configuration
+            }
             val maxAttempts = if (request.retryPolicy == SimklRetryPolicy.NEVER) 1 else MAX_ATTEMPTS
             var syncWriteLockRetried = false
             repeat(maxAttempts) { attempt ->

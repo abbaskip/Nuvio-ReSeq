@@ -9,6 +9,21 @@ import org.junit.Test
 
 class SimklApiClientTest {
     @Test
+    fun `public requests use the dedicated registration while existing logins keep their issuer`() = runBlocking {
+        val engine = RecordingEngine(response(200), response(200))
+        val client = Harness(engine, v2ClientId = "fixture-v2").client
+        client.execute(SimklApiRequest(SimklHttpMethod.GET, "/search", requiresAuthentication = false))
+        client.execute(SimklApiRequest(SimklHttpMethod.GET, "/sync/activities"))
+        val (anonymous, legacy) = engine.requests
+        assertTrue("client_id=fixture-v2" in anonymous.url)
+        assertTrue("app-name=nuvio-reseq" in anonymous.url)
+        assertEquals("nuvio-reseq/1.0", anonymous.headers["User-Agent"])
+        assertFalse("Authorization" in anonymous.headers)
+        assertTrue("client_id=client-id" in legacy.url)
+        assertEquals("NuvioTV/1.0", legacy.headers["User-Agent"])
+    }
+
+    @Test
     fun `daily quota errors surface on the first response`() {
         for (code in listOf("user_limit_exceeded", "app_limit_exceeded")) {
             val engine = RecordingEngine(response(429, """{"error":"$code"}"""))
@@ -246,7 +261,8 @@ class SimklApiClientTest {
 
     private class Harness(
         engine: RecordingEngine,
-        responseDurationMs: Long = 0L
+        responseDurationMs: Long = 0L,
+        v2ClientId: String = ""
     ) {
         var now = 0L
         val sleeps = mutableListOf<Long>()
@@ -256,7 +272,7 @@ class SimklApiClientTest {
                 it.now = { now }
                 it.onResponse = { now += responseDurationMs }
             },
-            configuration = SimklApiConfiguration("client-id", "nuvio", "1.0"),
+            configuration = SimklApiConfiguration("client-id", "nuvio", "1.0", v2ClientId = v2ClientId),
             authorization = { testSimklAuthorization() },
             onUnauthorized = { wasUnauthorized = true },
             nowEpochMs = { now },

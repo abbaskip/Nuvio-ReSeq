@@ -50,7 +50,7 @@ internal class SimklDeviceGrant(
     }
 
     suspend fun accountId(tokens: SimklDeviceTokens): Long? {
-        val client = config.copy(clientId = tokens.clientId)
+        val client = config.forDeviceClient(tokens.clientId)
         val result = engine.execute("GET", buildSimklApiUrl(client, "/users/settings"),
             simklRequestHeaders(client, tokens.accessToken), "")
         if (result.status !in 200..299) throw SimklApiException(result.status, null, "Simkl account verification failed")
@@ -63,7 +63,7 @@ internal class SimklDeviceGrant(
         val form = FormBody.Builder().add("client_id", clientId)
         fields.forEach { (key, value) -> form.add(key, value) }
         val body = Buffer().also { form.build().writeTo(it) }.readUtf8()
-        val headers = simklRequestHeaders(config) + ("Content-Type" to "application/x-www-form-urlencoded")
+        val headers = simklRequestHeaders(config.forDeviceClient(clientId)) + ("Content-Type" to "application/x-www-form-urlencoded")
         val result = engine.execute("POST", config.baseUrl + path, headers, body)
         val payload = runCatching { Json.parseToJsonElement(result.body).jsonObject }.getOrNull()
         if (result.status !in 200..299) {

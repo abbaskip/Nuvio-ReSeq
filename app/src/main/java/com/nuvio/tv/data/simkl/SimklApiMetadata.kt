@@ -11,6 +11,9 @@ data class SimklApiConfiguration(
     val v2ClientId: String = ""
 )
 
+internal fun SimklApiConfiguration.forDeviceClient(id: String): SimklApiConfiguration =
+    copy(clientId = id, appName = "nuvio-reseq")
+
 fun buildSimklApiUrl(
     configuration: SimklApiConfiguration,
     path: String,
@@ -32,7 +35,8 @@ fun simklRequestHeaders(
     accessToken: String? = null,
     contentTypeJson: Boolean = false
 ): Map<String, String> = buildMap {
-    put("User-Agent", "$SIMKL_USER_AGENT_APP_NAME/${configuration.appVersion}")
+    val agent = if (configuration.appName == "nuvio-reseq") configuration.appName else SIMKL_USER_AGENT_APP_NAME
+    put("User-Agent", "$agent/${configuration.appVersion}")
     put("Accept", "application/json")
     accessToken?.trim()?.takeIf(String::isNotBlank)?.let { token ->
         put("Authorization", "Bearer $token")

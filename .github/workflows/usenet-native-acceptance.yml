@@ -1,0 +1,113 @@
+name: Combined candidate native playback acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      CI_USE_DEBUG_SIGNING: 'true'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/gradle
+        with:
+          encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Verify binary inputs and build the fixture APK
+        run: |
+          git rev-parse HEAD
+          python3 native/usenet/scripts/check_prebuilts.py
+          ./gradlew :app:assembleFullDebug :app:assembleFullDebugAndroidTest --max-workers=1 -PstabilityFixtures=true -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process
+      - name: Select the x86 TV and instrumentation APKs
+        run: |
+          mkdir fixture
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil, json
+          root = Path("app/build/outputs/apk")
+          choices = []
+          for meta in root.rglob("output-metadata.json"):
+              data = json.loads(meta.read_text())
+              items = [e for e in data["elements"] if all(f.get("value") == "x86" for f in e.get("filters", []))]
+              if not items:
+                  continue
+              item = max(items, key=lambda e: len(e.get("filters", [])))
+              name = "test" if "androidTest" in meta.parts else "app"
+              assert name not in choices
+              choices.append(name)
+              shutil.copy(meta.parent / item["outputFile"], Path("fixture") / (name + ".apk"))
+          assert sorted(choices) == ["app", "test"], choices
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: emulator-apks
+          path: fixture/*.apk
+          compression-level: 0
+  android:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      ANDROID_AVD_HOME: ${{ github.workspace }}/avd-home/avd
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: emulator-apks
+          path: fixture
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - name: Prepare the TV image on a clean hosted runner
+        run: |
+          test -x "$ANDROID_HOME/emulator/emulator" || sdkmanager emulator
+          for attempt in 1 2 3; do
+            sdkmanager 'system-images;android-34;android-tv;x86' && break
+            sleep 10
+          done
+          test -s "$ANDROID_HOME/system-images/android-34/android-tv/x86/system.img"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          mkdir -p "$ANDROID_AVD_HOME" "$HOME/.android"
+          if [[ ! -s "$HOME/.android/adbkey" ]]; then
+            adb keygen "$HOME/.android/adbkey"
+          fi
+          adb start-server
+          echo no | avdmanager create avd --force -d tv_1080p -n reseqfixture -p "$ANDROID_AVD_HOME/reseqfixture.avd" -k 'system-images;android-34;android-tv;x86'
+          test -s "$ANDROID_AVD_HOME/reseqfixture.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/reseqfixture.avd\ntarget=android-34\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/reseqfixture.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx reseqfixture
+      - name: Run packaged native playback and source settings
+        run: |
+          "$ANDROID_HOME/emulator/emulator" -avd reseqfixture -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
+          guest=$!
+          trap 'kill "$guest" 2>/dev/null || true' EXIT
+          serial=emulator-5554
+          for attempt in $(seq 1 150); do
+            kill -0 "$guest" || { tail -80 emulator.log; exit 1; }
+            [[ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break
+            sleep 4
+          done
+          adb -s "$serial" get-state
+          [[ "$(adb -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+          adb -s "$serial" shell svc wifi disable
+          adb -s "$serial" shell svc data disable
+          adb -s "$serial" shell settings put global window_animation_scale 0
+          adb -s "$serial" shell settings put global transition_animation_scale 0
+          adb -s "$serial" shell settings put global animator_duration_scale 0
+          adb -s "$serial" install -t fixture/app.apk
+          adb -s "$serial" install -t fixture/test.apk
+          runner=$(adb -s "$serial" shell pm list instrumentation | sed -n 's/^instrumentation:\([^ ]*\/androidx.test.runner.AndroidJUnitRunner\) .*/\1/p' | tr -d '\r')
+          test -n "$runner"
+          adb -s "$serial" shell am instrument -w -r -e class com.nuvio.tv.core.usenet.NativeUsenetPlaybackTest,com.nuvio.tv.ui.screens.settings.UsenetSourcesCardTest "$runner" | tee instrumentation.txt
+          grep -Fq 'OK (6 tests)' instrumentation.txt
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: combined-native-emulator-results
+          path: |
+            instrumentation.txt
+            emulator.log

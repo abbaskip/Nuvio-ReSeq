@@ -62,6 +62,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
     @Inject internal lateinit var trailerNetwork: MobileTrailerNetwork
     @Inject lateinit var profileLocks: com.nuvio.tv.data.local.ProfileLockStateDataStore
     @Inject lateinit var profileManager: com.nuvio.tv.core.profile.ProfileManager
+    @Inject lateinit var trackerRegistrationHistory: dagger.Lazy<com.nuvio.tv.ui.components.TrackerRegistrationHistory>
     @Inject lateinit var sync: StartupSyncService
     @Inject lateinit var externalPlayer: com.nuvio.tv.core.player.ExternalPlaybackTracker
     @Inject lateinit var projection: com.nuvio.tv.core.tracking.TrackingProgressRefreshCoordinator
@@ -138,6 +139,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
                                 LocalTrailerNetwork provides trailerNetwork,
                                 LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                                 MobileShell(active, sports.get(), sync::requestNavigationSync)
+                                com.nuvio.tv.ui.components.TrackerRegistrationNotice(active, trackerRegistrationHistory)
                                 MobileRewatchPrompt(rewatchConsent)
                             }
                         }

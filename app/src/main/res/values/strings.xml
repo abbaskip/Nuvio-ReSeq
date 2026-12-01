@@ -3628,4 +3628,5 @@
     <string name="rewatch_prompt_subtitle">Start a rewatch session on Simkl?</string>
     <string name="rewatch_prompt_confirm">Yes</string>
     <string name="rewatch_prompt_dismiss">No</string>
+    <string name="rc6_tracker_registration_notice">ReSeq now uses its own connections to Trakt, Simkl and MDBList. If you use any of these trackers, open Settings and sign in to each one again to keep your watch history in sync.</string>
 </resources>

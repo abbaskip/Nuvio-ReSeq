@@ -3090,7 +3090,7 @@
     <string name="supporters_contributors_donate_button">Susține Nuvio</string>
     <string name="supporters_contributors_donate_copy">Nuvio va rămâne gratuit și open source. Dacă vrei să susții proiectul, poți ajuta la acoperirea timpului și infrastructurii din spatele lui.</string>
     <string name="supporters_contributors_donation_progress_complete">Acoperit. Susținerea suplimentară merge acum către dezvoltare.</string>
-    <string name="supporters_contributors_donation_progress_remaining">După 100%, susținerea suplimentară merge către dezvoltare.</string>
+    <string name="supporters_contributors_donation_progress_remaining" formatted="false">După 100%, susținerea suplimentară merge către dezvoltare.</string>
     <string name="supporters_contributors_donation_progress_title">Servere și mentenanță luna aceasta</string>
     <string name="supporters_contributors_loading_donation_progress">Se încarcă progresul finanțării...</string>
     <string name="supporters_contributors_qr_hint">Îndreaptă camera spre codul QR sau folosește butonul de mai jos.</string>
@@ -3441,4 +3441,5 @@
     <string name="web_tmdb_company_fallback">Companie TMDB %1$d</string>
     <string name="youtube_resolution_failed">Nu s-a putut încărca acest videoclip YouTube.</string>
     <string name="youtube_resolving_stream">Se încarcă videoclipul YouTube</string>
+    <string name="rc6_tracker_registration_notice">ReSeq folosește acum conexiuni proprii la Trakt, Simkl și MDBList. Dacă folosești aceste servicii, deschide setările și conectează-te din nou la fiecare serviciu folosit pentru a continua sincronizarea istoricului de vizionare.</string>
 </resources>

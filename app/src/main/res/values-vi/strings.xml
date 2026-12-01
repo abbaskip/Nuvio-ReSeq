@@ -3599,4 +3599,5 @@
     <string name="addon_tracking_consent_install">Cài đặt</string>
     <string name="addon_tracking_consent_title">Tiện ích theo dõi</string>
     <string name="addon_tracking_consent_unchecked">Chưa chọn</string>
+    <string name="rc6_tracker_registration_notice">ReSeq hiện sử dụng kết nối riêng với Trakt, Simkl và MDBList. Nếu bạn dùng các dịch vụ này, hãy mở Cài đặt và đăng nhập lại vào từng dịch vụ bạn dùng để tiếp tục đồng bộ lịch sử xem.</string>
 </resources>

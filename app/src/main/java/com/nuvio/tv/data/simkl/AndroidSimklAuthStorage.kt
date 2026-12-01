@@ -200,6 +200,15 @@ class AndroidSimklAuthStorage @Inject constructor(
         }
     }
 
+    internal fun hadPreviousRegistration(profileId: Int): Boolean {
+        // Only a completed PIN grant writes TOKEN_KEY. A pending device code is stored separately.
+        if (preferences.contains(profileKey(TOKEN_KEY, profileId))) return true
+        val encrypted = preferences.getString(profileKey(DEVICE_TOKENS_KEY, profileId), null) ?: return false
+        val tokens = runCatching { json.decodeFromString<SimklDeviceTokens>(decrypt(encrypted)) }.getOrNull()
+        return tokens != null && tokens.accessToken.isNotBlank() &&
+            tokens.clientId != com.nuvio.tv.BuildConfig.SIMKL_V2_CLIENT_ID
+    }
+
     private fun load(profileId: Int) = synchronized(stateLock) {
         val metadata = preferences.getString(profileKey(METADATA_KEY, profileId), null)
             ?.let { runCatching { json.decodeFromString<SimklStoredAuthMetadata>(it) }.getOrNull() }

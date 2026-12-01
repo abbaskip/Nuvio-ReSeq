@@ -3467,4 +3467,5 @@
     <string name="addon_tracking_consent_install">Εγκατάσταση</string>
     <string name="addon_tracking_consent_title">Πρόσθετο παρακολούθησης</string>
     <string name="addon_tracking_consent_unchecked">Μη επιλεγμένο</string>
+    <string name="rc6_tracker_registration_notice">Το ReSeq χρησιμοποιεί πλέον δικές του συνδέσεις με τα Trakt, Simkl και MDBList. Αν χρησιμοποιείτε κάποια από αυτές τις υπηρεσίες, ανοίξτε τις Ρυθμίσεις και συνδεθείτε ξανά σε καθεμία για να συνεχιστεί ο συγχρονισμός του ιστορικού σας.</string>
 </resources>

@@ -3560,4 +3560,5 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="addon_tracking_consent_unchecked">Sin marcar</string>
     <string name="addon_tracking_consent_cancel">Cancelar</string>
     <string name="addon_tracking_consent_install">Instalar</string>
+    <string name="rc6_tracker_registration_notice">ReSeq ahora usa sus propias conexiones con Trakt, Simkl y MDBList. Si usas alguno de estos servicios, abre Ajustes y vuelve a iniciar sesión en cada uno para seguir sincronizando tu historial de reproducción.</string>
 </resources>

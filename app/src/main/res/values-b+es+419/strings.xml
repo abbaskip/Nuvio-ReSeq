@@ -3595,4 +3595,5 @@
     <string name="sub_font_serif">Serif</string>
     <string name="autoplay_fallback_max_sources_sub">Número máximo de fuentes adicionales que se probarán en el nivel actual antes de mostrar el error.</string>
     <string name="autoplay_fallback_next_source_sub">Si una transmisión falla o no se inicia a tiempo, se probará la siguiente transmisión reproducible del nivel de fuentes actual.</string>
+    <string name="rc6_tracker_registration_notice">ReSeq ahora usa sus propias conexiones con Trakt, Simkl y MDBList. Si usas alguno de estos servicios, abre Configuración y vuelve a iniciar sesión en cada uno para seguir sincronizando tu historial.</string>
 </resources>

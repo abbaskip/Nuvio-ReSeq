@@ -70,4 +70,5 @@
     <string name="addon_tracking_consent_unchecked">Não selecionado</string>
     <string name="addon_tracking_consent_cancel">Cancelar</string>
     <string name="addon_tracking_consent_install">Instalar</string>
+    <string name="rc6_tracker_registration_notice">O ReSeq passou a usar ligações próprias ao Trakt, Simkl e MDBList. Se utiliza algum destes serviços, abra as definições e inicie sessão novamente em cada um para continuar a sincronizar o histórico de visualização.</string>
 </resources>

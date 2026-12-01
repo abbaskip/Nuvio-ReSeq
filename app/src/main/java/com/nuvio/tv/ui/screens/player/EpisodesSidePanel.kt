@@ -801,18 +801,16 @@ private fun EpisodeItem(
     var isFocused by remember { mutableStateOf(false) }
     val isRtl = isRtlLayout()
     val context = LocalContext.current
-    val episodeTitle = episode.title.localizeEpisodeTitle(context).ifBlank { context.getString(R.string.episodes_episode) }
+    val episodeTitle = episode.title.localizeEpisodeTitle(context).ifBlank { stringResource(R.string.episodes_episode) }
     val formattedDate = remember(episode.released) {
         episode.released?.let { formatReleaseDate(it) }?.takeIf { it.isNotBlank() }
     }
-    val episodeCode = remember(episode.displaySeason, episode.displayEpisode) {
-        val s = episode.displaySeason
-        val e = episode.displayEpisode
-        if (s != null && e != null) {
-            context.getString(R.string.season_episode_format, s, e)
-        } else {
-            null
-        }
+    val season = episode.displaySeason
+    val number = episode.displayEpisode
+    val episodeCode = if (season != null && number != null) {
+        stringResource(R.string.season_episode_format, season, number)
+    } else {
+        null
     }
 
     Card(

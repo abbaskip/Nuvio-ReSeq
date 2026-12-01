@@ -1,9 +1,12 @@
 package com.nuvio.tv.data.local
 
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.remote.dto.trakt.TraktDeviceCodeResponseDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktTokenResponseDto
@@ -54,6 +57,7 @@ class TraktAuthDataStore @Inject constructor(
         private const val FEATURE = "trakt_auth_store"
     }
 
+    private val clientIdKey = stringPreferencesKey("client_id")
     private val accessTokenKey = stringPreferencesKey("access_token")
     private val refreshTokenKey = stringPreferencesKey("refresh_token")
     private val tokenTypeKey = stringPreferencesKey("token_type")
@@ -73,22 +77,7 @@ class TraktAuthDataStore @Inject constructor(
         factory.get(profileId, FEATURE)
 
     val state: Flow<TraktAuthState> = profileManager.activeProfileId.flatMapLatest { profileId ->
-        store(profileId).data.map { preferences ->
-            TraktAuthState(
-                accessToken = preferences[accessTokenKey],
-                refreshToken = preferences[refreshTokenKey],
-                tokenType = preferences[tokenTypeKey],
-                createdAt = preferences[createdAtKey],
-                expiresIn = preferences[expiresInKey]?.let(::normalizeTraktTokenLifetimeSeconds),
-                username = preferences[usernameKey],
-                userSlug = preferences[userSlugKey],
-                deviceCode = preferences[deviceCodeKey],
-                userCode = preferences[userCodeKey],
-                verificationUrl = preferences[verificationUrlKey],
-                expiresAt = preferences[expiresAtKey],
-                pollInterval = preferences[pollIntervalKey]
-            )
-        }
+        store(profileId).data.map(::authState)
     }
 
     val isAuthenticated: Flow<Boolean> = state.map { it.isAuthenticated }
@@ -100,7 +89,17 @@ class TraktAuthDataStore @Inject constructor(
     }
 
     suspend fun getCurrentState(profileId: Int): TraktAuthState {
+        return authState(store(profileId).data.first())
+    }
+
+    internal suspend fun hadPreviousRegistration(profileId: Int): Boolean {
         val prefs = store(profileId).data.first()
+        return prefs[clientIdKey] != BuildConfig.TRAKT_CLIENT_ID &&
+            !prefs[accessTokenKey].isNullOrBlank() && !prefs[refreshTokenKey].isNullOrBlank()
+    }
+
+    private fun authState(prefs: Preferences): TraktAuthState {
+        if (prefs[clientIdKey] != BuildConfig.TRAKT_CLIENT_ID) return TraktAuthState()
         return TraktAuthState(
             accessToken = prefs[accessTokenKey],
             refreshToken = prefs[refreshTokenKey],
@@ -117,8 +116,16 @@ class TraktAuthDataStore @Inject constructor(
         )
     }
 
+    private fun MutablePreferences.bindToClient() {
+        if (this[clientIdKey] != BuildConfig.TRAKT_CLIENT_ID) {
+            clear()
+            this[clientIdKey] = BuildConfig.TRAKT_CLIENT_ID
+        }
+    }
+
     suspend fun saveToken(token: TraktTokenResponseDto) {
         store().edit { preferences ->
+            preferences.bindToClient()
             preferences[accessTokenKey] = token.accessToken
             preferences[refreshTokenKey] = token.refreshToken
             preferences[tokenTypeKey] = token.tokenType
@@ -145,6 +152,7 @@ class TraktAuthDataStore @Inject constructor(
     suspend fun saveDeviceFlow(data: TraktDeviceCodeResponseDto) {
         val now = System.currentTimeMillis()
         store().edit { preferences ->
+            preferences.bindToClient()
             preferences[deviceCodeKey] = data.deviceCode
             preferences[userCodeKey] = data.userCode
             preferences[verificationUrlKey] = data.verificationUrl

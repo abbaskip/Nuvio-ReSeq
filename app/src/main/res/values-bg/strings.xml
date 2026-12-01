@@ -3533,4 +3533,5 @@
     <string name="addon_tracking_consent_unchecked">Не е избрано</string>
     <string name="addon_tracking_consent_cancel">Отказ</string>
     <string name="addon_tracking_consent_install">Инсталиране</string>
+    <string name="rc6_tracker_registration_notice">ReSeq вече използва собствени връзки с Trakt, Simkl и MDBList. Ако използвате някоя от тези услуги, отворете настройките и влезте отново във всяка от тях, за да продължи синхронизирането на историята на гледане.</string>
 </resources>

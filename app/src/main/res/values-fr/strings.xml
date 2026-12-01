@@ -3599,4 +3599,5 @@
     <string name="addon_tracking_consent_install">Installer</string>
     <string name="addon_tracking_consent_title">Addon de suivi</string>
     <string name="addon_tracking_consent_unchecked">Non coché</string>
+    <string name="rc6_tracker_registration_notice">ReSeq utilise désormais ses propres connexions à Trakt, Simkl et MDBList. Si vous utilisez ces services, ouvrez les paramètres et reconnectez-vous à chacun pour continuer à synchroniser votre historique de visionnage.</string>
 </resources>

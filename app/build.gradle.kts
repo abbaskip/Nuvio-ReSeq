@@ -176,7 +176,7 @@ android {
             providers.environmentVariable("NUVIO_SPORTS_BASE_FEED_URL").orNull
                 ?: resolveProperty(devProperties, localProperties, "SPORTS_BASE_FEED_URL").ifBlank { "https://abbaskip.github.io/Nuvio-ReSeq/sports-base.json" }
         ))
-        buildConfigField("String", "TRAKT_CLIENT_ID", "\"${localProperties.getProperty("TRAKT_CLIENT_ID", "")}\"")
+        buildConfigField("String", "TRAKT_CLIENT_ID", buildConfigString(if (stabilityFixtures) "stability-fixture" else providers.environmentVariable("RESEQ_TRAKT_CLIENT_ID").orNull.orEmpty()))
         buildConfigField("String", "TRAKT_API_URL", "\"${localProperties.getProperty("TRAKT_API_URL", "https://api.trakt.tv/")}\"")
         buildConfigField("String", "TRAKT_REDIRECT_URI", "\"${localProperties.getProperty("TRAKT_REDIRECT_URI", "urn:ietf:wg:oauth:2.0:oob")}\"")
         buildConfigField("String", "SIMKL_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_CLIENT_ID")))

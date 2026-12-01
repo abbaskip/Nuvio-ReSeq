@@ -3494,4 +3494,5 @@
     <string name="addon_tracking_consent_unchecked">Non selezionato</string>
     <string name="addon_tracking_consent_cancel">Annulla</string>
     <string name="addon_tracking_consent_install">Installa</string>
+    <string name="rc6_tracker_registration_notice">ReSeq ora usa connessioni proprie a Trakt, Simkl e MDBList. Se usi uno o più di questi servizi, apri le impostazioni e accedi di nuovo a ciascuno per continuare a sincronizzare la cronologia di visione.</string>
 </resources>

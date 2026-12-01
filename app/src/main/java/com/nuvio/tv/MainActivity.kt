@@ -332,6 +332,7 @@ open class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var profileManager: ProfileManager
+    @Inject lateinit var trackerRegistrationHistory: dagger.Lazy<com.nuvio.tv.ui.components.TrackerRegistrationHistory>
 
     @Inject
     lateinit var authManager: AuthManager
@@ -1257,6 +1258,7 @@ open class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    if (currentRoute != null && !currentRoute.startsWith("player/")) com.nuvio.tv.ui.components.TrackerRegistrationNotice(activeProfileId, trackerRegistrationHistory)
                     val updateViewModel: UpdateViewModel = hiltViewModel(this@MainActivity)
                     val updateState by updateViewModel.uiState.collectAsState()
                     val updateBannerState = updateState.copy(

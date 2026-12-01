@@ -2967,4 +2967,5 @@
     <string name="addon_tracking_consent_unchecked">Nezaškrtnuto</string>
     <string name="addon_tracking_consent_cancel">Zrušit</string>
     <string name="addon_tracking_consent_install">Instalovat</string>
+    <string name="rc6_tracker_registration_notice">ReSeq nyní používá vlastní připojení ke službám Trakt, Simkl a MDBList. Pokud některou používáte, otevřete nastavení a znovu se do ní přihlaste, aby se historie sledování dál synchronizovala.</string>
 </resources>

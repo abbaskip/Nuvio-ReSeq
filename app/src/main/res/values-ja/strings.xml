@@ -3559,4 +3559,5 @@
     <string name="addon_tracking_consent_unchecked">未選択</string>
     <string name="addon_tracking_consent_cancel">キャンセル</string>
     <string name="addon_tracking_consent_install">インストール</string>
+    <string name="rc6_tracker_registration_notice">ReSeq は Trakt、Simkl、MDBList に独自の接続を使用するようになりました。視聴履歴の同期を続けるには、設定を開き、ご利用の各サービスに再度ログインしてください。</string>
 </resources>

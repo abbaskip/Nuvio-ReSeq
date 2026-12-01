@@ -3358,4 +3358,5 @@
     <string name="addon_tracking_consent_unchecked">未勾選</string>
     <string name="addon_tracking_consent_cancel">取消</string>
     <string name="addon_tracking_consent_install">安裝</string>
+    <string name="rc6_tracker_registration_notice">ReSeq 現在使用自己的應用程式身分連線至 Trakt、Simkl 和 MDBList。如果你有使用這些服務，請開啟設定並重新登入使用中的各項服務，以繼續同步觀看紀錄。</string>
 </resources>

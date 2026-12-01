@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.mdblist
 
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.profile.ProfileScopedCredentialStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -108,7 +109,7 @@ class MdbListAuthStore(
         transform: (MdbListStoredAuth) -> MdbListStoredAuth
     ): Boolean = synchronized(lock) {
         if (currentScope != scope) return@synchronized false
-        val value = transform(stored)
+        val value = transform(stored).copy(clientId = BuildConfig.MDBLIST_CLIENT_ID)
         persistence.write(scope.profileId, json.encodeToString(value))
         stored = value
         if (advanceGeneration) currentScope = currentScope.copy(generation = currentScope.generation + 1)
@@ -116,10 +117,19 @@ class MdbListAuthStore(
         true
     }
 
-    private fun load(profileId: Int): MdbListStoredAuth = persistence.read(profileId)?.let { value ->
+    internal fun hadPreviousRegistration(profileId: Int): Boolean {
+        val value = readStoredAuth(profileId) ?: return false
+        return value.clientId != BuildConfig.MDBLIST_CLIENT_ID &&
+            !value.tokens?.accessToken.isNullOrBlank() && !value.tokens?.refreshToken.isNullOrBlank()
+    }
+
+    private fun readStoredAuth(profileId: Int): MdbListStoredAuth? = persistence.read(profileId)?.let { value ->
         runCatching { json.decodeFromString<MdbListStoredAuth>(value) }.getOrNull()
-    }?.takeIf { value ->
-        value.tokens == null || (value.tokens.accessToken.isNotBlank() && value.tokens.refreshToken.isNotBlank())
+    }
+
+    private fun load(profileId: Int): MdbListStoredAuth = readStoredAuth(profileId)?.takeIf { value ->
+        value.clientId == BuildConfig.MDBLIST_CLIENT_ID &&
+            (value.tokens == null || (value.tokens.accessToken.isNotBlank() && value.tokens.refreshToken.isNotBlank()))
     } ?: MdbListStoredAuth()
 
     private fun publish(error: MdbListAuthError? = null) {

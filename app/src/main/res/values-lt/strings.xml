@@ -3463,4 +3463,5 @@
     <string name="addon_tracking_consent_unchecked">Nepažymėta</string>
     <string name="addon_tracking_consent_cancel">Atšaukti</string>
     <string name="addon_tracking_consent_install">Įdiegti</string>
+    <string name="rc6_tracker_registration_notice">Dabar „ReSeq“ naudoja savo ryšius su „Trakt“, „Simkl“ ir „MDBList“. Jei naudojatės šiomis paslaugomis, atverkite nustatymus ir iš naujo prisijunkite prie kiekvienos naudojamos paslaugos, kad žiūrėjimo istorija ir toliau būtų sinchronizuojama.</string>
 </resources>

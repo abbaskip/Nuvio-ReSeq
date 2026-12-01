@@ -39,6 +39,20 @@ class MdbListAuthStoreTest {
     }
 
     @Test
+    fun `tokens from the previous app registration require a new device sign-in`() {
+        val persistence = MdbListTestPersistence()
+        val tokens = """{"accessToken":"old-access","refreshToken":"old-refresh","expiresAtEpochMs":99999999}"""
+        for (record in listOf("""{"tokens":$tokens}""", """{"clientId":"other-app","tokens":$tokens}""")) {
+            persistence.profiles[1] = record
+            val store = MdbListAuthStore(persistence)
+            assertTrue(store.hadPreviousRegistration(1))
+            assertFalse(store.hadPreviousRegistration(2))
+            assertFalse(store.state.value.isAuthenticated)
+            assertNull(store.authorization())
+        }
+    }
+
+    @Test
     fun `failed durable write never publishes connection`() {
         val harness = MdbListTestHarness()
         harness.persistence.failWrites = true

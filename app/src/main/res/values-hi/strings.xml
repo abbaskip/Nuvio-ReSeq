@@ -1128,4 +1128,5 @@
     <string name="addon_tracking_consent_unchecked">चयनित नहीं</string>
     <string name="addon_tracking_consent_cancel">रद्द करें</string>
     <string name="addon_tracking_consent_install">इंस्टॉल करें</string>
+    <string name="rc6_tracker_registration_notice">ReSeq अब Trakt, Simkl और MDBList के लिए अपने कनेक्शन इस्तेमाल करता है। अगर आप इनमें से किसी सेवा का इस्तेमाल करते हैं, तो अपनी देखने की हिस्ट्री सिंक रखने के लिए सेटिंग्स खोलें और उस सेवा में फिर से साइन इन करें।</string>
 </resources>

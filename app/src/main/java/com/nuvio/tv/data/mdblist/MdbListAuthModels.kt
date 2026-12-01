@@ -68,6 +68,7 @@ class MdbListAuthException(val error: MdbListAuthError) : Exception(error.name)
 
 @Serializable
 internal data class MdbListStoredAuth(
+    val clientId: String? = null,
     val tokens: MdbListTokens? = null,
     val user: MdbListUser? = null,
     val session: MdbListDeviceSession? = null,

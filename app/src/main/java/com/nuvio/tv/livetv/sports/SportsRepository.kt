@@ -1586,12 +1586,23 @@ class SportsRepository @Inject constructor(
         }
         val workContext = currentCoroutineContext()
         val checkpoint = { workContext.ensureActive() }
+        val started = android.os.SystemClock.elapsedRealtime()
         val quick = matcher.match(input(false), checkpoint)
         publish(quick, quick = true)
-        saveMatches()
+        // Save the quick suggestions without making the opened game wait behind a full cache write.
+        val savingQuick = launch { saveMatches() }
         // The database retains its committed guide while a replacement is imported.
-        val detailed = withContext(com.nuvio.tv.livetv.data.BackgroundWork.reads) { matcher.match(input(true), checkpoint) }
+        val detailed = withContext(com.nuvio.tv.livetv.data.BackgroundWork.reads) {
+            matcher.matchOpened(input(true), checkpoint) { first ->
+                _matches.update { previous ->
+                    SportsCurrentGuide.mergeMatches(previous, emptyMap(), first.matches, sp)
+                }
+                Log.d(TAG, "Opened event: first confirmed guide batch after ${android.os.SystemClock.elapsedRealtime() - started} ms")
+            }
+        }
         publish(detailed)
+        Log.d(TAG, "Opened event: channel matching complete after ${android.os.SystemClock.elapsedRealtime() - started} ms")
+        savingQuick.join()
         saveMatches()
         queueGeminiMatching()
     }

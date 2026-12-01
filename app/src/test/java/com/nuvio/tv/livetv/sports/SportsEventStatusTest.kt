@@ -60,6 +60,22 @@ class SportsEventStatusTest {
         assertTrue(page.heroes.isEmpty())
     }
 
+    @Test fun `a busy cricket TV guide cannot crowd tomorrows T20 out of the fixture row`() {
+        val now = Instant.parse("2026-12-01T01:00:00Z").toEpochMilli()
+        val game = event("ca:40184", EventSource.CRICKET_AUSTRALIA, GameState.PRE).copy(
+            leagueId = "ca/t20i", title = "Australia v England",
+            startMs = Instant.parse("2026-12-02T08:15:00Z").toEpochMilli())
+        val guide = (1..80).map { index ->
+            game.copy(id = "guide:$index", source = EventSource.GUIDE, startMs = now + index * 60000L)
+        }
+        val follows = SportsFollows(pins = listOf("guide/cricket"))
+        for (sport in listOf(null, Sport.CRICKET)) {
+            val page = SportsRows.build(guide + game, follows, now, sport) { isMine(it, follows) }
+            assertEquals(listOf(game), page.rows.single { it.key == "l:guide/cricket" }.events)
+            assertEquals(guide.take(60), page.rows.single { it.key == "l:guide/cricket|shows" }.events)
+        }
+    }
+
     @Test fun `followed league timelines also separate events from guide shows`() {
         val live = event("race", EventSource.ESPN, GameState.LIVE)
         val show = event("show", EventSource.GUIDE, GameState.LIVE)

@@ -18,6 +18,33 @@ class SportsCricketMatchingTest {
     private fun channel(key: String, name: String) = LiveChannel(key, "playlist", "Test", name,
         null, null, null, "general", "Australian TV", 1, "https://example.invalid/live")
 
+    @Test fun `opened T20 publishes confirmed channels before exhausting the cursor and keeps the full result`() {
+        val tomorrow = now + 28 * 3_600_000
+        val game = fixture.copy(id = "ca:40184", leagueId = "ca/t20i", state = GameState.PRE, startMs = tomorrow)
+        val channels = (1..40).map { channel("feed-$it", "Cricket feed $it") }
+        val program = EpgProgram(tomorrow, tomorrow + 4 * 3_600_000, "Live T20 Cricket: Australia vs England")
+        var read = 0
+        val db = mockk<EpgDatabase>()
+        every { db.visitMatchPrograms(any(), any(), any(), any(), any(), any()) } answers {
+            read = 0
+            for (ch in channels) {
+                read++
+                lastArg<(String, EpgProgram) -> Unit>()(ch.key, program)
+            }
+        }
+        val input = SportsMatcher.Input(listOf(game), channels, emptyMap(), 0, SportsSettings(), now)
+        val matcher = SportsMatcher(db)
+        var callbacks = 0
+        val finished = matcher.matchOpened(input, {}) { result ->
+            callbacks++
+            assertTrue(read in 1 until channels.size)
+            assertTrue(result.matches.getValue(game.id).any { it.sure && it.program == program })
+        }
+        assertEquals(1, callbacks)
+        assertEquals(channels.size, finished.matches.getValue(game.id).size)
+        assertEquals(matcher.match(input).matches, finished.matches)
+    }
+
     @Test fun `South Africa abbreviation does not become South Australia`() {
         val team = TeamInfo(league, "sa", "SA", "South Africa", "SA", null, null, null, null)
         val names = SportsCatalog.teamNames(team, requireNotNull(SportsCatalog.league(league))).first

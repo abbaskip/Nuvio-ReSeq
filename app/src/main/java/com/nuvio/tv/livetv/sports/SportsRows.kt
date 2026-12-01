@@ -117,8 +117,11 @@ internal object SportsRows {
             // capped so a busy league like MLB stays a row you can get through).
             val recent = all.filter { it.startMs >= now - 2 * DAY && (it.state == GameState.POST || it.state == GameState.OFF) && !ongoingCricket(it, now) }
             val ahead = all.filter { updatingCurrent(it, now) || it.state == GameState.LIVE || ongoingCricket(it, now) || ((it.state == GameState.PRE || it.state == GameState.OFF) && it.startMs >= now - 3 * HOUR) }
-                .sortedBy { it.startMs }.take(60)
-            val games = recent + ahead
+                .sortedBy { it.startMs }
+            // Fixtures and guide shows have separate timelines. A busy guide must not spend
+            // the fixture timeline's entire allowance on broadcasts before tomorrow's game.
+            val (guide, fixturesAhead) = ahead.partition { it.source == EventSource.GUIDE }
+            val games = recent + fixturesAhead.take(60) + guide.take(60)
             if (games.isEmpty()) continue
             rows += timeline("l:$id", l.name, SportsRow.Kind.LEAGUE, games.distinctBy { it.id }, now, league = l, results = 8)
         }

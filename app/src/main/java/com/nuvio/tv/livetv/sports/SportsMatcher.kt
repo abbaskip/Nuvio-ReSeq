@@ -106,6 +106,10 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
     fun match(input: Input, checkpoint: () -> Unit = {}): Result =
         matchInternal(input, checkpoint)
 
+    /** Preview the first confirmed channels for the opened game while the guide cursor is still reading. */
+    fun matchOpened(input: Input, checkpoint: () -> Unit, onFirstChannels: (Result) -> Unit): Result =
+        matchInternal(input, checkpoint, firstChannels = onFirstChannels)
+
     fun matchCurrent(input: Input, checkpoint: () -> Unit = {}): Result = matchCached(input, checkpoint)
 
     /** Publish opened/live games before the rest, keeping the full fixture context for ambiguity checks. */
@@ -221,7 +225,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
 
     private fun matchInternal(input: Input, checkpoint: () -> Unit, focusedEventId: String? = null,
         onPriorityMatches: ((Result) -> Unit)? = null, beforeRemainingGuide: (() -> Unit)? = null,
-        selected: Set<String>? = null): Result {
+        selected: Set<String>? = null, firstChannels: ((Result) -> Unit)? = null): Result {
         checkpoint()
         var operations = 0
         fun boundedCheckpoint() { if (operations++ % 64 == 0) checkpoint() }
@@ -387,6 +391,8 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             ev.startMs <= input.now + 48 * HOUR -> 4
             else -> 5
         }
+        var preview = firstChannels
+        val titleSports = com.nuvio.tv.livetv.data.boundedCache<String, Sport?>(1024)
         var remainingStarted = false
         fun beginRemainingGuide() {
             if (!remainingStarted) {
@@ -421,16 +427,20 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
                 // Many guides put the match-up in the episode title ("MLB Baseball" / "Cubs at
                 // Cardinals"); it's the first line of the description here: read it with the title.
                 val desc = p.description.orEmpty()
-                val descStart = norm(desc).trim()
+                val normalizedDescription = norm(desc)
+                val descStart = normalizedDescription.trim()
                 if (listOf("replay", "repeat", "a repeat of", "a replay of", "recorded coverage", "highlights", "condensed")
                         .any { descStart == it || descStart.startsWith("$it ") }) return@mapNotNull null
                 val sub = if ('\n' in desc) desc.substringBefore('\n').takeIf { it.length <= 90 } else null
                 val nt = norm(p.title + (sub?.let { " $it" } ?: ""))
                 if (SportsCatalog.NOT_LIVE_WORDS.any { hasWord(nt, it) } || hasWord(nt, "recorded coverage")) return@mapNotNull null
-                Triple(key, p, nt to norm(desc))
+                Triple(key, p, nt to normalizedDescription)
             }
             val programmeSports = prepared.associate { (key, p, _) ->
-                (key to p.startMs) to SportsTaxonomy.classifyProgramme(p.title, null)?.let { SportsTaxonomy.sport(it.sportId) }
+                if (!titleSports.containsKey(p.title)) {
+                    titleSports[p.title] = SportsTaxonomy.classifyProgramme(p.title, null)?.let { SportsTaxonomy.sport(it.sportId) }
+                }
+                (key to p.startMs) to titleSports[p.title]
             }
             for (ev in slot) {
                 val eventSport = SportsCatalog.league(ev.leagueId)?.sport
@@ -474,13 +484,26 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             }
             }
             val batch=ArrayList<Pair<String,EpgProgram>>(limits.queryBatch)
-            fun flush() { if(batch.isNotEmpty()) { scoreBatch(batch); batch.clear() } }
+            fun flush() {
+                if (batch.isEmpty()) return
+                scoreBatch(batch)
+                batch.clear()
+                preview?.let { emit ->
+                    val result = matchesFor()
+                    if (result.values.any { ms -> ms.any { it.sure && it.program != null } }) {
+                        preview = null
+                        emit(Result(result, ""))
+                    }
+                }
+            }
             if(input.includeGuide) db.visitMatchPrograms(
                 slotStart-(if(longLive) 30*HOUR else 100*MINUTE)-input.shiftMs,
                 maxOf(slotEnd+70*MINUTE,until ?: 0L)-input.shiftMs,
                 (if(longLive) input.now else slotStart+10*MINUTE)-input.shiftMs,words,until!=null) { key,p ->
                 batch += key to if(input.shiftMs==0L) p else p.copy(startMs=p.startMs+input.shiftMs,stopMs=p.stopMs+input.shiftMs)
-                if(batch.size>=limits.queryBatch) flush()
+                // The normal bulk batch is 4,000 programmes. An open card can show a
+                // confirmed channel much earlier without ending or narrowing the search.
+                if (batch.size >= limits.queryBatch || (preview != null && batch.size >= 16)) flush()
             }
             flush()
             for(chunk in input.currentGuidePrograms.filter { (_,p) -> p.startMs<=input.now && p.stopMs>input.now }

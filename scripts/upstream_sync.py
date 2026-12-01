@@ -126,6 +126,27 @@ def upstream_inventory(base, upstream, cwd, ledger, review_ref=None):
     return commits
 
 
+def refresh_inventory(run):
+    """Extend a long-running review without changing its release base or losing decisions."""
+    tree = Path(run["worktree"])
+    if run.get("publication") or git("status", "--porcelain", cwd=tree):
+        raise RuntimeError("Refresh only a clean unpublished candidate")
+    git("fetch", "--no-tags", UPSTREAM, f"refs/heads/dev:{UPSTREAM_REF}", cwd=tree)
+    latest = git("rev-parse", UPSTREAM_REF, cwd=tree)
+    if not ancestor(run["upstream"], latest, cwd=tree):
+        raise RuntimeError("Upstream history diverged; compare both heads before continuing")
+    ledger = json.loads((tree / LEDGER).read_text())
+    additions = upstream_inventory(run["base"], latest, tree, ledger, "HEAD")
+    existing = {row["sha"] for row in run["commits"]}
+    run["commits"].extend(row for row in additions if row["sha"] not in existing)
+    if latest != run["upstream"]:
+        run.setdefault("prior_upstream_heads", []).append(run["upstream"])
+        run["upstream"] = latest
+        run["validation"] = run["compatibility"] = run["device"] = None
+    run["review_scope"] = git("rev-list", f"{run['base']}..{latest}", cwd=tree).splitlines()
+    print(f"{len(additions)} open records at {latest}")
+
+
 def pending_candidate(state, root, base):
     """A review branch can contain integrated changes that dev has never received."""
     path = state / "pending-integration.json"
@@ -643,7 +664,7 @@ def main():
     p.add_argument("--setup-worktree", action="store_true", help="Rehearse in this already isolated clean setup worktree")
     p.add_argument("--prepared-base", help="Reviewed merge preserving both current dev and latest release ancestry")
     sub.add_parser("status")
-    for name in ("review", "configure", "git", "preserve", "probe-device", "validate", "attest", "gate", "publish", "finish", "enable"):
+    for name in ("refresh-inventory", "review", "configure", "git", "preserve", "probe-device", "validate", "attest", "gate", "publish", "finish", "enable"):
         p = sub.add_parser(name); p.add_argument("--run", required=True)
         if name == "review":
             p.add_argument("--related", action="append", help="Related reviewed commit sharing the same outcome and reason, repeatable")
@@ -666,7 +687,8 @@ def main():
         print((state / "lock.json").read_text() if (state / "lock.json").exists() else "No active run")
         return
     run = load_run(state, args.run)
-    if args.action == "review": review(run, args)
+    if args.action == "refresh-inventory": refresh_inventory(run)
+    elif args.action == "review": review(run, args)
     elif args.action == "configure": configure(run, args, root)
     elif args.action == "git": worktree_git(run, args.git_args)
     elif args.action == "probe-device": probe_device(run)

@@ -681,7 +681,7 @@ private fun AddRepositoryInline(
                     },
                     enabled = !isLoading && url.isNotBlank(),
                     modifier = Modifier
-                        .focusProperties { right = FocusRequester.Cancel }
+                        .focusProperties { end = FocusRequester.Cancel }
                         .semantics { role = Role.Button },
                     colors = ButtonDefaults.colors(
                         containerColor = NuvioTheme.colors.Secondary,
@@ -1467,7 +1467,7 @@ private fun ScraperCard(
                         onClick = onTest,
                         enabled = !isTesting && scraper.enabled,
                         modifier = Modifier
-                            .focusProperties { left = if (onSettings != null) settingsFocus else FocusRequester.Cancel }
+                            .focusProperties { start = if (onSettings != null) settingsFocus else FocusRequester.Cancel }
                             .onFocusChanged { isTestFocused = it.isFocused }
                             .semantics { role = Role.Button },
                         colors = ButtonDefaults.colors(

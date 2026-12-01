@@ -146,7 +146,7 @@
     <string name="cw_new_episode_short">חדש</string>
     <string name="cw_new_season">עונה חדשה</string>
     <string name="cw_resume">המשך</string>
-    <string name="cw_percent_watched">%1$d%% נצפה</string>
+    <string name="cw_percent_watched">%1$d%% נצפו</string>
     <string name="cw_hours_min_left">נותרו %1$d ש׳ %2$d דק׳</string>
     <string name="cw_min_left">נותרו %1$d דק׳</string>
     <string name="cw_almost_done">כמעט סיימת</string>
@@ -869,8 +869,8 @@
     <string name="dv7_mode_strip_dv_desc">מסיר את שכבת ה-RPU של Dolby Vision מכל הזרמים.</string>
     <string name="audio_dv5_to_dv81_title">המרת DV5 ל-DV8.1</string>
     <string name="audio_dv5_to_dv81_sub">מסמן זרמי Profile 5 כ-Profile 8.1 לפלט תואם HDR10. עוזר במכשירים ללא מפענח DV5 מובנה.</string>
-    <string name="audio_strip_hdr10plus_title">הסרת מטא-דאטה של HDR10+</string>
-    <string name="audio_strip_hdr10plus_sub">הסרת מטא-דאטה דינמי של HDR10+ מהזרמים. כשגם \"המרה ל-DV8.1\" פעיל, ההסרה מתבצעת אחרי ההמרה.</string>
+    <string name="audio_strip_hdr10plus_title">הסרת מטא-דאטה של HDR10+&#x200E;</string>
+    <string name="audio_strip_hdr10plus_sub">הסרת מטא-דאטה דינמי של HDR10+&#x200E; מהזרמים. כשגם \"המרה ל-DV8.1\" פעיל, ההסרה מתבצעת אחרי ההמרה.</string>
     <string name="audio_dv7_preserve_mapping_title">שמירה על מיפוי DV (מ-DV7 ל-DV8.1)</string>
     <string name="audio_dv7_preserve_mapping_sub">שומר על מיפוי הטונים כפי שהתכוון יוצר התוכן, במחיר עיבוד מעט כבד יותר לכל פריים.</string>
     <string name="dv7_libdovi_mode_caption">מצב המרה (נבחר אוטומטית, מומלץ לא לשנות אלא אם הונחית לכך). \"ללא\" משתמש במצב האוטומטי. פעיל רק כאשר טיפול ב-DV7 מוגדר ל\"המרה ל-DV8.1\".</string>

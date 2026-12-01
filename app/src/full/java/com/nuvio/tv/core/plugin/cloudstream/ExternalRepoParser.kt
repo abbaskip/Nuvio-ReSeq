@@ -2,6 +2,7 @@ package com.nuvio.tv.core.plugin.cloudstream
 
 import android.util.Log
 import com.nuvio.tv.core.network.IPv4FirstDns
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.domain.model.ExternalPluginEntry
 import com.nuvio.tv.domain.model.ExternalRepoManifest
 import com.squareup.moshi.JsonDataException
@@ -133,7 +134,8 @@ class ExternalRepoParser @Inject constructor(
     }
 
     private fun fetch(url: HttpUrl): Document? = try {
-        val request = Request.Builder().url(url).header("User-Agent", "NuvioTV/1.0").build()
+        val request = Request.Builder().url(url).header("User-Agent", "Nuvio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }} NuvioTV/1.0")
+            .header("Cache-Control", "no-cache").build()
         httpClient.newCall(request).execute().use { response ->
             if (response.isSuccessful) response.body?.let { Document(response.request.url, it.string()) }
             else null

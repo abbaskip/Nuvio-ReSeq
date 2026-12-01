@@ -62,6 +62,9 @@ interface TrackingProgressProvider {
     suspend fun refreshForContinueWatching(intent: TrackingRefreshIntent) = refresh(intent)
     /** Confirmation excludes locally optimistic echoes of the same device write. */
     suspend fun confirmedContinueWatchingProgress(): List<WatchProgress> = allProgress.first() + nextUpSeeds.first()
+    /** Includes episode-level confirmation for outstanding device pauses when the provider supports it. */
+    suspend fun confirmedContinueWatchingProgress(pausedShows: Set<String>): List<WatchProgress> =
+        confirmedContinueWatchingProgress()
     suspend fun watchBaseline(target: TrackingMediaReference): TrackingWatchBaseline {
         val episode = requireNotNull(target.episode)
         val prior = watchedItems.first().filter { it.contentId == target.catalog?.contentId &&

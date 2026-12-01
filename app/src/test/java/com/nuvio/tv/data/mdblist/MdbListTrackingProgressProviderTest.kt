@@ -2,6 +2,7 @@ package com.nuvio.tv.data.mdblist
 
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
+import com.nuvio.tv.data.local.confirmsDeviceProgress
 import com.nuvio.tv.data.repository.EpisodeMappingEntry
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.WatchedItem
@@ -21,6 +22,23 @@ import org.junit.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class MdbListTrackingProgressProviderTest {
+    @Test fun `season seven seed does not hide confirmation for two older phone pauses`() = runTest {
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        val watched = listOf(mdbListTestEpisode(6, 19), mdbListTestEpisode(6, 23),
+            mdbListTestEpisode(7, 1, "2026-11-28T12:00:00Z"))
+        harness.seed(harness.snapshot().copy(watched = watched))
+        val provider = provider(harness)
+        assertEquals(7, provider.nextUpSeeds.first().single().season)
+        val rows = provider.confirmedContinueWatchingProgress(setOf("tt1"))
+        for (episode in listOf(19, 23)) {
+            val pause = WatchProgress("tt1", "series", "The Office", null, null, null,
+                "tt1:6:$episode", 6, episode, null, 300, 1000, mdbListTimestamp(watched.first().watchedAt) - 1)
+            assertTrue(rows.any { it.isCompleted() && it.confirmsDeviceProgress(pause) })
+            assertFalse(rows.any { it.confirmsDeviceProgress(pause.copy(lastWatched = Long.MAX_VALUE)) })
+        }
+        assertTrue(harness.http.engine.requests.isEmpty())
+    }
+
     @Test
     fun `all consumers reuse the fresh cached projection without issuing reads`() = runTest {
         val harness = MdbListSyncTestHarness(backgroundScope)

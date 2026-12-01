@@ -23,6 +23,27 @@ class RecentDeviceProgressTest {
     private val p = WatchProgress("office", "series", "Office", null, null, null, "office:6:17", 6, 17,
         "The Delivery Part 1", 1_000, 1_000_000, 9000, tvdbEpisodeIds = listOf(46))
 
+    @Test fun `MDBList sync retires completed phone pauses per episode and keeps a later partial rewatch`() = runTest {
+        val prefs = WatchProgressPreferences(factory, profiles)
+        fun paused(n: Int) = p.copy(videoId = "office:6:$n", episode = n, tvdbEpisodeIds = null, position = 350_000)
+        val pauses = listOf(paused(19), paused(23))
+        pauses.forEach { prefs.saveProgress(it, 1) }
+        prefs.recordDeviceProgress(1, pauses)
+        val seed = paused(1).copy(source = WatchProgress.SOURCE_REMOTE_HISTORY, season = 7, videoId = "office:7:1",
+            position = p.duration, lastWatched = 11_000)
+        prefs.confirmDeviceProgress(1, "MDBLIST", listOf(seed))
+        assertEquals(pauses.toSet(), prefs.observeDeviceProgress(1, "MDBLIST").first().toSet())
+        val history = pauses.map { it.copy(source = WatchProgress.SOURCE_REMOTE_HISTORY, lastWatched = 10_000, position = p.duration) }
+        prefs.confirmDeviceProgress(1, "MDBLIST", history + seed)
+        val restarted = WatchProgressPreferences(factory, profiles)
+        assertTrue(restarted.observeDeviceProgress(1, "MDBLIST").first().isEmpty())
+        val replay = pauses.last().copy(lastWatched = 12_000)
+        restarted.saveProgress(replay, 1)
+        restarted.recordDeviceProgress(1, listOf(replay))
+        restarted.confirmDeviceProgress(1, "MDBLIST", history + seed)
+        assertEquals(listOf(replay), restarted.observeDeviceProgress(1, "MDBLIST").first { it.isNotEmpty() })
+    }
+
     @Test fun `unconfirmed interrupted episode survives another device play and app restart`() = runTest {
         val preferences = WatchProgressPreferences(factory, profiles)
         val episode = p.copy(position = 350_000)

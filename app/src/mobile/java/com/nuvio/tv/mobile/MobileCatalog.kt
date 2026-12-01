@@ -67,7 +67,6 @@ internal class MobileCatalogViewModel @Inject constructor(
     val layout: LayoutPreferenceDataStore, val playback: com.nuvio.tv.data.local.PlayerSettingsDataStore,
     val progress: com.nuvio.tv.data.cw.ContinueWatchingRepository, val sync: com.nuvio.tv.core.sync.StartupSyncService,
     val offlineWatches: com.nuvio.tv.data.repository.OfflineWatchQueue,
-    val mdbListSync: com.nuvio.tv.data.mdblist.MdbListSyncRepository,
     val watchProgress: com.nuvio.tv.domain.repository.WatchProgressRepository
 ) : ViewModel()
 
@@ -338,17 +337,6 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
         catalog.downloads.observeSaved(profile).collect { value = it }
     }
     val connected by LocalTrailerNetwork.current.hasNetwork.collectAsStateWithLifecycle()
-    LaunchedEffect(lifecycle, profile, source, connected, trackingState.isReady, state.continueWatchingEnabled) {
-        if (connected && trackingState.isReady && state.continueWatchingEnabled &&
-            source == com.nuvio.tv.data.local.WatchProgressSource.MDBLIST) {
-            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                while (true) {
-                    catalog.mdbListSync.refresh(com.nuvio.tv.core.tracking.TrackingRefreshIntent.AUTOMATIC)
-                    kotlinx.coroutines.delay(com.nuvio.tv.data.mdblist.MdbListSyncRepository.AUTOMATIC_INTERVAL_MS)
-                }
-            }
-        }
-    }
     var menu by remember { mutableStateOf<Pair<MetaPreview,String?>?>(null) }
     var resumeMenu by remember { mutableStateOf<Pair<MobileVideo, ContinueWatchingItem>?>(null) }
     var manage by remember { mutableStateOf<OfflineFile?>(null) }

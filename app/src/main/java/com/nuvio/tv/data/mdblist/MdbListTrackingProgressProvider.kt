@@ -20,6 +20,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -60,6 +61,22 @@ class MdbListTrackingProgressProvider @Inject constructor(
     }.loadOnStart()
     override suspend fun completedNextUpHistory(contentId: String) =
         currentProjection().nextUpHistory(contentId)
+
+    override suspend fun confirmedContinueWatchingProgress(pausedShows: Set<String>): List<WatchProgress> {
+        val scope = sync.currentScope()
+        val confirmed = confirmedContinueWatchingProgress()
+        if (pausedShows.isEmpty()) return confirmed
+        val result = confirmed.toMutableList()
+        for (id in pausedShows) {
+            // The selected Next Up seed is just one episode. Details can already have
+            // positive evidence that earlier episodes with saved phone pauses finished.
+            for (row in episodeProgress(id).first().values) {
+                if (row.isCompleted()) result.add(if (row.contentId == id) row else row.copy(contentId = id))
+            }
+        }
+        check(sync.currentScope() == scope)
+        return result
+    }
     override val remoteProgressLoaded = combine(sync.state, auth.state, profiles.activeProfileId) { state, authorization, profileId ->
         state.hasLoaded && !state.isLoading && state.error == null && state.scope == authorization.scope &&
             authorization.scope.profileId == profileId && authorization.isAuthenticated

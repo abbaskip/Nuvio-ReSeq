@@ -498,9 +498,24 @@ class WatchProgressRepositoryImpl @Inject constructor(
     override suspend fun confirmSelectedDeviceProgress() {
         val provider = activeProgressProvider() ?: return
         val profile = profileManager.activeProfileId.value
-        val confirmed = provider.confirmedContinueWatchingProgress().filter { it.source != WatchProgress.SOURCE_LOCAL }
-        watchProgressPreferences.confirmDeviceProgress(profile, provider.providerId.name, confirmed,
-            deviceEvents?.get()?.events(profile).orEmpty())
+        val events = deviceEvents?.get()?.events(profile).orEmpty()
+        val rows = if (provider.providerId == TrackingProviderId.MDBLIST) {
+            val receipts = watchProgressPreferences.devicePlayReceipts(profile).associateBy { it.progress.storageKey }
+            val pauses = buildSet {
+                for (receipt in receipts.values) {
+                    if (provider.providerId.name !in receipt.completedSources.orEmpty() && receipt.progress.hasRemovableEpisodePause())
+                        add(receipt.progress.contentId)
+                }
+                for (event in events) {
+                    if (!event.removed && event.progress.storageKey !in receipts && event.progress.hasRemovableEpisodePause())
+                        add(event.progress.contentId)
+                }
+            }
+            provider.confirmedContinueWatchingProgress(pauses)
+        } else provider.confirmedContinueWatchingProgress()
+        if (profileManager.activeProfileId.value != profile) return
+        watchProgressPreferences.confirmDeviceProgress(profile, provider.providerId.name,
+            rows.filter { it.source != WatchProgress.SOURCE_LOCAL }, events)
     }
 
     override val allProgress: Flow<List<WatchProgress>>

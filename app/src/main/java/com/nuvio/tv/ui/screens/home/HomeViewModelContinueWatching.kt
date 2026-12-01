@@ -461,7 +461,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                 val inProgressOnly = buildList {
                     val liveInProgress = deduplicateInProgress(
                         recentItems.filter { progress ->
-                            shouldTreatAsInProgressForContinueWatching(progress) &&
+                            progress.isResumableForContinueWatching() &&
                                 progress.lastWatched >= (completedAt[progress.contentId] ?: Long.MIN_VALUE)
                         }
                     )
@@ -506,6 +506,10 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                         cachedInProgress.forEach { cached ->
                             if (cached.lastWatched < (completedAt[cached.contentId] ?: Long.MIN_VALUE)) return@forEach
                             if (cutoffMs != null && cached.lastWatched < cutoffMs) return@forEach
+                            val original = cachedProjection.members[cached.contentId]?.progress
+                            if (original?.isResumableForContinueWatching() == false) return@forEach
+                            if (original == null && cached.tvdbContext == null &&
+                                !cached.homeCard().progress.isResumableForContinueWatching()) return@forEach
                             add(
                                 ContinueWatchingItem.InProgress(
                                     progress = WatchProgress(
@@ -1062,17 +1066,6 @@ internal fun deduplicateInProgress(items: List<WatchProgress>): List<WatchProgre
     visible.addAll(latest.values)
     visible.sortByDescending { it.lastWatched }
     return visible
-}
-
-private fun shouldTreatAsInProgressForContinueWatching(progress: WatchProgress): Boolean {
-    if (progress.isCompleted()) return false
-    if (progress.isInProgress() && progress.progressPercentage >= 0.02f) return true
-
-    val hasStartedPlayback = progress.position > 0L ||
-        progress.progressPercent?.let { it > 0f } == true
-    return hasStartedPlayback &&
-        progress.source != WatchProgress.SOURCE_TRAKT_HISTORY &&
-        progress.source != WatchProgress.SOURCE_TRAKT_SHOW_PROGRESS
 }
 
 internal fun HomeViewModel.shouldUseAsCompletedSeed(progress: WatchProgress): Boolean {

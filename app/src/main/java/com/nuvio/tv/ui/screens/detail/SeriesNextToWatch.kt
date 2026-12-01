@@ -304,13 +304,4 @@ internal class SeriesNextToWatch(private val localizedContext: Context) {
     }
 }
 
-internal fun shouldResumeProgress(progress: WatchProgress): Boolean {
-    if (progress.isCompleted() || progress.isBelowCwMinimum()) return false
-    if (progress.progressPercentage >= 0.01f) return true
-
-    val hasStartedPlayback = progress.position > 0L ||
-        progress.progressPercent?.let { it > 0f } == true
-    return hasStartedPlayback &&
-        progress.source != WatchProgress.SOURCE_TRAKT_HISTORY &&
-        progress.source != WatchProgress.SOURCE_TRAKT_SHOW_PROGRESS
-}
+internal fun shouldResumeProgress(progress: WatchProgress): Boolean = progress.isResumableForContinueWatching()

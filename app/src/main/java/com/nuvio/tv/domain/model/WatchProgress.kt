@@ -99,6 +99,13 @@ data class WatchProgress(
     fun hasRemovableEpisodePause(): Boolean = season != null && episode != null &&
         progressPercentage > 0f && progressPercentage < 1f && !isCompleted()
 
+    fun isResumableForContinueWatching(): Boolean {
+        if (isCompleted() || isBelowCwMinimum()) return false
+        if (progressPercentage >= 0.01f) return true
+        return (position > 0 || (progressPercent ?: 0f) > 0f) &&
+            source != SOURCE_TRAKT_HISTORY && source != SOURCE_TRAKT_SHOW_PROGRESS
+    }
+
     fun hasRemovableTraktWatch(): Boolean = season != null && episode != null && lastWatched > 0 && when (source) {
         SOURCE_TRAKT_PLAYBACK -> traktPlaybackId != null && traktEpisodeId != null
         SOURCE_TRAKT_HISTORY, SOURCE_TRAKT_SHOW_PROGRESS ->

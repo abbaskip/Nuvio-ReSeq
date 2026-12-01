@@ -154,6 +154,16 @@ class WatchProgressTest {
         assertFalse(traktPlayback.isInProgress())
     }
 
+    @Test fun `Home and Details ignore tiny partials while preserving eligible and unknown duration resumes`() {
+        val tiny = watchProgress(position = 500, duration = 100_000)
+        assertFalse(tiny.isResumableForContinueWatching())
+        assertFalse(tiny.copy(progressPercent = .99f).isResumableForContinueWatching())
+        assertTrue(tiny.copy(progressPercent = 1f).isResumableForContinueWatching())
+        assertTrue(tiny.copy(duration = 0).isResumableForContinueWatching())
+        assertFalse(tiny.copy(nativeProgressPercent = .7f, progressPercent = 3f).isResumableForContinueWatching())
+        assertTrue(tiny.copy(nativeProgressPercent = 3f, progressPercent = .7f).isResumableForContinueWatching())
+    }
+
     private fun watchProgress(
         position: Long,
         duration: Long,

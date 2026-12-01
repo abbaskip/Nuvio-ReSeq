@@ -32,7 +32,10 @@ def input_files(flavor):
 
 def digest(path):
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        checksum = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            checksum.update(chunk)
+        return checksum.hexdigest()
 
 
 def transfer(action, flavor):
@@ -56,17 +59,20 @@ def transfer(action, flavor):
             gh("release", "create", tag, *repo, "--draft", "--target", head, "--title", tag,
                "--notes", "Private signed inputs for release verification.", *map(str, files), str(manifest))
         else:
-            release = json.loads(gh("release", "view", tag, *repo, "--json", "isDraft,targetCommitish,assets"))
+            received = Path("build/signed-inputs")
+            release = json.loads((received / "draft.json").read_text())
+            manifest = received / "inputs.json"
             names = {p.name for p in files}
             if not release["isDraft"] or release["targetCommitish"] != head or {
                     a["name"] for a in release["assets"]} != names | {manifest.name}:
                 raise ValueError("Staging release must be a complete draft for this exact commit")
-            gh("release", "download", tag, *repo, "--dir", temp)
+            if {p.name for p in received.iterdir()} != names | {"draft.json", manifest.name}:
+                raise ValueError("Unexpected files in signed input handoff")
             saved = json.loads(manifest.read_text())
             if set(saved) != names:
                 raise ValueError("Incomplete checksum manifest")
             for path in files:
-                source = Path(temp) / path.name
+                source = received / path.name
                 if digest(source) != saved[path.name]:
                     raise ValueError(f"Staged file differs: {path.name}")
                 path.parent.mkdir(parents=True, exist_ok=True)

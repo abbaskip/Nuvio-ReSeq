@@ -1,0 +1,39 @@
+name: Pinned Usenet engine host fixtures
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: NuvioMedia/nuvio-usenet-engine
+          ref: 1f64198502f8455da0a2f885f1b58e43b5c3a3da
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Prepare dependencies and record the source revision
+        run: |
+          test "$(git rev-parse HEAD)" = 1f64198502f8455da0a2f885f1b58e43b5c3a3da
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/abbaskip/Nuvio-ReSeq/6aa54a3c9ceed6489a3923178a636df7834f3175/native/usenet/tests/retained_readers_test.go --output internal/engine/reseq_retained_readers_test.go
+          echo 'c36aba75cacc421663f53729c02de1b7f5adc5740d36d2ea22374748509bce12  internal/engine/reseq_retained_readers_test.go' | sha256sum --check -
+          go mod download
+      - name: Run the engine and provider-pool suites with race detection
+        env:
+          GOPROXY: "off"
+          GOTOOLCHAIN: local
+        run: |
+          set -o pipefail
+          go test -race -json ./... github.com/javi11/nntppool/v4 -timeout 9m | tee "$RUNNER_TEMP/engine-tests.jsonl"
+      - name: Preserve individual host fixture results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: pinned-engine-host-results
+          path: ${{ runner.temp }}/engine-tests.jsonl
+          if-no-files-found: ignore
+          retention-days: 14

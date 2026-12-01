@@ -189,7 +189,8 @@ def fixture(account=None):
                     self.send_error(404)
 
             def do_GET(self):
-                path = unquote(urlsplit(self.path).path)
+                request = urlsplit(self.path)
+                path = unquote(request.path)
                 if offline.is_set() and (path == "/station.png" or "/meta/" in path or "/catalog/" in path):
                     return self.send_error(503)
                 if account and path == "/sign-in-test":
@@ -202,7 +203,19 @@ def fixture(account=None):
                     return
                 if self.account_request(path):
                     return
-                provider = provider_response(path, parse_qs(urlsplit(self.path).query))
+                query = parse_qs(request.query)
+                if path == "/touch-newznab/api":
+                    if query.get("apikey") != ["touch-fixture-key"]:
+                        return self.send_error(403)
+                    payload = (b'<caps><searching><search available="yes"/></searching></caps>'
+                               if query.get("t") == ["caps"] else b"<rss><channel/></rss>")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/xml")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                    return
+                provider = provider_response(path, query)
                 if provider is not None:
                     payload = json.dumps(provider).encode()
                     self.send_response(200)
@@ -286,7 +299,7 @@ def fixture(account=None):
 
 
 def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=False, upgrade_apk=None,
-        providers_only=False, account_link=False):
+        providers_only=False, account_link=False, usenet_only=False):
     if not re.fullmatch("emulator-[0-9]+", serial):
         raise ValueError("Use an isolated emulator serial for the touch smoke test")
 
@@ -409,6 +422,40 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
         if "mInputShown=true" in shell("dumpsys", "input_method"):
             shell("input", "keyevent", "KEYCODE_BACK")
 
+    def configure_usenet(address):
+        def enter(field, value):
+            tap(locate(editable=field))
+            shell("input", "text", value)
+            if "mInputShown=true" in shell("dumpsys", "input_method"):
+                shell("input", "keyevent", "KEYCODE_BACK")
+
+        tap(scroll_to("Usenet"))
+        tap(scroll_to("Add NNTP provider"))
+        enter_first_field("TouchFixtureNNTP")
+        enter(1, "127.0.0.1")
+        choose("Test provider")
+        locate("This is a local network address. Enable Allow self-hosted servers to use it.")
+        choose("Save")
+        tap(scroll_to("Add Newznab indexer"))
+        enter_first_field("TouchFixtureIndexer")
+        enter(1, address + "/touch-newznab")
+        enter(3, "touch-fixture-key")
+        choose("Test indexer")
+        locate("Indexer connection succeeded.")
+        choose("Save")
+        scroll_to("TouchFixtureIndexer")
+        choose("Back")
+        tap(scroll_to("Usenet"))
+        tap(scroll_to("NNTP providers"))
+        scroll_to("TouchFixtureNNTP")
+        tap(scroll_to("Newznab indexers"))
+        tap(scroll_to("TouchFixtureIndexer"))
+        choose("Priority")
+        choose("3")
+        scroll_to("TouchFixtureIndexer")
+        choose("Back")
+        print("Verified native NNTP and Newznab setup, indexer connection, persistence and priority editing.")
+
     def scroll_to(label):
         for attempt in range(30):
             tree = nodes()
@@ -493,6 +540,10 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
             shell("wm", "dismiss-keyguard")
             shell("am", "start", "-W", "-n", f"{MOBILE_ID}/{MOBILE_ACTIVITY}")
             locate("Catalog sources")
+            if usenet_only:
+                choose("Settings")
+                configure_usenet(address)
+                return
             if extended:
                 choose("Flick Pick")
                 locate("Pick and play")
@@ -510,6 +561,7 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
                     choose("Back")
                 if not account:
                     check_tracker_settings()
+                    configure_usenet(address)
                 if account:
                     tap(scroll_to("Nuvio account"))
                     choose("Sign in to Nuvio")
@@ -1033,8 +1085,9 @@ if __name__ == "__main__":
     parser.add_argument("--upgrade-apk", type=Path, help="Install an update over the seeded APK and verify the saved library and offline playback")
     parser.add_argument("--providers-only", action="store_true", help="Exercise Xtream and Stalker with local synthetic providers on a fresh emulator install")
     parser.add_argument("--account-link", action="store_true", help="Test browser-return account sync with a loopback debug build")
+    parser.add_argument("--usenet-only", action="store_true", help="Check native Direct Usenet settings on a fresh emulator install")
     parser.add_argument("--drive-sign-in", action="store_true", help="Check the real Google sign-in prompt without authorizing an account")
     parser.add_argument("--extended", action="store_true", help="Exercise collection editing, TV Mix playback, Sports alerts and VOD controls")
     options = parser.parse_args()
     run(options.adb, options.serial, options.apk, options.catalog_only, options.drive_sign_in, options.extended,
-        options.upgrade_apk, options.providers_only, options.account_link)
+        options.upgrade_apk, options.providers_only, options.account_link, options.usenet_only)

@@ -17,7 +17,7 @@ object UsenetSourcesWebPage {
         return base.createConfigurationContext(config)
     }
 
-    fun html(context: Context): String {
+    fun html(context: Context, rankingOnly: Boolean = false): String {
         fun s(id: Int) = context.getString(id).html()
         fun js(id: Int) = context.getString(id).js()
         val priorities = (1..5).joinToString("") { p ->
@@ -84,6 +84,7 @@ object UsenetSourcesWebPage {
   .status { min-height: 1.5rem; margin-top: 1rem; font-size: 0.875rem; text-align: center; color: rgba(135,239,172,0.95); }
   .status.error { color: rgba(207,102,121,0.95); }
 ${UsenetRankingWebPage.style}
+  ${if (rankingOnly) ".header, .intro, .tabs, #panel-providers, #panel-indexers { display: none; }" else ""}
 </style>
 </head>
 <body>

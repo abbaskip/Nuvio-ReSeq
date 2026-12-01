@@ -109,6 +109,7 @@ internal fun UsenetSettingsContent(
                         testProvider = sourcesViewModel::testProvider,
                         tuneProvider = sourcesViewModel::openTune,
                         setUpFromPhone = if (touch) null else sourcesViewModel::startPhoneSetup,
+                        editLocalRanking = if (touch) sourcesViewModel::startLocalRankingEditor else null,
                         phoneSetupOpen = phoneSetup != null,
                         indexerStatuses = indexerStatuses,
                         initialFocusRequester = initialFocusRequester,

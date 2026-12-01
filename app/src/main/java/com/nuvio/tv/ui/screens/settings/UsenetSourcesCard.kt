@@ -64,6 +64,7 @@ internal fun UsenetSourcesCard(
     tuneProvider: ((UsenetProvider) -> Unit)? = null,
     indexerStatuses: Map<String, IndexerStatus> = emptyMap(),
     setUpFromPhone: ((String?) -> Unit)? = null,
+    editLocalRanking: (() -> Unit)? = null,
     phoneSetupOpen: Boolean = false,
     expanded: Set<UsenetSettingsSection> = UsenetSettingsSection.entries.toSet(),
     onToggleSection: (UsenetSettingsSection) -> Unit = {},
@@ -188,7 +189,9 @@ internal fun UsenetSourcesCard(
                     value = languageOptions.firstOrNull { it.value == configuration.ranking.preferredLanguage }?.title,
                     onClick = { picker = "rankingLanguage" })
             }
-            if (setUpFromPhone != null) SettingsActionRow(title = stringResource(R.string.usenet_ranking_phone),
+            if (editLocalRanking != null) SettingsActionRow(title = stringResource(R.string.usenet_ranking_edit),
+                subtitle = stringResource(R.string.usenet_ranking_phone_desc), onClick = editLocalRanking)
+            else if (setUpFromPhone != null) SettingsActionRow(title = stringResource(R.string.usenet_ranking_phone),
                 subtitle = stringResource(R.string.usenet_ranking_phone_desc),
                 onClick = { phoneEntry = rankingPhoneRow; setUpFromPhone(UsenetSourcesConfigServer.OPEN_RANKING) }, modifier = Modifier.focusRequester(rankingPhoneRow))
             if (configuration.ranking.preset == StreamRankingPreset.ORIGINAL) {

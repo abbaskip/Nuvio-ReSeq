@@ -72,10 +72,10 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import kotlin.math.roundToInt
 import java.util.Locale
 
-private enum class UsenetAutoPlayTier { IMMEDIATE, TIMED, FALLBACK }
+internal enum class UsenetAutoPlayTier { IMMEDIATE, TIMED, FALLBACK }
 
 @Composable
-private fun DirectUsenetAutoPlayRow(
+internal fun DirectUsenetAutoPlayRow(
     tier: UsenetAutoPlayTier,
     settings: PlayerSettings,
     onUpdate: PlaybackSettingsUpdate

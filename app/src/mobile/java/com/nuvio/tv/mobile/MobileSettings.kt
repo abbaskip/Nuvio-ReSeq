@@ -12,7 +12,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -30,7 +29,6 @@ import com.nuvio.tv.ui.screens.settings.*
 import com.nuvio.tv.data.local.*
 import com.nuvio.tv.data.simkl.SimklConnectionMode
 import com.nuvio.tv.data.simkl.SimklRewatchMode
-import com.nuvio.tv.ui.theme.LocalTouchSettings
 import kotlinx.coroutines.launch
 
 private enum class SettingsPage(private val title: String = "", @StringRes private val titleRes: Int? = null) {
@@ -103,9 +101,7 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                     when (page) {
                         SettingsPage.IPTV -> MobileSetup()
                         SettingsPage.DRIVE -> MobileSetup(driveOnly = true)
-                        SettingsPage.USENET -> CompositionLocalProvider(LocalTouchSettings provides true) {
-                            UsenetSettingsContent(remember { FocusRequester() })
-                        }
+                        SettingsPage.USENET -> MobileUsenetSettings()
                         SettingsPage.ABOUT -> MobileAbout()
                         else -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {

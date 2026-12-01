@@ -4,6 +4,8 @@ package com.nuvio.tv.ui.screens.settings
 // https://github.com/homelessbrian/NuvioPlusIPTV
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.runtime.*
@@ -12,14 +14,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.sync.LiveTvDriveSync
 import com.nuvio.tv.ui.components.NuvioDialog
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import com.nuvio.tv.ui.theme.NuvioTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -158,16 +163,20 @@ private fun DriveSyncCard(
 }
 
 @Composable
-private fun UsenetBackupPassphraseDialog(upload: Boolean, onDismiss: () -> Unit, onSubmit: (CharArray) -> Unit) {
+internal fun UsenetBackupPassphraseDialog(upload: Boolean, onDismiss: () -> Unit, onSubmit: (CharArray) -> Unit) {
     var passphrase by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
     val minimum = com.nuvio.tv.livetv.sync.DriveUsenetBackup.MIN_PASSPHRASE_LENGTH
-    NuvioDialog(onDismiss = onDismiss, title = if (upload) "Back Up Direct Usenet" else "Restore Direct Usenet",
-        width = 560.dp, usePlatformDefaultWidth = false, contentPadding = 16.dp, contentSpacing = 8.dp) {
-        Text(if (upload) "Use a passphrase of at least $minimum characters. You’ll need it to restore this setup on another TV."
-            else "Enter the backup passphrase to replace the saved profiles’ local Usenet setup and autoplay preferences.")
-        SourceField("Backup passphrase", passphrase, { passphrase = it.take(256) }, secret = true)
-        if (upload) SourceField("Confirm passphrase", confirmation, { confirmation = it.take(256) }, secret = true)
+    val title = stringResource(if (upload) R.string.usenet_drive_backup else R.string.usenet_drive_restore)
+    NuvioDialog(onDismiss = onDismiss, title = title, width = 560.dp,
+        usePlatformDefaultWidth = LocalTouchSettings.current, contentPadding = 16.dp, contentSpacing = 8.dp) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(if (upload) "Use a passphrase of at least $minimum characters. You’ll need it to restore this setup on another device."
+                else "Enter the backup passphrase to replace the saved profiles’ local Usenet setup and autoplay preferences.")
+            SourceField("Backup passphrase", passphrase, { passphrase = it.take(256) }, secret = true)
+            if (upload) SourceField("Confirm passphrase", confirmation, { confirmation = it.take(256) }, secret = true)
+        }
         SettingsDialogActionRow {
             SettingsDialogActionButton("Cancel", onClick = onDismiss)
             SettingsDialogActionButton(if (upload) "Back Up" else "Restore", primary = true,

@@ -607,9 +607,11 @@ internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewMo
                     }
                     if (index > 0) item { Action("Move up") { move(-1) } }
                     if (index < state.installedAddons.lastIndex) item { Action("Move down") { move(1) } }
-                    item { Action(if (remove == addon.baseUrl) "Confirm removal" else "Remove") {
-                        if (remove == addon.baseUrl) { vm.removeAddon(addon.baseUrl); remove = null } else remove = addon.baseUrl
-                    } }
+                    if (!com.nuvio.tv.livetv.ondemand.IptvStreamSources.isVirtual(addon.baseUrl)) {
+                        item { Action(if (remove == addon.baseUrl) "Confirm removal" else "Remove") {
+                            if (remove == addon.baseUrl) { vm.removeAddon(addon.baseUrl); remove = null } else remove = addon.baseUrl
+                        } }
+                    }
                 }
             }
             if (!vm.isReadOnly) {

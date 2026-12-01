@@ -11,7 +11,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.data.local.*
+import com.nuvio.tv.ui.screens.settings.DirectUsenetAutoPlayRow
 import com.nuvio.tv.ui.screens.settings.PlaybackSettingsViewModel
+import com.nuvio.tv.ui.screens.settings.UsenetAutoPlayTier
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import kotlinx.coroutines.launch
 
 private fun timerText(seconds: Int) = when (seconds) {
@@ -28,6 +31,7 @@ internal fun MobileSourcePriorities(state: PlayerSettings, vm: PlaybackSettingsV
     val scope = rememberCoroutineScope()
     val addons by vm.installedAddonNames.collectAsStateWithLifecycle(emptyList())
     val plugins by vm.enabledPluginNames.collectAsStateWithLifecycle(emptyList())
+    val hasDirectUsenet by vm.directUsenetAvailable.collectAsStateWithLifecycle(false)
     val wait = state.streamAutoPlayTimeoutSeconds
     TouchSheet({ open = false }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
@@ -59,6 +63,11 @@ internal fun MobileSourcePriorities(state: PlayerSettings, vm: PlaybackSettingsV
                     TogglePreference("Include IPTV VOD in first results", state.streamAutoPlayImmediatePlaylistsEnabled) {
                         scope.launch { vm.setStreamAutoPlayImmediatePlaylistsEnabled(it) }
                     }
+                    if (hasDirectUsenet) {
+                        CompositionLocalProvider(LocalTouchSettings provides true) {
+                            DirectUsenetAutoPlayRow(UsenetAutoPlayTier.IMMEDIATE, state) { update -> scope.launch { vm.update() } }
+                        }
+                    }
                 }
                 SettingsHeading("Approved sources")
                 TimerSetting("Approved-source wait", wait, PlayerSettings.STREAM_AUTOPLAY_TIMEOUT_VALUES) {
@@ -79,6 +88,11 @@ internal fun MobileSourcePriorities(state: PlayerSettings, vm: PlaybackSettingsV
                 TogglePreference("Include IPTV VOD in approved sources", state.streamAutoPlayPlaylistsEnabled) {
                     scope.launch { vm.setStreamAutoPlayPlaylistsEnabled(it) }
                 }
+                if (hasDirectUsenet) {
+                    CompositionLocalProvider(LocalTouchSettings provides true) {
+                        DirectUsenetAutoPlayRow(UsenetAutoPlayTier.TIMED, state) { update -> scope.launch { vm.update() } }
+                    }
+                }
                 SettingsHeading("Any-source fallback")
                 if (wait == PlayerSettings.STREAM_AUTOPLAY_TIMEOUT_UNLIMITED) {
                     Label("Choose a timed wait above to enable fallback.", small = true)
@@ -94,6 +108,11 @@ internal fun MobileSourcePriorities(state: PlayerSettings, vm: PlaybackSettingsV
                         }
                         TogglePreference("Include IPTV VOD in fallback", state.streamAutoPlayFallbackPlaylistsEnabled) {
                             scope.launch { vm.setStreamAutoPlayFallbackPlaylistsEnabled(it) }
+                        }
+                        if (hasDirectUsenet) {
+                            CompositionLocalProvider(LocalTouchSettings provides true) {
+                                DirectUsenetAutoPlayRow(UsenetAutoPlayTier.FALLBACK, state) { update -> scope.launch { vm.update() } }
+                            }
                         }
                     }
                 }

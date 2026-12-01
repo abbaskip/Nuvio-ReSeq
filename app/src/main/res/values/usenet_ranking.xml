@@ -19,6 +19,7 @@
     <string name="usenet_ranking_custom">Custom profile</string>
     <string name="usenet_ranking_custom_desc">Your quality tiers, priorities and conditional scoring rules. Edit and preview them from your phone.</string>
     <string name="usenet_ranking_phone">Edit sorting from phone</string>
+    <string name="usenet_ranking_edit">Edit sorting rules</string>
     <string name="usenet_ranking_phone_desc">Choose a preset or customize quality tiers, languages and release-group rules. Preview the order before saving.</string>
     <string name="usenet_ranking_invalid">The sorting profile is invalid. Check the fields and try again.</string>
     <string name="usenet_ranking_tab">Sorting</string>

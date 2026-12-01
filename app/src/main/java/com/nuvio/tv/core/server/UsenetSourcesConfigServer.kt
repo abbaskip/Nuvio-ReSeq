@@ -39,8 +39,9 @@ class UsenetSourcesConfigServer(
     private val page: () -> String,
     private val text: (Int) -> String,
     private val logo: () -> ByteArray? = { null },
-    port: Int = 8100
-) : NanoHTTPD(port) {
+    port: Int = 8100,
+    hostname: String? = null
+) : NanoHTTPD(hostname, port) {
     val token: String = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -242,11 +243,13 @@ class UsenetSourcesConfigServer(
             text: (Int) -> String,
             logo: () -> ByteArray? = { null },
             startPort: Int = 8100,
-            maxAttempts: Int = 10
+            maxAttempts: Int = 10,
+            hostname: String? = null
         ): UsenetSourcesConfigServer? {
             for (port in startPort until startPort + maxAttempts) {
                 try {
-                    return UsenetSourcesConfigServer(setup, page, text, logo, port).apply { start(SOCKET_READ_TIMEOUT, false) }
+                    return UsenetSourcesConfigServer(setup, page, text, logo, port, hostname)
+                        .apply { start(SOCKET_READ_TIMEOUT, false) }
                 } catch (_: Exception) {
                     // Port in use, try the next one.
                 }

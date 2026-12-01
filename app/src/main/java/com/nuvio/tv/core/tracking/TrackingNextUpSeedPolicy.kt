@@ -48,8 +48,10 @@ internal fun selectPreferredTrackingNextUpSeed(
         ) ?: return null
     // The furthest completed episode can be an old watch. A more recent completion
     // elsewhere in the series still takes precedence over a stale playback session.
-    val latest = eligible.maxOf { maxOf(it.lastWatched, it.latestSeriesActivity ?: it.lastWatched) }
-    return if (latest > selected.lastWatched) selected.copy(latestSeriesActivity = latest) else selected
+    val latestEligibleActivity = eligible.maxOf { maxOf(it.lastWatched, it.latestSeriesActivity ?: it.lastWatched) }
+    return if (latestEligibleActivity > selected.lastWatched) {
+        selected.copy(latestSeriesActivity = latestEligibleActivity)
+    } else selected
 }
 
 private fun trackingNextUpSeedSourceRank(progress: WatchProgress): Int = when (progress.source) {

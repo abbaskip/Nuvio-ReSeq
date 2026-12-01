@@ -11,11 +11,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveTvSettingsViewModel
 import com.nuvio.tv.livetv.model.PlaylistSource
+import com.nuvio.tv.ui.screens.settings.UsenetBackupPassphraseDialog
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import java.util.UUID
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -32,6 +36,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
     var add by remember { mutableStateOf<String?>(null) }
     var confirmation by remember { mutableStateOf<String?>(null) }
     var keyTransfer by remember { mutableStateOf<Boolean?>(null) }
+    var usenetTransfer by remember { mutableStateOf<Boolean?>(null) }
     var playbackRestore by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val keyVm: com.nuvio.tv.livetv.sync.ProviderKeyTransferViewModel = hiltViewModel()
     val keyState by keyVm.state.collectAsStateWithLifecycle()
@@ -86,6 +91,14 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
                 Action("Back up keys") { keyTransfer = true }; Action("Restore keys") { keyTransfer = false }
             } } else item { LinearProgressIndicator() }
             keyState.message?.let { item { Label(it) } }
+            item {
+                SectionTitle(stringResource(R.string.usenet_title))
+                Label(stringResource(R.string.usenet_drive_description), small = true)
+            }
+            if (!backup.busy) {
+                item { SettingsLink(stringResource(R.string.usenet_drive_backup)) { usenetTransfer = true } }
+                item { SettingsLink(stringResource(R.string.usenet_drive_restore)) { usenetTransfer = false } }
+            }
         }
         backup.message?.let { item { Label(it, small = true) } }
         if (backup.lastSyncMs > 0) item { Label("Last sync · " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(backup.lastSyncMs)), small = true) }
@@ -217,6 +230,14 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
             } }, dismissButton = { Action("Cancel") { confirmation = null } })
     }
     if (playbackRestore && backup.connected) MobilePlaybackRestore(drive) { playbackRestore = false }
+    usenetTransfer?.let { upload ->
+        CompositionLocalProvider(LocalTouchSettings provides true) {
+            UsenetBackupPassphraseDialog(upload, onDismiss = { usenetTransfer = null }) { passphrase ->
+                drive.transferUsenetBackup(upload, passphrase)
+                usenetTransfer = null
+            }
+        }
+    }
     keyTransfer?.let { upload ->
         var phrase by remember { mutableStateOf("") }
         var repeat by remember { mutableStateOf("") }

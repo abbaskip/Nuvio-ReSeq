@@ -108,6 +108,8 @@ class UsenetSourcesViewModel @Inject constructor(
     val uiState = state.asStateFlow()
     private val phone = MutableStateFlow<UsenetPhoneSetupUiState?>(null)
     val phoneSetup = phone.asStateFlow()
+    private val rankingEditor = MutableStateFlow<String?>(null)
+    val rankingEditorUrl = rankingEditor.asStateFlow()
     private var phoneServer: UsenetSourcesConfigServer? = null
     private var activePhoneSetup: PhoneSetup? = null
     private val tune = MutableStateFlow<ProviderTuneUi?>(null)
@@ -236,10 +238,14 @@ class UsenetSourcesViewModel @Inject constructor(
         closeTune()
     }
 
-    fun startPhoneSetup(add: String? = null) {
+    fun startPhoneSetup(add: String? = null) = startSetup(add, local = false)
+
+    fun startLocalRankingEditor() = startSetup(UsenetSourcesConfigServer.OPEN_RANKING, local = true)
+
+    private fun startSetup(add: String?, local: Boolean) {
         val current = state.value
         if (!current.loaded) return
-        val ip = DeviceIpAddress.get(context) ?: return toast(R.string.error_network_required)
+        val ip = if (local) "127.0.0.1" else DeviceIpAddress.get(context) ?: return toast(R.string.error_network_required)
         stopPhoneSetup()
         val localized = UsenetSourcesWebPage.localized(context)
         val logo by lazy {
@@ -253,15 +259,17 @@ class UsenetSourcesViewModel @Inject constructor(
         val setup = PhoneSetup(current.profileId)
         val server = UsenetSourcesConfigServer.startOnAvailablePort(
             setup = setup,
-            page = { UsenetSourcesWebPage.html(localized) },
+            page = { UsenetSourcesWebPage.html(localized, rankingOnly = local) },
             text = localized::getString,
-            logo = { logo }
+            logo = { logo },
+            hostname = ip.takeIf { local }
         ) ?: return toast(R.string.error_server_ports_unavailable)
         phoneServer = server
         activePhoneSetup = setup
         val url = "http://$ip:${server.listeningPort}/?t=${server.token}" +
             (add?.let { "&${UsenetSourcesConfigServer.ADD_PARAM}=$it" } ?: "")
-        phone.value = UsenetPhoneSetupUiState(url, QrCodeGenerator.generate(url, 512))
+        if (local) rankingEditor.value = url
+        else phone.value = UsenetPhoneSetupUiState(url, QrCodeGenerator.generate(url, 512))
     }
 
     fun stopPhoneSetup() {
@@ -269,6 +277,7 @@ class UsenetSourcesViewModel @Inject constructor(
         phoneServer?.stop()
         phoneServer = null
         phone.value = null
+        rankingEditor.value = null
     }
 
     override fun onCleared() {

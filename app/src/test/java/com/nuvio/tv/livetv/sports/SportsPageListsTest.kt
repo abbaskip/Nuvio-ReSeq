@@ -25,6 +25,38 @@ class SportsPageListsTest {
         assertEquals("replacement", SportsDisplayFeed(source, listOf(fixture.copy(id = "replacement")), now).known.single().id)
     }
 
+    @Test fun progressiveMatchesReuseTheScheduleUntilWindowFeedOrClockChanges() {
+        val fixtures = (0 until 2000).map { i ->
+            event("game-$i", now + (i * 719 % 2000) * 60_000L, GameState.PRE)
+        }
+        val feed = SportsDisplayFeed(fixtures, fixtures, now)
+        val end = day + 24 * hour
+        val expected = SportsEventListings.allEvents(feed.known, day, end, now)
+        assertEquals(expected, feed.scheduledBetween(day, end))
+        assertSame(feed.scheduledBetween(day, end), feed.scheduledBetween(day, end))
+        assertEquals(SportsEventListings.allEvents(feed.known, end, end + 24 * hour, now),
+            feed.scheduledBetween(end, end + 24 * hour))
+        val changed = SportsDisplayFeed(fixtures.drop(1), fixtures.drop(1), now + hour)
+        assertEquals(SportsEventListings.allEvents(changed.known, day, end, changed.now),
+            changed.scheduledBetween(day, end))
+
+        fun elapsedMs(cached: Boolean): Double {
+            var count = 0
+            val start = System.nanoTime()
+            repeat(24) {
+                count += if (cached) feed.scheduledBetween(day, end).size
+                    else SportsEventListings.allEvents(feed.known, day, end, now).size
+            }
+            assertEquals(24 * expected.size, count)
+            return (System.nanoTime() - start) / 1_000_000.0
+        }
+        elapsedMs(false)
+        elapsedMs(true)
+        val before = List(5) { elapsedMs(false) }.sorted()[2]
+        val after = List(5) { elapsedMs(true) }.sorted()[2]
+        println("Sports schedule, 24 matching updates, 2000 fixtures: previous=$before ms, reused=$after ms")
+    }
+
     @Test fun allEventsTvNowAndTeamRowsMatchTheReleasedExpressions() {
         val replay = event("Replay", now - hour, GameState.PRE, EventSource.GUIDE).copy(
             endMs = now + hour, guideHits = listOf("ch" to EpgProgram(now - hour, now + hour, "Replay")))

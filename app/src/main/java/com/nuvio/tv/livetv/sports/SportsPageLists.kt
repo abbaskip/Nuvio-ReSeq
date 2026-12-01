@@ -21,6 +21,18 @@ internal class SportsDisplayFeed(rawEvents: List<SportsEvent>, rawKnown: List<Sp
     val events = SportsEventListings.display(rawEvents, now)
     val known = if (rawKnown === rawEvents) events else SportsEventListings.display(rawKnown, now)
     val cricket by lazy { CurrentCricketBroadcasts(known, now) }
+
+    private data class DayFixtures(val start: Long, val end: Long, val events: List<SportsEvent>)
+    private var lastDay: DayFixtures? = null
+
+    // A channel match can change visibility, but it cannot change the fixture schedule.
+    @Synchronized
+    fun scheduledBetween(start: Long, end: Long): List<SportsEvent> {
+        lastDay?.let { if (it.start == start && it.end == end) return it.events }
+        return SportsEventListings.allEvents(known, start, end, now).also {
+            lastDay = DayFixtures(start, end, it)
+        }
+    }
 }
 
 internal class SportsPageLists(
@@ -50,7 +62,7 @@ internal class SportsPageLists(
             val mine = { event: SportsEvent -> isMine(event, follows) }
             val coverage = feed.cricket.resolve(rawMatches, settings)
             val matches = coverage.channels
-            val fixtures = SportsEventListings.allEvents(known, start, end, now)
+            val fixtures = feed.scheduledBetween(start, end)
                 .filter { it.leagueId in active || mine(it) }
             val dayEvents = SportsEventListings.onMyChannels(fixtures, matches, settings.onlyOnMyChannels && hasChannels, matched, now, mine)
             val shown = if (chip == CHIP_TV_NOW) SportsCurrentGuide.withFixtures(SportsEventListings.tvNow(events, now),

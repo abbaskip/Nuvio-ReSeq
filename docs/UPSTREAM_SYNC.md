@@ -17,6 +17,22 @@ This is an agent-assisted compatibility review, not a blind merge bot. No new CI
 service, self-hosted Actions runner, system wake task or personal API credential
 is needed. The existing `reseq-release.yml` remains the only publication path.
 
+The maintained checkout is `C:/Users/abbac/StudioProjects/NuvioTV/sync-host`.
+Run its coordinator from that directory. Its ignored .upstream-sync junction
+points to the sibling project-level .upstream-sync directory containing the
+recovered ledger, runs, reports, raw lint reference and recovery manifest.
+If rebuilding the checkout, restore that connection before running begin.
+The private 9 November recovery snapshot is upstream-sync-recovery-20261109.zip
+in the project root. Preserve branches and per-run decisions across catch-ups.
+Read the last morning report and reconcile any held integration branch with dev
+before replaying work. The coordinator verifies the saved remote branch and starts from that head until dev contains it. Merge a newer development/release base into the isolated candidate before validation. Preserve the review branch before finishing a held run. Never treat a review-branch integration as released.
+
+For hosted emulator validation, preserve the candidate and put its exact SHA in
+automation/emulator-candidate.txt and the fetched base SHA in automation/emulator-base.txt on the coordinator branch. Push that branch and
+verify the terminal Upstream candidate emulator job and the five fixture suites.
+The GitHub-hosted runner uses a fresh virtual device and no application secrets.
+Each job uses the Android TV profile and fixture-only backend settings. A changed candidate must be validated again.
+
 ## Repository and branch policy
 
 - ReSeq: `abbaskip/Nuvio-ReSeq`, development branch `dev`.
@@ -73,7 +89,7 @@ is needed. The existing `reseq-release.yml` remains the only publication path.
    ReSeq, duplicate controls or silently omit useful upstream features.
 5. Prepare ignored local build properties from approved project configuration
    only. Use `configure --run ID --properties PATH --sdk PATH`; the existing
-   `.worktrees/upstream-automation/local.properties` contains the approved project
+   `sync-host/local.properties` contains the approved project
    service settings retained by the dedicated bootstrap checkout. This helper
    excludes TMDB and signing properties from both files.
    Never read attachments for credentials or copy a personal TMDB key. Debug
@@ -103,30 +119,15 @@ is needed. The existing `reseq-release.yml` remains the only publication path.
    Sports tests, TV Mix tests, Drive payload/conflict tests and updater tests.
    The full unit suite covers these but is not proof of device behaviour or live
    account compatibility. Add regression tests for newly identified risks.
-9. Run `probe-device --run ID` for read-only ADB availability. Target the actual Onn 4K Pro (`jarvis2`,
-   currently `192.168.1.121:5555`); `.102` is another TV. Read power, foreground
-   activity and audio/media playback state. Awake, active playback, another app,
-   a developer test session or uncertain state means potentially in use. Skip
-   installation/launch/input; never wake, stop, log out, clear data or uninstall.
-   Recheck immediately before each disruptive operation. Only test when idle is
-   established. Keep backend/pairing codes, screenshots and account logs private.
-10. Before any installation, use `verify_apk_services.py` on the actual APKs
-    and approved properties (use `--backend-only` for an individual debug APK;
-    full release service verification checks all five variants),
-    not generated BuildConfig or property presence. Verify no personal TMDB
-    credential is included, preserve signature and package/upgrade identity, and
-    use the existing signed release workflow in draft mode for release APKs when
-    needed. Do not install an unsigned/debug-signed replacement over production.
-    After installing, verify Nuvio sign-in actually generates a QR/pairing code
-    without logging out the user's production account. Don't claim sign-in ready
-    without this evidence. Exercise relevant focus, remote/touch navigation,
-    preview/fullscreen, playback/progress, persistence and update behaviour.
-11. Unavailable/busy ADB is not a failed integration. For UI, player, navigation,
-    native decoder, source/autoplay or identity changes, hold publication if
-    automated coverage cannot establish safe behaviour. Prepare configured APKs,
-    hashes, focused instructions and exact commands under the run's build folder.
-    For changes adequately covered by automated tests, explain specifically why
-    a device test is unnecessary. Never convert a skipped test into a pass.
+9. Use host fixtures, CI and network-isolated emulators only. Never discover,
+   inspect or access physical Android devices or use live accounts. The coordinator
+   rejects the legacy probe command before any external command is run.
+10. Verify actual APK project service configuration and signatures. Keep personal
+    TMDB credentials out of builds. Never claim emulator or hardware results from
+    unit tests. Hold publication for missing required acceptance.
+11. Read the tracked beta 9 queue at `docs/NEXT_BETA_FIXES.md`. After upstream work
+    select current working NNTP, then recheck it at publication. Validate all five
+    required inputs on the exact candidate with the existing release gates.
 12. Write a compatibility/test report, then `attest --run ID --report PATH
     --device passed|not-required|held --reason "specific evidence"`. Attestation
     is Codex's evidence-based judgement, not user approval. It must explain all
@@ -291,34 +292,101 @@ Use this format, omitting Decisions required when there is no genuine decision:
 Maintenance releases may contain ReSeq runtime or build changes without a new upstream integration. The release gate recognises those changes against the preserved release base. Version-only, ledger-only, notes-only and test-only updates do not create a release. Upstream inventory review, protective holds, exact-commit validation, compatibility attestation and publication checks apply to both release types.
 
 
-# Next beta integration queue
+## Recovery on 12 November 2026
 
-## 16 November 2026: current queue after beta 9.8
+The dedicated checkout and original private shared-state directory were missing.
+Recovery restored this independent clone from its remote automation branch and
+all 186 historical decisions verbatim from current development plus thirteen
+preserved branch snapshots. The manifest and raw ledger snapshots are under
+.upstream-sync/recovery/20261112. The separate root backup is
+upstream-sync-recovery-20261112.zip. Missing historical run manifests and private
+validation artifacts remain unavailable. The released lint XML was recovered
+from its tracked gzip and verified against the immutable origin hash. Never
+treat reconstruction as fresh validation or silently recreate publication
+activation. Read the newest report for the current dry-run/activation state.
 
-The historical beta 9 / beta 9.1 queue above is delivered. Do not replay its
-NNTP, Live TV Home, Stalker, Discover, defaults, avatar or optimisation snapshots
-over current development. Run 20261115T150400Z-d7c158 starts at published/dev
-03437926667ba94094233a515570604a465994de (beta 9.8).
+Development e458f5fb0 contains only eight additional stability workflow commits,
+while published beta 9.6.1 c2b4d94f3 contains newer runtime fixes. The isolated
+automation/reconciled-20261112 merge preserves both histories and adds only the
+development workflow to the published source. For this divergence use begin
+--prepared-base automation/reconciled-20261112, including --dry-run until a
+complete new rehearsal enables future publication. The coordinator verifies
+the supplied commit contains BOTH current dev and latest published release.
+If those refs advance, prepare and inspect a fresh merge before selecting it.
+Never move dev just to satisfy a base preflight.
 
-Five upstream changes are prepared ONLY in the isolated unpublished review branch
-`automation/upstream-20261115T150400Z-d7c158`: folder/Home hero preferences,
-media-server sidecar-subtitle persistence, Ambient keyboard dismissal,
-stream-test connection labels, and an adapted installer-cancellation guard.
-The cancellation change preserves genuine-failure fallback and download retention;
-its two new Robolectric tests still require execution. No upstream relaunch policy
-or new installer defaults were imported. All app builds, JVM tests, lint and
-functional acceptance remain outstanding because disk is below the mandatory
-6 GiB build reserve. Python tooling and resource consistency checks do not
-establish application compatibility.
+Preserve pending-integration.json and its remote branch after a held rehearsal.
+A dry-run branch containing integrated upstream work is unpublished. Its ledger
+can be recovered from that branch without pretending those changes shipped.
+Recovered-source backups and new evidence stay independent of this checkout.
 
-The durable ledger records 121 new dispositions and preserves all 201 historical
-records unchanged. Sixty-four additional source/merge-resolution entries remain
-in the adaptation/validation queue, with concrete reasons in the ledger; existing
-product-decision holds remain protected. Empty-resolution merges do not approve
-their held parents. Complete patches and merge-resolution evidence are retained
-in the durable run evidence. Follow pending-integration.json and retain this review
-branch ancestry on the next run. Resume full exact-candidate validation after
-sufficient disk is available; do not reset the ledger or start from old snapshots.
+
+The 12 November recovery rehearsal passed and enabled future publication through
+the normal coordinator. Its three independent upstream changes then shipped in
+beta 9.6.2 from the separate regular run 20261111T152540Z-5d276f. Published source
+and development ancestry are now reconciled. Start future runs with ordinary
+begin; use a reviewed prepared base only for a newly verified divergence.
+Beta maintenance versions with multiple numeric suffix components are supported
+with the same monotonic version/code checks. Original private historical reports
+remain unavailable, with recovered GitHub CI evidence kept separately.
+
+
+## 19 November 2026: authoritative post-release checkpoint
+
+The newest durable report and shared ledger supersede the older queue narrative.
+Beta 9.9 and beta 10 are published; the prepared November 16 candidate and approved
+adaptations are ancestors of fetched dev/latest beta 10. Do not replay them.
+The 30 November standing rule explicitly reopens the 17 decisions of 16 November. Compare each with current ReSeq and preserve its historical decision.
+Private historical evidence metadata is newer than the tracked source checkpoint:
+reconcile it without downgrading evidence or changing decisions. Conflicting
+decisions must fail closed for reconciliation, never be silently overwritten.
+
+Run 20261118T145602Z-197fcf prepares only three new independent fixes: subtitle
+cue merge alignment, bounded language lookup/menu-option reuse, and TorBox
+alternative-hash cache matching with at most four concurrent fallback probes.
+Validation, publication activation and any publication are separate gates. A
+missing activation marker is never evidence of permission to bypass a rehearsal.
+The old manual 9.9 publication hold records a completed release, not permission
+to replay or republish that version. Use the current report for actual test and
+publication outcomes; these queue instructions themselves assert no pass.
+
+
+## 19 November: beta 10.1 delivered
+
+Beta 10.1 is published and verified from 84968db446ff06c665644b17d3dfd12eb1fd21eb
+(run 20261118T154101Z-b5f25a, workflow 44341105581). The three new subtitle-menu,
+subtitle-cue and TorBox alias-cache integrations are delivered; do not replay them.
+All five downloaded signed APKs, tag, latest channel and packaged services passed.
+The fresh activation rehearsal is 20261118T153720Z-0cc764. Conditional publication
+is enabled through its coordinator marker, with all normal gates still required.
+The shared ledger contains 398 records; 17 explicit declines stay closed. Forty-two
+new source entries remain queued for compatibility review/adaptation and tests.
+Original raw holds and beta 7.7 approval evidence are preserved; the two cache
+records additionally pin the exact approved, already-shipped beta 9.9 successors.
+Lint task cache inputs include the checkout root to prevent stale absolute report
+locations. The immutable seed is unchanged; six allowance records were retired.
+The 19 November morning report and recovery ZIP are authoritative current evidence.
+
+
+## Cross-chat release coordination (19 November 2026)
+
+Before scheduled work starts and again immediately before publication, inspect
+other relevant Nuvio ReSeq chats with the app thread-list/read tools and review
+recent work and status. A clean checkout, sync lock and current remote dev do
+not establish that substantial work in another chat is ready for release.
+
+Hold scheduled publication if major work underway or awaiting integration in
+another chat could affect compatibility, release contents or the intended
+combined release. Continue safe review, isolated integration, testing and backups.
+Resume publication only when the affected work is ready and coordinated; do not
+capture uncommitted work, interfere with another chat or publish around its plan.
+Exclude the sync chat itself and clearly unrelated/minor work with no release
+impact. If visibility or readiness cannot be verified, hold publication and state
+the limitation. Record the relevant chat, concrete impact and next condition in
+the morning report. Ask only for genuine coordination/product decisions.
+
+The completed beta 10.1 publication remains accepted. Standing automatic release
+authorisation continues when no such work is outstanding and all gates pass.
 
 
 ## Publication deferral: 23 November 2026
@@ -332,3 +400,26 @@ scheduled run fires or the date changes. Keep review/testing automation active.
 The saved-hero startup and optional-Wi-Fi fixes are pending development changes,
 not a published RC. Reassess the version/code only when preparing the combined
 release; preserve the latest published source and all intervening work.
+
+
+## 23 November 2026: validated development batch held
+
+Published/dev base is RC3.1 ba3a28278328c6eef937a78dd3b326c5b54dc39c.
+The new candidate f09d75bc55870c5ad3b8a62f99d680144f459c19 is backed up on
+`automation/upstream-20261122T150304Z-295620`. It fixes saved hero-source startup
+ordering and optional Wi-Fi hardware, with three new startup/cancellation tests.
+Full exact-head validation passed: 4,464 JVM tests, two opt-in skips, zero
+failures/errors; 120 tooling tests, one Windows skip; debug APK/services,
+compiled manifest and strict lint pass. Seed and active budget unchanged.
+The ledger has 563 records; fourteen ordinary holds were reconciled with exact
+already-shipped RC3.1 patch equivalents and their full prior records retained.
+All 17 explicit declines and raw protective holds remain unchanged. Do not
+replay shipped beta.3 or Calendar/guide-theme work over current source.
+
+The maintainer explicitly deferred publication because RC3.1 was too recent.
+NO release/tag/dev push occurred. Version/code restored to RC3.1; no new release
+version assigned. Retain the committed hold and durable publication-deferral.json
+until additional work is ready for the coordinated combined release later in the
+week. A date/scheduled run alone does not clear it. Future preparation must merge
+then-current development, assign the combined version and revalidate all changes.
+See the durable 2026-11-23 report and recovery ZIP for evidence; lock released.

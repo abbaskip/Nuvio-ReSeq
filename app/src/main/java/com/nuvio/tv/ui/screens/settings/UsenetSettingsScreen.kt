@@ -4,7 +4,9 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -34,6 +36,8 @@ import androidx.tv.material3.Text
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.screens.addon.QrCodeOverlay
+import com.nuvio.tv.ui.theme.LocalTouchSettings
+import com.nuvio.tv.ui.theme.NuvioTheme
 
 internal enum class UsenetSettingsSection(
     @param:StringRes val title: Int,
@@ -53,6 +57,7 @@ internal fun UsenetSettingsContent(
     initialFocusRequester: FocusRequester,
     sourcesViewModel: UsenetSourcesViewModel = hiltViewModel()
 ) {
+    val touch = LocalTouchSettings.current
     DisposableEffect(sourcesViewModel) {
         onDispose {
             sourcesViewModel.stopPhoneSetup()
@@ -84,14 +89,17 @@ internal fun UsenetSettingsContent(
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().then(if (touch) Modifier.imePadding() else Modifier),
+            contentPadding = if (touch) PaddingValues(12.dp) else PaddingValues(0.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item(key = "header") {
-                SettingsDetailHeader(
-                    title = stringResource(R.string.usenet_title),
-                    subtitle = "Search Newznab indexers and stream through your NNTP providers."
-                )
+                val summary = stringResource(R.string.usenet_settings_summary)
+                if (touch) {
+                    Text(summary, color = NuvioTheme.colors.TextSecondary)
+                } else {
+                    SettingsDetailHeader(title = stringResource(R.string.usenet_title), subtitle = summary)
+                }
             }
             item(key = "usenet_sources") {
                 key(sources.profileId) {
@@ -100,7 +108,7 @@ internal fun UsenetSettingsContent(
                         testIndexer = sourcesViewModel::test,
                         testProvider = sourcesViewModel::testProvider,
                         tuneProvider = sourcesViewModel::openTune,
-                        setUpFromPhone = sourcesViewModel::startPhoneSetup,
+                        setUpFromPhone = if (touch) null else sourcesViewModel::startPhoneSetup,
                         phoneSetupOpen = phoneSetup != null,
                         indexerStatuses = indexerStatuses,
                         initialFocusRequester = initialFocusRequester,
@@ -155,7 +163,7 @@ internal fun UsenetSettingsContent(
                     onReset = sourcesViewModel::resetStats)
             }
         }
-        SettingsVerticalScrollIndicators(state = listState)
+        if (!touch) SettingsVerticalScrollIndicators(state = listState)
         phoneSetup?.let { setup ->
             QrCodeOverlay(
                 qrBitmap = setup.qrCode,

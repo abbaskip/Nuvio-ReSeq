@@ -3,6 +3,7 @@
 package com.nuvio.tv.ui.screens.settings
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 
 import androidx.annotation.RawRes
 import androidx.compose.animation.animateColorAsState
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -750,6 +752,7 @@ internal fun SettingsToggleRow(
     expandSubtitleOnFocus: Boolean = false
 ) {
     val contentAlpha = if (enabled) 1f else 0.4f
+    val touch = LocalTouchSettings.current
     var isFocused by remember { mutableStateOf(false) }
 
     Card(
@@ -780,7 +783,7 @@ internal fun SettingsToggleRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.md),
+                .padding(horizontal = if (touch) 12.dp else 18.dp, vertical = NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -790,7 +793,7 @@ internal fun SettingsToggleRow(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
-                        maxLines = 1,
+                        maxLines = if (touch) Int.MAX_VALUE else 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -810,7 +813,11 @@ internal fun SettingsToggleRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = if (expandSubtitleOnFocus && isFocused) 8 else 3,
+                        maxLines = when {
+                            touch -> Int.MAX_VALUE
+                            expandSubtitleOnFocus && isFocused -> 8
+                            else -> 3
+                        },
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -842,6 +849,7 @@ internal fun SettingsActionRow(
     valueColor: Color = NuvioTheme.colors.TextSecondary
 ) {
     val contentAlpha = if (enabled) 1f else 0.4f
+    val touch = LocalTouchSettings.current
     var isFocused by remember { mutableStateOf(false) }
 
     Card(
@@ -870,7 +878,7 @@ internal fun SettingsActionRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 62.dp)
-                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.md),
+                .padding(horizontal = if (touch) 12.dp else 18.dp, vertical = NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (leadingRawIconRes != null) {
@@ -893,7 +901,7 @@ internal fun SettingsActionRow(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
-                        maxLines = 1,
+                        maxLines = if (touch) Int.MAX_VALUE else 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -913,13 +921,17 @@ internal fun SettingsActionRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = 3,
+                        maxLines = if (touch) Int.MAX_VALUE else 3,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                if (touch && !value.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
+                    Text(value, style = MaterialTheme.typography.labelLarge, color = valueColor.copy(alpha = contentAlpha))
+                }
             }
 
-            if (!value.isNullOrBlank()) {
+            if (!touch && !value.isNullOrBlank()) {
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = value,
@@ -1175,6 +1187,16 @@ internal fun SettingsDialogActionRow(
     horizontalAlignment: Alignment.Horizontal = Alignment.End,
     content: @Composable RowScope.() -> Unit
 ) {
+    if (LocalTouchSettings.current) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm, horizontalAlignment),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            content()
+        }
+        return
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm, horizontalAlignment),

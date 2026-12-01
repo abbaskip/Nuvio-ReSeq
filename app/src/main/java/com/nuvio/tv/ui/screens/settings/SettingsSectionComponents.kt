@@ -37,6 +37,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 internal val SettingsRowContentInset = 18.dp
@@ -71,7 +72,8 @@ internal fun SettingsCollapsibleSection(
         )
 
         if (expanded) {
-            SettingsGroupCard(modifier = Modifier.padding(start = NuvioTheme.spacing.lg)) {
+            val inset = if (LocalTouchSettings.current) 0.dp else NuvioTheme.spacing.lg
+            SettingsGroupCard(modifier = Modifier.padding(start = inset)) {
                 content()
             }
         }

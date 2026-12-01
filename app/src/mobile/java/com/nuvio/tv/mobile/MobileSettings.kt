@@ -1,6 +1,7 @@
 package com.nuvio.tv.mobile
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyRow
@@ -11,13 +12,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.AuthState
 import com.nuvio.tv.ui.screens.account.AccountViewModel
 import com.nuvio.tv.ui.screens.plugin.*
@@ -26,15 +30,17 @@ import com.nuvio.tv.ui.screens.settings.*
 import com.nuvio.tv.data.local.*
 import com.nuvio.tv.data.simkl.SimklConnectionMode
 import com.nuvio.tv.data.simkl.SimklRewatchMode
-import androidx.compose.ui.res.stringResource
-import com.nuvio.tv.R
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import kotlinx.coroutines.launch
 
-private enum class SettingsPage(val title: String) {
+private enum class SettingsPage(private val title: String = "", @StringRes private val titleRes: Int? = null) {
     ACCOUNT("Nuvio account"), PROFILES("Profiles"), ADDONS("Catalog sources"), PLUGINS("Extensions"),
     PLAYBACK("Playback and source selection"), TRACKING("Tracking and TVDB"), DRIVE("Google Drive backup and restore"),
     DEBRID("Debrid providers"), THEME("Appearance"), IPTV("IPTV sources"), TMDB("TMDB metadata"), PROVIDERS("AnimeSkip"),
-    SERVERS("Media servers"), HOME("Home and title details"), ABOUT("About and credits")
+    USENET(titleRes = R.string.usenet_title), SERVERS("Media servers"), HOME("Home and title details"), ABOUT("About and credits");
+
+    @Composable
+    fun label(): String = titleRes?.let { stringResource(it) } ?: title
 }
 
 internal val LocalSelectedProfile = staticCompositionLocalOf<(Int) -> Unit> { {} }
@@ -72,7 +78,7 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                         verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         val groups = listOf(
                             "Accounts and backup" to listOf(SettingsPage.ACCOUNT, SettingsPage.PROFILES, SettingsPage.TRACKING, SettingsPage.DRIVE),
-                            "Content sources" to listOf(SettingsPage.IPTV, SettingsPage.ADDONS, SettingsPage.PLUGINS, SettingsPage.DEBRID, SettingsPage.SERVERS),
+                            "Content sources" to listOf(SettingsPage.IPTV, SettingsPage.ADDONS, SettingsPage.PLUGINS, SettingsPage.USENET, SettingsPage.DEBRID, SettingsPage.SERVERS),
                             "Home and playback" to listOf(SettingsPage.HOME, SettingsPage.PLAYBACK, SettingsPage.THEME),
                             "Metadata and extras" to listOf(SettingsPage.TMDB, SettingsPage.PROVIDERS, SettingsPage.ABOUT)
                         )
@@ -81,7 +87,7 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                                 groupRow.forEach { (title, destinations) ->
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         SettingsHeading(title)
-                                        destinations.forEach { option -> SettingsLink(option.title) { page = option } }
+                                        destinations.forEach { option -> SettingsLink(option.label()) { page = option } }
                                     }
                                 }
                             }
@@ -91,12 +97,15 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                 } else {
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Action("Back") { page = null }
-                        Label(page!!.title, Modifier.padding(start = 12.dp), strong = true)
+                        Label(page!!.label(), Modifier.padding(start = 12.dp), strong = true)
                     }
                     HorizontalDivider()
                     when (page) {
                         SettingsPage.IPTV -> MobileSetup()
                         SettingsPage.DRIVE -> MobileSetup(driveOnly = true)
+                        SettingsPage.USENET -> CompositionLocalProvider(LocalTouchSettings provides true) {
+                            UsenetSettingsContent(remember { FocusRequester() })
+                        }
                         SettingsPage.ABOUT -> MobileAbout()
                         else -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {

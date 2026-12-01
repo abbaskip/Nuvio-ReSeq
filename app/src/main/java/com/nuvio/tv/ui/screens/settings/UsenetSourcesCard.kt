@@ -49,6 +49,7 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 import com.nuvio.tv.ui.components.NuvioDialog
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -533,7 +534,7 @@ private fun IndexerEditor(item: UsenetIndexer, isNew: Boolean, test: suspend (Us
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (isNew && onSetUpFromPhone != null) PhoneSetupRow(onSetUpFromPhone)
             SourceField(stringResource(R.string.usenet_source_name), name, { name = it })
-            SourceField(stringResource(R.string.usenet_indexer_url), url, { url = it })
+            SourceField(stringResource(R.string.usenet_indexer_url), url, { url = it }, uri = true)
             SourceField(stringResource(R.string.usenet_indexer_api_path), path, { path = it })
             SourceField(stringResource(R.string.usenet_indexer_key), key, { key = it }, secret = true)
             SettingsActionRow(title = stringResource(R.string.usenet_fetch_limit),
@@ -604,7 +605,30 @@ private fun PhoneSetupRow(onClick: () -> Unit) = SettingsActionRow(title = strin
 
 @Composable
 internal fun SourceField(label: String, value: String, changed: (String) -> Unit,
-    secret: Boolean = false, numeric: Boolean = false, lines: Int = 1) {
+    secret: Boolean = false, numeric: Boolean = false, lines: Int = 1, uri: Boolean = false) {
+    val touch = LocalTouchSettings.current
+    val keyboardOptions = KeyboardOptions(keyboardType = when {
+        secret -> KeyboardType.Password
+        numeric -> KeyboardType.Number
+        uri && touch -> KeyboardType.Uri
+        else -> KeyboardType.Text
+    }, imeAction = if (lines == 1) ImeAction.Next else ImeAction.Default,
+        autoCorrectEnabled = if (lines == 1) null else false)
+    val transformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None
+    if (touch) {
+        androidx.compose.material3.OutlinedTextField(
+            value = value,
+            onValueChange = changed,
+            modifier = Modifier.fillMaxWidth().testTag(label),
+            label = { androidx.compose.material3.Text(label) },
+            keyboardOptions = keyboardOptions,
+            visualTransformation = transformation,
+            singleLine = lines == 1,
+            minLines = lines,
+            maxLines = lines
+        )
+        return
+    }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -623,13 +647,8 @@ internal fun SourceField(label: String, value: String, changed: (String) -> Unit
                             else -> false
                         }
                     },
-                visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-                keyboardOptions = KeyboardOptions(keyboardType = when {
-                    secret -> KeyboardType.Password
-                    numeric -> KeyboardType.Number
-                    else -> KeyboardType.Text
-                }, imeAction = if (lines == 1) ImeAction.Next else ImeAction.Default,
-                    autoCorrectEnabled = if (lines == 1) null else false),
+                visualTransformation = transformation,
+                keyboardOptions = keyboardOptions,
                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                 textStyle = MaterialTheme.typography.bodyMedium.copy(
                     color = NuvioTheme.colors.TextPrimary,

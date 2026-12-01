@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.components
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import com.nuvio.tv.ui.util.contentTextDirection
 
 import android.os.SystemClock
@@ -58,6 +59,7 @@ fun NuvioDialog(
     backgroundContent: @Composable BoxScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val touch = LocalTouchSettings.current
     var isReady by remember { mutableStateOf(!suppressFirstKeyUp) }
     val maxDialogHeight = (LocalConfiguration.current.screenHeightDp.dp - NuvioTheme.spacing.xxxl).coerceAtLeast(320.dp)
     val containerShape = RoundedCornerShape(containerCornerRadius)
@@ -100,8 +102,8 @@ fun NuvioDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(contentPadding),
-                verticalArrangement = Arrangement.spacedBy(contentSpacing)
+                    .padding(if (touch) contentPadding.coerceAtMost(14.dp) else contentPadding),
+                verticalArrangement = Arrangement.spacedBy(if (touch) contentSpacing.coerceAtMost(8.dp) else contentSpacing)
             ) {
                 if (title.isNotBlank()) {
                     Text(
@@ -112,7 +114,7 @@ fun NuvioDialog(
                         color = NuvioTheme.colors.TextPrimary,
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = titleTextAlign,
-                        maxLines = 1,
+                        maxLines = if (touch) 2 else 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }

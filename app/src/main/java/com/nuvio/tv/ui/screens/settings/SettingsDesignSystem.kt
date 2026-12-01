@@ -739,6 +739,34 @@ internal fun SettingsGroupCard(
 }
 
 @Composable
+private fun SettingsRowCard(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    if (LocalTouchSettings.current) {
+        androidx.compose.material3.Card(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            shape = settingsRowShape(),
+            content = content
+        )
+    } else {
+        Card(
+            onClick = onClick,
+            modifier = modifier,
+            colors = settingsRowColors(),
+            border = settingsRowBorder(if (enabled) 1f else 0.4f),
+            shape = CardDefaults.shape(settingsRowShape()),
+            scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f),
+            content = content
+        )
+    }
+}
+
+@Composable
 internal fun SettingsToggleRow(
     title: String,
     subtitle: String?,
@@ -755,7 +783,7 @@ internal fun SettingsToggleRow(
     val touch = LocalTouchSettings.current
     var isFocused by remember { mutableStateOf(false) }
 
-    Card(
+    SettingsRowCard(
         onClick = {
             if (enabled) onToggle()
         },
@@ -775,10 +803,7 @@ internal fun SettingsToggleRow(
                     if (nowFocused) onFocused()
                 }
             },
-        colors = settingsRowColors(),
-        border = settingsRowBorder(contentAlpha),
-        shape = CardDefaults.shape(settingsRowShape()),
-        scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
+        enabled = enabled
     ) {
         Row(
             modifier = Modifier
@@ -852,7 +877,7 @@ internal fun SettingsActionRow(
     val touch = LocalTouchSettings.current
     var isFocused by remember { mutableStateOf(false) }
 
-    Card(
+    SettingsRowCard(
         onClick = { if (enabled) onClick() },
         modifier = modifier
             .padding(top = NuvioTheme.spacing.xxs, bottom = NuvioTheme.spacing.xxs)
@@ -869,10 +894,7 @@ internal fun SettingsActionRow(
                     if (nowFocused) onFocused()
                 }
             },
-        colors = settingsRowColors(),
-        border = settingsRowBorder(contentAlpha),
-        shape = CardDefaults.shape(settingsRowShape()),
-        scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
+        enabled = enabled
     ) {
         Row(
             modifier = Modifier
@@ -965,6 +987,7 @@ internal fun <T> SettingsSingleChoiceDialog(
     width: Dp = 420.dp,
     maxHeight: Dp = 320.dp
 ) {
+    val touch = LocalTouchSettings.current
     val focusRequester = remember { FocusRequester() }
     val focusedIndex = options.indexOfFirst { it.value == selectedValue }
         .let { if (it >= 0) it else 0 }
@@ -996,22 +1019,16 @@ internal fun <T> SettingsSingleChoiceDialog(
                     key = { index, option -> "$index-${option.value}" }
                 ) { index, option ->
                     val isSelected = option.value == selectedValue
-                    Card(
-                        onClick = { onOptionSelected(option.value) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(if (index == focusedIndex) Modifier.focusRequester(focusRequester) else Modifier)
-                            .semantics {
-                                role = Role.RadioButton
-                                this.selected = isSelected
-                            },
-                        colors = CardDefaults.colors(
-                            containerColor = if (isSelected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
-                            focusedContainerColor = NuvioTheme.colors.FocusBackground
-                        ),
-                        shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
-                        scale = CardDefaults.scale(focusedScale = 1f)
-                    ) {
+                    val optionModifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (index == focusedIndex) Modifier.focusRequester(focusRequester) else Modifier)
+                        .semantics {
+                            role = Role.RadioButton
+                            this.selected = isSelected
+                        }
+                    val container = if (isSelected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard
+                    val shape = RoundedCornerShape(10.dp)
+                    val optionContent: @Composable ColumnScope.() -> Unit = {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1052,6 +1069,24 @@ internal fun <T> SettingsSingleChoiceDialog(
                                 )
                             }
                         }
+                    }
+                    if (touch) {
+                        androidx.compose.material3.Card(
+                            onClick = { onOptionSelected(option.value) },
+                            modifier = optionModifier,
+                            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = container),
+                            shape = shape,
+                            content = optionContent
+                        )
+                    } else {
+                        Card(
+                            onClick = { onOptionSelected(option.value) },
+                            modifier = optionModifier,
+                            colors = CardDefaults.colors(containerColor = container, focusedContainerColor = NuvioTheme.colors.FocusBackground),
+                            shape = CardDefaults.shape(shape),
+                            scale = CardDefaults.scale(focusedScale = 1f),
+                            content = optionContent
+                        )
                     }
                 }
             }
@@ -1213,6 +1248,20 @@ internal fun SettingsDialogActionButton(
     enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    if (LocalTouchSettings.current) {
+        androidx.compose.material3.Button(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = modifier,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = if (primary) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
+                contentColor = NuvioTheme.colors.TextPrimary
+            )
+        ) {
+            androidx.compose.material3.Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        return
+    }
     Button(
         onClick = onClick,
         enabled = enabled,

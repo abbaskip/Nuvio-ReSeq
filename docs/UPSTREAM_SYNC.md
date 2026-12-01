@@ -2,13 +2,16 @@
 
 ## Standing rule for upstream decisions (30 November 2026)
 
-Compare every upstream commit absent from ReSeq with the current implementation, including merge resolutions. Apply this rule to all older records on their first review under this policy, including the 17 decisions of 16 November. The previous decisions remain historical evidence. A decision under this policy must identify the ReSeq files reviewed, including implementations with different paths. Reopen it when those files change.
+Compare every upstream commit absent from ReSeq with the current implementation, including merge resolutions. Apply this rule to all older records on their first review under this policy, including the 17 decisions of 16 November. The previous decisions remain historical evidence. A decision under this policy must identify the ReSeq files reviewed, including implementations with different paths. Keep integrated, equivalent and replaced records settled. Reopen held, declined or awaiting-me records only when their recorded ReSeq paths change. A legacy hold without recorded paths needs a first comparison. Preserve raw replacement holds and the release ancestry checks.
 
 Merge independent improvements. For overlapping features, compare user experience, reliability, performance, maintenance and the cost of following upstream. Adopt the better implementation, carrying forward every ReSeq capability. When ReSeq is better, borrow upstream improvements. For conflicts, evaluate adaptation to ReSeq's identity, settings, playback engine or UI. Adapt worthwhile changes. Decline only for low benefit or demonstrated incompatibility with a named ReSeq function. Bring uncertain trade-offs to the maintainer with the benefit, conflict and rough engineering size.
 
 Record integrated, replaced, equivalent, declined or awaiting me. Identify adaptations, capabilities carried forward and improvements borrowed, with code evidence and regression tests. An unfinished engineering comparison remains open. Preserve earlier decisions and evidence. Group related commits in the report while recording provenance per commit. Report only new merges, replacements and carryovers, adaptations, borrowed improvements, declines with reasons, and open maintainer choices with benefit and size. Omit settled items.
 
-Run the full unit suites and targeted tests for adaptations and replacements. Device and memory profiling require a separate explicit request. Honour the Sports Hub publication hold. This review authorises installation of the finished signed upgrade on the Onn only after validation, with no Onn testing.
+During engineering run targeted tests for changed code and each adaptation. Settle dependent merge, documentation, refactor, test and compile-only commits together using `review --related SHA` for each related SHA, after checking for distinct behaviour and merge resolutions. Record the feature, shared reason and adapted paths. On the final commit only, run the full TV and mobile suites once. Archive validation with the signed APKs and promote those exact verified artifacts after approval. Automated coverage is sufficient. Physical testing and profiling require an explicit request.
+
+For CI runner, SDK or emulator-setup failures, record the job and attempt links. Stop after two infrastructure failures for the same job and report the failing step. Do not reset the count by relabelling, redispatching on a different harness branch or submitting a fresh run. Investigate application assertions separately.
+
 
 
 The native Codex task runs Monday and Thursday at 02:00 Australia/Sydney on the
@@ -269,25 +272,7 @@ Missing or modified reference evidence fails closed; never recapture it to pass.
 
 ## Morning report
 
-Use this format, omitting Decisions required when there is no genuine decision:
-
-    Upstream sync: [Sydney date]
-    Status: Published / Changes held / No relevant updates / Failed
-
-    Upstream changes
-    - Relevant changes.
-    Integrated changes
-    - Incorporated changes and compatibility adjustments.
-    Overlapping functionality
-    - Differences, safe integration or decision required.
-    Testing
-    - Build, automated regressions, ADB result/reason skipped, verification limits.
-    Publication
-    - Version, commit/release links, confirmed APK assets or why held.
-    Decisions required
-    - Real options and recommendation only.
-    Next actions
-    - Outstanding checks/fixes/reviews.
+Report only new merges, replacements and capabilities carried over, adaptations, improvements borrowed, declines with the named reason, and outstanding maintainer decisions with benefit and effort. Omit empty categories and settled items.
 
 Maintenance releases may contain ReSeq runtime or build changes without a new upstream integration. The release gate recognises those changes against the preserved release base. Version-only, ledger-only, notes-only and test-only updates do not create a release. Upstream inventory review, protective holds, exact-commit validation, compatibility attestation and publication checks apply to both release types.
 

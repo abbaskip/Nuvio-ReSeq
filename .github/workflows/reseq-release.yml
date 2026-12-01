@@ -78,7 +78,7 @@ jobs:
   validate:
     needs: preflight
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
         with:
@@ -95,6 +95,8 @@ jobs:
           python3 scripts/ci_app_config.py --output local.properties
       - name: Full regressions and complete lint
         env:
+          # Serialize the two large Kotlin flavor compilations on cold hosted runners.
+          NUVIO_CI_WORKERS: "1"
           DEVICE_APKS: ${{ inputs.device_tests }}
         run: |
           args=()

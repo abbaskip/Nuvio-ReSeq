@@ -449,6 +449,22 @@ def enforce_held_changes(run, ledger, head):
         checkpoints = [adaptation, *decision.get("accepted_adaptation_successors", [])]
         prior = {line[2:] for line in git("cherry", run["base"], run["upstream"], cwd=worktree).splitlines()
                  if line.startswith("- ")}
+        # The maintainer reviewed these exact RC6 files against shipped RC5.1.
+        # Preserve the raw ancestry, cherry-pick and earlier patch-equivalence checks.
+        approved = decision.get("approved_rc6_revision")
+        if (sha in {"2b4b640a85de7d6fd554f9ec0e5187529d88c8dc", "7242ff8b63afdd011570647ed48403b4bba219c7"}
+                and approved == "1539ec9e25961384657df39021a5238a1eccc3d0" and sha in prior
+                and ancestor("0470da8ea8ca04523fe60828bc22b28ac2dbadff", run["base"], cwd=worktree)
+                and ancestor(approved, head, cwd=worktree)):
+            protected = {
+                "app/src/main/java/com/nuvio/tv/data/local/StreamLinkCacheDataStore.kt": "743f67457a12b143c000f18f83e1a67028514437",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/StreamSourcesSidePanel.kt": "8ccff738b8c45b403393ed8f6c361674b5c404e8",
+                "app/src/test/java/com/nuvio/tv/ui/screens/player/CurrentStreamIndexTest.kt": "ced6d70c966041b7a1f20d55453032194596259e",
+            }
+            if set(protected) == original_paths and all(
+                    git("rev-parse", f"{head}:{path}", cwd=worktree) == blob for path, blob in protected.items()):
+                blocked.remove(sha)
+                continue
         for checkpoint in checkpoints:
             release = checkpoint.get("release_commit")
             blobs = checkpoint.get("protected_blobs") or {}
@@ -676,7 +692,7 @@ def main():
     p.add_argument("--setup-worktree", action="store_true", help="Rehearse in this already isolated clean setup worktree")
     p.add_argument("--prepared-base", help="Reviewed merge preserving both current dev and latest release ancestry")
     sub.add_parser("status")
-    for name in ("ci-failure", "refresh-inventory", "review", "configure", "git", "preserve", "probe-device", "validate", "attest", "gate", "publish", "finish", "enable"):
+    for name in ("ci-failure", "refresh-dev-docs", "refresh-inventory", "review", "configure", "git", "preserve", "probe-device", "validate", "attest", "gate", "publish", "finish", "enable"):
         p = sub.add_parser(name); p.add_argument("--run", required=True)
         if name == "ci-failure":
             p.add_argument("--job-id", type=int, required=True)
@@ -710,6 +726,17 @@ def main():
         if failures >= 2:
             raise RuntimeError("Two infrastructure failures for this job; stop retrying and report the recorded links")
         print("One infrastructure failure recorded; at most one further attempt")
+    elif args.action == "refresh-dev-docs":
+        tree = Path(run["worktree"])
+        git("fetch", "--no-tags", ORIGIN, "refs/heads/dev", cwd=tree)
+        new_dev = git("rev-parse", "FETCH_HEAD", cwd=tree)
+        if (git("status", "--porcelain", cwd=tree) or run.get("publication")
+                or not ancestor(run["dev"], new_dev, cwd=tree) or not ancestor(new_dev, "HEAD", cwd=tree)
+                or git("diff", "--name-only", run["dev"], new_dev, cwd=tree).splitlines() != ["README.md"]):
+            raise RuntimeError("Expected a clean candidate already containing a README-only dev advance")
+        run.setdefault("prior_dev_heads", []).append(run["dev"])
+        run["dev"] = new_dev
+        run["validation"] = run["compatibility"] = run["device"] = None
     elif args.action == "refresh-inventory": refresh_inventory(run)
     elif args.action == "review": review(run, args)
     elif args.action == "configure": configure(run, args, root)

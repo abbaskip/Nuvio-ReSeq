@@ -5,6 +5,13 @@ export ANDROID_SERIAL=emulator-5554
 out=build/perf-comparison
 mkdir -p "$out"
 [[ "$(adb shell getprop ro.debuggable | tr -d '\r')" == 1 ]]
+echo '0277a56e0c92155798561ecc0d975a3f1a1f2b850126ecd244eeaf8f1ae2c4b1  build/comparison/published/target.apk' | sha256sum -c -
+for pair in before:786f10b46 integration:56ea5d47a; do
+    side=${pair%:*}
+    expected=$(cat "build/comparison/$side/application-revision.txt")
+    [[ "$expected" == "${pair#*:}"* && "$expected" =~ ^[a-f0-9]{40}$ ]]
+    [[ "$(unzip -p "build/comparison/$side/target.apk" assets/reseq-source-revision.txt)" == "$expected" ]]
+done
 adb root
 adb wait-for-device
 [[ "$(adb shell id -u | tr -d '\r')" == 0 ]]

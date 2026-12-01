@@ -62,64 +62,28 @@ jobs:
             app/build/outputs/androidTest-results/
           retention-days: 14
 
-  comparison-build:
-    if: inputs.workload == 'compare'
-    runs-on: ubuntu-latest
-    timeout-minutes: 65
-    strategy:
-      fail-fast: false
-      matrix:
-        side: [published, before, integration]
-    env:
-      CI_USE_DEBUG_SIGNING: 'true'
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - name: Fetch the published RC5.1 comparison APK
-        if: matrix.side == 'published'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p build/comparison-output
-          gh release download v1.0.0-rc.5.1 --repo "$GITHUB_REPOSITORY" --pattern '*-x86_64.apk' -D build/comparison-output
-          mv build/comparison-output/*-x86_64.apk build/comparison-output/target.apk
-          echo '0277a56e0c92155798561ecc0d975a3f1a1f2b850126ecd244eeaf8f1ae2c4b1  build/comparison-output/target.apk' | sha256sum --check
-      - uses: ./.github/actions/gradle
-        if: matrix.side != 'published'
-      - name: Build optimised candidate with synthetic service settings
-        if: matrix.side != 'published'
-        run: |
-          # The measurement branch changes only the external harness; build the application at its recorded revision.
-          git checkout --detach "${{ matrix.side == 'before' && '786f10b46' || '56ea5d47a' }}"
-          printf '%s\n' 'NUVIO_SUPABASE_URL=http://127.0.0.1:38791/' 'NUVIO_SUPABASE_ANON_KEY=comparison-fixture' > local.properties
-          ./gradlew :app:assembleFullRelease -PuseLocalFfmpegDecoder=false --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process
-          mkdir -p build/comparison-output
-          cp app/build/outputs/apk/full/release/*-x86_64-release.apk build/comparison-output/target.apk
-          git rev-parse HEAD > build/comparison-output/application-revision.txt
-      - uses: actions/upload-artifact@v6
-        with:
-          name: comparison-${{ matrix.side }}
-          path: build/comparison-output/
-          retention-days: 1
-          compression-level: 0
-
   comparison:
-    needs: comparison-build
+    if: inputs.workload == 'compare'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v6
         with:
+          github-token: ${{ github.token }}
+          run-id: 46576166744
           name: comparison-published
           path: build/comparison/published
       - uses: actions/download-artifact@v6
         with:
+          github-token: ${{ github.token }}
+          run-id: 46576166744
           name: comparison-integration
           path: build/comparison/integration
       - uses: actions/download-artifact@v6
         with:
+          github-token: ${{ github.token }}
+          run-id: 46576166744
           name: comparison-before
           path: build/comparison/before
       - name: Enable emulator acceleration and prepare fixture encoder

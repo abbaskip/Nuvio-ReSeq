@@ -382,12 +382,21 @@ class News(base.News):
                 self.wfile.write(b'500 unsupported command\r\n')
 
 
-class DenyProxy(base.Web):
+class DenyProxy(Web):
     def do_CONNECT(self):
         self.send_error(403, 'External network disabled in fixture build')
+
     def do_GET(self):
+        url = urlsplit(self.path)
+        if (url.scheme == 'http' and url.netloc == '127.0.0.1:38791' and
+                (url.path.startswith('/addon/') or url.path in ('/xmltv.php', '/player_api.php', '/get.php'))):
+            # Render the fixture here. No DNS lookup, proxy forwarding or outbound socket.
+            self.path = url.path + ('?' + url.query if url.query else '')
+            return super().do_GET()
         self.send_error(403, 'External network disabled in fixture build')
-    do_POST = do_GET
+
+    def do_POST(self):
+        self.send_error(403, 'External network disabled in fixture build')
 
 
 def main():

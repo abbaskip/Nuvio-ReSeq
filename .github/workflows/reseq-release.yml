@@ -157,6 +157,7 @@ jobs:
         with:
           encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - name: Configure permanent signing and app services
+        if: inputs.artifacts_only
         env:
           APP_CONFIG: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
           KEYSTORE: ${{ secrets.NUVIO_RELEASE_KEYSTORE_BASE64 }}
@@ -174,7 +175,15 @@ jobs:
           echo "NUVIO_RELEASE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "NUVIO_RELEASE_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
           echo "NUVIO_RELEASE_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+      - name: Restore locally signed production APKs
+        if: ${{ !inputs.artifacts_only }}
+        env:
+          APP_CONFIG: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
+        run: |
+          python3 scripts/ci_app_config.py --output local.properties
+          python3 scripts/release_build_inputs.py restore full
       - name: Build optimised signed release APKs
+        if: inputs.artifacts_only
         run: python3 scripts/ci_pipeline.py release
       - name: Verify signing, upgrade identity and native libraries
         env:
@@ -192,7 +201,9 @@ jobs:
           python3 scripts/prepare_release_apks.py --apk-dir app/build/outputs/apk/full/release --output-dir build/release --version "$VERSION" --apksigner "$tools/apksigner" --aapt "$tools/aapt" --source-revision "$GITHUB_SHA" --reference-apk "${previous[0]}" "${test_args[@]}"
           python3 scripts/verify_release_profiles.py
           python3 scripts/verify_cs3_runtime.py build/release/*-universal.apk
-          python3 scripts/verify_apk_services.py --properties local.properties --apk-dir build/release --report build/service-verification.json
+          registration_args=()
+          if [[ "$ARTIFACTS_ONLY" != true ]]; then registration_args+=(--signed-registrations); fi
+          python3 scripts/verify_apk_services.py --properties local.properties --apk-dir build/release --report build/service-verification.json "${registration_args[@]}"
           cp build/service-verification.json build/release/service-verification.json
       - name: Assemble reviewed notes and download guidance
         env:

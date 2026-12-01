@@ -214,6 +214,35 @@ class UpstreamSyncSafetyTest(unittest.TestCase):
             entry["requires_decision"] = True
             with self.assertRaises(RuntimeError): sync.enforce_held_changes(run, {sha: entry}, "head")
 
+    def test_rc6_accepts_only_reviewed_blobs_and_keeps_raw_hold(self):
+        upstream = "2b4b640a85de7d6fd554f9ec0e5187529d88c8dc"
+        approved = "1539ec9e25961384657df39021a5238a1eccc3d0"
+        paths = {
+            "app/src/main/java/com/nuvio/tv/data/local/StreamLinkCacheDataStore.kt": "743f67457a12b143c000f18f83e1a67028514437",
+            "app/src/main/java/com/nuvio/tv/ui/screens/player/StreamSourcesSidePanel.kt": "8ccff738b8c45b403393ed8f6c361674b5c404e8",
+            "app/src/test/java/com/nuvio/tv/ui/screens/player/CurrentStreamIndexTest.kt": "ced6d70c966041b7a1f20d55453032194596259e",
+        }
+        record = {"outcome": "integrated", "approved_rc6_revision": approved, "raw_upstream": {"outcome": "held"},
+                  "accepted_adaptation": {"protected_blobs": dict.fromkeys(paths, "historical")}}
+        run = {"commits": [{"sha": upstream}], "base": "base", "upstream": "up", "worktree": "unused"}
+        actual = dict(paths)
+        def git(*args, **kwargs):
+            if args[0] == "rev-parse":
+                return actual[args[1].split(":", 1)[1]]
+            return "- " + upstream if args[0] == "cherry" else ""
+        with patch.object(sync, "git", side_effect=git), patch.object(sync, "ancestor", side_effect=lambda a,b,**k: a != upstream):
+            sync.enforce_held_changes(run, {upstream: record}, "head")
+            for path, blob in paths.items():
+                actual[path] = "different"
+                with self.assertRaises(RuntimeError):
+                    sync.enforce_held_changes(run, {upstream: record}, "head")
+                actual[path] = blob
+            with self.assertRaises(RuntimeError):
+                sync.enforce_held_changes(run, {upstream: dict(record, requires_decision=True)}, "head")
+        with patch.object(sync, "ancestor", return_value=True):
+            with self.assertRaisesRegex(RuntimeError, "held change is included"):
+                sync.enforce_held_changes(run, {upstream: record}, "head")
+
     def test_successor_cannot_drop_protected_files_or_pin_unreleased_source(self):
         sha = "a" * 40
         entry = {"outcome": "integrated", "raw_upstream": {"outcome": "held"},

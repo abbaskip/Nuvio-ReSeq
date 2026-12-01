@@ -319,6 +319,7 @@
       "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
     },
     "7242ff8b63afdd011570647ed48403b4bba219c7": {
+      "approved_rc6_revision": "1539ec9e25961384657df39021a5238a1eccc3d0",
       "outcome": "integrated",
       "reason": "Previously approved and shipped ReSeq adaptation, verified against beta 7.7 and current source. Reconciled with explicit maintainer authorisation on 9 November 2026.",
       "run": "20261104T071715Z-378778",
@@ -407,6 +408,7 @@
       ]
     },
     "2b4b640a85de7d6fd554f9ec0e5187529d88c8dc": {
+      "approved_rc6_revision": "1539ec9e25961384657df39021a5238a1eccc3d0",
       "outcome": "integrated",
       "reason": "Previously approved and shipped ReSeq adaptation, verified against beta 7.7 and current source. Reconciled with explicit maintainer authorisation on 9 November 2026.",
       "run": "20261104T071715Z-378778",

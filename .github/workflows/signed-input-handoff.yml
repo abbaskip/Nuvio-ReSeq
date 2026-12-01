@@ -1,0 +1,42 @@
+name: Signed draft input handoff
+on:
+  workflow_call:
+    inputs:
+      flavor:
+        required: true
+        type: string
+permissions: {}
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write  # GitHub requires push access to read draft releases.
+    steps:
+      # Never check out the project, execute draft files or accept an arbitrary tag.
+      - name: Read the matching signed-input draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FLAVOR: ${{ inputs.flavor }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$FLAVOR" in full|mobile) ;; *) exit 1 ;; esac
+          tag="build-inputs-$FLAVOR-$GITHUB_SHA"
+          mkdir signed-inputs
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish,assets > signed-inputs/draft.json
+          jq -e --arg head "$GITHUB_SHA" '.isDraft and .targetCommitish == $head' signed-inputs/draft.json >/dev/null
+          files=(baseline-prof.txt inputs.json output-metadata.json)
+          for abi in universal arm64-v8a armeabi-v7a x86 x86_64; do files+=("app-$FLAVOR-$abi-release.apk"); done
+          if [[ "$FLAVOR" == full ]]; then files+=(mapping.txt); else files+=(AndroidManifest.xml); fi
+          diff <(printf '%s\n' "${files[@]}" | sort) <(jq -r '.assets[].name' signed-inputs/draft.json | sort)
+          patterns=()
+          for file in "${files[@]}"; do patterns+=(--pattern "$file"); done
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir signed-inputs "${patterns[@]}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: signed-inputs-${{ inputs.flavor }}-${{ github.sha }}
+          path: signed-inputs/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

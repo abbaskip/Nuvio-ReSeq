@@ -144,8 +144,18 @@ jobs:
         if: always()
         run: rm -f local.properties local.dev.properties
 
-  release:
+  signed-inputs:
     needs: preflight
+    if: ${{ !inputs.artifacts_only }}
+    uses: ./.github/workflows/signed-input-handoff.yml
+    permissions:
+      contents: write
+    with:
+      flavor: full
+
+  release:
+    needs: [preflight, signed-inputs]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && (inputs.artifacts_only || needs.signed-inputs.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -175,6 +185,11 @@ jobs:
           echo "NUVIO_RELEASE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "NUVIO_RELEASE_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
           echo "NUVIO_RELEASE_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v6
+        if: ${{ !inputs.artifacts_only }}
+        with:
+          name: signed-inputs-full-${{ github.sha }}
+          path: build/signed-inputs
       - name: Restore locally signed production APKs
         if: ${{ !inputs.artifacts_only }}
         env:

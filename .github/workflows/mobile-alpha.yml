@@ -27,7 +27,15 @@ jobs:
         run: |
           ./gradlew :app:testMobileDebugUnitTest --tests 'com.nuvio.tv.mobile.*' --tests 'com.nuvio.tv.livetv.sync.*' --tests '*ContinueWatchingRepositoryTest' --tests '*TraktProgressServiceRefreshTest' --tests '*LiveTvGroupPreferencesTest' --tests '*TieredStreamAutoPlayTest' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process --max-workers=2 --console=plain
 
+  signed-inputs:
+    uses: ./.github/workflows/signed-input-handoff.yml
+    permissions:
+      contents: write
+    with:
+      flavor: mobile
+
   build:
+    needs: signed-inputs
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
@@ -42,9 +50,11 @@ jobs:
           test -s "releases/${GITHUB_REF_NAME#release/}.md"
           python3 -c "from pathlib import Path; from scripts.upstream_sync import assert_release_allowed; assert_release_allowed(Path('.'))"
           python3 scripts/ci_app_config.py --output local.properties
+      - uses: actions/download-artifact@v6
+        with:
+          name: signed-inputs-mobile-${{ github.sha }}
+          path: build/signed-inputs
       - name: Restore locally signed mobile release
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release_build_inputs.py restore mobile
       - name: Verify packaged mobile services, identity, signer and native playback libraries
         env:

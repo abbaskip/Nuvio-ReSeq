@@ -15,6 +15,10 @@ on:
         description: Validate and build verified artifacts without changing any release or tag
         type: boolean
         default: false
+      configuration_only:
+        description: Check the release service configuration without building or publishing
+        type: boolean
+        default: false
       device_tests:
         description: Also build configured debug and instrumentation APKs (does not run an emulator)
         type: boolean
@@ -41,11 +45,26 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      - name: Check approved replay-date registration
+        env:
+          APP_CONFIG: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from scripts.ci_app_config import sanitized_config
+          props = dict(line.split("=", 1) for line in sanitized_config(os.environ["APP_CONFIG"]).splitlines() if "=" in line)
+          public_id = props.get("SIMKL_V2_CLIENT_ID", "").strip()
+          if not public_id or public_id == props.get("SIMKL_CLIENT_ID", "").strip():
+              raise SystemExit("Release configuration lacks a distinct SIMKL_V2_CLIENT_ID for replay-date edits")
+          print("Distinct Simkl replay-date registration configured")
+          PY
       - name: Resolve version and reject duplicate releases
         id: version
         env:
+          CONFIG_ONLY: ${{ inputs.configuration_only }}
           ARTIFACTS_ONLY: ${{ inputs.artifacts_only }}
         run: |
+          if [[ "$CONFIG_ONLY" == true && "$ARTIFACTS_ONLY" != true ]]; then exit 1; fi
           if [[ "$ARTIFACTS_ONLY" != true ]]; then
             python3 -c "from pathlib import Path; from scripts.upstream_sync import assert_release_allowed; assert_release_allowed(Path('.'))"
           fi
@@ -76,6 +95,7 @@ jobs:
           PY
 
   validate:
+    if: ${{ !inputs.configuration_only }}
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -145,6 +165,7 @@ jobs:
         run: rm -f local.properties local.dev.properties
 
   release:
+    if: ${{ !inputs.configuration_only }}
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -249,7 +270,7 @@ jobs:
 
   publish:
     needs: [preflight, validate, release]
-    if: ${{ !inputs.artifacts_only }}
+    if: ${{ !inputs.artifacts_only && !inputs.configuration_only }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

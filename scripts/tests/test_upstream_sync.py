@@ -9,6 +9,18 @@ import upstream_sync as sync
 
 
 class UpstreamSyncSafetyTest(unittest.TestCase):
+    def test_infrastructure_budget_deduplicates_polls_and_survives_redispatch(self):
+        run = {}
+        job = dict(id=1, run_id=10, status="completed", conclusion="failure", html_url="first", name="android")
+        workflow = dict(path="fixture.yml", id=10)
+        self.assertEqual(1, sync.record_infrastructure_failure(run, job, workflow, "SDK install"))
+        self.assertEqual(1, sync.record_infrastructure_failure(run, job, workflow, "SDK install"))
+        job.update(id=2, run_id=20, html_url="second")
+        workflow["id"] = 20
+        self.assertEqual(2, sync.record_infrastructure_failure(run, job, workflow, "runner boot"))
+        with self.assertRaisesRegex(RuntimeError, "completed failed"):
+            sync.record_infrastructure_failure(run, dict(job, conclusion="success"), workflow, "runner boot")
+
     def test_inventory_refresh_rejects_rewritten_upstream_before_modifying_run(self):
         run = {"worktree": ".", "upstream": "old", "commits": []}
         with patch.object(sync, "git", side_effect=["", "", "new"]), patch.object(sync, "ancestor", return_value=False):

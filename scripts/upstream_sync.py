@@ -66,6 +66,18 @@ def root_dir():
     return common.parent
 
 
+def record_infrastructure_failure(run, job, workflow, reason):
+    """A new dispatch or attempt must not reset the retry budget of the same CI job."""
+    if job.get("conclusion") not in ("failure", "timed_out") or job.get("status") != "completed":
+        raise RuntimeError("Record a completed failed job only")
+    if workflow.get("id") != job.get("run_id") or not reason.strip():
+        raise RuntimeError("Expected the failed job's workflow and infrastructure cause")
+    key = workflow["path"] + "/" + job["name"]
+    records = run.setdefault("ci_infrastructure_failures", {}).setdefault(key, {})
+    records.setdefault(str(job["id"]), {"url": job["html_url"], "reason": reason.strip()})
+    return len(records)
+
+
 def active_releases(head=None):
     runs = api(f"repos/{REPO}/actions/workflows/reseq-release.yml/runs?per_page=30")["workflow_runs"]
     return [r["id"] for r in runs if r["status"] != "completed" and
@@ -665,8 +677,11 @@ def main():
     p.add_argument("--setup-worktree", action="store_true", help="Rehearse in this already isolated clean setup worktree")
     p.add_argument("--prepared-base", help="Reviewed merge preserving both current dev and latest release ancestry")
     sub.add_parser("status")
-    for name in ("refresh-inventory", "review", "configure", "git", "preserve", "probe-device", "validate", "attest", "gate", "publish", "finish", "enable"):
+    for name in ("ci-failure", "refresh-inventory", "review", "configure", "git", "preserve", "probe-device", "validate", "attest", "gate", "publish", "finish", "enable"):
         p = sub.add_parser(name); p.add_argument("--run", required=True)
+        if name == "ci-failure":
+            p.add_argument("--job-id", type=int, required=True)
+            p.add_argument("--reason", required=True)
         if name == "review":
             p.add_argument("--related", action="append", help="Related reviewed commit sharing the same outcome and reason, repeatable")
             p.add_argument("--reseq-path", action="append", help="ReSeq implementation or test dependency, repeatable")
@@ -688,7 +703,15 @@ def main():
         print((state / "lock.json").read_text() if (state / "lock.json").exists() else "No active run")
         return
     run = load_run(state, args.run)
-    if args.action == "refresh-inventory": refresh_inventory(run)
+    if args.action == "ci-failure":
+        job = api(f"repos/{REPO}/actions/jobs/{args.job_id}")
+        workflow = api(f"repos/{REPO}/actions/runs/{job['run_id']}")
+        failures = record_infrastructure_failure(run, job, workflow, args.reason)
+        save(state / "runs" / f"{run['id']}.json", run)
+        if failures >= 2:
+            raise RuntimeError("Two infrastructure failures for this job; stop retrying and report the recorded links")
+        print("One infrastructure failure recorded; at most one further attempt")
+    elif args.action == "refresh-inventory": refresh_inventory(run)
     elif args.action == "review": review(run, args)
     elif args.action == "configure": configure(run, args, root)
     elif args.action == "git": worktree_git(run, args.git_args)

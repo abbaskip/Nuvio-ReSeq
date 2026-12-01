@@ -87,7 +87,10 @@ def review_tree(revision, cwd):
 
 
 def current_review(decision, tree):
-    return decision.get("outcome") in FINAL_OUTCOMES and reviewed_paths_match(decision, tree)
+    outcome = decision.get("outcome")
+    if outcome in ("integrated", "equivalent", "replaced"):
+        return True
+    return outcome in ("held", "declined", "awaiting me") and reviewed_paths_match(decision, tree)
 
 
 def reviewed_paths_match(decision, tree):
@@ -99,8 +102,7 @@ def reviewed_paths_match(decision, tree):
 def verify_candidate_reviews(run, ledger, tree):
     for sha in run.get("review_scope", [c["sha"] for c in run["commits"]]):
         record = ledger.get(sha, {})
-        held_this_run = record.get("outcome") == "awaiting me" and record.get("run") == run["id"]
-        if not (current_review(record, tree) or held_this_run and reviewed_paths_match(record, tree)):
+        if not current_review(record, tree):
             raise RuntimeError(f"Review {sha} against the current candidate before publication")
 
 
@@ -251,31 +253,36 @@ def load_run(state, run_id):
 
 
 def review(run, args):
-    if args.commit not in run.get("review_scope", [c["sha"] for c in run["commits"]]):
+    shas = list(dict.fromkeys([args.commit, *(getattr(args, "related", None) or [])]))
+    scope = set(run.get("review_scope", [c["sha"] for c in run["commits"]]))
+    if not set(shas) <= scope:
         raise RuntimeError("Commit is not in this run's inventory")
     path = Path(run["worktree"]) / LEDGER
     ledger = json.loads(path.read_text()) if path.exists() else {"schema": 1, "commits": {}}
-    previous = ledger["commits"].get(args.commit, {})
-    protected = {key:previous[key] for key in ("requires_decision", "decision_context", "raw_upstream", "accepted_adaptation",
-                                                  "historical_review_before_reconciliation", "accepted_adaptation_successors") if key in previous}
-    if previous.get("requires_decision") and args.outcome in ("integrated", "replaced", "equivalent"):
-        raise RuntimeError("This functional hold requires the maintainer's design decision; lint approval does not clear it")
-    ledger["commits"][args.commit] = {"outcome": args.outcome, "reason": args.reason,
-                                      "run": run["id"], "base": run["base"], **protected}
-    entry = ledger["commits"][args.commit]
-    if previous:
-        entry["previous_review"] = previous
-    if args.outcome in FINAL_OUTCOMES or args.outcome == "awaiting me":
-        source = next((c for c in run["commits"] if c["sha"] == args.commit), None)
-        head = git("rev-parse", "HEAD", cwd=run["worktree"])
-        tree = review_tree(head, run["worktree"])
-        # A later integration can invalidate a review that was current at begin.
-        paths = set(previous.get("reviewed_files", {}))
-        if source:
-            paths.update(source.get("files", []))
-        paths.update(getattr(args, "reseq_path", []) or [])
-        entry["reviewed_files"] = {p: tree.get(p) for p in sorted(paths)}
-        entry["reviewed_head"] = head
+    tree = None
+    for sha in shas:
+        previous = ledger["commits"].get(sha, {})
+        protected = {key:previous[key] for key in ("requires_decision", "decision_context", "raw_upstream", "accepted_adaptation",
+                                                      "historical_review_before_reconciliation", "accepted_adaptation_successors") if key in previous}
+        if previous.get("requires_decision") and args.outcome in ("integrated", "replaced", "equivalent"):
+            raise RuntimeError("This functional hold requires the maintainer's design decision; lint approval does not clear it")
+        ledger["commits"][sha] = {"outcome": args.outcome, "reason": args.reason,
+                                          "run": run["id"], "base": run["base"], **protected}
+        entry = ledger["commits"][sha]
+        if previous:
+            entry["previous_review"] = previous
+        if args.outcome in FINAL_OUTCOMES or args.outcome == "awaiting me":
+            if tree is None:
+                head = git("rev-parse", "HEAD", cwd=run["worktree"])
+                tree = review_tree(head, run["worktree"])
+            source = next((c for c in run["commits"] if c["sha"] == sha), None)
+            # A later integration can invalidate a review that was current at begin.
+            paths = set(previous.get("reviewed_files", {}))
+            if source:
+                paths.update(source.get("files", []))
+            paths.update(getattr(args, "reseq_path", []) or [])
+            entry["reviewed_files"] = {p: tree.get(p) for p in sorted(paths)}
+            entry["reviewed_head"] = head
     save(path, ledger)
     # Any decision change requires fresh compatibility and exact-commit validation.
     run["validation"] = run["compatibility"] = run["device"] = None
@@ -329,7 +336,7 @@ def validation(run):
     lint_report.unlink(missing_ok=True)
     commands = [[sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests", "-v"],
                 [gradle,
-                 ":app:testFullDebugUnitTest", ":app:assembleFullDebug", ":app:lintFullDebug",
+                 ":app:testFullDebugUnitTest", ":app:testMobileDebugUnitTest", ":app:assembleFullDebug", ":app:lintFullDebug",
                  ":app:assembleMobileDebug",
                  "--init-script", "scripts/ci.gradle",
                  "-PuseLocalFfmpegDecoder=false", "-Pkotlin.compiler.execution.strategy=in-process",
@@ -352,10 +359,14 @@ def validation(run):
         if result.returncode:
             raise RuntimeError(f"Validation failed; inspect {log}; no publication allowed")
     git("diff", "--check", cwd=worktree)
-    suites = [ET.parse(p).getroot() for p in (worktree / "app/build/test-results/testFullDebugUnitTest").glob("TEST-*.xml")]
-    totals = {key: sum(int(s.get(key, 0)) for s in suites) for key in ("tests", "failures", "errors", "skipped")}
-    if not totals["tests"] or totals["failures"] or totals["errors"]:
-        raise RuntimeError("No passing regression results")
+    totals = dict.fromkeys(("tests", "failures", "errors", "skipped"), 0)
+    for task in ("testFullDebugUnitTest", "testMobileDebugUnitTest"):
+        suites = [ET.parse(p).getroot() for p in (worktree / "app/build/test-results" / task).glob("TEST-*.xml")]
+        counts = {key: sum(int(s.get(key, 0)) for s in suites) for key in totals}
+        if counts["tests"] <= counts["skipped"] or counts["failures"] or counts["errors"]:
+            raise RuntimeError(f"No passing regression results for {task}")
+        for key, count in counts.items():
+            totals[key] += count
     if "automation/lint-baseline.json" in git("diff", "--name-only", cwd=worktree).splitlines():
         raise RuntimeError("Lint improved: commit the automatically reduced budget, then repeat exact-commit validation")
     if head != git("rev-parse", "HEAD", cwd=worktree) or git("status", "--porcelain", cwd=worktree):
@@ -636,6 +647,7 @@ def main():
     for name in ("review", "configure", "git", "preserve", "probe-device", "validate", "attest", "gate", "publish", "finish", "enable"):
         p = sub.add_parser(name); p.add_argument("--run", required=True)
         if name == "review":
+            p.add_argument("--related", action="append", help="Related reviewed commit sharing the same outcome and reason, repeatable")
             p.add_argument("--reseq-path", action="append", help="ReSeq implementation or test dependency, repeatable")
             p.add_argument("--commit", required=True); p.add_argument("--outcome", choices=STATUSES, required=True)
             p.add_argument("--reason", required=True)

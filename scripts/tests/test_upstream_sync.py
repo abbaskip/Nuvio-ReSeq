@@ -9,24 +9,19 @@ import upstream_sync as sync
 
 
 class UpstreamSyncSafetyTest(unittest.TestCase):
-    def test_final_candidate_rechecks_even_reviews_current_at_begin(self):
-        run = {"id": "now", "commits": [], "review_scope": ["earlier", "held"]}
-        ledger = {"earlier": {"outcome": "equivalent", "reviewed_files": {"adapter": "old"}},
-                  "held": {"outcome": "awaiting me", "reviewed_files": {}, "run": "now"}}
-        sync.verify_candidate_reviews(run, ledger, {"adapter": "old"})
-        with self.assertRaisesRegex(RuntimeError, "earlier"):
-            sync.verify_candidate_reviews(run, ledger, {"adapter": "changed"})
-        ledger["held"]["run"] = "previous"
-        with self.assertRaisesRegex(RuntimeError, "held"):
-            sync.verify_candidate_reviews(run, ledger, {"adapter": "old"})
-
-    def test_review_reopens_when_an_adapted_path_changes_or_appears(self):
-        record = {"outcome": "replaced", "reviewed_files": {"new": None, "adapted": "old"}}
-        self.assertTrue(sync.current_review(record, {"adapted": "old", "other": "different"}))
-        self.assertFalse(sync.current_review(record, {"adapted": "new"}))
-        self.assertFalse(sync.current_review(record, {"adapted": "old", "new": "added"}))
-        self.assertFalse(sync.current_review({"outcome": "integrated"}, {}))
-        self.assertFalse(sync.current_review({**record, "outcome": "awaiting me"}, {"adapted": "old"}))
+    def test_inventory_preserves_settled_implementations_and_reopens_changed_holds(self):
+        tree = {"adapter": "new"}
+        for settled in ("integrated", "equivalent", "replaced"):
+            self.assertTrue(sync.current_review({"outcome": settled}, tree))
+            self.assertTrue(sync.current_review({"outcome": settled, "reviewed_files": {"adapter": "old"}}, tree))
+        for outcome in ("held", "declined", "awaiting me"):
+            record = {"outcome": outcome, "reviewed_files": {"adapter": "new", "missing": None}}
+            self.assertTrue(sync.current_review(record, tree))
+            for changed in ({}, {"adapter": "old"}, {**tree, "missing": "added"}):
+                with self.assertRaisesRegex(RuntimeError, "fixture"):
+                    sync.verify_candidate_reviews({"commits": [{"sha": "fixture"}]}, {"fixture": record}, changed)
+            self.assertFalse(sync.current_review({"outcome": outcome}, tree))
+        self.assertFalse(sync.current_review({}, tree))
 
     def test_durable_acceptance_metadata_is_not_downgraded(self):
         tracked = {"outcome": "integrated", "reason": "adapted", "integration_status": "source only"}

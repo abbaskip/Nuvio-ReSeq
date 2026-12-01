@@ -4,6 +4,10 @@ import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.sync.WatchProgressSyncService
 import com.nuvio.tv.core.sync.WatchStateMutationStore
+import com.nuvio.tv.core.sync.PendingPauseRemoval
+import com.nuvio.tv.core.tracking.EpisodePauseGuard
+import com.nuvio.tv.data.tvdb.progressRanges
+import com.nuvio.tv.data.tvdb.progressWeights
 import com.nuvio.tv.core.sync.WatchedItemsSyncService
 import android.os.SystemClock
 import android.util.Log
@@ -17,6 +21,7 @@ import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.mediaserver.ServerWatchMark
 import com.nuvio.tv.data.mediaserver.ServerWatched
 import com.nuvio.tv.domain.model.WatchProgress
+import com.nuvio.tv.domain.model.originalEpisodePause
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.tvdbPlaybackContext
 import com.nuvio.tv.domain.model.storageKey
@@ -466,6 +471,13 @@ class WatchProgressRepositoryImpl @Inject constructor(
     private suspend fun activeProgressProvider(): TrackingProgressProvider? =
         activeProgressProviderFlow().first()
 
+    private fun ignoredPauses(profile: Int, provider: TrackingProgressProvider?): Flow<Map<String, Long>> {
+        val source = provider?.providerId?.name ?: WatchProgressSource.NUVIO_SYNC.name
+        return cwRepository?.projection?.map { state ->
+            state?.takeIf { it.profileId == profile && it.source == source }?.ignoredProgress.orEmpty()
+        }?.distinctUntilChanged() ?: flowOf(emptyMap())
+    }
+
     private fun withWatchEvents(rows: Flow<List<WatchProgress>>, profile: Int): Flow<List<WatchProgress>> {
         val events = deviceEvents?.get() ?: return rows
         return combine(rows, events.observe(profile)) { values, journal -> events.decorate(values, journal) }.distinctUntilChanged()
@@ -496,8 +508,10 @@ class WatchProgressRepositoryImpl @Inject constructor(
     private fun mobileOfflineWatches() = offlineWatches?.takeIf { com.nuvio.tv.BuildConfig.FLAVOR == "mobile" }?.get()
 
     override suspend fun confirmSelectedDeviceProgress() {
-        val provider = activeProgressProvider() ?: return
         val profile = profileManager.activeProfileId.value
+        retryPendingPauseRemovals(profile)
+        if (profileManager.activeProfileId.value != profile) return
+        val provider = activeProgressProvider() ?: return
         val events = deviceEvents?.get()?.events(profile).orEmpty()
         val rows = if (provider.providerId == TrackingProviderId.MDBLIST) {
             val receipts = watchProgressPreferences.devicePlayReceipts(profile).associateBy { it.progress.storageKey }
@@ -531,7 +545,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
                 }
             }
             withWatchEvents(activeProgressProviderFlow().flatMapLatest { provider ->
-                if (provider != null) {
+                val rows = if (provider != null) {
                     combine(
                         provider.allProgress,
                         deviceProgress(profileId, provider.providerId),
@@ -568,6 +582,9 @@ class WatchProgressRepositoryImpl @Inject constructor(
                             }
                         }
                 }
+                combine(rows, ignoredPauses(profileId, provider)) { items, ignored ->
+                    items.filterNot { it.isRemovedCwPause(ignored) }
+                }
             }, profileId)
         }
 
@@ -603,9 +620,9 @@ class WatchProgressRepositoryImpl @Inject constructor(
         return profileProgressProviderFlow(profileId)
             .flatMapLatest { provider ->
                 if (provider != null) {
-                    combine(provider.allProgress, deviceProgress(profileId, provider.providerId)) { remote, local ->
+                    combine(provider.allProgress, deviceProgress(profileId, provider.providerId), ignoredPauses(profileId, provider)) { remote, local, ignored ->
                         (remote + local)
-                            .filter { it.contentId.equals(contentId, ignoreCase = true) }
+                            .filter { it.contentId.equals(contentId, ignoreCase = true) && !it.isRemovedCwPause(ignored) }
                             .maxByOrNull(WatchProgress::lastWatched)
                     }
                 } else {
@@ -631,14 +648,14 @@ class WatchProgressRepositoryImpl @Inject constructor(
                 if (provider != null) {
                     combine(
                         provider.episodeProgress(contentId),
-                        provider.allProgress
-                    ) { items, allProgress ->
+                        provider.allProgress, ignoredPauses(profileId, provider)
+                    ) { items, allProgress, ignored ->
                         resolveProviderEpisodeProgress(
                             contentId = contentId,
                             season = season,
                             episode = episode,
-                            episodeProgress = items,
-                            allProgress = allProgress
+                            episodeProgress = items.filterValues { !it.isRemovedCwPause(ignored) },
+                            allProgress = allProgress.filterNot { it.isRemovedCwPause(ignored) }
                         )
                     }
                 } else {
@@ -696,16 +713,14 @@ class WatchProgressRepositoryImpl @Inject constructor(
                     (episodes.values + all).distinct()
                 } else flowOf(emptyList())
             val remote = withWatchEvents(remoteRows, profileId)
-            val revoked = cwRepository?.projection?.map { state ->
-                state?.takeIf { it.profileId == profileId && it.source == provider?.providerId?.name }?.ignoredProgress.orEmpty()
-            }?.distinctUntilChanged() ?: flowOf(emptyMap())
+            val revoked = ignoredPauses(profileId, provider)
             val local = if (provider == null) watchProgressPreferences.observeEpisodeRecords(contentId, profileId)
                 else deviceProgress(profileId, provider.providerId).map { rows -> rows.filter { it.contentId == contentId } }
             combine(remote, local, revoked) { entries, records, ignored ->
                 tvdb.projectProgress(profileId, contentId, emptyMap(),
                     (records + entries)
                         .filterNot { it.isRemovedCwPause(ignored) }, context).filterValues { part ->
-                    part.tvdbContentIds.none { id ->
+                    !part.isRemovedCwPause(ignored) && part.tvdbContentIds.none { id ->
                         (ignored[com.nuvio.tv.data.cw.tvdbRemovalKey(contentId, id)] ?: Long.MIN_VALUE) >= part.lastWatched
                     }
                 }
@@ -728,10 +743,11 @@ class WatchProgressRepositoryImpl @Inject constructor(
                                 it.contentId.equals(contentId, ignoreCase = true) &&
                                     it.season != null && it.episode != null
                             }
-                        }
-                    ) { remoteMap, liveEpisodes ->
-                        val merged = remoteMap.toMutableMap()
-                        liveEpisodes.forEach { episodeProgress ->
+                        },
+                        ignoredPauses(profileId, provider)
+                    ) { remoteMap, liveEpisodes, ignored ->
+                        val merged = remoteMap.filterValues { !it.isRemovedCwPause(ignored) }.toMutableMap()
+                        liveEpisodes.filterNot { it.isRemovedCwPause(ignored) }.forEach { episodeProgress ->
                             val seasonNum = episodeProgress.season ?: return@forEach
                             val episodeNum = episodeProgress.episode ?: return@forEach
                             val key = seasonNum to episodeNum
@@ -740,7 +756,9 @@ class WatchProgressRepositoryImpl @Inject constructor(
                         merged
                     }.distinctUntilChanged()
                 } else {
-                    watchProgressPreferences.getAllEpisodeProgress(contentId, profileId)
+                    combine(watchProgressPreferences.getAllEpisodeProgress(contentId, profileId), ignoredPauses(profileId, null)) { rows, ignored ->
+                        rows.filterValues { !it.isRemovedCwPause(ignored) }
+                    }
                 }
             }
         val tvdb = tvdbTracking ?: return withEpisodeEvents(existing, profileId)
@@ -1138,52 +1156,117 @@ class WatchProgressRepositoryImpl @Inject constructor(
         if (authManager.isAuthenticated) watchProgressSyncService.removeWatchMirrors(profile, ::matches)
     }
 
-    override suspend fun removeEpisodePartialWatch(contentId: String, video: Video, resume: WatchProgress) {
-        require(resume.hasRemovableEpisodePause())
-        val profile = profileManager.activeProfileId.value
-        val context = video.tvdbPlaybackContext()
-        require(context == null || context.episodeIds.isNotEmpty())
-        val source = buildTrackingMediaReference("series", contentId, video.id, seasonNumber = requireNotNull(video.season),
-            episodeNumber = requireNotNull(video.episode), episodeTitle = video.title)
-        val reference = source.copy(catalog = requireNotNull(source.catalog).copy(tvdbContext = context))
-        suspend fun matchesPause(row: WatchProgress): Boolean =
-            row.matchesPartialEpisode(contentId, video) || (row.contentId == contentId &&
-                row.hasRemovableEpisodePause() && context != null && tvdbTracking?.projectProgress(
-                    profile, contentId, emptyMap(), listOf(row))?.values?.any {
-                    it.matchesPartialEpisode(contentId, video)
-                } == true)
-        val local = watchProgressPreferences.getAllRawEntries(profile).filterValues { matchesPause(it) }
-        var complete = true
-        for (provider in connectedProgressProviders()) {
+    private val pauseRemovalMutex = Mutex()
+
+    override suspend fun removeEpisodePartialWatch(contentId: String, video: Video, resume: WatchProgress): Boolean =
+        pauseRemovalMutex.withLock {
+            require(resume.hasRemovableEpisodePause())
+            val shown = if (contentId == resume.contentId) resume else
+                resume.copy(contentId = contentId, nativePause = resume.originalEpisodePause())
+            val profile = profileManager.activeProfileId.value
+            val now = System.currentTimeMillis()
+            val episode = video.copy(streams = emptyList())
+            val removals = connectedProgressProviders().map { provider ->
+                PendingPauseRemoval(episode, shown, WatchProgressSource.valueOf(provider.providerId.name),
+                    now, provider.pauseRemovalAccount())
+            }.toMutableList()
+            if (authManager.isAuthenticated && !ServerItemRef.isServerId(contentId)) {
+                removals += PendingPauseRemoval(episode, shown, WatchProgressSource.NUVIO_SYNC, now, authManager.currentUserId)
+            }
             check(profileManager.activeProfileId.value == profile)
+            val stored = watchProgressPreferences.getAllRawEntries(profile)
+            val upserts = mutationStore.pendingProgressUpserts(profile)
+            val receipts = watchProgressPreferences.devicePlayReceipts(profile).map { it.progress }
+            val mirrors = (stored.values + upserts.values + receipts).distinct().filter { matchesRemovedPause(profile, video, shown, it) }
+            val local = PendingPauseRemoval(episode, shown, null, now, null, if (shown == resume) mirrors else (mirrors + resume).distinct())
+            mutationStore.queuePauseRemovals(profile, removals + local)
+            applyLocalPauseRemoval(profile, local, stored, upserts)
+            deliverPauseRemovals(profile, removals)
+        }
+
+    internal suspend fun retryPendingPauseRemovals(profileId: Int) {
+        pauseRemovalMutex.withLock {
+            if (profileManager.activeProfileId.value != profileId) return
+            val (local, remote) = mutationStore.pendingPauseRemovals(profileId).partition { it.destination == null }
+            for (removal in local) applyLocalPauseRemoval(profileId, removal,
+                watchProgressPreferences.getAllRawEntries(profileId), mutationStore.pendingProgressUpserts(profileId))
+            deliverPauseRemovals(profileId, remote, retry = true)
+        }
+    }
+
+    private suspend fun applyLocalPauseRemoval(profile: Int, removal: PendingPauseRemoval,
+        stored: Map<String, WatchProgress>, upserts: Map<String, WatchProgress>) {
+        val mirrors = removal.localMirrors.orEmpty()
+        val expected = mirrors.toSet()
+        mutationStore.acknowledgeProgressUpserts(upserts.filterValues(expected::contains), profile)
+        watchProgressPreferences.removeMatchingProgress(stored.filterValues(expected::contains), profile)
+        watchProgressPreferences.revokeDeviceProgress(profile, null, mirrors)
+        cwRepository?.partialWatchRemoved(profile, removal.resume, mirrors)
+        mutationStore.acknowledgePauseRemoval(profile, removal)
+    }
+
+    private suspend fun matchesRemovedPause(profile: Int, video: Video, resume: WatchProgress, row: WatchProgress): Boolean {
+        if (row.contentId != resume.contentId && row.contentId != resume.nativePause?.contentId) return false
+        if (!row.hasRemovableEpisodePause() || row.lastWatched > resume.lastWatched) return false
+        if (row.matchesPartialEpisode(row.contentId, video)) return true
+        if (video.tvdbPlaybackContext() == null) return false
+        return tvdbTracking?.projectProgress(profile, resume.contentId, emptyMap(), listOf(row), video.tvdbPlaybackContext())
+            ?.values?.any { it.matchesPartialEpisode(resume.contentId, video) } == true
+    }
+
+    private suspend fun deliverPauseRemovals(profile: Int, removals: List<PendingPauseRemoval>, retry: Boolean = false): Boolean {
+        var complete = true
+        for (removal in removals) {
+            if (profileManager.activeProfileId.value != profile) return false
             try {
-                val targets = if (tvdbTracking == null) listOf(reference)
-                    else requireNotNull(tvdbTracking.resolveAll(profile, provider.providerId, reference))
-                check(targets.isNotEmpty())
-                for (target in targets) provider.removeEpisodePause(target, resume)
+                if (removal.destination == WatchProgressSource.NUVIO_SYNC) {
+                    check(authManager.isAuthenticated && authManager.currentUserId == removal.account && (!retry || removal.account != null))
+                    watchProgressSyncService.removeWatchMirrors(profile) { matchesRemovedPause(profile, removal.video, removal.resume, it) }
+                } else {
+                    val provider = requireNotNull(trackingProgressProviders.provider(requireNotNull(removal.destination?.providerId)))
+                    check(provider.isAuthenticated.first() && provider.pauseRemovalAccount() == removal.account && (!retry || removal.account != null))
+                    clearTrackerPause(profile, provider, removal)
+                }
+                mutationStore.acknowledgePauseRemoval(profile, removal)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w(TAG, "Episode pause removal unavailable for ${provider.providerId.storageId}", e)
-                com.nuvio.tv.core.report.ReportLog.event("Partial watch removal failed: provider=${provider.providerId.storageId} error=${e.javaClass.simpleName}")
+                Log.w(TAG, "Episode pause removal pending for ${removal.destination}", e)
+                com.nuvio.tv.core.report.ReportLog.event("Partial watch removal pending: provider=${removal.destination} error=${e.javaClass.simpleName}")
                 complete = false
             }
         }
-        check(profileManager.activeProfileId.value == profile)
-        if (authManager.isAuthenticated && !ServerItemRef.isServerId(contentId)) {
-            val remote = watchProgressSyncService.pullFromRemote(profile, forTvdbResume = true, rawKeys = true)
-            val keys = remote.getOrNull().orEmpty().filter { (_, row) -> matchesPause(row) }
-                .map { it.first }
-            if (remote.isFailure || (keys.isNotEmpty() && watchProgressSyncService.deleteFromRemote(keys, profile).isFailure)) {
-                com.nuvio.tv.core.report.ReportLog.event("Partial watch removal failed: provider=Nuvio Sync operation=${if (remote.isFailure) "read" else "delete"}")
-                complete = false
+        return complete
+    }
+
+    private suspend fun clearTrackerPause(profile: Int, provider: TrackingProgressProvider, removal: PendingPauseRemoval) {
+        val video = removal.video
+        val resume = removal.resume
+        val context = video.tvdbPlaybackContext()
+        val origin = resume.originalEpisodePause()?.takeIf { resume.trackingProviderId == provider.providerId.storageId ||
+            provider.providerId == TrackingProviderId.TRAKT && resume.source == WatchProgress.SOURCE_TRAKT_PLAYBACK }
+        val source = buildTrackingMediaReference("series", resume.contentId, video.id,
+            seasonNumber = requireNotNull(video.season), episodeNumber = requireNotNull(video.episode), episodeTitle = video.title)
+        val reference = source.copy(catalog = requireNotNull(source.catalog).copy(tvdbContext = context))
+        val targets = when {
+            origin != null -> {
+                val native = buildTrackingMediaReference("series", origin.contentId, seasonNumber = origin.season, episodeNumber = origin.episode)
+                listOf(native.copy(catalog = native.catalog!!.copy(providerDefault = true),
+                    episode = native.episode!!.copy(tvdbId = origin.tvdbId, traktId = resume.traktEpisodeId)))
             }
+            tvdbTracking == null -> listOf(reference)
+            else -> requireNotNull(tvdbTracking.resolveWatchEventTargets(profile, provider.providerId, reference, includeCoverage = true))
         }
-        check(complete)
-        mutationStore.acknowledgeProgressUpserts(local, profile)
-        watchProgressPreferences.removeMatchingProgress(local, profile)
-        cwRepository?.partialWatchRemoved(profile, resume)
-        triggerRemoteSync(profile)
+        check(targets.isNotEmpty())
+        for (target in targets) {
+            check(profileManager.activeProfileId.value == profile && provider.pauseRemovalAccount() == removal.account)
+            val ids = target.catalog?.tvdbEpisodeIds.orEmpty()
+            val ranges = if (context != null && ids.any { it !in context.episodeIds })
+                ids.progressRanges(context.progressWeights(additionalIds = ids)).filterKeys { it in context.episodeIds }.values.toList()
+                else emptyList()
+            val through = if (origin != null) resume.lastWatched else removal.requestedAt
+            provider.removeEpisodePause(target, resume, EpisodePauseGuard(profile, through, ranges, exactTime = origin != null))
+        }
     }
 
     override suspend fun removeProgress(contentId: String, season: Int?, episode: Int?) {

@@ -35,6 +35,10 @@ class SimklTrackingProgressProvider @Inject constructor(
             userThresholdPercent = settingsDataStore.simklWatchedThresholdPercent.first(),
             contentEndPercent = contentEndPercent
         )
+
+    override suspend fun pauseRemovalAccount() = authStorage.state.first().let {
+        it.accountId?.toString() ?: it.username ?: "connection-${authStorage.currentScope().generation}"
+    }
     override val isAuthenticated = authStorage.state.map { state -> state.isAuthenticated }
         .distinctUntilChanged()
     override val allProgress = syncRepository.projection.map { projection ->
@@ -166,7 +170,9 @@ class SimklTrackingProgressProvider @Inject constructor(
             else sessions.isNotEmpty()
     }
 
-    override suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress) {
+    override suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress, guard: com.nuvio.tv.core.tracking.EpisodePauseGuard?) {
+        val scope = authStorage.currentScope()
+        check(guard == null || scope.profileId == guard.profileId)
         val episode = requireNotNull(target.episode)
         val parent = requireNotNull(target.catalog)
         syncRepository.ensureLoaded()
@@ -174,12 +180,15 @@ class SimklTrackingProgressProvider @Inject constructor(
         val latest = SimklApiSyncRemote(apiClient).fetchPlayback().filter { row ->
             val media = row.media ?: return@filter false
             val ep = row.episode ?: return@filter false
-            (media.canonicalContentId() == parent.contentId || matchingMedia.any { it.media == media }) &&
+            guard?.accepts(parseSimklUtcEpochMs(row.pausedAt) ?: parseSimklUtcEpochMs(row.watchedAt), row.progress) != false &&
+                (media.canonicalContentId() == parent.contentId || matchingMedia.any { it.media == media }) &&
                 (if (resume.simklPlaybackId != null) row.id == resume.simklPlaybackId else
                     (ep.tvdbSeason ?: ep.season) == episode.season && (ep.tvdbNumber ?: ep.number) == episode.number)
         }.maxByOrNull { it.pausedAt.orEmpty() } ?: return
         val id = requireNotNull(latest.id)
+        check(authStorage.isCurrent(scope))
         apiClient.execute(SimklApiRequest(SimklHttpMethod.DELETE, "/sync/playback/$id"))
+        check(authStorage.isCurrent(scope))
         syncRepository.removePlaybackSessions(setOf(id))
     }
 

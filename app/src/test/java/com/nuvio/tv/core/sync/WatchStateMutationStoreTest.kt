@@ -14,6 +14,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WatchStateMutationStoreTest {
+    @Test fun `pause removal survives restart and only the acknowledged account and destination are cleared`() = runTest {
+        val h = harness()
+        val video = com.nuvio.tv.domain.model.Video("office:6:23", "Body Language", null, null, season = 6, episode = 23, overview = null)
+        val pause = progress("office", 1000).copy(contentType = "series", videoId = video.id, season = 6, episode = 23)
+        val simkl = PendingPauseRemoval(video, pause, com.nuvio.tv.data.local.WatchProgressSource.SIMKL, 2000, "one")
+        val mdb = simkl.copy(destination = com.nuvio.tv.data.local.WatchProgressSource.MDBLIST, account = "two")
+        h.store.queuePauseRemovals(1, listOf(simkl, mdb))
+        val reopened = WatchStateMutationStore(h.factory)
+        assertTrue(reopened.pendingPauseRemovals(2).isEmpty())
+        reopened.acknowledgePauseRemoval(1, mdb)
+        assertEquals(listOf(simkl), reopened.pendingPauseRemovals(1))
+    }
+
     @Test
     fun `progress mutations stay isolated by profile`() = runTest {
         val harness = harness()

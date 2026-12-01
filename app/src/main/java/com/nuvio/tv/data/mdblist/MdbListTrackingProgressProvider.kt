@@ -10,6 +10,7 @@ import com.nuvio.tv.core.tracking.parseTrackingExternalIds
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.repository.EpisodeMappingEntry
 import com.nuvio.tv.domain.model.WatchProgress
+import com.nuvio.tv.domain.model.originalEpisodePause
 import com.nuvio.tv.domain.model.WatchedItem
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.transformLatest
@@ -42,6 +44,7 @@ class MdbListTrackingProgressProvider @Inject constructor(
     private val history: MdbListHistoryService? = null
 ) : TrackingProgressProvider {
     override val providerId = TrackingProviderId.MDBLIST
+    override suspend fun pauseRemovalAccount() = auth.state.first().let { it.user?.id?.toString() ?: "connection-${it.scope.generation}" }
     override val isAuthenticated = combine(auth.state, profiles.activeProfileId) { authorization, profileId ->
         authorization.isAuthenticated && authorization.scope.profileId == profileId
     }.distinctUntilChanged()
@@ -167,18 +170,17 @@ class MdbListTrackingProgressProvider @Inject constructor(
         return if (event.completionExpected) watch else pause
     }
 
-    override suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress) {
+    override suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress, guard: com.nuvio.tv.core.tracking.EpisodePauseGuard?) {
         val episode = requireNotNull(target.episode)
         val parent = requireNotNull(target.catalog)
         val scope = sync.currentScope()
+        check(guard == null || scope.profileId == guard.profileId)
         val mapping = if (parent.providerDefault) null else episodeMapping(parent.contentId, currentProjection())
         val mapped = mapping?.takeIf { it.remaps }?.let {
             requireNotNull(it.toTmdb(requireNotNull(episode.season), episode.number))
         }
         scrobbles.clearEpisodePause(scope, parent.contentId, mapped?.season ?: requireNotNull(episode.season),
-            mapped?.episode ?: episode.number, episode, resume.takeIf {
-                it.trackingProviderId == providerId.storageId && it.source == WatchProgress.SOURCE_REMOTE_PLAYBACK
-            }?.lastWatched)
+            mapped?.episode ?: episode.number, episode, guard)
     }
 
     override suspend fun removeProgress(contentId: String, season: Int?, episode: Int?) {
@@ -272,6 +274,7 @@ class MdbListTrackingProgressProvider @Inject constructor(
     }
 
     private fun WatchProgress.withAddonEpisode(addon: EpisodeMappingEntry): WatchProgress = copy(
+        nativePause = originalEpisodePause(),
         season = addon.season,
         episode = addon.episode,
         videoId = addon.videoId ?: "$contentId:${addon.season}:${addon.episode}"

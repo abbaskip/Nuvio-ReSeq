@@ -6,6 +6,8 @@ import com.google.gson.Gson
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.domain.model.WatchProgress
+import com.nuvio.tv.domain.model.Video
+import com.nuvio.tv.data.local.WatchProgressSource
 import com.nuvio.tv.domain.model.WatchedItem
 import com.nuvio.tv.domain.model.WatchedMutationKey
 import com.nuvio.tv.domain.model.mutationKey
@@ -23,6 +25,16 @@ private data class PendingWatchedUpsert(
     val item: WatchedItem
 )
 
+internal data class PendingPauseRemoval(
+    val video: Video,
+    val resume: WatchProgress,
+    val destination: WatchProgressSource?,
+    val requestedAt: Long,
+    val account: String?,
+    /** A local delivery captures the exact rows so replay cannot clear a later watch. */
+    val localMirrors: List<WatchProgress>? = null
+)
+
 @Singleton
 class WatchStateMutationStore @Inject constructor(
     private val factory: ProfileDataStoreFactory
@@ -36,8 +48,27 @@ class WatchStateMutationStore @Inject constructor(
     private val progressDeletesKey = stringSetPreferencesKey("progress_deletes")
     private val watchedUpsertsKey = stringSetPreferencesKey("watched_upserts")
     private val watchedDeletesKey = stringSetPreferencesKey("watched_deletes")
+    private val pauseRemovalsKey = stringSetPreferencesKey("episode_pause_removals")
 
     private fun store(profileId: Int) = factory.get(profileId, FEATURE)
+
+    internal suspend fun queuePauseRemovals(profileId: Int, removals: List<PendingPauseRemoval>) {
+        if (removals.isEmpty()) return
+        store(profileId).edit { prefs ->
+            prefs[pauseRemovalsKey] = prefs[pauseRemovalsKey].orEmpty() + removals.map(gson::toJson)
+        }
+    }
+
+    internal suspend fun pendingPauseRemovals(profileId: Int): List<PendingPauseRemoval> =
+        store(profileId).data.first()[pauseRemovalsKey].orEmpty().map { gson.fromJson(it, PendingPauseRemoval::class.java) }
+
+    internal suspend fun acknowledgePauseRemoval(profileId: Int, removal: PendingPauseRemoval) {
+        store(profileId).edit { prefs ->
+            prefs[pauseRemovalsKey] = prefs[pauseRemovalsKey].orEmpty().filterNot {
+                gson.fromJson(it, PendingPauseRemoval::class.java) == removal
+            }.toSet()
+        }
+    }
 
     suspend fun queueProgressUpserts(
         entries: Map<String, WatchProgress>,

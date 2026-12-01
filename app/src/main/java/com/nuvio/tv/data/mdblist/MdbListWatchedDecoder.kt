@@ -22,7 +22,14 @@ internal fun decodeMdbListWatched(body: String): MdbListPage<MdbListWatchedRecor
             }
         }
     }
-    return mdbListPage(payload, records.distinctBy(MdbListWatchedRecord::key))
+    return mdbListPage(payload, records.groupBy(MdbListWatchedRecord::key).values.map { watches ->
+        val latest = watches.maxBy { mdbListTimestamp(it.watchedAt) }
+        if (watches.size == 1 || latest.type != MdbListItemType.EPISODE) latest else latest.copy(
+            episodeTmdbId = latest.episodeTmdbId ?: watches.mapNotNull { it.episodeTmdbId }.distinct().singleOrNull(),
+            episodeTvdbId = latest.episodeTvdbId ?: watches.mapNotNull { it.episodeTvdbId }.distinct().singleOrNull(),
+            episodeTitle = latest.episodeTitle ?: watches.mapNotNull { it.episodeTitle }.distinct().singleOrNull()
+        )
+    })
 }
 
 private fun watchedRecord(

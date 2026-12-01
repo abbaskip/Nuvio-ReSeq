@@ -23,6 +23,18 @@ class CwMembershipReducerTest {
         assertEquals(removed, CwMembershipReducer.progress(removed, listOf(pause)))
     }
 
+    @Test fun removingAnMdbListPartialFromDetailsAlsoRevokesItsNativeRowBeforeHomeResolvesIt() {
+        val native = progress(episode = 20).copy(source = WatchProgress.SOURCE_REMOTE_PLAYBACK, trackingProviderId = "mdblist")
+        val selected = native.copy(episode = 23, videoId = "show:6:23", tvdbEpisodeId = 623,
+            nativePause = com.nuvio.tv.domain.model.NativeEpisodePause("show", 1, 20, null))
+        val older = progress(time = 500, episode = 19)
+        val removed = CwMembershipReducer.removePause(state(older, native), selected)
+        val refreshed = CwMembershipReducer.refresh(removed, emptyList(), listOf(older, native))
+        assertEquals(19, refreshed.inProgress.single().episode)
+        val rewatch = native.copy(lastWatched = native.lastWatched + 1000)
+        assertEquals(20, CwMembershipReducer.progress(refreshed, listOf(rewatch)).inProgress.single().episode)
+    }
+
     @Test fun aVerifiedRewatchCanAdvanceToAnOlderWatchedEpisodeButAFreshCompletionStillWins() {
         val happyHour = progress(id = "The Office", episode = 21, time = 1_000, complete = true)
         val newLeads = progress(id = "The Office", episode = 20, time = 2_000, complete = true)

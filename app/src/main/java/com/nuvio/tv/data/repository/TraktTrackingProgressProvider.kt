@@ -17,10 +17,11 @@ import kotlinx.coroutines.flow.first
 @Singleton
 class TraktTrackingProgressProvider @Inject constructor(
     private val service: TraktProgressService,
-    authDataStore: TraktAuthDataStore
+    private val authDataStore: TraktAuthDataStore
 ) : TrackingProgressProvider {
     override val providerId = TrackingProviderId.TRAKT
     override val isAuthenticated = authDataStore.isEffectivelyAuthenticated
+    override suspend fun pauseRemovalAccount() = authDataStore.getCurrentState().let { it.userSlug ?: it.username ?: it.createdAt?.toString() }
     override val ownsCompletedHistoryProjection = true
     override val clearsLocalProgressOnSelection = true
     override val allProgress = service.observeAllProgress()
@@ -60,8 +61,8 @@ class TraktTrackingProgressProvider @Inject constructor(
     override suspend fun removeWatchEvent(target: TrackingMediaReference, event: com.nuvio.tv.core.tracking.TrackingWatchEvent) =
         service.removeDatedWatchEvent(target, event)
 
-    override suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress) =
-        service.removeEpisodePause(target, resume)
+    override suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress, guard: com.nuvio.tv.core.tracking.EpisodePauseGuard?) =
+        service.removeEpisodePause(target, resume, guard = guard)
 
     override suspend fun removeProgress(contentId: String, season: Int?, episode: Int?) =
         service.removeProgress(contentId, season, episode)

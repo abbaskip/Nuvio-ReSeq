@@ -230,10 +230,9 @@ class MdbListScrobbleServiceTest {
         val newer = decodeMdbListPlayback(live)
         harness.seed(harness.snapshot().copy(playback = newer))
         harness.http.reply(body = live)
-        expectMdbListFailure<IllegalStateException> {
-            service(harness).clearEpisodePause(harness.repository.currentScope(), "tt1", 6, 23,
-                TrackingEpisode(6, 23), mdbListTimestamp("2026-11-17T00:00:00Z"))
-        }
+        val scope = harness.repository.currentScope()
+        service(harness).clearEpisodePause(scope, "tt1", 6, 23, TrackingEpisode(6, 23),
+            com.nuvio.tv.core.tracking.EpisodePauseGuard(scope.profileId, mdbListTimestamp("2026-11-17T00:00:00Z")))
         assertEquals(newer, harness.repository.currentSnapshot()?.playback)
         assertEquals(listOf("/sync/playback"), harness.http.engine.requests.map { it.path })
     }

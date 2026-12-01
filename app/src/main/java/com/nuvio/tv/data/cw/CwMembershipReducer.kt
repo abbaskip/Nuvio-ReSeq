@@ -332,12 +332,13 @@ object CwMembershipReducer {
     fun removePause(state: CwProjection, event: WatchProgress): CwProjection {
         val member = state.members[event.contentId]
         val raw = member?.progress
+        val eventKey = event.pauseEventKey()
         val matches = raw?.hasRemovableEpisodePause() == true && raw.source == event.source &&
-            raw.lastWatched == event.lastWatched && ((event.tvdbContext != null &&
+            raw.lastWatched == event.lastWatched && ((eventKey != null && raw.pauseEventKey() == eventKey) || (event.tvdbContext != null &&
                 member.inProgress?.tvdbContext == event.tvdbContext) ||
                 (member.inProgress?.videoId == event.videoId && member.inProgress.season == event.season &&
                     member.inProgress.episode == event.episode))
-        val keys = (if (matches) raw else event)?.pauseEventKey()?.let(::setOf).orEmpty()
+        val keys = setOfNotNull(eventKey, raw?.takeIf { matches }?.pauseEventKey())
         return state.copy(epoch = state.epoch + 1, revision = state.revision + 1,
             members = if (matches) state.members - event.contentId else state.members,
             ignoredProgress = state.ignoredProgress + keys.associateWith { event.lastWatched })
@@ -449,18 +450,21 @@ private fun WatchProgress.watchEventKeys(): Set<String> {
 
 private fun WatchProgress.pauseEventKey(): String? {
     if (!hasRemovableEpisodePause()) return null
+    val native = nativePause
+    val slot = "${native?.season ?: season}:${native?.episode ?: episode}"
+    val parent = native?.contentId ?: contentId
     val identity = when (source) {
         WatchProgress.SOURCE_TRAKT_PLAYBACK -> traktPlaybackId?.let { "playback:$it" }
-            ?: traktEpisodeId?.let { "episode:$it" } ?: "$season:$episode"
-        WatchProgress.SOURCE_SIMKL_PLAYBACK -> "simkl:${simklPlaybackId ?: "$season:$episode"}"
-        WatchProgress.SOURCE_REMOTE_PLAYBACK -> "$trackingProviderId:${tvdbEpisodeId ?: "$season:$episode"}"
+            ?: traktEpisodeId?.let { "episode:$it" } ?: slot
+        WatchProgress.SOURCE_SIMKL_PLAYBACK -> "simkl:${simklPlaybackId ?: slot}"
+        WatchProgress.SOURCE_REMOTE_PLAYBACK -> "$trackingProviderId:${if (native != null) native.tvdbId ?: slot else tvdbEpisodeId ?: slot}"
         WatchProgress.SOURCE_LOCAL -> "$videoId:${tvdbContext?.episodeId}"
         else -> return null
     }
     // Retain the existing Trakt pause key, including acknowledgements written by 9.10.
     return if (source == WatchProgress.SOURCE_TRAKT_PLAYBACK && traktPlaybackId != null)
-        "$contentId|playback:$traktPlaybackId|$lastWatched"
-    else "$contentId|pause:$source:$identity|$lastWatched"
+        "$parent|playback:$traktPlaybackId|$lastWatched"
+    else "$parent|pause:$source:$identity|$lastWatched"
 }
 
 internal fun WatchProgress.isRemovedCwPause(ignored: Map<String, Long>): Boolean =

@@ -32,6 +32,8 @@
 -keep class com.nuvio.tv.data.cw.CwCompletion { *; }
 # These queued native tracking writes are also persisted with Gson.
 -keep class com.nuvio.tv.core.sync.PendingProgressUpsert { *; }
+-keep class com.nuvio.tv.core.sync.PendingPauseRemoval { *; }
+-keep enum com.nuvio.tv.data.local.WatchProgressSource { *; }
 -keep class com.nuvio.tv.core.sync.PendingWatchedUpsert { *; }
 
 -keep class com.google.gson.reflect.TypeToken { *; }

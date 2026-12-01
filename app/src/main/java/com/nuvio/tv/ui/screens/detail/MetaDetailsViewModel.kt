@@ -2484,17 +2484,19 @@ class MetaDetailsViewModel @Inject constructor(
         val episode = video.episode ?: return
         if (_uiState.value.episodeProgressMap[season to episode] != resume) return
         val contentId = _effectiveContentId.value
-        val key = episodePendingKey(video)
+        val sourceVideo = video.forEpisodeSource()
+        val key = episodePendingKey(sourceVideo)
         if (key in _uiState.value.episodeWatchedPendingKeys) return
         viewModelScope.launch {
             _uiState.update { it.copy(episodeWatchedPendingKeys = it.episodeWatchedPendingKeys + key) }
             try {
                 if (lastWatchOnly) {
-                    watchProgressRepository.removeLastTraktWatch(contentId, video.forEpisodeSource(), resume)
+                    watchProgressRepository.removeLastTraktWatch(contentId, sourceVideo, resume)
                     showMessage(lastWatchRemovedMessage)
                 } else {
-                    watchProgressRepository.removeEpisodePartialWatch(contentId, video.forEpisodeSource(), resume)
-                    showMessage(localizedContext.getString(R.string.episodes_partial_watch_removed))
+                    val synced = watchProgressRepository.removeEpisodePartialWatch(contentId, sourceVideo, resume)
+                    showMessage(localizedContext.getString(if (synced) R.string.episodes_partial_watch_removed
+                        else R.string.episodes_partial_watch_sync_pending))
                 }
             } catch (error: kotlinx.coroutines.CancellationException) {
                 throw error

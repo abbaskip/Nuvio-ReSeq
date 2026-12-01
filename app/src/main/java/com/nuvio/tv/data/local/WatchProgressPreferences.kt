@@ -133,11 +133,12 @@ class WatchProgressPreferences @Inject constructor(
         }
     }
 
-    suspend fun revokeDeviceProgress(profileId: Int, eventId: String, removed: List<WatchProgress>) {
+    suspend fun revokeDeviceProgress(profileId: Int, eventId: String?, removed: List<WatchProgress>) {
+        if (eventId == null && removed.isEmpty()) return
         metadataStore(profileId).edit { prefs ->
             val receipts = deviceReceipts(prefs[deviceProgressKey])
             prefs[deviceProgressKey] = gson.toJson(receipts.filterValues { receipt ->
-                receipt.progress.deviceWatchEventId != eventId && receipt.progress !in removed
+                (eventId == null || receipt.progress.deviceWatchEventId != eventId) && receipt.progress !in removed
             })
         }
     }

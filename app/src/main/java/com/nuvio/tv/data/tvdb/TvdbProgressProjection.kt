@@ -24,6 +24,7 @@ internal fun projectTrackerParts(record: WatchProgress, nativeIds: List<Long>, v
         val covered = ids.filter(nativeIds::contains)
         val complete = completedIds.containsAll(ids)
         record.copy(videoId = video.id, season = video.season, episode = video.episode, episodeTitle = video.title,
+            nativePause = record.originalEpisodePause(),
             position = 0, duration = 0, progressPercent = if (complete) 100f else (value * 100).toFloat().coerceAtMost(Math.nextDown(100f)),
             tvdbContext = context, tvdbEpisodeId = covered.first(), tvdbEpisodeIds = covered,
             nativeProgressPercent = record.nativeProgressPercent ?: record.progressPercentage * 100,
@@ -94,6 +95,7 @@ private fun reconcileTvdbVideoRecords(videos: List<Video>, progress: List<WatchP
             entry.progressPercentage >= (entry.completionThresholdOverride ?: 1f)
         val whole = complete.containsAll(ids) || crossesEnd
         (video.season!! to video.episode!!) to entry.copy(videoId = video.id, season = video.season, episode = video.episode,
+            nativePause = entry.originalEpisodePause(),
             position = if (whole) entry.duration.coerceAtLeast(1) else entry.position,
             duration = if (whole) entry.duration.coerceAtLeast(1) else entry.duration,
             progressPercent = if (whole) 100f else entry.progressPercent,

@@ -50,7 +50,9 @@ data class WatchProgress(
     /** A provider's open playback position is distinct from its verified history. */
     val isProviderPlaybackPosition: Boolean = false,
     @Transient val rewatchRun: com.nuvio.tv.core.tracking.RewatchRunPosition? = null,
-    @Transient val confirmedProviderReplay: Boolean = false
+    @Transient val confirmedProviderReplay: Boolean = false,
+    /** The playback row before addon or TVDB episode numbering was applied. */
+    val nativePause: NativeEpisodePause? = null
 ) : TrackingAttributedItem {
     val isReplayAnchor: Boolean get() = rewatchRun != null || confirmedProviderReplay
     override val trackingContentId: String
@@ -148,6 +150,14 @@ data class WatchProgress(
         return position.coerceAtLeast(0L)
     }
 }
+
+data class NativeEpisodePause(val contentId: String, val season: Int, val episode: Int, val tvdbId: Long?)
+
+internal fun WatchProgress.originalEpisodePause(): NativeEpisodePause? = nativePause ?:
+    if (hasRemovableEpisodePause() && tvdbContext == null && source in setOf(
+            WatchProgress.SOURCE_TRAKT_PLAYBACK, WatchProgress.SOURCE_SIMKL_PLAYBACK, WatchProgress.SOURCE_REMOTE_PLAYBACK))
+        NativeEpisodePause(contentId, requireNotNull(season), requireNotNull(episode), tvdbEpisodeId)
+    else null
 
 /**
  * Represents the next item to watch for a series or a movie to resume.

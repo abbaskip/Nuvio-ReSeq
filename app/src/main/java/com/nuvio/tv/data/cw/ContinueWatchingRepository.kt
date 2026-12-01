@@ -223,14 +223,16 @@ class ContinueWatchingRepository @Inject constructor(
         hideFinishedSeries(profileId, event.progress.contentId, before = event.startedAt)
     }
 
-    suspend fun partialWatchRemoved(profileId: Int, event: WatchProgress) {
+    suspend fun partialWatchRemoved(profileId: Int, event: WatchProgress, mirrors: List<WatchProgress> = emptyList()) {
         val state = snapshot()
         if (state.profileId != profileId) return
-        mutate(state.lease, afterCommit = { restoredSeries.remove(event.contentId) }) {
-            CwMembershipReducer.removePause(it, event)
+        val rows = (mirrors + event).distinct()
+        val ids = rows.mapTo(mutableSetOf()) { it.contentId }
+        mutate(state.lease, afterCommit = { restoredSeries.removeAll(ids) }, background = true) { current ->
+            rows.fold(current, CwMembershipReducer::removePause)
         }
-        publishCommittedInputs(profileId, setOf(event.contentId))
-        hideFinishedSeries(profileId, event.contentId)
+        publishCommittedInputs(profileId, ids)
+        for (id in ids) hideFinishedSeries(profileId, id)
     }
 
     private suspend fun hideFinishedSeries(profileId: Int, contentId: String, before: Long = Long.MAX_VALUE) {

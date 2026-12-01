@@ -923,7 +923,7 @@ private fun CatalogDetail(profile: Int, initial: String?, preview: String, id: S
                     EpisodeSheetActions(episode, tracking, state, meta, vm.isSeasonFullyWatched(state.selectedSeason),
                         play = video?.let { selected -> { action -> close(); open(selected, action) } },
                         send = { close(); vm.onEvent(it) },
-                        remove = { event, last -> close(); vm.removeEpisodeWatch(episode.forEpisodeSource(), event, last, "Last watch removed") },
+                        remove = { event, last -> close(); vm.removeEpisodeWatch(episode.forEpisodeDisplay(), event, last, "Last watch removed") },
                         comments = { close(); vm.onEvent(MetaDetailsEvent.OnCommentsEpisodeSelected(episode)); comments = true })
                 }
             }

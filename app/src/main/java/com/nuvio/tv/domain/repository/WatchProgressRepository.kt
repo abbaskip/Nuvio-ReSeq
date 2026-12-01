@@ -146,7 +146,8 @@ interface WatchProgressRepository {
      */
     suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean = true)
     
-    suspend fun removeEpisodePartialWatch(contentId: String, video: com.nuvio.tv.domain.model.Video, resume: WatchProgress)
+    /** Returns true when all connected destinations have acknowledged the removal. */
+    suspend fun removeEpisodePartialWatch(contentId: String, video: com.nuvio.tv.domain.model.Video, resume: WatchProgress): Boolean
     suspend fun removeLastTraktWatch(contentId: String, video: com.nuvio.tv.domain.model.Video, event: WatchProgress)
 
     suspend fun removeProgress(contentId: String, season: Int? = null, episode: Int? = null)

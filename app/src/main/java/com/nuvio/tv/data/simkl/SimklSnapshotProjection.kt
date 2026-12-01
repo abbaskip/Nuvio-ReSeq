@@ -13,6 +13,7 @@ internal class SimklSnapshotProjection private constructor(
     val showIdSiblings: Map<String, Set<String>>,
     private val recentNextUp: List<WatchProgress>,
     private val furthestNextUp: List<WatchProgress>,
+    private val summaryByContent: Map<String, WatchProgress>,
     private val canonicalIdByAlias: Map<String, String>,
     private val watchedItemsByContent: Map<String, List<WatchedItem>>,
     private val watchedKeys: Set<SimklProjectionItemKey>,
@@ -42,6 +43,7 @@ internal class SimklSnapshotProjection private constructor(
             showIdSiblings = showIdSiblings,
             recentNextUp = recentNextUp,
             furthestNextUp = furthestNextUp,
+            summaryByContent = summaryByContent,
             canonicalIdByAlias = canonicalIdByAlias,
             watchedItemsByContent = watchedItemsByContent,
             watchedKeys = watchedKeys,
@@ -74,11 +76,18 @@ internal class SimklSnapshotProjection private constructor(
                 completed[requireNotNull(item.season) to requireNotNull(item.episode)] =
                     item.toSimklCompletedProgress()
             }
+            // Home and Details project this same dated marker into the selected order.
+            summaryByContent[matchKey]?.let { marker ->
+                completed[requireNotNull(marker.season) to requireNotNull(marker.episode)] = marker
+            }
         }
         progress.filter { item ->
             item.contentId.simklLookupKey() in matchKeys && item.season != null && item.episode != null
         }.forEach { item ->
-            completed[requireNotNull(item.season) to requireNotNull(item.episode)] = item
+            val slot = requireNotNull(item.season) to requireNotNull(item.episode)
+            val prior = completed[slot]
+            if (prior == null || item.lastWatched > prior.lastWatched ||
+                item.lastWatched == prior.lastWatched && prior.isCompleted()) completed[slot] = item
         }
         return completed
     }
@@ -185,14 +194,20 @@ internal class SimklSnapshotProjection private constructor(
                 .filter { item -> item.season != null && item.episode != null }
                 .groupBy { item -> item.contentId.simklLookupKey() }
             val summarySeeds = if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") snapshot.entries.asSequence()
-                .filter { entry -> entry.media?.canonicalContentId()?.simklLookupKey() !in watchedItemsByContent }
-                .mapNotNull { it.summaryNextUpSeed() }.filterNot { it.contentId.simklLookupKey() in hiddenContentIds }
-                else emptySequence()
+                .mapNotNull { it.summaryNextUpSeed() }
+                .filter { marker ->
+                    val key = marker.contentId.simklLookupKey()
+                    key !in hiddenContentIds && marker.lastWatched >
+                        (watchedItemsByContent[key]?.maxOfOrNull { it.watchedAt } ?: Long.MIN_VALUE)
+                }
+                .groupBy { it.contentId.simklLookupKey() }
+                .mapValues { (_, markers) -> markers.maxBy(WatchProgress::lastWatched) }
+                else emptyMap()
             val nextUpCandidates = watched.items.asSequence()
                 .filterNot { item -> item.contentId.simklLookupKey() in hiddenContentIds }
                 .filter { item -> item.season != null && item.episode != null && item.season != 0 }
                 .map(WatchedItem::toSimklCompletedProgress)
-                .plus(summarySeeds)
+                .plus(summarySeeds.values)
                 .toList()
 
             val baseWatchedMovieIds = snapshot.simklBaseWatchedMovieIds()
@@ -214,6 +229,7 @@ internal class SimklSnapshotProjection private constructor(
                     selectPreferredTrackingNextUpSeeds(nextUpCandidates, false), snapshot.rewatchRuns),
                 furthestNextUp = com.nuvio.tv.core.tracking.applyRewatchRunPositions(
                     selectPreferredTrackingNextUpSeeds(nextUpCandidates, true), snapshot.rewatchRuns),
+                summaryByContent = summarySeeds,
                 canonicalIdByAlias = canonicalIdByAlias,
                 watchedItemsByContent = watchedItemsByContent,
                 watchedKeys = watchedKeys,

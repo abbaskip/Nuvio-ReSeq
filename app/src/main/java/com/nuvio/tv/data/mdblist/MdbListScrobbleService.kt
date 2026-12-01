@@ -45,9 +45,11 @@ class MdbListScrobbleService @Inject constructor(
     }
 
     suspend fun clearEpisodePause(scope: MdbListAuthScope, contentId: String, season: Int, episode: Int,
-                                 identity: com.nuvio.tv.core.tracking.TrackingEpisode, pausedAt: Long? = null) {
+                                 identity: com.nuvio.tv.core.tracking.TrackingEpisode,
+                                 guard: com.nuvio.tv.core.tracking.EpisodePauseGuard? = null) {
         fun matchesPause(row: MdbListPlayback) =
             row.type == MdbListItemType.EPISODE && contentId in row.media.ids.aliases() &&
+            guard?.accepts(mdbListTimestamp(row.updatedAt), row.progress) != false &&
             when {
                 identity.tmdbId != null && row.episodeTmdbId != null -> row.episodeTmdbId == identity.tmdbId
                 identity.tvdbId != null && row.episodeTvdbId != null -> row.episodeTvdbId == identity.tvdbId
@@ -56,8 +58,6 @@ class MdbListScrobbleService @Inject constructor(
         sync.write(scope, setOf(MdbListSyncBucket.PLAYBACK)) { snapshot ->
             val rows = decodeMdbListPlayback(api.get("/sync/playback", scope = scope).body)
             val matches = rows.filter(::matchesPause)
-            // A newer resume from another device must survive a removal from a stale detail screen.
-            check(pausedAt == null || matches.none { mdbListTimestamp(it.updatedAt) > pausedAt })
             val liveIds = rows.mapTo(hashSetOf()) { it.id }
             val sessionId = if (matches.isEmpty()) null else requireNotNull(matches.single().id)
             check(snapshot.playback.none { matchesPause(it) && it.id in liveIds && it.id != sessionId })
@@ -71,8 +71,7 @@ class MdbListScrobbleService @Inject constructor(
                 }
             }
             val remaining = snapshot.playback.filterNot { cached ->
-                matchesPause(cached) && (pausedAt == null || mdbListTimestamp(cached.updatedAt) <= pausedAt) &&
-                    (cached.id == sessionId || cached.id !in liveIds)
+                matchesPause(cached) && (cached.id == sessionId || cached.id !in liveIds)
             }
             snapshot.copy(playback = remaining) to Unit
         }

@@ -18,6 +18,7 @@ class TrackingNextUpSeedPolicyTest {
 
         assertEquals(8, result?.episode)
         assertEquals(100L, result?.lastWatched)
+        assertEquals(200L, result?.latestSeriesActivity)
     }
 
     @Test

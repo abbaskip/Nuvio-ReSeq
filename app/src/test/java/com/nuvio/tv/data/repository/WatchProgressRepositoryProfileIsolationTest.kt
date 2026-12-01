@@ -428,7 +428,7 @@ class WatchProgressRepositoryProfileIsolationTest {
         val completed = native.copy(lastWatched = 1_000, progressPercent = 100f)
         val target = buildTrackingMediaReference("series", parent, native.videoId, seasonNumber = 6, episodeNumber = 16)
         val tvdb = mockk<com.nuvio.tv.data.tvdb.TvdbTrackingResolver>(relaxed = true)
-        coEvery { tvdb.resolveAll(1, any(), any(), any()) } returns listOf(target)
+        coEvery { tvdb.resolveWatchEventTargets(1, any(), any(), includeCoverage = true) } returns listOf(target)
         coEvery { tvdb.projectProgress(1, parent, any(), listOf(native), any()) } returns mapOf((6 to 17) to resume)
         coEvery { tvdb.projectProgress(1, parent, any(), listOf(sibling), any()) } returns mapOf((6 to 18) to
             resume.copy(videoId = "$parent:6:18", episode = 18, tvdbEpisodeIds = listOf(7932001),
@@ -445,26 +445,74 @@ class WatchProgressRepositoryProfileIsolationTest {
             mapOf("pause" to native, "other-part" to sibling, "completed" to completed)
         h.repository.removeEpisodePartialWatch(parent, video, resume)
         providers.forEach { provider ->
-            coVerify(exactly = 1) { provider.removeEpisodePause(target, resume) }
+            coVerify(exactly = 1) { provider.removeEpisodePause(target, resume, any()) }
             coVerify(exactly = 0) { provider.removeProgress(any(), any(), any()) }
         }
         coVerify(exactly = 1) { h.progressPreferences.removeMatchingProgress(mapOf("pause" to native), 1) }
         coVerify(exactly = 0) { h.watchedPreferences.unmarkAsWatched(any(), any(), any(), any()) }
-        coVerify(exactly = 1) { cw.partialWatchRemoved(1, resume) }
+        coVerify(exactly = 1) { cw.partialWatchRemoved(1, resume, listOf(native)) }
     }
 
-    @Test fun `a failed tracker pause removal retains the local pause for retry`() = runTest {
+    @Test fun `Simkl and MDBList clear their own verified playback row even without destination catalogue data`() = runTest {
+        for (id in listOf(TrackingProviderId.SIMKL, TrackingProviderId.MDBLIST)) {
+            val parent = "tt0386676"
+            val video = Video("$parent:6:23", "Body Language (Extended Cut)", null, null, season = 6, episode = 23, overview = null)
+            val native = com.nuvio.tv.domain.model.NativeEpisodePause(parent, 6, 22, 622L)
+            val pause = progress(parent, 12, 100).copy(contentType = "series", videoId = video.id, season = 6, episode = 23,
+                trackingProviderId = id.storageId, nativePause = native, source = if (id == TrackingProviderId.SIMKL)
+                    WatchProgress.SOURCE_SIMKL_PLAYBACK else WatchProgress.SOURCE_REMOTE_PLAYBACK)
+            val provider = mockk<TrackingProgressProvider>(relaxed = true) {
+                every { providerId } returns id
+                every { isAuthenticated } returns flowOf(true)
+            }
+            val tvdb = mockk<com.nuvio.tv.data.tvdb.TvdbTrackingResolver>()
+            val h = harness(1, tvdb, providerSet = setOf(provider))
+            org.junit.Assert.assertTrue(h.repository.removeEpisodePartialWatch(parent, video, pause))
+            coVerify { provider.removeEpisodePause(match { it.episode?.number == 22 && it.episode?.tvdbId == 622L &&
+                it.catalog?.providerDefault == true }, pause, match { it.accepts(pause.lastWatched, 12) && !it.accepts(pause.lastWatched + 1, 12) }) }
+            coVerify(exactly = 0) { tvdb.resolveWatchEventTargets(any(), any(), any(), any()) }
+        }
+    }
+
+    @Test fun `a failed tracker pause removal clears local progress and retries only the pending destination`() = runTest {
         val provider = mockk<TrackingProgressProvider>(relaxed = true) {
             every { providerId } returns TrackingProviderId.SIMKL
             every { isAuthenticated } returns flowOf(true)
-            coEvery { removeEpisodePause(any(), any()) } throws java.io.IOException("fixture failure")
+            coEvery { pauseRemovalAccount() } returns "fixture"
+            coEvery { removeEpisodePause(any(), any(), any()) } throws java.io.IOException("fixture failure")
         }
         val h = harness(1, providerSet = setOf(provider))
         val video = Video("show:1:2", "Episode", null, null, season = 1, episode = 2, overview = null)
         val resume = progress("show", 1, 100).copy(contentType = "series", videoId = video.id, season = 1, episode = 2)
         coEvery { h.progressPreferences.getAllRawEntries(1) } returns mapOf("pause" to resume)
-        org.junit.Assert.assertTrue(runCatching { h.repository.removeEpisodePartialWatch("show", video, resume) }.isFailure)
-        coVerify(exactly = 0) { h.progressPreferences.removeMatchingProgress(any(), any()) }
+        val queued = io.mockk.slot<List<com.nuvio.tv.core.sync.PendingPauseRemoval>>()
+        coEvery { h.mutationStore.queuePauseRemovals(1, capture(queued)) } returns Unit
+        org.junit.Assert.assertFalse(h.repository.removeEpisodePartialWatch("show", video, resume))
+        coVerify { h.progressPreferences.removeMatchingProgress(mapOf("pause" to resume), 1) }
+        val local = queued.captured.single { it.destination == null }
+        val simkl = queued.captured.single { it.destination == WatchProgressSource.SIMKL }
+        coVerify(exactly = 1) { h.mutationStore.acknowledgePauseRemoval(1, local) }
+        coVerify(exactly = 0) { h.mutationStore.acknowledgePauseRemoval(1, simkl) }
+        coEvery { h.mutationStore.pendingPauseRemovals(1) } returns listOf(simkl)
+        coEvery { provider.removeEpisodePause(any(), any(), any()) } returns Unit
+        h.repository.retryPendingPauseRemovals(1)
+        coVerify(exactly = 1) { h.mutationStore.acknowledgePauseRemoval(1, simkl) }
+    }
+
+    @Test fun `interrupted partial removal clears its device receipt and keeps a later rewatch on restart`() = runTest {
+        val h = harness(1)
+        val video = Video("show:6:23", "Body Language", null, null, season = 6, episode = 23, overview = null)
+        val old = progress("show", 12, 100).copy(contentType = "series", videoId = video.id, season = 6, episode = 23)
+        val replay = old.copy(lastWatched = old.lastWatched + 5000)
+        val local = com.nuvio.tv.core.sync.PendingPauseRemoval(video, old, null, old.lastWatched + 10, null, listOf(old))
+        coEvery { h.mutationStore.pendingPauseRemovals(1) } returns listOf(local)
+        coEvery { h.progressPreferences.getAllRawEntries(1) } returns mapOf("pause" to replay)
+        coEvery { h.mutationStore.pendingProgressUpserts(1) } returns mapOf("pause" to replay)
+        h.repository.retryPendingPauseRemovals(1)
+        coVerify { h.progressPreferences.revokeDeviceProgress(1, null, listOf(old)) }
+        coVerify { h.progressPreferences.removeMatchingProgress(emptyMap(), 1) }
+        coVerify { h.mutationStore.acknowledgeProgressUpserts(emptyMap(), 1) }
+        coVerify { h.mutationStore.acknowledgePauseRemoval(1, local) }
     }
 
     @Test fun `CW and Details read only each selected tracker even with foreign mirrored pauses locally`() = kotlinx.coroutines.runBlocking {

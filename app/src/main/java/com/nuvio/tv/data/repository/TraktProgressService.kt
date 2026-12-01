@@ -1013,7 +1013,9 @@ class TraktProgressService @Inject constructor(
         refreshNow()
     }
 
-    suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress, expectedProfile: Int? = null) {
+    suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress, expectedProfile: Int? = null,
+        guard: com.nuvio.tv.core.tracking.EpisodePauseGuard? = null) {
+        check(guard == null || profileManager.activeProfileId.value == guard.profileId)
         val episode = requireNotNull(target.episode)
         val parent = requireNotNull(target.catalog)
         val mapping = if (parent.providerDefault) null else resolveCanonicalEpisodeMapping(resume)
@@ -1029,7 +1031,8 @@ class TraktProgressService @Inject constructor(
         } while (page <= (result.headers()["X-Pagination-Page-Count"]?.toIntOrNull() ?: 1))
         val expectedTitle = mapping?.title ?: episode.title
         val latest = sessions.filter { row ->
-            (normalizeContentId(row.show?.ids) == parent.contentId ||
+            guard?.accepts(exactWatchTime(row.pausedAt), row.progress) != false &&
+                (normalizeContentId(row.show?.ids) == parent.contentId ||
                 (expectedProfile != null && resume.traktShowId != null && resume.traktShowId == row.show?.ids?.trakt)) && row.episode != null &&
                 (expectedProfile == null || exactWatchTime(row.pausedAt) == resume.lastWatched) &&
                 (resume.traktPlaybackId == null || row.id == resume.traktPlaybackId) && when {
@@ -1045,6 +1048,7 @@ class TraktProgressService @Inject constructor(
             return
         }
         check(expectedProfile == null || profileManager.activeProfileId.value == expectedProfile)
+        check(guard == null || profileManager.activeProfileId.value == guard.profileId)
         val response = traktAuthService.executeAuthorizedWriteRequest {
             traktApi.deletePlayback(it, requireNotNull(latest.id))
         }

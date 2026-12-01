@@ -117,7 +117,9 @@ class TvdbTrackingResolver @Inject constructor(
         if (context == null && !isSelected(profileId, contentId)) return progress
         return try {
             val meta = effectiveMetadata(profileId, contentId, "series", context) ?: return emptyMap()
-            val entries = progress.values + localRecords
+            val entries = (progress.values + localRecords).map { row ->
+                if (row.nativePause != null) row else row.originalEpisodePause()?.let { row.copy(nativePause = it) } ?: row
+            }
             val traktEntries = entries.filter { it.trackingProviderId == "trakt" || it.source.startsWith("trakt_") }.toHashSet()
             val targets = if (traktEntries.isNotEmpty()) traktTargets(profileId, meta) else emptyList()
             fun needsCatalogue(entry: WatchProgress) = entry.contentId != contentId ||
@@ -241,7 +243,8 @@ class TvdbTrackingResolver @Inject constructor(
         pause.tvdbEpisodeId?.let { id -> meta.episodeOrder?.content?.singleOrNull { it.tvdbId == id }?.episodeIds }
 
     private fun List<TvdbTrackingTarget>.verifiedPauseIds(pause: WatchProgress): List<Long>? = singleOrNull {
-        it.matchesParent(pause) && it.episode.season == pause.season && it.episode.number == pause.episode &&
+        it.matchesParent(pause) && it.episode.season == (pause.nativePause?.season ?: pause.season) &&
+            it.episode.number == (pause.nativePause?.episode ?: pause.episode) &&
             (pause.tvdbEpisodeId == null || pause.tvdbEpisodeId == it.episode.tvdbId)
     }?.contentIds?.toList()
 
@@ -343,7 +346,7 @@ class TvdbTrackingResolver @Inject constructor(
     /** An individual dated play may cover only half of a native episode. The
      * unwatch/mark-watched coverage gate must not discard its paused session. */
     suspend fun resolveWatchEventTargets(profileId: Int, provider: TrackingProviderId,
-        reference: TrackingMediaReference): List<TrackingMediaReference>? {
+        reference: TrackingMediaReference, includeCoverage: Boolean = false): List<TrackingMediaReference>? {
         val catalog = reference.catalog ?: return listOf(reference)
         if (!catalog.tvdbCoverageVerified) return null
         if (catalog.providerDefault || reference.episode == null ||
@@ -352,7 +355,11 @@ class TvdbTrackingResolver @Inject constructor(
             try {
                 val resolved = selectedTargets(profileId, provider, reference) ?: return@withContext null
                 resolved.targets.filter { target -> target.contentIds.any(resolved.context.episodeIds::contains) }
-                    .map { reference.forTarget(it, resolved.context.seriesId) }.takeIf { it.isNotEmpty() }
+                    .map { target ->
+                        val native = reference.forTarget(target, resolved.context.seriesId)
+                        if (includeCoverage) native.copy(catalog = native.catalog!!.copy(tvdbEpisodeIds = target.contentIds.toList()))
+                        else native
+                    }.takeIf { it.isNotEmpty() }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { null }
         }

@@ -3581,6 +3581,7 @@
     <string name="episodes_last_watch_removed">Last watch removed from Trakt</string>
     <string name="episodes_last_watch_failed">Couldn’t remove that watch. Refresh the episode and try again.</string>
     <string name="episodes_partial_watch_removed">Partial watch removed</string>
+    <string name="episodes_partial_watch_sync_pending">Partial watch removed from this device. Sync pending.</string>
     <string name="episodes_partial_watch_failed">Couldn’t finish removing this partial watch</string>
     <string name="iptv_immediate_tier">Include IPTV VOD in immediate sources</string>
     <string name="iptv_fallback_tier">Include IPTV VOD in any-source fallback</string>

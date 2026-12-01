@@ -24,6 +24,7 @@ internal fun <T> movieCompletionIndex(rows: Sequence<T>, ids: (T) -> Iterable<St
 interface TrackingProgressProvider {
     val providerId: TrackingProviderId
     val isAuthenticated: Flow<Boolean>
+    suspend fun pauseRemovalAccount(): String? = null
     val allProgress: Flow<List<WatchProgress>>
     val remoteProgressLoaded: Flow<Boolean>
     val nextUpSeeds: Flow<List<WatchProgress>>
@@ -74,9 +75,8 @@ interface TrackingProgressProvider {
     /** True only after this dated play was removed. Never fall back to unwatch-all. */
     suspend fun removeWatchEvent(target: TrackingMediaReference, event: TrackingWatchEvent): Boolean =
         throw UnsupportedOperationException("Individual watch removal unavailable")
-    suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress) {
-        val episode = requireNotNull(target.episode)
-        removeProgress(requireNotNull(target.catalog).contentId, requireNotNull(episode.season), episode.number)
+    suspend fun removeEpisodePause(target: TrackingMediaReference, resume: WatchProgress, guard: EpisodePauseGuard? = null) {
+        throw UnsupportedOperationException("Episode pause removal unavailable")
     }
 
     suspend fun removeProgress(contentId: String, season: Int?, episode: Int?)
@@ -115,6 +115,17 @@ internal fun localCompletionThresholdFor(sourceThresholdPercent: Double?): Float
         ?: return null
     if (fraction <= WatchProgress.COMPLETED_THRESHOLD) return null
     return fraction.coerceAtMost(1f)
+}
+
+/** A delayed removal may only clear a session present at the time of the action and in the selected part. */
+data class EpisodePauseGuard(val profileId: Int, val through: Long, val partRanges: List<ClosedFloatingPointRange<Double>> = emptyList(),
+    val exactTime: Boolean = false) {
+    fun accepts(at: Long?, percent: Number?): Boolean {
+        if (at == null || at <= 0 || at > through || exactTime && at != through) return false
+        if (partRanges.isEmpty()) return true
+        val fraction = percent?.toDouble()?.div(100) ?: return false
+        return partRanges.any { fraction > it.start && fraction <= it.endInclusive }
+    }
 }
 
 @Singleton

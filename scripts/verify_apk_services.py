@@ -131,6 +131,8 @@ if __name__ == "__main__":
         forbidden.extend(excluded_tmdb_values(os.environ["APP_CONFIG"]))
     apks = sorted(args.apk_dir.glob("*.apk"))
     values = properties(args.properties)
+    if os.environ.get("RESEQ_MDBLIST_CLIENT_ID"):
+        values["MDBLIST_CLIENT_ID"] = os.environ["RESEQ_MDBLIST_CLIENT_ID"]
     if os.environ.get("RESEQ_SIMKL_V2_CLIENT_ID"):
         values["SIMKL_V2_CLIENT_ID"] = os.environ["RESEQ_SIMKL_V2_CLIENT_ID"]
     results = verify_backend(apks, values, forbidden) if args.backend_only else verify(apks, values, forbidden)

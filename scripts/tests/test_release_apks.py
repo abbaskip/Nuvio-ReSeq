@@ -5,7 +5,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from prepare_release_apks import ABIS, PACKAGE, certificate, stage, validate_native_outputs
+from prepare_release_apks import ABIS, PACKAGE, certificate, stage, validate_native_outputs, verify_source_revision
 
 
 class ReleaseApksTest(unittest.TestCase):
@@ -24,6 +24,17 @@ class ReleaseApksTest(unittest.TestCase):
 
     def outputs(self):
         return {'universal': self.apk('universal', ABIS), **{abi: self.apk(abi, [abi]) for abi in ABIS}}
+
+    def test_every_packaged_revision_matches_tested_source(self):
+        sha = "c" * 40
+        apk = self.apk("stamped", ABIS)
+        unstamped = self.apk("missing", ABIS)
+        with zipfile.ZipFile(apk, 'a') as archive:
+            archive.writestr('assets/reseq-source-revision.txt', sha + '\n')
+        verify_source_revision([apk], sha)
+        for apks, expected in (([apk], "dev"), ([apk], "d" * 40), ([apk, unstamped], sha)):
+            with self.subTest(expected=expected, count=len(apks)), self.assertRaises(ValueError):
+                verify_source_revision(apks, expected)
 
     def test_complete_architecture_outputs(self):
         validate_native_outputs(self.outputs())

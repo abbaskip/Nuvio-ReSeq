@@ -18,6 +18,20 @@ import java.security.MessageDigest
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
+abstract class WriteReleaseRevision : DefaultTask() {
+    @get:Input abstract val revision: Property<String>
+    @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val sha = revision.get()
+        require(sha.matches(Regex("[a-f0-9]{40}"))) { "Expected a full release Git revision" }
+        val asset = outputDirectory.file("reseq-source-revision.txt").get().asFile
+        asset.parentFile.mkdirs()
+        asset.writeText(sha + "\n")
+    }
+}
+
 // Copies the per-API dex metadata (.dm) files AGP builds next to the binary ART profile into the APK's assets, so the
 // in-app updater can install the next version together with its profile and have it compiled at install time.
 abstract class EmbedUpdateDexMetadataTask : DefaultTask() {
@@ -408,6 +422,16 @@ android {
 }
 
 androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val head = providers.exec {
+            workingDir(rootProject.projectDir)
+            commandLine("git", "rev-parse", "--verify", "HEAD")
+        }.standardOutput.asText.map { it.trim() }
+        val stamp = tasks.register<WriteReleaseRevision>("write${variant.name.replaceFirstChar { it.uppercase() }}Revision") {
+            revision.set(head)
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(stamp, WriteReleaseRevision::outputDirectory)
+    }
     onVariants(selector().withBuildType("debug").withFlavor("distribution" to "full")) { variant ->
         variant.applicationId.set("io.github.abbaskip.nuvioreseq.iptvdebug")
     }

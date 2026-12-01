@@ -14,6 +14,16 @@ ABIS = ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 PACKAGE = "io.github.abbaskip.nuvioreseq"
 
 
+def verify_source_revision(apks, revision: str) -> None:
+    if not re.fullmatch(r"[a-f0-9]{40}", revision):
+        raise ValueError("Expected the full Git revision of the tested release")
+    entry = "assets/reseq-source-revision.txt"
+    for apk in apks:
+        with zipfile.ZipFile(apk) as archive:
+            if archive.namelist().count(entry) != 1 or archive.read(entry) != (revision + "\n").encode("ascii"):
+                raise ValueError(f"APK source revision differs from the tested commit: {apk.name}")
+
+
 def native_libraries(apk: Path) -> dict[str, set[str]]:
     result: dict[str, set[str]] = {}
     with zipfile.ZipFile(apk) as archive:
@@ -62,7 +72,7 @@ def identity(aapt: str, apk: Path) -> tuple[str, int, str]:
 
 
 def stage(apk_dir: Path, output_dir: Path, version: str, apksigner: str, aapt: str,
-          reference_apk: Path | None = None, allow_same_version: bool = False) -> list[Path]:
+          reference_apk: Path | None = None, allow_same_version: bool = False, source_revision: str | None = None) -> list[Path]:
     metadata = json.loads((apk_dir / "output-metadata.json").read_text(encoding="utf-8"))
     outputs = {}
     for element in metadata["elements"]:
@@ -73,6 +83,8 @@ def stage(apk_dir: Path, output_dir: Path, version: str, apksigner: str, aapt: s
         outputs[abi] = apk_dir / element["outputFile"]
     if set(outputs) != {*ABIS, "universal"}:
         raise ValueError(f"Missing or unexpected APK variants: {sorted(outputs)}")
+    if source_revision is not None:
+        verify_source_revision(outputs.values(), source_revision)
     validate_native_outputs(outputs)
     expected_identity = identity(aapt, outputs["universal"])
     expected_signer = certificate(apksigner, outputs["universal"])
@@ -115,6 +127,7 @@ if __name__ == "__main__":
     parser.add_argument("--apksigner", required=True)
     parser.add_argument("--aapt", required=True)
     parser.add_argument("--reference-apk", type=Path)
+    parser.add_argument("--source-revision", help="Check the tested Git revision inside every signed APK")
     parser.add_argument("--allow-same-version", action="store_true",
                         help="Allow an equal-version device test build; never allow a downgrade")
     args = parser.parse_args()

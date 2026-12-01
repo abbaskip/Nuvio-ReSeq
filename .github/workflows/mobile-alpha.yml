@@ -70,12 +70,13 @@ jobs:
           from zipfile import ZipFile
           sys.path.insert(0, 'scripts')
           from mobile_parity import MOBILE_ID, check_mobile_manifest
-          from prepare_release_apks import ABIS, certificate, identity, validate_native_outputs
+          from prepare_release_apks import ABIS, certificate, identity, validate_native_outputs, verify_source_revision
           from verify_apk_services import properties, dex_strings
           sdk = Path(os.environ['ANDROID_HOME']) / 'build-tools/36.0.0'
           version = os.environ['GITHUB_REF_NAME'].removeprefix('release/mobile-v')
           outputs = {abi: Path(f'app/build/outputs/apk/mobile/release/app-mobile-{abi}-release.apk') for abi in (*ABIS, 'universal')}
           check_mobile_manifest(Path('app/build/intermediates/merged_manifests/mobileRelease/processMobileReleaseManifest/universal/AndroidManifest.xml'))
+          verify_source_revision(outputs.values(), os.environ["GITHUB_SHA"])
           validate_native_outputs(outputs)
           merged_profiles = list(Path('app/build/intermediates/merged_art_profile/mobileRelease').rglob('baseline-prof.txt'))
           if not any('Lcom/nuvio/tv/mobile/MobileActivity;->onCreate' in path.read_text() for path in merged_profiles):

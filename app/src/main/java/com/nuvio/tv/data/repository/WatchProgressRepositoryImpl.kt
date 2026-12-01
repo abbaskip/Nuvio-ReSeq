@@ -1150,6 +1150,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Episode pause removal unavailable for ${provider.providerId.storageId}", e)
+                com.nuvio.tv.core.report.ReportLog.event("Partial watch removal failed: provider=${provider.providerId.storageId} error=${e.javaClass.simpleName}")
                 complete = false
             }
         }
@@ -1159,6 +1160,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
             val keys = remote.getOrNull().orEmpty().filter { (_, row) -> matchesPause(row) }
                 .map { it.first }
             if (remote.isFailure || (keys.isNotEmpty() && watchProgressSyncService.deleteFromRemote(keys, profile).isFailure)) {
+                com.nuvio.tv.core.report.ReportLog.event("Partial watch removal failed: provider=Nuvio Sync operation=${if (remote.isFailure) "read" else "delete"}")
                 complete = false
             }
         }

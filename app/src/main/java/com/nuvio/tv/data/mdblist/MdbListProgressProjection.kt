@@ -79,7 +79,7 @@ internal class MdbListProgressProjection private constructor(
     }
 
     fun nextUp(preferFurthest: Boolean): List<WatchProgress> =
-        selectPreferredTrackingNextUpSeeds(seeds, preferFurthest)
+        selectPreferredTrackingNextUpSeeds(seeds, preferFurthest, includeLatestSeriesActivity = true)
 
     fun nextUpHistory(contentId: String) = seeds.filter { it.contentId == contentId }
 

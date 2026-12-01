@@ -45,23 +45,36 @@ class MdbListScrobbleService @Inject constructor(
     }
 
     suspend fun clearEpisodePause(scope: MdbListAuthScope, contentId: String, season: Int, episode: Int,
-                                 identity: com.nuvio.tv.core.tracking.TrackingEpisode) {
-        val rows = decodeMdbListPlayback(api.get("/sync/playback", scope = scope).body)
-        val matches = rows.filter { it.type == MdbListItemType.EPISODE && contentId in it.media.ids.aliases() &&
+                                 identity: com.nuvio.tv.core.tracking.TrackingEpisode, pausedAt: Long? = null) {
+        fun matchesPause(row: MdbListPlayback) =
+            row.type == MdbListItemType.EPISODE && contentId in row.media.ids.aliases() &&
             when {
-                identity.tmdbId != null && it.episodeTmdbId != null -> it.episodeTmdbId == identity.tmdbId
-                identity.tvdbId != null && it.episodeTvdbId != null -> it.episodeTvdbId == identity.tvdbId
-                else -> !identity.usesTvdbSeasonMapping && it.season == season && it.episode == episode
-            } }
-        if (matches.isEmpty()) return
-        // MDBList clears by episode, so a duplicate address cannot target an individual session.
-        val row = matches.single()
-        val target = MdbListMutationTarget(row.type, row.media, row.season, row.episode)
-        check(rows.count(target::matches) == 1)
+                identity.tmdbId != null && row.episodeTmdbId != null -> row.episodeTmdbId == identity.tmdbId
+                identity.tvdbId != null && row.episodeTvdbId != null -> row.episodeTvdbId == identity.tvdbId
+                else -> !identity.usesTvdbSeasonMapping && row.season == season && row.episode == episode
+            }
         sync.write(scope, setOf(MdbListSyncBucket.PLAYBACK)) { snapshot ->
-            val body = mdbListResponseElement(api.post("/scrobble/clear", target.scrobbleBody().toString(), scope).body).objectValue()
-            check(body.text("action") == "clear" && body.flag("deleted") != null)
-            snapshot.copy(playback = snapshot.playback.filterNot(target::matches)) to Unit
+            val rows = decodeMdbListPlayback(api.get("/sync/playback", scope = scope).body)
+            val matches = rows.filter(::matchesPause)
+            // A newer resume from another device must survive a removal from a stale detail screen.
+            check(pausedAt == null || matches.none { mdbListTimestamp(it.updatedAt) > pausedAt })
+            val liveIds = rows.mapTo(hashSetOf()) { it.id }
+            val sessionId = if (matches.isEmpty()) null else requireNotNull(matches.single().id)
+            check(snapshot.playback.none { matchesPause(it) && it.id in liveIds && it.id != sessionId })
+            if (sessionId != null) {
+                try {
+                    val response = api.post("/scrobble/clear", "{\"id\":$sessionId}", scope)
+                    val body = mdbListResponseElement(response.body).objectValue()
+                    check(body.text("action") == "clear" && body.flag("deleted") != null)
+                } catch (error: MdbListApiException) {
+                    if (error.status != 404) throw error
+                }
+            }
+            val remaining = snapshot.playback.filterNot { cached ->
+                matchesPause(cached) && (pausedAt == null || mdbListTimestamp(cached.updatedAt) <= pausedAt) &&
+                    (cached.id == sessionId || cached.id !in liveIds)
+            }
+            snapshot.copy(playback = remaining) to Unit
         }
     }
 

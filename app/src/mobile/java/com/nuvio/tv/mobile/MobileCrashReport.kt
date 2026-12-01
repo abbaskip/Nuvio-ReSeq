@@ -26,9 +26,10 @@ import java.util.Date
 @Composable
 internal fun MobileCrashReport() {
     var open by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    SettingsLink("Report a problem") { com.nuvio.tv.core.report.ProblemReportActivity.open(context) }
     SettingsLink("Last crash report") { open = true }
     if (!open) return
-    val context = LocalContext.current
     val report by produceState<String?>(null) { value = withContext(Dispatchers.IO) { lastMobileCrash(context) } }
     TouchSheet({ open = false }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),

@@ -4,11 +4,16 @@ import com.nuvio.tv.domain.model.WatchProgress
 
 internal fun selectPreferredTrackingNextUpSeeds(
     candidates: List<WatchProgress>,
-    preferFurthestEpisode: Boolean
+    preferFurthestEpisode: Boolean,
+    includeLatestSeriesActivity: Boolean = false
 ): List<WatchProgress> = candidates
     .groupBy(WatchProgress::contentId)
     .mapNotNull { (_, items) ->
-        selectPreferredTrackingNextUpSeed(items, preferFurthestEpisode)
+        val selected = selectPreferredTrackingNextUpSeed(items, preferFurthestEpisode) ?: return@mapNotNull null
+        if (includeLatestSeriesActivity) {
+            val latest = items.maxOf(WatchProgress::lastWatched)
+            if (latest > selected.lastWatched) selected.copy(latestSeriesActivity = latest) else selected
+        } else selected
     }
     .sortedWith(
         compareByDescending<WatchProgress>(WatchProgress::lastWatched)

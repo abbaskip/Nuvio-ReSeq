@@ -119,6 +119,13 @@ class MdbListTrackingProgressProvider @Inject constructor(
     }
 
     override suspend fun refresh(intent: TrackingRefreshIntent) = sync.refresh(intent)
+
+    override suspend fun refreshForContinueWatching(intent: TrackingRefreshIntent) {
+        val scope = sync.currentScope()
+        refresh(intent)
+        val state = sync.state.value
+        check(state.scope == scope && sync.currentScope() == scope && state.hasLoaded && state.error == null)
+    }
     override suspend fun watchBaseline(target: TrackingMediaReference): com.nuvio.tv.core.tracking.TrackingWatchBaseline {
         sync.refresh(TrackingRefreshIntent.INVALIDATED)
         check(sync.state.value.hasLoaded && sync.state.value.error == null)
@@ -152,7 +159,9 @@ class MdbListTrackingProgressProvider @Inject constructor(
             requireNotNull(it.toTmdb(requireNotNull(episode.season), episode.number))
         }
         scrobbles.clearEpisodePause(scope, parent.contentId, mapped?.season ?: requireNotNull(episode.season),
-            mapped?.episode ?: episode.number, episode)
+            mapped?.episode ?: episode.number, episode, resume.takeIf {
+                it.trackingProviderId == providerId.storageId && it.source == WatchProgress.SOURCE_REMOTE_PLAYBACK
+            }?.lastWatched)
     }
 
     override suspend fun removeProgress(contentId: String, season: Int?, episode: Int?) {

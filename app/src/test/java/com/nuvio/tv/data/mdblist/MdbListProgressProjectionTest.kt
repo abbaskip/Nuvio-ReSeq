@@ -59,6 +59,32 @@ class MdbListProgressProjectionTest {
     }
 
     @Test
+    fun `season seven history supersedes older season six pauses but allows a new rewatch`() {
+        val history = listOf(
+            mdbListTestEpisode(7, 2, "2026-11-01T00:00:00Z"),
+            mdbListTestEpisode(7, 1, "2026-11-04T00:00:00Z")
+        )
+        fun pause(episode: Int, day: Int) = mdbListTestPlayback(timestamp = "2026-11-0${day}T00:00:00Z")
+            .copy(type = MdbListItemType.EPISODE, season = 6, episode = episode)
+        val stale = listOf(pause(19, 2), pause(23, 3))
+        val original = projection(history, stale)
+        val resumed = original.withUpdatedPlayback(stale + pause(19, 5))
+        for (furthest in listOf(false, true)) {
+            val seeds = original.nextUp(furthest)
+            val empty = com.nuvio.tv.data.cw.CwProjection(profileId = 1, source = "MDBLIST")
+            val before = com.nuvio.tv.data.cw.CwMembershipReducer.refresh(empty, emptyList(), original.progress)
+            val synced = com.nuvio.tv.data.cw.CwMembershipReducer.refresh(before, seeds, original.progress)
+            val selected = requireNotNull(synced.members.getValue("tt1").progress)
+            assertEquals(7, selected.season)
+            assertEquals(if (furthest) 2 else 1, selected.episode)
+            assertEquals(mdbListTimestamp(history[if (furthest) 0 else 1].watchedAt), selected.lastWatched)
+            val replay = com.nuvio.tv.data.cw.CwMembershipReducer.refresh(synced, resumed.nextUp(furthest), resumed.progress)
+            assertEquals(6, replay.members.getValue("tt1").progress?.season)
+            assertEquals(19, replay.members.getValue("tt1").progress?.episode)
+        }
+    }
+
+    @Test
     fun `next up respects furthest episode and most recently watched preferences`() {
         val projection = projection(watched = listOf(
             mdbListTestEpisode(1, 2, "2026-09-06T00:00:00Z"),

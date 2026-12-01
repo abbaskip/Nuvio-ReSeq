@@ -207,7 +207,7 @@ class MdbListScrobbleServiceTest {
         assertEquals(history, harness.repository.currentSnapshot()?.watched)
         assertEquals(listOf(pauses.last()), harness.repository.currentSnapshot()?.playback)
         assertEquals(listOf("/sync/playback", "/scrobble/clear"), harness.http.engine.requests.map { it.path })
-        assertTrue(harness.http.engine.requests.last().body.contains("\"episode\":16"))
+        assertEquals("{\"id\":7}", harness.http.engine.requests.last().body)
         harness.http.reply(body = body)
         harness.http.reply(body = """{"action":"clear","deleted":true}""")
         val time = mdbListTimestamp("2026-11-17T00:00:00Z")
@@ -222,6 +222,39 @@ class MdbListScrobbleServiceTest {
     }
 
     private fun service(harness: MdbListSyncTestHarness) = MdbListScrobbleService(harness.http.api, harness.repository)
+
+    @Test fun `a newer remote pause on the selected episode survives a stale removal`() = runTest {
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        val live = """[{"id":7,"type":"episode","progress":32,"paused_at":"2026-11-18T00:00:00Z",
+            "show":{"ids":{"imdb":"tt1"}},"episode":{"season":6,"number":23}}]"""
+        val newer = decodeMdbListPlayback(live)
+        harness.seed(harness.snapshot().copy(playback = newer))
+        harness.http.reply(body = live)
+        expectMdbListFailure<IllegalStateException> {
+            service(harness).clearEpisodePause(harness.repository.currentScope(), "tt1", 6, 23,
+                TrackingEpisode(6, 23), mdbListTimestamp("2026-11-17T00:00:00Z"))
+        }
+        assertEquals(newer, harness.repository.currentSnapshot()?.playback)
+        assertEquals(listOf("/sync/playback"), harness.http.engine.requests.map { it.path })
+    }
+
+    @Test fun `an already removed episode pause clears only its cached playback even if it disappears during removal`() = runTest {
+        val live = """[{"id":7,"type":"episode","progress":25,"paused_at":"2026-11-17T00:00:00Z",
+            "show":{"ids":{"imdb":"tt1"}},"episode":{"season":6,"number":23}}]"""
+        for (disappearedDuringRemoval in listOf(false, true)) {
+            val harness = MdbListSyncTestHarness(backgroundScope)
+            val cached = decodeMdbListPlayback(live).single()
+            val other = cached.copy(id = 8, episode = 19)
+            val history = listOf(mdbListTestEpisode(7, 1))
+            harness.seed(harness.snapshot().copy(watched = history, playback = listOf(cached, other)))
+            harness.http.reply(body = if (disappearedDuringRemoval) live else "[]")
+            if (disappearedDuringRemoval) harness.http.reply(status = 404)
+            service(harness).clearEpisodePause(harness.repository.currentScope(), "tt1", 6, 23, TrackingEpisode(6, 23))
+            assertEquals(history, harness.repository.currentSnapshot()?.watched)
+            assertEquals(listOf(other), harness.repository.currentSnapshot()?.playback)
+            assertEquals(if (disappearedDuringRemoval) 2 else 1, harness.http.engine.requests.size)
+        }
+    }
     private fun event(progress: Double) = TrackingScrobbleEvent(
         TrackingMediaReference(TrackingMediaKind.MOVIE, "Movie", ids = TrackingExternalIds(imdb = "tt1")), progress
     )

@@ -38,7 +38,7 @@ interface ReportServices {
     fun tvdb(): com.nuvio.tv.data.tvdb.TvdbCredentialStore
 }
 
-/** No upload endpoint. Only the cleaned, explicitly approved snapshot is served on the LAN. */
+/** The user reviews the cleaned snapshot before sharing it. */
 class ProblemReportActivity : ComponentActivity() {
     private var server: ReportServer.Handle? = null
     private var cleaned: String? = null
@@ -140,6 +140,44 @@ class ProblemReportActivity : ComponentActivity() {
     }
     private fun share() {
         val report = cleaned ?: return
+        if (BuildConfig.FLAVOR == "mobile") {
+            val root = root("Review your report")
+            root.addView(ScrollView(this).apply { addView(label(report, 12f)) }, LinearLayout.LayoutParams(-1, 0, 1f))
+            root.addView(Button(this).apply {
+                text = "Share report"
+                setOnClickListener {
+                    isEnabled = false
+                    lifecycleScope.launch {
+                        try {
+                            val file = withContext(Dispatchers.IO) {
+                                val directory = java.io.File(cacheDir, "shared-reports")
+                                directory.mkdirs()
+                                val cutoff = System.currentTimeMillis() - 86_400_000L
+                                directory.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
+                                java.io.File.createTempFile("ReSeq-report-", ".txt", directory).apply { writeText(report) }
+                            }
+                            val uri = androidx.core.content.FileProvider.getUriForFile(this@ProblemReportActivity, "$packageName.fileprovider", file)
+                            val send = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                putExtra(Intent.EXTRA_SUBJECT, subject)
+                                putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT))
+                                clipData = android.content.ClipData.newRawUri("ReSeq report", uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(Intent.createChooser(send, "Share report"))
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            Toast.makeText(this@ProblemReportActivity, "Couldn’t share the report. Please try again.", Toast.LENGTH_LONG).show()
+                        } finally { isEnabled = true }
+                    }
+                }
+            })
+            buttons(root)
+            setContentView(root)
+            return
+        }
         if (server == null) server = ReportServer.start("Nuvio ReSeq report",
             ReportServer.Contact(SUPPORT, subject)) { report }
         val root = root("Review your report")

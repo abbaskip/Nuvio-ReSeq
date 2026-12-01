@@ -7,10 +7,16 @@ import subprocess
 import tempfile
 import unittest
 
-from ci_pipeline import ROOT, verify_test_results
+from ci_pipeline import ROOT, tasks_for, verify_test_results
 
 
 class ResultTests(unittest.TestCase):
+    def test_signed_validation_includes_both_complete_suites(self):
+        tasks = tasks_for("validate")
+        for suite in (":app:testFullDebugUnitTest", ":app:testMobileDebugUnitTest"):
+            self.assertEqual(1, tasks.count(suite))
+        self.assertNotIn("--tests", tasks)
+
     def test_missing_skipped_and_failing_results_cannot_pass(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

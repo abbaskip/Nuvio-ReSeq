@@ -65,6 +65,11 @@ class ApkServicesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "own registered"):
             verify(self.apks(), self.values)
 
+    def test_missing_replay_registration_cannot_pass(self):
+        self.values.pop("SIMKL_V2_CLIENT_ID")
+        with self.assertRaisesRegex(ValueError, "missing or a placeholder: SIMKL_V2_CLIENT_ID"):
+            verify(self.apks(), self.values)
+
     def test_one_wrong_variant_cannot_be_hidden_by_a_valid_universal_apk(self):
         apks = self.apks()
         with zipfile.ZipFile(apks[-1], "w") as archive:

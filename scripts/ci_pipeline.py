@@ -28,7 +28,7 @@ def tasks_for(lane: str, device_apks: bool = False, apk: bool = False) -> list[s
         return [":app:assembleFullRelease"]
     tasks = [":app:testFullDebugUnitTest"]
     if lane == "validate":
-        tasks += [":app:lintFullDebug"]
+        tasks += [":app:testMobileDebugUnitTest", ":app:lintFullDebug"]
     if device_apks or apk:
         tasks += [":app:assembleFullDebug"]
     if device_apks:
@@ -68,6 +68,7 @@ def run(lane: str, device_apks: bool = False, apk: bool = False) -> None:
         print(f"Verified passing JVM results for {executed} non-skipped tests (reused when inputs are unchanged).")
 
     if lane == "validate":
+        verify_test_results(ROOT / "app/build/test-results/testMobileDebugUnitTest")
         raw = gzip.decompress((ROOT / "automation/lint-reference-beta7.1.xml.gz").read_bytes())
         baseline = json.loads((ROOT / "automation/lint-baseline.json").read_text())
         if hashlib.sha256(raw).hexdigest() != baseline["origin"]["report_sha256"]:

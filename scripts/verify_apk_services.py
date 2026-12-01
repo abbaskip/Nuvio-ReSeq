@@ -13,7 +13,7 @@ import zipfile
 REQUIRED = (
     "NUVIO_SUPABASE_URL", "NUVIO_SUPABASE_ANON_KEY", "TV_LOGIN_WEB_BASE_URL",
     "DEVICE_LOGIN_WEB_BASE_URL", "TRAKT_CLIENT_ID", "TRAKT_REDIRECT_URI",
-    "SIMKL_CLIENT_ID", "SIMKL_APP_NAME", "MDBLIST_CLIENT_ID",
+    "SIMKL_CLIENT_ID", "SIMKL_V2_CLIENT_ID", "SIMKL_APP_NAME", "MDBLIST_CLIENT_ID",
     "GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET",
 )
 PLACEHOLDERS = ("placeholder", "changeme", "replace-me", "your-project", "yourproject",
@@ -51,7 +51,6 @@ def verify(apks: list[Path], values: dict[str, str], forbidden: str | list[str] 
     if values.get("SIMKL_V2_CLIENT_ID", "").strip():
         if values["SIMKL_V2_CLIENT_ID"] == values.get("SIMKL_CLIENT_ID"):
             raise ValueError("Simkl V2 requires its own registered public client ID")
-        configured += ("SIMKL_V2_CLIENT_ID",)
     for name in configured:
         value = values.get(name, "").strip()
         normalized = value.lower().replace("_", "-").replace(" ", "-")

@@ -21,7 +21,7 @@ spec.loader.exec_module(base)
 COUNTS = Counter()
 LOCK = Lock()
 STATE = {"tvdb": "available", "completed": False, "slowImport": False}
-SHOWS = ["tt9900001", "tt9900002", "tt9900003"]
+SHOWS = [f"tt{9900000+i}" for i in range(1, 31)]
 # A tracker-backed alternate order. Native E3 is display E5; native E7
 # was watched earlier than E4, exercising latest-by-time with a later badge.
 TRACKER_TITLES = ['The Arrival', 'Broken Compass', 'North Crossing', 'Open Water',
@@ -231,7 +231,7 @@ class Web(base.Web):
         if path == '/addon/manifest.json':
             return self.send_json({'id': 'stability.fixture', 'name': 'Stability fixtures', 'version': '1.0.0',
                 'description': 'Synthetic local data only', 'types': ['series'], 'resources': ['meta', 'stream', 'catalog'],
-                'catalogs': [{'type': 'series', 'id': 'fixture', 'name': 'Fixture series'}], 'idPrefixes': ['tt990', OFFICE]})
+                'catalogs': [{'type': 'series', 'id': 'fixture'+str(i), 'name': 'Fixture row '+str(i)} for i in range(1,7)], 'idPrefixes': ['tt990', OFFICE]})
         if path.startswith('/addon/catalog/'):
             return self.send_json({'metas': [meta(s) for s in SHOWS]})
         if path.startswith('/addon/meta/'):

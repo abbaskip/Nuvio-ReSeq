@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   regressions:
@@ -68,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        side: [published, integration]
+        side: [published, before, integration]
     env:
       CI_USE_DEBUG_SIGNING: 'true'
     steps:
@@ -81,20 +82,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p build/comparison-output
-          gh release download v1.0.0-rc.5.1 --repo "$GITHUB_REPOSITORY" --pattern '*-x86.apk' -D build/comparison-output
-          mv build/comparison-output/*-x86.apk build/comparison-output/target.apk
-          echo 'd48df75c1ce7e06215b13657be4c18e89079202783cb829d4b4f750fad8e25a0  build/comparison-output/target.apk' | sha256sum --check
+          gh release download v1.0.0-rc.5.1 --repo "$GITHUB_REPOSITORY" --pattern '*-x86_64.apk' -D build/comparison-output
+          mv build/comparison-output/*-x86_64.apk build/comparison-output/target.apk
+          echo '0277a56e0c92155798561ecc0d975a3f1a1f2b850126ecd244eeaf8f1ae2c4b1  build/comparison-output/target.apk' | sha256sum --check
       - uses: ./.github/actions/gradle
-        if: matrix.side == 'integration'
+        if: matrix.side != 'published'
       - name: Build optimised candidate with synthetic service settings
-        if: matrix.side == 'integration'
+        if: matrix.side != 'published'
         run: |
           # The measurement branch changes only the external harness; build the application at its recorded revision.
-          git checkout --detach 786f10b46
+          git checkout --detach "${{ matrix.side == 'before' && '786f10b46' || '56ea5d47a' }}"
           printf '%s\n' 'NUVIO_SUPABASE_URL=http://127.0.0.1:38791/' 'NUVIO_SUPABASE_ANON_KEY=comparison-fixture' > local.properties
           ./gradlew :app:assembleFullRelease -PuseLocalFfmpegDecoder=false --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process
           mkdir -p build/comparison-output
-          cp app/build/outputs/apk/full/release/*-x86-release.apk build/comparison-output/target.apk
+          cp app/build/outputs/apk/full/release/*-x86_64-release.apk build/comparison-output/target.apk
           git rev-parse HEAD > build/comparison-output/application-revision.txt
       - uses: actions/upload-artifact@v6
         with:
@@ -117,6 +118,10 @@ jobs:
         with:
           name: comparison-integration
           path: build/comparison/integration
+      - uses: actions/download-artifact@v6
+        with:
+          name: comparison-before
+          path: build/comparison/before
       - name: Enable emulator acceleration and prepare fixture encoder
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -127,8 +132,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: android-tv
-          arch: x86
+          target: default
+          arch: x86_64
           profile: tv_1080p
           ram-size: 2048M
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect

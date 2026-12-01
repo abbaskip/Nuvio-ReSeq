@@ -97,6 +97,7 @@ def sports():
         entry['fetchedAt'] = data['generatedAt']
     prototype = data["entries"][0]["payload"]["events"][0]
     data["entries"][0]["payload"]["events"] = [dict(prototype, id=str(80000+i),
+        date=(datetime.fromisoformat(prototype["date"].replace("Z","+00:00"))+timedelta(minutes=i*3)).strftime("%Y-%m-%dT%H:%MZ"),
         name=f"Fixture game {i}") for i in range(2000)]
     now = datetime.now(timezone.utc)
     cricket = {"id": "77702", "date": (now-timedelta(hours=3)).strftime('%Y-%m-%dT%H:%M:%SZ'),

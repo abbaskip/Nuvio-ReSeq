@@ -41,7 +41,8 @@ def main():
                   useEmbeddedEpg=True)
     seed_settings(uid, {"playlists":json.dumps([source]), "sports_mine":json.dumps({
         "setUp":True, "leagues":["basketball/nba","cricket/19430"]})},
-        {"addon_preferences":{"installed_addon_urls_ordered":json.dumps([BASE+"/addon/manifest.json"])}})
+        {"calendar_display":{"view":"DAY","filter":"SPORTS","all_sports":True},
+         "addon_preferences":{"installed_addon_urls_ordered":json.dumps([BASE+"/addon"])}})
     cache = DATA+"/cache/sports"
     adb("shell","mkdir","-p",cache)
     adb("push","build/perf-comparison/feed.json",cache+"/base-feed.json")
@@ -55,7 +56,9 @@ def main():
     def ui():
         doc = "/data/local/tmp/reseq-perf-navigation.xml"
         adb("shell","uiautomator","dump",doc)
-        return list(ElementTree.fromstring(adb("exec-out","cat",doc)).iter("node"))
+        xml = adb("exec-out","cat",doc)
+        args.output.with_name("last-screen.xml").write_text(xml)
+        return list(ElementTree.fromstring(xml).iter("node"))
 
     def xy(node):
         x,y,r,b = map(int,re.findall(r"-?\d+",node.get("bounds")))
@@ -93,6 +96,7 @@ def main():
         adb("shell","dumpsys","gfxinfo",package,"reset")
         rows = {}
         start = time.monotonic()
+        focus_before = [label(n) for n in ui() if n.get("focused")=="true"]
         for i, direction in enumerate(directions):
             remote("DPAD_"+direction)
             time.sleep(.20)
@@ -109,7 +113,8 @@ def main():
         result["traces"][name] = {"frames":len(rows),"worstMs":max(times),
             "p95Ms":times[math.ceil(len(times)*.95)-1],
             "missedPct":100*sum(v[1]>v[2] for v in rows.values())/len(rows),
-            "elapsed":time.monotonic()-start}
+            "elapsed":time.monotonic()-start,"focusBefore":focus_before,
+            "focusAfter":[label(n) for n in ui() if n.get("focused")=="true"]}
         args.output.with_name(name+"-frames.json").write_text(json.dumps(list(rows.values())))
         record()
 
@@ -136,14 +141,18 @@ def main():
     # Record the raw matching intervals alongside input. A quiet sample is never evidence for active matching.
     remote("DPAD_DOWN")
     trace("sports-listings",["DOWN","RIGHT","LEFT","UP"]*12)
-    entries = [n for n in ui() if label(n).casefold()=="tv now"]
+    entries = [n for n in ui() if "tv now" in label(n).casefold()]
     if entries:
         adb("shell","input","tap",*xy(entries[0]))
         trace("sports-guide",["DOWN","RIGHT","LEFT","UP"]*6)
     else: raise AssertionError("Sports guide entry unavailable")
     args.output.with_name("matching.log").write_text(adb("logcat","-d","-v","monotonic","-s","Sports:D"))
     enter("Calendar",["Today","Day","Week","Month"])
-    trace("calendar-days",["RIGHT"]*5+["LEFT"]*5)
+    nodes = ui()
+    day_pill = next((n for n in nodes if re.fullmatch(r"Today \d+",label(n),re.I)),None)
+    if day_pill is None: raise AssertionError("Calendar day selector unavailable")
+    adb("shell","input","tap",*xy(day_pill))
+    trace("calendar-days",["RIGHT","CENTER","LEFT","CENTER"]*4)
     trace("calendar-entries",["DOWN"]*5+["UP"]*5)
     enter("Home",["Fixture row","Fixture series","Fixture tt"])
     trace("home-return",["DOWN","RIGHT","LEFT","UP"]*4)

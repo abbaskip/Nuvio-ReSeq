@@ -1257,7 +1257,6 @@ class PluginManager @Inject constructor(
                             Log.e(TAG, "Failed to download extension: ${plugin.name}")
                             return@withPermit null
                         }
-                        externalExtensionLoader.evictCache(scraperId)
 
                         ScraperInfo(
                             id = scraperId,

@@ -85,12 +85,20 @@ internal object CalendarPolicy {
     fun due(page: CalendarPage, now: Long) =
         !fresh(page.checkedAt, now) || page.retryAt > 0 && now >= page.retryAt
 
-    fun displayed(items: Collection<CalendarItem>, window: CalendarWindow, today: Long, sport: Sport? = null): List<CalendarItem> =
-        items.asSequence().filter { it.day in window && (sport == null || it.sport == sport) }.distinctBy { it.key }
-            .sortedWith(compareBy<CalendarItem> { kotlin.math.abs(it.day - today) }
-                .thenBy { it.day }.thenBy { it.time ?: Long.MAX_VALUE }.thenByDescending { it.followedTeam != null }.thenBy { it.key })
-            .take(MAX_ITEMS).sortedWith(compareBy<CalendarItem> { it.day }.thenBy { it.time ?: Long.MAX_VALUE }.thenByDescending { it.followedTeam != null }
-                .thenBy { it.title }.thenBy { it.key }).toList()
+    private val displayOrder = compareBy<CalendarItem> { it.day }.thenBy { it.time ?: Long.MAX_VALUE }
+        .thenByDescending { it.followedTeam != null }.thenBy { it.title }.thenBy { it.key }
+
+    fun displayed(items: Collection<CalendarItem>, window: CalendarWindow, today: Long, sport: Sport? = null): List<CalendarItem> {
+        val visible = items.asSequence().filter { it.day in window && (sport == null || it.sport == sport) }
+            .distinctBy { it.key }.toMutableList()
+        if (visible.size <= MAX_ITEMS) {
+            visible.sortWith(displayOrder)
+            return visible
+        }
+        visible.sortWith(compareBy<CalendarItem> { kotlin.math.abs(it.day - today) }
+            .thenBy { it.day }.thenBy { it.time ?: Long.MAX_VALUE }.thenByDescending { it.followedTeam != null }.thenBy { it.key })
+        return visible.subList(0, MAX_ITEMS).sortedWith(displayOrder)
+    }
 }
 
 internal fun Long.calendarDay(zone: ZoneId): Long = Instant.ofEpochMilli(this).atZone(zone).toLocalDate().toEpochDay()

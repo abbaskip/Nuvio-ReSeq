@@ -61,6 +61,61 @@ class CalendarPageCacheTest {
         assertFalse(distant in saved)
     }
 
+    @Test fun displayOrderAndFirstDuplicateSurviveTheSelectionBoundary() {
+        val window = CalendarWindow(10L, 13L)
+        val rows = (0..CalendarPolicy.MAX_ITEMS).map { index ->
+            CalendarItem("row/$index", "fixture", "Title ${index % 17}", 10L + index % 4, CalendarKind.SPORT,
+                time = if (index % 3 == 0) null else index % 5L,
+                followedTeam = if (index % 7 == 0) "team" else null)
+        }.shuffled(kotlin.random.Random(17))
+        val order = compareBy<CalendarItem> { it.day }.thenBy { it.time ?: Long.MAX_VALUE }
+            .thenByDescending { it.followedTeam != null }.thenBy { it.title }.thenBy { it.key }
+        for (size in listOf(0, 1, 360, CalendarPolicy.MAX_ITEMS, CalendarPolicy.MAX_ITEMS + 1)) {
+            val first = rows.take(size)
+            val duplicates = first.map { it.copy(title = "Later duplicate") }
+            val input = first + duplicates + rows.first().copy(day = 20)
+            val selected = first.sortedWith(compareBy<CalendarItem> { kotlin.math.abs(it.day - 12L) }
+                .thenBy { it.day }.thenBy { it.time ?: Long.MAX_VALUE }.thenByDescending { it.followedTeam != null }
+                .thenBy { it.key }).take(CalendarPolicy.MAX_ITEMS)
+            assertEquals(selected.sortedWith(order), CalendarPolicy.displayed(input, window, 12L))
+        }
+    }
+
+    @Test fun fullWeekProjectionKeepsTheSameRowsWithOneSort() {
+        val start = 20_000L
+        val window = CalendarWindow(start, start + 6)
+        val input = List(900) { index ->
+            CalendarItem("event/$index", "fixture", "Match ${index % 40}", start + index % 7,
+                CalendarKind.SPORT, time = index % 12L, followedTeam = if (index % 11 == 0) "team" else null)
+        }.shuffled(kotlin.random.Random(13))
+        val today = start + 3
+        fun previous() = input.asSequence().filter { it.day in window }.distinctBy { it.key }
+            .sortedWith(compareBy<CalendarItem> { kotlin.math.abs(it.day - today) }.thenBy { it.day }
+                .thenBy { it.time ?: Long.MAX_VALUE }.thenByDescending { it.followedTeam != null }.thenBy { it.key })
+            .take(CalendarPolicy.MAX_ITEMS)
+            .sortedWith(compareBy<CalendarItem> { it.day }.thenBy { it.time ?: Long.MAX_VALUE }
+                .thenByDescending { it.followedTeam != null }.thenBy { it.title }.thenBy { it.key }).toList()
+        fun current() = CalendarPolicy.displayed(input, window, today)
+        assertEquals(previous(), current())
+        fun measure(projection: () -> List<CalendarItem>): Double {
+            var total = 0
+            val begin = System.nanoTime()
+            repeat(10) { total += projection().size }
+            val elapsed = System.nanoTime() - begin
+            assertEquals(input.size * 10, total)
+            return elapsed / 1_000_000.0
+        }
+        repeat(3) { measure(::previous); measure(::current) }
+        val before = mutableListOf<Double>()
+        val after = mutableListOf<Double>()
+        repeat(9) { round ->
+            if (round % 2 == 0) before += measure(::previous)
+            after += measure(::current)
+            if (round % 2 != 0) before += measure(::previous)
+        }
+        println("Calendar, 10 projections of 900 entries: previous=${before.sorted()[4]} ms, current=${after.sorted()[4]} ms")
+    }
+
     @Test fun deletingAProfileInvalidatesARefreshThatFinishesAfterTheSlotIsReused() {
         val id = 41
         val cache = CalendarPageCache(File(temp.root, "calendar"))

@@ -42,19 +42,10 @@ jobs:
           test -s "releases/${GITHUB_REF_NAME#release/}.md"
           python3 -c "from pathlib import Path; from scripts.upstream_sync import assert_release_allowed; assert_release_allowed(Path('.'))"
           python3 scripts/ci_app_config.py --output local.properties
-      - name: Assemble the signed mobile release
+      - name: Restore locally signed mobile release
         env:
-          KEYSTORE: ${{ secrets.NUVIO_RELEASE_KEYSTORE_BASE64 }}
-          NUVIO_RELEASE_KEY_ALIAS: ${{ secrets.NUVIO_RELEASE_KEY_ALIAS }}
-          NUVIO_RELEASE_KEY_PASSWORD: ${{ secrets.NUVIO_RELEASE_KEY_PASSWORD }}
-          NUVIO_RELEASE_STORE_PASSWORD: ${{ secrets.NUVIO_RELEASE_STORE_PASSWORD }}
-        run: |
-          set -eu
-          umask 077
-          export NUVIO_RELEASE_STORE_FILE="$RUNNER_TEMP/reseq-mobile.jks"
-          trap 'rm -f "$NUVIO_RELEASE_STORE_FILE"' EXIT
-          printf '%s' "$KEYSTORE" | base64 --decode > "$NUVIO_RELEASE_STORE_FILE"
-          ./gradlew :app:assembleMobileRelease --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process --no-parallel --max-workers=2 --console=plain
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release_build_inputs.py restore mobile
       - name: Verify packaged mobile services, identity, signer and native playback libraries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,7 +53,7 @@ jobs:
         run: |
           gh release download v1.0.0-rc.3.1 --pattern '*-arm64-v8a.apk' --dir build/signer-reference
           python3 scripts/mobile_parity.py
-          python3 scripts/verify_apk_services.py --properties local.properties --apk-dir app/build/outputs/apk/mobile/release
+          python3 scripts/verify_apk_services.py --signed-registrations --properties local.properties --apk-dir app/build/outputs/apk/mobile/release
           python3 scripts/verify_cs3_runtime.py app/build/outputs/apk/mobile/release/app-mobile-universal-release.apk
           python3 - <<'PY'
           import os, shutil, sys

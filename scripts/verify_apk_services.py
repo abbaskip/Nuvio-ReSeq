@@ -118,12 +118,32 @@ def verify_backend(apks: list[Path], values: dict[str, str], forbidden: list[str
     return result
 
 
+def approved_registrations(universal):
+    approved = json.loads((Path(__file__).resolve().parents[1] /
+                           "automation/release-tracker-fingerprints.json").read_text())
+    if set(approved) != {"TRAKT_CLIENT_ID", "SIMKL_V2_CLIENT_ID", "MDBLIST_CLIENT_ID"}:
+        raise ValueError("Expected all three approved tracker fingerprints")
+    with zipfile.ZipFile(universal) as archive:
+        required = {digest: name for name, digest in approved.items()}
+        found = {}
+        for entry in archive.namelist():
+            if entry.startswith("classes") and entry.endswith(".dex"):
+                for literal in dex_strings(archive.read(entry)):
+                    name = required.get(hashlib.sha256(literal.encode()).hexdigest())
+                    if name:
+                        found[name] = literal
+        if found.keys() != approved.keys():
+            raise ValueError("Signed APK does not carry every approved tracker registration")
+    return found
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--properties", type=Path, required=True)
     parser.add_argument("--apk-dir", type=Path, required=True)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--backend-only", action="store_true")
+    parser.add_argument("--signed-registrations", action="store_true")
     args = parser.parse_args()
     forbidden = [os.environ.get("RESEQ_FORBIDDEN_TMDB_KEY", "")]
     if os.environ.get("APP_CONFIG"):
@@ -137,6 +157,9 @@ if __name__ == "__main__":
         values["MDBLIST_CLIENT_ID"] = os.environ["RESEQ_MDBLIST_CLIENT_ID"]
     if os.environ.get("RESEQ_SIMKL_V2_CLIENT_ID"):
         values["SIMKL_V2_CLIENT_ID"] = os.environ["RESEQ_SIMKL_V2_CLIENT_ID"]
+    if args.signed_registrations:
+        universal, = [apk for apk in apks if "universal" in apk.name]
+        values.update(approved_registrations(universal))
     results = verify_backend(apks, values, forbidden) if args.backend_only else verify(apks, values, forbidden)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,85 @@
+"""Transfer locally signed release inputs to the ordinary CI verification jobs."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from verify_apk_services import approved_registrations
+from prepare_release_apks import ABIS, verify_source_revision
+
+
+def gh(*args):
+    return subprocess.check_output(["gh", *args], text=True).strip()
+
+
+def input_files(flavor):
+    build = Path("app/build")
+    variant = flavor + "Release"
+    cap = variant[0].upper() + variant[1:]
+    apk_dir = build / "outputs/apk" / flavor / "release"
+    files = [apk_dir / f"app-{flavor}-{abi}-release.apk" for abi in ("universal", *ABIS)]
+    files += [apk_dir / "output-metadata.json",
+              build / f"intermediates/merged_art_profile/{variant}/merge{cap}ArtProfile/baseline-prof.txt"]
+    if flavor == "full":
+        files.append(build / f"outputs/mapping/{variant}/mapping.txt")
+    else:
+        files.append(build / f"intermediates/merged_manifests/{variant}/process{cap}Manifest/universal/AndroidManifest.xml")
+    return files
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def transfer(action, flavor):
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    tag = f"build-inputs-{flavor}-{head}"
+    repo = ["--repo", "abbaskip/Nuvio-ReSeq"]
+    files = input_files(flavor)
+    apks = [p for p in files if p.suffix == ".apk"]
+    with tempfile.TemporaryDirectory() as temp:
+        manifest = Path(temp) / "inputs.json"
+        if action == "stage":
+            verify_source_revision(apks, head)
+            ids = approved_registrations(apks[0])
+            for path in files:
+                if path.suffix != ".apk":
+                    data = path.read_bytes()
+                    if any(value.encode() in data for value in ids.values()):
+                        raise ValueError(f"Tracker registration outside APK: {path.name}")
+            manifest.write_text(json.dumps({p.name: digest(p) for p in files}), encoding="utf-8")
+            # Draft only. Final tags, releases and channels belong to the release workflows.
+            gh("release", "create", tag, *repo, "--draft", "--target", head, "--title", tag,
+               "--notes", "Private signed inputs for release verification.", *map(str, files), str(manifest))
+        else:
+            release = json.loads(gh("release", "view", tag, *repo, "--json", "isDraft,targetCommitish,assets"))
+            names = {p.name for p in files}
+            if not release["isDraft"] or release["targetCommitish"] != head or {
+                    a["name"] for a in release["assets"]} != names | {manifest.name}:
+                raise ValueError("Staging release must be a complete draft for this exact commit")
+            gh("release", "download", tag, *repo, "--dir", temp)
+            saved = json.loads(manifest.read_text())
+            if set(saved) != names:
+                raise ValueError("Incomplete checksum manifest")
+            for path in files:
+                source = Path(temp) / path.name
+                if digest(source) != saved[path.name]:
+                    raise ValueError(f"Staged file differs: {path.name}")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(source), path)
+            metadata = json.loads((apks[0].parent / "output-metadata.json").read_text())
+            if {e["outputFile"] for e in metadata["elements"]} != {p.name for p in apks}:
+                raise ValueError("Gradle metadata must reference exactly the verified input APKs")
+            verify_source_revision(apks, head)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["stage", "restore"])
+    parser.add_argument("flavor", choices=["full", "mobile"])
+    args = parser.parse_args()
+    transfer(args.action, args.flavor)

@@ -123,3 +123,5 @@ For optional Google Drive support, enable the Drive API and create a **TVs and L
 Nuvio ReSeq is maintained by [abbaskip](https://github.com/abbaskip). It is based on [Nuvio by Tapframe and contributors](https://github.com/NuvioMedia/NuvioTV), whose work makes this fork possible. Substantial Live TV, EPG, playback, Sports Hub and related code is incorporated and adapted from [Nuvio + IPTV by homelessbrian and contributors](https://github.com/homelessbrian/NuvioPlusIPTV); see [the incorporation and modification notice](NOTICE-IPTV.md). Personal-rating API behaviour was also adapted from [Nuvio Mobile Enhanced](https://github.com/luqmanfadlli/NuvioMobile-Enhanced), using ReSeq’s existing authenticated tracker clients. ReSeq is not an official release of, or endorsed by, these projects.
 
 Source code is distributed under the [GNU General Public License v3.0](LICENSE). Existing third-party notices and in-app licences are retained. TheTVDB, TMDB, Trakt, Simkl, MDBList and other services retain their respective names, data rights and terms; their use does not imply endorsement.
+
+Nuvio ReSeq uses Trakt but is not endorsed or certified by Trakt.

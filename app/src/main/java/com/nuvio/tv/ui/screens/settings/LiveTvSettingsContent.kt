@@ -99,6 +99,24 @@ internal enum class LiveTvPage(val title: String, val subtitle: String, val tab:
 
 private val LIVE_TABS = listOf(LiveTvPage.MAIN, LiveTvPage.GUIDE, LiveTvPage.PLAYBACK, LiveTvPage.ON_DEMAND, LiveTvPage.INTEGRATION)
 
+@Composable
+private fun OverlayModeSettings(settings: LiveTvSettings, update: ((LiveTvSettings) -> LiveTvSettings) -> Unit) {
+    SettingsToggleRow(
+        "Overlay Mode",
+        "Left while watching shows channels and schedules over the video. Off: Left goes back to the guide.",
+        settings.overlayMode,
+        { update { it.copy(overlayMode = !it.overlayMode) } }
+    )
+    if (settings.overlayMode) {
+        SettingsToggleRow(
+            "Keep Channel List Open When Switching",
+            "OK plays the highlighted channel. Press OK on the playing channel or Back to close the list.",
+            settings.keepChannelListOpen,
+            { update { it.copy(keepChannelListOpen = !it.keepChannelListOpen) } }
+        )
+    }
+}
+
 /** The row of tabs across the top of Live TV settings; moving onto one shows it. */
 @Composable
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -679,6 +697,7 @@ internal fun LiveTvSettingsContent(
                     onToggle = { toggle("layout") },
                     focusFirst = firstFocus(LiveTvPage.GUIDE)
                 ) {
+                    OverlayModeSettings(s, ::update)
                     SubHeading("Top of the Guide")
                     SettingsToggleRow(
                         "Show Info Panel",
@@ -954,12 +973,7 @@ internal fun LiveTvSettingsContent(
                         s.browseByChannelName,
                         { update { it.copy(browseByChannelName = !it.browseByChannelName) } }
                     )
-                    SettingsToggleRow(
-                        "Overlay Mode",
-                        "Left while watching shows channels and schedules over the video. Off: Left goes back to the guide.",
-                        s.overlayMode,
-                        { update { it.copy(overlayMode = !it.overlayMode) } }
-                    )
+                    if (page == LiveTvPage.PLAYBACK) OverlayModeSettings(s, ::update)
                     SettingsActionRow(
                         title = "Channel Up / Down Moves Within",
                         subtitle = "Which channels Up and Down (or CH+ and CH−) step through while watching",

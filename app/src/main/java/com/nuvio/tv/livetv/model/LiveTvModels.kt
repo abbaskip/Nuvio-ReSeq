@@ -312,6 +312,7 @@ data class LiveTvSettings(
     val sequentialNumbers: Boolean = false,
     /** Left while watching opens overlay mode; off: Left returns to the guide's group list. */
     val overlayMode: Boolean = true,
+    val keepChannelListOpen: Boolean = false,
     /** Open Live TV instead of Nuvio's home screen when the app starts (older setting). */
     val startOnLiveTv: Boolean = false,
     /** The page Nuvio opens on: HOME, LIVE_TV, ON_DEMAND, SEARCH, LIBRARY or DISCOVER. */

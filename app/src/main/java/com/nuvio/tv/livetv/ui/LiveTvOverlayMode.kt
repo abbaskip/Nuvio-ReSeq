@@ -287,9 +287,10 @@ private fun OverlayModeContent(
                             level = OverlayLevel.GROUPS
                         }
                         e.key == Key.DirectionRight -> focusedChannel?.let { openSchedule(it) }
-                        isOk -> focusedChannel?.let { ch ->
-                            if (ch.key != playback.channelKey) viewModel.preview(ch)
-                            onClose()
+                        isOk && e.nativeKeyEvent.repeatCount == 0 -> focusedChannel?.let { ch ->
+                            val switching = ch.key != playback.channelKey
+                            if (switching) viewModel.preview(ch)
+                            if (!switching || !settings.keepChannelListOpen) onClose()
                         }
                         e.key == Key.Back -> onClose()
                     }

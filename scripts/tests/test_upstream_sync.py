@@ -9,6 +9,13 @@ import upstream_sync as sync
 
 
 class UpstreamSyncSafetyTest(unittest.TestCase):
+    def test_inventory_refresh_rejects_rewritten_upstream_before_modifying_run(self):
+        run = {"worktree": ".", "upstream": "old", "commits": []}
+        with patch.object(sync, "git", side_effect=["", "", "new"]), patch.object(sync, "ancestor", return_value=False):
+            with self.assertRaisesRegex(RuntimeError, "diverged"):
+                sync.refresh_inventory(run)
+        self.assertEqual(run, {"worktree": ".", "upstream": "old", "commits": []})
+
     def test_inventory_preserves_settled_implementations_and_reopens_changed_holds(self):
         tree = {"adapter": "new"}
         for settled in ("integrated", "equivalent", "replaced"):

@@ -8,6 +8,8 @@ Merge independent improvements. For overlapping features, compare user experienc
 
 Record integrated, replaced, equivalent, declined or awaiting me. Identify adaptations, capabilities carried forward and improvements borrowed, with code evidence and regression tests. An unfinished engineering comparison remains open. Preserve earlier decisions and evidence. Group related commits in the report while recording provenance per commit. Report only new merges, replacements and carryovers, adaptations, borrowed improvements, declines with reasons, and open maintainer choices with benefit and size. Omit settled items.
 
+For a resumed run, use `refresh-inventory --run RUN` to incorporate newer upstream commits under the same lock and release base.
+
 During engineering run targeted tests for changed code and each adaptation. Settle dependent merge, documentation, refactor, test and compile-only commits together using `review --related SHA` for each related SHA, after checking for distinct behaviour and merge resolutions. Record the feature, shared reason and adapted paths. On the final commit only, run the full TV and mobile suites once. Archive validation with the signed APKs and promote those exact verified artifacts after approval. Automated coverage is sufficient. Physical testing and profiling require an explicit request.
 
 For CI runner, SDK or emulator-setup failures, record the job and attempt links. Stop after two infrastructure failures for the same job and report the failing step. Do not reset the count by relabelling, redispatching on a different harness branch or submitting a fresh run. Investigate application assertions separately.

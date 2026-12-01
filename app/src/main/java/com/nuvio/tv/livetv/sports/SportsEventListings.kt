@@ -19,7 +19,7 @@ internal object SportsEventListings {
     private val listingPrefix = Regex("""^(?:live |women s |womens |men s |mens )+""")
 
     /** A live talk show, a replay and a channel currently on air are not live competitions. */
-    fun liveCompetition(p: com.nuvio.tv.livetv.model.EpgProgram): Boolean {
+    fun liveCompetition(p: com.nuvio.tv.livetv.model.EpgProgram, requireLiveLabel: Boolean = true): Boolean {
         val title = SportsCatalog.norm(p.title.replace("@", " vs "))
         val description = SportsCatalog.norm(p.description.orEmpty())
         if (companionShow.containsMatchIn(title) || companionShow.containsMatchIn(description.take(45)) ||
@@ -28,7 +28,7 @@ internal object SportsEventListings {
             recorded.containsMatchIn(title) || recorded.containsMatchIn(description)) return false
         val live = SportsCatalog.hasWord(title, "live") || description.trimStart().startsWith("live ") ||
             SportsCatalog.hasWord(description, "live coverage") || SportsCatalog.hasWord(description, "live action")
-        if (!live) return false
+        if (requireLiveLabel && !live) return false
         if (competition.containsMatchIn(title + description)) return true
         val pairing = title.substringAfter("live ").trim()
         if (" at " in pairing && !pairing.startsWith("at ") && !pairing.startsWith("coverage at ")) return true

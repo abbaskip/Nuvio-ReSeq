@@ -76,19 +76,30 @@ internal object SportsCurrentGuide {
     }
 
     /** A programme match is evidence; sharing only a broadcaster is not. Keep ambiguous airings unlinked. */
-    fun withFixtures(airings: List<SportsEvent>, fixtures: List<SportsEvent>,
-        matches: Map<String, List<ChannelMatch>>, now: Long): List<SportsEvent> {
+    fun confirmedFixtures(airings: List<SportsEvent>, fixtures: List<SportsEvent>,
+        matches: Map<String, List<ChannelMatch>>, now: Long): Map<String, SportsEvent> {
         val byProgramme = fixtures.asSequence().filter(::hasCurrentStatus)
             .flatMap { fixture -> matches[fixture.id].orEmpty().asSequence().filter { match ->
                 match.sure && match.program?.let { it.startMs <= now && now < it.stopMs } == true
             }.map { match -> (match.channel.key to match.program!!) to (fixture to match.score) } }
             .groupBy({ it.first }, { it.second })
+        if (byProgramme.isEmpty()) return emptyMap()
+        return buildMap {
+            for (airing in airings) {
+                if (airing.isReplay) continue
+                val candidates = airing.guideHits.flatMap { byProgramme[it].orEmpty() }
+                val strongest = candidates.maxOfOrNull { it.second } ?: continue
+                val fixture = candidates.filter { it.second == strongest }.distinctBy { it.first.id }.singleOrNull()
+                if (fixture != null) put(airing.id, fixture.first)
+            }
+        }
+    }
+
+    fun withFixtures(airings: List<SportsEvent>, fixtures: List<SportsEvent>,
+        matches: Map<String, List<ChannelMatch>>, now: Long): List<SportsEvent> {
+        val confirmed = confirmedFixtures(airings, fixtures, matches, now)
         return airings.map { airing ->
-            if (airing.isReplay) return@map airing
-            val candidates = airing.guideHits.flatMap { byProgramme[it].orEmpty() }
-                .groupBy { it.first.id }.map { (_, same) -> same.maxBy { it.second } }
-            val strongest = candidates.maxOfOrNull { it.second }
-            val fixture = candidates.filter { it.second == strongest }.singleOrNull()?.first ?: return@map airing
+            val fixture = confirmed[airing.id] ?: return@map airing
             // Programme IDs/times and GUIDE provenance remain stable for TV Now, picks and reminders.
             airing.copy(leagueId = fixture.leagueId, title = fixture.title, subtitle = fixture.subtitle,
                 status = fixture.status, away = fixture.away, home = fixture.home, espnId = fixture.espnId,

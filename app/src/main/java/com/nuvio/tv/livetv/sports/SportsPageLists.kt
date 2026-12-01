@@ -20,6 +20,7 @@ internal data class SportsPageFilters(
 internal class SportsDisplayFeed(rawEvents: List<SportsEvent>, rawKnown: List<SportsEvent>, val now: Long) {
     val events = SportsEventListings.display(rawEvents, now)
     val known = if (rawKnown === rawEvents) events else SportsEventListings.display(rawKnown, now)
+    val cricket by lazy { CurrentCricketBroadcasts(known, now) }
 }
 
 internal class SportsPageLists(
@@ -39,7 +40,7 @@ internal class SportsPageLists(
 ) {
     companion object {
         fun build(request: SportsPageRequest, filters: SportsPageFilters,
-            feed: SportsDisplayFeed, matches: Map<String, List<ChannelMatch>>,
+            feed: SportsDisplayFeed, rawMatches: Map<String, List<ChannelMatch>>,
             start: Long, end: Long, hasChannels: Boolean, matched: Boolean, playingKey: String?): SportsPageLists {
             val events = feed.events
             val known = feed.known
@@ -47,6 +48,8 @@ internal class SportsPageLists(
             val (settings, follows, active, sports) = filters
             val chip = filters.chip(request.chip)
             val mine = { event: SportsEvent -> isMine(event, follows) }
+            val coverage = feed.cricket.resolve(rawMatches, settings)
+            val matches = coverage.channels
             val fixtures = SportsEventListings.allEvents(known, start, end, now)
                 .filter { it.leagueId in active || mine(it) }
             val dayEvents = SportsEventListings.onMyChannels(fixtures, matches, settings.onlyOnMyChannels && hasChannels, matched, now, mine)
@@ -54,7 +57,7 @@ internal class SportsPageLists(
                 SportsCurrentGuide.fixtures(events).filter { it.leagueId in active }, matches, now).filter { it.leagueId in active }
                 else dayEvents
             val sport = sports.firstOrNull { CHIP_SPORT + it.name == chip }
-            val teams = if (chip == CHIP_MINE || sport != null) SportsRows.build(known, follows, now, sport, mine) else null
+            val teams = if (chip == CHIP_MINE || sport != null) SportsRows.build(known, follows, now, sport, coverage.fixtureByAiring, mine) else null
             val opened = request.openId?.let { id -> known.firstOrNull { it.id == id } }?.let { event ->
                 if (event.source == EventSource.GUIDE)
                     SportsCurrentGuide.withFixtures(listOf(event), SportsCurrentGuide.fixtures(known), matches, now).single()

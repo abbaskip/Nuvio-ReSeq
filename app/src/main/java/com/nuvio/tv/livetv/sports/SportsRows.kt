@@ -72,9 +72,10 @@ internal object SportsRows {
      * The rows; with [sport], only that sport's: its teams, its leagues and its games ("Football"
      * from the top bar shows Arsenal, England and the Premier League, not the NFL).
      */
-    fun build(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport? = null, isMine: (SportsEvent) -> Boolean): MyTeamsPage {
+    fun build(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport? = null,
+        fixtureByAiring: Map<String, SportsEvent> = emptyMap(), isMine: (SportsEvent) -> Boolean): MyTeamsPage {
         val consolidated = SportsCompetitions.follows(follows)
-        if (consolidated != follows) return build(known, consolidated, now, sport, isMine)
+        if (consolidated != follows) return build(known, consolidated, now, sport, fixtureByAiring, isMine)
         if (sport != null) {
             fun of(id: String) = SportsCatalog.league(id)?.sport == sport
             val f = follows.copy(
@@ -83,14 +84,17 @@ internal object SportsRows {
                 pins = follows.pins.filter { of(it) },
                 words = emptyList()
             )
-            return build(known.filter { of(it.leagueId) }, f, now, null, isMine)
+            return build(known.filter { of(it.leagueId) }, f, now, null, fixtureByAiring, isMine)
         }
+        // Apply follows to the original airing first (including keyword follows and saved reminders).
+        fun List<SportsEvent>.asFixtures(): List<SportsEvent> = if (fixtureByAiring.isEmpty()) this else
+            map { fixtureByAiring[it.id] ?: it }.distinctBy { it.id }
         val rows = ArrayList<SportsRow>()
 
         // ---- Live & Upcoming: everything you follow, on now or in the next week
-        val soon = known.filter { ev ->
-            isMine(ev) && (updatingCurrent(ev, now) || ev.state == GameState.LIVE || ongoingCricket(ev, now) ||
-                (ev.state == GameState.PRE && ev.startMs in (now - 3 * HOUR)..(now + 8 * DAY)))
+        val soon = known.filter(isMine).asFixtures().filter { ev ->
+            updatingCurrent(ev, now) || ev.state == GameState.LIVE || ongoingCricket(ev, now) ||
+                (ev.state == GameState.PRE && ev.startMs in (now - 3 * HOUR)..(now + 8 * DAY))
         }.sortedWith(compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }.thenBy { it.startMs })
         val fixtures = soon.filter { it.source != EventSource.GUIDE }
         val shows = soon.filter { it.source == EventSource.GUIDE }.take(24)
@@ -99,7 +103,7 @@ internal object SportsRows {
 
         // ---- a row per team or country
         for (t in follows.teams) {
-            val games = known.filter(t::playsIn)
+            val games = known.filter(t::playsIn).asFixtures()
             rows += timeline("t:${t.key}", t.name, SportsRow.Kind.TEAM, games, now, team = t)
         }
 
@@ -107,7 +111,7 @@ internal object SportsRows {
         val leagueIds = LinkedHashSet<String>().apply { addAll(follows.pins); addAll(follows.leagues) }
         for (id in leagueIds) {
             val l = SportsCatalog.league(id) ?: continue
-            val all = known.filter { SportsTaxonomy.includesLeague(id, it.leagueId) }
+            val all = known.filter { SportsTaxonomy.includesLeague(id, it.leagueId) }.asFixtures()
             // This week (with the last two days' results); a league between rounds: its next games.
             // The last couple of days' results, then every game ahead we have (up to five weeks;
             // capped so a busy league like MLB stays a row you can get through).
@@ -121,7 +125,7 @@ internal object SportsRows {
 
         // ---- names you follow
         for (w in follows.words) {
-            val games = known.filter { it.word.equals(w, ignoreCase = true) }
+            val games = known.filter { it.word.equals(w, ignoreCase = true) }.asFixtures()
             if (games.isEmpty()) continue
             rows += timeline("w:$w", "“$w”", SportsRow.Kind.WORD, games, now)
         }

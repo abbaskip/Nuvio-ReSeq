@@ -119,7 +119,9 @@ internal object CalendarTestMatches {
             val hits = air.guideHits.map { (_, p) ->
                 val text = SportsTaxonomy.normalize(p.title + " " + p.description.orEmpty())
                 val dayOfTest = dayNumber.find(text)?.groupValues?.get(1)?.toInt() ?: return null
-                if (otherFormat.containsMatchIn(text) || otherSquad.containsMatchIn(text)) return null
+                // A generic title can still name the opponents in its description. Only the
+                // named matcher may assign that programme, even when another Test fits its day.
+                if (pairing.containsMatchIn(text) || otherFormat.containsMatchIn(text) || otherSquad.containsMatchIn(text)) return null
                 val squad = if (league.women || women.containsMatchIn(text)) "women" else "open"
                 val n = number(text)
                 val possible = entries.filter { day in it.first..it.last && it.match.squad == squad &&

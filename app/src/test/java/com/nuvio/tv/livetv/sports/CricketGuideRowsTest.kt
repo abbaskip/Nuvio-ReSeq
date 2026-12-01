@@ -77,10 +77,11 @@ class CricketGuideRowsTest {
             home = side("England", "ENG", true), away = side("Australia", "AUS", false))
         val wrongDay = listing("wrong-day", "Test Cricket", "2nd Test, Day 3.")
         val wrongNumber = listing("wrong-test", "New Zealand vs India 1st Test", "Day 5")
+        val differentTeams = listing("other-coverage", "Test Cricket", "England vs Australia, 2nd Test, Day 5.")
         fun linked(official: List<SportsEvent>, airs: List<SportsEvent>, settings: SportsSettings = SportsSettings()) =
             CurrentCricketBroadcasts(official + airs, now).resolve(airs.associate { it.id to listOf(channel(it)) }, settings).fixtureByAiring
         assertTrue(linked(listOf(fixture), listOf(generic)).isEmpty())
-        assertEquals(setOf(ss.id), linked(listOf(fixture), listOf(ss, wrongDay, wrongNumber)).keys)
+        assertEquals(setOf(ss.id), linked(listOf(fixture), listOf(ss, wrongDay, wrongNumber, differentTeams)).keys)
         assertEquals(setOf(ss.id), linked(listOf(fixture, other), listOf(ss, generic)).keys)
         assertTrue(linked(listOf(fixture), listOf(ss), SportsSettings(blocked = setOf("nz-ind|SS"))).isEmpty())
     }

@@ -9,20 +9,28 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          persist-credentials: false
+      - id: source
+        run: echo "revision=$(jq -er .commit native/usenet/engine-source.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
           repository: NuvioMedia/nuvio-usenet-engine
-          ref: 1f64198502f8455da0a2f885f1b58e43b5c3a3da
+          ref: ${{ steps.source.outputs.revision }}
+          path: engine
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version-file: engine/go.mod
           cache: false
       - name: Prepare dependencies and record the source revision
         run: |
-          test "$(git rev-parse HEAD)" = 1f64198502f8455da0a2f885f1b58e43b5c3a3da
-          curl --fail --silent --show-error --location https://raw.githubusercontent.com/abbaskip/Nuvio-ReSeq/6aa54a3c9ceed6489a3923178a636df7834f3175/native/usenet/tests/retained_readers_test.go --output internal/engine/reseq_retained_readers_test.go
-          echo 'c36aba75cacc421663f53729c02de1b7f5adc5740d36d2ea22374748509bce12  internal/engine/reseq_retained_readers_test.go' | sha256sum --check -
+          python3 native/usenet/scripts/check_prebuilts.py
+          git -C engine apply ../native/usenet/reseq-compatibility.patch
+          cp native/usenet/tests/retained_readers_test.go engine/internal/engine/reseq_retained_readers_test.go
+          cd engine
           go mod download
       - name: Run the engine and provider-pool suites with race detection
+        working-directory: engine
         env:
           GOPROXY: "off"
           GOTOOLCHAIN: local

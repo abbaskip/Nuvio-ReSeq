@@ -63,8 +63,9 @@ jobs:
       - name: Prepare the TV image on a clean hosted runner
         run: |
           test -x "$ANDROID_HOME/emulator/emulator" || sdkmanager emulator
-          for attempt in 1 2 3; do
+          for attempt in 1 2; do
             sdkmanager 'system-images;android-34;android-tv;x86' && break
+            [[ "$attempt" == 1 ]] || exit 1
             sleep 10
           done
           test -s "$ANDROID_HOME/system-images/android-34/android-tv/x86/system.img"
@@ -82,7 +83,7 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx reseqfixture
       - name: Run packaged native playback and source settings
         run: |
-          "$ANDROID_HOME/emulator/emulator" -avd reseqfixture -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd reseqfixture -port 5554 -http-proxy http://127.0.0.1:9 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
           guest=$!
           trap 'kill "$guest" 2>/dev/null || true' EXIT
           serial=emulator-5554
@@ -94,7 +95,7 @@ jobs:
           adb -s "$serial" get-state
           [[ "$(adb -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
           adb -s "$serial" shell svc wifi disable
-          adb -s "$serial" shell svc data disable
+          adb -s "$serial" shell cmd connectivity airplane-mode enable
           adb -s "$serial" shell settings put global window_animation_scale 0
           adb -s "$serial" shell settings put global transition_animation_scale 0
           adb -s "$serial" shell settings put global animator_duration_scale 0

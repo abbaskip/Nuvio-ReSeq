@@ -160,6 +160,7 @@ private fun OverlayModeContent(
     var rowIndex by remember { mutableIntStateOf(0) }
     var dateIndex by remember { mutableIntStateOf(0) }
     var activity by remember { mutableIntStateOf(0) }
+    var closeOnOkUp by remember { mutableStateOf(false) }
     var futurePrompt by remember { mutableStateOf<Pair<LiveChannel, EpgProgram>?>(null) }
     val focus = remember { FocusRequester() }
 
@@ -271,12 +272,16 @@ private fun OverlayModeContent(
             .fillMaxSize()
             .focusRequester(focus)
             .onPreviewKeyEvent { e ->
+                val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 if (e.type != KeyEventType.KeyDown) {
-                    val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+                    // Consume the release here so the player doesn't open its info panel.
+                    if (isOk && closeOnOkUp) {
+                        closeOnOkUp = false
+                        onClose()
+                    }
                     return@onPreviewKeyEvent isOk || e.key == Key.Back
                 }
                 activity++
-                val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 when (level) {
                     OverlayLevel.CHANNELS -> when {
                         e.key == Key.DirectionUp -> highlightChannel((chIndex - 1).let { if (it < 0) channels.lastIndex else it }.coerceAtLeast(0))
@@ -296,7 +301,7 @@ private fun OverlayModeContent(
                         isOk && e.nativeKeyEvent.repeatCount == 0 -> focusedChannel?.let { ch ->
                             val switching = ch.key != playback.channelKey
                             if (switching) viewModel.preview(ch)
-                            if (!switching || !settings.keepChannelListOpen) onClose()
+                            closeOnOkUp = !switching || !settings.keepChannelListOpen
                         }
                         e.key == Key.Back -> onClose()
                     }

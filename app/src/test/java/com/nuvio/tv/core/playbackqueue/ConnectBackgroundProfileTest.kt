@@ -15,9 +15,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [28])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class ConnectBackgroundProfileTest {
     @Test fun closingTheActivityRetainsOnlyTheConnectedUnlockedScope() = runBlocking {
         val owner = QueueScope("issuer", "account", 2)

@@ -113,9 +113,12 @@ object CwMembershipReducer {
     }
 
     fun progress(state: CwProjection, updates: List<WatchProgress>, seeds: Boolean = false): CwProjection {
+        if (updates.isEmpty()) return state
         val members = state.members.toMutableMap()
         val removals = state.removals.toMutableMap()
         val completed = state.completed.toMutableMap()
+        // Each published projection owns its history. Copy each changed series once per batch.
+        val changedHistory = mutableMapOf<String, MutableMap<String, CwCompletion>>()
         updates.sortedBy { it.lastWatched }.forEach { p ->
             if (p.isBelowCwMinimum()) return@forEach
             if (p.isRevokedHistory(state.ignoredProgress)) return@forEach
@@ -124,8 +127,13 @@ object CwMembershipReducer {
                 val records = completed[p.contentId].orEmpty()
                 val record = CwCompletion(p.videoId, p.season, p.episode, p.tvdbContentIds,
                     p.tvdbWatchedIds, p.lastWatched, p.historyKey())
-                if (record.at >= (records[record.historyKey]?.at ?: Long.MIN_VALUE))
-                    completed[p.contentId] = records + (record.historyKey to record)
+                val previous = records[record.historyKey]
+                if (previous != record && (previous == null || record.at >= previous.at)) {
+                    val history = changedHistory.getOrPut(p.contentId) {
+                        records.toMutableMap().also { completed[p.contentId] = it }
+                    }
+                    history[record.historyKey] = record
+                }
             }
             val old = members[p.contentId]
             // A duplicate tracker notification cannot undo the verified presentation of this same pause.

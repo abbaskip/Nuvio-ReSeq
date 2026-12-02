@@ -14,6 +14,19 @@ class CwMembershipReducerTest {
     private fun offer(p: WatchProgress, episode: Int) = p.seriesChoice().copy(
         videoId = "${p.contentId}:1:$episode", season = 1, episode = episode, chooseEpisode = false)
 
+    @Test fun batchedHistoryIsIsolatedFromEarlierSnapshotsAndKeepsTheLatestWatchPerEpisode() {
+        val original = state(progress(episode = 1, time = 1000, complete = true))
+        val initialHistory = original.completed.getValue("show").toMap()
+        val watches = (2..250).map { progress(episode = it, time = 1000L + it, complete = true) }
+        val rewatch = watches.first().copy(lastWatched = 3000)
+        val input = listOf(rewatch) + watches.reversed() + watches
+        val refreshed = CwMembershipReducer.progress(original, input)
+        assertEquals(initialHistory, original.completed.getValue("show"))
+        assertEquals(250, refreshed.completed.getValue("show").size)
+        assertEquals(3000L, refreshed.completed.getValue("show").values.single { it.episode == 2 }.at)
+        assertSame(refreshed, CwMembershipReducer.progress(refreshed, input))
+    }
+
     @Test fun aDeviceWatchIdentityCannotBypassAnExistingPartialRemovalAcknowledgement() {
         val pause = progress().copy(source = WatchProgress.SOURCE_TRAKT_PLAYBACK, traktPlaybackId = 77,
             traktEpisodeId = 123, deviceWatchEventId = "own")

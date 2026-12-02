@@ -57,15 +57,28 @@ internal fun CachedInProgressItem.homeCard(committed: WatchProgress? = null) = C
     releaseInfo = releaseInfo, contentLanguage = contentLanguage, chooseEpisode = chooseEpisode)
 
 internal fun CachedNextUpItem.homeCard() = ContinueWatchingItem.NextUp(
-    info = NextUpInfo(contentId = contentId, contentType = contentType, name = name, poster = poster,
-        backdrop = backdrop, logo = logo, videoId = videoId, season = season, episode = episode,
-        episodeTitle = episodeTitle, episodeDescription = episodeDescription, thumbnail = thumbnail,
-        released = released, hasAired = hasAired, airDateLabel = airDateLabel, lastWatched = lastWatched,
-        latestSeriesActivity = latestSeriesActivity, imdbRating = if (ratingVisible) imdbRating else null,
-        genres = genres, releaseInfo = releaseInfo, sortTimestamp = sortTimestamp, releaseTimestamp = releaseTimestamp,
-        isReleaseAlert = isReleaseAlert, isNewSeasonRelease = isNewSeasonRelease, seedSeason = seedSeason,
-        seedEpisode = seedEpisode, tvdbEpisodeId = tvdbEpisodeId, tvdbContext = tvdbContext,
-        contentLanguage = contentLanguage, offeredEpisodeWatchedAt = offeredEpisodeWatchedAt), chooseEpisode = chooseEpisode)
+    info = nextUpInfo(imdbRating = imdbRating.takeIf { ratingVisible }), chooseEpisode = chooseEpisode)
+
+internal fun CachedNextUpItem.nextUpInfo(
+    imdbRating: Float? = this.imdbRating,
+    latestSeriesActivity: Long? = this.latestSeriesActivity,
+    releaseBadge: CachedReleaseBadge? = null
+) = NextUpInfo(
+    contentId = contentId, contentType = contentType, name = name, poster = poster,
+    backdrop = backdrop, logo = logo, videoId = videoId, season = season, episode = episode,
+    episodeTitle = episodeTitle, episodeDescription = episodeDescription, thumbnail = thumbnail,
+    released = released, hasAired = releaseBadge?.hasAired ?: hasAired, airDateLabel = airDateLabel, lastWatched = lastWatched,
+    latestSeriesActivity = latestSeriesActivity, imdbRating = imdbRating,
+    genres = genres, releaseInfo = releaseInfo,
+    sortTimestamp = when (releaseBadge?.isReleaseAlert) {
+        true -> releaseTimestamp ?: lastWatched
+        false -> lastWatched
+        null -> sortTimestamp
+    }, releaseTimestamp = releaseTimestamp,
+    isReleaseAlert = releaseBadge?.isReleaseAlert ?: isReleaseAlert,
+    isNewSeasonRelease = releaseBadge?.isNewSeasonRelease ?: isNewSeasonRelease, seedSeason = seedSeason,
+    seedEpisode = seedEpisode, tvdbEpisodeId = tvdbEpisodeId, tvdbContext = tvdbContext,
+    contentLanguage = contentLanguage, offeredEpisodeWatchedAt = offeredEpisodeWatchedAt)
 
 internal fun ContinueWatchingItem.InProgress.cachedCard(): CachedInProgressItem {
     val p = progress

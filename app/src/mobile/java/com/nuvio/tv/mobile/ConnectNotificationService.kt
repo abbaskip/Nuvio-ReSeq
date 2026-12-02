@@ -114,7 +114,14 @@ internal class ConnectNotificationService : Service() {
     companion object {
         private const val CHANNEL = "reseq_connect"
         private const val ID = 9542
-        fun start(context: Context) { ContextCompat.startForegroundService(context, Intent(context, ConnectNotificationService::class.java)) }
+        fun start(context: Context) {
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, ConnectNotificationService::class.java))
+            } catch (e: IllegalStateException) {
+                // Android can background the activity between its resume callback and this request.
+                android.util.Log.i("ReSeqConnect", "Media controls will retry when the phone app resumes", e)
+            }
+        }
     }
 }
 

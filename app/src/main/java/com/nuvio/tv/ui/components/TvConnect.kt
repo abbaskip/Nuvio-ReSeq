@@ -34,6 +34,7 @@ internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewMod
     val live: LiveTvViewModel = hiltViewModel()
     val channelIndex = remember(live, profile) { ConnectChannelIndex() }
     val activity = androidx.activity.compose.LocalActivity.current as? androidx.activity.ComponentActivity
+    val ambient = com.nuvio.tv.ui.screens.ambient.LocalAmbientIdleController.current
     LaunchedEffect(channelIndex) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             live.displayChannels.collect { channelIndex.prepare(it) }
@@ -43,6 +44,7 @@ internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewMod
         val handler = Handler(Looper.getMainLooper())
         val navigation = activity?.let { host ->
             TvNavigation(host, { receiver.enrollment.current()?.profile == profile.toString() && receiver.enrollment.approvalRequest.value == null }) {
+                ambient?.dismiss()
                 if (nav.currentDestination?.route != Screen.Home.route && !nav.popBackStack(Screen.Home.route, false)) {
                     nav.navigate(Screen.Home.route) { launchSingleTop = true }
                 }

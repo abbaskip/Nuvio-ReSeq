@@ -58,7 +58,13 @@ internal class TvNavigation(private val activity: ComponentActivity, private val
         val press = held ?: return
         held = null
         if (press.input.key == TvKey.HOME) {
-            if (!cancelled) home()
+            if (cancelled) return
+            if (press.view !== activity.window.decorView) {
+                val back = press.copy(input = press.input.copy(key = TvKey.BACK), repeats = 0)
+                event(back, KeyEvent.ACTION_DOWN)
+                event(back, KeyEvent.ACTION_UP)
+            }
+            home()
         } else event(press, KeyEvent.ACTION_UP, cancelled)
     }
 

@@ -33,7 +33,7 @@ jobs:
       - uses: ./.github/actions/gradle
       - name: Check both source revisions
         run: |
-          git merge-base --is-ancestor 8192f4dc2136e5be25432116ad6940436498edef HEAD
+          git merge-base --is-ancestor 30972c25382840f28f3615ec716b51472b7bf704 HEAD
           git merge-base --is-ancestor 2f2fb0f81ce089b70952eee8089dbae07c16d60d HEAD
       - name: Prepare the approved client service configuration
         env:

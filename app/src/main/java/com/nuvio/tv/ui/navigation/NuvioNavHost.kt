@@ -1400,8 +1400,7 @@ private fun PlaybackNavHost(
                         }
                     } else {
                         if (exitReason != null) {
-                            val detailEntry = navController.currentBackStack.value
-                                .lastOrNull { it.destination.route?.startsWith("detail/") == true }
+                            val detailEntry = runCatching { navController.getBackStackEntry(Screen.Detail.route) }.getOrNull()
                             if (detailEntry != null) {
                                 detailEntry.savedStateHandle["returnFocusSeason"] = null
                                 detailEntry.savedStateHandle["returnFocusEpisode"] = null

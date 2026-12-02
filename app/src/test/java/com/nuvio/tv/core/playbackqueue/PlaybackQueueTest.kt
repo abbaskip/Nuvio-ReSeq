@@ -12,15 +12,14 @@ class PlaybackQueueTest(private val remote: Boolean) {
 
     private fun dispatch(initial: PlaybackQueue, operation: RemoteOperation, action: QueueAction? = null): PlaybackQueue {
         var state = initial
-        val proof = VerifiedDirectory("https://fixture.invalid", "account", "profile", "tv",
-            setOf("tv", "phone"), setOf("phone"), 0L, 1000L, true)
+        val proof = ConnectIdentity("https://fixture.invalid", "account", "profile", "tv", setOf("phone"))
         val receiver = ConnectDestination({ state }, { change -> change(state).also { state = it } }, { proof }, { 1L },
             object : RemotePlayer {
                 override fun stop(instance: String) = error("unexpected stop")
                 override fun setPaused(instance: String, paused: Boolean) = error("unexpected pause")
                 override fun seek(instance: String, positionMs: Long) = error("unexpected seek")
             })
-        val session = requireNotNull(receiver.attach("phone", 1).session)
+        val session = requireNotNull(receiver.attach("phone", CONNECT_MAJOR).session)
         val request = RemoteCommand(session = session, epoch = receiver.epoch, id = PlaybackQueue.uuid(), operation = operation,
             action = action, revision = initial.queueRevision, instance = initial.current?.instance, stateRevision = initial.revision)
         val reply = receiver.command("phone", request)

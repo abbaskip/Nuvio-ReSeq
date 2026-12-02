@@ -5,6 +5,9 @@ import android.os.Looper
 import com.nuvio.tv.core.playbackqueue.RemotePlayback
 import com.nuvio.tv.core.playbackqueue.RemotePlayer
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
@@ -18,7 +21,16 @@ class QueuePlayerTransport @Inject constructor() {
         onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
     private data class Live(val id: String, val name: String, val row: com.nuvio.tv.core.playbackqueue.RemoteRow, val playing: Boolean, val stop: () -> Unit, val toggle: () -> Unit)
     @Volatile private var live: Live? = null
-    internal fun bind(controller: PlayerRuntimeController) { live = null; active = WeakReference(controller); changes.tryEmit(Unit) }
+    private var playbackChanges: kotlinx.coroutines.Job? = null
+    internal fun bind(controller: PlayerRuntimeController) {
+        playbackChanges?.cancel()
+        live = null
+        active = WeakReference(controller)
+        playbackChanges = controller.scope.launch {
+            controller.uiState.map { it.isPlaying }.distinctUntilChanged().collect { changes.tryEmit(Unit) }
+        }
+        changes.tryEmit(Unit)
+    }
     internal fun live(id: String, name: String, row: com.nuvio.tv.core.playbackqueue.RemoteRow, playing: Boolean, stop: () -> Unit, toggle: () -> Unit) {
         live = Live(id, name, row, playing, stop, toggle)
         changes.tryEmit(Unit)
@@ -66,6 +78,7 @@ class QueuePlayerTransport @Inject constructor() {
             val timeline = it.playbackTimeline.value
             require(!timeline.isLive && timeline.duration > 0)
             it.onEvent(PlayerEvent.OnSeekTo(positionMs.coerceIn(0L, timeline.duration)), showPlaybackControls = false)
+            changes.tryEmit(Unit)
         }
     }
 

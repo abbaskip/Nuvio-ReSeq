@@ -33,6 +33,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
     private var request: Job? = null
     private var socket: Socket? = null
     private var commands: Channel<RemoteCommand>? = null
+    private var timeline: ControllerTimeline? = null
     private var generation = 0L
 
     init {
@@ -147,16 +148,19 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                         pinnedKey = peerKey
                         previousDirectory = directory
                         commands = channel
+                        timeline = ControllerTimeline(snapshot)
                         connection.value = AttachedTv(label, id, snapshot)
                         status.value = null
                     }
                     peer.soTimeout = 35_000
+                    val awaiting = java.util.concurrent.ConcurrentLinkedQueue<RemoteCommand>()
                     coroutineScope {
                         launch {
                             while (isActive) {
-                                val poll = if (connection.value?.state?.playback?.playing == true) 2_000L else 10_000L
+                                val poll = if (connection.value?.state?.playback?.playing == true) 1_000L else 10_000L
                                 val c = withTimeoutOrNull(poll) { channel.receive() } ?: command(RemoteOperation.HEARTBEAT) ?: break
                                 validate()
+                                awaiting.add(c)
                                 ConnectFrames.write(peer.outputStream, ConnectFrames.json.encodeToString(RemoteCommand.serializer(), c))
                             }
                         }
@@ -166,9 +170,14 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                             require(reply.result != "denied")
                             synchronized(this@ConnectController) {
                                 check(generation == expected)
-                                reply.snapshot?.takeIf { it.epoch == snapshot.epoch && it.offset == 0 }?.let { next ->
-                                    val old = connection.value
-                                    if (old != null && next.revision >= old.state.revision) connection.value = old.copy(state = next)
+                                val acknowledged = if (reply.result == "changed") null else awaiting.poll()
+                                val next = reply.snapshot?.takeIf { it.epoch == snapshot.epoch && it.offset == 0 }
+                                val tracker = timeline
+                                if (tracker != null) {
+                                    val shown = tracker.receive(acknowledged, reply.result, next) {
+                                        command(RemoteOperation.SNAPSHOT)?.takeIf { channel.trySend(it).isSuccess }
+                                    }
+                                    connection.value = connection.value?.copy(state = shown)
                                 }
                                 reply.snapshot?.takeIf { it.epoch == snapshot.epoch && it.offset > 0 }?.let { page.value = it }
                                 if (page.value?.queueRevision != connection.value?.state?.queueRevision) page.value = null
@@ -202,6 +211,17 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
             entry = entry, before = before)
     }
 
+    @Synchronized internal fun seekFromPhone(value: Long, relative: Boolean = false) {
+        val tv = connection.value ?: return
+        val playback = tv.state.playback
+        if (!playback.canSeek || playback.duration <= 0) return
+        val target = remoteSeekTarget(playback, value, relative)
+        val c = command(RemoteOperation.SEEK, position = target) ?: return
+        if (commands?.trySend(c)?.isSuccess == true) {
+            timeline?.let { connection.value = tv.copy(state = it.request(c)) }
+        } else status.value = "TV controls are unavailable."
+    }
+
     @Synchronized internal fun send(c: RemoteCommand?) {
         if (c == null || c.session != connection.value?.session || commands?.trySend(c)?.isSuccess != true) {
             status.value = "TV controls are unavailable."
@@ -211,6 +231,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
     @Synchronized fun disconnect() {
         enrollment.deny()
         generation++
+        timeline = null
         page.value = null
         connection.value = null
         commands?.cancel(); commands = null
@@ -218,5 +239,37 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
         val old = socket
         socket = null
         if (old != null) scope.launch { runCatching { old.close() } }
+    }
+}
+
+
+internal fun remoteSeekTarget(playback: RemotePlayback, value: Long, relative: Boolean): Long =
+    (if (relative) playback.position + value else value).coerceIn(0L, playback.duration)
+
+
+// All calls are serialized with the controller session. Only its latest outstanding seek is projected.
+internal class ControllerTimeline(private var confirmed: RemoteSnapshot) {
+    private var pending: RemoteCommand? = null
+
+    private fun displayed(): RemoteSnapshot {
+        val seek = pending ?: return confirmed
+        val position = seek.positionMs ?: return confirmed
+        return confirmed.copy(playback = confirmed.playback.copy(position = position))
+    }
+
+    fun request(seek: RemoteCommand): RemoteSnapshot {
+        pending = seek
+        return displayed()
+    }
+
+    fun receive(command: RemoteCommand?, result: String, next: RemoteSnapshot?, refresh: () -> RemoteCommand?): RemoteSnapshot {
+        if (next != null && next.revision >= confirmed.revision) confirmed = next
+        val seek = pending
+        if (seek != null && command?.id == seek.id) {
+            // Older TVs acknowledge seeks without sampling their player. Ask for its position immediately.
+            pending = if (result == "applied" && next == null) refresh()?.copy(positionMs = seek.positionMs) else null
+        }
+        if (pending?.instance != confirmed.instance || !confirmed.playback.canSeek) pending = null
+        return displayed()
     }
 }

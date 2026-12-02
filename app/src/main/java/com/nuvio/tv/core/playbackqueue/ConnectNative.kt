@@ -179,8 +179,7 @@ internal class NativeReceiver private constructor(
                     try {
                         do {
                             dirty.set(false)
-                            val next = destination.observe(session, fingerprint)
-                            send(next)
+                            val next = synchronized(output) { destination.observe(session, fingerprint).also(::send) }
                             if (next.result == "denied") { peer.close(); break }
                             queued.set(false)
                         } while (dirty.get() && queued.compareAndSet(false, true))
@@ -192,8 +191,7 @@ internal class NativeReceiver private constructor(
             while (!closed.get()) {
                 val command = ConnectFrames.json.decodeFromString<RemoteCommand>(ConnectFrames.read(input))
                 if (command.session != session) break
-                val result = destination.command(fingerprint, command)
-                send(result)
+                val result = synchronized(output) { destination.command(fingerprint, command).also(::send) }
                 if (result.result == "denied") break
             }
         } finally { if (session != null) { observers.remove(session); destination.disconnect(session) } }

@@ -117,7 +117,7 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                     var scrub by remember(tv.session, snapshot.instance) { mutableStateOf<Float?>(null) }
                     Slider(value = scrub ?: (p.position.toFloat() / p.duration.coerceAtLeast(1)).coerceIn(0f, 1f),
                         onValueChange = { scrub = it }, onValueChangeFinished = {
-                            scrub?.let { dispatch(RemoteOperation.SEEK, (it * p.duration).toLong()) }; scrub = null
+                            scrub?.let { controller.seekFromPhone((it * p.duration).toLong()) }; scrub = null
                         })
                     Label(playerTime(p.position) + " / " + playerTime(p.duration), small = true)
                 }
@@ -134,9 +134,9 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                     if (snapshot.instance != null) Action("Resume previous item") { dispatch(RemoteOperation.RESUME_PREVIOUS) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    if (p.canSeek) SeekThirty(false) { dispatch(RemoteOperation.SEEK, (p.position - 30000).coerceAtLeast(0)) }
+                    if (p.canSeek) SeekThirty(false) { controller.seekFromPhone(-30_000, relative = true) }
                     if (p.canPause) PlayerIcon(if (p.playing) "Pause" else "Play", if (p.playing) Icons.Default.Pause else Icons.Default.PlayArrow, true, playPause)
-                    if (p.canSeek) SeekThirty(true) { dispatch(RemoteOperation.SEEK, (p.position + 30000).coerceAtMost(p.duration)) }
+                    if (p.canSeek) SeekThirty(true) { controller.seekFromPhone(30_000, relative = true) }
                     if (next) PlayerIcon("Next in queue", Icons.Default.SkipNext) { dispatch(RemoteOperation.NEXT) }
                     if (snapshot.instance != null || snapshot.pending) PlayerIcon("Stop", Icons.Default.Stop) { dispatch(RemoteOperation.STOP) }
                 }

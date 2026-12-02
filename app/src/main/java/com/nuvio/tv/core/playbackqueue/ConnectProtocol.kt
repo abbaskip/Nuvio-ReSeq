@@ -3,7 +3,6 @@ package com.nuvio.tv.core.playbackqueue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.DataInputStream
-import java.io.DataOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.ByteBuffer
@@ -33,7 +32,8 @@ internal object ConnectFrames {
     fun write(output: OutputStream, frame: String) {
         val bytes = frame.toByteArray(Charsets.UTF_8)
         require(bytes.size in 1..MAX_BYTES)
-        DataOutputStream(output).run { writeInt(bytes.size); write(bytes); flush() }
+        output.write(ByteBuffer.allocate(Int.SIZE_BYTES + bytes.size).putInt(bytes.size).put(bytes).array())
+        output.flush()
     }
 }
 
@@ -192,7 +192,9 @@ internal class ConnectDestination(
         }
         val reply = RemoteReply(result, revision = after.revision)
         receipts[key] = Receipt(c, reply)
-        return reply
+        // A seek updates the TV timeline synchronously. Return that sample with its acknowledgment.
+        return if (c.operation in setOf(RemoteOperation.SEEK, RemoteOperation.SET_PAUSED, RemoteOperation.NEXT, RemoteOperation.TUNE))
+            reply.copy(snapshot = snapshot(after, 0)) else reply
     }
 
     private fun snapshot(q: PlaybackQueue, offset: Int) = RemoteSnapshot(epoch, q.revision, q.queueRevision,

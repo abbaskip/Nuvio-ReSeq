@@ -81,6 +81,47 @@ class FlickPickViewModelTest {
         assertNull(vm.takePick())
     }
 
+    @Test fun rankingDefersUnneededAliasLookupsAndRechecksHistoryBeforePlayback() = runTest(dispatcher) {
+        val entry = entry("tmdb:10")
+        entries.value = listOf(entry)
+        val vm = model()
+        runCurrent()
+        vm.mode(true)
+        runCurrent()
+        vm.list("mine")
+        val candidate = vm.rankingSample(1).single()
+        coVerify(exactly = 0) { aliases.tmdbToImdb(any(), any()) }
+        watched.value = setOf("tt10")
+        coEvery { aliases.tmdbToImdb(10, "movie") } returns "tt10"
+        vm.playRanked(candidate, 1)
+        advanceUntilIdle()
+        assertNull(vm.takePick())
+        assertTrue(vm.state.value.empty)
+        watched.value = emptySet()
+        vm.playRanked(candidate, 1)
+        advanceUntilIdle()
+        assertEquals("tt10", vm.takePick()?.first?.imdbId)
+    }
+
+    @Test fun rankingOnlySendsEligibleMoviesFromChosenListAndCapsTheSample() = runTest(dispatcher) {
+        watched.value = setOf("tt20")
+        entries.value = (1..22).map { entry("tt$it") } + entry("tt92", "other") + entry("tv", type = "series")
+        val cap = MovieRatingSystem.forRegion("AU", emptyMap())
+        coEvery { discovery.ratingSystem("AU") } returns cap
+        coEvery { discovery.allowsMovie(null, any(), any()) } answers { secondArg<String?>() != "tt3" }
+        val vm = model()
+        runCurrent()
+        vm.mode(true)
+        runCurrent()
+        vm.list("mine")
+        vm.configureRatings("AU")
+        vm.maximumRating("PG")
+        val ids = vm.rankingSample(1).map { it.id }.toSet()
+        assertEquals((1..22).filterNot { it == 3 || it == 20 }.map { "tt$it" }.toSet(), ids)
+        entries.value = (1..99).map { entry("tt$it") }
+        assertTrue(vm.rankingSample(1).size <= 24)
+    }
+
     @Test fun localLibraryWorksWithoutProviderTabsOrADiscoveryKey() = runTest(dispatcher) {
         tabs.value = emptyList()
         entries.value = listOf(entry("native:film").copy(listKeys = emptySet()))

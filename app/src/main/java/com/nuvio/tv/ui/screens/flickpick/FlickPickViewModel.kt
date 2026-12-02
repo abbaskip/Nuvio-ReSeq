@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.flickpick
 
+import com.nuvio.tv.core.gemini.MAX_CANDIDATES
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.profile.ProfileManager
@@ -220,12 +221,64 @@ internal class FlickPickViewModel @Inject constructor(
         }
     }
 
+    internal suspend fun rankingSample(owner: Int): List<MetaPreview> {
+        require(owner == activeProfile && owner == profiles.activeProfileId.value)
+        val input = state.value
+        val list = input.lists.firstOrNull { it.key == input.selectedList } ?: return emptyList()
+        val watched = history.observeWatchedMovieIds().first().mapTo(hashSetOf()) { it.removePrefix("imdb:") }
+        val hasTmdbHistory = watched.any { it.startsWith("tmdb:") }
+        val limit = input.maximumRating?.let { MovieAgeLimit(requireNotNull(input.ratingSystem), it) }
+        // A TMDB candidate only needs its IMDb alias during ranking if there are IMDb plays to exclude.
+        val checkImdb = watched.any { it.startsWith("tt") }
+        val sample = if (list.sources.isEmpty()) {
+            library.movieListItems(list.tab, owner).filterNot { it.hasWatchedId(watched) }.shuffled()
+                .take(MAX_CANDIDATES).mapNotNull { libraryPick(it.toMetaPreview(), watched, hasTmdbHistory, limit, it.tmdbId, it.imdbId, checkImdb) }
+        } else {
+            val sample = mutableListOf<MetaPreview>()
+            try {
+                homeLists.moviePages(list, maxRequests = 2).firstOrNull { page ->
+                    sample.addAll(page.take(MAX_CANDIDATES - sample.size))
+                    sample.size >= MAX_CANDIDATES
+                }
+            } catch (failure: java.io.IOException) {
+                if (sample.isEmpty()) throw failure
+            }
+            sample.distinctBy { it.id }.mapNotNull { libraryPick(it, watched, hasTmdbHistory, limit, resolveImdb = checkImdb) }
+        }
+        require(owner == profiles.activeProfileId.value && state.value.selectedList == list.key && state.value.maximumRating == input.maximumRating)
+        return sample
+    }
+
+    internal fun playRanked(movie: MetaPreview, owner: Int) {
+        if (state.value.busy || !isCurrentProfile(owner)) return
+        val input = state.value
+        val limit = input.maximumRating?.let { MovieAgeLimit(requireNotNull(input.ratingSystem), it) }
+        mutable.update { it.copy(busy = true, failure = null, empty = false) }
+        request = viewModelScope.launch {
+            try {
+                val watched = history.observeWatchedMovieIds().first().mapTo(hashSetOf()) { it.removePrefix("imdb:") }
+                val list = input.lists.firstOrNull { it.key == input.selectedList }
+                val entry = if (list != null && list.sources.isEmpty()) {
+                    library.movieListItems(list.tab, owner).firstOrNull { it.id == movie.id }
+                } else null
+                val pick = if (list == null || (list.sources.isEmpty() && (entry == null || entry.hasWatchedId(watched)))) null
+                    else libraryPick(movie, watched, watched.any { it.startsWith("tmdb:") }, limit, entry?.tmdbId, entry?.imdbId ?: movie.imdbId)
+                currentCoroutineContext().ensureActive()
+                if (isCurrentProfile(owner)) mutable.update { it.copy(pick = pick, empty = pick == null) }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { mutable.update { it.copy(failure = e.failure()) } }
+            finally { if (currentCoroutineContext()[Job]?.isActive == true) mutable.update { it.copy(busy = false) } }
+        }
+    }
+
+    internal fun isCurrentProfile(owner: Int) = profiles.activeProfileId.value == owner
+
     private suspend fun libraryPick(movie: MetaPreview, watched: Set<String>, hasTmdbHistory: Boolean, limit: MovieAgeLimit?,
-        tmdbId: Int? = null, imdbId: String? = movie.imdbId): MetaPreview? {
+        tmdbId: Int? = null, imdbId: String? = movie.imdbId, resolveImdb: Boolean = true): MetaPreview? {
         if (movie.id.removePrefix("imdb:") in watched) return null
         val tmdb = tmdbId ?: movie.id.takeIf { it.startsWith("tmdb:") }?.substringAfter(':')?.toIntOrNull()
         val imdb = imdbId?.removePrefix("imdb:") ?: movie.id.removePrefix("imdb:").takeIf { it.startsWith("tt") }
-            ?: tmdb?.let { libraryIds.tmdbToImdb(it, "movie") }
+            ?: tmdb?.takeIf { resolveImdb }?.let { libraryIds.tmdbToImdb(it, "movie") }
         if (imdb != null && imdb in watched) return null
         if (tmdb == null && imdb != null && hasTmdbHistory) {
             val resolved = libraryIds.imdbToTmdb(imdb, "movie")

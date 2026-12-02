@@ -94,6 +94,7 @@ fun AdvancedDiscoverScreen(
     onOpenTmdbSettings: () -> Unit,
     onNavigateToDetail: (String, String, String) -> Unit,
     onPlayPick: (MetaPreview, Int) -> Unit,
+    onCatalogMix: ((String, List<MetaPreview>) -> Unit)? = null,
     viewModel: AdvancedDiscoverViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -102,6 +103,13 @@ fun AdvancedDiscoverScreen(
         query.titleContains.isNotBlank() && query.validationError() == null && query.offersTitleRelevance(query.tmdbParameters())
     }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
+    var ask by remember { mutableStateOf(false) }
+    var interpreted by remember { mutableStateOf(false) }
+    if (ask) GeminiPrompt("Describe your discovery", "Replace the current filters with ones based on your request. Review them before showing results or picking a title.", "French thrillers under 100 minutes", { ask = false }) { service, question, owner ->
+        val filters = service.interpret(question, query, state.genres.associate { it.id to it.name }, owner)
+        viewModel.applyInterpretation(filters, owner)
+        interpreted = true
+    }
     var showSave by rememberSaveable { mutableStateOf(false) }
     var focusedIndex by rememberSaveable { mutableIntStateOf(0) }
     var pendingDetailReturn by rememberSaveable { mutableStateOf(false) }
@@ -193,6 +201,31 @@ fun AdvancedDiscoverScreen(
                             DiscoveryButton(stringResource(R.string.advanced_discover_saved), Modifier.weight(1f),
                                 icon = Icons.Default.Bookmark, onClick = { picker = "saved" })
                             DiscoveryButton(stringResource(R.string.advanced_discover_save), Modifier.weight(1f), onClick = { showSave = true })
+                        }
+                    }
+                    item {
+                        DiscoveryButton("In your own words", Modifier.fillMaxWidth(), onClick = { ask = true })
+                        if (interpreted && query != DiscoveryQuery()) {
+                            DiscoveryNote(buildList {
+                                add(if (query.television) "Series" else "Movies")
+                                addAll(state.genres.filter { it.id in query.genres }.map { it.name })
+                                addAll(state.genres.filter { it.id in query.excludedGenres }.map { "Exclude " + it.name })
+                                if (query.originalLanguage.isNotBlank()) add(query.originalLanguage)
+                                if (query.dateFrom.isNotBlank()) add("From " + query.dateFrom)
+                                if (query.dateTo.isNotBlank()) add("Through " + query.dateTo)
+                                if (query.runtimeFrom.isNotBlank()) add("At least " + query.runtimeFrom + " min")
+                                if (query.runtimeTo.isNotBlank()) add("Up to " + query.runtimeTo + " min")
+                                if (query.hideWatched) add("Unwatched")
+                                if (query.keywords.isNotBlank()) add(query.keywords)
+                                if (query.titleContains.isNotBlank()) add(query.titleContains)
+                            }.joinToString(" · "))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            DiscoveryButton("Shorter", Modifier.weight(1f),
+                                enabled = (query.runtimeTo.toIntOrNull() ?: 120) - 15 >= maxOf(1, query.runtimeFrom.toIntOrNull() ?: 0),
+                                onClick = { viewModel.edit(query.copy(runtimeTo = ((query.runtimeTo.toIntOrNull() ?: 120) - 15).toString())) })
+                            DiscoveryButton("Newer", Modifier.weight(1f), onClick = { viewModel.edit(query.copy(sort = "release_date.desc")) })
+                            DiscoveryButton("Top rated", Modifier.weight(1f), onClick = { viewModel.edit(query.copy(sort = "vote_average.desc")) })
                         }
                     }
                     state.validationError?.let { error -> item { DiscoveryNote(validationMessage(error)) } }
@@ -312,6 +345,9 @@ fun AdvancedDiscoverScreen(
                     if (state.error == DiscoveryFailure.CONFIGURATION || state.referenceError == DiscoveryFailure.CONFIGURATION ||
                         state.pickError == DiscoveryFailure.CONFIGURATION) {
                         DiscoveryButton(stringResource(R.string.advanced_discover_configure_tmdb), onClick = onOpenTmdbSettings)
+                    }
+                    if (state.applied?.television == true && state.items.isNotEmpty() && onCatalogMix != null) {
+                        com.nuvio.tv.ui.screens.tvmix.CatalogMixAction("Discovery", state.items, onCatalogMix)
                     }
                     if (state.applied != null) {
                         if (state.applied!!.hasTextFilters) {

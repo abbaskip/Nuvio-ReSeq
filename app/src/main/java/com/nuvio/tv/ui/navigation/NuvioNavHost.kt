@@ -207,6 +207,11 @@ private fun PlaybackNavHost(
         navController.currentBackStackEntry?.savedStateHandle?.set("guideLookup", listing.toBundle())
     }
 
+    fun openCatalogMix(name: String, shows: List<MetaPreview>) {
+        val id = mixViewModel.prepareCatalogMix(name, shows) ?: return
+        navController.navigate("tv-mix/$id?manage=false")
+    }
+
     fun playFlickPick(source: Screen, title: MetaPreview, profile: Int) {
         if (navController.currentDestination?.route != source.route) return
         if (title.type == ContentType.SERIES) {
@@ -597,7 +602,7 @@ private fun PlaybackNavHost(
         ) { backStackEntry ->
             val detailArgs = backStackEntry.arguments
             if (ServerCatalog.isCollection(detailArgs?.getString("itemId"), detailArgs?.getString("itemType"))) {
-                ServerCatalogDestination(navController, backStackEntry)
+                ServerCatalogDestination(navController, backStackEntry, ::openCatalogMix)
                 return@composable
             }
             val savedState = backStackEntry.savedStateHandle
@@ -1599,6 +1604,7 @@ private fun PlaybackNavHost(
 
         composable(Screen.AdvancedDiscover.route) {
             com.nuvio.tv.ui.screens.search.AdvancedDiscoverScreen(
+                onCatalogMix = ::openCatalogMix,
                 onPlayPick = { title, profile -> playFlickPick(Screen.AdvancedDiscover, title, profile) },
                 onBack = { navController.popBackStack() },
                 onOpenTmdbSettings = { navController.navigate(Screen.TmdbSettings.route) },
@@ -1847,7 +1853,7 @@ private fun PlaybackNavHost(
             val type = backStackEntry.arguments?.getString("type") ?: ""
             val fromSearch = backStackEntry.arguments?.getBoolean("fromSearch") ?: false
             if (ServerCatalog.isServerAddonId(addonId) && !fromSearch) {
-                ServerCatalogDestination(navController, backStackEntry)
+                ServerCatalogDestination(navController, backStackEntry, ::openCatalogMix)
                 return@composable
             }
 
@@ -1877,6 +1883,7 @@ private fun PlaybackNavHost(
                 addonId = addonId,
                 type = type,
                 searchViewModel = searchViewModel,
+                onCatalogMix = ::openCatalogMix,
                 viewModel = homeViewModel,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))

@@ -12,7 +12,8 @@ import com.nuvio.tv.ui.screens.home.HomeViewModel
 @Composable
 internal fun ServerCatalogDestination(
     navController: NavHostController,
-    backStackEntry: NavBackStackEntry
+    backStackEntry: NavBackStackEntry,
+    onCatalogMix: (String, List<com.nuvio.tv.domain.model.MetaPreview>) -> Unit
 ) {
     val homeBackStackEntry = remember {
         runCatching { navController.getBackStackEntry(Screen.Home.route) }.getOrNull()
@@ -24,6 +25,7 @@ internal fun ServerCatalogDestination(
         addonId = "",
         type = "",
         serverCatalog = serverCatalog,
+        onCatalogMix = onCatalogMix,
         viewModel = homeViewModel,
         onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
             navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))

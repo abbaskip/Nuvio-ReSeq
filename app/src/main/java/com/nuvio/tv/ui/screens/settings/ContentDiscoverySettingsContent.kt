@@ -94,6 +94,11 @@ private fun ContentDiscoveryHub(
     focusPluginsOnReturn: Boolean,
     serversFocusRequester: FocusRequester
 ) {
+    var editKey by remember { mutableStateOf(false) }
+    if (editKey) {
+        val service = androidx.hilt.navigation.compose.hiltViewModel<com.nuvio.tv.core.gemini.GeminiDiscovery>()
+        com.nuvio.tv.livetv.sports.SportsGeminiKeyDialog(service.settings) { editKey = false }
+    }
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
@@ -120,6 +125,12 @@ private fun ContentDiscoveryHub(
                 onClick = onNavigateToServers,
                 leadingIcon = Icons.Default.Dns,
                 modifier = Modifier.focusRequester(serversFocusRequester)
+            )
+            SettingsActionRow(
+                title = "Gemini API key",
+                subtitle = "Discovery, Flick Pick, TV Mix and sports assistance",
+                onClick = { editKey = true },
+                leadingIcon = Icons.Default.Extension
             )
             if (showPlugins) {
                 SettingsActionRow(

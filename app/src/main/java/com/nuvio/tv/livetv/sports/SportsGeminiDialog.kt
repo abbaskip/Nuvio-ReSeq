@@ -15,24 +15,30 @@ import com.nuvio.tv.livetv.ui.LiveTextField
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun SportsGeminiKeyDialog(client: SportsGemini, onClose: () -> Unit) {
+internal fun SportsGeminiKeyDialog(client: com.nuvio.tv.core.gemini.GeminiAccount, onClose: () -> Unit) {
+    val active by client.activeProfile.collectAsState()
+    val owner = remember { active }
+    if (owner != active) {
+        LaunchedEffect(active) { onClose() }
+        return
+    }
     var key by remember { mutableStateOf("") }
     var configured by remember { mutableStateOf(client.configured()) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     SportsDialog(onDismiss = onClose, width = 760.dp) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LiveText("Gemini sports assistance (optional)", size = 22.sp)
-            LiveText("Uses your Google API allowance for manual answers, optional guide matching and optional searches for missing fixtures. Availability and free quota vary; a billed project may incur charges. Answers may be delayed or incomplete.", size = 13.sp, maxLines = 3)
+            LiveText("Gemini API key", size = 22.sp)
+            LiveText("Used by Discovery, Flick Pick, TV Mix and optional sports assistance. Requests use this profile’s Google API allowance. A billed project may incur charges.", size = 13.sp, maxLines = 3)
             LiveText(if (configured) "A key is saved for this profile." else "No key saved for this profile.", size = 13.sp)
             LiveTextField(key, { key = it }, "Gemini API key", password = true)
             error?.let { LiveText(it, size = 13.sp) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SportsPill("Save", onClick = { if (key.isNotBlank()) scope.launch {
-                    runCatching { client.save(key) }.onSuccess { key = ""; configured = true; onClose() }
+                    runCatching { client.save(key, owner) }.onSuccess { key = ""; configured = true; onClose() }
                         .onFailure { error = "Unable to save the key on this device." }
                 } })
-                SportsPill("Remove key", onClick = { scope.launch { runCatching { client.save(null) }.onSuccess { configured = false; key = "" }.onFailure { error = "Unable to remove the key on this device." } } })
+                SportsPill("Remove key", onClick = { scope.launch { runCatching { client.save(null, owner) }.onSuccess { configured = false; key = "" }.onFailure { error = "Unable to remove the key on this device." } } })
                 SportsPill("Done", onClick = onClose)
             }
         }

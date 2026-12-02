@@ -1238,7 +1238,7 @@ private fun GamePage(
 
     var geminiOpen by remember(ev.id) { mutableStateOf(false) }
     var geminiKey by remember(ev.id) { mutableStateOf(false) }
-    if (geminiKey) SportsGeminiKeyDialog(viewModel.gemini) { geminiKey = false }
+    if (geminiKey) SportsGeminiKeyDialog(viewModel.gemini.account) { geminiKey = false }
     if (geminiOpen) SportsGeminiLookupDialog(viewModel.gemini, ev, SportsCatalog.regionName(SportsCatalog.regionOf(settings))) { geminiOpen = false }
     BackHandler(onBack = onClose)
     // A team's card: Up to the teams at the top, OK on one.

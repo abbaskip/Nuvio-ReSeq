@@ -93,11 +93,13 @@ internal class FlickPickHomeLists @Inject constructor(
 
     // Catalogs do not all expose a total. Load on demand and advance through a folder's
     // sources in rounds, using each provider's own cursor when a page has no eligible movie.
-    fun moviePages(list: FlickPickList): Flow<List<MetaPreview>> = flow {
+    fun moviePages(list: FlickPickList, maxRequests: Int = Int.MAX_VALUE): Flow<List<MetaPreview>> = flow {
         val pending = ArrayDeque(list.sources.shuffled().map { Cursor(it) })
         val seen = mutableMapOf<FlickPickSource, MutableSet<String>>()
         var failure: IOException? = null
-        while (pending.isNotEmpty()) {
+        var requests = 0
+        while (pending.isNotEmpty() && requests < maxRequests) {
+            requests++
             val cursor = pending.removeFirst()
             val response = when (val source = cursor.source) {
                 is FlickPickSource.Tmdb -> tmdb.resolve(source.source, cursor.page)

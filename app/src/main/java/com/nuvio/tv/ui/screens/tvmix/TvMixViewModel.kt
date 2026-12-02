@@ -52,6 +52,20 @@ class TvMixViewModel @Inject constructor(
     private var lastPlayed: Pair<String, String>? = null
     private var preferredBingeGroup: String? = null
     private val failedSourceShows = mutableSetOf<String>()
+    private var catalogMix: Pair<Int, TvMix>? = null
+
+    fun temporaryMix(id: String) = catalogMix?.takeIf { it.first == profiles.activeProfileId.value && it.second.id == id }?.second
+
+    fun prepareCatalogMix(name: String, items: List<MetaPreview>): String? {
+        val shows = items.asSequence().filter { isSeriesLikeType(it.apiType) && it.id.isNotBlank() }
+            .distinctBy { it.id }.map { TvMixShow(it.id, it.name, it.rawPosterUrl ?: it.poster, it.apiType, it.imdbId, it.sourceAddonBaseUrl) }
+            .toList()
+        if (shows.isEmpty()) return null
+        val mix = TvMix("session-" + UUID.randomUUID(), name, shows)
+        catalogMix = profiles.activeProfileId.value to mix
+        return mix.id
+    }
+
     private var canPrompt = false
     fun setPromptVisible(visible: Boolean) {
         canPrompt = visible
@@ -59,12 +73,19 @@ class TvMixViewModel @Inject constructor(
     }
     init {
         viewModelScope.launch { profiles.activeProfileId.drop(1).collect {
+            catalogMix = null
             request?.cancel(); session.end(); previous = null; lastPlayed = null; preferredBingeGroup = null; failedSourceShows.clear(); _state.value = TvMixUiState()
         } }
     }
 
     fun open(id: String) {
         if (_state.value.mixId == id) return
+        if (catalogMix?.second?.id != id) catalogMix = null
+        if (id.startsWith("session-") && temporaryMix(id) == null) {
+            end()
+            _state.value = TvMixUiState(mixId = id, error = "This temporary mix has ended. Reopen its catalog to play again.")
+            return
+        }
         session.end(); previous = null; lastPlayed = null; preferredBingeGroup = null; failedSourceShows.clear()
         _state.value = TvMixUiState(mixId = id)
         remix()
@@ -102,7 +123,7 @@ class TvMixViewModel @Inject constructor(
     private suspend fun drawMix(id: String, profileId: Int, previous: Pair<String, String>?,
         lastPlayed: Pair<String, String>?, skipShow: String?, onlyShow: String?, failedSourceShows: Set<String>,
         allowPrompt: Boolean, expectedDefinition: String? = null, points: Map<String, OrderedMixPoint> = emptyMap()): Pair<TvMixSelection?, TvMixShow?> {
-        val mix = store.observe(profileId).first().firstOrNull { it.id == id }
+        val mix = temporaryMix(id) ?: store.observe(profileId).first().firstOrNull { it.id == id }
         if (expectedDefinition != null && mix?.queueDefinition() != expectedDefinition) return null to null
         val ordered = mutableMapOf<Pair<String, String>, TvMixSelection>()
         var prompt: TvMixShow? = null
@@ -165,7 +186,7 @@ class TvMixViewModel @Inject constructor(
             val id = seed.contentId.removePrefix("tvmix:")
             val pick = drawMix(id, profile, last, last, null, null, emptySet(), false, definition, checkpoint?.orderedShows.orEmpty()).first ?: return null
             val media = pick.video.asQueueMedia(pick.meta) ?: return null
-            val mix = store.observe(profile).first().singleOrNull { it.id == id && it.queueDefinition() == definition } ?: return null
+            val mix = (temporaryMix(id) ?: store.observe(profile).first().singleOrNull { it.id == id })?.takeIf { it.queueDefinition() == definition } ?: return null
             val ordered = pick.orderedShowId?.let { show -> OrderedMixPoint(show, media, pick.finalEpisode,
                 mix.shows.firstOrNull { it.id == show }?.restartRequestedAt) }
             return QueuePick(media, ordered)
@@ -191,7 +212,7 @@ class TvMixViewModel @Inject constructor(
     fun play(): TvMixSelection? {
         val s = _state.value
         val selected = s.selection ?: return null
-        val definition = mixes.value.firstOrNull { it.id == s.mixId }
+        val definition = s.mixId?.let(::temporaryMix) ?: mixes.value.firstOrNull { it.id == s.mixId }
         session.playing.value = TvMixSession.Playing(profiles.activeProfileId.value, s.mixId ?: return null, selected,
             continuation = s.autoStart || s.continuePrompt, preferredBingeGroup = preferredBingeGroup,
             mixDefinition = definition?.queueDefinition(),
@@ -272,6 +293,7 @@ class TvMixViewModel @Inject constructor(
     }
 
     fun end() {
+        catalogMix = null
         request?.cancel(); session.end(); previous = null; lastPlayed = null; preferredBingeGroup = null; failedSourceShows.clear(); _state.value = TvMixUiState()
     }
 

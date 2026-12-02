@@ -16,7 +16,7 @@ class MdbListSyncRemoteTest {
         val records = remote(harness).watched()
 
         assertEquals(listOf(1L, 2L), records.map { it.media.ids.tmdb })
-        val extras = if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") "poster,tvdb" else "poster"
+        val extras = "poster,tvdb"
         assertEquals(mapOf("append_to_response" to extras, "limit" to "1000"), harness.engine.requests.first().query)
         assertEquals("opaque+/=", harness.engine.requests.last().query["cursor"])
         assertEquals(extras, harness.engine.requests.last().query["append_to_response"])

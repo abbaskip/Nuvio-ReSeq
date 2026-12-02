@@ -5,6 +5,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CwCardPublicationTest {
+    @Test fun previouslySettledOfferReplacesTheSeriesChoiceAfterAPauseWasRemoved() {
+        val publication = CwCardPublication()
+        val watch = WatchProgress("show", "series", "The Office", null, null, null,
+            "show:7:3", 7, 3, null, 100, 100, 1000)
+        val verified = CwMember(progress = watch, nextUp = watch.seriesChoice().copy(
+            videoId = "show:7:4", season = 7, episode = 4, chooseEpisode = false))
+        val state = CwProjection(profileId = 1, source = "MDBLIST", members = mapOf("show" to verified))
+        val original = publication.settle(state, state.lease, setOf("show"))
+        publication.committed(original, state.lease, setOf("show"))
+        val pending = original.copy(presentedMembers = mapOf("show" to verified.copy(nextUp = watch.seriesChoice())))
+        assertEquals(verified, publication.settle(pending, pending.lease, setOf("show")).forPresentation().members["show"])
+    }
+
     @Test fun correctedEpisodeCanSettleEvenWhenTheRawWatchHasNotChanged() {
         val publication = CwCardPublication()
         val raw = WatchProgress("show", "series", "The Office", null, null, null, "show:7:2", 7, 2, null, 100, 100, 4000)

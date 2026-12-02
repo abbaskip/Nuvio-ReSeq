@@ -52,6 +52,19 @@ class TvdbTrackingResolverTest {
         coEvery { overlay.apply(1, original) } returns effective
     }
 
+    @Test fun `unrelated MDBList playback cannot block selected order history or request the whole catalogue`() = runTest {
+        prepare()
+        val watched = com.nuvio.tv.domain.model.WatchProgress(original.id, "series", "Firefly", null, null, null,
+            "${original.id}:1:6", 1, 6, "Shindig", 100, 100, 100, tvdbEpisodeId = 297994,
+            trackingProviderId = "mdblist", source = com.nuvio.tv.domain.model.WatchProgress.SOURCE_REMOTE_HISTORY)
+        val other = watched.copy(contentId = "tt9999999", tvdbEpisodeId = 99999999, position = 15,
+            source = com.nuvio.tv.domain.model.WatchProgress.SOURCE_REMOTE_PLAYBACK)
+        val movie = other.copy(contentType = "movie", season = null, episode = null)
+        val result = resolver.projectProgress(1, original.id, emptyMap(), listOf(watched, movie, other))
+        assertTrue(result.getValue(1 to 4).isCompleted())
+        confirmVerified(tmdb, tmdbService)
+    }
+
     @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     @Test fun `MDBList scrobble mapping scans a large library off the caller UI thread`() = runTest {
         prepare()

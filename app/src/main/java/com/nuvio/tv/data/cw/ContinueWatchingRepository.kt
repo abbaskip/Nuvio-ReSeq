@@ -146,6 +146,17 @@ class ContinueWatchingRepository @Inject constructor(
             CwMembershipReducer.enrich(it, lease, inProgress, nextUp)
         }
 
+    internal suspend fun episodeLookupUnavailable(lease: CwLease, id: String) {
+        mutate(lease, background = true) { state ->
+            val member = state.members[id] ?: return@mutate state
+            val shown = state.presentedMembers ?: state.members
+            val previous = shown[id]
+            if (member.changedAtRevision > lease.revision || member.progress?.isCompleted() != true ||
+                member.nextUp?.chooseEpisode != true || previous?.inProgress != null || previous?.nextUp != null) state
+            else state.copy(presentedMembers = shown + (id to member))
+        }
+    }
+
     /** Called after the existing progress store commits; never infers completion from lifecycle. */
     suspend fun committedProgress(profileId: Int, updates: List<WatchProgress>) {
         val source = settings.getWatchProgressSource(profileId).name
@@ -330,14 +341,10 @@ class ContinueWatchingRepository @Inject constructor(
         val sourceSeeds = progress.observeNextUpSeeds().first()
         val remaining = mutableListOf<WatchProgress>()
         for (id in contentIds) {
-            // Mobile's source snapshot already applies the undo journal and the profile's
-            // episode preference. Use the same winner here and on the next cold start.
-            if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") {
-                val selected = sourceSeeds.firstOrNull { it.contentId == id && !it.isRevokedHistory(state.ignoredProgress) }
-                if (selected != null) {
-                    remaining += selected
-                    continue
-                }
+            val selected = sourceSeeds.firstOrNull { it.contentId == id && !it.isRevokedHistory(state.ignoredProgress) }
+            if (selected != null) {
+                remaining += selected
+                continue
             }
             // The provider's single latest seed may itself be the revoked event. Read
             // remaining history, not a filtered latest seed that loses the whole show.

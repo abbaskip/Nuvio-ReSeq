@@ -220,6 +220,9 @@ class TraktProgressService @Inject constructor(
         profileId == profileManager.activeProfileId.value && confirmedHistoryProfile == profileId && season != null &&
             showId != null && histories.value.history("trakt:$showId")?.watched?.containsKey(season to episode) == true
     private data class PlaybackWindow(val profile: Int, val since: Long, val until: Long, val sessions: Set<Long>)
+    private data class NativeEpisodePlayback(val profile: Int, val rows: List<TraktPlaybackItemDto>)
+    private val nativeEpisodePlayback = MutableStateFlow<NativeEpisodePlayback?>(null)
+    private val canonicalPlaybackMutex = Mutex()
     @Volatile private var confirmedPlayback: PlaybackWindow? = null
     private val confirmedHistory = MutableStateFlow<Int?>(null)
     private var confirmedHistoryProfile: Int?
@@ -372,6 +375,7 @@ class TraktProgressService @Inject constructor(
 
     private suspend fun resetProfileScopedState() {
         confirmedPlayback = null
+        nativeEpisodePlayback.value = null
         confirmedHistoryProfile = null
         remoteProgress.value = emptyList()
         optimisticProgress.value = emptyMap()
@@ -606,10 +610,9 @@ class TraktProgressService @Inject constructor(
     }
 
     fun observeRemoteProgressLoaded(): Flow<Boolean> {
-        if (BuildConfig.FLAVOR == "mobile") return combine(hasLoadedRemoteProgress, confirmedHistory,
+        return combine(hasLoadedRemoteProgress, confirmedHistory,
             profileManager.activeProfileId) { playback, historyProfile, active -> playback && historyProfile == active }
             .distinctUntilChanged()
-        return hasLoadedRemoteProgress
     }
 
     internal fun confirmedContinueWatchingProgress(): List<WatchProgress> = remoteProgress.value
@@ -694,12 +697,28 @@ class TraktProgressService @Inject constructor(
      * completion of the rest must both reach the selected-order projection. */
     fun observeCanonicalWatchRecords(contentId: String): Flow<List<WatchProgress>> {
         val key = canonicalLookupKey(contentId)
-        return histories.map { state ->
-            val show = state.history(key) ?: return@map null
-            val details = show.details ?: return@map null
-            show.watched.map { (episode, at) -> show.completion(episode, at) } + details.playback.map { it.first }
-        }.filterNotNull().onStart { ensureEpisodeProgressSnapshot(key, forceRefresh = false) }
-            .distinctUntilChanged()
+        val profile = profileManager.activeProfileId.value
+        return combine(histories, nativeEpisodePlayback, confirmedHistory) { state, playback, confirmed ->
+            val show = state.history(key)
+            if (profileManager.activeProfileId.value != profile || (show?.details == null && confirmed != profile)) return@combine null
+            val aliases = show?.aliases ?: setOf(key)
+            val pauses = playback?.takeIf { it.profile == profile }?.rows?.mapNotNull { row ->
+                if (mediaLookupKeys(row.show?.ids).any(aliases::contains)) mapPlaybackEpisode(row, applyAddonRemap = false) else null
+            } ?: show?.details?.playback.orEmpty().map { it.first }
+            show?.watched?.map { (episode, at) -> show.completion(episode, at) }.orEmpty() + pauses
+        }.filterNotNull().onStart {
+            if (confirmedHistoryProfile != profile) {
+                ensureEpisodeProgressSnapshot(key, forceRefresh = false)
+            } else {
+                // The Home fetch can be date-limited. Details also needs older pauses;
+                // one unbounded request serves every show through the shared playback cache.
+                val rows = canonicalPlaybackMutex.withLock { getPlayback("episodes") }.orEmpty()
+                if (histories.value.history(key)?.watched.isNullOrEmpty() &&
+                    rows.any { key in mediaLookupKeys(it.show?.ids) }) {
+                    ensureEpisodeProgressSnapshot(key, forceRefresh = false)
+                }
+            }
+        }.distinctUntilChanged()
     }
 
     fun observeAiredEpisodes(contentId: String): Flow<List<Pair<Int, Int>>> {
@@ -1200,8 +1219,7 @@ class TraktProgressService @Inject constructor(
         refreshRemoteSnapshot()
         // A successful playback response alone cannot confirm that a saved series
         // has disappeared. This also leaves the next refresh free to retry history.
-        if (BuildConfig.FLAVOR == "mobile" &&
-            (confirmedHistoryProfile != profileManager.activeProfileId.value || watchedShowSeedsStale)) {
+        if (confirmedHistoryProfile != profileManager.activeProfileId.value || watchedShowSeedsStale) {
             throw IOException("Trakt watched shows have not finished loading")
         }
     }
@@ -1523,7 +1541,7 @@ class TraktProgressService @Inject constructor(
                 return@withLock emptySet()
             }
             // An undated watched entry can set the watched badge but cannot retire a resume.
-            val watchedMovies = movieCompletionIndex(watchedMovieItems.asSequence(), { watchedMovieLookupKeys(it.movie?.ids) }) { item ->
+            val watchedMovies = movieCompletionIndex(watchedMovieItems.asSequence(), { mediaLookupKeys(it.movie?.ids) }) { item ->
                 item.lastWatchedAt?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
             }
             watchedMoviesState.value = MovieHistory(profileId, watchedMovies)
@@ -1859,7 +1877,7 @@ class TraktProgressService @Inject constructor(
         return "$contentId:$season:$episode"
     }
 
-    private fun watchedMovieLookupKeys(ids: TraktIdsDto?): List<String> {
+    private fun mediaLookupKeys(ids: TraktIdsDto?): List<String> {
         if (ids == null) return emptyList()
         return buildList {
             ids.imdb?.takeIf { it.isNotBlank() }?.let { add(it) }
@@ -2176,10 +2194,16 @@ class TraktProgressService @Inject constructor(
         if (type == "episodes" && endAt == null && generation == refreshGeneration.get() && profileManager.activeProfileId.value == profile) {
             val pages = response.headers()["X-Pagination-Page-Count"]?.toIntOrNull()
             val since = exactWatchTime(startAt) ?: 0L
+            val incomingIds = value.mapNotNullTo(hashSetOf()) { it.id }
+            nativeEpisodePlayback.update { previous ->
+                val outsideWindow = previous?.takeIf { it.profile == profile }?.rows.orEmpty()
+                    .filter { startAt != null && it.id !in incomingIds && parseIsoToMillis(it.pausedAt) < since }
+                NativeEpisodePlayback(profile, value + outsideWindow)
+            }
             confirmedPlayback = if ((pages == 1 || value.isEmpty()) && (startAt == null || since > 0) && value.all { it.id != null })
                 PlaybackWindow(profile, since, now, value.mapTo(mutableSetOf()) { requireNotNull(it.id) }) else null
         }
-        if (startAt == null && endAt == null) {
+        if (startAt == null && endAt == null && generation == refreshGeneration.get() && profileManager.activeProfileId.value == profile) {
             cacheMutex.withLock {
                 val timed = TimedCache(value = value, updatedAtMs = now)
                 when (type) {

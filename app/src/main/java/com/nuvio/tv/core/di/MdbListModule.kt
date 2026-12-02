@@ -99,7 +99,7 @@ object MdbListModule {
     ) = MdbListSyncRepository(
         storage, auth, api, profiles.activeProfileId,
         CoroutineScope(SupervisorJob() + Dispatchers.IO),
-        requestEpisodeIdentities = com.nuvio.tv.BuildConfig.FLAVOR == "mobile",
+        requestEpisodeIdentities = true,
         ratingsEnabled = { settings.ratingSource.value == TrackingProviderId.MDBLIST }
     )
 }

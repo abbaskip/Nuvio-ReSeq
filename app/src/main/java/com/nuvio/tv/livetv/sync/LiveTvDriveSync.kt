@@ -687,7 +687,7 @@ class LiveTvDriveSync @Inject constructor(
 
     internal suspend fun transferStandardProviderKeys(profile: com.nuvio.tv.domain.model.UserProfile, upload: Boolean): Boolean =
         mutex.withLock {
-            check(_state.value.connected && profiles.activeProfile == profile)
+            check(_state.value.connected && profiles.activeProfileId.first() == profile.id)
             val access = token() ?: error("Reconnect Google Drive.")
             syncProviderKeys(access, upload = upload, restore = !upload, force = true, selected = profile)
         }
@@ -922,7 +922,7 @@ class LiveTvDriveSync @Inject constructor(
                 if (entry == null) merged.put(profileId, JSONObject().put("name", profile.name).put("keys", keys))
             }
         }
-        check(allProfiles == profiles.profilesList.first() && (selected == null || profiles.activeProfile == selected))
+        check(allProfiles == profiles.profilesList.first() && (selected == null || profiles.activeProfileId.first() == selected.id))
         val changed = previous.toString() != merged.toString()
         if (changed) {
             val document = JSONObject().put("format", 1).put("savedAt", System.currentTimeMillis())

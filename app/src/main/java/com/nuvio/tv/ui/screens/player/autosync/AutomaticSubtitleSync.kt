@@ -139,6 +139,44 @@ internal object AutomaticSubtitleSync {
         prepareIndexedReferences(indexedTimeline)
     }
 
+    private suspend fun buildIndexedReferences(indexedTimeline: IndexedEmbeddedTimeline): PreparedIndexedReferences {
+        val profiles = indexedTimeline.tracks.map(::buildReferenceProfile)
+        fun toTracks(list: List<ReferenceProfile>): List<ReferenceTrack> =
+            orderReferenceProfiles(list).map { it.track.copy(cues = it.track.cues.toList()) }
+
+        val preferred = profiles.filter {
+            it.fullDialogue && it.cueCount >= MIN_FULL_DIALOGUE_CUES && it.spanMs >= MIN_INDEXED_REFERENCE_SPAN_MS
+        }
+        val lowDensity = profiles.filter {
+            it.lowDensityDialogueCandidate && it.spanMs >= MIN_INDEXED_REFERENCE_SPAN_MS
+        }
+        val sparse = profiles.filter {
+            (it.forcedCandidate || it.unflaggedSparseCandidate) && it.spanMs >= MIN_INDEXED_REFERENCE_SPAN_MS
+        }.distinctBy { it.track.key }
+
+        val (rawRefs, rawForced) = when {
+            preferred.isNotEmpty() -> toTracks(preferred) to toTracks(sparse)
+            lowDensity.isNotEmpty() -> {
+                val keys = lowDensity.mapTo(hashSetOf()) { it.track.key }
+                toTracks(lowDensity) to toTracks(sparse.filterNot { it.track.key in keys })
+            }
+            else -> toTracks(sparse) to emptyList()
+        }
+
+        val activityCache = mutableMapOf<String, AutoSyncTimelineRetimer.PreparedActivity?>()
+        val (referenceTracks, forcedFallbackTracks) = filterOutliersAndDeduplicate(
+            referenceTracks = rawRefs,
+            forcedFallbackTracks = rawForced,
+            activityCache = activityCache,
+        )
+
+        return PreparedIndexedReferences(
+            referenceTracks = referenceTracks,
+            forcedFallbackTracks = forcedFallbackTracks,
+            activityCache = activityCache,
+        )
+    }
+
     private suspend fun prepareIndexedReferences(
         indexedTimeline: IndexedEmbeddedTimeline,
     ): PreparedIndexedReferences {
@@ -175,41 +213,7 @@ internal object AutomaticSubtitleSync {
         }
 
         try {
-            val profiles = indexedTimeline.tracks.map(::buildReferenceProfile)
-            fun toTracks(list: List<ReferenceProfile>): List<ReferenceTrack> =
-                orderReferenceProfiles(list).map { it.track.copy(cues = it.track.cues.toList()) }
-
-            val preferred = profiles.filter {
-                it.fullDialogue && it.cueCount >= MIN_FULL_DIALOGUE_CUES && it.spanMs >= MIN_INDEXED_REFERENCE_SPAN_MS
-            }
-            val lowDensity = profiles.filter {
-                it.lowDensityDialogueCandidate && it.spanMs >= MIN_INDEXED_REFERENCE_SPAN_MS
-            }
-            val sparse = profiles.filter {
-                (it.forcedCandidate || it.unflaggedSparseCandidate) && it.spanMs >= MIN_INDEXED_REFERENCE_SPAN_MS
-            }.distinctBy { it.track.key }
-
-            val (rawRefs, rawForced) = when {
-                preferred.isNotEmpty() -> toTracks(preferred) to toTracks(sparse)
-                lowDensity.isNotEmpty() -> {
-                    val keys = lowDensity.mapTo(hashSetOf()) { it.track.key }
-                    toTracks(lowDensity) to toTracks(sparse.filterNot { it.track.key in keys })
-                }
-                else -> toTracks(sparse) to emptyList()
-            }
-
-            val activityCache = mutableMapOf<String, AutoSyncTimelineRetimer.PreparedActivity?>()
-            val (referenceTracks, forcedFallbackTracks) = filterOutliersAndDeduplicate(
-                referenceTracks = rawRefs,
-                forcedFallbackTracks = rawForced,
-                activityCache = activityCache,
-            )
-
-            val prepared = PreparedIndexedReferences(
-                referenceTracks = referenceTracks,
-                forcedFallbackTracks = forcedFallbackTracks,
-                activityCache = activityCache,
-            )
+            val prepared = withContext(autoSyncDispatcher) { buildIndexedReferences(indexedTimeline) }
             synchronized(preparedIndexedRefLock) {
                 preparedIndexedRefCache.removeAll { it.timeline === indexedTimeline }
                 if (preparedIndexedRefCache.size >= 2) preparedIndexedRefCache.removeAt(0)

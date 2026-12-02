@@ -8,9 +8,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalUriHandler
@@ -93,9 +96,21 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                     }
                     if (page == SettingsPage.ADDONS) CatalogSources { page = null }
                 } else {
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Action("Back") { page = null }
-                        Label(page!!.label(), Modifier.padding(start = 12.dp), strong = true)
+                    if (page == SettingsPage.USENET) {
+                        Row(
+                            modifier = Modifier.heightIn(min = 52.dp).padding(start = 4.dp, end = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = { page = null }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
+                            }
+                            Text(SettingsPage.USENET.label(), style = MaterialTheme.typography.titleLarge)
+                        }
+                    } else {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Action("Back") { page = null }
+                            Label(page!!.label(), Modifier.padding(start = 12.dp), strong = true)
+                        }
                     }
                     HorizontalDivider()
                     when (page) {

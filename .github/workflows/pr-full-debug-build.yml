@@ -42,7 +42,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git merge-base --is-ancestor 33eecf045 HEAD
+          git merge-base --is-ancestor f78a41290 HEAD
           git merge-base --is-ancestor 6e96549c9 HEAD
           git merge-base --is-ancestor 7dd962f81 HEAD
           git merge-base --is-ancestor 45440bd46 HEAD
@@ -158,5 +158,5 @@ jobs:
           script: |
             adb -s emulator-5554 install -r -t app/build/intermediates/apk/full/debug/app-full-x86-debug.apk
             adb -s emulator-5554 install -r -t app/build/intermediates/apk/androidTest/full/debug/app-full-debug-androidTest.apk
-            adb -s emulator-5554 shell am instrument -w -e class com.nuvio.tv.core.playbackqueue.NativeConnectPairingDeviceTest,com.nuvio.tv.ui.screens.library.PlaybackQueueTvTest,com.nuvio.tv.ui.screens.tvmix.CatalogDiscoveryTvTest io.github.abbaskip.nuvioreseq.iptvdebug.test/androidx.test.runner.AndroidJUnitRunner | tee build/connect-tv-tests.txt
+            adb -s emulator-5554 shell am instrument -w -e class com.nuvio.tv.core.playbackqueue.NativeConnectPairingDeviceTest,com.nuvio.tv.ui.screens.library.PlaybackQueueTvTest,com.nuvio.tv.ui.screens.library.EpisodeOptionsTvTest,com.nuvio.tv.ui.screens.tvmix.CatalogDiscoveryTvTest io.github.abbaskip.nuvioreseq.iptvdebug.test/androidx.test.runner.AndroidJUnitRunner | tee build/connect-tv-tests.txt
             grep -Fx 'OK (9 tests)' build/connect-tv-tests.txt

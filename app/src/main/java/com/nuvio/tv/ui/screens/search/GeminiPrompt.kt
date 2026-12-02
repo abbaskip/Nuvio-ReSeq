@@ -26,7 +26,8 @@ import java.io.IOException
 @Composable
 internal fun GeminiPrompt(
     title: String, description: String, example: String, onDismiss: () -> Unit,
-    service: GeminiDiscovery = hiltViewModel(), options: @Composable () -> Unit = {},
+    service: GeminiDiscovery = hiltViewModel(), panelBrush: Brush? = null,
+    accentColor: androidx.compose.ui.graphics.Color? = null, options: @Composable () -> Unit = {},
     submit: suspend (GeminiDiscovery, String, Int) -> Unit
 ) {
     val owner = remember { service.profile.value }
@@ -56,8 +57,9 @@ internal fun GeminiPrompt(
         return
     }
     val colors = NuvioTheme.colors
+    val accent = accentColor ?: colors.MutedAccent
     NuvioDialog(title = title, subtitle = description, onDismiss = onDismiss, width = 560.dp,
-        containerBrush = Brush.linearGradient(listOf(colors.TintedPanel, colors.BackgroundElevated)), containerBorderColor = colors.MutedAccent.copy(alpha = .4f)) {
+        containerBrush = panelBrush ?: Brush.linearGradient(listOf(colors.TintedPanel, colors.BackgroundElevated)), containerBorderColor = accent.copy(alpha = .55f)) {
         if (!configured) {
             DiscoveryButton("Set Gemini API key", primary = true, onClick = { keyDialog = true })
         } else if (busy) {
@@ -68,17 +70,17 @@ internal fun GeminiPrompt(
                     placeholder = { Text(example, color = colors.TextSecondary) },
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(focusedTextColor = colors.TextPrimary, unfocusedTextColor = colors.TextPrimary,
-                        cursorColor = colors.MutedAccent, focusedBorderColor = colors.MutedAccent, unfocusedBorderColor = colors.Border))
+                        cursorColor = accent, focusedBorderColor = accent, unfocusedBorderColor = colors.Border))
                 androidx.tv.material3.Button(onClick = {
                 val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                     .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 try { speech.launch(intent) }
                 catch (_: android.content.ActivityNotFoundException) { error = "Voice input is unavailable. Enter your request using the keyboard." }
-                }) { Icon(Icons.Default.Mic, "Speak", tint = colors.MutedAccent) }
+                }) { Icon(Icons.Default.Mic, "Speak", tint = accent) }
             }
             options()
             error?.let { Text(it) }
-            DiscoveryButton(if (title.startsWith("Pick")) "Pick me a flick!" else if (title.contains("mix", true)) "Find my shows" else "Find matches", primary = true, enabled = question.isNotBlank(), onClick = {
+            DiscoveryButton(if (title.startsWith("Pick")) "Pick me a flick!" else if (title.contains("mix", true)) "Find my shows" else "Find matches", primary = true, primaryColor = accent, enabled = question.isNotBlank(), onClick = {
                 if (!busy) {
                     busy = true
                     error = null

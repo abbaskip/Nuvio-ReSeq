@@ -62,7 +62,7 @@ internal fun DiscoveryMatchCard(item: MetaPreview, reason: String, compact: Bool
                 .background(colors.BackgroundElevated), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Movie, contentDescription = null, tint = colors.MutedAccent)
                 AsyncImage(model = item.poster ?: item.background, contentDescription = null,
-                    contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                    contentScale = if (item.poster != null) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.matchParentSize())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 7.dp)) {
                 Text(item.name, color = colors.TextPrimary, style = if (compact) type.titleMedium else type.headlineSmall,

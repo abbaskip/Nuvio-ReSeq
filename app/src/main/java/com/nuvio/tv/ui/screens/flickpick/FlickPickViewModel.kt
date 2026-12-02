@@ -39,7 +39,12 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
+internal data class MoodResults(val owner: Int, val matches: List<com.nuvio.tv.core.gemini.RankedTitle>,
+    val includeWatched: Boolean, val index: Int? = 0)
+
 internal data class FlickPickState(
+    val mood: MoodResults? = null,
+    val moodGeneration: Long = 0,
     val fromList: Boolean = false,
     val filters: FlickPickFilters = FlickPickFilters(),
     val ratingSystem: MovieRatingSystem? = null,
@@ -83,7 +88,7 @@ internal class FlickPickViewModel @Inject constructor(
                     if (profile != activeProfile) {
                         activeProfile = profile
                         listJob?.cancel()
-                        mutable.value = FlickPickState(ratingSystem = mutable.value.ratingSystem)
+                        mutable.value = FlickPickState(ratingSystem = mutable.value.ratingSystem, moodGeneration = mutable.value.moodGeneration + 1)
                     }
                     loadGenres()
                 }
@@ -105,7 +110,7 @@ internal class FlickPickViewModel @Inject constructor(
     fun mode(fromList: Boolean) {
         if (fromList == mutable.value.fromList) return
         cancelPick()
-        mutable.update { it.copy(fromList = fromList, empty = false, failure = null) }
+        mutable.update { it.copy(fromList = fromList, empty = false, failure = null, mood = null, moodGeneration = it.moodGeneration + 1) }
         if (fromList && listJob?.isActive != true) loadLists()
     }
 
@@ -146,7 +151,7 @@ internal class FlickPickViewModel @Inject constructor(
     fun reset() {
         cancelPick()
         listJob?.cancel()
-        mutable.update { FlickPickState(genres = it.genres, genreError = it.genreError, ratingSystem = it.ratingSystem) }
+        mutable.update { FlickPickState(genres = it.genres, genreError = it.genreError, ratingSystem = it.ratingSystem, moodGeneration = it.moodGeneration + 1) }
     }
 
     suspend fun configureRatings(region: String) {
@@ -159,13 +164,21 @@ internal class FlickPickViewModel @Inject constructor(
 
     fun maximumRating(value: String) {
         cancelPick()
-        mutable.update { it.copy(maximumRating = value.takeIf { rating -> rating in it.ratingSystem?.ranks.orEmpty() },
+        mutable.update { it.copy(mood = null, moodGeneration = it.moodGeneration + 1, maximumRating = value.takeIf { rating -> rating in it.ratingSystem?.ranks.orEmpty() },
             empty = false, failure = null) }
     }
 
     fun list(key: String) {
         cancelPick()
-        mutable.update { it.copy(selectedList = key, empty = false, failure = null) }
+        mutable.update { it.copy(selectedList = key, empty = false, failure = null, mood = null, moodGeneration = it.moodGeneration + 1) }
+    }
+
+    internal fun acceptMood(generation: Long, result: MoodResults) {
+        mutable.update { if (it.moodGeneration == generation && isCurrentProfile(result.owner)) it.copy(mood = result) else it }
+    }
+
+    internal fun showMood(index: Int?) {
+        mutable.update { state -> state.copy(mood = state.mood?.copy(index = index)) }
     }
 
     fun cancelPick() {
@@ -293,6 +306,7 @@ internal class FlickPickViewModel @Inject constructor(
 
     internal fun playRanked(movie: MetaPreview, owner: Int, includeWatched: Boolean = false) {
         if (state.value.busy || !isCurrentProfile(owner)) return
+        mutable.update { it.copy(mood = null) }
         val input = state.value
         val limit = input.maximumRating?.let { MovieAgeLimit(requireNotNull(input.ratingSystem), it) }
         mutable.update { it.copy(busy = true, failure = null, empty = false) }

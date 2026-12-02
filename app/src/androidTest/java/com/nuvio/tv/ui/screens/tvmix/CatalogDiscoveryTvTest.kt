@@ -49,6 +49,25 @@ class CatalogDiscoveryTvTest {
         compose.onNodeWithText("Describe your discovery").assertDoesNotExist()
     }
 
+    @Test fun flickPickMoodOpensFromDiscoverWithoutChoosingAList() {
+        compose.setContent { NuvioTheme { com.nuvio.tv.ui.screens.flickpick.FlickPickScreen({ _, _ -> }, {}) } }
+        press("Pick for my mood")
+        compose.onNodeWithText("Pick from the movie catalog").assertIsDisplayed()
+        press("Cancel")
+        compose.onNodeWithText("Pick for my mood").assertIsDisplayed()
+    }
+
+    @Test fun movieCardShowsTheReasonAboveTheTitleAndSynopsisWithoutArtwork() {
+        val movie = TvMix("test", "Home Alone").preview().copy(name = "Home Alone", poster = null,
+            background = null, description = "A boy defends his home.", releaseInfo = "1990")
+        val reason = "A Christmas comedy released in 1990."
+        compose.setContent { NuvioTheme { com.nuvio.tv.ui.screens.search.DiscoveryMatchCard(movie, reason) } }
+        val explanation = compose.onNodeWithText(reason).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val title = compose.onNodeWithText("Home Alone").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(explanation.bottom <= title.top)
+        compose.onNodeWithText("A boy defends his home.").assertIsDisplayed()
+    }
+
     @Test fun settingsOpensExistingProfileKeyControls() {
         compose.setContent { NuvioTheme { ContentDiscoverySettingsContent({}, {}, true, null) } }
         press("Gemini API key")

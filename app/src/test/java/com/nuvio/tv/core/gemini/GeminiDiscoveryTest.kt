@@ -11,6 +11,48 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GeminiDiscoveryTest {
+    @Test fun releaseDecadesAndKeywordArraysBecomeEditableDiscoverFilters() {
+        val expected = decodeFilters("""{"releaseDecade":1990,"keywords":["christmas"],"television":false}""")
+        assertEquals("1990-01-01", expected.dateFrom)
+        assertEquals("1999-12-31", expected.dateTo)
+        assertEquals("christmas", expected.keywords)
+        assertEquals("", expected.titleContains)
+        for (spoken in listOf("90s Christmas movies", "Nineties Xmas films", "Christmas movies from the ’90s")) {
+            assertEquals(spoken, expected, holidayReleaseQuery(spoken, 2026))
+        }
+        assertNull(holidayReleaseQuery("Christmas movies set in the 90s"))
+        assertNull(holidayReleaseQuery("90s Christmas movies under 90 minutes"))
+        val general = decodeFilters("""{"dateFrom":1975,"dateTo":"1981","keywords":["bank robbery","heist"],"genres":[53],"runtimeTo":99}""")
+        assertEquals("1975-01-01", general.dateFrom)
+        assertEquals("1981-12-31", general.dateTo)
+        assertEquals("bank robbery, heist", general.keywords)
+        assertEquals("99", general.runtimeTo)
+        assertTrue(runCatching { decodeFilters("""{"releaseDecade":1994}""") }.isFailure)
+    }
+
+    @Test fun freeFormInterpretationRequestsTypedFiltersForGenresThemesAndDates() = runTest {
+        val account = mockk<GeminiAccount> {
+            every { activeProfile } returns MutableStateFlow(1)
+            every { revisions } returns MutableStateFlow(0L)
+            every { key(1) } returns "fixture"
+        }
+        val modelText = """{"genres":[53],"keywords":["heist"],"releaseDecade":1980,"originalLanguage":"fr","runtimeTo":99}"""
+        val payload = slot<JsonObject>()
+        val transport = mockk<GeminiTransport>()
+        coEvery { transport.request(capture(payload), "fixture", any()) } returns buildJsonObject {
+            put("candidates", buildJsonArray { add(buildJsonObject {
+                put("content", buildJsonObject { put("parts", buildJsonArray { add(buildJsonObject { put("text", modelText) }) }) })
+            }) })
+        }.toString()
+        val query = GeminiDiscovery(account, transport).interpret("eighties French heist thrillers under 100 minutes",
+            com.nuvio.tv.domain.model.DiscoveryQuery(), mapOf(53 to "Thriller"), 1)
+        assertEquals("heist", query.keywords)
+        assertEquals("1989-12-31", query.tmdbParameters()["primary_release_date.lte"])
+        assertEquals("99", query.tmdbParameters()["with_runtime.lte"])
+        assertEquals("fr", query.originalLanguage)
+        assertEquals(discoveryFilterSchema, payload.captured["generationConfig"]!!.jsonObject["responseSchema"])
+    }
+
     @Test fun interpretsOnlySupportedFilters() {
         val query = decodeFilters("""{"originalLanguage":"fr","genres":[53],"runtimeTo":"99","hideWatched":true}""")
         assertEquals("fr", query.originalLanguage)

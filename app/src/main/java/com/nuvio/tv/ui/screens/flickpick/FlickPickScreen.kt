@@ -70,6 +70,7 @@ internal fun FlickPickScreen(
     viewModel: FlickPickViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
     val filters = state.filters
     val invalid = if (state.fromList) null else filters.query().validationError()
     val modeFocus = remember { FocusRequester() }
@@ -162,14 +163,17 @@ internal fun FlickPickScreen(
                         FilterTile(stringResource(R.string.flick_pick_list),
                             listTitle ?: stringResource(if (state.libraryLoaded) R.string.flick_pick_choose_list else R.string.flick_pick_loading_lists),
                             Icons.Default.List, Modifier.fillMaxWidth(), selected = listTitle != null) { picker = Picker.LIST }
-                        if (canPlay && !state.busy) key(state.selectedList, state.maximumRating) {
-                            RankedFlickPick(viewModel)
+                        if (canPlay && !state.busy) key(profile, state.selectedList, state.maximumRating) {
+                            RankedFlickPick(viewModel, fromList = true)
                         }
                         if (state.ratingSystem != null) {
                             FilterTile(ratingTitle, state.maximumRating ?: anyRating, Icons.Default.Star,
                                 Modifier.fillMaxWidth(), selected = state.maximumRating != null) { picker = Picker.AGE }
                         }
                     } else {
+                        if (!state.busy) key(profile, state.maximumRating) {
+                            RankedFlickPick(viewModel, fromList = false)
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             FilterTile(stringResource(R.string.flick_pick_genres),
                                 if (filters.genres.isEmpty()) anyRating else stringResource(R.string.flick_pick_selected_count, filters.genres.size),

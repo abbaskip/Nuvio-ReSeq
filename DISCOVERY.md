@@ -4,7 +4,11 @@
 
 Choose **In your own words**, type or dictate a request, then choose **Ask Gemini**. The result replaces the filter draft. Review and edit it, show matching titles, send it to Flick Pick or save the query using the existing controls. The app checks dates, ratings, runtime, media type and available genre IDs before applying a response. Shorter reduces the runtime ceiling by 15 minutes (starting from 120). Newer and Top rated change the sort order.
 
+For example, **90s Christmas movies** selects the Christmas keyword and release dates from 1 January 1990 through 31 December 1999. A movie can match even when its title does not mention Christmas. The focused result shows the applied criteria above its poster and synopsis.
+
 ## Flick Pick
+
+Choose **Discover → Pick for my mood** to search the movie catalog. Speak or type a request such as **90s Christmas movies**. The request sets the search filters for this pick. The current profile's watched history and selected age limit also apply. ReSeq checks up to five pages of filtered catalog results for up to 24 eligible movies, then asks Gemini to rank those movies. The match reason appears above a card with the cover, title, release information and synopsis. Choose **Play** or **Another pick**.
 
 In **From a list**, choose a movie list and **Pick for my mood**. ReSeq samples up to 24 candidates. For an addon or collection it reads at most two source pages. It checks watched identifiers and the selected regional age limit before submitting candidates. Gemini receives the question, titles, release information, genres and brief descriptions with temporary numeric indices. ReSeq discards indices outside the sample and duplicate answers. Another pick advances through the in-memory results. Playback uses the selected item's original identity.
 
@@ -16,4 +20,4 @@ The active TV Mix coordinator holds this collection for one profile and one sess
 
 ## Gemini key and costs
 
-Settings > Content Discovery and Sports Hub use the same protected profile credential and its existing backup identity. Discovery issues a single cancellable, ungrounded Gemini request per explicit submission. Browsing, paginating, playing an episode and advancing through already-ranked movies incur no Gemini requests. A missing key opens key setup. A failed request leaves the manual controls available. Existing optional Sports operations retain their own usage and backoff rules.
+Settings > Content Discovery and Sports Hub use the same protected profile credential and its existing backup identity. Catalog mood picks can make two cancellable Gemini requests, one to interpret the search and one to rank eligible movies. Straightforward holiday-and-decade requests resolve their search filters locally. List picks, TV Mix refinement and free-form Advanced Discover use at most one Gemini request each. Browsing, paginating, playing an episode and advancing through already-ranked movies incur no Gemini requests. A missing key opens key setup. A failed request leaves the manual controls available. Existing optional Sports operations retain their own usage and backoff rules.

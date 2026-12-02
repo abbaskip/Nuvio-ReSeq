@@ -5,6 +5,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Button
 import androidx.tv.material3.Text
 import com.nuvio.tv.core.gemini.GeminiDiscovery
+import com.nuvio.tv.data.repository.DiscoveryException
+import com.nuvio.tv.data.repository.DiscoveryFailure
 import com.nuvio.tv.livetv.sports.SportsGeminiKeyDialog
 import com.nuvio.tv.ui.components.NuvioDialog
 import kotlinx.coroutines.CancellationException
@@ -67,7 +69,14 @@ internal fun GeminiPrompt(
                             onDismiss()
                         } catch (cancel: CancellationException) { throw cancel }
                         catch (failure: IOException) { error = failure.localizedMessage ?: "Request failed. Try again." }
-                        catch (_: Exception) { error = "No usable match. Try a more specific request." }
+                        catch (failure: DiscoveryException) {
+                            error = when (failure.failure) {
+                                DiscoveryFailure.CONFIGURATION -> "Check your TMDB key in Settings to search the catalog."
+                                DiscoveryFailure.RATE_LIMIT -> "TMDB is receiving too many requests. Try again shortly."
+                                DiscoveryFailure.NETWORK -> "Could not reach the movie catalog. Try again."
+                            }
+                        }
+                        catch (_: Exception) { error = "Could not read Gemini’s answer. Edit your request or try again." }
                         finally { busy = false }
                     }
                 }

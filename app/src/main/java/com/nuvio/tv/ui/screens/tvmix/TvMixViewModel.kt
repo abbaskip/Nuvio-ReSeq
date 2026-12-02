@@ -237,12 +237,14 @@ class TvMixViewModel @Inject constructor(
         }
         request?.cancel()
         request = viewModelScope.launch {
-            store.updateShow(playing.profileId, playing.mixId, showId) {
+            updateMixShow(playing.profileId, playing.mixId, showId) {
                 it.copy(awaitingRestart = pick.finalEpisode, restartRequestedAt = null)
             }
             if (profiles.activeProfileId.value != playing.profileId || state.value.mixId != playing.mixId) return@launch
-            val show = if (pick.finalEpisode && canPrompt) store.observe(playing.profileId).first()
-                .firstOrNull { it.id == playing.mixId }?.shows?.firstOrNull { it.id == showId } else null
+            val show = if (pick.finalEpisode && canPrompt) {
+                val mix = temporaryMix(playing.mixId) ?: store.observe(playing.profileId).first().firstOrNull { it.id == playing.mixId }
+                mix?.shows?.firstOrNull { it.id == showId }
+            } else null
             if (show != null) _state.update { it.copy(finishedShow = show, finishedShowProfileId = playing.profileId, autoStart = false) }
             else selectNext(skipShow = showId.takeIf { pick.finalEpisode })
         }
@@ -259,7 +261,7 @@ class TvMixViewModel @Inject constructor(
         val show = prompt.finishedShow ?: return
         if (prompt.finishedShowProfileId != profiles.activeProfileId.value) return
         write { profile ->
-            store.updateShow(profile, mixId, show.id) {
+            updateMixShow(profile, mixId, show.id) {
                 if (restart) it.copy(awaitingRestart = false, restartRequestedAt = System.currentTimeMillis()) else null
             }
             if (profile == profiles.activeProfileId.value && state.value.mixId == mixId) {
@@ -270,9 +272,25 @@ class TvMixViewModel @Inject constructor(
         }
     }
 
+    private suspend fun updateMixShow(profile: Int, mixId: String, showId: String, change: (TvMixShow) -> TvMixShow?) {
+        val mix = temporaryMix(mixId)
+        if (mix != null && profile == profiles.activeProfileId.value) {
+            catalogMix = profile to mix.copy(shows = mix.shows.mapNotNull { if (it.id == showId) change(it) else it })
+        } else if (!mixId.startsWith("session-")) {
+            store.updateShow(profile, mixId, showId, change)
+        }
+    }
+
     fun setMode(mixId: String, showId: String?, mode: TvMixPlayMode?, saved: () -> Unit) = write { profile ->
-        if (showId == null) store.updateDefault(profile, mixId, requireNotNull(mode))
-        else store.updateShow(profile, mixId, showId) { it.copy(modeOverride = mode) }
+        if (showId != null) updateMixShow(profile, mixId, showId) { it.copy(modeOverride = mode) }
+        else {
+            val newMode = requireNotNull(mode)
+            if (mixId.startsWith("session-")) {
+                val mix = temporaryMix(mixId) ?: return@write
+                if (state.value.mixId != mixId || profiles.activeProfileId.value != profile) return@write
+                catalogMix = profile to mix.withDefault(newMode)
+            } else store.updateDefault(profile, mixId, newMode)
+        }
         if (profile == profiles.activeProfileId.value && state.value.mixId == mixId) {
             saved()
             remix()

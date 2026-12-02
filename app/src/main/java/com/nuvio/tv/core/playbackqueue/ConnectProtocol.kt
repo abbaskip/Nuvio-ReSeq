@@ -63,7 +63,7 @@ internal data class RemoteSnapshot(
     val current: RemoteRow?, val context: String?, val contextGeneration: String?, val parked: Boolean,
     val total: Int, val offset: Int, val items: List<RemoteRow>,
     val playback: RemotePlayback = RemotePlayback(), val sources: List<RemoteSource> = emptyList(),
-    val pending: Boolean = false, val failed: Boolean = false, val failedEntry: String? = null,
+    val pending: Boolean = false, val failed: Boolean = false, val failedEntry: String? = null, val resumeTitle: String? = null,
 )
 
 @Serializable
@@ -164,10 +164,11 @@ internal class ConnectDestination(
                 RemoteOperation.RETRY, RemoteOperation.RESUME_PREVIOUS, RemoteOperation.UNPIN -> {
                     val failed = latest.pending?.takeIf { it.failed }
                     val next = when {
+                        failed == null && c.operation == RemoteOperation.RESUME_PREVIOUS -> latest.resumePrevious()
                         failed == null -> latest
                         c.operation == RemoteOperation.RETRY -> latest.retry()
                         c.operation == RemoteOperation.RESUME_PREVIOUS -> latest.resumePrevious()
-                        c.entry != null && c.entry == failed.entryId -> latest.chooseAnotherSource(c.entry)
+                        c.entry == failed.entryId -> latest.chooseAnotherSource(c.entry)
                         else -> latest
                     }
                     result = if (next == latest) "unavailable" else "pending"
@@ -189,7 +190,7 @@ internal class ConnectDestination(
                     val advanced = latest.advance(current, true)
                     if (advanced.pending == null) { result = "unavailable"; latest } else { result = "pending"; advanced }
                 } else { result = "unavailable"; latest }
-                RemoteOperation.STOP -> if (current != null && player.stop(current) || current == null && latest.pending != null)
+                RemoteOperation.STOP -> if (current != null && player.stop(current) || latest.pending != null)
                     latest.stop() else { result = "unavailable"; latest }
                 RemoteOperation.SET_PAUSED -> { if (current == null || c.paused == null || !player.setPaused(current, c.paused)) result = "unavailable"; latest }
                 RemoteOperation.SEEK -> { if (current == null || c.positionMs == null || c.positionMs < 0 || !player.seek(current, c.positionMs)) result = "unavailable"; latest }
@@ -206,7 +207,7 @@ internal class ConnectDestination(
         q.continuation?.generation, q.parked, q.entries.size, offset,
         q.entries.drop(offset).take(50).map { row(it.id, it.action.media) }, player.sample(q.current?.instance ?: player.liveInstance()),
         q.pending?.takeUnless { it.failed }?.let { player.sources(it.token) }.orEmpty(),
-        q.pending != null, q.pending?.failed == true, q.pending?.takeIf { it.failed }?.entryId)
+        q.pending != null, q.pending?.failed == true, q.pending?.takeIf { it.failed }?.entryId, q.suspended?.media?.title?.take(160))
 
     private fun row(id: String, media: QueueMedia) = RemoteRow(id, media.title.take(160), media.season, media.episode)
 }

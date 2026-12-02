@@ -81,7 +81,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
             if (prepared.isTorrent && !p2p && !allowedTorrent) { consent = prepared; return }
             val url = prepared.url ?: prepared.infoHash?.takeIf { prepared.isTorrent }?.let { "torrent://$it" }
             require(!url.isNullOrBlank()) { "This source did not return a playable file." }
-            if (vm.queueTicket == null && cast.state.value.device != null) {
+            if (vm.queueTicket == null && destination == null && cast.state.value.device != null) {
                 val torrent = prepared.infoHash?.takeIf { prepared.isTorrent && !receiverUrl(url) && !cast.isCurrentTorrent(url) }?.let {
                     CastTorrent(it, prepared.fileIdx, prepared.filename, prepared.sources.orEmpty())
                 }

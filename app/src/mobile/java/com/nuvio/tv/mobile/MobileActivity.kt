@@ -218,6 +218,7 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
     DisposableEffect(profile, native) { onDispose { native.disconnect(); native.stopDiscovery() } }
     val cast = LocalCasting.current
     val castState by cast.state.collectAsStateWithLifecycle()
+    LaunchedEffect(attached?.session) { if (attached != null && cast.state.value.device != null) cast.detachController() }
     com.nuvio.tv.livetv.ui.KeepScreenAwake(castState.device != null && (castState.loading || castState.item != null))
     castState.error?.let { message ->
         AlertDialog(onDismissRequest = cast::dismissError, title = { Text("Chromecast") }, text = { Text(message) },

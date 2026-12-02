@@ -106,6 +106,7 @@ data class PlaybackQueue(
     val parked: Boolean = false,
     val pending: PendingPlayback? = null,
     val completedInstance: String? = null,
+    val suspended: PlayingItem? = null,
 ) {
     fun enqueue(action: QueueAction, next: Boolean, id: String = uuid()): PlaybackQueue {
         if (entries.any { it.id == id }) return this
@@ -174,7 +175,7 @@ data class PlaybackQueue(
         if (launch.entryId != null && entries.firstOrNull()?.id != launch.entryId) return this
         val context = when {
             launch.origin == LaunchOrigin.RESTORE -> continuation?.let {
-                if (it.generation == current?.instance) it.copy(generation = token) else it
+                if (it.generation == (current ?: suspended)?.instance) it.copy(generation = token) else it
             }
             launch.origin == LaunchOrigin.GENERATED -> continuation?.copy(anchor = actual, next = next, consumed = (continuation.consumed + actual.videoId).takeLast(MAX_ENTRIES))
             launch.origin == LaunchOrigin.EXPLICIT && launch.action.mode == QueueMode.ITEM -> continuation
@@ -189,11 +190,11 @@ data class PlaybackQueue(
             val points = (pickedGroup.orderedShows - order.show).entries.toList().takeLast(MAX_ENTRIES - 1).associate { it.key to it.value }
             pickedGroup.copy(orderedShows = points + (order.show to order))
         } else pickedGroup
-        val explicit = if (launch.origin == LaunchOrigin.RESTORE) current?.explicitId else launch.entryId
+        val explicit = if (launch.origin == LaunchOrigin.RESTORE) (current ?: suspended)?.explicitId else launch.entryId
         return copy(current = PlayingItem(token, actual, explicit, launch.action.pin), continuation = committedContext,
             entries = if (launch.entryId != null) entries.drop(1) else entries,
             queueRevision = queueRevision + if (launch.entryId != null) 1 else 0,
-            parked = parked && !launch.resumeQueue, pending = null, completedInstance = null, revision = revision + 1)
+            parked = parked && !launch.resumeQueue, pending = null, suspended = null, completedInstance = null, revision = revision + 1)
     }
 
     fun resumeContinuation(token: String = uuid()): PlaybackQueue {
@@ -208,13 +209,18 @@ data class PlaybackQueue(
     }
 
     fun resumePrevious(): PlaybackQueue {
-        val prior = current ?: return this
-        if (pending?.failed != true) return this
+        val prior = current ?: suspended ?: return this
+        if (pending?.failed != true && !(pending == null && current == null && suspended != null)) return this
         return copy(pending = PendingPlayback(uuid(), LaunchOrigin.RESTORE, QueueAction(prior.media, pin = prior.pin)),
             revision = revision + 1)
     }
 
-    fun chooseAnotherSource(id: String): PlaybackQueue {
+    fun chooseAnotherSource(id: String?): PlaybackQueue {
+        if (id == null) {
+            val launch = pending?.takeIf { it.failed && it.entryId == null } ?: return this
+            return copy(pending = launch.copy(token = uuid(), failed = false, action = launch.action.copy(pin = null, chooseSource = true)),
+                revision = revision + 1)
+        }
         val head = entries.firstOrNull()?.takeIf { it.id == id } ?: return this
         val changed = head.copy(action = head.action.copy(pin = null, chooseSource = true))
         return edit(listOf(changed) + entries.drop(1)).startQueue()
@@ -233,10 +239,10 @@ data class PlaybackQueue(
 
     fun cancel(token: String) = if (pending?.token == token) copy(pending = null, revision = revision + 1) else this
 
-    fun stop() = copy(current = null, continuation = null, parked = entries.isNotEmpty(), pending = null,
+    fun stop() = copy(current = null, suspended = null, continuation = null, parked = entries.isNotEmpty(), pending = null,
         completedInstance = null, revision = revision + 1)
 
-    fun recover() = copy(current = null, pending = null, completedInstance = null,
+    fun recover() = copy(suspended = current ?: suspended, current = null, pending = null, completedInstance = null,
         parked = parked || entries.isNotEmpty(), revision = revision + 1)
 
     companion object {

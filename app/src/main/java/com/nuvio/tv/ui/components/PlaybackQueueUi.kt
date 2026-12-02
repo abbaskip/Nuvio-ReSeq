@@ -140,6 +140,9 @@ internal fun PlaybackQueueButton(modifier: Modifier = Modifier, vm: PlaybackQueu
                 if (queue == null) item { Text("Opening this profile’s queue…") }
                 if (queue != null) {
                     item { Text(queue.current?.let { "Playing · " + it.media.label() } ?: "Playback stopped") }
+                    if (queue.pending == null && queue.current == null) queue.suspended?.let { previous -> item {
+                        TextButton(onClick = { edit { it.resumePrevious() }; open = false }) { Text("Resume " + previous.media.label()) }
+                    } }
                     queue.continuation?.let { ctx -> item { Text("Continues · " + ctx.anchor.title + " (" + ctx.action.mode.name.lowercase() + ")") } }
                     if (queue.entries.isEmpty()) item { Text("No upcoming items") }
                     if (queue.continuation != null && queue.completedInstance != null && queue.pending == null) item {
@@ -158,10 +161,9 @@ internal fun PlaybackQueueButton(modifier: Modifier = Modifier, vm: PlaybackQueu
                         Text("Playback could not start.")
                         TextButton(onClick = { edit { it.retry() }; open = false }) { Text("Retry playback") }
                         if (queue.current != null) TextButton(onClick = { edit { it.resumePrevious() }; open = false }) { Text("Resume previous item") }
-                        queue.pending.entryId?.let { id ->
-                            TextButton(onClick = { edit { it.remove(id) } }) { Text("Skip entry") }
-                            TextButton(onClick = { edit { it.chooseAnotherSource(id) }; open = false }) { Text("Choose another source") }
-                        }
+                        val failedId = queue.pending.entryId
+                        TextButton(onClick = { edit { it.chooseAnotherSource(failedId) }; open = false }) { Text("Choose another source") }
+                        if (failedId != null) TextButton(onClick = { edit { it.remove(failedId) } }) { Text("Skip entry") }
                     }
                     itemsIndexed(queue.entries, key = { _, entry -> entry.id }) { index, entry ->
                         Column {

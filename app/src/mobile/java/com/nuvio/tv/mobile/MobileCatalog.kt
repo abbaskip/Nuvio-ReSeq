@@ -153,15 +153,15 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             }
         } else nav.navigate(mobileDetailRoute(item, addon, action))
     }
+    fun playOnPhone(action: com.nuvio.tv.core.playbackqueue.QueueAction) {
+        val owner = queueVm.repository.owner()?.takeIf { it.profile == profile } ?: return
+        queueVm.repository.submit(owner) { it.playNow(action) }
+    }
     val openTitle: (MetaPreview, String?, VideoAction) -> Unit = { item, addon, action ->
         val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(item.apiType, item.id, item.id, item.name)
         if (routing?.connected == true && media != null && !item.isTvMix && item.apiType == "movie" && action == VideoAction.Play)
             routing.vod(com.nuvio.tv.core.playbackqueue.QueueAction(media)) {
-                scope.launch {
-                    val video = MobileVideo(profile, item.apiType, item.id, item.id, item.name, poster = item.poster)
-                    val local = withContext(Dispatchers.IO) { catalog.downloads.localRoute(video) }
-                    nav.navigate(local ?: video.sources(manual = false, explicitAuto = false) + "&operation=Play")
-                }
+                playOnPhone(com.nuvio.tv.core.playbackqueue.QueueAction(media))
             }
         else openTitleLocal(item, addon, action)
     }
@@ -207,9 +207,9 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
         val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(video.type, video.contentId, video.videoId,
             video.title, video.season, video.episode, video.episodeName, video.tvdb)
         if (routing?.connected == true && media != null && operation in setOf(VideoAction.Play, VideoAction.Restart, VideoAction.Manual)) {
-            routing.vod(com.nuvio.tv.core.playbackqueue.QueueAction(media, video.playMode ?: com.nuvio.tv.core.playbackqueue.QueueMode.ITEM,
-                includeWatched = video.includeWatched, fromBeginning = operation == VideoAction.Restart,
-                chooseSource = operation == VideoAction.Manual)) { openVideoLocal(video, operation) }
+            val action = com.nuvio.tv.core.playbackqueue.QueueAction(media, video.playMode ?: com.nuvio.tv.core.playbackqueue.QueueMode.ITEM,
+                includeWatched = video.includeWatched, fromBeginning = operation == VideoAction.Restart, chooseSource = operation == VideoAction.Manual)
+            routing.vod(action) { playOnPhone(action) }
         } else openVideoLocal(video, operation)
     }
     val openPartyTitle: (com.nuvio.tv.core.party.PartyMedia) -> Unit = { media ->

@@ -49,7 +49,6 @@ import com.google.android.gms.cast.MediaTrack
             val status by native.message.collectAsStateWithLifecycle()
             Label(status ?: if (devices.isEmpty()) "Open ReSeq on the TV to make it available." else "Nearby ReSeq TVs")
             devices.forEach { device -> Action(device.label) {
-                if (state.device != null) casting.detachController()
                 native.attach(device)
             } }
         }

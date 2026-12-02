@@ -97,11 +97,14 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                         Action("+30 s") { dispatch(RemoteOperation.SEEK, (p.position + 30000).coerceAtMost(p.duration)) }
                     }
                 }
+                if (!snapshot.pending && snapshot.instance == null) snapshot.resumeTitle?.let { title ->
+                    Action("Resume " + title) { dispatch(RemoteOperation.RESUME_PREVIOUS) }
+                }
                 if (snapshot.failed) {
                     Label("Playback could not start on " + tv.name)
                     Action("Retry playback") { dispatch(RemoteOperation.RETRY) }
+                    Action("Choose another source") { dispatch(RemoteOperation.UNPIN, id = snapshot.failedEntry) }
                     snapshot.failedEntry?.let { entry ->
-                        Action("Choose another source") { dispatch(RemoteOperation.UNPIN, id = entry) }
                         Action("Skip entry") { dispatch(RemoteOperation.REMOVE, id = entry) }
                     }
                     if (snapshot.instance != null) Action("Resume previous item") { dispatch(RemoteOperation.RESUME_PREVIOUS) }

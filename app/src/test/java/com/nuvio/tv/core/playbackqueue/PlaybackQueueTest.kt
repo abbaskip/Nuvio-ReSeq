@@ -144,6 +144,20 @@ class PlaybackQueueTest(private val remote: Boolean) {
         assertEquals(point, interrupted.continuation?.orderedShows?.get("show"))
     }
 
+    @Test fun aRecoveredPlayingItemRequiresAnExplicitResume() {
+        val before = play(PlaybackQueue(), mixA).enqueue(film, false)
+        val parked = before.recover()
+        assertNull(parked.current)
+        assertNull(parked.pending)
+        assertEquals(before.current, parked.suspended)
+        val resume = parked.resumePrevious()
+        val restored = resume.started(requireNotNull(resume.pending).token, requireNotNull(before.current).media)
+        assertEquals(mixA, restored.continuation?.action)
+        assertTrue(restored.parked)
+        assertEquals(parked.entries, restored.entries)
+        assertNull(restored.stop().suspended)
+    }
+
     @Test fun failedReplacementCanRetryOrRestoreWithoutLosingQueueOrMix() {
         val playing = play(PlaybackQueue(), mixA).enqueue(film, false, "head")
         val failed = playing.playNow(office, "failed").failed("failed")

@@ -552,6 +552,12 @@ class PlayerRuntimeController(
     internal var queueInstance: String? = null
     internal var queueSelection: com.nuvio.tv.core.playbackqueue.QueueMedia? = null
     internal var queueBoundaryHandled = false
+    internal val queueSequentialIntent = queueTicket?.let { token ->
+        playbackQueue?.state?.value?.queue?.pending?.takeIf { it.token == token }?.let {
+            it.action.mode == com.nuvio.tv.core.playbackqueue.QueueMode.SEQUENCE ||
+                (it.origin == com.nuvio.tv.core.playbackqueue.LaunchOrigin.MANUAL && it.action.mode == com.nuvio.tv.core.playbackqueue.QueueMode.ITEM)
+        }
+    } == true
     internal var queueManagedGenerator = false
     internal var queueAwaitingConfirmation = false
     internal var hasRenderedFirstFrame = false

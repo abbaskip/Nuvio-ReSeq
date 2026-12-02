@@ -49,7 +49,10 @@ data class QueueAction(
     val seasonLimit: Int? = null,
     val chooseSource: Boolean = false,
     val includeWatched: Boolean = false,
-)
+    val mixDefinition: String? = null,
+) {
+    init { require(mixDefinition == null || (mode == QueueMode.MIX && mixDefinition.matches(Regex("[a-f0-9]{64}")))) }
+}
 
 @Serializable
 data class ExplicitEntry(val id: String, val action: QueueAction)
@@ -65,10 +68,10 @@ data class Continuation(
 )
 
 @Serializable
-data class PlayingItem(val instance: String, val media: QueueMedia, val explicitId: String? = null)
+data class PlayingItem(val instance: String, val media: QueueMedia, val explicitId: String? = null, val pin: SourcePin? = null)
 
 @Serializable
-enum class LaunchOrigin { MANUAL, EXPLICIT, GENERATED }
+enum class LaunchOrigin { MANUAL, EXPLICIT, GENERATED, RESTORE }
 
 @Serializable
 data class PendingPlayback(
@@ -115,7 +118,10 @@ data class PlaybackQueue(
 
     private fun edit(items: List<ExplicitEntry>): PlaybackQueue {
         if (items == entries) return this
-        val reservation = pending?.takeUnless { it.entryId != null && it.entryId != items.firstOrNull()?.id }
+        val head = items.firstOrNull()
+        val reservation = if (pending?.entryId != null && pending.entryId != head?.id) {
+            head?.let { PendingPlayback(uuid(), LaunchOrigin.EXPLICIT, it.action, it.id, pending.resumeQueue) }
+        } else pending
         return copy(entries = items, pending = reservation, revision = revision + 1, queueRevision = queueRevision + 1)
     }
 
@@ -155,13 +161,17 @@ data class PlaybackQueue(
         if (launch.action.mode == QueueMode.ITEM && !launch.action.media.sameSelection(actual)) return this
         if (launch.entryId != null && entries.firstOrNull()?.id != launch.entryId) return this
         val context = when {
+            launch.origin == LaunchOrigin.RESTORE -> continuation?.let {
+                if (it.generation == current?.instance) it.copy(generation = token) else it
+            }
             launch.origin == LaunchOrigin.GENERATED -> continuation?.copy(anchor = actual, next = next, consumed = (continuation.consumed + actual.videoId).takeLast(MAX_ENTRIES))
             launch.origin == LaunchOrigin.EXPLICIT && launch.action.mode == QueueMode.ITEM -> continuation
             launch.action.mode != QueueMode.ITEM -> Continuation(token, launch.action, actual, next, listOf(actual.videoId))
             actual.episode != null -> Continuation(token, launch.action.copy(mode = QueueMode.SEQUENCE), actual, next)
             else -> null
         }
-        return copy(current = PlayingItem(token, actual, launch.entryId), continuation = context,
+        val explicit = if (launch.origin == LaunchOrigin.RESTORE) current?.explicitId else launch.entryId
+        return copy(current = PlayingItem(token, actual, explicit, launch.action.pin), continuation = context,
             entries = if (launch.entryId != null) entries.drop(1) else entries,
             queueRevision = queueRevision + if (launch.entryId != null) 1 else 0,
             parked = parked && !launch.resumeQueue, pending = null, completedInstance = null, revision = revision + 1)
@@ -171,6 +181,18 @@ data class PlaybackQueue(
         val instance = current?.instance ?: return this
         if (completedInstance != instance || pending != null || continuation == null) return this
         return copy(completedInstance = null).advance(instance, true, token)
+    }
+
+    fun retry(): PlaybackQueue {
+        val failed = pending?.takeIf { it.failed } ?: return this
+        return copy(pending = failed.copy(token = uuid(), failed = false), revision = revision + 1)
+    }
+
+    fun resumePrevious(): PlaybackQueue {
+        val prior = current ?: return this
+        if (pending?.failed != true) return this
+        return copy(pending = PendingPlayback(uuid(), LaunchOrigin.RESTORE, QueueAction(prior.media, pin = prior.pin)),
+            revision = revision + 1)
     }
 
     fun chooseAnotherSource(id: String): PlaybackQueue {

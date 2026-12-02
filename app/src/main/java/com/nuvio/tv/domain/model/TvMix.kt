@@ -35,6 +35,27 @@ data class TvMix(
     val effectiveDefault: TvMixPlayMode get() = defaultMode ?:
         if (unwatchedOnly) TvMixPlayMode.SHUFFLE_UNWATCHED else TvMixPlayMode.SHUFFLE_ALL
 
+    /** Fingerprint the behavior shared by devices. Progress, translated labels and artwork are local. */
+    fun queueDefinition(): String {
+        val bytes = java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(bytes).use { output ->
+            fun field(value: String) {
+                val encoded = value.toByteArray(Charsets.UTF_8)
+                output.writeInt(encoded.size)
+                output.write(encoded)
+            }
+            field(id)
+            field(effectiveDefault.name)
+            shows.sortedWith(compareBy({ it.type }, { it.id }, { it.imdbId })).forEach { show ->
+                field(show.type)
+                field(show.id)
+                field(show.imdbId.orEmpty())
+                field(modeFor(show).name)
+            }
+        }
+        return java.security.MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+
     fun modeFor(show: TvMixShow): TvMixPlayMode = show.modeOverride ?: effectiveDefault
     fun withDefault(mode: TvMixPlayMode) = copy(defaultMode = mode, unwatchedOnly = mode == TvMixPlayMode.SHUFFLE_UNWATCHED)
     fun withOverride(show: TvMixShow, mode: TvMixPlayMode?) = copy(shows = shows.map {

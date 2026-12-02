@@ -25,7 +25,25 @@ class QueuePlayerTransport @Inject constructor() {
     }
     internal fun leaveLive(id: String) { if (live?.id == id) { live = null; changes.tryEmit(Unit) } }
 
+    private data class Offers(val ticket: String, val rows: List<com.nuvio.tv.core.playbackqueue.RemoteSource>, val choose: (String) -> Unit)
+    private val offers = java.util.concurrent.atomic.AtomicReference<Offers?>()
+
+    internal fun offerSources(ticket: String, rows: List<com.nuvio.tv.core.playbackqueue.RemoteSource>, choose: (String) -> Unit): () -> Unit {
+        val offer = Offers(ticket, rows, choose)
+        offers.set(offer)
+        changes.tryEmit(Unit)
+        return { if (offers.compareAndSet(offer, null)) changes.tryEmit(Unit) }
+    }
+
     internal val controls = object : RemotePlayer {
+        override fun sources(ticket: String) = offers.get()?.takeIf { it.ticket == ticket }?.rows.orEmpty()
+        override fun selectSource(ticket: String, id: String): Boolean {
+            val offer = offers.get() ?: return false
+            if (offer.ticket != ticket || offer.rows.none { it.id == id } || !offers.compareAndSet(offer, null)) return false
+            changes.tryEmit(Unit)
+            Handler(Looper.getMainLooper()).post { offer.choose(id) }
+            return true
+        }
         override fun liveInstance() = live?.id
         override fun liveTitle() = live?.name
         override fun sample(instance: String?): RemotePlayback {

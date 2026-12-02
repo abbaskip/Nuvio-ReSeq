@@ -61,6 +61,11 @@ internal object ConnectKeys {
         val localAlias = alias(initial.issuer, initial.subject, initial.profile)
         val cert = localCertificate(localAlias)
         val key = store().getKey(localAlias, null) as PrivateKey
+        return mutualTls(localAlias, cert, key, directory, clock)
+    }
+
+    internal fun mutualTls(localAlias: String, cert: X509Certificate, key: PrivateKey,
+        directory: () -> VerifiedDirectory?, clock: () -> Long): SSLContext {
         val own = fingerprint(cert)
         val km = object : X509ExtendedKeyManager() {
             override fun getPrivateKey(alias: String?) = key.takeIf { alias == localAlias }

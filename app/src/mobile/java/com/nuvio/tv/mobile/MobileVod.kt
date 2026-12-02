@@ -57,6 +57,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
     vm: StreamScreenViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val cast = LocalCasting.current
+    val destination = com.nuvio.tv.ui.components.LocalQueueDestination.current
     val p2p by vm.p2pEnabled.collectAsStateWithLifecycle(initialValue = false)
     val shared by vm.sharedStream.collectAsStateWithLifecycle()
     val preference by vm.playerPreference.collectAsStateWithLifecycle(null)
@@ -162,8 +163,14 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SourceText(stream)
             if (com.nuvio.tv.core.playbackqueue.sourcePin(stream) != null) {
-                Action("Play this file next", Modifier.fillMaxWidth()) { vm.enqueueSource(stream, true); selected = null }
-                Action("Add this file to queue", Modifier.fillMaxWidth()) { vm.enqueueSource(stream, false); selected = null }
+                for ((label, next) in listOf("Play this file next" to true, "Add this file to queue" to false)) {
+                    Action(label + (destination?.let { " on " + it.name } ?: ""), Modifier.fillMaxWidth()) {
+                        selected = null
+                        if (destination == null) vm.enqueueSource(stream, next) else scope.launch {
+                            vm.pinnedAction(stream)?.let { destination.enqueue(it, next) }
+                        }
+                    }
+                }
             }
             Action("Play this file", Modifier.fillMaxWidth()) { selected = null; resolve(stream, null, false, false) }
             DownloadAction("Download this file", Modifier.fillMaxWidth(), showLabel = true) { selected = null; resolve(stream, null, false, true) }

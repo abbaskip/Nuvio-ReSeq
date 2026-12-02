@@ -80,6 +80,12 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                 status?.let { Label(it) }
                 snapshot.context?.let { Label("Continuation · " + it.lowercase()) }
                 if (p.canPause) Action(if (p.playing) "Pause" else "Play") { dispatch(RemoteOperation.SET_PAUSED, paused = p.playing) }
+                if (snapshot.sources.isNotEmpty()) {
+                    SectionTitle("Choose a source on " + tv.name)
+                    snapshot.sources.forEach { source ->
+                        Action(source.label) { dispatch(RemoteOperation.CHOOSE_SOURCE, id = source.id) }
+                    }
+                }
                 if (p.canSeek) {
                     var scrub by remember(tv.session, snapshot.instance) { mutableStateOf<Float?>(null) }
                     Slider(value = scrub ?: (p.position.toFloat() / p.duration.coerceAtLeast(1)).coerceIn(0f, 1f),
@@ -91,14 +97,23 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                         Action("+30 s") { dispatch(RemoteOperation.SEEK, (p.position + 30000).coerceAtMost(p.duration)) }
                     }
                 }
-                if (snapshot.instance != null) Action("Stop on " + tv.name) { dispatch(RemoteOperation.STOP) }
+                if (snapshot.failed) {
+                    Label("Playback could not start on " + tv.name)
+                    Action("Retry playback") { dispatch(RemoteOperation.RETRY) }
+                    snapshot.failedEntry?.let { entry ->
+                        Action("Choose another source") { dispatch(RemoteOperation.UNPIN, id = entry) }
+                        Action("Skip entry") { dispatch(RemoteOperation.REMOVE, id = entry) }
+                    }
+                    if (snapshot.instance != null) Action("Resume previous item") { dispatch(RemoteOperation.RESUME_PREVIOUS) }
+                }
+                if (snapshot.instance != null || snapshot.pending) Action("Stop on " + tv.name) { dispatch(RemoteOperation.STOP) }
                 if (!p.live && snapshot.total > 0 && snapshot.instance != null) Action("Next") { dispatch(RemoteOperation.NEXT) }
                 if (!p.live) Action("Queue (" + snapshot.total + ")") { queue = !queue }
                 Action("Disconnect") { controller.disconnect(); expanded = false }
             }
             if (queue && !p.live) {
                 if (snapshot.total > 0) item {
-                    Action(if (snapshot.parked) "Resume queue" else "Start queue") { dispatch(RemoteOperation.START) }
+                    if (!snapshot.pending && (snapshot.parked || snapshot.instance == null)) Action(if (snapshot.parked) "Resume queue" else "Start queue") { dispatch(RemoteOperation.START) }
                     Action("Clear queue") { dispatch(RemoteOperation.CLEAR) }
                 }
                 item {

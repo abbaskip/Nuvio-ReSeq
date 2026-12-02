@@ -2276,47 +2276,61 @@ private fun MetaDetailsContent(
 
     // Pre-compute gradient brushes once
 
+    val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = hiltViewModel()
+    fun playWithMode(selected: Video, shuffle: Boolean, manual: Boolean = false, restart: Boolean = false): Boolean {
+        if ((!shuffle && !episodeShuffle.enabled) || !canPlayEpisode(selected)) return false
+        val video = meta.videos.resolvedEpisodeForPlayback(selected.tvdbPlaybackContext(), selected.id)
+            ?: selected.takeIf { it.episodeIdentity == null && meta.episodeOrder == null } ?: return false
+        val owner = queueVm.repository.owner() ?: return false
+        val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(meta.apiType, meta.id, video.id, meta.name,
+            video.sourceSeason, video.sourceEpisode, video.title, video.tvdbPlaybackContext()?.encode()) ?: return false
+        val mode = if (shuffle) com.nuvio.tv.core.playbackqueue.QueueMode.SHUFFLE else com.nuvio.tv.core.playbackqueue.QueueMode.SEQUENCE
+        queueVm.repository.submit(owner) { it.playNow(com.nuvio.tv.core.playbackqueue.QueueAction(media, mode,
+            chooseSource = manual, fromBeginning = restart, includeWatched = episodeShuffle.includeWatched)) }
+        return true
+    }
+
     // Stable hero play callback
-    val heroPlayClick = remember(heroVideo, meta.id, onEpisodeClick, onPlayClick, isPlayEnabled) {
+    val heroPlayClick = remember(heroVideo, meta.id, episodeShuffle, guideVideo, onEpisodeClick, onPlayClick, isPlayEnabled) {
         {
             if (isPlayEnabled) markHeroRestore()
             if (heroVideo != null) {
-                onEpisodeClick(heroVideo)
+                if (!playWithMode(heroVideo, guideVideo == null && episodeShuffle.enabled)) onEpisodeClick(heroVideo)
             } else {
                 onPlayClick(meta.id)
             }
         }
     }
-    val heroPlayManualClick = remember(heroVideo, meta.id, onEpisodeManualPlayClick, onPlayManuallyClick, isPlayEnabled) {
+    val heroPlayManualClick = remember(heroVideo, meta.id, episodeShuffle, guideVideo, onEpisodeManualPlayClick, onPlayManuallyClick, isPlayEnabled) {
         {
             if (isPlayEnabled) markHeroRestore()
             if (heroVideo != null) {
-                onEpisodeManualPlayClick(heroVideo)
+                if (!playWithMode(heroVideo, guideVideo == null && episodeShuffle.enabled, manual = true)) onEpisodeManualPlayClick(heroVideo)
             } else {
                 onPlayManuallyClick(meta.id)
             }
         }
     }
-    val heroPlayStartFromBeginningClick = remember(heroVideo, meta.id, onEpisodeStartFromBeginningClick, onPlayStartFromBeginningClick, isPlayEnabled) {
+    val heroPlayStartFromBeginningClick = remember(heroVideo, meta.id, episodeShuffle, guideVideo, onEpisodeStartFromBeginningClick, onPlayStartFromBeginningClick, isPlayEnabled) {
         {
             if (isPlayEnabled) markHeroRestore()
             if (heroVideo != null) {
-                onEpisodeStartFromBeginningClick(heroVideo)
+                if (!playWithMode(heroVideo, guideVideo == null && episodeShuffle.enabled, restart = true)) onEpisodeStartFromBeginningClick(heroVideo)
             } else {
                 onPlayStartFromBeginningClick(meta.id)
             }
         }
     }
-    val episodeClick = remember(onEpisodeClick, canPlayEpisode) {
+    val episodeClick = remember(onEpisodeClick, canPlayEpisode, episodeShuffle) {
         { video: Video ->
             if (canPlayEpisode(video)) markEpisodeRestore(video.id)
-            onEpisodeClick(video)
+            if (!playWithMode(video, false)) onEpisodeClick(video)
         }
     }
-    val episodeManualClick = remember(onEpisodeManualPlayClick, canPlayEpisode) {
+    val episodeManualClick = remember(onEpisodeManualPlayClick, canPlayEpisode, episodeShuffle) {
         { video: Video ->
             if (canPlayEpisode(video)) markEpisodeRestore(video.id)
-            onEpisodeManualPlayClick(video)
+            if (!playWithMode(video, false, manual = true)) onEpisodeManualPlayClick(video)
         }
     }
     val episodeCommentsClick = remember(
@@ -2824,7 +2838,7 @@ private fun MetaDetailsContent(
                             onEpisodeManualPlayClick = episodeManualClick,
                             onEpisodeStartFromBeginningClick = { video ->
                                 if (canPlayEpisode(video)) markEpisodeRestore(video.id)
-                                onEpisodeStartFromBeginningClick(video)
+                                if (!playWithMode(video, false, restart = true)) onEpisodeStartFromBeginningClick(video)
                             },
                             showManualPlayOption = showManualPlayOption,
                             onRemoveWatch = onRemoveWatch,
@@ -3357,7 +3371,7 @@ private fun MetaDetailsContent(
                         showRandomEpisodeOverlay = false
                         video.season?.let(onSeasonSelected)
                     }
-                    episodeClick(video)
+                    if (!playWithMode(video, true)) onEpisodeClick(video)
                 },
                 onPlayManually = { video ->
                     if (canPlayEpisode(video)) {
@@ -3365,7 +3379,7 @@ private fun MetaDetailsContent(
                         showRandomEpisodeOverlay = false
                         video.season?.let(onSeasonSelected)
                     }
-                    episodeManualClick(video)
+                    if (!playWithMode(video, true, manual = true)) onEpisodeManualPlayClick(video)
                 },
                 onStartFromBeginning = { video ->
                     if (canPlayEpisode(video)) {
@@ -3374,7 +3388,7 @@ private fun MetaDetailsContent(
                         video.season?.let(onSeasonSelected)
                         markEpisodeRestore(video.id)
                     }
-                    onEpisodeStartFromBeginningClick(video)
+                    if (!playWithMode(video, true, restart = true)) onEpisodeStartFromBeginningClick(video)
                 }
             )
         }

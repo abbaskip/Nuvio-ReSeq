@@ -203,7 +203,7 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
                 enabled = mix != null) { managing = true }
             if (mix != null) com.nuvio.tv.ui.components.QueueEntryActions(
                 com.nuvio.tv.core.playbackqueue.catalogQueueMedia("series", "tvmix:" + mix.id, "tvmix:" + mix.id, mix.name),
-                {}, com.nuvio.tv.core.playbackqueue.QueueMode.MIX)
+                {}, com.nuvio.tv.core.playbackqueue.QueueMode.MIX, mixDefinition = mix.queueDefinition())
             MixButton("Back", null, onClick = leave)
         }
         LazyColumn(

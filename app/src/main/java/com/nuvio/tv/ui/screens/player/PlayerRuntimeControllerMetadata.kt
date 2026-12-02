@@ -279,7 +279,8 @@ internal fun PlayerRuntimeController.recomputeNextEpisode(resetVisibility: Boole
         clearNextEpisodeAndCancelPostPlay()
         return
     }
-    val resolvedNext = episodeShufflePlayback.nextEpisode(
+    val resolvedNext = if (queueSequentialIntent) PlayerNextEpisodeRules.resolveNextEpisode(metaVideos, season, episode)
+        else episodeShufflePlayback.nextEpisode(
         profileId, contentId.orEmpty(), metaVideos, season, episode, shuffleState
     )
 

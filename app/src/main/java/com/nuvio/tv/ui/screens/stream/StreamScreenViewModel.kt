@@ -165,12 +165,23 @@ class StreamScreenViewModel @Inject constructor(
     fun enqueueSource(stream: Stream, next: Boolean) {
         val repo = playbackQueue ?: return
         val owner = repo.owner()?.takeIf { it.profile == playbackProfileId } ?: return
-        val source = com.nuvio.tv.core.playbackqueue.sourcePin(stream) ?: return
         viewModelScope.launch {
-            val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(contentType, contentId, videoId, contentName ?: title,
-                season, episode, episodeName, tvdbContextReady.await()?.encode() ?: "provider") ?: return@launch
-            repo.submit(owner) { it.enqueue(com.nuvio.tv.core.playbackqueue.QueueAction(media, pin = source), next) }
+            val action = pinnedAction(stream) ?: return@launch
+            repo.submit(owner) { it.enqueue(action, next) }
         }
+    }
+
+    internal suspend fun pinnedAction(stream: Stream): com.nuvio.tv.core.playbackqueue.QueueAction? {
+        val source = com.nuvio.tv.core.playbackqueue.sourcePin(stream) ?: return null
+        val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(contentType, contentId, videoId, contentName ?: title,
+            season, episode, episodeName, tvdbContextReady.await()?.encode() ?: "provider") ?: return null
+        return com.nuvio.tv.core.playbackqueue.QueueAction(media, pin = source)
+    }
+
+    internal fun canChooseQueueSource(ticket: String): Boolean {
+        val repo = playbackQueue ?: return false
+        val pending = repo.state.value?.takeIf { it.owner == queueOwner && repo.owner() == queueOwner }?.queue?.pending
+        return pending != null && !pending.failed && pending.token == ticket && pin == null
     }
 
     fun failQueueLaunch() {

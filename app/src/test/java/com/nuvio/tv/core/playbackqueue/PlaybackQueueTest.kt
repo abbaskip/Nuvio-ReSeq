@@ -104,6 +104,28 @@ class PlaybackQueueTest {
         assertNotEquals(phone.current!!.instance,remote.current!!.instance)
     }
 
+    @Test fun failedReplacementCanRetryOrRestoreWithoutLosingQueueOrMix() {
+        val playing = play(PlaybackQueue(), mixA).enqueue(film, false, "head")
+        val failed = playing.playNow(office, "failed").failed("failed")
+        val retry = failed.retry()
+        assertNotEquals("failed", retry.pending?.token)
+        assertEquals(office, retry.pending?.action)
+        val restore = failed.resumePrevious()
+        val recovered = restore.started(requireNotNull(restore.pending).token, requireNotNull(playing.current).media)
+        assertEquals(playing.entries, recovered.entries)
+        assertEquals(playing.continuation?.anchor, recovered.continuation?.anchor)
+        assertEquals(mixA, recovered.continuation?.action)
+        assertEquals(recovered, recovered.started("failed", office.media))
+    }
+
+    @Test fun skippingFailedHeadReservesTheNextEntryWithoutConsumingIt() {
+        val started = PlaybackQueue().enqueue(film, false, "a").enqueue(office, false, "b").startQueue("one")
+        val skipped = started.failed("one").remove("a")
+        assertEquals("b", skipped.pending?.entryId)
+        assertEquals("b", skipped.entries.single().id)
+        assertEquals(skipped, skipped.started("one", film.media))
+    }
+
     @Test fun headReservationIsRevokedByReorderStopOrFailure() {
         val q=play(PlaybackQueue(),shuffle).enqueue(film,false,"a").enqueue(mixA,false,"b")
         val staged=q.advance(q.current!!.instance,false,"reserved")

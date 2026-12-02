@@ -15,6 +15,8 @@ class ConnectProtocolTest {
     private val calls = mutableListOf<String>()
     private val receiver = ConnectDestination({ state }, { change -> change(state).also { state = it } }, { directory }, { now },
         object : RemotePlayer {
+            override fun sources(ticket: String) = listOf(RemoteSource("choice", "Source 1"))
+            override fun selectSource(ticket: String, id: String) = id == "choice" && calls.add("source=" + ticket)
             override fun stop(instance: String) = calls.add("stop")
             override fun setPaused(instance: String, paused: Boolean) = calls.add("pause=$paused")
             override fun seek(instance: String, positionMs: Long) = calls.add("seek=$positionMs")
@@ -85,6 +87,18 @@ class ConnectProtocolTest {
         assertEquals(1, state.entries.size)
         assertEquals("first", state.current?.instance)
         assertTrue(calls.isEmpty())
+    }
+
+    @Test fun sourceChoiceUsesPendingTicketAndCannotReplayAfterReplacement() {
+        val phone = attach("phone")
+        state = state.playNow(movie, "launch")
+        val offered = receiver.observe(phone, "phone").snapshot!!.sources.single()
+        val choose = cmd(phone, RemoteOperation.CHOOSE_SOURCE).copy(entry = offered.id)
+        assertEquals("pending", receiver.command("phone", choose).result)
+        assertEquals("pending", receiver.command("phone", choose).result)
+        state = state.playNow(movie, "new")
+        assertEquals("stale", receiver.command("phone", choose.copy(id = UUID.randomUUID().toString())).result)
+        assertEquals(listOf("source=launch"), calls)
     }
 
     @Test fun framesRejectOversizeTruncationAndInvalidUtf8() {

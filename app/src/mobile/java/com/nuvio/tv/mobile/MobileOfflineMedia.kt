@@ -50,7 +50,8 @@ import javax.inject.Singleton
 internal data class MobileVideo(
     val profile: Int, val type: String, val contentId: String, val videoId: String, val title: String,
     val season: Int? = null, val episode: Int? = null, val episodeName: String? = null,
-    val tvdb: String? = null, val poster: String? = null
+    val tvdb: String? = null, val poster: String? = null,
+    val playMode: com.nuvio.tv.core.playbackqueue.QueueMode? = null, val includeWatched: Boolean = false
 ) {
     val label: String get() {
         val displayed = TvdbPlaybackContext.decode(tvdb)

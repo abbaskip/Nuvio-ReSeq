@@ -206,6 +206,15 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
     val nativeVm: com.nuvio.tv.ui.components.ConnectViewModel = hiltViewModel()
     val native = nativeVm.controller
     val routing = remember(profile, native) { MobileDestinationRouting(native) }
+    val attached by native.attached.collectAsStateWithLifecycle()
+    val remoteQueue = attached?.let { tv ->
+        com.nuvio.tv.ui.components.QueueDestination(tv.name) { action, next ->
+            if (native.attached.value?.session == tv.session) {
+                val op = if (next) com.nuvio.tv.core.playbackqueue.RemoteOperation.PLAY_NEXT else com.nuvio.tv.core.playbackqueue.RemoteOperation.ENQUEUE
+                native.send(native.command(op, action = action))
+            }
+        }
+    }
     DisposableEffect(profile, native) { onDispose { native.disconnect(); native.stopDiscovery() } }
     val cast = LocalCasting.current
     val castState by cast.state.collectAsStateWithLifecycle()
@@ -269,7 +278,8 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
                 CompositionLocalProvider(LocalMobileReplay provides { replay ->
                     val channel = live.channelByKey(replay.channelKey)
                     (channel != null && live.playCatchup(channel, replay.program)).also { if (it) playing = true }
-                }, LocalDestinationRouting provides routing) { content() }
+                }, LocalDestinationRouting provides routing,
+                    com.nuvio.tv.ui.components.LocalQueueDestination provides remoteQueue) { content() }
             }
             MobileNativeBar(routing)
             MobileCastBar(cast, castState, sources = { video -> tab = Tab.HOME; cast.requestedSources.value = video },

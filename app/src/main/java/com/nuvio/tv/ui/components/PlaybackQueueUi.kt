@@ -36,7 +36,8 @@ internal fun QueueNavigator(nav: NavHostController, vm: PlaybackQueueViewModel =
         if (owner == null || launch == null || launch.failed) return@LaunchedEffect
         val repo = vm.repository
         val a = launch.action
-        val needsDraw = a.mode in setOf(QueueMode.MIX, QueueMode.SHUFFLE) ||
+        val needsDraw = a.mode == QueueMode.MIX ||
+            (a.mode == QueueMode.SHUFFLE && (launch.origin != LaunchOrigin.MANUAL || a.media.episode == null)) ||
             (a.mode == QueueMode.SEQUENCE && a.media.episode == null)
         val m = launch.selection ?: if (needsDraw) {
             val checkpoint = scoped?.queue?.continuation?.takeIf { launch.origin == LaunchOrigin.GENERATED }
@@ -90,14 +91,25 @@ internal fun FullscreenLiveQueue(channel: String?, playing: Boolean, vm: Playbac
     }
 }
 
+internal data class QueueDestination(val name: String, val enqueue: (QueueAction, Boolean) -> Unit)
+internal val LocalQueueDestination = staticCompositionLocalOf<QueueDestination?> { null }
+
 @Composable
 internal fun QueueEntryActions(media: QueueMedia?, close: () -> Unit, mode: QueueMode = QueueMode.ITEM,
-    includeWatched: Boolean = false, vm: PlaybackQueueViewModel = hiltViewModel()) {
+    includeWatched: Boolean = false, mixDefinition: String? = null, vm: PlaybackQueueViewModel = hiltViewModel()) {
     if (media == null) return
     val scoped by vm.repository.state.collectAsStateWithLifecycle()
     val owner = scoped?.owner ?: return
+    val destination = LocalQueueDestination.current
+    val action = QueueAction(media, mode, includeWatched = includeWatched, mixDefinition = mixDefinition)
     for ((label, next) in listOf("Play next" to true, "Add to queue" to false)) {
-        Button(onClick = { vm.repository.submit(owner) { it.enqueue(QueueAction(media, mode, includeWatched = includeWatched), next) }; close() }) { Text(if (mode == QueueMode.SHUFFLE) "$label · Shuffle" else label) }
+        Button(onClick = {
+            if (destination == null) vm.repository.submit(owner) { it.enqueue(action, next) }
+            else destination.enqueue(action, next)
+            close()
+        }) {
+            Text(label + (if (mode == QueueMode.SHUFFLE) " · Shuffle" else "") + (destination?.let { " on " + it.name } ?: ""))
+        }
     }
 }
 
@@ -133,16 +145,19 @@ internal fun PlaybackQueueButton(modifier: Modifier = Modifier, vm: PlaybackQueu
                     }
                     if (queue.entries.isNotEmpty()) item {
                         Row {
-                            if (queue.current == null || queue.parked || queue.pending?.failed == true)
+                            if ((queue.current == null || queue.parked) && queue.pending == null)
                                 TextButton(onClick = { edit { it.startQueue() }; open = false }) {
-                                    Text(if (queue.pending?.failed == true) "Retry" else if (queue.parked) "Resume queue" else "Start queue")
+                                    Text(if (queue.parked) "Resume queue" else "Start queue")
                                 }
                             TextButton(onClick = { edit { it.clear() } }) { Text("Clear queue") }
                         }
                     }
                     if (queue.pending?.failed == true) item {
-                        Text("Playback could not start. Retry or remove the entry to skip it.")
+                        Text("Playback could not start.")
+                        TextButton(onClick = { edit { it.retry() }; open = false }) { Text("Retry playback") }
+                        if (queue.current != null) TextButton(onClick = { edit { it.resumePrevious() }; open = false }) { Text("Resume previous item") }
                         queue.pending.entryId?.let { id ->
+                            TextButton(onClick = { edit { it.remove(id) } }) { Text("Skip entry") }
                             TextButton(onClick = { edit { it.chooseAnotherSource(id) }; open = false }) { Text("Choose another source") }
                         }
                     }

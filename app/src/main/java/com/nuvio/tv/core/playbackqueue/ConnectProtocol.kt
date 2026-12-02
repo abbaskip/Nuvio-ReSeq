@@ -41,7 +41,7 @@ internal object ConnectFrames {
 }
 
 @Serializable
-internal enum class RemoteOperation { SNAPSHOT, HEARTBEAT, ENQUEUE, PLAY_NEXT, REMOVE, MOVE, CLEAR, START, PLAY_NOW, STOP, NEXT, SET_PAUSED, SEEK, TUNE }
+internal enum class RemoteOperation { SNAPSHOT, HEARTBEAT, ENQUEUE, PLAY_NEXT, REMOVE, MOVE, CLEAR, START, PLAY_NOW, STOP, NEXT, SET_PAUSED, SEEK, TUNE, CHOOSE_SOURCE, RETRY, UNPIN, RESUME_PREVIOUS }
 
 @Serializable
 internal data class RemoteCommand(
@@ -55,11 +55,15 @@ internal data class RemoteCommand(
 internal data class RemoteRow(val id: String, val title: String, val season: Int?, val episode: Int?)
 
 @Serializable
+internal data class RemoteSource(val id: String, val label: String)
+
+@Serializable
 internal data class RemoteSnapshot(
     val epoch: String, val revision: Long, val queueRevision: Long, val instance: String?,
     val current: RemoteRow?, val context: String?, val contextGeneration: String?, val parked: Boolean,
     val total: Int, val offset: Int, val items: List<RemoteRow>,
-    val playback: RemotePlayback = RemotePlayback(),
+    val playback: RemotePlayback = RemotePlayback(), val sources: List<RemoteSource> = emptyList(),
+    val pending: Boolean = false, val failed: Boolean = false, val failedEntry: String? = null,
 )
 
 @Serializable
@@ -71,6 +75,8 @@ internal data class RemotePlayback(val playing: Boolean = false, val position: L
 
 internal interface RemotePlayer {
     fun sample(instance: String?): RemotePlayback = RemotePlayback()
+    fun sources(ticket: String): List<RemoteSource> = emptyList()
+    fun selectSource(ticket: String, id: String): Boolean = false
     fun tune(channel: String): Boolean = false
     fun liveInstance(): String? = null
     fun liveTitle(): String? = null
@@ -133,7 +139,7 @@ internal class ConnectDestination(
         if (now() - s.window >= 1000L) { s.window = now(); s.count = 0 }
         if (++s.count > 20) return RemoteReply("rate_limited")
         val q = read()
-        if (c.operation == RemoteOperation.HEARTBEAT) return RemoteReply("alive")
+        if (c.operation == RemoteOperation.HEARTBEAT) return RemoteReply("alive", snapshot = snapshot(q, 0))
         if (c.operation == RemoteOperation.SNAPSHOT) {
             if (c.offset !in 0..q.entries.size || c.offset > 0 && c.revision != q.queueRevision) return RemoteReply("stale")
             return RemoteReply("ok", snapshot = snapshot(q, c.offset))
@@ -146,7 +152,8 @@ internal class ConnectDestination(
             val current = latest.current?.instance ?: player.liveInstance()
             if (c.operation !in setOf(RemoteOperation.ENQUEUE, RemoteOperation.PLAY_NEXT) &&
                 (c.revision != latest.queueRevision || c.instance != current ||
-                    (c.operation in setOf(RemoteOperation.PLAY_NOW, RemoteOperation.NEXT, RemoteOperation.STOP, RemoteOperation.TUNE) && c.stateRevision != latest.revision))) {
+                    (c.operation in setOf(RemoteOperation.PLAY_NOW, RemoteOperation.NEXT, RemoteOperation.STOP, RemoteOperation.TUNE, RemoteOperation.CHOOSE_SOURCE,
+                        RemoteOperation.RETRY, RemoteOperation.UNPIN, RemoteOperation.RESUME_PREVIOUS) && c.stateRevision != latest.revision))) {
                 result = "stale"
                 latest
             } else when (c.operation) {
@@ -154,6 +161,23 @@ internal class ConnectDestination(
                     latest.enqueue(c.action, c.operation == RemoteOperation.PLAY_NEXT) else { result = "invalid"; latest }
                 RemoteOperation.REMOVE -> if (c.entry != null) latest.remove(c.entry) else { result = "invalid"; latest }
                 RemoteOperation.MOVE -> if (c.entry != null) latest.move(c.entry, c.before) else { result = "invalid"; latest }
+                RemoteOperation.RETRY, RemoteOperation.RESUME_PREVIOUS, RemoteOperation.UNPIN -> {
+                    val failed = latest.pending?.takeIf { it.failed }
+                    val next = when {
+                        failed == null -> latest
+                        c.operation == RemoteOperation.RETRY -> latest.retry()
+                        c.operation == RemoteOperation.RESUME_PREVIOUS -> latest.resumePrevious()
+                        c.entry != null && c.entry == failed.entryId -> latest.chooseAnotherSource(c.entry)
+                        else -> latest
+                    }
+                    result = if (next == latest) "unavailable" else "pending"
+                    next
+                }
+                RemoteOperation.CHOOSE_SOURCE -> {
+                    val ticket = latest.pending?.takeUnless { it.failed }?.token
+                    result = if (ticket != null && c.entry != null && player.selectSource(ticket, c.entry)) "pending" else "stale"
+                    latest
+                }
                 RemoteOperation.TUNE -> {
                     result = if (c.entry != null && c.entry.matches(Regex("[a-f0-9]{64}")) && player.tune(c.entry)) "pending" else "unavailable"
                     latest
@@ -165,7 +189,8 @@ internal class ConnectDestination(
                     val advanced = latest.advance(current, true)
                     if (advanced.pending == null) { result = "unavailable"; latest } else { result = "pending"; advanced }
                 } else { result = "unavailable"; latest }
-                RemoteOperation.STOP -> if (current != null && player.stop(current)) latest.stop() else { result = "unavailable"; latest }
+                RemoteOperation.STOP -> if (current != null && player.stop(current) || current == null && latest.pending != null)
+                    latest.stop() else { result = "unavailable"; latest }
                 RemoteOperation.SET_PAUSED -> { if (current == null || c.paused == null || !player.setPaused(current, c.paused)) result = "unavailable"; latest }
                 RemoteOperation.SEEK -> { if (current == null || c.positionMs == null || c.positionMs < 0 || !player.seek(current, c.positionMs)) result = "unavailable"; latest }
                 RemoteOperation.SNAPSHOT, RemoteOperation.HEARTBEAT -> latest
@@ -179,7 +204,9 @@ internal class ConnectDestination(
     private fun snapshot(q: PlaybackQueue, offset: Int) = RemoteSnapshot(epoch, q.revision, q.queueRevision,
         q.current?.instance ?: player.liveInstance(), q.current?.let { row(it.instance, it.media) } ?: player.liveInstance()?.let { RemoteRow(it, player.liveTitle().orEmpty(), null, null) }, q.continuation?.action?.mode?.name,
         q.continuation?.generation, q.parked, q.entries.size, offset,
-        q.entries.drop(offset).take(50).map { row(it.id, it.action.media) }, player.sample(q.current?.instance ?: player.liveInstance()))
+        q.entries.drop(offset).take(50).map { row(it.id, it.action.media) }, player.sample(q.current?.instance ?: player.liveInstance()),
+        q.pending?.takeUnless { it.failed }?.let { player.sources(it.token) }.orEmpty(),
+        q.pending != null, q.pending?.failed == true, q.pending?.takeIf { it.failed }?.entryId)
 
     private fun row(id: String, media: QueueMedia) = RemoteRow(id, media.title.take(160), media.season, media.episode)
 }

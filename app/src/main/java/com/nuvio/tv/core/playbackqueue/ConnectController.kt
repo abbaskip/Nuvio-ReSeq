@@ -85,76 +85,96 @@ class ConnectController @Inject constructor(@ApplicationContext context: Context
         disconnect()
         if (!enrollment.available()) return
         val expected = generation
-        val channel = Channel<RemoteCommand>(16)
-        commands = channel
         request = scope.launch {
-            var transport: SSLSocket? = null
-            try {
-                check(enrollment.refresh(enroll = true))
-                val address = resolve(device.service)
-                val tls = ConnectKeys.tls(enrollment::current, SystemClock::elapsedRealtime)
-                val peer = tls.socketFactory.createSocket() as SSLSocket
-                transport = peer
-                synchronized(this@ConnectController) { check(generation == expected); socket = peer }
-                peer.enabledProtocols = peer.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }.toTypedArray()
-                peer.soTimeout = 5000
-                peer.connect(address, 4000)
-                peer.startHandshake()
-                val peerKey = ConnectKeys.fingerprint(peer.session.peerCertificates.single() as java.security.cert.X509Certificate)
-                fun validate() {
-                    check(enrollment.current()?.enrolled(peerKey, SystemClock.elapsedRealtime()) == true)
-                }
-                validate()
-                ConnectFrames.write(peer.outputStream, ConnectFrames.json.encodeToString(Hello.serializer(), Hello(1, UUID.randomUUID().toString())))
-                val hello = ConnectFrames.json.decodeFromString<RemoteReply>(ConnectFrames.read(peer.inputStream))
-                if (hello.result == "approval_required") {
-                    status.value = "Approve this phone on the TV, then select the TV again."
-                    return@launch
-                }
-                check(hello.result == "attached")
-                val id = requireNotNull(hello.session)
-                val snapshot = requireNotNull(hello.snapshot)
-                synchronized(this@ConnectController) {
-                    check(generation == expected)
-                    connection.value = AttachedTv(device.label, id, snapshot)
-                    status.value = null
-                }
-                peer.soTimeout = 35_000
-                coroutineScope {
-                    launch {
-                        var verifiedAt = SystemClock.elapsedRealtime()
+            var pinnedKey: String? = null
+            var previousDirectory: VerifiedDirectory? = null
+            var retries = 0
+            while (isActive) {
+                val channel = Channel<RemoteCommand>(16)
+                var transport: SSLSocket? = null
+                try {
+                    check(enrollment.refresh(enroll = pinnedKey == null))
+                    val directory = requireNotNull(enrollment.current())
+                    previousDirectory?.let {
+                        check(it.issuer == directory.issuer && it.subject == directory.subject &&
+                            it.profile == directory.profile && it.localKey == directory.localKey)
+                    }
+                    val address = resolve(device.service)
+                    val tls = ConnectKeys.tls(enrollment::current, SystemClock::elapsedRealtime)
+                    val peer = tls.socketFactory.createSocket() as SSLSocket
+                    transport = peer
+                    synchronized(this@ConnectController) { check(generation == expected); socket = peer }
+                    peer.enabledProtocols = peer.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }.toTypedArray()
+                    peer.soTimeout = 5000
+                    peer.connect(address, 4000)
+                    peer.startHandshake()
+                    val peerKey = ConnectKeys.fingerprint(peer.session.peerCertificates.single() as java.security.cert.X509Certificate)
+                    check(pinnedKey == null || pinnedKey == peerKey)
+                    fun validate() {
+                        check(enrollment.current()?.enrolled(peerKey, SystemClock.elapsedRealtime()) == true)
+                    }
+                    validate()
+                    ConnectFrames.write(peer.outputStream, ConnectFrames.json.encodeToString(Hello.serializer(), Hello(1, UUID.randomUUID().toString())))
+                    val hello = ConnectFrames.json.decodeFromString<RemoteReply>(ConnectFrames.read(peer.inputStream))
+                    if (hello.result == "approval_required") {
+                        status.value = "Approve this phone on the TV, then select the TV again."
+                        return@launch
+                    }
+                    check(hello.result == "attached")
+                    val id = requireNotNull(hello.session)
+                    val snapshot = requireNotNull(hello.snapshot)
+                    synchronized(this@ConnectController) {
+                        check(generation == expected)
+                        pinnedKey = peerKey
+                        previousDirectory = directory
+                        commands = channel
+                        connection.value = AttachedTv(device.label, id, snapshot)
+                        status.value = null
+                    }
+                    peer.soTimeout = 35_000
+                    coroutineScope {
+                        launch {
+                            var verifiedAt = SystemClock.elapsedRealtime()
+                            while (isActive) {
+                                if (SystemClock.elapsedRealtime() - verifiedAt > 12 * 60_000L) {
+                                    check(enrollment.refresh(enroll = false)); verifiedAt = SystemClock.elapsedRealtime()
+                                }
+                                val poll = if (connection.value?.state?.playback?.playing == true) 2_000L else 10_000L
+                                val c = withTimeoutOrNull(poll) { channel.receive() } ?: command(RemoteOperation.HEARTBEAT) ?: break
+                                validate()
+                                ConnectFrames.write(peer.outputStream, ConnectFrames.json.encodeToString(RemoteCommand.serializer(), c))
+                            }
+                        }
                         while (isActive) {
-                            if (SystemClock.elapsedRealtime() - verifiedAt > 12 * 60_000L) {
-                                check(enrollment.refresh(enroll = false)); verifiedAt = SystemClock.elapsedRealtime()
-                            }
-                            val c = withTimeoutOrNull(10_000) { channel.receive() } ?: command(RemoteOperation.HEARTBEAT) ?: break
+                            val reply = ConnectFrames.json.decodeFromString<RemoteReply>(ConnectFrames.read(peer.inputStream))
                             validate()
-                            ConnectFrames.write(peer.outputStream, ConnectFrames.json.encodeToString(RemoteCommand.serializer(), c))
-                        }
-                    }
-                    while (isActive) {
-                        val reply = ConnectFrames.json.decodeFromString<RemoteReply>(ConnectFrames.read(peer.inputStream))
-                        validate()
-                        require(reply.result != "denied")
-                        synchronized(this@ConnectController) {
-                            check(generation == expected)
-                            reply.snapshot?.takeIf { it.epoch == snapshot.epoch && it.offset == 0 }?.let { next ->
-                                val old = connection.value
-                                if (old != null && next.revision >= old.state.revision) connection.value = old.copy(state = next)
+                            require(reply.result != "denied")
+                            synchronized(this@ConnectController) {
+                                check(generation == expected)
+                                reply.snapshot?.takeIf { it.epoch == snapshot.epoch && it.offset == 0 }?.let { next ->
+                                    val old = connection.value
+                                    if (old != null && next.revision >= old.state.revision) connection.value = old.copy(state = next)
+                                }
+                                reply.snapshot?.takeIf { it.epoch == snapshot.epoch && it.offset > 0 }?.let { page.value = it }
+                                if (page.value?.queueRevision != connection.value?.state?.queueRevision) page.value = null
+                                if (reply.result in setOf("stale", "unavailable", "invalid")) status.value = "The TV changed. Check its status and try again."
                             }
-                            reply.snapshot?.takeIf { it.epoch == snapshot.epoch && it.offset > 0 }?.let { page.value = it }
-                            if (page.value?.queueRevision != connection.value?.state?.queueRevision) page.value = null
-                            if (reply.result in setOf("stale", "unavailable", "invalid")) status.value = "The TV changed. Check its status and try again."
                         }
                     }
+                } catch (e: CancellationException) { throw e }
+                catch (e: Exception) {
+                    val retry = pinnedKey != null && retries < 3 && e is java.io.IOException && e !is javax.net.ssl.SSLException
+                    synchronized(this@ConnectController) {
+                        if (generation == expected) status.value = if (retry) "Reconnecting to the TV…"
+                            else "Could not verify or reach the TV. Open ReSeq on the TV."
+                    }
+                    if (!retry) return@launch
+                } finally {
+                    runCatching { transport?.close() }
+                    synchronized(this@ConnectController) { if (generation == expected) { connection.value = null; page.value = null; commands = null; socket = null } }
+                    channel.cancel()
                 }
-            } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { synchronized(this@ConnectController) {
-                if (generation == expected) status.value = "Could not verify or reach the TV. Open ReSeq on the TV."
-            } } finally {
-                runCatching { transport?.close() }
-                synchronized(this@ConnectController) { if (generation == expected) { connection.value = null; commands = null } }
-                channel.cancel()
+                delay((1000L shl retries++) + kotlin.random.Random.nextLong(250))
             }
         }
     }

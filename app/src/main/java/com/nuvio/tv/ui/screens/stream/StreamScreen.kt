@@ -294,6 +294,29 @@ fun StreamScreen(
         }
     }
 
+    fun selectStream(stream: Stream) {
+        viewModel.onEvent(StreamScreenEvent.OnStreamSelected(stream))
+        val currentIndex = uiState.filteredStreams.indexOfFirst {
+            it.url == stream.url &&
+                it.infoHash == stream.infoHash &&
+                it.ytId == stream.ytId &&
+                it.usenet == stream.usenet && it.serverTarget == stream.serverTarget &&
+                it.addonName == stream.addonName
+        }
+        if (currentIndex >= 0) {
+            focusedStreamIndex = currentIndex
+        }
+        scope.coroutineLaunch {
+            val playbackInfo = viewModel.resolveStreamForPlayback(stream)
+            if (playbackInfo != null) {
+                viewModel.persistBingeGroupForStream(stream)
+                pendingRestoreOnResume = true
+                routePlayback(playbackInfo)
+                viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+            }
+        }
+    }
+
     BackHandler {
         viewModel.onEvent(StreamScreenEvent.OnBackPress)
         onBackPress()
@@ -411,6 +434,27 @@ fun StreamScreen(
 
     val showOverlay = uiState.showDirectAutoPlayOverlay || uiState.externalPlayerOverlayVisible
 
+    val sourceTicket = viewModel.queueTicket
+    if (sourceTicket != null && uiState.autoPlayDecided && !showOverlay && !showPlayerChoiceDialog &&
+        !showP2pConsentDialog && uiState.autoPlayStream == null && uiState.autoPlayPlaybackInfo == null &&
+        viewModel.canChooseQueueSource(sourceTicket)) {
+        val connect: com.nuvio.tv.ui.components.ConnectViewModel = hiltViewModel()
+        val pick by androidx.compose.runtime.rememberUpdatedState<(Stream) -> Unit>(::selectStream)
+        val candidates = uiState.filteredStreams.take(50)
+        androidx.lifecycle.compose.LifecycleResumeEffect(sourceTicket, candidates) {
+            val indexed = candidates.associateBy { java.util.UUID.randomUUID().toString() }
+            val rows = indexed.entries.mapIndexed { i, (id, stream) ->
+                val quality = stream.qualityValue.takeIf { it in setOf(480, 576, 720, 1080, 1440, 2160, 4320) }
+                com.nuvio.tv.core.playbackqueue.RemoteSource(id, "Source " + (i + 1) + (quality?.let { " · " + it + "p" } ?: ""))
+            }
+            val clear = connect.player.offerSources(sourceTicket, rows) { id ->
+                indexed[id]?.takeIf { lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                    viewModel.canChooseQueueSource(sourceTicket) && it in viewModel.uiState.value.filteredStreams }?.let(pick)
+            }
+            onPauseOrDispose { clear() }
+        }
+    }
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -499,28 +543,7 @@ fun StreamScreen(
                             }
                         }
                     },
-                    onStreamSelected = { stream ->
-                        viewModel.onEvent(StreamScreenEvent.OnStreamSelected(stream))
-                        val currentIndex = uiState.filteredStreams.indexOfFirst {
-                            it.url == stream.url &&
-                                it.infoHash == stream.infoHash &&
-                                it.ytId == stream.ytId &&
-                                it.usenet == stream.usenet && it.serverTarget == stream.serverTarget &&
-                                it.addonName == stream.addonName
-                        }
-                        if (currentIndex >= 0) {
-                            focusedStreamIndex = currentIndex
-                        }
-                        scope.coroutineLaunch {
-                            val playbackInfo = viewModel.resolveStreamForPlayback(stream)
-                            if (playbackInfo != null) {
-                                viewModel.persistBingeGroupForStream(stream)
-                                pendingRestoreOnResume = true
-                                routePlayback(playbackInfo)
-                                viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
-                            }
-                        }
-                    },
+                    onStreamSelected = ::selectStream,
                     focusedStreamIndex = focusedStreamIndex,
                     shouldRestoreFocusedStream = restoreFocusedStream,
                     onRestoreFocusedStreamHandled = {

@@ -40,7 +40,7 @@ internal fun PlayerRuntimeController.acknowledgeQueuePlayback() {
         val after = if (ticket != null) queue.started(ticket, actual)
         else {
             val launch = when {
-                match && mix != null -> QueueAction(actual.copy(contentId = "tvmix:" + mix.mixId), QueueMode.MIX)
+                match && mix != null -> QueueAction(actual.copy(contentId = "tvmix:" + mix.mixId), QueueMode.MIX, mixDefinition = mix.mixDefinition)
                 actual.episode != null && playbackShuffleState?.settings?.enabled == true ->
                     QueueAction(actual, QueueMode.SHUFFLE, includeWatched = playbackShuffleState?.settings?.includeWatched == true)
                 else -> QueueAction(actual)

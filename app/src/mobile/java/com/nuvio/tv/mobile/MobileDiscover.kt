@@ -208,7 +208,7 @@ internal fun MixList(vm: TvMixViewModel, back: () -> Unit, play: (com.nuvio.tv.d
             if (state.mixId == mix.id) {
                 Label(mix.shows.joinToString(" · ") { it.name })
                 com.nuvio.tv.ui.components.QueueEntryActions(com.nuvio.tv.core.playbackqueue.catalogQueueMedia("series", "tvmix:" + mix.id,
-                    "tvmix:" + mix.id, mix.name), {}, com.nuvio.tv.core.playbackqueue.QueueMode.MIX)
+                    "tvmix:" + mix.id, mix.name), {}, com.nuvio.tv.core.playbackqueue.QueueMode.MIX, mixDefinition = mix.queueDefinition())
                 Action("Manage mix") { editing = mix.id; confirm = false }
                 Action("Mix default · ${mix.effectiveDefault.label}") {
                     editing = mix.id; modeShowId = null; modePicker = true
@@ -223,7 +223,7 @@ internal fun MixList(vm: TvMixViewModel, back: () -> Unit, play: (com.nuvio.tv.d
                         val id = "tvmix:" + mix.id
                         val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia("series", id, id, mix.name)
                         if (routing?.connected == true && media != null) routing.vod(
-                            com.nuvio.tv.core.playbackqueue.QueueAction(media, com.nuvio.tv.core.playbackqueue.QueueMode.MIX)
+                            com.nuvio.tv.core.playbackqueue.QueueAction(media, com.nuvio.tv.core.playbackqueue.QueueMode.MIX, mixDefinition = mix.queueDefinition())
                         ) { vm.play()?.let(play) } else vm.play()?.let(play)
                     }
                 }

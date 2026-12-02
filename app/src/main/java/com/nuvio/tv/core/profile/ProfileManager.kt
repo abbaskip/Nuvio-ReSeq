@@ -24,7 +24,8 @@ class ProfileManager @Inject constructor(
     private val profileDataStore: ProfileDataStore,
     private val factory: ProfileDataStoreFactory,
     private val credentialStores: Set<@JvmSuppressWildcards ProfileScopedCredentialStore>,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val queueStore: dagger.Lazy<com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository>? = null
 ) {
     companion object {
         const val MAX_PROFILES = 6
@@ -139,7 +140,10 @@ class ProfileManager @Inject constructor(
         if (id == 1) return
         credentialStores.forEach { store -> store.removeProfile(id) }
         deleteProfileDataAsync(id)
+        queueStore?.get()?.removeProfile(id)
     }
+
+    internal fun isProfileDeleted(id: Int) = factory.isProfileDeleted(id)
 
     suspend fun updateProfile(profile: UserProfile): Boolean {
         if (profiles.value.none { it.id == profile.id }) return false

@@ -101,8 +101,9 @@ class TvMixViewModel @Inject constructor(
 
     private suspend fun drawMix(id: String, profileId: Int, previous: Pair<String, String>?,
         lastPlayed: Pair<String, String>?, skipShow: String?, onlyShow: String?, failedSourceShows: Set<String>,
-        allowPrompt: Boolean): Pair<TvMixSelection?, TvMixShow?> {
+        allowPrompt: Boolean, expectedDefinition: String? = null): Pair<TvMixSelection?, TvMixShow?> {
         val mix = store.observe(profileId).first().firstOrNull { it.id == id }
+        if (expectedDefinition != null && mix?.queueDefinition() != expectedDefinition) return null to null
         val ordered = mutableMapOf<Pair<String, String>, TvMixSelection>()
         var prompt: TvMixShow? = null
         val draw = mix?.let { selectTvMixEpisode(it.shows.filterNot { show ->
@@ -158,7 +159,8 @@ class TvMixViewModel @Inject constructor(
         val seed = action.media
         if (action.mode == QueueMode.MIX) {
             val last = anchor?.let { it.contentId to it.videoId }
-            val pick = drawMix(seed.contentId.removePrefix("tvmix:"), profile, last, last, null, null, emptySet(), false).first ?: return null
+            val definition = action.mixDefinition ?: return null
+            val pick = drawMix(seed.contentId.removePrefix("tvmix:"), profile, last, last, null, null, emptySet(), false, definition).first ?: return null
             return pick.video.asQueueMedia(pick.meta)
         }
         val result = metadata.getMetaFromAllAddons(seed.type, seed.contentId).first { it !is NetworkResult.Loading }
@@ -183,7 +185,8 @@ class TvMixViewModel @Inject constructor(
         val s = _state.value
         val selected = s.selection ?: return null
         session.playing.value = TvMixSession.Playing(profiles.activeProfileId.value, s.mixId ?: return null, selected,
-            continuation = s.autoStart || s.continuePrompt, preferredBingeGroup = preferredBingeGroup)
+            continuation = s.autoStart || s.continuePrompt, preferredBingeGroup = preferredBingeGroup,
+            mixDefinition = mixes.value.firstOrNull { it.id == s.mixId }?.queueDefinition())
         preferredBingeGroup = null
         _state.update { it.copy(continuePrompt = false, autoStart = false) }
         return selected

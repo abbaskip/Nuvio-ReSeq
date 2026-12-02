@@ -70,15 +70,35 @@ class PlaybackQueueRepository @Inject constructor(
 
     private fun resolvedScope(): QueueScope? {
         if (!profiles.activeProfileReady.value) return null
+        val profile = profiles.activeProfileId.value
+        if (profiles.isProfileDeleted(profile)) return null
         val user = when (val account = auth.authState.value) {
             AuthState.Loading -> return null
             AuthState.SignedOut -> ""
             is AuthState.FullAccount -> account.userId
         }
-        return QueueScope(if (user.isEmpty()) "" else servers.loadActive().backendUrl, user, profiles.activeProfileId.value)
+        return QueueScope(if (user.isEmpty()) "" else servers.loadActive().backendUrl, user, profile)
     }
 
     fun owner(): QueueScope? = scopeNow()
+
+    internal suspend fun removeProfile(profile: Int) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val subject = when (val user = auth.authState.value) {
+                is AuthState.FullAccount -> user.userId
+                AuthState.SignedOut -> ""
+                AuthState.Loading -> return@withLock
+            }
+            val issuer = if (subject.isEmpty()) "" else servers.loadActive().backendUrl
+            storage.remove(QueueScope(issuer, subject, profile))
+            val old = visible.value?.owner
+            if (old != null && old.profile == profile && old.account == subject && old.issuer == issuer) {
+                scopeNow()
+                visible.value = null
+                recovered.remove(old)
+            }
+        }
+    }
 
     suspend fun update(owner: QueueScope, change: (PlaybackQueue) -> PlaybackQueue): PlaybackQueue? =
         withContext(Dispatchers.IO) {

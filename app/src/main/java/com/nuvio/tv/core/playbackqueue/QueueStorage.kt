@@ -29,6 +29,10 @@ internal class QueueStorage(private val file: File) : Closeable {
         }
     }
 
+    fun remove(owner: QueueScope) {
+        db.delete("queue_v1", "issuer=? AND account=? AND profile=?", arrayOf(owner.issuer, owner.account, owner.profile.toString()))
+    }
+
     private fun read(owner: QueueScope): PlaybackQueue {
         // A full queue of alternate-order episode contexts can exceed Android's CursorWindow size.
         val value = buildString {

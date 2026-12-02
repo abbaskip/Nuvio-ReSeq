@@ -11,7 +11,7 @@ import javax.inject.Singleton
 class TvMixSession @Inject constructor() {
     data class Playing(val profileId: Int, val mixId: String, val selection: TvMixSelection,
         val token: String = UUID.randomUUID().toString(), val continuation: Boolean = false,
-        val preferredBingeGroup: String? = null)
+        val preferredBingeGroup: String? = null, val mixDefinition: String? = null)
     data class ExternalReturn(val playing: Playing, val completed: Boolean, val autoplay: Boolean)
     val externalReturn = MutableStateFlow<ExternalReturn?>(null)
     val sourceFailures = MutableStateFlow<Playing?>(null)

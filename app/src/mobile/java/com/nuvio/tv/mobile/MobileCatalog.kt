@@ -179,6 +179,16 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                 } else Toast.makeText(context, "This item is unavailable for the playback queue.", Toast.LENGTH_SHORT).show()
                 return@launch
             }
+            if (video.playMode != null && action in setOf(VideoAction.Play, VideoAction.Manual, VideoAction.Restart)) {
+                val owner = queueVm.repository.owner()?.takeIf { it.profile == video.profile }
+                val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(video.type, video.contentId, video.videoId,
+                    video.title, video.season, video.episode, video.episodeName, video.tvdb)
+                if (owner != null && media != null) {
+                    queueVm.repository.submit(owner) { it.playNow(com.nuvio.tv.core.playbackqueue.QueueAction(media, video.playMode,
+                        fromBeginning = action == VideoAction.Restart, chooseSource = action == VideoAction.Manual, includeWatched = video.includeWatched)) }
+                    return@launch
+                }
+            }
             if (action == VideoAction.Details) {
                 nav.navigate(Screen.Detail.createRoute(video.contentId, video.type, returnFocusSeason = video.season, returnFocusEpisode = video.episode) +
                     "&operation=Details&previewTitle=" + Uri.encode(video.title))
@@ -197,7 +207,8 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
         val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(video.type, video.contentId, video.videoId,
             video.title, video.season, video.episode, video.episodeName, video.tvdb)
         if (routing?.connected == true && media != null && operation in setOf(VideoAction.Play, VideoAction.Restart, VideoAction.Manual)) {
-            routing.vod(com.nuvio.tv.core.playbackqueue.QueueAction(media, fromBeginning = operation == VideoAction.Restart,
+            routing.vod(com.nuvio.tv.core.playbackqueue.QueueAction(media, video.playMode ?: com.nuvio.tv.core.playbackqueue.QueueMode.ITEM,
+                includeWatched = video.includeWatched, fromBeginning = operation == VideoAction.Restart,
                 chooseSource = operation == VideoAction.Manual)) { openVideoLocal(video, operation) }
         } else openVideoLocal(video, operation)
     }
@@ -829,10 +840,14 @@ private fun CatalogDetail(profile: Int, initial: String?, preview: String, id: S
         val episode = selected?.let { v -> meta?.videos?.resolvedEpisodeForPlayback(v.tvdbPlaybackContext(), v.id)
             ?: v.takeIf { it.episodeIdentity == null && it.hasResolvedSource && meta?.episodeOrder == null } } ?: return null
         return MobileVideo(profile, type, id, episode.id, title, episode.sourceSeason, episode.sourceEpisode, episode.title,
-            episode.tvdbPlaybackContext()?.encode(), meta?.poster)
+            episode.tvdbPlaybackContext()?.encode(), meta?.poster,
+            playMode = com.nuvio.tv.core.playbackqueue.QueueMode.SEQUENCE.takeIf { state.episodeShuffle.enabled })
     }
     var dispatched by rememberSaveable { mutableStateOf(false) }
-    val target = selection(hero)
+    val target = selection(hero)?.let { video ->
+        if (airing == null && state.episodeShuffle.enabled && video.episode != null) video.copy(
+            playMode = com.nuvio.tv.core.playbackqueue.QueueMode.SHUFFLE, includeWatched = state.episodeShuffle.includeWatched) else video
+    }
     LaunchedEffect(target, state.isLoading) {
         val action = VideoAction.entries.find { it.name == initial } ?: return@LaunchedEffect
         if (!dispatched && action != VideoAction.Details && target != null && (!state.isLoading || movie)) {

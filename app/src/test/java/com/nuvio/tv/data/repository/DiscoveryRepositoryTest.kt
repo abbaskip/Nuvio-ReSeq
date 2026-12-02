@@ -45,7 +45,7 @@ class DiscoveryRepositoryTest {
             assertTrue(repo.discover(query, "en", 1).items.isEmpty())
             val searches = List(3) { server.takeRequest(2, TimeUnit.SECONDS)!!.requestUrl!! }
             assertEquals("1,2", searches.last().queryParameter("with_keywords"))
-            val title = "Home Alone 2: Lost in New York"
+            val title = "Home Alone 2"
             server.enqueue(MockResponse().setBody("""{"results":[{"id":1,"title":"Home Alone","release_date":"1990-11-16"},{"id":2,"title":"Home Alone 2: Lost in New York","release_date":"2004-11-20"},{"id":772,"title":"Home Alone 2: Lost in New York","release_date":"1992-11-20","poster_path":"/cover.jpg","overview":"Kevin spends Christmas in Manhattan."}]}"""))
             val item = requireNotNull(repo.resolveSuggestedTitle(query, title, 1992, "en"))
             assertEquals("tmdb:772", item.id)

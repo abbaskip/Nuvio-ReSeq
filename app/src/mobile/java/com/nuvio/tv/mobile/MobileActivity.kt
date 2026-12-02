@@ -203,6 +203,10 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
     var inVodPlayer by remember { mutableStateOf(false) }
     var liveSetup by rememberSaveable { mutableStateOf(false) }
     val holder = rememberSaveableStateHolder()
+    val nativeVm: com.nuvio.tv.ui.components.ConnectViewModel = hiltViewModel()
+    val native = nativeVm.controller
+    val routing = remember(profile, native) { MobileDestinationRouting(native) }
+    DisposableEffect(profile, native) { onDispose { native.disconnect(); native.stopDiscovery() } }
     val cast = LocalCasting.current
     val castState by cast.state.collectAsStateWithLifecycle()
     com.nuvio.tv.livetv.ui.KeepScreenAwake(castState.device != null && (castState.loading || castState.item != null))
@@ -238,11 +242,11 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
                             back = { tab = returnTab }, section = { tab = it }, multiview = { multiview = true })
                         when (tab) {
                             Tab.GUIDE -> MobileCatalog(tab, { inVodPlayer = it }, guideContent = { find ->
-                                MobileGuide(live, onTune = { live.preview(it); playing = true }, onReplay = { playing = true },
+                                MobileGuide(live, onTune = { routing.live(it) { live.preview(it); playing = true } }, onReplay = { playing = true },
                                     onSetup = { liveSetup = true; tab = Tab.SOURCES }, onFind = find)
                             })
-                            Tab.SPORTS -> MobileSports(onWatch = { live.preview(it); playing = true })
-                            else -> MobileCatalog(tab, { inVodPlayer = it }, onWatch = { live.preview(it); playing = true })
+                            Tab.SPORTS -> MobileSports(onWatch = { routing.live(it) { live.preview(it); playing = true } })
+                            else -> MobileCatalog(tab, { inVodPlayer = it }, onWatch = { routing.live(it) { live.preview(it); playing = true } })
                         }
                     }
                     Tab.SOURCES -> MobileSettings(liveSetup, { liveSetup = false })
@@ -265,17 +269,18 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
                 CompositionLocalProvider(LocalMobileReplay provides { replay ->
                     val channel = live.channelByKey(replay.channelKey)
                     (channel != null && live.playCatchup(channel, replay.program)).also { if (it) playing = true }
-                }) { content() }
+                }, LocalDestinationRouting provides routing) { content() }
             }
+            MobileNativeBar(routing)
             MobileCastBar(cast, castState, sources = { video -> tab = Tab.HOME; cast.requestedSources.value = video },
                 channels = { tab = Tab.GUIDE })
             if (!tablet && !inVodPlayer && !tab.isLiveSection) tabs()
         }
+        MobileDestinationPrompt(routing)
         MobileReminders(profile, sports) { channel ->
             tab = Tab.GUIDE
             multiview = false
-            live.preview(channel)
-            playing = true
+            routing.live(channel) { live.preview(channel); playing = true }
         }
     }
 }

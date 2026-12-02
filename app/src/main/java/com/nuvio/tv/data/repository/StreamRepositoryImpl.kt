@@ -707,6 +707,7 @@ class StreamRepositoryImpl @Inject constructor(
             url = url,
             addonName = addonName,
             pluginSourceName = scraper.name,
+            queueProviderId = scraper.id,
             addonLogo = null,
             description = buildDescription(this),
             behaviorHints = StreamBehaviorHints(
@@ -797,7 +798,7 @@ class StreamRepositoryImpl @Inject constructor(
         return when (val result = safeApiCall(context) { api.getStreams(streamUrl) }) {
             is NetworkResult.Success -> {
                 val streams = result.data.streams?.map { 
-                    it.toDomain(addonName, addonLogo) 
+                    it.toDomain(addonName, addonLogo).copy(queueProviderId = addon.id)
                 } ?: emptyList()
                 Log.d(TAG, "Streams success addon=$addonName count=${streams.size}")
                 NetworkResult.Success(streams)

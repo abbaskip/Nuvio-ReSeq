@@ -26,26 +26,39 @@ import com.google.android.gms.cast.MediaTrack
     var picker by rememberSaveable { mutableStateOf(false) }
     PlayerIcon("Connect", if (state.device == null) Icons.Default.Cast else Icons.Default.CastConnected) { picker = true }
     if (!picker) return
+    val native = LocalDestinationRouting.current?.controller
+    DisposableEffect(native) { native?.discover(); onDispose { native?.stopDiscovery() } }
     TouchSheet({ picker = false }) {
         SectionTitle("Connect")
-        Label("ReSeq TV control is unavailable for this account service. Open ReSeq on the TV to use its local queue.")
+        if (native == null || !native.enrollment.available()) {
+            Label("ReSeq TV control is unavailable for this account service. Open ReSeq on the TV to use its local queue.")
+        } else {
+            val devices by native.devices.collectAsStateWithLifecycle()
+            val status by native.message.collectAsStateWithLifecycle()
+            Label(status ?: if (devices.isEmpty()) "Open ReSeq on the TV to make it available." else "Nearby ReSeq TVs")
+            devices.forEach { device -> Action(device.label) {
+                if (state.device != null) casting.detachController()
+                native.attach(device)
+            } }
+        }
         Action(state.device?.let { "Google Cast · $it" } ?: "Google Cast…") {
             picker = false
-        casting.initialize().addOnCompleteListener(activity) { task ->
-            val fragments = activity.supportFragmentManager
-            val tag = "reseq-cast-dialog"
-            if (fragments.isStateSaved || fragments.findFragmentByTag(tag) != null) return@addOnCompleteListener
-            val selector = if (task.isSuccessful) task.result.mergedSelector else null
-            if (selector == null) {
-                Toast.makeText(activity, "Couldn’t start Google Cast. Check Google Play services and try again.", Toast.LENGTH_LONG).show()
-                return@addOnCompleteListener
+            native?.disconnect()
+            casting.initialize().addOnCompleteListener(activity) { task ->
+                val fragments = activity.supportFragmentManager
+                val tag = "reseq-cast-dialog"
+                if (fragments.isStateSaved || fragments.findFragmentByTag(tag) != null) return@addOnCompleteListener
+                val selector = if (task.isSuccessful) task.result.mergedSelector else null
+                if (selector == null) {
+                    Toast.makeText(activity, "Couldn’t start Google Cast. Check Google Play services and try again.", Toast.LENGTH_LONG).show()
+                    return@addOnCompleteListener
+                }
+                val selected = MediaRouter.getInstance(activity).selectedRoute
+                val dialog = if (!selected.isDefaultOrBluetooth && selected.matchesSelector(selector))
+                    MediaRouteControllerDialogFragment()
+                else MediaRouteChooserDialogFragment().apply { routeSelector = selector }
+                dialog.showNow(fragments, tag)
             }
-            val selected = MediaRouter.getInstance(activity).selectedRoute
-            val dialog = if (!selected.isDefaultOrBluetooth && selected.matchesSelector(selector))
-                MediaRouteControllerDialogFragment()
-            else MediaRouteChooserDialogFragment().apply { routeSelector = selector }
-            dialog.showNow(fragments, tag)
-        }
         }
     }
 }
@@ -122,6 +135,7 @@ import com.google.android.gms.cast.MediaTrack
                     }
                 }
             }
+            Action("Disconnect controller") { expanded = false; section = null; casting.detachController() }
             MediaIconAction("Stop casting", Icons.Default.CastConnected, Modifier.fillMaxWidth(), showLabel = true) {
                 expanded = false; section = null; casting.disconnect()
             }

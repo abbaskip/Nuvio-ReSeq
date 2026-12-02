@@ -1,0 +1,69 @@
+package com.nuvio.tv.ui.screens.player
+
+import android.os.Handler
+import android.os.Looper
+import com.nuvio.tv.core.playbackqueue.RemotePlayback
+import com.nuvio.tv.core.playbackqueue.RemotePlayer
+import kotlinx.coroutines.flow.update
+import java.lang.ref.WeakReference
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class QueuePlayerTransport @Inject constructor() {
+    @Volatile private var active: WeakReference<PlayerRuntimeController>? = null
+    internal val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1,
+        onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
+    private data class Live(val id: String, val name: String, val playing: Boolean, val stop: () -> Unit, val toggle: () -> Unit)
+    @Volatile private var live: Live? = null
+    internal fun bind(controller: PlayerRuntimeController) { live = null; active = WeakReference(controller); changes.tryEmit(Unit) }
+    internal fun live(id: String, name: String, playing: Boolean, stop: () -> Unit, toggle: () -> Unit) {
+        live = Live(id, name, playing, stop, toggle)
+        changes.tryEmit(Unit)
+    }
+    internal fun leaveLive(id: String) { if (live?.id == id) { live = null; changes.tryEmit(Unit) } }
+
+    internal val controls = object : RemotePlayer {
+        override fun liveInstance() = live?.id
+        override fun liveTitle() = live?.name
+        override fun sample(instance: String?): RemotePlayback {
+            live?.takeIf { it.id == instance }?.let { return RemotePlayback(playing = it.playing, live = true, canPause = true) }
+            val p = active?.get()?.takeIf { instance != null && it.queueInstance == instance } ?: return RemotePlayback()
+            val t = p.playbackTimeline.value
+            val state = p.uiState.value
+            return RemotePlayback(state.isPlaying, t.currentPosition, t.duration, !p.isPartyControlLocked,
+                !t.isLive && t.duration > 0 && !p.isPartyControlLocked, t.isLive)
+        }
+        override fun stop(instance: String) = onLive(instance) { it.stop() } || onPlayer(instance) {
+            it.stopAndRelease()
+            it._uiState.update { state -> state.copy(pendingExitReason = PlayerExitReason.RemoteStop) }
+        }
+        override fun setPaused(instance: String, paused: Boolean) = onLive(instance) { if (it.playing == paused) it.toggle() } || onPlayer(instance) {
+            if (it.isPlaybackCurrentlyPlaying() == paused) it.onEvent(PlayerEvent.OnPlayPause, showPlaybackControls = false)
+        }
+        override fun seek(instance: String, positionMs: Long) = onPlayer(instance) {
+            val timeline = it.playbackTimeline.value
+            require(!timeline.isLive && timeline.duration > 0)
+            it.onEvent(PlayerEvent.OnSeekTo(positionMs.coerceIn(0L, timeline.duration)), showPlaybackControls = false)
+        }
+    }
+
+    private fun onLive(instance: String, action: (Live) -> Unit): Boolean {
+        if (live?.id != instance) return false
+        val task = FutureTask { live?.takeIf { it.id == instance }?.let { action(it); true } == true }
+        if (Looper.myLooper() == Looper.getMainLooper()) task.run() else Handler(Looper.getMainLooper()).post(task)
+        return runCatching { task.get(2, TimeUnit.SECONDS) }.getOrElse { task.cancel(false); false }
+    }
+    private fun onPlayer(instance: String, action: (PlayerRuntimeController) -> Unit): Boolean {
+        val task = FutureTask {
+            val p = active?.get()?.takeIf { it.queueInstance == instance && !it.isPartyControlLocked &&
+                it.queueOwner != null && it.playbackQueue?.owner() == it.queueOwner } ?: return@FutureTask false
+            action(p)
+            true
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) task.run() else Handler(Looper.getMainLooper()).post(task)
+        return runCatching { task.get(2, TimeUnit.SECONDS) }.getOrElse { task.cancel(false); false }
+    }
+}

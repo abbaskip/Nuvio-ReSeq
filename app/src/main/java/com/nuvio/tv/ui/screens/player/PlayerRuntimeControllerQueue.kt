@@ -4,6 +4,20 @@ import com.nuvio.tv.core.playbackqueue.*
 import com.nuvio.tv.domain.model.tvdbPlaybackContext
 import kotlinx.coroutines.flow.update
 
+internal fun PlayerRuntimeController.queuePermitsInitialPlayback(): Boolean {
+    val token = queueTicket ?: return true
+    val repo = playbackQueue ?: return false
+    val owner = queueOwner ?: return false
+    val q = repo.state.value?.takeIf { it.owner == owner }?.queue ?: return false
+    val pending = q.pending?.takeIf { it.token == token && !it.failed }
+    val expected = pending?.selection ?: pending?.action?.media ?: q.current?.takeIf { it.instance == token }?.media ?: return false
+    val actual = catalogQueueMedia(contentType, contentId, videoId ?: contentId, contentName ?: title, initialSeason,
+        initialEpisode, initialEpisodeTitle, navigationArgs.tvdbContextJson)
+    if (actual != null && actual.sameSelection(expected)) return true
+    repo.submit(owner) { it.failed(token) }
+    return false
+}
+
 internal fun PlayerRuntimeController.acknowledgeQueuePlayback() {
     val repo = playbackQueue ?: return
     val owner = queueOwner ?: return
@@ -17,10 +31,12 @@ internal fun PlayerRuntimeController.acknowledgeQueuePlayback() {
     queueTicket = null
     queueSelection = actual
     queueInstance = token
+    remoteTransport?.bind(this)
     queueBoundaryHandled = false
     val mix = mixSession?.playing?.value
     val match = mixSession?.matches(profileId, contentId, currentVideoId) == true
     repo.submit(owner) { queue ->
+        if (!repo.acceptsPlayer(queueAdmission)) return@submit queue
         val after = if (ticket != null) queue.started(ticket, actual)
         else {
             val launch = when {
@@ -36,6 +52,15 @@ internal fun PlayerRuntimeController.acknowledgeQueuePlayback() {
         }
         after
     }
+}
+
+internal fun PlayerRuntimeController.suppressQueueItemAutoplay(): Boolean {
+    val scoped = playbackQueue?.state?.value ?: return false
+    if (scoped.owner != queueOwner) return false
+    val q = scoped.queue
+    val ticket = savedStateHandle.get<String>("queueTicket") ?: return false
+    return q.pending?.let { it.token == ticket && it.origin == LaunchOrigin.EXPLICIT && it.action.mode == QueueMode.ITEM } == true ||
+        (q.current?.instance == ticket && q.current.explicitId != null && q.continuation?.generation != ticket)
 }
 
 internal fun PlayerRuntimeController.queueOwnsBoundary(): Boolean {
@@ -81,6 +106,7 @@ internal fun PlayerRuntimeController.handleQueueBoundary(confirmed: Boolean = fa
         (ctx.next != null || ctx.action.mode in setOf(QueueMode.SHUFFLE, QueueMode.MIX) ||
             (ctx.anchor.sameSelection(before.current?.media ?: return false) && next != null))
     if ((before.parked || before.entries.isEmpty()) && !generatorReady) {
+        repo.submit(owner) { q -> q.advance(token, false) }
         _uiState.update { it.copy(postPlayMode = null, nextEpisode = null, playbackEnded = true) }
         return true
     }
@@ -89,6 +115,13 @@ internal fun PlayerRuntimeController.handleQueueBoundary(confirmed: Boolean = fa
         capture.advance(token, allowGenerator)
     }
     return true
+}
+
+internal fun PlayerRuntimeController.stopPlaybackQueue() {
+    val owner = queueOwner ?: return
+    val instance = queueInstance ?: return
+    queueBoundaryHandled = true
+    playbackQueue?.submit(owner) { q -> if (q.current?.instance == instance) q.stop() else q }
 }
 
 internal fun PlayerRuntimeController.leavePlaybackQueue() {

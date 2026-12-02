@@ -38,8 +38,12 @@ class PhoneCastControlsTest {
         }
         for (source in listOf(url.value, "file:///saved/episode.mkv", "http://127.0.0.1:4872/usenet/a/video.mkv")) {
             compose.runOnIdle { url.value = source }
-            compose.onNodeWithContentDescription("Cast").assertIsDisplayed().assertHasClickAction()
+            compose.onNodeWithContentDescription("Connect").assertIsDisplayed().assertHasClickAction()
         }
+        compose.onNodeWithContentDescription("Connect").performClick()
+        compose.onNodeWithText("Google Cast…").assertIsDisplayed().assertHasClickAction()
+        compose.onNodeWithText("ReSeq TV control is unavailable", substring = true).assertIsDisplayed()
+        compose.runOnIdle { org.junit.Assert.assertNull(compose.activity.casting.state.value.device) }
     }
 
     @Test fun handoffOpensControlsAndProgressUpdatesRespectDismissal() {

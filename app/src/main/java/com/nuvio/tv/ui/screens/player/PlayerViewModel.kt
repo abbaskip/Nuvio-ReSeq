@@ -108,7 +108,8 @@ class PlayerViewModel @Inject constructor(
     profileManager: com.nuvio.tv.core.profile.ProfileManager,
     savedStateHandle: SavedStateHandle,
     mixSession: com.nuvio.tv.core.player.TvMixSession,
-    playbackQueue: com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository
+    playbackQueue: com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository,
+    remoteTransport: QueuePlayerTransport
 ) : ViewModel() {
 
     init {
@@ -165,7 +166,8 @@ class PlayerViewModel @Inject constructor(
         scope = viewModelScope,
         iptvSources = iptvSources,
         mixSession = mixSession,
-        playbackQueue = playbackQueue
+        playbackQueue = playbackQueue,
+        remoteTransport = remoteTransport
     )
 
     init {

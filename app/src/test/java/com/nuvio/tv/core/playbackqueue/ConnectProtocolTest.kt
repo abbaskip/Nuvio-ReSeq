@@ -21,7 +21,7 @@ class ConnectProtocolTest {
         })
     private fun attach(key: String) = requireNotNull(receiver.attach(key, 1).session)
     private fun cmd(session: String, op: RemoteOperation) = RemoteCommand(session = session, epoch = receiver.epoch,
-        id = UUID.randomUUID().toString(), operation = op, revision = state.queueRevision, instance = state.current?.instance)
+        id = UUID.randomUUID().toString(), operation = op, revision = state.queueRevision, stateRevision = state.revision, instance = state.current?.instance)
 
     @Test fun observingAndDisconnectingDoesNotTouchPlayback() {
         val before = state

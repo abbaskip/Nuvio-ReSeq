@@ -144,6 +144,7 @@ private fun PlaybackNavHost(
     mixViewModel: com.nuvio.tv.ui.screens.tvmix.TvMixViewModel,
     ratingsOwner: androidx.lifecycle.ViewModelStoreOwner
 ) {
+    com.nuvio.tv.ui.components.ConnectReceiverLifecycle(navController)
     com.nuvio.tv.ui.components.QueueNavigator(navController, generator = mixViewModel)
     val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val recoveryContext = LocalContext.current
@@ -1355,7 +1356,7 @@ private fun PlaybackNavHost(
                         }
                     }
                 },
-                onMixPlaybackEnded = if (mixPlaying?.let { playing -> mixViewModel.session.matches(
+                onMixPlaybackEnded = if (backStackEntry.arguments?.getString("queueTicket") == null && mixPlaying?.let { playing -> mixViewModel.session.matches(
                     playing.profileId, backStackEntry.arguments?.getString("contentId"), backStackEntry.arguments?.getString("videoId")) } == true) ({ autoplay, bingeGroup ->
                     mixViewModel.completed(autoplay, bingeGroup)
                     returnToMix()
@@ -1393,7 +1394,7 @@ private fun PlaybackNavHost(
                             popUpTo(Screen.Player.route) { inclusive = true }
                         }
                     } else {
-                        if (exitReason == PlayerExitReason.StillWatchingPrompt) {
+                        if (exitReason != null) {
                             val detailEntry = navController.currentBackStack.value
                                 .lastOrNull { it.destination.route?.startsWith("detail/") == true }
                             if (detailEntry != null) {

@@ -44,6 +44,7 @@ sealed class SetProfilePinResult {
 
 @Singleton
 class ProfileSyncService @Inject constructor(
+    private val connect: dagger.Lazy<com.nuvio.tv.core.playbackqueue.ConnectEnrollment>,
     private val authManager: AuthManager,
     private val postgrest: Postgrest,
     private val profileManager: ProfileManager,
@@ -234,6 +235,7 @@ class ProfileSyncService @Inject constructor(
             }
             val decoded = response.decodeList<SupabaseProfilePinVerifyResult>().firstOrNull()
                 ?: SupabaseProfilePinVerifyResult(unlocked = false, retryAfterSeconds = 0)
+            if (decoded.unlocked) (authManager.authState.value as? AuthState.FullAccount)?.let { connect.get().localUnlock(it.userId, profileId) }
             Result.success(decoded)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to verify profile PIN", e)

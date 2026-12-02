@@ -102,7 +102,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
                 PlayerPreference.INTERNAL -> {
                     val resumePercent = if (fromBeginning) 0.0 else
                         (vm.watchProgress.value?.progressPercentage ?: 0f) * 100.0
-                    vm.onInternalPlayerLaunching(prepared, resumePercent)
+                    if (!vm.onInternalPlayerLaunching(prepared, resumePercent)) return
                     play(target.player(url, prepared, fromBeginning = fromBeginning))
                 }
                 null -> message = "Player preferences are loading. Try this source again."
@@ -263,7 +263,7 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
         if (handledEnd) return@LaunchedEffect
         val finished = complete
         when {
-            state.pendingExitReason == PlayerExitReason.StillWatchingPrompt -> {
+            state.pendingExitReason != null -> {
                 handledEnd = true
                 vm.consumePendingExitReason()
                 back()

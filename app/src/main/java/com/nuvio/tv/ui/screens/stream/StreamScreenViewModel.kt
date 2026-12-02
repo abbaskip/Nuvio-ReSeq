@@ -1779,13 +1779,28 @@ class StreamScreenViewModel @Inject constructor(
     /** The mobile transfer service owns the prepared local session until its file copy finishes. */
     fun handoffToDownload(url: String?) = pendingUsenetPlayback.handoff(url)
 
-    suspend fun onInternalPlayerLaunching(info: StreamPlaybackInfo, resumePercent: Double) {
+    private fun queueAllows(info: StreamPlaybackInfo): Boolean {
+        val ticket = queueTicket ?: return true
+        val q = playbackQueue?.state?.value?.takeIf { it.owner == queueOwner }?.queue
+        val pending = q?.pending?.takeIf { it.token == ticket && !it.failed }
+        val expected = pending?.selection ?: pending?.action?.media
+        val actual = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(info.contentType, info.contentId, info.videoId ?: info.contentId,
+            info.contentName ?: info.title, info.season, info.episode, info.episodeTitle, info.tvdbContextJson)
+        if (expected != null && actual != null && expected.sameSelection(actual)) return true
+        pendingUsenetPlayback.release()
+        failQueueLaunch()
+        return false
+    }
+
+    suspend fun onInternalPlayerLaunching(info: StreamPlaybackInfo, resumePercent: Double): Boolean {
+        if (!queueAllows(info)) return false
         buildScrobbleItem(info)?.let { trackingScrobbleCoordinator.preparePlayback(it, resumePercent) }
         pendingUsenetPlayback.handoff(info.url)
         streamRepository.setLocalPluginSearchPaused(true)
         updateUiStateIfChanged {
             it.copy(showDirectAutoPlayOverlay = false, directAutoPlayMessage = null)
         }
+        return true
     }
 
     /**
@@ -2054,6 +2069,7 @@ class StreamScreenViewModel @Inject constructor(
         context: android.content.Context
     ) {
         val playbackInfo = attachTvdbContext(playbackInfo)
+        if (!queueAllows(playbackInfo)) return
         streamRepository.setLocalPluginSearchPaused(true)
         externalOverlayHideJob?.cancel()
         // Preserve the current message; blanking it made the card's Crossfade flash

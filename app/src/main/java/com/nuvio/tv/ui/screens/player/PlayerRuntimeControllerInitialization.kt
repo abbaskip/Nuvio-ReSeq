@@ -1248,6 +1248,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                         newPosition: Player.PositionInfo,
                         reason: Int
                     ) {
+                        remoteTransport?.changes?.tryEmit(Unit)
                         if (isReleasingPlayer || reason != Player.DISCONTINUITY_REASON_SEEK) return
                         // Holding the seek button emits a discontinuity per step, and reading the
                         // span set on each one is real work on a cache holding thousands of spans.
@@ -1496,6 +1497,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                     }
 
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        remoteTransport?.changes?.tryEmit(Unit)
                         logScrobbleDiagnostic(
                             "exo_is_playing_changed",
                             "isPlaying=$isPlaying playbackState=$playbackState playWhenReady=$playWhenReady " +

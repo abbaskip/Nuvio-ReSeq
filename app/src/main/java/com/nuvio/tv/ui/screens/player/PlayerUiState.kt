@@ -24,7 +24,7 @@ import com.nuvio.tv.ui.components.SourceChipItem
 import java.util.Locale
 
 enum class PlayerExitReason {
-    StillWatchingPrompt
+    StillWatchingPrompt, RemoteStop
 }
 
 enum class PlaybackIssueReportStatus {

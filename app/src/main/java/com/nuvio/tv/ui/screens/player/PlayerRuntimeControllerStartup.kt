@@ -14,6 +14,7 @@ internal fun PlayerRuntimeController.attachHostActivity(activity: Activity?) {
 
 internal fun PlayerRuntimeController.startInitialPlaybackIfNeeded() {
     if (initialPlaybackStarted) return
+    if (!queuePermitsInitialPlayback()) return
 
     initialPlaybackStarted = true
 

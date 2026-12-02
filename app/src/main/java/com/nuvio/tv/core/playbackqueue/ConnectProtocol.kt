@@ -15,10 +15,11 @@ internal data class VerifiedDirectory(
     val localKey: String, val activeKeys: Set<String>, val approvedKeys: Set<String>,
     val checkedAt: Long, val validUntil: Long, val unlocked: Boolean,
 ) {
-    fun permits(peerKey: String, now: Long) = issuer.startsWith("https://") && subject.isNotBlank() &&
+    fun permits(peerKey: String, now: Long) = enrolled(peerKey, now) && peerKey in approvedKeys
+    fun enrolled(peerKey: String, now: Long) = issuer.startsWith("https://") && subject.isNotBlank() &&
         profile.isNotBlank() && unlocked && now >= checkedAt && now < validUntil &&
         now - checkedAt < 15 * 60_000L && localKey != peerKey &&
-        localKey in activeKeys && peerKey in activeKeys && peerKey in approvedKeys
+        localKey in activeKeys && peerKey in activeKeys
 }
 
 internal object ConnectFrames {
@@ -40,12 +41,12 @@ internal object ConnectFrames {
 }
 
 @Serializable
-internal enum class RemoteOperation { SNAPSHOT, ENQUEUE, PLAY_NEXT, REMOVE, MOVE, CLEAR, START, PLAY_NOW, STOP, NEXT, SET_PAUSED, SEEK }
+internal enum class RemoteOperation { SNAPSHOT, HEARTBEAT, ENQUEUE, PLAY_NEXT, REMOVE, MOVE, CLEAR, START, PLAY_NOW, STOP, NEXT, SET_PAUSED, SEEK, TUNE }
 
 @Serializable
 internal data class RemoteCommand(
     val major: Int = 1, val session: String, val epoch: String, val id: String,
-    val operation: RemoteOperation, val revision: Long? = null, val instance: String? = null,
+    val operation: RemoteOperation, val revision: Long? = null, val instance: String? = null, val stateRevision: Long? = null,
     val action: QueueAction? = null, val entry: String? = null, val before: String? = null,
     val paused: Boolean? = null, val positionMs: Long? = null, val offset: Int = 0,
 )
@@ -58,12 +59,21 @@ internal data class RemoteSnapshot(
     val epoch: String, val revision: Long, val queueRevision: Long, val instance: String?,
     val current: RemoteRow?, val context: String?, val contextGeneration: String?, val parked: Boolean,
     val total: Int, val offset: Int, val items: List<RemoteRow>,
+    val playback: RemotePlayback = RemotePlayback(),
 )
 
 @Serializable
-internal data class RemoteReply(val result: String, val session: String? = null, val snapshot: RemoteSnapshot? = null)
+internal data class RemoteReply(val result: String, val session: String? = null, val snapshot: RemoteSnapshot? = null, val revision: Long? = null)
+
+@Serializable
+internal data class RemotePlayback(val playing: Boolean = false, val position: Long = 0, val duration: Long = 0,
+    val canPause: Boolean = false, val canSeek: Boolean = false, val live: Boolean = false)
 
 internal interface RemotePlayer {
+    fun sample(instance: String?): RemotePlayback = RemotePlayback()
+    fun tune(channel: String): Boolean = false
+    fun liveInstance(): String? = null
+    fun liveTitle(): String? = null
     fun stop(instance: String): Boolean
     fun setPaused(instance: String, paused: Boolean): Boolean
     fun seek(instance: String, positionMs: Long): Boolean
@@ -77,6 +87,7 @@ internal class ConnectDestination(
     private val directory: () -> VerifiedDirectory?,
     private val now: () -> Long,
     private val player: RemotePlayer,
+    private val requestApproval: (String) -> Unit = {},
 ) {
     val epoch = UUID.randomUUID().toString()
     private data class Session(val key: String, val issuer: String, val subject: String, val profile: String,
@@ -87,13 +98,20 @@ internal class ConnectDestination(
 
     @Synchronized fun attach(peer: String, major: Int): RemoteReply {
         val proof = directory() ?: return RemoteReply("denied")
-        if (major != 1 || !proof.permits(peer, now())) return RemoteReply("denied")
+        if (major != 1 || !proof.enrolled(peer, now())) return RemoteReply("denied")
+        if (!proof.permits(peer, now())) {
+            requestApproval(peer)
+            return RemoteReply("approval_required")
+        }
         sessions.keys.toList().filterNot { valid(it, sessions[it]?.key.orEmpty()) }.forEach(::disconnect)
         if (sessions.size >= 4) return RemoteReply("busy")
         val id = UUID.randomUUID().toString()
         sessions[id] = Session(peer, proof.issuer, proof.subject, proof.profile, proof.localKey, now(), now())
         return RemoteReply("attached", id, snapshot(read(), 0))
     }
+
+    @Synchronized fun observe(session: String, peer: String): RemoteReply =
+        if (valid(session, peer)) RemoteReply("changed", snapshot = snapshot(read(), 0)) else RemoteReply("denied")
 
     @Synchronized fun disconnect(session: String) {
         sessions.remove(session)
@@ -115,6 +133,7 @@ internal class ConnectDestination(
         if (now() - s.window >= 1000L) { s.window = now(); s.count = 0 }
         if (++s.count > 20) return RemoteReply("rate_limited")
         val q = read()
+        if (c.operation == RemoteOperation.HEARTBEAT) return RemoteReply("alive")
         if (c.operation == RemoteOperation.SNAPSHOT) {
             if (c.offset !in 0..q.entries.size || c.offset > 0 && c.revision != q.queueRevision) return RemoteReply("stale")
             return RemoteReply("ok", snapshot = snapshot(q, c.offset))
@@ -124,9 +143,10 @@ internal class ConnectDestination(
         if (receipts.size >= 4096) return RemoteReply("reconnect")
         var result = "applied"
         val after = update { latest ->
-            val current = latest.current?.instance
+            val current = latest.current?.instance ?: player.liveInstance()
             if (c.operation !in setOf(RemoteOperation.ENQUEUE, RemoteOperation.PLAY_NEXT) &&
-                (c.revision != latest.queueRevision || c.instance != current)) {
+                (c.revision != latest.queueRevision || c.instance != current ||
+                    (c.operation in setOf(RemoteOperation.PLAY_NOW, RemoteOperation.NEXT, RemoteOperation.STOP, RemoteOperation.TUNE) && c.stateRevision != latest.revision))) {
                 result = "stale"
                 latest
             } else when (c.operation) {
@@ -134,6 +154,10 @@ internal class ConnectDestination(
                     latest.enqueue(c.action, c.operation == RemoteOperation.PLAY_NEXT) else { result = "invalid"; latest }
                 RemoteOperation.REMOVE -> if (c.entry != null) latest.remove(c.entry) else { result = "invalid"; latest }
                 RemoteOperation.MOVE -> if (c.entry != null) latest.move(c.entry, c.before) else { result = "invalid"; latest }
+                RemoteOperation.TUNE -> {
+                    result = if (c.entry != null && c.entry.matches(Regex("[a-f0-9]{64}")) && player.tune(c.entry)) "pending" else "unavailable"
+                    latest
+                }
                 RemoteOperation.CLEAR -> latest.clear()
                 RemoteOperation.START -> if (latest.entries.isNotEmpty()) { result = "pending"; latest.startQueue() } else { result = "unavailable"; latest }
                 RemoteOperation.PLAY_NOW -> if (c.action != null) { result = "pending"; latest.playNow(c.action) } else { result = "invalid"; latest }
@@ -144,18 +168,18 @@ internal class ConnectDestination(
                 RemoteOperation.STOP -> if (current != null && player.stop(current)) latest.stop() else { result = "unavailable"; latest }
                 RemoteOperation.SET_PAUSED -> { if (current == null || c.paused == null || !player.setPaused(current, c.paused)) result = "unavailable"; latest }
                 RemoteOperation.SEEK -> { if (current == null || c.positionMs == null || c.positionMs < 0 || !player.seek(current, c.positionMs)) result = "unavailable"; latest }
-                RemoteOperation.SNAPSHOT -> latest
+                RemoteOperation.SNAPSHOT, RemoteOperation.HEARTBEAT -> latest
             }
         }
-        val reply = RemoteReply(result, snapshot = snapshot(after, 0))
-        receipts[key] = Receipt(c, reply.copy(snapshot = null))
+        val reply = RemoteReply(result, revision = after.revision)
+        receipts[key] = Receipt(c, reply)
         return reply
     }
 
     private fun snapshot(q: PlaybackQueue, offset: Int) = RemoteSnapshot(epoch, q.revision, q.queueRevision,
-        q.current?.instance, q.current?.let { row(it.instance, it.media) }, q.continuation?.action?.mode?.name,
+        q.current?.instance ?: player.liveInstance(), q.current?.let { row(it.instance, it.media) } ?: player.liveInstance()?.let { RemoteRow(it, player.liveTitle().orEmpty(), null, null) }, q.continuation?.action?.mode?.name,
         q.continuation?.generation, q.parked, q.entries.size, offset,
-        q.entries.drop(offset).take(50).map { row(it.id, it.action.media) })
+        q.entries.drop(offset).take(50).map { row(it.id, it.action.media) }, player.sample(q.current?.instance ?: player.liveInstance()))
 
     private fun row(id: String, media: QueueMedia) = RemoteRow(id, media.title.take(160), media.season, media.episode)
 }

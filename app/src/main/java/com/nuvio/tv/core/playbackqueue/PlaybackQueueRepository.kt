@@ -1,7 +1,6 @@
 package com.nuvio.tv.core.playbackqueue
 
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
 import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.ServerConfigurationStore
@@ -18,12 +17,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-data class QueueScope(val issuer: String, val account: String, val profile: Int)
+data class QueueScope(val issuer: String, val account: String, val profile: Int, val generation: Long = 0)
 
 data class ScopedQueue(val owner: QueueScope, val queue: PlaybackQueue)
 
@@ -32,19 +30,15 @@ class PlaybackQueueRepository @Inject constructor(
     @ApplicationContext context: Context,
     private val auth: AuthManager,
     private val profiles: ProfileManager,
-    servers: ServerConfigurationStore,
+    private val servers: ServerConfigurationStore,
 ) {
-    private val issuer = servers.loadActive().backendUrl
+    private var previousScope: QueueScope? = null
+    private var generation = 0L
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
     private val recovered = mutableSetOf<QueueScope>()
     private val file = File(context.noBackupFilesDir, "playback-queue-v1.db")
-    private val db by lazy {
-        SQLiteDatabase.openOrCreateDatabase(file, null).also {
-            it.execSQL("CREATE TABLE IF NOT EXISTS queue_v1 (issuer TEXT NOT NULL, account TEXT NOT NULL, profile INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(issuer, account, profile))")
-        }
-    }
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val storage = QueueStorage(file)
     private val visible = MutableStateFlow<ScopedQueue?>(null)
     val state = visible.asStateFlow()
     private val issue = MutableStateFlow<String?>(null)
@@ -68,14 +62,20 @@ class PlaybackQueueRepository @Inject constructor(
         }
     }
 
-    private fun scopeNow(): QueueScope? {
+    @Synchronized private fun scopeNow(): QueueScope? {
+        val active = resolvedScope()
+        if (active != previousScope) { generation++; previousScope = active }
+        return active?.copy(generation = generation)
+    }
+
+    private fun resolvedScope(): QueueScope? {
         if (!profiles.activeProfileReady.value) return null
         val user = when (val account = auth.authState.value) {
             AuthState.Loading -> return null
             AuthState.SignedOut -> ""
             is AuthState.FullAccount -> account.userId
         }
-        return QueueScope(if (user.isEmpty()) "" else issuer, user, profiles.activeProfileId.value)
+        return QueueScope(if (user.isEmpty()) "" else servers.loadActive().backendUrl, user, profiles.activeProfileId.value)
     }
 
     fun owner(): QueueScope? = scopeNow()
@@ -84,22 +84,9 @@ class PlaybackQueueRepository @Inject constructor(
         withContext(Dispatchers.IO) {
             lock.withLock {
                 if (scopeNow() != owner) return@withLock null
-                db.beginTransaction()
-                val updated = try {
-                    val cached = visible.value?.takeIf { it.owner == owner }?.queue
-                    val persisted = cached ?: db.rawQuery("SELECT payload FROM queue_v1 WHERE issuer=? AND account=? AND profile=?",
-                        arrayOf(owner.issuer, owner.account, owner.profile.toString())).use { cursor ->
-                        if (cursor.moveToFirst()) json.decodeFromString<PlaybackQueue>(cursor.getString(0)) else PlaybackQueue()
-                    }
-                    val previous = if (owner in recovered || persisted.revision == 0L) persisted else persisted.recover()
-                    val after = change(previous)
-                    if (after != persisted) db.execSQL("INSERT OR REPLACE INTO queue_v1 VALUES (?,?,?,?)",
-                        arrayOf<Any>(owner.issuer, owner.account, owner.profile, json.encodeToString(PlaybackQueue.serializer(), after)))
-                    db.setTransactionSuccessful()
-                    after
-                } finally {
-                    db.endTransaction()
-                }
+                val cached = visible.value?.takeIf { it.owner == owner }?.queue
+                val updated = storage.update(owner, cached, owner !in recovered, change)
+                recovered.clear()
                 recovered += owner
                 if (scopeNow() == owner) visible.value = ScopedQueue(owner, updated)
                 updated
@@ -110,11 +97,16 @@ class PlaybackQueueRepository @Inject constructor(
         commands.trySend(owner to change)
     }
 
+    @Volatile private var playerAdmission: String? = null
+    fun enterPlayer(): String = PlaybackQueue.uuid().also { playerAdmission = it }
+    fun acceptsPlayer(admission: String?) = admission != null && admission == playerAdmission
+
     private var delivered: String? = null
 
     @Synchronized
     fun claimLaunch(owner: QueueScope, token: String): Boolean {
         if (owner != owner() || state.value?.queue?.pending?.token != token || delivered == token) return false
+        playerAdmission = null
         delivered = token
         return true
     }

@@ -29,36 +29,47 @@ internal object ConnectDeployments {
 }
 
 internal object ConnectKeys {
-    private const val ALIAS = "reseq-connect-v1"
+    private const val PREFIX = "reseq-connect-v1-"
     private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-    @Synchronized fun localCertificate(): X509Certificate {
+    fun alias(issuer: String, subject: String, profile: String): String {
+        val value = listOf(issuer, subject, profile).joinToString("") { "${it.length}:$it" }
+        return PREFIX + MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+
+    @Synchronized fun localCertificate(alias: String): X509Certificate {
+        require(alias.startsWith(PREFIX))
         val keys = store()
-        if (!keys.containsAlias(ALIAS)) {
+        if (!keys.containsAlias(alias)) {
             val generator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
-            generator.initialize(KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
+            generator.initialize(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
                 .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
                 .setDigests(KeyProperties.DIGEST_SHA256).build())
             generator.generateKeyPair()
         }
-        return keys.getCertificate(ALIAS) as X509Certificate
+        return keys.getCertificate(alias) as X509Certificate
     }
-    @Synchronized fun forget() { store().deleteEntry(ALIAS) }
+    @Synchronized fun forget() {
+        val keys = store()
+        keys.aliases().toList().filter { it.startsWith(PREFIX) }.forEach(keys::deleteEntry)
+    }
 
     fun fingerprint(cert: X509Certificate) = MessageDigest.getInstance("SHA-256").digest(cert.publicKey.encoded)
         .joinToString("") { "%02x".format(it) }
 
     fun tls(directory: () -> VerifiedDirectory?, clock: () -> Long): SSLContext {
-        val cert = localCertificate()
-        val key = store().getKey(ALIAS, null) as PrivateKey
+        val initial = requireNotNull(directory())
+        val localAlias = alias(initial.issuer, initial.subject, initial.profile)
+        val cert = localCertificate(localAlias)
+        val key = store().getKey(localAlias, null) as PrivateKey
         val own = fingerprint(cert)
         val km = object : X509ExtendedKeyManager() {
-            override fun getPrivateKey(alias: String?) = key.takeIf { alias == ALIAS }
-            override fun getCertificateChain(alias: String?) = arrayOf(cert).takeIf { alias == ALIAS }
-            override fun getClientAliases(type: String?, issuers: Array<out Principal>?) = arrayOf(ALIAS).takeIf { type == "EC" }
+            override fun getPrivateKey(alias: String?) = key.takeIf { alias == localAlias }
+            override fun getCertificateChain(alias: String?) = arrayOf(cert).takeIf { alias == localAlias }
+            override fun getClientAliases(type: String?, issuers: Array<out Principal>?) = arrayOf(localAlias).takeIf { type == "EC" }
             override fun getServerAliases(type: String?, issuers: Array<out Principal>?) = getClientAliases(type, issuers)
             override fun chooseClientAlias(types: Array<out String>?, issuers: Array<out Principal>?, socket: java.net.Socket?) =
-                ALIAS.takeIf { types?.contains("EC") == true }
-            override fun chooseServerAlias(type: String?, issuers: Array<out Principal>?, socket: java.net.Socket?) = ALIAS.takeIf { type == "EC" }
+                localAlias.takeIf { types?.contains("EC") == true }
+            override fun chooseServerAlias(type: String?, issuers: Array<out Principal>?, socket: java.net.Socket?) = localAlias.takeIf { type == "EC" }
         }
         val tm = object : X509TrustManager {
             override fun getAcceptedIssuers() = emptyArray<X509Certificate>()
@@ -66,7 +77,7 @@ internal object ConnectKeys {
                 val peer = chain?.singleOrNull() ?: throw CertificateException("Unverified device")
                 peer.checkValidity()
                 val proof = directory() ?: throw CertificateException("Verification unavailable")
-                if (proof.localKey != own || !proof.permits(fingerprint(peer), clock())) throw CertificateException("Unverified device")
+                if (proof.localKey != own || !proof.enrolled(fingerprint(peer), clock())) throw CertificateException("Unverified device")
             }
             override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = check(chain)
             override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = check(chain)
@@ -76,15 +87,18 @@ internal object ConnectKeys {
 }
 
 @Serializable
-private data class Hello(val major: Int, val nonce: String)
+internal data class Hello(val major: Int, val nonce: String)
 
 /** Foreground owner closes this registration, listener and all clients together. */
 internal class NativeReceiver private constructor(
     private val nsd: NsdManager, private val socket: SSLServerSocket, private val destination: ConnectDestination,
 ) : Closeable {
+    private val observers = ConcurrentHashMap<String, () -> Unit>()
+    fun publish() { observers.values.forEach { it() } }
     private val peers = ConcurrentHashMap.newKeySet<SSLSocket>()
     private val workers = Executors.newFixedThreadPool(5)
     private val slots = Semaphore(4)
+    private val notifications = Executors.newFixedThreadPool(4)
     private val closed = AtomicBoolean()
     private val registered = AtomicBoolean()
     private val advert = object : NsdManager.RegistrationListener {
@@ -131,9 +145,28 @@ internal class NativeReceiver private constructor(
         val reply = destination.attach(fingerprint, hello.major)
         val session = reply.session
         try {
-            fun send(r: RemoteReply) = ConnectFrames.write(output, ConnectFrames.json.encodeToString(RemoteReply.serializer(), r))
+            fun send(r: RemoteReply) = synchronized(output) {
+                ConnectFrames.write(output, ConnectFrames.json.encodeToString(RemoteReply.serializer(), r))
+            }
             send(reply)
             if (session == null) return
+            val queued = AtomicBoolean()
+            val dirty = AtomicBoolean()
+            observers[session] = {
+                dirty.set(true)
+                if (queued.compareAndSet(false, true)) notifications.execute {
+                    try {
+                        do {
+                            dirty.set(false)
+                            val next = destination.observe(session, fingerprint)
+                            send(next)
+                            if (next.result == "denied") { peer.close(); break }
+                            queued.set(false)
+                        } while (dirty.get() && queued.compareAndSet(false, true))
+                    } catch (_: Exception) { runCatching { peer.close() } }
+                }
+            }
+            observers[session]?.invoke()
             peer.soTimeout = 30_000
             while (!closed.get()) {
                 val command = ConnectFrames.json.decodeFromString<RemoteCommand>(ConnectFrames.read(input))
@@ -142,7 +175,7 @@ internal class NativeReceiver private constructor(
                 send(result)
                 if (result.result == "denied") break
             }
-        } finally { if (session != null) destination.disconnect(session) }
+        } finally { if (session != null) { observers.remove(session); destination.disconnect(session) } }
     }
     private fun unregister() { if (registered.compareAndSet(true, false)) runCatching { nsd.unregisterService(advert) } }
 
@@ -152,6 +185,7 @@ internal class NativeReceiver private constructor(
         runCatching { socket.close() }
         peers.forEach { runCatching { it.close() } }
         workers.shutdownNow()
+        notifications.shutdownNow()
     }
 
     companion object {

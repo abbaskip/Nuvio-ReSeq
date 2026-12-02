@@ -218,7 +218,14 @@ internal fun MixList(vm: TvMixViewModel, back: () -> Unit, play: (com.nuvio.tv.d
                         MediaArt(pick.video.thumbnail ?: pick.meta.backdropUrl, androidx.compose.material.icons.Icons.Default.Movie, Modifier.size(82.dp, 52.dp))
                         Label(pick.meta.name + " · " + pick.video.title, Modifier.weight(1f), strong = true)
                     }
-                    Action(if (state.continuePrompt) "Continue mix" else "Play episode") { vm.play()?.let(play) }
+                    val routing = LocalDestinationRouting.current
+                    Action(if (state.continuePrompt) "Continue mix" else "Play episode") {
+                        val id = "tvmix:" + mix.id
+                        val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia("series", id, id, mix.name)
+                        if (routing?.connected == true && media != null) routing.vod(
+                            com.nuvio.tv.core.playbackqueue.QueueAction(media, com.nuvio.tv.core.playbackqueue.QueueMode.MIX)
+                        ) { vm.play()?.let(play) } else vm.play()?.let(play)
+                    }
                 }
                 state.error?.let { Label(it) }
                 if (state.loading) LinearProgressIndicator()

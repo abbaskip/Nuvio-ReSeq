@@ -117,6 +117,47 @@ class PlaybackQueueTest {
         assertTrue(q.stop().parked)
     }
 
+    @Test fun selectedGeneratorAndDuplicateBoundaryAreBoundToTheReservation() {
+        val q = play(PlaybackQueue(), office).enqueue(mixB, false).advanceAfterCurrent()
+        val ticket = requireNotNull(q.pending).token
+        val resolved = q.selected(ticket, sein.media)
+        assertEquals(resolved, resolved.started(ticket, film.media))
+        val playing = resolved.started(ticket, sein.media)
+        assertEquals(mixB, playing.continuation?.action)
+        assertEquals(playing, playing.started(ticket, film.media))
+        assertTrue(playing.entries.isEmpty())
+    }
+
+    @Test fun pinnedFailureCanOnlyBeReplacedThroughAnExplicitChoice() {
+        val pin = SourcePin("provider", "deadbeef", 3)
+        val q = PlaybackQueue().enqueue(film.copy(pin = pin), false, "first").startQueue("initial").failed("initial")
+        assertEquals(pin, q.entries.single().action.pin)
+        assertEquals(q, q.chooseAnotherSource("obsolete"))
+        val changed = q.chooseAnotherSource("first")
+        assertTrue(requireNotNull(changed.pending).action.chooseSource)
+        assertNull(changed.entries.single().action.pin)
+        assertEquals(changed, changed.started("initial", film.media))
+    }
+
+    @Test fun sameEpisodeQueuedTwiceDoesNotOverwriteTheGeneratorCheckpoint() {
+        val next = episode("Office", 5, 3).media
+        val q = boundary(play(PlaybackQueue(), office, next).enqueue(office, false), office)
+        assertEquals(next, q.checkpoint(requireNotNull(q.current).instance, null).continuation?.next)
+    }
+
+    @Test fun payloadRoundTripPreservesOrderAndNeverResumesPendingPlayback() {
+        val json = kotlinx.serialization.json.Json
+        val q = play(PlaybackQueue(), office).enqueue(film, false).advanceAfterCurrent()
+        val recovered = json.decodeFromString<PlaybackQueue>(json.encodeToString(PlaybackQueue.serializer(), q)).recover()
+        assertEquals(q.entries, recovered.entries)
+        assertNull(recovered.current)
+        assertNull(recovered.pending)
+        assertTrue(recovered.parked)
+        assertNull(catalogQueueMedia("movie", "https://account.example/item?token=secret", "film", "Movie"))
+    }
+
+    private fun PlaybackQueue.advanceAfterCurrent() = advance(requireNotNull(current).instance, true)
+
     @Test fun idleAndParkedQueuesRequireExplicitStart() {
         val idle=PlaybackQueue().enqueue(film,true,"1").enqueue(frasier,true,"2")
         assertNull(idle.pending)

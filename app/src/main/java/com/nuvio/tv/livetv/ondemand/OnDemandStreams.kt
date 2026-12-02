@@ -41,7 +41,7 @@ object OnDemandStreams {
                 proxyHeaders = if (s.headers.isEmpty()) null else ProxyHeaders(request = s.headers, response = null),
                 videoSize = t?.estimatedBytes, filename = releaseName(s)),
             addonName = sourceName, addonLogo = null, quality = quality, qualityValue = t?.height ?: -1,
-            iptvPlaylistId = s.playlistId)
+            iptvPlaylistId = s.playlistId, queueProviderId = s.playlistId, queueReleaseId = s.catalogEntry)
         val format = templates ?: SourceStreamTemplates.DEFAULT
         if (!format.enabled) return stream
 

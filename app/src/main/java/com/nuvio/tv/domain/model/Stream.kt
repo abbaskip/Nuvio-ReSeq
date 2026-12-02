@@ -38,7 +38,9 @@ data class Stream(
     /** True when [url] was produced by Nuvio's own debrid resolver, not returned by the add-on. */
     val debridResolved: Boolean = false,
     val isDirectUsenet: Boolean = false,
-    val declaredType: String? = null
+    val declaredType: String? = null,
+    val queueProviderId: String? = null,
+    val queueReleaseId: String? = null
 ) {
     /**
      * Returns the primary stream source URL

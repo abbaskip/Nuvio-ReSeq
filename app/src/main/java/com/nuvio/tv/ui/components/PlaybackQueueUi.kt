@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -126,6 +128,9 @@ internal fun PlaybackQueueButton(modifier: Modifier = Modifier, vm: PlaybackQueu
                     item { Text(queue.current?.let { "Playing · " + it.media.label() } ?: "Playback stopped") }
                     queue.continuation?.let { ctx -> item { Text("Continues · " + ctx.anchor.title + " (" + ctx.action.mode.name.lowercase() + ")") } }
                     if (queue.entries.isEmpty()) item { Text("No upcoming items") }
+                    if (queue.continuation != null && queue.completedInstance != null && queue.pending == null) item {
+                        TextButton(onClick = { edit { it.resumeContinuation() }; open = false }) { Text("Continue playback") }
+                    }
                     if (queue.entries.isNotEmpty()) item {
                         Row {
                             if (queue.current == null || queue.parked || queue.pending?.failed == true)
@@ -153,7 +158,8 @@ internal fun PlaybackQueueButton(modifier: Modifier = Modifier, vm: PlaybackQueu
                                     val before = queue.entries.getOrNull(index + 2)?.id
                                     edit { it.move(entry.id, before) }
                                 }) { Text("Down") }
-                                TextButton(onClick = { edit { it.remove(entry.id) } }) { Text("Remove") }
+                                TextButton(modifier = Modifier.semantics { contentDescription = "Remove " + entry.action.media.label() + " from queue" },
+                                    onClick = { edit { it.remove(entry.id) } }) { Text("Remove") }
                             }
                         }
                     }

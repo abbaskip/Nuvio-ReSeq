@@ -5,12 +5,20 @@ import java.security.MessageDigest
 
 /** Only content-addressed files can be selected again after a queue restart. */
 internal fun sourcePin(stream: Stream): SourcePin? {
+    stream.serverTarget?.let { target ->
+        val file = target.mediaSourceId?.takeIf(::safeQueueId) ?: return null
+        if (!safeQueueId(target.item.connectionId) || !safeQueueId(target.item.itemId)) return null
+        return SourcePin("server:" + digest(target.item.connectionId), digest(target.item.itemId, file))
+    }
+    val id = stream.queueProviderId?.takeIf(::safeQueueId) ?: return null
+    val release = stream.queueReleaseId?.takeIf(::safeQueueId)
+    if (release != null) return SourcePin("catalog:" + digest(id), release)
     val hash = stream.getEffectiveInfoHash()?.lowercase()?.takeIf { it.matches(HEX_INFO_HASH) } ?: return null
     val index = stream.getEffectiveFileIdx()?.takeIf { it >= 0 } ?: return null
-    val names = listOf(stream.addonName, stream.pluginSourceName.orEmpty())
-    val provider = MessageDigest.getInstance("SHA-256").digest(names.joinToString("") { "${it.length}:$it" }.toByteArray())
-        .joinToString("") { "%02x".format(it) }
-    return SourcePin(provider, hash, index)
+    return SourcePin("torrent:" + digest(id), hash, index)
 }
+
+private fun digest(vararg ids: String) = MessageDigest.getInstance("SHA-256")
+    .digest(ids.joinToString("") { "${it.length}:$it" }.toByteArray()).joinToString("") { "%02x".format(it) }
 
 private val HEX_INFO_HASH = Regex("[0-9a-f]{40}|[0-9a-f]{64}")

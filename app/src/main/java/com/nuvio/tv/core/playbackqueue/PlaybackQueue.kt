@@ -16,7 +16,8 @@ data class SourcePin(val provider: String, val release: String, val fileIndex: I
 
 // Persist catalogue coordinates only. In particular a stream URL, portal command or addon base URL is not an ID.
 internal fun safeQueueId(id: String): Boolean = id.length in 1..512 &&
-    id.all { it.isLetterOrDigit() || it in ":_-." } && !id.contains("..")
+    id.replace("%3A", ":", ignoreCase = true).replace("%25", "").all { it.isLetterOrDigit() || it in ":_-." } &&
+    !id.contains("..")
 
 @Serializable
 data class QueueMedia(
@@ -166,6 +167,12 @@ data class PlaybackQueue(
             parked = parked && !launch.resumeQueue, pending = null, completedInstance = null, revision = revision + 1)
     }
 
+    fun resumeContinuation(token: String = uuid()): PlaybackQueue {
+        val instance = current?.instance ?: return this
+        if (completedInstance != instance || pending != null || continuation == null) return this
+        return copy(completedInstance = null).advance(instance, true, token)
+    }
+
     fun chooseAnotherSource(id: String): PlaybackQueue {
         val head = entries.firstOrNull()?.takeIf { it.id == id } ?: return this
         val changed = head.copy(action = head.action.copy(pin = null, chooseSource = true))
@@ -174,7 +181,8 @@ data class PlaybackQueue(
 
     fun checkpoint(instance: String, next: QueueMedia?): PlaybackQueue {
         val ctx = continuation ?: return this
-        if (current?.instance != instance || !ctx.anchor.sameSelection(current.media) || ctx.next == next) return this
+        if (current?.instance != instance || (current.explicitId != null && ctx.generation != instance) ||
+            !ctx.anchor.sameSelection(current.media) || ctx.next == next) return this
         return copy(continuation = ctx.copy(next = next), revision = revision + 1)
     }
 

@@ -438,6 +438,7 @@ internal class MobileCasting @Inject constructor(@ApplicationContext private val
         }
     }
     fun disconnect() { manager?.endCurrentSession(true) }
+    fun detachController() { manager?.endCurrentSession(false) }
     override fun onSessionStarted(session: CastSession, sessionId: String) = attach(session)
     override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) = attach(session)
     override fun onSessionEnding(session: CastSession) { update() }

@@ -117,7 +117,8 @@ class PlayerRuntimeController(
     internal val scope: CoroutineScope,
     internal val iptvSources: com.nuvio.tv.livetv.ondemand.IptvStreamSources? = null,
     internal val mixSession: com.nuvio.tv.core.player.TvMixSession? = null,
-    internal val playbackQueue: com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository? = null
+    internal val playbackQueue: com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository? = null,
+    internal val remoteTransport: QueuePlayerTransport? = null
 ) {
 
     /** Resolved once so every `context.getString(...)` here follows the app language. */
@@ -182,7 +183,7 @@ class PlayerRuntimeController(
         val selection: RememberedSubtitleSelection
     )
 
-    internal val isMixPlayback: Boolean get() = mixSession?.matches(profileId, contentId, videoId) == true
+    internal val isMixPlayback: Boolean get() = savedStateHandle.get<String>("queueTicket") == null && mixSession?.matches(profileId, contentId, videoId) == true
 
     internal val navigationArgs = PlayerNavigationArgs.from(savedStateHandle)
     internal val initialStreamUrl: String = navigationArgs.streamUrl
@@ -545,7 +546,8 @@ class PlayerRuntimeController(
     internal var lastKnownDuration: Long = 0L
 
     internal var playbackStartedForParentalGuide = false
-    internal val queueOwner = playbackQueue?.owner()?.takeIf { it.profile == profileId }
+    internal val queueAdmission = playbackQueue?.enterPlayer()
+    internal val queueOwner by lazy { playbackQueue?.owner()?.takeIf { it.profile == profileId } }
     internal var queueTicket = savedStateHandle.get<String>("queueTicket")?.takeIf { it.isNotBlank() }
     internal var queueInstance: String? = null
     internal var queueSelection: com.nuvio.tv.core.playbackqueue.QueueMedia? = null

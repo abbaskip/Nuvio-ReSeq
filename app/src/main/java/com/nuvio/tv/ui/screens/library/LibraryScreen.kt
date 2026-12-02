@@ -341,6 +341,7 @@ fun LibraryScreen(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
                 com.nuvio.tv.ui.components.PlaybackQueueButton()
+                com.nuvio.tv.ui.components.TvConnectButton()
                 Text(
                     text = stringResource(R.string.library_title),
                     style = MaterialTheme.typography.headlineMedium,

@@ -140,7 +140,8 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
         if (route != null && route != "mobile-mix" && !route.startsWith("player/") && !route.startsWith("stream/")) mix.end()
     }
     DisposableEffect(profile, tab) { onDispose { if ((context as? android.app.Activity)?.isChangingConfigurations != true) mix.end() } }
-    val openTitle: (MetaPreview, String?, VideoAction) -> Unit = { item, addon, action ->
+    val routing = LocalDestinationRouting.current
+    val openTitleLocal: (MetaPreview, String?, VideoAction) -> Unit = { item, addon, action ->
         if (item.isTvMix) {
             mix.open(item.id.removePrefix("tvmix:"))
             nav.navigate("mobile-mix") { launchSingleTop = true }
@@ -152,13 +153,28 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             }
         } else nav.navigate(mobileDetailRoute(item, addon, action))
     }
-    val openVideo: (MobileVideo, VideoAction) -> Unit = { video, action ->
+    val openTitle: (MetaPreview, String?, VideoAction) -> Unit = { item, addon, action ->
+        val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(item.apiType, item.id, item.id, item.name)
+        if (routing?.connected == true && media != null && !item.isTvMix && item.apiType == "movie" && action == VideoAction.Play)
+            routing.vod(com.nuvio.tv.core.playbackqueue.QueueAction(media)) {
+                scope.launch {
+                    val video = MobileVideo(profile, item.apiType, item.id, item.id, item.name, poster = item.poster)
+                    val local = withContext(Dispatchers.IO) { catalog.downloads.localRoute(video) }
+                    nav.navigate(local ?: video.sources(manual = false, explicitAuto = false) + "&operation=Play")
+                }
+            }
+        else openTitleLocal(item, addon, action)
+    }
+    val openVideoLocal: (MobileVideo, VideoAction) -> Unit = { video, action ->
         scope.launch {
             if (action == VideoAction.PlayNext || action == VideoAction.Enqueue) {
                 val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(video.type, video.contentId, video.videoId,
                     video.title, video.season, video.episode, video.episodeName, video.tvdb)
                 val owner = queueVm.repository.owner()
-                if (media != null && owner?.profile == video.profile) {
+                if (routing?.connected == true && media != null) {
+                    val op = if (action == VideoAction.PlayNext) com.nuvio.tv.core.playbackqueue.RemoteOperation.PLAY_NEXT else com.nuvio.tv.core.playbackqueue.RemoteOperation.ENQUEUE
+                    routing.controller.send(routing.controller.command(op, action = com.nuvio.tv.core.playbackqueue.QueueAction(media)))
+                } else if (media != null && owner?.profile == video.profile) {
                     queueVm.repository.submit(owner) { it.enqueue(com.nuvio.tv.core.playbackqueue.QueueAction(media), action == VideoAction.PlayNext) }
                 } else Toast.makeText(context, "This item is unavailable for the playback queue.", Toast.LENGTH_SHORT).show()
                 return@launch
@@ -176,6 +192,14 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                 else -> nav.navigate(video.sources(action == VideoAction.Manual, action == VideoAction.Download, restart) + "&operation=" + action.name)
             }
         }
+    }
+    val openVideo: (MobileVideo, VideoAction) -> Unit = { video, operation ->
+        val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(video.type, video.contentId, video.videoId,
+            video.title, video.season, video.episode, video.episodeName, video.tvdb)
+        if (routing?.connected == true && media != null && operation in setOf(VideoAction.Play, VideoAction.Restart, VideoAction.Manual)) {
+            routing.vod(com.nuvio.tv.core.playbackqueue.QueueAction(media, fromBeginning = operation == VideoAction.Restart,
+                chooseSource = operation == VideoAction.Manual)) { openVideoLocal(video, operation) }
+        } else openVideoLocal(video, operation)
     }
     val openPartyTitle: (com.nuvio.tv.core.party.PartyMedia) -> Unit = { media ->
         if (nav.currentDestination?.route == Screen.Player.route) nav.popBackStack()
@@ -285,7 +309,7 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                     args.getString("tvdbContext"), args.getString("poster")) }
                 // A receiver connected on entry takes precedence over the external-player preference.
                 // A receiver chosen later is handed the current position by MobileVodPlayer.
-                val castOnEntry = remember(entry) { cast.state.value.device != null }
+                val castOnEntry = remember(entry) { args.getString("queueTicket") == null && routing?.connected != true && cast.state.value.device != null }
                 if (castOnEntry && cast.state.collectAsStateWithLifecycle().value.device != null) {
                     LaunchedEffect(entry) {
                         val file = withContext(Dispatchers.IO) { catalog.downloads.find(video) }
@@ -306,7 +330,7 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                         "&operation=" + action.name + "&previewTitle=" + Uri.encode(rec.title)) {
                         popUpTo(entry.destination.id) { inclusive = true }
                     }
-                }, mixCompleted = if (mix.session.matches(profile, args?.getString("contentId"), args?.getString("videoId"))) {
+                }, mixCompleted = if (args?.getString("queueTicket") == null && mix.session.matches(profile, args?.getString("contentId"), args?.getString("videoId"))) {
                 { autoplay, group ->
                     if (mix.session.matches(profile, args?.getString("contentId"), args?.getString("videoId"))) {
                         mix.completed(autoplay, group); returnToMix()

@@ -228,7 +228,7 @@ private suspend fun PlayerRuntimeController.enrichDescriptionFromTmdb(id: String
 
 internal fun PlayerRuntimeController.recomputeNextEpisode(resetVisibility: Boolean) {
     _uiState.update { it.withTvdbPlayback(metaVideos, currentSeason, currentEpisode, playbackShuffleState) }
-    if (isMixPlayback) {
+    if (isMixPlayback || suppressQueueItemAutoplay()) {
         nextEpisodeVideo = null
         clearNextEpisodeAndCancelPostPlay()
         return

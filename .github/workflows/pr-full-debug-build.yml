@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git merge-base --is-ancestor 4c0827130 HEAD
-          git merge-base --is-ancestor 53346bd95 HEAD
+          git merge-base --is-ancestor 0194777b2 HEAD
           git merge-base --is-ancestor 45440bd46 HEAD
           git merge-base --is-ancestor 417bd65b7 HEAD
           gh release download '${{ matrix.tag }}' --pattern '${{ matrix.reference }}' --dir build/reference

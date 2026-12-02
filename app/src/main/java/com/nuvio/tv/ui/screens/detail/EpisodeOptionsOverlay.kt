@@ -220,7 +220,10 @@ internal fun EpisodeOptionsOverlay(
         else -> stringResource(R.string.episodes_dialog_subtitle)
     }
     val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = androidx.hilt.navigation.compose.hiltViewModel()
-    val actions = buildList {
+    var showWatchHistory by remember(episode.id) { mutableStateOf(false) }
+    val historyFocusRequester = remember { FocusRequester() }
+    var restoreHistoryFocus by remember(episode.id) { mutableStateOf(false) }
+    val historyActions = buildList {
         if (onRemoveWatch != null && lastWatchDate != null) {
             add(EpisodeOverlayAction(label = stringResource(R.string.episodes_remove_last_watch, lastWatchDate),
                 enabled = !isPending, onClick = onRemoveWatch))
@@ -272,23 +275,13 @@ internal fun EpisodeOptionsOverlay(
                 )
             )
         }
-        if (ratingState.isAvailable) {
-            val rated = ratingState.rating
-            add(
-                EpisodeOverlayAction(
-                    label = if (rated != null) {
-                        stringResource(R.string.rating_rated, formatRating(rated))
-                    } else {
-                        stringResource(R.string.rating_rate_episode)
-                    },
-                    isRating = true,
-                    onClick = {
-                        ratingVisited = true
-                        showRating = true
-                    }
-                )
-            )
+        if (onRemovePartialWatch != null) {
+            add(EpisodeOverlayAction(label = stringResource(R.string.episodes_remove_partial_watch),
+                enabled = !isPending, onClick = onRemovePartialWatch))
         }
+    }
+    val historyLabel = stringResource(R.string.episodes_watch_history)
+    val actions = if (showWatchHistory) historyActions else buildList {
         add(
             EpisodeOverlayAction(
                 label = stringResource(
@@ -312,6 +305,29 @@ internal fun EpisodeOptionsOverlay(
                 }))
             }
         }
+        if (historyActions.isNotEmpty()) {
+            add(EpisodeOverlayAction(historyLabel, onClick = {
+                restoreHistoryFocus = true
+                showWatchHistory = true
+            }))
+        }
+        if (ratingState.isAvailable) {
+            val rated = ratingState.rating
+            add(
+                EpisodeOverlayAction(
+                    label = if (rated != null) {
+                        stringResource(R.string.rating_rated, formatRating(rated))
+                    } else {
+                        stringResource(R.string.rating_rate_episode)
+                    },
+                    isRating = true,
+                    onClick = {
+                        ratingVisited = true
+                        showRating = true
+                    }
+                )
+            )
+        }
         if (showOpenEpisodeComments) {
             add(
                 EpisodeOverlayAction(
@@ -327,10 +343,6 @@ internal fun EpisodeOptionsOverlay(
                     onClick = onPlayManually
                 )
             )
-        }
-        if (onRemovePartialWatch != null) {
-            add(EpisodeOverlayAction(label = stringResource(R.string.episodes_remove_partial_watch),
-                enabled = !isPending, onClick = onRemovePartialWatch))
         }
         if (hasProgress && isPlayEnabled) {
             add(
@@ -353,7 +365,12 @@ internal fun EpisodeOptionsOverlay(
         }
     }
 
-    LaunchedEffect(episode.id) {
+    LaunchedEffect(episode.id, showWatchHistory) {
+        if (!showWatchHistory && restoreHistoryFocus) {
+            restoreHistoryFocus = false
+            historyFocusRequester.requestFocusAfterFrames()
+            return@LaunchedEffect
+        }
         detailsScrollState.scrollTo(0)
         if (descriptionFocused) return@LaunchedEffect
         when {
@@ -364,7 +381,11 @@ internal fun EpisodeOptionsOverlay(
 
     Dialog(
         onDismissRequest = {
-            if (ratingPageVisible) showRating = false else onDismiss()
+            when {
+                ratingPageVisible -> showRating = false
+                showWatchHistory -> showWatchHistory = false
+                else -> onDismiss()
+            }
         },
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
@@ -591,7 +612,9 @@ internal fun EpisodeOptionsOverlay(
                                         false
                                     }
                                 }
-                                .focusGroup(),
+                                .focusGroup()
+                                .verticalScroll(androidx.compose.runtime.key(episode.id, showWatchHistory) { rememberScrollState() })
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
                         ) {
                             actions.forEachIndexed { index, action ->
@@ -621,7 +644,9 @@ internal fun EpisodeOptionsOverlay(
                                             }
                                         )
                                         .then(
-                                            if (action.isRating) {
+                                            if (!showWatchHistory && action.label == historyLabel) {
+                                                Modifier.focusRequester(historyFocusRequester)
+                                            } else if (action.isRating) {
                                                 Modifier.focusRequester(ratingFocusRequester)
                                             } else {
                                                 Modifier

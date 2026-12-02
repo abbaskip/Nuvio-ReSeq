@@ -4,7 +4,9 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
@@ -23,6 +25,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalConfiguration
@@ -70,6 +73,7 @@ internal fun UsenetSourcesCard(
     onToggleSection: (UsenetSettingsSection) -> Unit = {},
     takeEntryFocus: () -> Boolean = { false }
 ) {
+    val touch = LocalTouchSettings.current
     // Composed after the sources load: take the page's entry focus if it is still where it landed meanwhile.
     LaunchedEffect(Unit) { if (takeEntryFocus()) runCatching { initialFocusRequester.requestFocus() } }
     val phoneRow = remember { FocusRequester() }
@@ -110,14 +114,6 @@ internal fun UsenetSourcesCard(
         SettingsPickerOption(StreamRankingPreset.HD_SDR, stringResource(R.string.usenet_ranking_hd_sdr))
     ) + if (configuration.ranking.custom != null) listOf(SettingsPickerOption(StreamRankingPreset.CUSTOM,
         configuration.ranking.custom.name)) else emptyList()
-    val rankingDescription = when (configuration.ranking.preset) {
-        StreamRankingPreset.ORIGINAL -> R.string.usenet_ranking_original_desc
-        StreamRankingPreset.BALANCED -> R.string.usenet_ranking_balanced_desc
-        StreamRankingPreset.BEST_QUALITY -> R.string.usenet_ranking_best_desc
-        StreamRankingPreset.SMALLER_FILES -> R.string.usenet_ranking_smaller_desc
-        StreamRankingPreset.HD_SDR -> R.string.usenet_ranking_hd_sdr_desc
-        StreamRankingPreset.CUSTOM -> R.string.usenet_ranking_custom_desc
-    }
     val locale = LocalConfiguration.current.locales[0]
     val languageOptions = listOf(SettingsPickerOption("", stringResource(R.string.usenet_ranking_any_language))) +
         StreamRankingPresets.languages.map { code ->
@@ -128,8 +124,8 @@ internal fun UsenetSourcesCard(
             })
         }
     val unlimited = stringResource(R.string.usenet_no_limit)
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SettingsGroupCard(title = stringResource(R.string.usenet_sources_title)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 14.dp)) {
+        SettingsGroupCard(title = if (touch) null else stringResource(R.string.usenet_sources_title)) {
             SettingsToggleRow(title = stringResource(R.string.usenet_builtin_enabled),
                 subtitle = stringResource(R.string.usenet_builtin_description), checked = configuration.enabled,
                 onToggle = {
@@ -146,6 +142,7 @@ internal fun UsenetSourcesCard(
                 modifier = Modifier.focusRequester(phoneRow))
             SettingsActionRow(title = stringResource(R.string.source_stream_format_title), subtitle = null,
                 onClick = { picker = "streamFormat" })
+            if (touch) Spacer(Modifier.height(12.dp))
             UsenetSettingsSection(UsenetSettingsSection.PROVIDERS, expanded, onToggleSection,
                 description = sourcesSummary(configuration.providers.size, configuration.providers.count { it.enabled },
                     R.plurals.usenet_providers_count)) {
@@ -156,9 +153,11 @@ internal fun UsenetSourcesCard(
                         onClick = { selectedId = item.id; picker = "provider" })
                 }
                 SettingsActionRow(title = stringResource(R.string.usenet_add_provider),
-                    subtitle = stringResource(R.string.usenet_provider_priority_hint), onClick = { provider = UsenetProvider() },
+                    subtitle = if (touch) null else stringResource(R.string.usenet_provider_priority_hint),
+                    onClick = { provider = UsenetProvider() },
                     modifier = Modifier.focusRequester(addProviderRow))
             }
+            if (touch) Spacer(Modifier.height(8.dp))
             UsenetSettingsSection(UsenetSettingsSection.INDEXERS, expanded, onToggleSection,
                 description = sourcesSummary(configuration.indexers.size, configuration.indexers.count { it.enabled },
                     R.plurals.usenet_indexers_count)) {
@@ -170,7 +169,8 @@ internal fun UsenetSourcesCard(
                         onClick = { selectedId = item.id; picker = "indexer" })
                 }
                 SettingsActionRow(title = stringResource(R.string.usenet_add_indexer),
-                    subtitle = stringResource(R.string.usenet_indexer_hint), onClick = { indexer = UsenetIndexer(apiPath = DEFAULT_API_PATH) },
+                    subtitle = if (touch) null else stringResource(R.string.usenet_indexer_hint),
+                    onClick = { indexer = UsenetIndexer(apiPath = DEFAULT_API_PATH) },
                     modifier = Modifier.focusRequester(addIndexerRow))
                 SettingsToggleRow(title = stringResource(R.string.usenet_indexer_fallback),
                     subtitle = stringResource(R.string.usenet_indexer_fallback_description), checked = configuration.indexerFallback,
@@ -181,16 +181,17 @@ internal fun UsenetSourcesCard(
             }
         }
         UsenetSettingsSection(UsenetSettingsSection.SEARCH, expanded, onToggleSection) {
-            SettingsActionRow(title = stringResource(R.string.usenet_ranking_title), subtitle = stringResource(rankingDescription),
+            SettingsActionRow(title = stringResource(R.string.usenet_ranking_title),
+                subtitle = if (touch) null else stringResource(configuration.ranking.preset.descriptionRes),
                 value = rankingOptions.first { it.value == configuration.ranking.preset }.title, onClick = { picker = "ranking" })
             if (configuration.ranking.preset !in listOf(StreamRankingPreset.ORIGINAL, StreamRankingPreset.CUSTOM)) {
                 SettingsActionRow(title = stringResource(R.string.usenet_ranking_language),
-                    subtitle = stringResource(R.string.usenet_ranking_language_hint),
+                    subtitle = if (touch) null else stringResource(R.string.usenet_ranking_language_hint),
                     value = languageOptions.firstOrNull { it.value == configuration.ranking.preferredLanguage }?.title,
                     onClick = { picker = "rankingLanguage" })
             }
             if (editLocalRanking != null) SettingsActionRow(title = stringResource(R.string.usenet_ranking_edit),
-                subtitle = stringResource(R.string.usenet_ranking_phone_desc), onClick = editLocalRanking)
+                subtitle = stringResource(R.string.usenet_ranking_edit_summary), onClick = editLocalRanking)
             else if (setUpFromPhone != null) SettingsActionRow(title = stringResource(R.string.usenet_ranking_phone),
                 subtitle = stringResource(R.string.usenet_ranking_phone_desc),
                 onClick = { phoneEntry = rankingPhoneRow; setUpFromPhone(UsenetSourcesConfigServer.OPEN_RANKING) }, modifier = Modifier.focusRequester(rankingPhoneRow))
@@ -243,10 +244,12 @@ internal fun UsenetSourcesCard(
             onDismiss = { picker = null }
         )
         "rankingLanguage" -> SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_ranking_language), options = languageOptions,
+            subtitle = if (touch) stringResource(R.string.usenet_ranking_language_hint) else null,
             selectedValue = configuration.ranking.preferredLanguage,
             onOptionSelected = { update(configuration.copy(ranking = configuration.ranking.copy(preferredLanguage = it))); picker = null },
             onDismiss = { picker = null })
-        "ranking" -> SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_ranking_title), options = rankingOptions,
+        "ranking" -> SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_ranking_title),
+            options = if (touch) rankingOptions.map { it.copy(description = stringResource(it.value.descriptionRes)) } else rankingOptions,
             selectedValue = configuration.ranking.preset,
             onOptionSelected = { update(configuration.copy(ranking = configuration.ranking.copy(preset = it))); picker = null },
             onDismiss = { picker = null })
@@ -314,44 +317,53 @@ internal fun UsenetSourcesCard(
             val priorities = if (isProvider) configuration.providers.map { it.priority } else configuration.indexers.map { it.priority }
             val priority = priorities.getOrNull(position)
             NuvioDialog(title = providerItem?.name ?: indexerItem?.name.orEmpty(), onDismiss = { picker = null }) {
-                SettingsActionRow(title = stringResource(R.string.usenet_source_edit), subtitle = null, onClick = {
-                    if (isProvider) provider = providerItem else indexer = indexerItem
-                    picker = null
-                })
-                SettingsActionRow(title = stringResource(R.string.usenet_priority), subtitle = null,
-                    value = priority?.let { priorityLabel(it) }, onClick = {
-                        picker = if (isProvider) "providerPriority" else "indexerPriority"
+                val actions: @Composable () -> Unit = {
+                    SettingsActionRow(title = stringResource(R.string.usenet_source_edit), subtitle = null, onClick = {
+                        if (isProvider) provider = providerItem else indexer = indexerItem
+                        picker = null
                     })
-                if (providerItem != null && tuneProvider != null) {
-                    SettingsActionRow(title = stringResource(R.string.usenet_provider_tune),
-                        subtitle = stringResource(R.string.usenet_provider_tune_description), onClick = {
-                            tuneProvider(providerItem)
-                            picker = null
+                    SettingsActionRow(title = stringResource(R.string.usenet_priority), subtitle = null,
+                        value = priority?.let { priorityLabel(it) }, onClick = {
+                            picker = if (isProvider) "providerPriority" else "indexerPriority"
                         })
+                    if (providerItem != null && tuneProvider != null) {
+                        SettingsActionRow(title = stringResource(R.string.usenet_provider_tune),
+                            subtitle = stringResource(R.string.usenet_provider_tune_description), onClick = {
+                                tuneProvider(providerItem)
+                                picker = null
+                            })
+                    }
+                    SettingsToggleRow(title = stringResource(R.string.usenet_source_enabled), subtitle = null, checked = enabled, onToggle = {
+                        if (isProvider) update(configuration.copy(providers = configuration.providers.map {
+                            if (it.id == selectedId) it.copy(enabled = !it.enabled) else it
+                        })) else update(configuration.copy(indexers = configuration.indexers.map {
+                            if (it.id == selectedId) it.copy(enabled = !it.enabled) else it
+                        }))
+                        picker = null
+                    })
+                    fun move(delta: Int) {
+                        if (isProvider) update(configuration.copy(providers = configuration.providers.moved(position, delta)))
+                        else update(configuration.copy(indexers = configuration.indexers.moved(position, delta)))
+                        picker = null
+                    }
+                    // Order only matters within a priority; the list stays sorted by priority.
+                    if (priority != null && priorities.getOrNull(position - 1) == priority) {
+                        SettingsActionRow(title = stringResource(R.string.usenet_move_up), subtitle = null, onClick = { move(-1) })
+                    }
+                    if (priority != null && priorities.getOrNull(position + 1) == priority) {
+                        SettingsActionRow(title = stringResource(R.string.usenet_move_down), subtitle = null, onClick = { move(1) })
+                    }
+                    SettingsActionRow(title = stringResource(R.string.usenet_source_delete), subtitle = null, onClick = {
+                        picker = if (isProvider) "deleteProvider" else "deleteIndexer"
+                    })
                 }
-                SettingsToggleRow(title = stringResource(R.string.usenet_source_enabled), subtitle = null, checked = enabled, onToggle = {
-                    if (isProvider) update(configuration.copy(providers = configuration.providers.map {
-                        if (it.id == selectedId) it.copy(enabled = !it.enabled) else it
-                    })) else update(configuration.copy(indexers = configuration.indexers.map {
-                        if (it.id == selectedId) it.copy(enabled = !it.enabled) else it
-                    }))
-                    picker = null
-                })
-                fun move(delta: Int) {
-                    if (isProvider) update(configuration.copy(providers = configuration.providers.moved(position, delta)))
-                    else update(configuration.copy(indexers = configuration.indexers.moved(position, delta)))
-                    picker = null
+                if (touch) {
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                        actions()
+                    }
+                } else {
+                    actions()
                 }
-                // Order only matters within a priority; the list stays sorted by priority.
-                if (priority != null && priorities.getOrNull(position - 1) == priority) {
-                    SettingsActionRow(title = stringResource(R.string.usenet_move_up), subtitle = null, onClick = { move(-1) })
-                }
-                if (priority != null && priorities.getOrNull(position + 1) == priority) {
-                    SettingsActionRow(title = stringResource(R.string.usenet_move_down), subtitle = null, onClick = { move(1) })
-                }
-                SettingsActionRow(title = stringResource(R.string.usenet_source_delete), subtitle = null, onClick = {
-                    picker = if (isProvider) "deleteProvider" else "deleteIndexer"
-                })
             }
         }
         "providerPriority", "indexerPriority" -> {
@@ -407,6 +419,17 @@ internal fun UsenetSourcesCard(
 private fun sourcesSummary(count: Int, enabled: Int, @PluralsRes plural: Int): String =
     if (count == 0) stringResource(R.string.usenet_section_none)
     else stringResource(R.string.usenet_section_enabled_count, pluralStringResource(plural, count, count), enabled)
+
+@get:StringRes
+private val StreamRankingPreset.descriptionRes: Int
+    get() = when (this) {
+        StreamRankingPreset.ORIGINAL -> R.string.usenet_ranking_original_desc
+        StreamRankingPreset.BALANCED -> R.string.usenet_ranking_balanced_desc
+        StreamRankingPreset.BEST_QUALITY -> R.string.usenet_ranking_best_desc
+        StreamRankingPreset.SMALLER_FILES -> R.string.usenet_ranking_smaller_desc
+        StreamRankingPreset.HD_SDR -> R.string.usenet_ranking_hd_sdr_desc
+        StreamRankingPreset.CUSTOM -> R.string.usenet_ranking_custom_desc
+    }
 
 private fun <T> List<T>.moved(position: Int, delta: Int): List<T> = toMutableList().apply {
     val item = removeAt(position); add(position + delta, item)

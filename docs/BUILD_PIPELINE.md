@@ -61,6 +61,8 @@ Use `python scripts/ci_pipeline.py development`, `validate`, or `release` after 
 
 Each lane writes sanitized elapsed times under `build/pipeline/` and Gradle task profiles under `build/reports/profile/`. Hosted workflows upload those reports for 14 days. Compare a cold artifact-only rehearsal and a second rehearsal on the same branch with the same inputs to assess cache reuse. Do not treat an artifact-only run as on-device sign-in verification.
 
+Publishing a mobile release triggers the release reconciliation workflow, which updates the README on `dev` after checking that the public release includes both APKs and the checksum file.
+
 ## Verified hosted results (10 November 2026)
 
 | Run | Result | Observed time |

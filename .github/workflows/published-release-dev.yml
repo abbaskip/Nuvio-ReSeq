@@ -17,3 +17,20 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: python3 scripts/reconcile_release_dev.py "$RELEASE_TAG" --expected "$GITHUB_SHA"
+      - name: Update mobile downloads on the repository homepage
+        if: startsWith(github.event.release.tag_name, 'mobile-v')
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin refs/heads/dev
+            git switch --detach FETCH_HEAD
+            python3 scripts/update_mobile_downloads.py "$GITHUB_EVENT_PATH"
+            if git diff --quiet -- README.md; then exit 0; fi
+            git add -- README.md
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Update mobile downloads for $RELEASE_TAG"
+            if git push origin HEAD:refs/heads/dev; then exit 0; fi
+          done
+          exit 1

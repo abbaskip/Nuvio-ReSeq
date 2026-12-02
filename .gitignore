@@ -43,6 +43,7 @@ backups/
 .supabase_db.env
 scripts/*
 !scripts/release_build_inputs.py
+!scripts/update_mobile_downloads.py
 !scripts/generate-release-notes.sh
 !scripts/fixtures/
 scripts/fixtures/*

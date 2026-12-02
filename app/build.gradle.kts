@@ -422,7 +422,7 @@ android {
 }
 
 androidComponents {
-    onVariants(selector()) { variant ->
+    onVariants(selector().withBuildType("release")) { variant ->
         val head = providers.exec {
             workingDir(rootProject.projectDir)
             commandLine("git", "rev-parse", "--verify", "HEAD")
@@ -433,10 +433,7 @@ androidComponents {
         variant.sources.assets?.addGeneratedSourceDirectory(stamp, WriteReleaseRevision::outputDirectory)
     }
     onVariants(selector().withBuildType("debug").withFlavor("distribution" to "full")) { variant ->
-        variant.applicationId.set("io.github.abbaskip.nuvioreseq.connecttest")
-    }
-    onVariants(selector().withBuildType("debug").withFlavor("distribution" to "mobile")) { variant ->
-        variant.applicationId.set("io.github.abbaskip.nuvioreseq.mobile.connecttest")
+        variant.applicationId.set("io.github.abbaskip.nuvioreseq.iptvdebug")
     }
     // Only the full flavor ships the in-app updater.
     onVariants(selector().withFlavor("distribution" to "full")) { variant ->

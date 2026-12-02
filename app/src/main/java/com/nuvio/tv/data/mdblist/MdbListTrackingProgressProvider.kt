@@ -98,7 +98,8 @@ class MdbListTrackingProgressProvider @Inject constructor(
         }.loadOnStart()
 
     override fun nativeEpisodeRecords(contentId: String) = projection.map { current ->
-        current.watchedEpisodeProgress(contentId) + current.episodeProgress(contentId).values
+        current.watchedEpisodeProgress(contentId) + current.episodeProgress(contentId).values +
+            current.progress.filter { it.contentId != contentId && it.season != null && it.episode != null }
     }.loadOnStart()
 
     override fun airedEpisodeOrder(contentId: String): Flow<List<Pair<Int, Int>>> = flowOf(emptyList())

@@ -39,8 +39,23 @@ internal fun reconcileTvdbProgress(meta: Meta?, progress: Map<Pair<Int, Int>, Wa
     projected: List<WatchProgress> = emptyList()): Map<Pair<Int, Int>, WatchProgress> {
     if (meta?.episodeOrder?.effectiveType == null) return progress
     val records = meta.episodeOrder.content.associateBy { it.tvdbId }
+    // Synced watched_items carry the provider's season and episode, without an episode ID.
+    // Use the verified source coverage, including a native episode shared by two selected parts.
+    val nativeHistory by lazy {
+        meta.videos.filter { it.hasResolvedSource }.flatMap { it.episodeIdentity?.providerSources.orEmpty() }
+            .groupBy { it.coordinates }.mapValues { (_, sources) -> sources.map { it.episodeIds }.distinct().singleOrNull() }
+    }
     val identified = (progress.values + local).map { entry ->
-        val ids = entry.tvdbContentIds.flatMap { records[it]?.episodeIds ?: listOf(it) }.distinct()
+        val known = if (entry.tvdbContentIds.isEmpty() && entry.source == WatchProgress.SOURCE_NUVIO_WATCHED &&
+            entry.season != null && entry.episode != null) {
+            val slot = EpisodeCoordinates(entry.season, entry.episode)
+            val coverage = nativeHistory[slot].orEmpty()
+            // Legacy cloud records could have been written in the display order.
+            // Accept those coordinates only when both interpretations cover the same content.
+            coverage.takeIf { entry.lastWatched >= TVDB_NATIVE_CLOUD_PROGRESS_FROM ||
+                meta.videos.singleOrNull { it.episodeIdentity?.displayed == slot }?.episodeIdentity?.trackingEpisodeIds == coverage }.orEmpty()
+        } else entry.tvdbContentIds
+        val ids = known.flatMap { records[it]?.episodeIds ?: listOf(it) }.distinct()
         if (ids.isEmpty()) entry else entry.copy(tvdbEpisodeId = ids.first(), tvdbEpisodeIds = ids,
             tvdbContext = entry.tvdbContext?.copy(episodeIds = ids),
             tvdbCompletedEpisodeIds = entry.tvdbCompletedEpisodeIds?.flatMap { records[it]?.episodeIds ?: listOf(it) }?.distinct())

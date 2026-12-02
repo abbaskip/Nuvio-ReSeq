@@ -34,6 +34,11 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
+internal fun latestProgressPerContent(rows: Collection<WatchProgress>): List<WatchProgress> {
+    val order = compareBy<WatchProgress>({ it.lastWatched }, { it.season ?: 0 }, { it.episode ?: 0 })
+    return rows.groupBy { it.contentId }.values.map { it.maxWith(order) }.sortedByDescending { it.lastWatched }
+}
+
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
 class WatchProgressPreferences @Inject constructor(
@@ -235,21 +240,7 @@ class WatchProgressPreferences @Inject constructor(
 
             val allItems = mergeWatchProgressBuckets(snapshot.recent, snapshot.archive)
 
-            // Group all entries by contentId and pick the most recently watched.
-            // When lastWatched is equal (e.g. batch mark-as-watched), prefer the highest season/episode.
-            val latestByContent = allItems.values
-                .groupBy { it.contentId }
-                .mapValues { (_, items) ->
-                    items.maxWithOrNull(
-                        compareBy<WatchProgress> { it.lastWatched }
-                            .thenBy { it.season ?: 0 }
-                            .thenBy { it.episode ?: 0 }
-                    )
-                }
-                .values
-                .filterNotNull()
-
-            val result = latestByContent.sortedByDescending { it.lastWatched }
+            val result = latestProgressPerContent(allItems.values)
 
             // Cache for next emission
             cachedProfileId = profileId

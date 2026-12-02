@@ -27,9 +27,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.*
@@ -52,9 +49,6 @@ import com.nuvio.tv.ui.screens.tvmix.streamRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.catch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.withContext
@@ -312,22 +306,9 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
     val resolved by vm.initialCwResolved.collectAsStateWithLifecycle()
     val trackingState by tracking.uiState.collectAsStateWithLifecycle()
     val source = trackingState.watchProgressSource
-    var remoteLoaded by remember(profile, source) { mutableStateOf(false) }
+    val remoteLoaded by remember(catalog) { catalog.watchProgress.observeRemoteProgressLoaded() }
+        .collectAsStateWithLifecycle(initialValue = false)
     val projection by catalog.progress.projection.collectAsStateWithLifecycle()
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle, source, profile, trackingState.isReady) {
-        if (trackingState.isReady) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            kotlinx.coroutines.flow.combine(catalog.watchProgress.allProgress, catalog.watchProgress.observeNextUpSeeds(),
-                catalog.watchProgress.observeRemoteProgressLoaded()) { playback, history, loaded ->
-                Triple(playback, history, loaded)
-            }.distinctUntilChanged().conflate().catch { error ->
-                android.util.Log.e("MobileHome", "Could not observe Continue Watching", error)
-            }.collect { (_, _, loaded) ->
-                remoteLoaded = loaded
-                if (loaded) catalog.progress.refreshFromStoredProgress(profile, source.name)
-            }
-        }
-    }
     var refreshing by remember(source) { mutableStateOf(false) }
     var refreshError by remember(source) { mutableStateOf<String?>(null) }
     val transfers by catalog.downloads.transfers.collectAsStateWithLifecycle()
@@ -381,33 +362,36 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
             HomeHighlights(hero.take(8), gutter, state.homeImdbRatingsVisibility.showRatings, open = { open(it, null, VideoAction.Details) },
                 more = { if (it.isTvMix) open(it, null, VideoAction.Details) else menu = it to null })
         }
-        if (connected && state.continueWatchingEnabled && state.continueWatchingItems.isEmpty()) item {
-            ShelfHeading("Continue watching", gutter, trackerName(source))
-            Row(Modifier.fillMaxWidth().padding(horizontal = gutter), verticalAlignment = Alignment.CenterVertically) {
-                Label(refreshError ?: if (!resolved || !remoteLoaded || refreshing) "Checking watch progress…" else "No unfinished titles from this source.",
-                    Modifier.weight(1f), small = true)
+        if (connected && state.continueWatchingEnabled) item {
+            Row(Modifier.fillMaxWidth().padding(end = gutter), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { ShelfHeading("Continue watching", gutter, trackerName(source)) }
                 TextButton(enabled = !refreshing, onClick = {
                     refreshing = true
                     refreshError = null
                     scope.launch {
                         try {
-                            if (source == com.nuvio.tv.data.local.WatchProgressSource.NUVIO_SYNC) catalog.sync.requestSyncNow()
                             catalog.offlineWatches.deliver(profile)
-                            val failures = catalog.progress.refreshSelected(com.nuvio.tv.core.tracking.TrackingRefreshIntent.USER_INITIATED)
-                            if (failures.isNotEmpty()) refreshError = "Couldn’t refresh " + trackerName(source) + ". Try again."
+                            val success = if (source == com.nuvio.tv.data.local.WatchProgressSource.NUVIO_SYNC)
+                                catalog.sync.refreshWatchState(profile)
+                            else catalog.progress.refreshSelected(com.nuvio.tv.core.tracking.TrackingRefreshIntent.USER_INITIATED).isEmpty()
+                            if (!success) refreshError = "Couldn’t refresh " + trackerName(source) + ". Try again."
                         } catch (cancelled: kotlinx.coroutines.CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {
                             refreshError = "Couldn’t read watch progress. Try again."
                         } finally { refreshing = false }
                     }
-                }) { Label("Refresh", small = true) }
+                }) { Label(if (refreshing) "Refreshing…" else "Refresh", small = true) }
             }
+            val message = refreshError ?: if (state.continueWatchingItems.isEmpty()) {
+                if (!resolved || !remoteLoaded || refreshing) "Checking watch progress…" else "No unfinished titles from this source."
+            } else null
+            if (message != null) Label(message, Modifier.padding(horizontal = gutter), small = true)
         }
         if (state.continueWatchingEnabled) listOf(
             "Continue watching" to state.continueWatchingItems, "Upcoming" to state.upcomingItems
         ).forEach { (heading, entries) -> if (entries.isNotEmpty()) item {
-            ShelfHeading(heading, gutter)
+            if (!connected || heading == "Upcoming") ShelfHeading(heading, gutter)
             LazyRow(contentPadding = insets, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(entries) { original ->
                     val entry = remember(original, continuePattern) { original.withCustomPosterUrl(continuePattern) }
@@ -448,14 +432,16 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
                                 contentDescription = "Watch progress for " + video.label
                             }
                         )
-                        val cachedNext = if (entry is ContinueWatchingItem.NextUp && entry.chooseEpisode && entry.info.episode == 0) {
+                        val cachedNext = if (!connected && entry is ContinueWatchingItem.NextUp && entry.chooseEpisode && entry.info.episode == 0) {
                             val seed = projection?.takeIf { it.profileId == profile && it.source == source.name }
                                 ?.members?.get(video.contentId)?.progress
                             seed?.takeIf { it.isCompleted() && it.lastWatched == entry.info.lastWatched }?.let { watched ->
                                 saved.singleOrNull { file -> file.video.matchesCachedWatch(watched) || file.downloadedVideo.matchesCachedWatch(watched) }?.details?.nextEpisodeLabel
                             }
                         } else null
-                        Label(cachedNext ?: video.label, Modifier.padding(top = 4.dp), lines = 2)
+                        val label = cachedNext ?: if (entry.chooseEpisode)
+                            "${video.title} · ${stringResource(R.string.cw_choose_episode)}" else video.label
+                        Label(label, Modifier.padding(top = 4.dp), lines = 2)
                         if (entry is ContinueWatchingItem.NextUp && !entry.info.hasAired) entry.info.airDateLabel?.let { Label(it, small = true) }
                     }
                 }

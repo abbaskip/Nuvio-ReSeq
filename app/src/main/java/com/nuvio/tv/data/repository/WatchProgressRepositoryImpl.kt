@@ -17,6 +17,7 @@ import com.nuvio.tv.data.local.TraktSettingsDataStore
 import com.nuvio.tv.data.local.WatchProgressSource
 import com.nuvio.tv.data.local.WatchProgressPreferences
 import com.nuvio.tv.data.local.WatchedItemsPreferences
+import com.nuvio.tv.data.local.latestProgressPerContent
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.mediaserver.ServerWatchMark
 import com.nuvio.tv.data.mediaserver.ServerWatched
@@ -566,9 +567,11 @@ class WatchProgressRepositoryImpl @Inject constructor(
                         if (needsMetadata.isNotEmpty()) hydrateMetadata(needsMetadata, profileId)
                     }
                 } else {
-                    combine(watchProgressPreferences.observeAllProgress(profileId),
-                        tvdbTracking?.observeSelectedSeries(profileId) ?: flowOf(emptySet<Long>())) { items, selectedSeries ->
-                        items.filter { it.tvdbContext == null || it.tvdbContext.seriesId in selectedSeries }
+                    combine(watchProgressPreferences.observeAllRawProgress(profileId), ignoredPauses(profileId, null),
+                        tvdbTracking?.observeSelectedSeries(profileId) ?: flowOf(emptySet<Long>())) { items, ignored, selectedSeries ->
+                        latestProgressPerContent(items.filter {
+                            (it.tvdbContext == null || it.tvdbContext.seriesId in selectedSeries) && !it.isRemovedCwPause(ignored)
+                        })
                     }
                         .onEach { items ->
                             val needsArtwork = items.filter { progress ->
@@ -582,7 +585,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
                             }
                         }
                 }
-                combine(rows, ignoredPauses(profileId, provider)) { items, ignored ->
+                if (provider == null) rows else combine(rows, ignoredPauses(profileId, provider)) { items, ignored ->
                     items.filterNot { it.isRemovedCwPause(ignored) }
                 }
             }, profileId)
@@ -697,21 +700,14 @@ class WatchProgressRepositoryImpl @Inject constructor(
     private fun selectedTvdbProgress(contentId: String, profileId: Int, context: com.nuvio.tv.domain.model.TvdbPlaybackContext? = null): Flow<Map<Pair<Int, Int>, WatchProgress>> {
         val tvdb = tvdbTracking ?: return getAllEpisodeProgress(contentId, profileId)
         return profileProgressProviderFlow(profileId).flatMapLatest { provider ->
-            val nativeRecords = if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile")
-                provider?.nativeEpisodeRecords(contentId) else null
-            val remoteRows = if (nativeRecords != null && provider != null)
-                combine(nativeRecords, provider.allProgress) { native, other ->
-                    // A mapped catalogue can omit a split episode or merge several into one slot.
-                    // Keep native history and pauses separate until TVDB verifies their coverage.
-                    native + other.filter { it.contentId != contentId }
-                }
-            else if (provider?.providerId == TrackingProviderId.TRAKT)
+            val remoteRows = if (provider?.providerId == TrackingProviderId.TRAKT)
                 tvdb.canonicalTraktRecords(profileId, contentId, context) ?: provider.episodeProgress(contentId).map { it.values.toList() }
-                else if (provider != null) combine(provider.episodeProgress(contentId), provider.allProgress) { episodes, all ->
+            else if (provider != null) provider.nativeEpisodeRecords(contentId)
+                ?: combine(provider.episodeProgress(contentId), provider.allProgress) { episodes, all ->
                     // A completed row and a new pause can share coordinates. Keep both
                     // events until the selected-order projection resolves their precedence.
-                    (episodes.values + all).distinct()
-                } else flowOf(emptyList())
+                    (episodes.values + all.filter { it.season != null && it.episode != null }).distinct()
+                } else nuvioEpisodeHistory(contentId, profileId)
             val remote = withWatchEvents(remoteRows, profileId)
             val revoked = ignoredPauses(profileId, provider)
             val local = if (provider == null) watchProgressPreferences.observeEpisodeRecords(contentId, profileId)
@@ -756,8 +752,16 @@ class WatchProgressRepositoryImpl @Inject constructor(
                         merged
                     }.distinctUntilChanged()
                 } else {
-                    combine(watchProgressPreferences.getAllEpisodeProgress(contentId, profileId), ignoredPauses(profileId, null)) { rows, ignored ->
-                        rows.filterValues { !it.isRemovedCwPause(ignored) }
+                    combine(watchProgressPreferences.getAllEpisodeProgress(contentId, profileId),
+                        nuvioEpisodeHistory(contentId, profileId), ignoredPauses(profileId, null)) { rows, history, ignored ->
+                        val merged = rows.filterValues { !it.isRemovedCwPause(ignored) }.toMutableMap()
+                        for (completion in history) {
+                            val key = requireNotNull(completion.season) to requireNotNull(completion.episode)
+                            val previous = merged[key]
+                            if (previous == null || previous.lastWatched < completion.lastWatched ||
+                                (previous.lastWatched == completion.lastWatched && !previous.isCompleted())) merged[key] = completion
+                        }
+                        merged
                     }
                 }
             }
@@ -785,7 +789,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
                 seeds to records.filter { (it.tvdbContext == null || it.tvdbContext.seriesId in selected) && it.isCompleted() }
             }
             val journal = deviceEvents?.get()
-            if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile" && journal != null) {
+            if (journal != null) {
                 val source = provider?.providerId?.name ?: WatchProgressSource.NUVIO_SYNC.name
                 val revoked = cwRepository?.projection?.map { state ->
                     state?.takeIf { it.profileId == profileId && it.source == source }?.ignoredProgress.orEmpty()
@@ -814,7 +818,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
             val byTime = compareBy(WatchedItem::watchedAt)
             val selected = episodes.maxWith(if (furthest) order.then(byTime) else byTime.then(order))
             val seed = selected.toNextUpSeed()
-            val activity = if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") episodes.maxOf { it.watchedAt } else selected.watchedAt
+            val activity = episodes.maxOf { it.watchedAt }
             if (activity > selected.watchedAt) seed.copy(latestSeriesActivity = activity) else seed
         }
     }.flowOn(Dispatchers.Default)
@@ -822,6 +826,13 @@ class WatchProgressRepositoryImpl @Inject constructor(
     private fun WatchedItem.toNextUpSeed() = WatchProgress(contentId, contentType, title, null, null, null,
         contentId, season, episode, null, 1L, 1L, watchedAt, progressPercent = 100f,
         tvdbEpisodeId = tvdbEpisodeId, tvdbEpisodeIds = tvdbEpisodeIds)
+
+    private fun nuvioEpisodeHistory(contentId: String, profileId: Int) =
+        watchedItemsPreferences.observeAllItems(profileId).map { rows ->
+            rows.filter { it.contentId == contentId && it.season != null && it.episode != null }
+                .map { item -> item.toNextUpSeed().copy(source = WatchProgress.SOURCE_NUVIO_WATCHED,
+                    videoId = "${item.contentId}:${item.season}:${item.episode}") }
+        }.distinctUntilChanged()
 
     private fun isMalformedNextUpSeedContentId(contentId: String?): Boolean {
         val trimmed = contentId?.trim().orEmpty()
@@ -840,6 +851,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
     }
 
     override suspend fun prepareNextUpSeed(progress: WatchProgress): WatchProgress {
+        if (tvdbTracking?.isSelected(profileManager.activeProfileId.value, progress.contentId) == true) return progress
         return activeProgressProvider()?.prepareNextUpSeed(progress) ?: progress
     }
 

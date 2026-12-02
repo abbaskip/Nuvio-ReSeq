@@ -31,10 +31,9 @@ internal class CwCardPublication {
             // Failure/loading is not a settled answer, including when history has changed.
             if (member?.inProgress?.chooseEpisode == true || member?.nextUp?.chooseEpisode == true) continue
             val history = history(state, id)
-            val previous = shown[id]
-            val previouslyVisible = previous?.inProgress != null || previous?.nextUp != null
-            val visible = member?.inProgress != null || member?.nextUp != null
-            if (previouslyVisible == visible && settledHistory[id] == history) continue
+            // Removing a pause can uncover the very same Next Up that was settled earlier.
+            // Compare with the card currently shown before suppressing its publication.
+            if (settledHistory[id] == history && history(state, id, shown[id]) == history) continue
             if (member == null) shown.remove(id) else shown[id] = member
         }
         return state.copy(presentedMembers = shown)
@@ -51,14 +50,15 @@ internal class CwCardPublication {
         }
     }
 
-    private fun history(state: CwProjection, id: String): String {
-        val member = state.members[id]
+    private fun history(state: CwProjection, id: String, member: CwMember? = state.members[id]): String {
         val raw = member?.progress?.let { p -> listOf(p.videoId, p.season, p.episode, p.position,
             p.progressPercentage, p.lastWatched, p.source, p.traktPlaybackId, p.simklPlaybackId,
             p.tvdbContentIds.sorted(), p.tvdbWatchedIds.sorted(), p.trackingProviderId) }
         // Positive finished-series evidence can clear a settled card without another watch.
         val hasCard = member?.let { it.inProgress != null || it.nextUp != null }
-        return listOf(hasCard, preferFurthest.takeIf { member?.nextUp != null }, raw, member?.latestCompletionAt, state.completed[id], state.removals[id],
+        val episode = member?.nextUp?.let { listOf("next", it.videoId, it.season, it.episode, it.tvdbContext?.storageKey(id), it.chooseEpisode) }
+            ?: member?.inProgress?.let { listOf("resume", it.videoId, it.season, it.episode, it.tvdbContext?.storageKey(id), it.chooseEpisode) }
+        return listOf(hasCard, episode, preferFurthest.takeIf { member?.nextUp != null }, raw, member?.latestCompletionAt, state.completed[id], state.removals[id],
             id in state.hiddenByProvider).toString()
     }
 }

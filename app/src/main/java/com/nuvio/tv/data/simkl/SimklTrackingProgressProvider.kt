@@ -74,7 +74,8 @@ class SimklTrackingProgressProvider @Inject constructor(
             .distinctUntilChanged()
 
     override fun nativeEpisodeRecords(contentId: String) = syncRepository.projection.map { snapshot ->
-        snapshot.completedNextUpHistory(contentId) + snapshot.episodeProgress(contentId).values
+        snapshot.completedNextUpHistory(contentId) + snapshot.episodeProgress(contentId).values +
+            snapshot.progress.filter { it.contentId != contentId && it.season != null && it.episode != null }
     }.onStart { syncRepository.refresh(TrackingRefreshIntent.AUTOMATIC) }.distinctUntilChanged()
 
     override suspend fun completedNextUpHistory(contentId: String) =

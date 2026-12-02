@@ -288,14 +288,44 @@ class ContinueWatchingRepositoryTest {
         assertTrue(owner.snapshot().members.isEmpty())
     }
 
-    @Test fun `mobile Nuvio sync keeps series supported by watched history after a resume is deleted`() = runTest {
-        org.junit.Assume.assumeTrue(com.nuvio.tv.BuildConfig.FLAVOR == "mobile")
+    @Test fun `Nuvio sync keeps series supported by watched history after a resume is deleted`() = runTest {
         source.value = WatchProgressSource.NUVIO_SYNC
         val owner = repository()
         seeds.value = listOf(p().copy(position = 100))
         owner.committedProgress(1, seeds.value)
         owner.pruneAfterSync(owner.snapshot().lease, emptySet())
         assertEquals(setOf("show"), owner.snapshot().members.keys)
+    }
+
+    @Test fun `Nuvio refresh replaces a newer cached pause absent from the current stores with surviving history`() = runTest {
+        source.value = WatchProgressSource.NUVIO_SYNC
+        every { progress.hasActiveTrackingProgressProvider() } returns false
+        loaded.value = true
+        val pause = p(23, 9000).copy(season = 6, videoId = "show:6:23")
+        val completion = p(2, 8000).copy(season = 7, videoId = "show:7:2", position = 100)
+        val cw = repository()
+        cw.committedProgress(1, listOf(pause))
+        seeds.value = listOf(completion)
+        cw.refreshProjection()
+        assertEquals(completion, cw.snapshot().members.getValue("show").progress)
+        val current = cw.snapshot()
+        cw.enrich(current.lease, nextUp = listOf(completion.seriesChoice().copy(
+            videoId = "show:7:3", season = 7, episode = 3, chooseEpisode = false)))
+        assertEquals(3, repository().snapshot().forPresentation().nextUp.single().episode)
+    }
+
+    @Test fun `upgrade suppresses an acknowledged resume saved in the presentation while the replacement was pending`() = runTest {
+        for (selection in WatchProgressSource.entries) {
+            source.value = selection
+            val pause = p(23, 4000)
+            val cached = CwMembershipReducer.progress(CwProjection(profileId = 1, source = selection.name), listOf(pause))
+            val dismissed = CwMembershipReducer.removePause(cached, pause)
+            CwProjectionStore(java.io.File(folder.root, "cw_enrichment")).write(cached.copy(
+                ignoredProgress = dismissed.ignoredProgress, presentedMembers = cached.members))
+            val reopened = repository().snapshot()
+            assertTrue(reopened.inProgress.isEmpty())
+            assertTrue(reopened.forPresentation().inProgress.isEmpty())
+        }
     }
 
     @Test fun `removing the only watched episode drops the card and rejects its stale replay`() = runTest {

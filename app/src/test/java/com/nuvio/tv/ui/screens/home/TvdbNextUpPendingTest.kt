@@ -35,7 +35,7 @@ class TvdbNextUpPendingTest {
         val native = seed.copy(name = effective.id, videoId = video.id, season = video.season, episode = video.episode,
             tvdbEpisodeId = video.episodeIdentity!!.trackingEpisodeId, tvdbContext = video.tvdbPlaybackContext(), lastWatched = 2)
         every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(mapOf((1 to 4) to native))
-        assertEquals("Firefly", vm.selectedOrderSeed(seed)!!.name)
+        assertEquals("Firefly", vm.selectedOrderSeed(seed)!!.progress.name)
     }
 
     @Test fun `pending canonical history is awaited and verified identity supplies the selected-order seed`() = runTest {
@@ -44,10 +44,10 @@ class TvdbNextUpPendingTest {
             tvdbEpisodeId = video.episodeIdentity!!.trackingEpisodeId, tvdbContext = video.tvdbPlaybackContext())
         every { repository.getAllEpisodeProgress(effective.id) } returns flow {
             emit(emptyMap())
-            delay(500)
+            delay(9_000)
             emit(mapOf((1 to 4) to verified))
         }
-        val result = vm.selectedOrderSeed(seed)!!
+        val result = vm.selectedOrderSeed(seed)!!.progress
         assertEquals(1 to 4, result.season to result.episode)
         assertEquals(297994L, result.tvdbEpisodeId)
         assertEquals(seed.contentId, result.contentId)
@@ -62,20 +62,34 @@ class TvdbNextUpPendingTest {
         confirmVerified(repository)
     }
 
+    @Test fun `an older mapped completion cannot stand in for a native watch still being translated`() = runTest {
+        val older = effective.videos.first { it.hasResolvedSource && it.title != "Shindig" }
+        val latest = effective.videos.single { it.title == "Shindig" }
+        val incoming = seed.copy(source = WatchProgress.SOURCE_NUVIO_WATCHED, lastWatched = 200)
+        fun completed(video: Video, time: Long) = incoming.copy(videoId = video.id, season = video.season,
+            episode = video.episode, tvdbContext = video.tvdbPlaybackContext(), lastWatched = time)
+        every { repository.getAllEpisodeProgress(effective.id) } returns flow {
+            emit(mapOf((older.season!! to older.episode!!) to completed(older, 100)))
+            delay(500)
+            emit(mapOf((latest.season!! to latest.episode!!) to completed(latest, 200)))
+        }
+        assertEquals(latest.tvdbPlaybackContext(), vm.selectedOrderSeed(incoming)?.progress?.tvdbContext)
+    }
+
     @Test fun `revoked but identifiable incoming seed cannot outrank remaining history`() = runTest {
         val revoked = effective.videos.single { it.title == "Shindig" }
         val retained = effective.videos.first { it.episodeIdentity != null && it != revoked && it.hasResolvedSource }
         val stale = seed.copy(tvdbContext = revoked.tvdbPlaybackContext(), lastWatched = 200)
         val watched = seed.copy(tvdbContext = retained.tvdbPlaybackContext(), lastWatched = 100)
         every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(mapOf((1 to 2) to watched))
-        assertEquals(retained.tvdbPlaybackContext(), vm.selectedOrderSeed(stale)?.tvdbContext)
+        assertEquals(retained.tvdbPlaybackContext(), vm.selectedOrderSeed(stale)?.progress?.tvdbContext)
         every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(emptyMap())
         assertNull(vm.selectedOrderSeed(stale))
     }
 
     @Test fun `Provider Default bypasses TVDB seed resolution unchanged`() = runTest {
         coEvery { store.selected(1, any()) } returns null
-        assertSame(seed, vm.selectedOrderSeed(seed))
+        assertSame(seed, vm.selectedOrderSeed(seed)?.progress)
         confirmVerified(repository)
     }
     @Test fun `equal completion timestamps follow the selected sequence rather than map insertion order`() = runTest {
@@ -84,7 +98,7 @@ class TvdbNextUpPendingTest {
             tvdbContext = video.tvdbPlaybackContext(), lastWatched = 100) }
         for (ordered in listOf(entries, entries.reversed())) {
             every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(ordered.associateBy { it.season!! to it.episode!! })
-            assertEquals(4, vm.selectedOrderSeed(seed.copy(lastWatched = 0))!!.episode)
+            assertEquals(4, vm.selectedOrderSeed(seed.copy(lastWatched = 0))!!.progress.episode)
         }
     }
 
@@ -101,7 +115,7 @@ class TvdbNextUpPendingTest {
         val recentSpecial = regular.copy(videoId = special.id, season = 0, episode = 1,
             tvdbContext = special.tvdbPlaybackContext(), lastWatched = 200)
         every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(mapOf((1 to 4) to regular, (0 to 1) to recentSpecial))
-        assertEquals(regular.tvdbContext, vm.selectedOrderSeed(seed.copy(lastWatched = 0))!!.tvdbContext)
+        assertEquals(regular.tvdbContext, vm.selectedOrderSeed(seed.copy(lastWatched = 0))!!.progress.tvdbContext)
     }
 
     @Test fun `TVDB next-up cache separates identity and order while native keys remain unchanged`() {

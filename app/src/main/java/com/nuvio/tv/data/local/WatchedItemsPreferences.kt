@@ -329,9 +329,10 @@ class WatchedItemsPreferences @Inject constructor(
                     mutationKey in pendingDeleteKeys -> itemsByKey.remove(
                         Triple(item.contentId, item.season, item.episode)
                     )
-                    mutationKey !in pendingUpsertKeys -> itemsByKey[
-                        Triple(item.contentId, item.season, item.episode)
-                    ] = item
+                    mutationKey !in pendingUpsertKeys -> {
+                        val key = Triple(item.contentId, item.season, item.episode)
+                        itemsByKey[key] = item.withLocalEpisodeIdentity(itemsByKey[key])
+                    }
                 }
             }
             preferences[watchedItemsKey] = itemsByKey.values
@@ -374,6 +375,8 @@ class WatchedItemsPreferences @Inject constructor(
                 if (preservePendingUpsert || preserveAfterPush) {
                     deduped[itemKey] = localItem
                     preservedLocalItems = true
+                } else {
+                    deduped[itemKey]?.let { deduped[itemKey] = it.withLocalEpisodeIdentity(localItem) }
                 }
             }
             preferences[watchedItemsKey] = deduped.values
@@ -383,6 +386,11 @@ class WatchedItemsPreferences @Inject constructor(
             Log.d(TAG, "replaceWithRemoteItems: profile=$profileId stored=${deduped.size} preservedLocal=$preservedLocalItems")
         }
         return preservedLocalItems
+    }
+
+    private fun WatchedItem.withLocalEpisodeIdentity(local: WatchedItem?): WatchedItem {
+        if (local == null || local.watchedAt != watchedAt || tvdbEpisodeId != null || !tvdbEpisodeIds.isNullOrEmpty()) return this
+        return copy(tvdbEpisodeId = local.tvdbEpisodeId, tvdbEpisodeIds = local.tvdbEpisodeIds)
     }
 
     suspend fun clearAll(profileId: Int = profileManager.activeProfileId.value) {

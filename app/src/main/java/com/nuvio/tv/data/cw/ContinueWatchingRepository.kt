@@ -87,7 +87,10 @@ class ContinueWatchingRepository @Inject constructor(
         val old = current
         if (old?.profileId == profile && old.source == source) return old
         val saved = store.read(profile, source)
-        val loaded = saved.copy(members = saved.members.mapValues { (_, member) ->
+        fun surviving(members: Map<String, CwMember>) = members.filterValues { member ->
+            member.progress?.isRemovedCwPause(saved.ignoredProgress) != true
+        }
+        val loaded = saved.copy(members = surviving(saved.members).mapValues { (_, member) ->
             val pause = member.progress
             val offer = member.nextUp
             if (pause != null && pause.isNativeTrackerPause() && !pause.isCompleted() &&
@@ -104,7 +107,8 @@ class ContinueWatchingRepository @Inject constructor(
         publication.reset()
         unresolvedPauses.clear()
         _settledProgress.value = null
-        val working = approveIdentity(loaded.copy(epoch = epoch, presentedMembers = saved.presentedMembers ?: saved.members))
+        val shown = surviving(saved.presentedMembers ?: saved.members)
+        val working = approveIdentity(loaded.copy(epoch = epoch, presentedMembers = shown))
         current = working
         _projection.value = working.forPresentation()
         return working
@@ -141,6 +145,17 @@ class ContinueWatchingRepository @Inject constructor(
             (inProgress.map { it.contentId } + nextUp.map { it.contentId }).toSet() else null) {
             CwMembershipReducer.enrich(it, lease, inProgress, nextUp)
         }
+
+    internal suspend fun episodeLookupUnavailable(lease: CwLease, id: String) {
+        mutate(lease, background = true) { state ->
+            val member = state.members[id] ?: return@mutate state
+            val shown = state.presentedMembers ?: state.members
+            val previous = shown[id]
+            if (member.changedAtRevision > lease.revision || member.progress?.isCompleted() != true ||
+                member.nextUp?.chooseEpisode != true || previous?.inProgress != null || previous?.nextUp != null) state
+            else state.copy(presentedMembers = shown + (id to member))
+        }
+    }
 
     /** Called after the existing progress store commits; never infers completion from lifecycle. */
     suspend fun committedProgress(profileId: Int, updates: List<WatchProgress>) {
@@ -224,15 +239,22 @@ class ContinueWatchingRepository @Inject constructor(
     }
 
     suspend fun partialWatchRemoved(profileId: Int, event: WatchProgress, mirrors: List<WatchProgress> = emptyList()) {
-        val state = snapshot()
-        if (state.profileId != profileId) return
+        var state = snapshot()
+        val source = state.source
         val rows = (mirrors + event).distinct()
         val ids = rows.mapTo(mutableSetOf()) { it.contentId }
-        mutate(state.lease, afterCommit = { restoredSeries.removeAll(ids) }, background = true) { current ->
-            rows.fold(current, CwMembershipReducer::removePause)
+        while (state.profileId == profileId && state.source == source) {
+            var committed = false
+            mutate(state.lease, afterCommit = { restoredSeries.removeAll(ids); committed = true }, background = true) { current ->
+                rows.fold(current, CwMembershipReducer::removePause)
+            }
+            if (committed) {
+                publishCommittedInputs(profileId, ids)
+                for (id in ids) hideFinishedSeries(profileId, id)
+                return
+            }
+            state = snapshot()
         }
-        publishCommittedInputs(profileId, ids)
-        for (id in ids) hideFinishedSeries(profileId, id)
     }
 
     private suspend fun hideFinishedSeries(profileId: Int, contentId: String, before: Long = Long.MAX_VALUE) {
@@ -263,10 +285,8 @@ class ContinueWatchingRepository @Inject constructor(
     /** A successful sync supplies deletion evidence for the selected Nuvio source. */
     suspend fun pruneAfterSync(lease: CwLease, supportedContentIds: Set<String>) {
         if (lease.source != "NUVIO_SYNC") return
-        val supported = if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") {
-            // A resume can disappear from sync while an older watched episode still supports Next Up.
-            supportedContentIds + progressProvider.get().observeNextUpSeeds().first().map { it.contentId }
-        } else supportedContentIds
+        // A resume can disappear from sync while watched history still supports Next Up.
+        val supported = supportedContentIds + progressProvider.get().observeNextUpSeeds().first().map { it.contentId }
         mutate(lease) { state -> CwMembershipReducer.remove(state, lease,
             CwRemovalProof(CwRemovalReason.AUTHORITATIVE_ABSENCE,
                 state.members.keys - supported, System.currentTimeMillis())) }
@@ -285,7 +305,8 @@ class ContinueWatchingRepository @Inject constructor(
                 return@withLock listOf(com.nuvio.tv.core.tracking.TrackingProgressRefreshFailure(provider.providerId, error))
             }
         }
-        refreshProjectionLocked(snapshot())
+        val ready = snapshot()
+        if (ready.profileId == state.profileId && ready.source == state.source) refreshProjectionLocked(ready)
         emptyList()
     }
 
@@ -320,14 +341,10 @@ class ContinueWatchingRepository @Inject constructor(
         val sourceSeeds = progress.observeNextUpSeeds().first()
         val remaining = mutableListOf<WatchProgress>()
         for (id in contentIds) {
-            // Mobile's source snapshot already applies the undo journal and the profile's
-            // episode preference. Use the same winner here and on the next cold start.
-            if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") {
-                val selected = sourceSeeds.firstOrNull { it.contentId == id && !it.isRevokedHistory(state.ignoredProgress) }
-                if (selected != null) {
-                    remaining += selected
-                    continue
-                }
+            val selected = sourceSeeds.firstOrNull { it.contentId == id && !it.isRevokedHistory(state.ignoredProgress) }
+            if (selected != null) {
+                remaining += selected
+                continue
             }
             // The provider's single latest seed may itself be the revoked event. Read
             // remaining history, not a filtered latest seed that loses the whole show.
@@ -350,7 +367,11 @@ class ContinueWatchingRepository @Inject constructor(
         if (ready.profileId != state.profileId || ready.source != state.source || ready.epoch != updated.epoch) return
         val absent = contentIds.filterTo(mutableSetOf()) { it !in ready.members }
         if (absent.isNotEmpty()) mutate(ready.lease, background = true, settledIds = absent) { it }
-        _settledProgress.value = SettledProgress(ready.lease, items, seeds, watched)
+        publishSettledInputs(SettledProgress(ready.lease, items, seeds, watched))
+    }
+
+    private suspend fun publishSettledInputs(inputs: SettledProgress) = mutex.withLock {
+        if (current?.let { CwMembershipReducer.accepts(it, inputs.lease) } == true) _settledProgress.value = inputs
     }
 
     private suspend fun refreshProjectionLocked(state: CwProjection) {
@@ -364,28 +385,31 @@ class ContinueWatchingRepository @Inject constructor(
             return
         }
         progress.confirmSelectedDeviceProgress()
+        val confirmed = snapshot()
+        if (confirmed.profileId != state.profileId || confirmed.source != state.source) return
         val seeds = progress.observeNextUpSeeds().first()
         val items = progress.allProgress.first()
-        val movies = movieCompletionTimes(state.lease).first()
-        publishTrackerProgress(state.lease, items, seeds, progress, movies, loaded)
+        val movies = movieCompletionTimes(confirmed.lease).first()
+        val updated = publishTrackerProgress(confirmed.lease, items, seeds, progress, movies, loaded) ?: return
         for (event in deviceEvents?.get()?.events(state.profileId).orEmpty().filter { it.removed })
             hideFinishedSeries(state.profileId, event.progress.contentId, before = event.startedAt)
         val ready = snapshot()
-        if (ready.profileId != state.profileId || ready.source != state.source) return
+        if (!CwMembershipReducer.accepts(ready, updated.lease)) return
         val absent = ready.presentedMembers.orEmpty().keys - ready.members.keys
         if (absent.isNotEmpty()) mutate(ready.lease, background = true, settledIds = absent) { it }
-        _settledProgress.value = SettledProgress(ready.lease, items, seeds, progress.watchedItems.first())
+        publishSettledInputs(SettledProgress(ready.lease, items, seeds, progress.watchedItems.first()))
     }
 
     private suspend fun publishTrackerProgress(lease: CwLease, items: List<WatchProgress>,
-        seeds: List<WatchProgress>, progress: WatchProgressRepository, movies: Map<String, Long?>, loaded: Boolean) {
+        seeds: List<WatchProgress>, progress: WatchProgressRepository, movies: Map<String, Long?>, loaded: Boolean): CwProjection? {
         // Stage membership and resolve winning pauses outside the store lock. The saved
         // presentation stays intact until Home finishes this show's episode enrichment.
         var replace = emptySet<String>()
         val recheckPauses = mutableSetOf<String>()
         val provider = if (loaded && lease.source == "TRAKT")
             trackingProviders?.get()?.provider(com.nuvio.tv.core.tracking.TrackingProviderId.TRAKT) else null
-        val state = mutate(lease, afterCommit = { restoredSeries.removeAll(replace) }, background = true) { previous ->
+        var applied = false
+        val state = mutate(lease, afterCommit = { restoredSeries.removeAll(replace); applied = true }, background = true) { previous ->
             var current = previous
             if (provider != null) for (member in previous.members.values) {
                 val event = member.progress ?: continue
@@ -406,11 +430,14 @@ class ContinueWatchingRepository @Inject constructor(
                 return@mutate reduceProgress(current, applicable,
                     seeds.filterNot { it.contentId in restoredSeries }, progress, movies)
             }
-            if (loaded && progress.hasActiveTrackingProgressProvider()) {
+            if (loaded && (progress.hasActiveTrackingProgressProvider() || lease.source == "NUVIO_SYNC")) {
                 // The fresh selected snapshot owns membership, including the expiry or
                 // acknowledgement of a device receipt. Don't let an old local winner
                 // veto it forever. Preserve writes committed during this refresh.
-                replace = (current.members.keys + seeds.map { it.contentId } + items.map { it.contentId })
+                // Nuvio can positively replace a cached episode for any series in its stores.
+                // Whole-series expiry requires a successful cloud deletion or an explicit removal.
+                val previousIds = if (lease.source == "NUVIO_SYNC") emptySet() else current.members.keys
+                replace = (previousIds + seeds.map { it.contentId } + items.map { it.contentId })
                     .filterTo(mutableSetOf()) { (current.members[it]?.changedAtRevision ?: 0) <= lease.revision }
             }
             if (replace.isEmpty()) return@mutate reduceProgress(current, items, seeds, progress, movies, recheckPauses::add)
@@ -451,8 +478,9 @@ class ContinueWatchingRepository @Inject constructor(
             }
             CwMembershipReducer.enrich(rebuilt.copy(members = members), rebuilt.lease, inProgress = resumes, nextUp = offers)
         }
-        if (state.profileId != lease.profileId || state.source != lease.source) return
+        if (!applied) return null
         resolvePendingPauses(state, state.members.values, recheckPauses)
+        return state
     }
 
     private suspend fun resolvePendingPauses(state: CwProjection, members: Collection<CwMember>, recheck: Set<String> = emptySet()) {

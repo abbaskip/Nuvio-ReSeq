@@ -43,8 +43,9 @@ internal fun MobileSports(onWatch: (LiveChannel) -> Unit, vm: SportsViewModel = 
     val loading by vm.loading.collectAsStateWithLifecycle()
     val problem by vm.problem.collectAsStateWithLifecycle()
     val use24h by vm.use24h.collectAsStateWithLifecycle()
-    val request = SportsPageRequest(day, chip, eventId)
-    val page = remember(vm, request) { vm.page(request) }.collectAsStateWithLifecycle(null).value?.takeIf { it.request == request }
+    val request by rememberUpdatedState(SportsPageRequest(day, chip, eventId))
+    val page = remember(vm) { vm.page(snapshotFlow { request }) }
+        .collectAsStateWithLifecycle(null).value?.takeIf { it.request == request }
     val follows by vm.follows.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val active = page?.filters?.chip(chip) ?: chip ?: if (follows.isEmpty) CHIP_ALL else CHIP_MINE

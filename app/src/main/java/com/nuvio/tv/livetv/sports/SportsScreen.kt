@@ -37,6 +37,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -192,8 +194,8 @@ fun SportsScreen(
     var day by rememberSaveable { mutableIntStateOf(0) }
     var chip by rememberSaveable { mutableStateOf<String?>(null) }
     var openId by rememberSaveable(initialEventId) { mutableStateOf(initialEventId) }
-    val request = remember(day, chip, openId) { SportsPageRequest(day, chip, openId) }
-    val projection by remember(viewModel, request) { viewModel.page(request) }
+    val request by rememberUpdatedState(SportsPageRequest(day, chip, openId))
+    val projection by remember(viewModel) { viewModel.page(snapshotFlow { request }) }
         .collectAsStateWithLifecycle(initialValue = null)
     val page = projection?.takeIf { it.request.day == day && it.request.chip == chip &&
         it.filters.follows == follows && it.filters.settings == settings }

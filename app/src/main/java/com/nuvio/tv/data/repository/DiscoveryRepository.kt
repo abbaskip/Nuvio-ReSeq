@@ -8,6 +8,7 @@ import com.nuvio.tv.data.remote.api.TmdbGenre
 import com.nuvio.tv.data.remote.api.TmdbLanguage
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.DiscoveryQuery
+import com.nuvio.tv.domain.model.DiscoveryTitle
 import com.nuvio.tv.domain.model.DiscoveryTerm
 import com.nuvio.tv.domain.model.MovieAgeLimit
 import com.nuvio.tv.domain.model.MovieRatingSystem
@@ -235,15 +236,22 @@ class DiscoveryRepository internal constructor(
     }
 
     internal suspend fun resolveSuggestions(query: DiscoveryQuery, language: String,
-        suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>): List<Pair<MetaPreview, String>> = coroutineScope {
+        suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>): List<Pair<MetaPreview, String>> =
+        resolveRecommendations(query, language, suggestions).map { it.item to it.reason }
+
+    internal suspend fun resolveRecommendations(query: DiscoveryQuery, language: String,
+        suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>): List<DiscoveryTitle> = coroutineScope {
         suggestions.chunked(4).flatMap { group ->
             group.map { suggestion -> async {
-                resolveSuggestedTitle(query, suggestion.name, suggestion.year, language)?.let { it to suggestion.reason }
+                resolveCandidate(query, suggestion.name, suggestion.year, language, suggestion.reason)
             } }.awaitAll().filterNotNull()
-        }
+        }.distinctBy { it.item.id }
     }
 
     internal suspend fun resolveSuggestedTitle(query: DiscoveryQuery, name: String, year: Int, language: String): MetaPreview? =
+        resolveCandidate(query, name, year, language, "")?.item
+
+    private suspend fun resolveCandidate(query: DiscoveryQuery, name: String, year: Int, language: String, reason: String): DiscoveryTitle? =
         withContext(Dispatchers.IO) {
             // TMDB title search only returns a subset of Discover's fields. Enforce every hard constraint.
             if (query.runtimeFrom.isNotBlank() || query.runtimeTo.isNotBlank() || query.originalLanguage.isNotBlank() ||
@@ -265,8 +273,65 @@ class DiscoveryRepository internal constructor(
                     (query.dateTo.isBlank() || date <= query.dateTo) && query.matchesTitle(it.name) &&
                     (row.voteAverage ?: 0.0) >= (query.minimumRating.toDoubleOrNull() ?: 0.0) &&
                     (row.voteCount ?: 0) >= (query.minimumVotes.toIntOrNull() ?: 0) }
-            }.distinctBy { it.id }.singleOrNull()
+                    ?.let { DiscoveryTitle(it.copy(language = row.originalLanguage), reason, genres, row.popularity ?: 0.0) }
+            }.distinctBy { it.item.id }.singleOrNull()
         }
+
+    internal suspend fun refineRecommendations(pool: List<DiscoveryTitle>, query: DiscoveryQuery, language: String): DiscoveryPage {
+        val candidates = pool.filter { title ->
+            val item = title.item
+            val date = item.released.orEmpty()
+            (item.type == ContentType.SERIES) == query.television && query.matchesTitle(item.name) &&
+                (query.dateFrom.isBlank() || date >= query.dateFrom) &&
+                (query.dateTo.isBlank() || (date.isNotEmpty() && date <= query.dateTo)) &&
+                (query.minimumRating.isBlank() || (item.imdbRating ?: -1f) >= query.minimumRating.toFloat()) &&
+                (query.minimumVotes.isBlank() || (item.voteCount ?: -1) >= query.minimumVotes.toInt()) &&
+                (query.originalLanguage.isBlank() || item.language == query.originalLanguage) &&
+                (query.genres.isEmpty() || if (query.matchAllGenres) title.genreIds.containsAll(query.genres)
+                    else title.genreIds.any { it in query.genres }) && title.genreIds.none { it in query.excludedGenres }
+        }
+        val keywords = KeywordQuery(query.keywordTerms, query.matchAllKeywords)
+        val runtime = query.runtimeFrom.isNotBlank() || query.runtimeTo.isNotBlank()
+        val status = mapOf("0" to "Returning Series", "3" to "Ended", "4" to "Canceled")[query.seriesStatus]
+        val certified = !query.television && query.certification.isNotBlank()
+        val matches = if (keywords.terms.isEmpty() && !runtime && status == null && !certified) candidates else coroutineScope {
+            val auth = credentials()
+            mutex.withLock { activate(auth) }
+            candidates.chunked(4).flatMap { batch -> batch.map { title -> async {
+                val id = title.item.id.removePrefix("tmdb:").toInt()
+                if (keywords.terms.isNotEmpty() && !matchesKeywords(query.mediaType, id, keywords, auth)) return@async null
+                if (runtime || status != null) {
+                    val response = if (query.television) api.getTvDetails(id, auth.apiKey, language) else api.getMovieDetails(id, auth.apiKey, language)
+                    verifyCurrent(auth)
+                    if (response.code() == 404) return@async null
+                    val details = response.checked(auth)
+                    if (status != null && !status.equals(details.status, ignoreCase = true)) return@async null
+                    val times = if (query.television) details.episodeRunTime.orEmpty() else listOfNotNull(details.runtime)
+                    if (runtime && times.none { it in (query.runtimeFrom.toIntOrNull() ?: 0)..(query.runtimeTo.toIntOrNull() ?: Int.MAX_VALUE) }) return@async null
+                }
+                if (certified) {
+                    val response = api.getMovieReleaseDates(id, auth.apiKey)
+                    verifyCurrent(auth)
+                    if (response.code() == 404 || response.checked(auth).results.orEmpty().none { region ->
+                        region.iso31661 == query.certificationCountry && region.releaseDates.orEmpty().any { it.certification == query.certification }
+                    }) return@async null
+                }
+                title
+            } }.awaitAll().filterNotNull() }
+        }
+        val ordered = when (query.sort) {
+            "popularity.asc" -> matches.sortedBy { it.popularity }
+            "popularity.desc" -> matches.sortedByDescending { it.popularity }
+            "release_date.asc" -> matches.sortedBy { it.item.released }
+            "release_date.desc" -> matches.sortedByDescending { it.item.released }
+            "vote_average.asc" -> matches.sortedBy { it.item.imdbRating }
+            "vote_average.desc" -> matches.sortedByDescending { it.item.imdbRating }
+            "vote_count.asc" -> matches.sortedBy { it.item.voteCount }
+            "vote_count.desc" -> matches.sortedByDescending { it.item.voteCount }
+            else -> matches
+        }
+        return DiscoveryPage(ordered.map { it.item }, false, ordered.size)
+    }
 
     private suspend fun matchesKeywords(type: String, id: Int, filter: KeywordQuery, auth: TmdbCredentialAccess): Boolean {
         val response = api.getTitleKeywords(type, id, auth.apiKey)

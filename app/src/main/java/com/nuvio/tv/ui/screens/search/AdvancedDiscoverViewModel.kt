@@ -16,6 +16,7 @@ import com.nuvio.tv.data.remote.api.TmdbLanguage
 import com.nuvio.tv.data.repository.DiscoveryException
 import com.nuvio.tv.data.repository.DiscoveryFailure
 import com.nuvio.tv.data.repository.DiscoveryRepository
+import com.nuvio.tv.domain.model.DiscoveryRecommendations
 import com.nuvio.tv.domain.model.DiscoveryQuery
 import com.nuvio.tv.domain.model.DiscoveryValidationError
 import com.nuvio.tv.domain.model.MetaPreview
@@ -90,6 +91,8 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
     val state = _state.asStateFlow()
     private data class Results(val query: DiscoveryQuery = DiscoveryQuery(), val items: List<MetaPreview> = emptyList())
     private val results = MutableStateFlow(Results())
+    private var recommendations: DiscoveryRecommendations? = null
+    private var spokenGeneration = 0L
     private var request: Job? = null
     private var references: Job? = null
     private var pickRequest: Job? = null
@@ -100,6 +103,8 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
             var previousProfile: Int? = null
             combine(profileManager.activeProfileId, credentials.changes) { id, _ -> id to credentials.revision(id) }
                 .distinctUntilChanged().collectLatest { (profileId, _) ->
+                    spokenGeneration++
+                    recommendations = null
                     request?.cancel()
                     pickRequest?.cancel()
                     references?.cancel()
@@ -128,40 +133,20 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         }
     }
 
-    internal suspend fun applyInterpretation(query: DiscoveryQuery, owner: Int) {
-        require(profileManager.activeProfileId.value == owner)
-        if (query.genres.isNotEmpty() || query.excludedGenres.isNotEmpty()) {
-            val allowed = if (state.value.draft.television == query.television && state.value.genres.isNotEmpty()) state.value.genres
-                else repository.genres(query.television, settings.settings.first().language)
-            require(allowed.map { it.id }.containsAll(query.genres + query.excludedGenres))
-        }
-        if (profileManager.activeProfileId.value == owner) edit(query)
-    }
-
     internal suspend fun searchSpoken(service: com.nuvio.tv.core.gemini.GeminiDiscovery, question: String, owner: Int) {
-        val previous = state.value
-        val query = service.interpret(question, previous.draft, previous.genres.associate { it.id to it.name }, owner, forMoviePick = true)
-        val language = settings.settings.first().language
-        val openEnded = query.copy(television = false) == DiscoveryQuery()
-        val page = if (openEnded) null else repository.discover(query, language, 1)
-        val settingMatches = if (query.matchAllKeywords && com.nuvio.tv.core.gemini.holidayReleaseQuery(question) == query)
-            repository.holidaySettingMatches(query, language) else emptyList()
-        val recommendations = if (openEnded || page!!.items.size < 6) {
-            try {
-                repository.resolveSuggestions(query, language, service.suggestTitles(question, query, owner))
-            } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { if (page?.items.isNullOrEmpty() && settingMatches.isEmpty()) throw e else emptyList() }
-        } else emptyList()
-        require(profileManager.activeProfileId.value == owner)
-        applyInterpretation(query, owner)
+        val generation = ++spokenGeneration
+        val response = service.recommendTitles(question, state.value.draft.television, owner)
+        val query = DiscoveryQuery(television = response.television)
+        val titles = repository.resolveRecommendations(query, settings.settings.first().language, response.titles)
         currentCoroutineContext().ensureActive()
-        require(profileManager.activeProfileId.value == owner)
+        if (generation != spokenGeneration || profileManager.activeProfileId.value != owner) return
         request?.cancel()
-        val found = (recommendations.map { it.first } + page?.items.orEmpty() + settingMatches).distinctBy { it.id }
-        _state.update { it.copy(applied = query, spokenRequest = question, reasons = recommendations.associate { (item, reason) -> item.id to reason },
-            page = 1, hasMore = page?.hasMore == true, totalResults = maxOf(found.size, page?.totalResults ?: 0),
-            loading = false, error = null, resultRevision = it.resultRevision + 1) }
-        results.value = Results(query, found)
+        edit(query)
+        recommendations = DiscoveryRecommendations(question, titles)
+        _state.update { it.copy(applied = query, selectedSavedId = null, spokenRequest = question,
+            reasons = titles.associate { title -> title.item.id to title.reason }, page = 1, hasMore = false,
+            totalResults = titles.size, loading = false, error = null, resultRevision = it.resultRevision + 1) }
+        results.value = Results(query, titles.map { it.item })
     }
 
     fun edit(query: DiscoveryQuery) {
@@ -176,8 +161,13 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
     ))
 
     fun reset() {
+        spokenGeneration++
+        recommendations = null
+        request?.cancel()
         edit(DiscoveryQuery())
-        _state.update { it.copy(selectedSavedId = null) }
+        results.value = Results()
+        _state.update { it.copy(selectedSavedId = null, applied = null, spokenRequest = null, reasons = emptyMap(),
+            items = emptyList(), page = 0, totalResults = 0, hasMore = false, loading = false, error = null) }
     }
 
     fun showResults() {
@@ -187,8 +177,11 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         _state.update { it.copy(validationError = error) }
         if (error != null) return
         request?.cancel()
+        spokenGeneration++
         results.value = Results(query)
-        _state.update { it.copy(applied = query, spokenRequest = null, reasons = emptyMap(), items = emptyList(), page = 0, hasMore = false,
+        val scope = recommendations
+        _state.update { it.copy(applied = query, spokenRequest = scope?.prompt,
+            reasons = scope?.titles.orEmpty().associate { title -> title.item.id to title.reason }, items = emptyList(), page = 0, hasMore = false,
             totalResults = 0, error = null, loading = false, resultRevision = it.resultRevision + 1) }
         loadMore()
     }
@@ -223,7 +216,7 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
                     else -> watchProgress.observeWatchedMovieIds().first()
                 }.mapTo(hashSetOf()) { it.removePrefix("imdb:") }
                 var fallback: MetaPreview? = null
-                val fresh = randomDiscoveryMatch({ page -> repository.discover(query, language, page) }) { item ->
+                val fresh = randomDiscoveryMatch({ page -> resultPage(query, language, page) }) { item ->
                     if (item.id in watched) return@randomDiscoveryMatch null
                     val imdb = repository.resolveImdbId(item.id.removePrefix("tmdb:").toInt(), query.television)
                     if (imdb != null && imdb in watched) return@randomDiscoveryMatch null
@@ -260,7 +253,7 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
             try {
                 val language = settings.settings.first().language
                 val nextPage = current.page + 1
-                val page = repository.discover(query, language, nextPage)
+                val page = resultPage(query, language, nextPage)
                 currentCoroutineContext().ensureActive()
                 results.value = Results(query, (results.value.items + page.items).distinctBy { it.id })
                 _state.update { it.copy(page = nextPage, hasMore = page.hasMore,
@@ -272,6 +265,10 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
             }
         }
     }
+
+    private suspend fun resultPage(query: DiscoveryQuery, language: String, page: Int) =
+        recommendations?.let { repository.refineRecommendations(it.titles, query, language) }
+            ?: repository.discover(query, language, page)
 
     fun retry() {
         _state.update { it.copy(error = null) }
@@ -300,6 +297,7 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
     }
 
     fun openSaved(saved: SavedDiscovery) {
+        recommendations = saved.recommendations
         edit(saved.query)
         _state.update { it.copy(selectedSavedId = saved.id) }
         showResults()
@@ -312,11 +310,12 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         _state.update { it.copy(validationError = error) }
         if (error != null) return
         val profileId = profileManager.activeProfileId.value
+        val scope = recommendations
         val id = if (replaceSelected) current.selectedSavedId ?: UUID.randomUUID().toString() else UUID.randomUUID().toString()
         _state.update { it.copy(saving = true, saveFailed = false, savedSuccessfully = false) }
         viewModelScope.launch {
             try {
-                savedDiscoveries.save(SavedDiscovery(id, name.trim(), current.draft), profileId)
+                savedDiscoveries.save(SavedDiscovery(id, name.trim(), current.draft, scope), profileId)
                 if (profileManager.activeProfileId.value == profileId) _state.update {
                     it.copy(selectedSavedId = id, saving = false, savedSuccessfully = true)
                 }

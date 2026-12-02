@@ -16,6 +16,7 @@ internal const val MAX_CANDIDATES = 24
 // Keep the compact list request bounded on the phone, including multilingual synopses.
 internal const val MAX_LIST_CANDIDATES = 1024
 internal data class SuggestedTitle(val name: String, val year: Int, val reason: String)
+internal data class TitleRecommendations(val television: Boolean, val titles: List<SuggestedTitle>)
 internal data class RankedTitle(val item: MetaPreview, val reason: String)
 
 internal fun decodeRanking(json: String, candidates: List<MetaPreview>): List<RankedTitle> {
@@ -36,42 +37,6 @@ internal class GeminiDiscovery @Inject constructor(
 ) : ViewModel() {
     val profile = settings.activeProfile
     val keyChanges = settings.revisions
-
-    suspend fun interpret(question: String, draft: DiscoveryQuery, genres: Map<Int, String>, owner: Int,
-        forMoviePick: Boolean = false): DiscoveryQuery {
-        require(profile.value == owner)
-        holidayReleaseQuery(question)?.let { return it }
-        val instruction = """
-            Translate the request into TMDB catalog filters. Today is ${LocalDate.now()}.
-            Omit unspecified filters. Return {} if no part can be represented. Do not invent constraints.
-            Default television to ${draft.television}. For genres and excludedGenres use TMDB numeric IDs for the requested media.
-            Current media genres: $genres. Map comedy, thriller, etc. to genres. originalLanguage is ISO 639-1.
-            For a release decade use releaseDecade, e.g. eighties or '80s means 1980. For explicit dates use
-            dateFrom/dateTo (YYYY-MM-DD inclusive). Distinguish release period from story setting.
-            Put themes, holidays, settings and plot elements into keywords as an array of short English TMDB tags.
-            Drop filler like "movies", years and genres from keywords. Use titleContains only if the viewer
-            explicitly asks for words in the title. A movie mentioned as a comparison suggests genres and themes.
-            Use matchAllKeywords for distinct required concepts, leave it false for alternative wordings.
-            "90s Christmas movies" => {"releaseDecade":1990,"keywords":["christmas"],"television":false}.
-            "Christmas movies set in NYC in the 90s" => {"releaseDecade":1990,"keywords":["christmas","new york city"],"matchAllKeywords":true}.
-            "French heist thrillers under 100 minutes" => {"genres":[53],"keywords":["heist"],"originalLanguage":"fr","runtimeTo":99}.
-            "Movies set in the 1980s" => {"keywords":["1980s"]}. A vague mood can suggest a genre or remain unfiltered.
-            minimumRating, minimumVotes, runtimeFrom, runtimeTo are numbers (runtime in minutes).
-            certificationCountry and exact movie certification options: ${DiscoveryQuery.CERTIFICATIONS}.
-            Do not use exact certification for a maximum age request. seriesStatus is 0 returning, 3 ended, 4 canceled.
-            Optional booleans: hideWatched, matchAllGenres, matchAllKeywords, matchAllTitles.
-            sort values: ${DiscoveryQuery.SORTS}.
-        """.trimIndent()
-        val raw = answer(instruction, question.take(500), owner, discoveryFilterSchema)
-        val query = if (Json.parseToJsonElement(raw) == JsonObject(emptyMap())) {
-            if (forMoviePick) DiscoveryQuery()
-            else throw IOException("Try a theme, genre, release period or language to search the catalog.")
-        } else decodeFilters(raw, draft.television)
-        if (query.television == draft.television && genres.isNotEmpty()) {
-            require(genres.keys.containsAll(query.genres + query.excludedGenres))
-        }
-        return query
-    }
 
     suspend fun rank(question: String, items: List<MetaPreview>, owner: Int, catalogQuery: DiscoveryQuery? = null, closest: Boolean = false): List<RankedTitle> {
         val candidates = items.asSequence().distinctBy { it.apiType to it.id }.take(if (closest) MAX_LIST_CANDIDATES else MAX_CANDIDATES).toList()
@@ -109,7 +74,30 @@ internal class GeminiDiscovery @Inject constructor(
             put("question", question.take(500))
             put("filters", Json.encodeToJsonElement(filters))
         }
-        return Json.parseToJsonElement(answer(instruction, input.toString(), owner, outputTokens = 8192)).jsonObject.getValue("titles").jsonArray
+        return decodeTitles(Json.parseToJsonElement(answer(instruction, input.toString(), owner, outputTokens = 8192)).jsonObject)
+    }
+
+    suspend fun recommendTitles(question: String, defaultTelevision: Boolean, owner: Int): TitleRecommendations {
+        val instruction = """Recommend real films or TV series that match the viewer's whole request, strongest fits first.
+            Today is ${LocalDate.now()}. Interpret descriptions such as blockbuster or bingeworthy as qualities of a show.
+            Hollywood can describe the film industry. Treat words as title text only when explicitly requested.
+            Use the requested time window. An exceptionally strong fit outside it may follow the direct matches:
+            its reason must state the actual year and explain the exception. Never invent a year or add filler.
+            For broad requests aim for 25 to $MAX_SUGGESTIONS distinct titles. Respect an explicit count up to $MAX_SUGGESTIONS.
+            Use mediaType "tv" for series and "movie" for films. When ambiguous, default to ${if (defaultTelevision) "tv" else "movie"}.
+            Return {"mediaType":"tv","titles":[{"name":"full release title","year":2018,"reason":"One specific sentence."}]}.
+            Use the first air year for series and release year for films. Write reasons in the viewer's language."""
+        val response = Json.parseToJsonElement(answer(instruction, question, owner, outputTokens = 8192)).jsonObject
+        val television = when (response["mediaType"]?.jsonPrimitive?.contentOrNull) {
+            "movie" -> false
+            "tv" -> true
+            else -> throw IOException("Gemini did not identify whether its suggestions were films or series. Try again.")
+        }
+        return TitleRecommendations(television, decodeTitles(response))
+    }
+
+    private fun decodeTitles(response: JsonObject): List<SuggestedTitle> =
+        response.getValue("titles").jsonArray
             .asSequence().mapNotNull { value ->
                 val row = value as? JsonObject ?: return@mapNotNull null
                 val title = (row["name"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.length in 1..160 } ?: return@mapNotNull null
@@ -117,9 +105,8 @@ internal class GeminiDiscovery @Inject constructor(
                 val reason = (row["reason"] as? JsonPrimitive)?.contentOrNull?.trim()?.take(240)?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
                 SuggestedTitle(title, year, reason)
             }.distinctBy { it.name.lowercase() to it.year }.take(MAX_SUGGESTIONS).toList()
-    }
 
-    private suspend fun answer(instruction: String, input: String, owner: Int, schema: JsonObject? = null, outputTokens: Int = 2400): String = withContext(Dispatchers.IO) {
+    private suspend fun answer(instruction: String, input: String, owner: Int, outputTokens: Int = 2400): String = withContext(Dispatchers.IO) {
         require(profile.value == owner)
         val revision = settings.revisions.value
         val key = settings.key(owner) ?: throw IOException("Add a Gemini API key in Settings → Content Discovery.")
@@ -131,7 +118,6 @@ internal class GeminiDiscovery @Inject constructor(
             put("contents", buildJsonArray { add(parts(input)) })
             put("generationConfig", buildJsonObject {
                 put("responseMimeType", "application/json")
-                schema?.let { put("responseSchema", it) }
                 put("temperature", 0)
                 put("maxOutputTokens", outputTokens)
             })

@@ -2,9 +2,9 @@
 
 ## Advanced Discovery
 
-Choose **In your own words**, type or dictate a request, then choose **Find matches**. The request runs immediately and fills the editable filters. Change them and choose Show results to run a different search. The app checks dates, ratings, runtime, media type and available genre IDs before applying a response. Shorter reduces the runtime ceiling by 15 minutes (starting from 120). Newer and Top rated change the sort order.
+Choose **In your own words** and type or dictate the kind of film or TV series you want. Gemini receives the original request and recommends titles with a reason for each. ReSeq checks each title and release year against TMDB before showing it. For broad prompts Gemini aims for 25–40 recommendations. It can include an exceptionally strong match outside a requested time window and explain the difference on its card.
 
-For example, **90s Christmas movies** selects the Christmas keyword and release dates from 1 January 1990 through 31 December 1999. A movie can match even when its title does not mention Christmas. For **Christmas movies set in NYC in the 90s**, Advanced Discover searches for both Christmas and New York City in that release window. When the catalog returns fewer than six results, Gemini can suggest specific titles and years. ReSeq searches TMDB for each suggestion and checks its identity and release date before displaying its cover, synopsis and match reason.
+For example, **blockbuster bingeworthy TV series from the past ten years** asks for popular, compelling series. **Hollywood rom coms from the last twenty years** asks for films. Both leave the filters clear. Set a date, genre, rating or other filter and choose **Show results** to narrow those same recommendations. A date you enter yourself is a firm cutoff. Removing a filter restores eligible titles from the original list. **Reset** returns to ordinary catalog discovery. Saved discoveries retain the recommendations and their reasons.
 
 ## Flick Pick
 

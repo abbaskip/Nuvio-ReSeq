@@ -106,7 +106,7 @@ fun AdvancedDiscoverScreen(
     }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf(false) }
-    if (ask) GeminiPrompt("Describe your discovery", "Speak or type a request to find films or series in the catalog.", "Christmas movies set in NYC in the 90s", { ask = false }) { service, question, owner ->
+    if (ask) GeminiPrompt("Describe your discovery", "Get film or series recommendations. Use filters to narrow the matches.", "Christmas movies set in NYC in the 90s", { ask = false }) { service, question, owner ->
         viewModel.searchSpoken(service, question, owner)
     }
     var showSave by rememberSaveable { mutableStateOf(false) }
@@ -217,7 +217,7 @@ fun AdvancedDiscoverScreen(
                             icon = Icons.Default.Explore, onClick = { ask = true })
                     }
                     item {
-                        if (state.spokenRequest != null && state.applied == query) DiscoveryNote(query.matchSummary(state.genres.associate { it.id to it.name }))
+                        state.spokenRequest?.let { DiscoveryNote(it) }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             DiscoveryButton("Shorter", Modifier.weight(1f),
                                 enabled = (query.runtimeTo.toIntOrNull() ?: 120) - 15 >= maxOf(1, query.runtimeFrom.toIntOrNull() ?: 0),
@@ -343,7 +343,7 @@ fun AdvancedDiscoverScreen(
                     state.items.getOrNull(focusedIndex)?.let { focused ->
                         val applied = state.applied
                         if (applied != null && state.spokenRequest != null) {
-                            DiscoveryMatchCard(focused, state.reasons[focused.id] ?: "Matches " + applied.matchSummary(state.genres.associate { it.id to it.name }), compact = true)
+                            DiscoveryMatchCard(focused, state.reasons[focused.id] ?: state.spokenRequest.orEmpty(), compact = true)
                         } else DiscoveryTitlePreview(focused)
                     }
                     if (state.error == DiscoveryFailure.CONFIGURATION || state.referenceError == DiscoveryFailure.CONFIGURATION ||

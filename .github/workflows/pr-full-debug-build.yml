@@ -42,7 +42,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git merge-base --is-ancestor 6cf187416 HEAD
+          git merge-base --is-ancestor 33eecf045 HEAD
           git merge-base --is-ancestor 6e96549c9 HEAD
           git merge-base --is-ancestor 7dd962f81 HEAD
           git merge-base --is-ancestor 45440bd46 HEAD

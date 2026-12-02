@@ -9,17 +9,14 @@ import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.util.UUID
 
-/** Network input never selects the issuer, subject, profile or enrolled device keys. */
-internal data class VerifiedDirectory(
-    val issuer: String, val subject: String, val profile: String,
-    val localKey: String, val activeKeys: Set<String>, val approvedKeys: Set<String>,
-    val checkedAt: Long, val validUntil: Long, val unlocked: Boolean,
+/** Locally authenticated application scope and device pins for that scope. */
+internal data class ConnectIdentity(
+    val issuer: String, val subject: String, val profile: String, val localKey: String,
+    val approvedKeys: Set<String>, val generation: Long = 0,
 ) {
-    fun permits(peerKey: String, now: Long) = enrolled(peerKey, now) && peerKey in approvedKeys
-    fun enrolled(peerKey: String, now: Long) = issuer.startsWith("https://") && subject.isNotBlank() &&
-        profile.isNotBlank() && unlocked && now >= checkedAt && now < validUntil &&
-        now - checkedAt < 15 * 60_000L && localKey != peerKey &&
-        localKey in activeKeys && peerKey in activeKeys
+    fun sameScope(other: ConnectIdentity?) = other != null && issuer == other.issuer &&
+        subject == other.subject && profile == other.profile && localKey == other.localKey && generation == other.generation
+    fun permits(peerKey: String) = peerKey != localKey && peerKey in approvedKeys
 }
 
 internal object ConnectFrames {
@@ -45,7 +42,7 @@ internal enum class RemoteOperation { SNAPSHOT, HEARTBEAT, ENQUEUE, PLAY_NEXT, R
 
 @Serializable
 internal data class RemoteCommand(
-    val major: Int = 1, val session: String, val epoch: String, val id: String,
+    val major: Int = CONNECT_MAJOR, val session: String, val epoch: String, val id: String,
     val operation: RemoteOperation, val revision: Long? = null, val instance: String? = null, val stateRevision: Long? = null,
     val action: QueueAction? = null, val entry: String? = null, val before: String? = null,
     val paused: Boolean? = null, val positionMs: Long? = null, val offset: Int = 0,
@@ -90,29 +87,24 @@ internal interface RemotePlayer {
 internal class ConnectDestination(
     private val read: () -> PlaybackQueue,
     private val update: ((PlaybackQueue) -> PlaybackQueue) -> PlaybackQueue,
-    private val directory: () -> VerifiedDirectory?,
+    private val directory: () -> ConnectIdentity?,
     private val now: () -> Long,
     private val player: RemotePlayer,
-    private val requestApproval: (String) -> Unit = {},
 ) {
     val epoch = UUID.randomUUID().toString()
     private data class Session(val key: String, val issuer: String, val subject: String, val profile: String,
-        val localKey: String, val created: Long, var window: Long, var count: Int = 0)
+        val localKey: String, val generation: Long, val created: Long, var window: Long, var count: Int = 0)
     private data class Receipt(val command: RemoteCommand, val reply: RemoteReply)
     private val sessions = mutableMapOf<String, Session>()
     private val receipts = mutableMapOf<Pair<String, String>, Receipt>()
 
     @Synchronized fun attach(peer: String, major: Int): RemoteReply {
         val proof = directory() ?: return RemoteReply("denied")
-        if (major != 1 || !proof.enrolled(peer, now())) return RemoteReply("denied")
-        if (!proof.permits(peer, now())) {
-            requestApproval(peer)
-            return RemoteReply("approval_required")
-        }
+        if (major != CONNECT_MAJOR || !proof.permits(peer)) return RemoteReply("denied")
         sessions.keys.toList().filterNot { valid(it, sessions[it]?.key.orEmpty()) }.forEach(::disconnect)
         if (sessions.size >= 4) return RemoteReply("busy")
         val id = UUID.randomUUID().toString()
-        sessions[id] = Session(peer, proof.issuer, proof.subject, proof.profile, proof.localKey, now(), now())
+        sessions[id] = Session(peer, proof.issuer, proof.subject, proof.profile, proof.localKey, proof.generation, now(), now())
         return RemoteReply("attached", id, snapshot(read(), 0))
     }
 
@@ -127,13 +119,13 @@ internal class ConnectDestination(
     private fun valid(id: String, peer: String): Boolean {
         val s = sessions[id] ?: return false
         val proof = directory() ?: return false
-        return s.key == peer && proof.permits(peer, now()) && s.issuer == proof.issuer &&
-            s.subject == proof.subject && s.profile == proof.profile && s.localKey == proof.localKey &&
+        return s.key == peer && proof.permits(peer) && s.issuer == proof.issuer &&
+            s.subject == proof.subject && s.profile == proof.profile && s.localKey == proof.localKey && s.generation == proof.generation &&
             now() - s.created in 0 until 86_400_000L
     }
 
     @Synchronized fun command(peer: String, c: RemoteCommand): RemoteReply {
-        if (c.major != 1 || c.epoch != epoch || !valid(c.session, peer)) return RemoteReply("denied")
+        if (c.major != CONNECT_MAJOR || c.epoch != epoch || !valid(c.session, peer)) return RemoteReply("denied")
         if (runCatching { UUID.fromString(c.id).toString() }.getOrNull() != c.id) return RemoteReply("invalid")
         val s = sessions.getValue(c.session)
         if (now() - s.window >= 1000L) { s.window = now(); s.count = 0 }

@@ -77,7 +77,6 @@ private const val HOME_STABLE_GATE_TIMEOUT_MS = 5_000L
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
-    allowTrailerPreviews: Boolean = true,
     onNavigateToDetail: (String, String, String) -> Unit,
     onEpisodeDetails: (String, String, EpisodeCoordinates?) -> Unit = { id, type, _ ->
         onNavigateToDetail(id, type, "")
@@ -103,8 +102,7 @@ fun HomeScreen(
     onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> }
 ) {
     val chooseWatchedDate = com.nuvio.tv.ui.components.rememberWatchedDatePicker()
-    val loaded by viewModel.uiState.collectAsStateWithLifecycle()
-    val uiState = if (allowTrailerPreviews) loaded else loaded.copy(focusedPosterBackdropTrailerEnabled = false)
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
     // look at its catalogs again.

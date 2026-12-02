@@ -8,8 +8,8 @@ import java.util.UUID
 
 class ConnectProtocolTest {
     private var now = 1000L
-    private var directory: VerifiedDirectory? = VerifiedDirectory("https://account.example.test", "subject", "profile-proof",
-        "tv", setOf("tv", "phone", "tablet"), setOf("phone", "tablet"), now, now + 3600000L, true)
+    private var directory: ConnectIdentity? = ConnectIdentity("https://account.example.test", "subject", "profile-proof",
+        "tv", setOf("phone", "tablet"))
     private val movie = QueueAction(QueueMedia("movie", "tt1", "tt1", "First film"))
     private var state = PlaybackQueue().playNow(movie, "first").started("first", movie.media)
     private val calls = mutableListOf<String>()
@@ -21,7 +21,7 @@ class ConnectProtocolTest {
             override fun setPaused(instance: String, paused: Boolean) = calls.add("pause=$paused")
             override fun seek(instance: String, positionMs: Long) = calls.add("seek=$positionMs")
         })
-    private fun attach(key: String) = requireNotNull(receiver.attach(key, 1).session)
+    private fun attach(key: String) = requireNotNull(receiver.attach(key, CONNECT_MAJOR).session)
     private fun cmd(session: String, op: RemoteOperation) = RemoteCommand(session = session, epoch = receiver.epoch,
         id = UUID.randomUUID().toString(), operation = op, revision = state.queueRevision, stateRevision = state.revision, instance = state.current?.instance)
 
@@ -56,7 +56,7 @@ class ConnectProtocolTest {
     @Test fun identityChangesLockExpiryAndUnenrolledKeysHideAllMetadata() {
         val original = requireNotNull(directory)
         for (bad in listOf(original.copy(issuer = "https://other.test"), original.copy(subject = "other"),
-            original.copy(profile = "other"), original.copy(unlocked = false), original.copy(activeKeys = setOf("tv")),
+            original.copy(profile = "other"), null, original.copy(generation = 2),
             original.copy(approvedKeys = emptySet()), original.copy(localKey = "replacement"))) {
             directory = original
             val phone = attach("phone")
@@ -68,10 +68,10 @@ class ConnectProtocolTest {
         }
         directory = original
         val phone = attach("phone")
-        now += 900000
+        now += 86_400_000
         assertNull(receiver.command("phone", cmd(phone, RemoteOperation.SNAPSHOT)).snapshot)
-        assertNull(receiver.attach("unknown", 1).snapshot)
-        assertNull(receiver.attach("phone", 2).snapshot)
+        assertNull(receiver.attach("unknown", CONNECT_MAJOR).snapshot)
+        assertNull(receiver.attach("phone", CONNECT_MAJOR + 1).snapshot)
         assertTrue(calls.isEmpty())
     }
 

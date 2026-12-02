@@ -215,7 +215,10 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
             }
         }
     }
-    DisposableEffect(profile, native) { onDispose { native.disconnect(); native.stopDiscovery() } }
+    DisposableEffect(profile, native) {
+        native.enrollment.enter(profile)
+        onDispose { native.disconnect(); native.stopDiscovery(); native.enrollment.leave(profile) }
+    }
     val cast = LocalCasting.current
     val castState by cast.state.collectAsStateWithLifecycle()
     LaunchedEffect(attached?.session) { if (attached != null && cast.state.value.device != null) cast.detachController() }
@@ -292,6 +295,7 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
             if (!tablet && !inVodPlayer && !tab.isLiveSection) tabs()
         }
         MobileDestinationPrompt(routing)
+        com.nuvio.tv.ui.components.ConnectPairDialog(native.enrollment, "TV")
         }
         MobileReminders(profile, sports) { channel ->
             tab = Tab.GUIDE

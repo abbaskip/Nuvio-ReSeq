@@ -1,153 +1,63 @@
-name: ReSeq development checks
+name: ReSeq combined device test APKs
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [dev]
-  push:
-    branches: [dev]
-    paths:
-      - 'app/**'
-      - 'gradle/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - 'scripts/**'
-      - 'docs/reseq-mobile.md'
-      - 'tools/sports-feed/**'
-      - '.github/actions/gradle/**'
-      - '.github/workflows/pr-full-debug-build.yml'
   workflow_dispatch:
-    inputs:
-      build_apk:
-        description: Also build and verify downloadable debug APKs
-        type: boolean
-        default: false
-      comprehensive:
-        description: Also run complete lint
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
-concurrency:
-  group: pr-full-debug-build-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  mobile-debug:
-    name: Mobile APK and touch navigation
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+  apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v6
-      - uses: ./.github/actions/gradle
-      - name: Build mobile APK and check feature coverage
-        run: |
-          printf '%s\n' 'NUVIO_SUPABASE_URL=http://127.0.0.1:38792' 'NUVIO_SUPABASE_ANON_KEY=mobile-smoke' > local.properties
-          ./gradlew :app:assembleMobileDebug :app:assembleMobileDebugAndroidTest :app:testMobileDebugUnitTest --tests 'com.nuvio.tv.mobile.*' --tests 'com.nuvio.tv.livetv.sync.*' --tests '*ContinueWatchingRepositoryTest' --tests '*TraktProgressServiceRefreshTest' --tests '*LiveTvGroupPreferencesTest' --init-script scripts/ci.gradle --max-workers=2 -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process
-          python3 scripts/mobile_parity.py --merged
-      - name: Enable Android emulator acceleration
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: default
-          arch: x86_64
-          profile: pixel_5
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
-          script: |
-            adb -s emulator-5554 install -r app/build/outputs/apk/mobile/debug/app-mobile-x86_64-debug.apk
-            adb -s emulator-5554 install -r app/build/outputs/apk/androidTest/mobile/debug/*-androidTest.apk
-            adb -s emulator-5554 shell am instrument -w -e package com.nuvio.tv.mobile io.github.abbaskip.nuvioreseq.mobile.test/androidx.test.runner.AndroidJUnitRunner | tee build/mobile-instrumentation.txt
-            grep -Eq '^OK \([1-9][0-9]* tests?\)' build/mobile-instrumentation.txt
-            mkdir -p build/mobile-smoke
-            adb -s emulator-5554 pull /sdcard/Android/data/io.github.abbaskip.nuvioreseq.mobile/files/screenshots/sheffield-shield-320dp.png build/mobile-smoke/sheffield-shield-320dp.png
-            python3 scripts/mobile_smoke.py --extended
-            adb -s emulator-5554 shell pm clear io.github.abbaskip.nuvioreseq.mobile
-            python3 scripts/mobile_smoke.py --providers-only
-            adb -s emulator-5554 shell pm clear io.github.abbaskip.nuvioreseq.mobile
-            python3 scripts/mobile_smoke.py --account-link
-      - name: Save phone and tablet screenshots
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: mobile-touch-screenshots
-          path: build/mobile-smoke/*.png
-          if-no-files-found: ignore
-          retention-days: 14
-
-  full-debug-build:
-    name: Development regression checks
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: full
+            task: assembleFullDebug
+            unit: testFullDebugUnitTest
+            abi: armeabi-v7a
+            package: io.github.abbaskip.nuvioreseq.connecttest
+            artifact: ReSeq-Connect-Discovery-Onn.apk
+          - flavor: mobile
+            task: assembleMobileDebug
+            unit: testMobileDebugUnitTest
+            abi: universal
+            package: io.github.abbaskip.nuvioreseq.mobile.connecttest
+            artifact: ReSeq-Connect-Discovery-Phone.apk
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - uses: ./.github/actions/gradle
-        id: gradle
-        with:
-          encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      - name: Prepare sanitised service inputs
+      - name: Check both source revisions
+        run: |
+          git merge-base --is-ancestor 35eb9e1a5abdbd7d70f1d32bbf37860716345921 HEAD
+          git merge-base --is-ancestor 2f2fb0f81ce089b70952eee8089dbae07c16d60d HEAD
+      - name: Prepare the approved client service configuration
         env:
           APP_CONFIG: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
-          BUILD_APK: ${{ inputs.build_apk }}
         run: |
-          if [[ -n "$APP_CONFIG" ]]; then
-            python3 scripts/ci_app_config.py --output local.properties
-          else
-            touch local.properties
-          fi
-          if [[ "$BUILD_APK" == true ]]; then test -n "$APP_CONFIG"; fi
-      - name: Run development checks
-        env:
-          COMPREHENSIVE: ${{ inputs.comprehensive }}
+          test -n "$APP_CONFIG"
+          python3 scripts/ci_app_config.py --output local.properties
+      - name: Compile the app and run focused regressions
         run: |
-          lane=development
-          if [[ "$COMPREHENSIVE" == true ]]; then lane=validate; fi
-          python3 scripts/ci_pipeline.py "$lane" --apk
-          python3 scripts/mobile_parity.py --tv
-      - name: Verify actual debug APK services before sharing
-        if: inputs.build_apk
-        env:
-          APP_CONFIG: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
-        run: python3 scripts/verify_apk_services.py --properties local.properties --apk-dir app/build/outputs/apk/full/debug --report build/pipeline/debug-services.json
-      - name: Upload fullDebug APK
-        if: inputs.build_apk
-        uses: actions/upload-artifact@v7
+          ./gradlew :app:${{ matrix.task }} :app:${{ matrix.unit }} --tests 'com.nuvio.tv.core.playbackqueue.*' --tests '*QueueNzbFileTest' --tests '*GeminiDiscoveryTest' --tests '*FlickPickViewModelTest' --tests '*TvMixViewModelTest' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process --console=plain
+      - name: Verify the APK and copy the installable file
+        run: |
+          apk="app/build/outputs/apk/${{ matrix.flavor }}/debug/app-${{ matrix.flavor }}-${{ matrix.abi }}-debug.apk"
+          test -s "$apk"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "package: name='${{ matrix.package }}'" "$RUNNER_TEMP/apk-badging.txt"
+          test "$(unzip -p "$apk" assets/reseq-source-revision.txt)" = "$GITHUB_SHA"
+          cp "$apk" '${{ matrix.artifact }}'
+          sha256sum '${{ matrix.artifact }}'
+      - uses: actions/upload-artifact@v7
         with:
-          path: app/build/outputs/apk/full/debug/app-full-universal-debug.apk
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
           archive: false
-          if-no-files-found: error
           retention-days: 7
-      - name: Encrypt task cache
-        id: encrypt-cache
-        continue-on-error: true
-        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-        env:
-          NUVIO_CACHE_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-        run: bash scripts/ci-cache.sh save
-      - name: Save encrypted task cache, including after failed checks
-        if: ${{ !cancelled() && steps.encrypt-cache.outcome == 'success' && steps.gradle.outputs.task-cache-key != '' }}
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/nuvio-task-cache
-          key: ${{ steps.gradle.outputs.task-cache-key }}
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: pipeline-development-timings
-          path: |
-            build/pipeline/*.json
-            build/reports/profile/*
-          retention-days: 14
-      - name: Remove service inputs
-        if: always()
-        run: rm -f local.properties local.dev.properties

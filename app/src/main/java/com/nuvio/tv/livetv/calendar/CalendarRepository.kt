@@ -192,20 +192,22 @@ internal class CalendarRepository @Inject constructor(
                 movies = { sources.get().movieCandidates(profile, input.movies, week, initial.region)
                     .filter { manual || !CalendarPolicy.fresh(initial.checked[it.key] ?: 0L, now) } },
                 listings = { title -> sources.get().movie(profile, title, week, initial.region) }
-            ).collect { result ->
+            ).collectReadyLookups { results ->
                 checkProfile(profile)
-                when (result) {
-                    is CalendarLookup.Episodes -> if (result.rows == null) failed = true else {
-                        items.removeAll { it.kind == CalendarKind.EPISODE }; items.addAll(result.rows)
-                        checks[EPISODES] = now
+                for (result in results) {
+                    when (result) {
+                        is CalendarLookup.Episodes -> if (result.rows == null) failed = true else {
+                            items.removeAll { it.kind == CalendarKind.EPISODE }; items.addAll(result.rows)
+                            checks[EPISODES] = now
+                        }
+                        is CalendarLookup.Release -> if (result.rows == null) failed = true else {
+                            val key = result.title.key
+                            items.removeAll { it.source == key }
+                            items.addAll(result.rows)
+                            checks[key] = now
+                        }
+                        CalendarLookup.MoviesUnavailable -> failed = true
                     }
-                    is CalendarLookup.Release -> if (result.rows == null) failed = true else {
-                        val key = result.title.key
-                        items.removeAll { it.source == key }
-                        items.addAll(result.rows)
-                        checks[key] = now
-                    }
-                    CalendarLookup.MoviesUnavailable -> failed = true
                 }
                 dirty = true
                 val updated = snapshot(false)

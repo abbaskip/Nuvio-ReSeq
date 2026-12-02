@@ -39,6 +39,21 @@ class CalendarLookupsTest {
         assertEquals(titles.first(), (results.last() as CalendarLookup.Release).title)
     }
 
+    @Test fun readyResultsShareACheckpointAndAnOutstandingLookupDoesNotDelayThem() = runTest {
+        val episodeGate = CompletableDeferred<List<CalendarItem>>()
+        val batches = mutableListOf<List<CalendarLookup>>()
+        val job = launch {
+            calendarLookups({ episodeGate.await() }, { titles }, { emptyList() })
+                .collectReadyLookups(batches::add)
+        }
+        runCurrent()
+        assertEquals(titles, batches.flatten().filterIsInstance<CalendarLookup.Release>().map { it.title })
+        assertTrue(batches.size < titles.size)
+        episodeGate.complete(emptyList())
+        job.join()
+        assertEquals(listOf(CalendarLookup.Episodes(emptyList())), batches.last())
+    }
+
     @Test fun leavingCancelsEpisodesAndBothMovieRequestsWithoutStartingTheRest() = runTest {
         var started = 0
         var stopped = 0

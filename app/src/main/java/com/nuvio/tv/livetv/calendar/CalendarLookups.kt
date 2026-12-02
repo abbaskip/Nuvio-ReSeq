@@ -2,6 +2,8 @@ package com.nuvio.tv.livetv.calendar
 
 import android.database.SQLException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
@@ -20,6 +22,16 @@ internal sealed interface CalendarLookup {
 private suspend fun <T> calendarResult(load: suspend () -> T): T? =
     try { load() } catch (cancelled: CancellationException) { throw cancelled }
     catch (_: IOException) { null } catch (_: JSONException) { null } catch (_: SQLException) { null }
+
+/** Publish everything already available with one projection and one durable checkpoint. */
+internal suspend fun Flow<CalendarLookup>.collectReadyLookups(publish: suspend (List<CalendarLookup>) -> Unit) = coroutineScope {
+    val pending = produceIn(this)
+    for (first in pending) {
+        val ready = mutableListOf(first)
+        while (ready.size < 64) ready.add(pending.tryReceive().getOrNull() ?: break)
+        publish(ready)
+    }
+}
 
 /** Episodes, regional movie dates and cached fixtures can reach the screen independently. */
 internal fun calendarLookups(

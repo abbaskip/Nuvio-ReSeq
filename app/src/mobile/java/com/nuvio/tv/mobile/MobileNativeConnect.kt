@@ -75,14 +75,21 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
         controller.send(controller.command(op, position = pos, paused = paused, entry = id, before = before))
     }
     val channels by live.displayChannels.collectAsStateWithLifecycle()
-    val channel = remember(channels, snapshot.current?.channel) { snapshot.current?.channel?.let { key -> channels.firstOrNull { connectChannelKey(it.key) == key } } }
+    val channelKey = snapshot.current?.channel
+    val channel by produceState<LiveChannel?>(null, channels, channelKey) {
+        value = null
+        if (channelKey != null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            channels.firstOrNull { connectChannelKey(it.key) == channelKey }
+        }
+    }
     val row = snapshot.current
     val details = listOfNotNull(row?.season?.let { "S$it" + (row.episode?.let { ep -> " · E$ep" } ?: "") }, row?.details).joinToString(" · ")
-    val next = !p.live && snapshot.total > 0 && snapshot.instance != null
+    val next = !p.live && !snapshot.pending && snapshot.instance != null && (snapshot.total > 0 || snapshot.context != null)
     val playPause = { dispatch(RemoteOperation.SET_PAUSED, paused = p.playing) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp))
         .background(MaterialTheme.colorScheme.surfaceVariant).clickable { expanded = true }.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (channel?.logo != null) AsyncImage(channel.logo, null, Modifier.size(42.dp)) else Icon(Icons.Default.Tv, null)
+        val logo = channel?.logo
+        if (logo != null) AsyncImage(logo, null, Modifier.size(42.dp)) else Icon(Icons.Default.Tv, null)
         Column(Modifier.weight(1f)) {
             Label(tv.name, small = true)
             Label(snapshot.current?.title ?: if (p.live) "Live TV" else "Connected · Idle", strong = true)
@@ -94,7 +101,7 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
         LazyColumn(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             item {
                 SectionTitle(tv.name)
-                channel?.logo?.let { AsyncImage(it, channel.name, Modifier.fillMaxWidth().height(100.dp)) }
+                channel?.logo?.let { AsyncImage(it, channel?.name, Modifier.fillMaxWidth().height(100.dp)) }
                 Label(row?.title ?: if (p.live) "Live TV" else "Idle", strong = true, lines = 5)
                 if (details.isNotEmpty()) Label(details, small = true, lines = 6)
                 status?.let { Label(it) }
@@ -167,7 +174,7 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
     }
 }
 
-@Composable private fun SeekThirty(forward: Boolean, click: () -> Unit) {
+@Composable internal fun SeekThirty(forward: Boolean, click: () -> Unit) {
     IconButton(onClick = click, modifier = Modifier.semantics { contentDescription = if (forward) "Forward 30 seconds" else "Back 30 seconds" }) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(if (forward) Icons.Default.FastForward else Icons.Default.FastRewind, null, Modifier.size(22.dp))

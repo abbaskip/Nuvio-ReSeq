@@ -125,9 +125,9 @@ import com.google.android.gms.cast.MediaTrack
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    if (!item.live) PlayerIcon("Rewind 10 seconds", Icons.Default.Replay10) { casting.seek(state.position - 10_000) }
+                    if (!item.live && state.duration > 0) SeekThirty(false) { casting.seek((state.position - 30_000).coerceAtLeast(0)) }
                     CastPlayPause(state, casting)
-                    if (!item.live) PlayerIcon("Forward 10 seconds", Icons.Default.Forward10) { casting.seek(state.position + 10_000) }
+                    if (!item.live && state.duration > 0) SeekThirty(true) { casting.seek((state.position + 30_000).coerceAtMost(state.duration)) }
                 }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.SpaceEvenly) {
                     item.video?.takeUnless { it.type == "cloud" }?.let { video -> PlayerIcon("Change source", Icons.Default.PlaylistPlay) {

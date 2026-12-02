@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.runtime.Composable
@@ -27,6 +28,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
@@ -56,27 +59,55 @@ internal fun SettingsCollapsibleSection(
     onFocused: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val touch = LocalTouchSettings.current
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
+        verticalArrangement = Arrangement.spacedBy(if (touch) 4.dp else NuvioTheme.spacing.sm)
     ) {
-        SettingsActionRow(
-            title = title,
-            subtitle = description,
-            value = stringResource(if (expanded) R.string.layout_open else R.string.layout_closed),
-            onClick = onToggle,
-            leadingIcon = icon,
-            trailingIcon = if (expanded) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            modifier = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
-            onFocused = onFocused
-        )
+        SettingsCollapsibleHeader(title, description, expanded, onToggle, icon, focusRequester, onFocused)
 
         if (expanded) {
-            val inset = if (LocalTouchSettings.current) 0.dp else NuvioTheme.spacing.lg
+            val inset = if (touch) 8.dp else NuvioTheme.spacing.lg
             SettingsGroupCard(modifier = Modifier.padding(start = inset)) {
                 content()
             }
         }
+    }
+}
+
+@Composable
+internal fun SettingsCollapsibleHeader(
+    title: String,
+    description: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    icon: ImageVector? = null,
+    focusRequester: FocusRequester? = null,
+    onFocused: () -> Unit = {}
+) {
+    val state = stringResource(if (expanded) R.string.layout_open else R.string.layout_closed)
+    val modifier = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
+    if (LocalTouchSettings.current) {
+        TouchSettingsActionRow(
+            title = title,
+            subtitle = description,
+            onClick = onToggle,
+            modifier = modifier.semantics { stateDescription = state }.onFocusChanged { if (it.isFocused) onFocused() },
+            leadingIcon = icon,
+            trailingIcon = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+            section = true
+        )
+    } else {
+        SettingsActionRow(
+            title = title,
+            subtitle = description,
+            value = state,
+            onClick = onToggle,
+            leadingIcon = icon,
+            trailingIcon = if (expanded) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            modifier = modifier,
+            onFocused = onFocused
+        )
     }
 }
 

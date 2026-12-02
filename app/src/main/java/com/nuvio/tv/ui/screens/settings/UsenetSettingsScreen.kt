@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Search
@@ -37,7 +36,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.screens.addon.QrCodeOverlay
 import com.nuvio.tv.ui.theme.LocalTouchSettings
-import com.nuvio.tv.ui.theme.NuvioTheme
 
 internal enum class UsenetSettingsSection(
     @param:StringRes val title: Int,
@@ -90,13 +88,19 @@ internal fun UsenetSettingsContent(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().then(if (touch) Modifier.imePadding() else Modifier),
-            contentPadding = if (touch) PaddingValues(12.dp) else PaddingValues(0.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            contentPadding = if (touch) PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 20.dp)
+                else PaddingValues(0.dp),
+            verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 14.dp)
         ) {
             item(key = "header") {
                 val summary = stringResource(R.string.usenet_settings_summary)
                 if (touch) {
-                    Text(summary, color = NuvioTheme.colors.TextSecondary)
+                    androidx.compose.material3.Text(
+                        text = summary,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 } else {
                     SettingsDetailHeader(title = stringResource(R.string.usenet_title), subtitle = summary)
                 }
@@ -148,13 +152,12 @@ internal fun UsenetSettingsContent(
                 // Only the header: the reports stay separate lazy items so the remote can reach each one.
                 val open = UsenetSettingsSection.DIAGNOSTICS in expanded
                 val section = UsenetSettingsSection.DIAGNOSTICS
-                SettingsActionRow(
+                SettingsCollapsibleHeader(
                     title = stringResource(section.title),
-                    subtitle = stringResource(section.description),
-                    value = stringResource(if (open) R.string.layout_open else R.string.layout_closed),
-                    onClick = { toggle(section) },
-                    leadingIcon = section.icon,
-                    trailingIcon = if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight
+                    description = stringResource(section.description),
+                    expanded = open,
+                    onToggle = { toggle(section) },
+                    icon = section.icon
                 )
             }
             if (UsenetSettingsSection.DIAGNOSTICS in expanded) {

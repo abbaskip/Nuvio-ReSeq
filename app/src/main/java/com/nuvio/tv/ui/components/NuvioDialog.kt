@@ -62,7 +62,7 @@ fun NuvioDialog(
     val touch = LocalTouchSettings.current
     var isReady by remember { mutableStateOf(!suppressFirstKeyUp) }
     val maxDialogHeight = (LocalConfiguration.current.screenHeightDp.dp - NuvioTheme.spacing.xxxl).coerceAtLeast(320.dp)
-    val containerShape = RoundedCornerShape(containerCornerRadius)
+    val containerShape = RoundedCornerShape(if (touch) containerCornerRadius.coerceAtMost(16.dp) else containerCornerRadius)
     val backgroundModifier = if (containerBrush == null) {
         Modifier.background(NuvioTheme.colors.BackgroundElevated, containerShape)
     } else {
@@ -76,6 +76,7 @@ fun NuvioDialog(
         AmbientDialogEffect(onDismiss)
         Box(
             modifier = Modifier
+                .then(if (touch) Modifier.padding(horizontal = 8.dp) else Modifier)
                 .width(width)
                 .heightIn(max = maxDialogHeight)
                 .clip(containerShape)
@@ -102,13 +103,14 @@ fun NuvioDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(if (touch) contentPadding.coerceAtMost(14.dp) else contentPadding),
+                    .padding(if (touch) contentPadding.coerceAtMost(16.dp) else contentPadding),
                 verticalArrangement = Arrangement.spacedBy(if (touch) contentSpacing.coerceAtMost(8.dp) else contentSpacing)
             ) {
                 if (title.isNotBlank()) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleLarge.copy(
+                        style = (if (touch) androidx.compose.material3.MaterialTheme.typography.titleLarge
+                            else MaterialTheme.typography.titleLarge).copy(
                             textDirection = title.contentTextDirection()
                         ),
                         color = NuvioTheme.colors.TextPrimary,
@@ -122,7 +124,8 @@ fun NuvioDialog(
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = if (touch) androidx.compose.material3.MaterialTheme.typography.bodyMedium
+                            else MaterialTheme.typography.bodyMedium,
                         color = NuvioTheme.colors.TextSecondary
                     )
                 }

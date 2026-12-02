@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -671,6 +672,18 @@ internal fun SettingsGroupCard(
     subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    if (LocalTouchSettings.current) {
+        Column(modifier.fillMaxWidth()) {
+            if (!title.isNullOrBlank()) {
+                androidx.compose.material3.Text(title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+            }
+            if (!subtitle.isNullOrBlank()) {
+                androidx.compose.material3.Text(subtitle, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+            }
+            content()
+        }
+        return
+    }
     when (NuvioTheme.settingsUiStyle) {
         SettingsUiStyle.ZEN, SettingsUiStyle.HORIZON -> Column(
             modifier = modifier
@@ -739,34 +752,6 @@ internal fun SettingsGroupCard(
 }
 
 @Composable
-private fun SettingsRowCard(
-    onClick: () -> Unit,
-    modifier: Modifier,
-    enabled: Boolean,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    if (LocalTouchSettings.current) {
-        androidx.compose.material3.Card(
-            onClick = onClick,
-            modifier = modifier,
-            enabled = enabled,
-            shape = settingsRowShape(),
-            content = content
-        )
-    } else {
-        Card(
-            onClick = onClick,
-            modifier = modifier,
-            colors = settingsRowColors(),
-            border = settingsRowBorder(if (enabled) 1f else 0.4f),
-            shape = CardDefaults.shape(settingsRowShape()),
-            scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f),
-            content = content
-        )
-    }
-}
-
-@Composable
 internal fun SettingsToggleRow(
     title: String,
     subtitle: String?,
@@ -779,11 +764,14 @@ internal fun SettingsToggleRow(
     titleTrailingIconTint: Color = NuvioTheme.colors.TextPrimary,
     expandSubtitleOnFocus: Boolean = false
 ) {
+    if (LocalTouchSettings.current) {
+        TouchSettingsToggleRow(title, subtitle, checked, onToggle, modifier, onFocused, enabled)
+        return
+    }
     val contentAlpha = if (enabled) 1f else 0.4f
-    val touch = LocalTouchSettings.current
     var isFocused by remember { mutableStateOf(false) }
 
-    SettingsRowCard(
+    Card(
         onClick = {
             if (enabled) onToggle()
         },
@@ -803,12 +791,15 @@ internal fun SettingsToggleRow(
                     if (nowFocused) onFocused()
                 }
             },
-        enabled = enabled
+        colors = settingsRowColors(),
+        border = settingsRowBorder(contentAlpha),
+        shape = CardDefaults.shape(settingsRowShape()),
+        scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = if (touch) 12.dp else 18.dp, vertical = NuvioTheme.spacing.md),
+                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -818,7 +809,7 @@ internal fun SettingsToggleRow(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
-                        maxLines = if (touch) Int.MAX_VALUE else 1,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -838,11 +829,7 @@ internal fun SettingsToggleRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = when {
-                            touch -> Int.MAX_VALUE
-                            expandSubtitleOnFocus && isFocused -> 8
-                            else -> 3
-                        },
+                        maxLines = if (expandSubtitleOnFocus && isFocused) 8 else 3,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -873,11 +860,23 @@ internal fun SettingsActionRow(
     leadingArtworkSize: Dp = NuvioTheme.spacing.xl,
     valueColor: Color = NuvioTheme.colors.TextSecondary
 ) {
+    if (LocalTouchSettings.current) {
+        TouchSettingsActionRow(
+            title = title,
+            subtitle = subtitle,
+            value = value,
+            onClick = onClick,
+            enabled = enabled,
+            modifier = modifier.onFocusChanged { if (it.isFocused) onFocused() },
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon
+        )
+        return
+    }
     val contentAlpha = if (enabled) 1f else 0.4f
-    val touch = LocalTouchSettings.current
     var isFocused by remember { mutableStateOf(false) }
 
-    SettingsRowCard(
+    Card(
         onClick = { if (enabled) onClick() },
         modifier = modifier
             .padding(top = NuvioTheme.spacing.xxs, bottom = NuvioTheme.spacing.xxs)
@@ -894,13 +893,16 @@ internal fun SettingsActionRow(
                     if (nowFocused) onFocused()
                 }
             },
-        enabled = enabled
+        colors = settingsRowColors(),
+        border = settingsRowBorder(contentAlpha),
+        shape = CardDefaults.shape(settingsRowShape()),
+        scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 62.dp)
-                .padding(horizontal = if (touch) 12.dp else 18.dp, vertical = NuvioTheme.spacing.md),
+                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (leadingRawIconRes != null) {
@@ -923,7 +925,7 @@ internal fun SettingsActionRow(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
-                        maxLines = if (touch) Int.MAX_VALUE else 1,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -943,17 +945,13 @@ internal fun SettingsActionRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = if (touch) Int.MAX_VALUE else 3,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (touch && !value.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
-                    Text(value, style = MaterialTheme.typography.labelLarge, color = valueColor.copy(alpha = contentAlpha))
-                }
             }
 
-            if (!touch && !value.isNullOrBlank()) {
+            if (!value.isNullOrBlank()) {
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = value,
@@ -993,8 +991,10 @@ internal fun <T> SettingsSingleChoiceDialog(
         .let { if (it >= 0) it else 0 }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = focusedIndex)
 
-    LaunchedEffect(focusedIndex) {
-        focusRequester.requestFocusAfterFrames()
+    if (!touch) {
+        LaunchedEffect(focusedIndex) {
+            focusRequester.requestFocusAfterFrames()
+        }
     }
 
     NuvioDialog(
@@ -1007,11 +1007,12 @@ internal fun <T> SettingsSingleChoiceDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = maxHeight)
+                .heightIn(max = if (touch) maxHeight.coerceAtLeast(420.dp) else maxHeight)
         ) {
             LazyColumn(
                 state = listState,
-                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
+                modifier = Modifier.selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(if (touch) 0.dp else NuvioTheme.spacing.sm),
                 contentPadding = PaddingValues(vertical = NuvioTheme.spacing.xs)
             ) {
                 itemsIndexed(
@@ -1019,16 +1020,26 @@ internal fun <T> SettingsSingleChoiceDialog(
                     key = { index, option -> "$index-${option.value}" }
                 ) { index, option ->
                     val isSelected = option.value == selectedValue
-                    val optionModifier = Modifier
-                        .fillMaxWidth()
-                        .then(if (index == focusedIndex) Modifier.focusRequester(focusRequester) else Modifier)
-                        .semantics {
-                            role = Role.RadioButton
-                            this.selected = isSelected
+                    if (touch) {
+                        TouchSettingsChoiceRow(option.title, option.description, option.trailing, isSelected) {
+                            onOptionSelected(option.value)
                         }
-                    val container = if (isSelected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard
-                    val shape = RoundedCornerShape(10.dp)
-                    val optionContent: @Composable ColumnScope.() -> Unit = {
+                    } else Card(
+                        onClick = { onOptionSelected(option.value) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(if (index == focusedIndex) Modifier.focusRequester(focusRequester) else Modifier)
+                            .semantics {
+                                role = Role.RadioButton
+                                this.selected = isSelected
+                            },
+                        colors = CardDefaults.colors(
+                            containerColor = if (isSelected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
+                            focusedContainerColor = NuvioTheme.colors.FocusBackground
+                        ),
+                        shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
+                        scale = CardDefaults.scale(focusedScale = 1f)
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1069,24 +1080,6 @@ internal fun <T> SettingsSingleChoiceDialog(
                                 )
                             }
                         }
-                    }
-                    if (touch) {
-                        androidx.compose.material3.Card(
-                            onClick = { onOptionSelected(option.value) },
-                            modifier = optionModifier,
-                            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = container),
-                            shape = shape,
-                            content = optionContent
-                        )
-                    } else {
-                        Card(
-                            onClick = { onOptionSelected(option.value) },
-                            modifier = optionModifier,
-                            colors = CardDefaults.colors(containerColor = container, focusedContainerColor = NuvioTheme.colors.FocusBackground),
-                            shape = CardDefaults.shape(shape),
-                            scale = CardDefaults.scale(focusedScale = 1f),
-                            content = optionContent
-                        )
                     }
                 }
             }

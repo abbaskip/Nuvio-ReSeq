@@ -5,6 +5,7 @@ import java.time.LocalDate
 
 /** Provider-independent editing state. Dates refer to the first release / first air date. */
 @Keep
+@kotlinx.serialization.Serializable
 data class DiscoveryQuery(
     val television: Boolean = false,
     val genres: Set<Int> = emptySet(),

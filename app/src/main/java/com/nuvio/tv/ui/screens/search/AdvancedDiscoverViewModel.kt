@@ -126,6 +126,16 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         }
     }
 
+    internal suspend fun applyInterpretation(query: DiscoveryQuery, owner: Int) {
+        require(profileManager.activeProfileId.value == owner)
+        if (query.genres.isNotEmpty() || query.excludedGenres.isNotEmpty()) {
+            val allowed = if (state.value.draft.television == query.television && state.value.genres.isNotEmpty()) state.value.genres
+                else repository.genres(query.television, settings.settings.first().language)
+            require(allowed.map { it.id }.containsAll(query.genres + query.excludedGenres))
+        }
+        if (profileManager.activeProfileId.value == owner) edit(query)
+    }
+
     fun edit(query: DiscoveryQuery) {
         cancelPick()
         val changedType = query.television != _state.value.draft.television

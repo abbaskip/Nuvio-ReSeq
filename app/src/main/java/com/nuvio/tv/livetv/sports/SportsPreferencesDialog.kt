@@ -16,7 +16,7 @@ import com.nuvio.tv.livetv.ui.LiveText
 internal fun ChooseSportsDialog(viewModel: SportsViewModel, onTeams: () -> Unit, calendarOptions: (@Composable () -> Unit)? = null, onClose: () -> Unit) {
     var geminiSetup by rememberSaveable { mutableStateOf(false) }
     if (geminiSetup) {
-        SportsGeminiKeyDialog(viewModel.gemini, onClose)
+        SportsGeminiKeyDialog(viewModel.gemini.account, onClose)
         return
     }
     val settings by viewModel.settings.collectAsStateWithLifecycle()

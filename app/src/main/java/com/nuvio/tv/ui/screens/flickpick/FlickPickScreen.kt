@@ -162,6 +162,9 @@ internal fun FlickPickScreen(
                         FilterTile(stringResource(R.string.flick_pick_list),
                             listTitle ?: stringResource(if (state.libraryLoaded) R.string.flick_pick_choose_list else R.string.flick_pick_loading_lists),
                             Icons.Default.List, Modifier.fillMaxWidth(), selected = listTitle != null) { picker = Picker.LIST }
+                        if (canPlay && !state.busy) key(state.selectedList, state.maximumRating) {
+                            RankedFlickPick(viewModel)
+                        }
                         if (state.ratingSystem != null) {
                             FilterTile(ratingTitle, state.maximumRating ?: anyRating, Icons.Default.Star,
                                 Modifier.fillMaxWidth(), selected = state.maximumRating != null) { picker = Picker.AGE }

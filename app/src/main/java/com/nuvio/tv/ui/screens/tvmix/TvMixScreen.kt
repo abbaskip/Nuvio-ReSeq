@@ -155,7 +155,9 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
     onPlay: (TvMixSelection) -> Unit, onBack: () -> Unit) {
     val mixes by viewModel.mixes.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val mix = mixes.firstOrNull { it.id == id }
+    val fromCatalog = id.startsWith("session-")
+    val temporary = viewModel.temporaryMix(id)
+    val mix = temporary ?: mixes.firstOrNull { it.id == id }
     var managing by remember(id) { mutableStateOf(manageOnOpen) }
     var modePicker by remember(id) { mutableStateOf(false) }
     var modeShow by remember(id) { mutableStateOf<TvMixShow?>(null) }
@@ -199,9 +201,9 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
                 Text(mix?.name ?: "TV Mix", style = MaterialTheme.typography.headlineMedium, color = colors.TextPrimary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            MixButton("Manage mix", Icons.Default.Settings, modifier = Modifier.focusRequester(manageFocusRequester),
+            if (!fromCatalog) MixButton("Manage mix", Icons.Default.Settings, modifier = Modifier.focusRequester(manageFocusRequester),
                 enabled = mix != null) { managing = true }
-            MixButton("Back", null, onClick = leave)
+            MixButton("Back", null, modifier = if (fromCatalog) Modifier.focusRequester(manageFocusRequester) else Modifier, onClick = leave)
         }
         LazyColumn(
             Modifier.weight(1f),
@@ -246,7 +248,7 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
                             MixButton(if (state.continuePrompt) "Yes" else "Play", Icons.Default.PlayArrow,
                                 modifier = Modifier.focusRequester(focus), primary = true,
                                 enabled = selection != null && !state.loading) { viewModel.play()?.let(onPlay) }
-                            MixButton("Remix", Icons.Default.Shuffle, enabled = !state.loading, onClick = viewModel::remix)
+                            MixButton("Remix", Icons.Default.Shuffle, enabled = !state.loading && (!fromCatalog || temporary != null), onClick = viewModel::remix)
                             if (state.continuePrompt) MixButton("No", null, onClick = leave)
                         }
                     }
@@ -259,14 +261,14 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
                         color = colors.MutedAccent, style = MaterialTheme.typography.labelMedium)
                 }
             }
-            if (mix?.shows.isNullOrEmpty()) {
+            if (mix?.shows.isNullOrEmpty() && !fromCatalog) {
                 item { Text("Long-press a TV show anywhere in Nuvio and choose Add to mix.", color = colors.TextSecondary) }
             } else item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     items(mix?.shows.orEmpty(), key = { it.id }) { show ->
                         Column(Modifier.width(124.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Card(onClick = { if (managing) remove = show }, onLongClick = { remove = show }) {
+                            Card(onClick = { if (managing) remove = show }, onLongClick = { if (temporary == null) remove = show }) {
                                 Box(Modifier.size(124.dp, 186.dp)) {
                                     MonochromePosterPlaceholder(contentDescription = show.name)
                                     AsyncImage(model = show.poster, contentDescription = show.name,

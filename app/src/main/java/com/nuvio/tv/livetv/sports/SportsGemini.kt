@@ -1,6 +1,8 @@
 package com.nuvio.tv.livetv.sports
 
 import android.content.Context
+import com.nuvio.tv.core.gemini.GeminiAccount
+import com.nuvio.tv.core.gemini.GeminiTransport
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.profile.ProfileScopedCredentialStore
 import com.nuvio.tv.core.profile.ProtectedProfilePreferences
@@ -13,15 +15,10 @@ import dagger.multibindings.IntoSet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.io.File
 import com.nuvio.tv.livetv.model.EpgProgram
 import java.time.Instant
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -60,8 +57,13 @@ object SportsGeminiModule {
 }
 
 @Singleton
-class SportsGemini @Inject constructor(private val credentials: SportsGeminiCredentials, private val profiles: ProfileManager,
-    @ApplicationContext context: Context) {
+class SportsGemini @Inject constructor(
+    val account: GeminiAccount,
+    private val transport: GeminiTransport,
+    private val credentials: SportsGeminiCredentials,
+    private val profiles: ProfileManager,
+    @ApplicationContext context: Context
+) {
     private val guideCache = GeminiGuideCache(SportsDiskCache.directory(context.filesDir, context.cacheDir),
         usageDir = File(context.filesDir, "sports"))
     internal fun session(): Pair<Int, String?> {
@@ -71,13 +73,8 @@ class SportsGemini @Inject constructor(private val credentials: SportsGeminiCred
         } }.getOrNull()
     }
     internal val sessions = kotlinx.coroutines.flow.combine(profiles.activeProfileId, credentials.changes) { _, _ -> session() }
-    private val http = OkHttpClient.Builder().callTimeout(45, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS)
-        .followRedirects(false).retryOnConnectionFailure(false).build()
-    fun configured(): Boolean = !runCatching { credentials.read(profiles.activeProfileId.value) }.getOrNull().isNullOrBlank()
-    suspend fun save(key: String?) {
-        val profile = profiles.activeProfileId.value
-        withContext(Dispatchers.IO) { credentials.save(profile, key) }
-    }
+    fun configured() = account.configured()
+    suspend fun save(key: String?) = account.save(key)
 
     /** Local-first background assistance. No Search grounding, stream URLs, or account history. */
     internal suspend fun verifyProgramme(event: SportsEvent, programme: EpgProgram, expected: Pair<Int, String?> = session()): GuideMatchDecision? = withContext(Dispatchers.IO) {
@@ -140,23 +137,9 @@ class SportsGemini @Inject constructor(private val credentials: SportsGeminiCred
         if (profile != profiles.activeProfileId.value || key != credentials.read(profile)) throw IOException("The active profile or key changed.")
         GeminiSportsAnswer.html(raw)
     }
-    private suspend fun request(payload: JsonObject, key: String): String {
-        val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent")
-            .header("x-goog-api-key", key).post(payload.toString().toRequestBody("application/json".toMediaType())).build()
-        return http.newCall(request).consumeSportsResponse { response ->
-            if (response.code == 429) {
-                val details = response.peekBody(16_384).use { it.string() }
-                guideCache.pause(GeminiGuideCache.quotaPause(response.header("Retry-After"), System.currentTimeMillis(), details))
-            }
-            if (!response.isSuccessful) throw IOException(when (response.code) {
-                400, 401, 403 -> "Gemini rejected this key or account access. Check Google AI Studio."
-                404 -> "This Gemini model is unavailable for this account."
-                429 -> "Gemini quota is unavailable. No automatic retry was made."
-                else -> "Gemini lookup failed (HTTP ${response.code})."
-            })
-            response.body?.string() ?: throw IOException("Gemini returned no answer.")
-        }
+    private suspend fun request(payload: JsonObject, key: String) = transport.request(payload, key) { response ->
+        val details = response.peekBody(16_384).use { it.string() }
+        guideCache.pause(GeminiGuideCache.quotaPause(response.header("Retry-After"), System.currentTimeMillis(), details))
     }
 
 }

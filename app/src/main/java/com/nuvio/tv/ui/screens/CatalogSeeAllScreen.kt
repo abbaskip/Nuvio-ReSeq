@@ -82,6 +82,7 @@ fun CatalogSeeAllScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     posterOptionsViewModel: com.nuvio.tv.ui.components.posteroptions.PosterOptionsViewModel = hiltViewModel(),
     onNavigateToDetail: (String, String, String) -> Unit,
+    onCatalogMix: ((String, List<MetaPreview>) -> Unit)? = null,
     onBackPress: () -> Unit
 ) {
     val posterOptionsController = searchViewModel?.posterOptions ?: posterOptionsViewModel.controller
@@ -210,10 +211,14 @@ fun CatalogSeeAllScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
+                modifier = Modifier.weight(1f),
                 text = catalogRow?.catalogName ?: stringResource(R.string.catalog_see_all_title_fallback),
                 style = MaterialTheme.typography.headlineLarge,
                 color = NuvioTheme.colors.TextPrimary
             )
+            if (catalogRow != null && onCatalogMix != null) {
+                com.nuvio.tv.ui.screens.tvmix.CatalogMixAction(catalogRow.catalogName, catalogRow.items, onCatalogMix)
+            }
         }
 
         if (uiState.catalogAddonNameEnabled) {

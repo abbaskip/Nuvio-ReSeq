@@ -69,6 +69,36 @@ class TvMixViewModelTest {
     }
     @After fun teardown() { vm.viewModelScope.cancel(); Dispatchers.resetMain() }
 
+    @Test fun catalogMixIsTemporaryAndContinuesThroughNormalPlayback() = runTest(dispatcher) {
+        val series = mix.preview().copy(id = "tt123", type = ContentType.SERIES, name = "Example", sourceAddonBaseUrl = "https://example.invalid")
+        val id = vm.prepareCatalogMix("Addon sitcoms", listOf(series, series, series.copy(type = ContentType.MOVIE)))!!
+        vm.open(id)
+        runCurrent()
+        assertEquals(listOf("tt123"), vm.temporaryMix(id)!!.shows.map { it.id })
+        val selection = vm.play()!!
+        assertEquals(id, session.playing.value!!.mixId)
+        vm.completed(true)
+        runCurrent()
+        assertTrue(vm.state.value.autoStart)
+        assertNotEquals(selection.key, vm.state.value.selection!!.key)
+        assertEquals(listOf(mix), saved.value)
+        vm.open("mix")
+        runCurrent()
+        assertNull(vm.temporaryMix(id))
+        assertNotNull(vm.state.value.selection)
+    }
+
+    @Test fun catalogMixCannotSurviveAnOwnerChange() = runTest(dispatcher) {
+        val id = vm.prepareCatalogMix("Catalog", listOf(mix.preview().copy(type = ContentType.SERIES)))!!
+        vm.open(id)
+        runCurrent()
+        profile.value = 2
+        assertNull(vm.temporaryMix(id))
+        runCurrent()
+        assertNull(vm.state.value.mixId)
+        assertNull(session.playing.value)
+    }
+
     private fun prepareOrdered() {
         saved.value = listOf(mix.withDefault(TvMixPlayMode.IN_ORDER))
         coEvery { store.updateShow(1, "mix", "tt123", any()) } coAnswers {

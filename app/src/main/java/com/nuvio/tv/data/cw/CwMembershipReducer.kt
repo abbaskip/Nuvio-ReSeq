@@ -331,16 +331,24 @@ object CwMembershipReducer {
     /** Removing a pause acknowledges that playback event, never its older completed history. */
     fun removePause(state: CwProjection, event: WatchProgress): CwProjection {
         val member = state.members[event.contentId]
-        val raw = member?.progress
         val eventKey = event.pauseEventKey()
-        val matches = raw?.hasRemovableEpisodePause() == true && raw.source == event.source &&
-            raw.lastWatched == event.lastWatched && ((eventKey != null && raw.pauseEventKey() == eventKey) || (event.tvdbContext != null &&
-                member.inProgress?.tvdbContext == event.tvdbContext) ||
-                (member.inProgress?.videoId == event.videoId && member.inProgress.season == event.season &&
-                    member.inProgress.episode == event.episode))
-        val keys = setOfNotNull(eventKey, raw?.takeIf { matches }?.pauseEventKey())
+        fun matches(candidate: CwMember?): Boolean {
+            val raw = candidate?.progress
+            val card = candidate?.inProgress
+            val sameCard = card != null && card.lastWatched == event.lastWatched &&
+                ((event.tvdbContext != null && card.tvdbContext == event.tvdbContext) ||
+                    (card.videoId == event.videoId && card.season == event.season && card.episode == event.episode))
+            if (raw == null) return sameCard
+            return raw.hasRemovableEpisodePause() && raw.source == event.source && raw.lastWatched == event.lastWatched &&
+                ((eventKey != null && raw.pauseEventKey() == eventKey) || sameCard)
+        }
+        val shown = state.presentedMembers ?: state.members
+        val visible = shown[event.contentId]
+        val keys = setOfNotNull(eventKey, member?.takeIf(::matches)?.progress?.pauseEventKey(),
+            visible?.takeIf(::matches)?.progress?.pauseEventKey())
         return state.copy(epoch = state.epoch + 1, revision = state.revision + 1,
-            members = if (matches) state.members - event.contentId else state.members,
+            members = if (matches(member)) state.members - event.contentId else state.members,
+            presentedMembers = if (matches(visible)) shown - event.contentId else shown,
             ignoredProgress = state.ignoredProgress + keys.associateWith { event.lastWatched })
     }
 

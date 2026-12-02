@@ -8,6 +8,7 @@ import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.StartupSyncPreferences
 import com.nuvio.tv.data.local.effectivePluginProfileId
 import com.nuvio.tv.data.local.WatchProgressPreferences
+import com.nuvio.tv.data.local.WatchProgressSource
 import com.nuvio.tv.data.repository.AddonRepositoryImpl
 import com.nuvio.tv.data.repository.LibraryRepositoryImpl
 import com.nuvio.tv.data.repository.WatchProgressRepositoryImpl
@@ -309,15 +310,18 @@ class StartupSyncService @Inject constructor(
                 "plugins" -> enqueuePluginSync()
                 "library" -> pullNuvioLibrary(profileId)
                 "watch_progress" -> {
-                    syncWatchProgressDelta(
+                    syncWatchProgressRemote(
                         profileId = profileId,
                         pushUnsynced = false,
+                        useSnapshot = false,
                         failureMessage = "Realtime watch progress pull failed"
                     )
                 }
                 "watched_items" -> {
                     if (watchProgressSyncService.shouldUseSupabaseWatchProgressSync(profileId)) {
-                        pullWatchedItemsDelta(profileId = profileId, pushUnsynced = false)
+                        if (pullWatchedItemsDelta(profileId = profileId, pushUnsynced = false)) {
+                            cwEnrichmentCache.repository.refreshFromStoredProgress(profileId, WatchProgressSource.NUVIO_SYNC.name)
+                        }
                     } else {
                         watchProgressRepository.hasCompletedInitialWatchedItemsPull = true
                     }
@@ -390,7 +394,7 @@ class StartupSyncService @Inject constructor(
             val profileId = profileManager.activeProfileId.value
             Log.d(TAG, "Activity sync started profile=$profileId reason=$reason")
             val succeeded = coroutineScope {
-                val watchState = async { pullPeriodicWatchState() }
+                val watchState = async { refreshWatchState(profileId) }
                 val library = async { pullPeriodicLibrary() }
                 watchState.await() && library.await()
             }
@@ -405,10 +409,12 @@ class StartupSyncService @Inject constructor(
         return true
     }
 
-    private suspend fun pullPeriodicWatchState(): Boolean {
-        if (authManager.authState.value !is AuthState.FullAccount) return false
-
-        val profileId = profileManager.activeProfileId.value
+    suspend fun refreshWatchState(profileId: Int): Boolean {
+        if (profileManager.activeProfileId.value != profileId) return false
+        if (authManager.authState.value !is AuthState.FullAccount) {
+            cwEnrichmentCache.repository.refreshFromStoredProgress(profileId, WatchProgressSource.NUVIO_SYNC.name)
+            return true
+        }
         val shouldUseSupabaseWatchProgressSync = watchProgressSyncService.shouldUseSupabaseWatchProgressSync(profileId)
         Log.d(
             TAG,
@@ -416,13 +422,7 @@ class StartupSyncService @Inject constructor(
         )
 
         if (shouldUseSupabaseWatchProgressSync) {
-            val watchedItemsSucceeded = pullWatchedItemsDelta(profileId)
-            val watchProgressSucceeded = syncWatchProgressDelta(
-                profileId = profileId,
-                pushUnsynced = true,
-                failureMessage = "Periodic watch progress pull failed"
-            ).isSuccess
-            return watchedItemsSucceeded && watchProgressSucceeded
+            return pullNuvioWatchState(profileId, useSnapshot = false, "Periodic watch progress pull failed")
         } else {
             watchProgressRepository.hasCompletedInitialPull = true
             watchProgressRepository.hasCompletedInitialWatchedItemsPull = true
@@ -565,15 +565,7 @@ class StartupSyncService @Inject constructor(
                     "Watch progress sync: shouldUseSupabaseWatchProgressSync=$shouldUseSupabaseWatchProgressSync"
                 )
                 if (shouldUseSupabaseWatchProgressSync) {
-                    // Watched items and progress live in separate stores, so they pull side by side.
-                    coroutineScope {
-                        launch { pullWatchedItemsSnapshot(profileId) }
-                        syncWatchProgressSnapshot(
-                            profileId = profileId,
-                            pushUnsynced = true,
-                            failureMessage = "Failed to sync watch progress, continuing"
-                        )
-                    }
+                    pullNuvioWatchState(profileId, useSnapshot = true, "Failed to sync watch progress, continuing")
                 } else {
                     watchProgressRepository.hasCompletedInitialPull = true
                     watchProgressRepository.hasCompletedInitialWatchedItemsPull = true
@@ -609,14 +601,7 @@ class StartupSyncService @Inject constructor(
                     "Warm watch progress sync: shouldUseSupabaseWatchProgressSync=$shouldUseSupabaseWatchProgressSync"
                 )
                 if (shouldUseSupabaseWatchProgressSync) {
-                    coroutineScope {
-                        launch { pullWatchedItemsDelta(profileId) }
-                        syncWatchProgressDelta(
-                            profileId = profileId,
-                            pushUnsynced = true,
-                            failureMessage = "Failed to sync warm watch progress, continuing"
-                        )
-                    }
+                    pullNuvioWatchState(profileId, useSnapshot = false, "Failed to sync warm watch progress, continuing")
                 } else {
                     watchProgressRepository.hasCompletedInitialPull = true
                     watchProgressRepository.hasCompletedInitialWatchedItemsPull = true
@@ -867,8 +852,8 @@ class StartupSyncService @Inject constructor(
         }
     }
 
-    private suspend fun pullWatchedItemsSnapshot(profileId: Int) {
-        try {
+    private suspend fun pullWatchedItemsSnapshot(profileId: Int): Boolean {
+        return try {
             Log.d(TAG, "Starting watched items snapshot sync for profile $profileId")
             val watchedItemsResult = watchedItemsSyncService.syncSnapshotFromRemote(profileId).getOrElse { throw it }
             watchProgressRepository.hasCompletedInitialWatchedItemsPull = true
@@ -880,35 +865,21 @@ class StartupSyncService @Inject constructor(
                 Log.d(TAG, "Detected unsynced watched items after snapshot, pushing to remote")
                 watchedItemsSyncService.pushToRemote(profileId)
             }
+            true
         } catch (e: Exception) {
             Log.e(TAG, "Failed to pull watched items snapshot, continuing with other syncs", e)
+            false
         }
     }
 
-    private suspend fun syncWatchProgressDelta(
-        profileId: Int,
-        pushUnsynced: Boolean,
-        failureMessage: String
-    ): Result<Unit> {
-        return syncWatchProgressRemote(
-            profileId = profileId,
-            pushUnsynced = pushUnsynced,
-            failureMessage = failureMessage,
-            useSnapshot = false
-        )
-    }
-
-    private suspend fun syncWatchProgressSnapshot(
-        profileId: Int,
-        pushUnsynced: Boolean,
-        failureMessage: String
-    ): Result<Unit> {
-        return syncWatchProgressRemote(
-            profileId = profileId,
-            pushUnsynced = pushUnsynced,
-            failureMessage = failureMessage,
-            useSnapshot = true
-        )
+    private suspend fun pullNuvioWatchState(profileId: Int, useSnapshot: Boolean, failureMessage: String): Boolean {
+        // Playback deletion and publication both consult watched history. Commit it first.
+        val watched = if (useSnapshot) pullWatchedItemsSnapshot(profileId) else pullWatchedItemsDelta(profileId)
+        val playback = syncWatchProgressRemote(profileId, pushUnsynced = true, failureMessage, useSnapshot)
+        if (watched && playback.isFailure) {
+            cwEnrichmentCache.repository.refreshFromStoredProgress(profileId, WatchProgressSource.NUVIO_SYNC.name)
+        }
+        return watched && playback.isSuccess
     }
 
     private suspend fun syncWatchProgressRemote(
@@ -934,7 +905,7 @@ class StartupSyncService @Inject constructor(
                 val supported = watchProgressPreferences.getAllRawEntries(profileId).values.mapTo(mutableSetOf()) { it.contentId }
                 cwEnrichmentCache.repository.pruneAfterSync(cwLease, supported)
             }
-            cwEnrichmentCache.repository.refreshProjection()
+            cwEnrichmentCache.repository.refreshFromStoredProgress(profileId, WatchProgressSource.NUVIO_SYNC.name)
             if (pushUnsynced && syncResult.preservedLocalItems) {
                 Log.d(TAG, "Detected unsynced watch progress, pushing to remote")
                 watchProgressSyncService.pushToRemote(profileId)

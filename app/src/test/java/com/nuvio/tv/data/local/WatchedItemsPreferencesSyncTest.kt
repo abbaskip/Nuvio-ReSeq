@@ -18,6 +18,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WatchedItemsPreferencesSyncTest {
+    @Test fun `cloud echoes retain verified episode IDs for exactly the same watch`() = runTest {
+        for (snapshot in listOf(false, true)) {
+            val prefs = harness().preferences
+            val remote = item("show", 200L)
+            val linked = remote.copy(tvdbEpisodeId = 77, tvdbEpisodeIds = listOf(77))
+            prefs.markAsWatched(linked, 1)
+            suspend fun pull(row: WatchedItem) {
+                if (snapshot) prefs.replaceWithRemoteItems(listOf(row), profileId = 1)
+                else prefs.applyRemoteChanges(listOf(row), emptyList(), profileId = 1)
+            }
+            pull(remote)
+            assertEquals(linked, prefs.getAllItems(1).single())
+            val newer = remote.copy(watchedAt = 300L)
+            pull(newer)
+            assertEquals(newer, prefs.getAllItems(1).single())
+        }
+    }
     @Test
     fun `snapshot is authoritative for non-pending items`() = runTest {
         val harness = harness()

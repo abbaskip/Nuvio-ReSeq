@@ -17,6 +17,7 @@ import com.nuvio.tv.data.local.TraktSettingsDataStore
 import com.nuvio.tv.data.local.WatchProgressSource
 import com.nuvio.tv.data.local.WatchProgressPreferences
 import com.nuvio.tv.data.local.WatchedItemsPreferences
+import com.nuvio.tv.data.local.latestProgressPerContent
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.mediaserver.ServerWatchMark
 import com.nuvio.tv.data.mediaserver.ServerWatched
@@ -566,9 +567,11 @@ class WatchProgressRepositoryImpl @Inject constructor(
                         if (needsMetadata.isNotEmpty()) hydrateMetadata(needsMetadata, profileId)
                     }
                 } else {
-                    combine(watchProgressPreferences.observeAllProgress(profileId),
-                        tvdbTracking?.observeSelectedSeries(profileId) ?: flowOf(emptySet<Long>())) { items, selectedSeries ->
-                        items.filter { it.tvdbContext == null || it.tvdbContext.seriesId in selectedSeries }
+                    combine(watchProgressPreferences.observeAllRawProgress(profileId), ignoredPauses(profileId, null),
+                        tvdbTracking?.observeSelectedSeries(profileId) ?: flowOf(emptySet<Long>())) { items, ignored, selectedSeries ->
+                        latestProgressPerContent(items.filter {
+                            (it.tvdbContext == null || it.tvdbContext.seriesId in selectedSeries) && !it.isRemovedCwPause(ignored)
+                        })
                     }
                         .onEach { items ->
                             val needsArtwork = items.filter { progress ->
@@ -582,7 +585,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
                             }
                         }
                 }
-                combine(rows, ignoredPauses(profileId, provider)) { items, ignored ->
+                if (provider == null) rows else combine(rows, ignoredPauses(profileId, provider)) { items, ignored ->
                     items.filterNot { it.isRemovedCwPause(ignored) }
                 }
             }, profileId)
@@ -711,7 +714,7 @@ class WatchProgressRepositoryImpl @Inject constructor(
                     // A completed row and a new pause can share coordinates. Keep both
                     // events until the selected-order projection resolves their precedence.
                     (episodes.values + all).distinct()
-                } else flowOf(emptyList())
+                } else nuvioEpisodeHistory(contentId, profileId)
             val remote = withWatchEvents(remoteRows, profileId)
             val revoked = ignoredPauses(profileId, provider)
             val local = if (provider == null) watchProgressPreferences.observeEpisodeRecords(contentId, profileId)
@@ -756,8 +759,16 @@ class WatchProgressRepositoryImpl @Inject constructor(
                         merged
                     }.distinctUntilChanged()
                 } else {
-                    combine(watchProgressPreferences.getAllEpisodeProgress(contentId, profileId), ignoredPauses(profileId, null)) { rows, ignored ->
-                        rows.filterValues { !it.isRemovedCwPause(ignored) }
+                    combine(watchProgressPreferences.getAllEpisodeProgress(contentId, profileId),
+                        nuvioEpisodeHistory(contentId, profileId), ignoredPauses(profileId, null)) { rows, history, ignored ->
+                        val merged = rows.filterValues { !it.isRemovedCwPause(ignored) }.toMutableMap()
+                        for (completion in history) {
+                            val key = requireNotNull(completion.season) to requireNotNull(completion.episode)
+                            val previous = merged[key]
+                            if (previous == null || previous.lastWatched < completion.lastWatched ||
+                                (previous.lastWatched == completion.lastWatched && !previous.isCompleted())) merged[key] = completion
+                        }
+                        merged
                     }
                 }
             }
@@ -822,6 +833,13 @@ class WatchProgressRepositoryImpl @Inject constructor(
     private fun WatchedItem.toNextUpSeed() = WatchProgress(contentId, contentType, title, null, null, null,
         contentId, season, episode, null, 1L, 1L, watchedAt, progressPercent = 100f,
         tvdbEpisodeId = tvdbEpisodeId, tvdbEpisodeIds = tvdbEpisodeIds)
+
+    private fun nuvioEpisodeHistory(contentId: String, profileId: Int) =
+        watchedItemsPreferences.observeAllItems(profileId).map { rows ->
+            rows.filter { it.contentId == contentId && it.season != null && it.episode != null }
+                .map { item -> item.toNextUpSeed().copy(source = WatchProgress.SOURCE_NUVIO_WATCHED,
+                    videoId = "${item.contentId}:${item.season}:${item.episode}") }
+        }.distinctUntilChanged()
 
     private fun isMalformedNextUpSeedContentId(contentId: String?): Boolean {
         val trimmed = contentId?.trim().orEmpty()

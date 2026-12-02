@@ -289,7 +289,7 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
                     (channel != null && live.playCatchup(channel, replay.program)).also { if (it) playing = true }
                 }, com.nuvio.tv.ui.components.LocalQueueDestination provides remoteQueue) { content() }
             }
-            MobileNativeBar(routing)
+            MobileNativeBar(routing, live)
             MobileCastBar(cast, castState, sources = { video -> tab = Tab.HOME; cast.requestedSources.value = video },
                 channels = { tab = Tab.GUIDE })
             if (!tablet && !inVodPlayer && !tab.isLiveSection) tabs()

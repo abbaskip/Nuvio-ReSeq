@@ -6,7 +6,7 @@ import java.io.OutputStream
 import java.security.MessageDigest
 import java.util.UUID
 
-internal const val CONNECT_MAJOR = 2
+internal const val CONNECT_MAJOR = 3
 internal const val PAIRING_TIMEOUT_MS = 90_000
 
 @Serializable
@@ -26,7 +26,7 @@ internal object ConnectPairing {
     private fun validNonce(value: String) = runCatching { UUID.fromString(value).toString() }.getOrNull() == value
     private fun fresh() = UUID.randomUUID().toString()
     private fun eligibility(d: ConnectIdentity, role: String, phone: String, tv: String, a: String, b: String = "") =
-        digest("reseq-connect-v2", role, d.issuer, d.subject, d.profile, phone, tv, a, b)
+        digest("reseq-connect-v3", role, d.issuer, d.email, d.subject, d.profile, phone, tv, a, b)
     private fun code(scope: String) = digest("compare both screens", scope).take(12).uppercase().chunked(4).joinToString(" ")
 
     private inline fun <reified T> read(input: InputStream): T = ConnectFrames.json.decodeFromString(ConnectFrames.read(input))

@@ -41,7 +41,7 @@ class PhoneCastControlsTest {
             compose.onNodeWithContentDescription("Connect").assertIsDisplayed().assertHasClickAction()
         }
         compose.onNodeWithContentDescription("Connect").performClick()
-        compose.onNodeWithText("Google Cast…").assertIsDisplayed().assertHasClickAction()
+        compose.onNodeWithText("Cast with Chromecast").assertIsDisplayed().assertHasClickAction()
         compose.onNodeWithText("ReSeq TV control is unavailable", substring = true).assertIsDisplayed()
         compose.runOnIdle { org.junit.Assert.assertNull(compose.activity.casting.state.value.device) }
     }

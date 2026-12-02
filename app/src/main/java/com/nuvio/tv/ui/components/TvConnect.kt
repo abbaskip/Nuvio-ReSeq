@@ -51,14 +51,15 @@ internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewMod
 }
 
 @Composable
-internal fun LiveConnectControls(key: String?, name: String?, playing: Boolean, stop: () -> Unit, toggle: () -> Unit,
+internal fun LiveConnectControls(key: String?, name: String?, program: String?, description: String?, playing: Boolean, stop: () -> Unit, toggle: () -> Unit,
     vm: ConnectViewModel = hiltViewModel()) {
     if (key == null) return
     val instance = remember(key) { java.util.UUID.randomUUID().toString() }
     val stopNow by rememberUpdatedState(stop)
     val toggleNow by rememberUpdatedState(toggle)
     DisposableEffect(instance) { onDispose { vm.player.leaveLive(instance) } }
-    LaunchedEffect(instance, name, playing) { vm.player.live(instance, name.orEmpty(), playing, { stopNow() }, { toggleNow() }) }
+    LaunchedEffect(instance, name, program, description, playing) { vm.player.live(instance, name.orEmpty(),
+        RemoteRow(instance, (program ?: name).orEmpty().take(300), null, null, listOfNotNull(name, description).joinToString(" · ").take(600), connectChannelKey(key)), playing, { stopNow() }, { toggleNow() }) }
 }
 
 @Composable
@@ -68,10 +69,9 @@ internal fun ConnectPairDialog(enrollment: ConnectEnrollment, device: String) {
     AlertDialog(onDismissRequest = { enrollment.decide(prompt, false) },
         title = { Text("Pair with this $device?") },
         text = { androidx.compose.foundation.layout.Column {
-            Text("Check that both screens show this code.")
-            Text(prompt.code, style = MaterialTheme.typography.headlineMedium)
+            Text("Allow this phone to control playback and the queue on this profile?")
         } },
-        confirmButton = { TextButton(onClick = { enrollment.decide(prompt, true) }) { Text("Codes match · Pair") } },
+        confirmButton = { TextButton(onClick = { enrollment.decide(prompt, true) }) { Text("Allow phone") } },
         dismissButton = { TextButton(onClick = { enrollment.decide(prompt, false) }) { Text("Cancel") } })
 }
 

@@ -16,11 +16,11 @@ class QueuePlayerTransport @Inject constructor() {
     @Volatile private var active: WeakReference<PlayerRuntimeController>? = null
     internal val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1,
         onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
-    private data class Live(val id: String, val name: String, val playing: Boolean, val stop: () -> Unit, val toggle: () -> Unit)
+    private data class Live(val id: String, val name: String, val row: com.nuvio.tv.core.playbackqueue.RemoteRow, val playing: Boolean, val stop: () -> Unit, val toggle: () -> Unit)
     @Volatile private var live: Live? = null
     internal fun bind(controller: PlayerRuntimeController) { live = null; active = WeakReference(controller); changes.tryEmit(Unit) }
-    internal fun live(id: String, name: String, playing: Boolean, stop: () -> Unit, toggle: () -> Unit) {
-        live = Live(id, name, playing, stop, toggle)
+    internal fun live(id: String, name: String, row: com.nuvio.tv.core.playbackqueue.RemoteRow, playing: Boolean, stop: () -> Unit, toggle: () -> Unit) {
+        live = Live(id, name, row, playing, stop, toggle)
         changes.tryEmit(Unit)
     }
     internal fun leaveLive(id: String) { if (live?.id == id) { live = null; changes.tryEmit(Unit) } }
@@ -45,6 +45,7 @@ class QueuePlayerTransport @Inject constructor() {
             return true
         }
         override fun liveInstance() = live?.id
+        override fun liveRow() = live?.row
         override fun liveTitle() = live?.name
         override fun sample(instance: String?): RemotePlayback {
             live?.takeIf { it.id == instance }?.let { return RemotePlayback(playing = it.playing, live = true, canPause = true) }

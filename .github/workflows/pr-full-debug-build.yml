@@ -42,8 +42,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git merge-base --is-ancestor 6ee3f33213854b4cd115ac57ba9822cf3671c6b4 HEAD
-          git merge-base --is-ancestor 2f2fb0f81ce089b70952eee8089dbae07c16d60d HEAD
+          git merge-base --is-ancestor c2c7ec46f HEAD
+          git merge-base --is-ancestor 8a824d104 HEAD
           gh release download '${{ matrix.tag }}' --pattern '${{ matrix.reference }}' --dir build/reference
           echo '${{ matrix.digest }}  build/reference/${{ matrix.reference }}' | sha256sum -c -
       - name: Build production APKs with the existing app registrations
@@ -127,7 +127,7 @@ jobs:
           retention-days: 14
       - name: Run focused regressions after providing the installable file
         run: |
-          ./gradlew :app:${{ matrix.unit }} --tests 'com.nuvio.tv.core.playbackqueue.*' --tests '*QueueNzbFileTest' --tests '*GeminiDiscoveryTest' --tests '*FlickPickViewModelTest' --tests '*TvMixViewModelTest' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
+          ./gradlew :app:${{ matrix.unit }} --tests 'com.nuvio.tv.core.playbackqueue.*' --tests '*QueueNzbFileTest' --tests '*GeminiDiscoveryTest' --tests '*DiscoveryRepositoryTest' --tests '*DriveProviderKeyRoundTripTest' --tests '*FlickPickViewModelTest' --tests '*TvMixViewModelTest' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
 
   tv-instrumentation:
     if: github.ref == 'refs/heads/testing/connect-discovery'
@@ -156,4 +156,4 @@ jobs:
             adb -s emulator-5554 install -r -t app/build/intermediates/apk/full/debug/app-full-x86-debug.apk
             adb -s emulator-5554 install -r -t app/build/intermediates/apk/androidTest/full/debug/app-full-debug-androidTest.apk
             adb -s emulator-5554 shell am instrument -w -e class com.nuvio.tv.ui.screens.library.PlaybackQueueTvTest,com.nuvio.tv.ui.screens.tvmix.CatalogDiscoveryTvTest io.github.abbaskip.nuvioreseq.iptvdebug.test/androidx.test.runner.AndroidJUnitRunner | tee build/connect-tv-tests.txt
-            grep -Fx 'OK (5 tests)' build/connect-tv-tests.txt
+            grep -Fx 'OK (7 tests)' build/connect-tv-tests.txt

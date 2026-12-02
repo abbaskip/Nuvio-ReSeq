@@ -275,7 +275,7 @@ fun OnDemandHomeScreen(
             }
         }
     }
-    val onCatalogLongPress: (MetaPreview, String) -> Unit = { card, _ -> longPress(card) }
+    val onCatalogLongPress: (MetaPreview, String, com.nuvio.tv.ui.screens.tvmix.CatalogMixSource?) -> Unit = { card, _, _ -> longPress(card) }
 
     val trailerUrls = emptyMap<String, String>()
     val trailerAudioUrls = emptyMap<String, String>()

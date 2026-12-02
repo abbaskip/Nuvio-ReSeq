@@ -104,11 +104,8 @@ fun AdvancedDiscoverScreen(
     }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf(false) }
-    var interpreted by remember { mutableStateOf<DiscoveryQuery?>(null) }
-    if (ask) GeminiPrompt("Describe your discovery", "Replace the current filters with ones based on your request. Review them before showing results or picking a title.", "French thrillers under 100 minutes", { ask = false }) { service, question, owner ->
-        val filters = service.interpret(question, query, state.genres.associate { it.id to it.name }, owner)
-        viewModel.applyInterpretation(filters, owner)
-        interpreted = filters
+    if (ask) GeminiPrompt("Describe your discovery", "Speak or type a request to find films or series in the catalog.", "Christmas movies set in NYC in the 90s", { ask = false }) { service, question, owner ->
+        viewModel.searchSpoken(service, question, owner)
     }
     var showSave by rememberSaveable { mutableStateOf(false) }
     var focusedIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -204,8 +201,11 @@ fun AdvancedDiscoverScreen(
                         }
                     }
                     item {
-                        DiscoveryButton("In your own words", Modifier.fillMaxWidth(), onClick = { ask = true })
-                        if (interpreted == query) DiscoveryNote(query.matchSummary(state.genres.associate { it.id to it.name }))
+                        DiscoveryButton("In your own words", Modifier.fillMaxWidth(), primary = true,
+                            icon = Icons.Default.Explore, onClick = { ask = true })
+                    }
+                    item {
+                        if (state.spokenRequest != null && state.applied == query) DiscoveryNote(query.matchSummary(state.genres.associate { it.id to it.name }))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             DiscoveryButton("Shorter", Modifier.weight(1f),
                                 enabled = (query.runtimeTo.toIntOrNull() ?: 120) - 15 >= maxOf(1, query.runtimeFrom.toIntOrNull() ?: 0),
@@ -347,8 +347,8 @@ fun AdvancedDiscoverScreen(
                     }
                     state.items.getOrNull(focusedIndex)?.let { focused ->
                         val applied = state.applied
-                        if (applied != null && applied == interpreted) {
-                            DiscoveryMatchCard(focused, "Matches " + applied.matchSummary(state.genres.associate { it.id to it.name }), compact = true)
+                        if (applied != null && state.spokenRequest != null) {
+                            DiscoveryMatchCard(focused, state.reasons[focused.id] ?: "Matches " + applied.matchSummary(state.genres.associate { it.id to it.name }), compact = true)
                         } else DiscoveryTitlePreview(focused)
                     }
                     if (state.error != null) {
@@ -484,12 +484,8 @@ fun AdvancedDiscoverScreen(
 }
 
 @Composable
-private fun DiscoveryButton(label: String, modifier: Modifier = Modifier, enabled: Boolean = true,
+internal fun DiscoveryButton(label: String, modifier: Modifier = Modifier, enabled: Boolean = true,
     primary: Boolean = false, icon: ImageVector? = null, onClick: () -> Unit) {
-    if (!LocalDiscoveryControls.current) {
-        Button(onClick = onClick, modifier = modifier, enabled = enabled) { Text(label) }
-        return
-    }
     val colors = NuvioTheme.colors
     Button(onClick = onClick, modifier = modifier, enabled = enabled,
         shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),

@@ -251,7 +251,7 @@ internal class FlickPickViewModel @Inject constructor(
         return sample
     }
 
-    internal suspend fun catalogMoodSample(query: DiscoveryQuery, owner: Int): List<MetaPreview> {
+    internal suspend fun catalogMoodSample(query: DiscoveryQuery, owner: Int, suggested: List<MetaPreview>? = null): List<MetaPreview> {
         require(isCurrentProfile(owner) && !state.value.fromList && !query.television)
         val input = state.value
         val limit = input.maximumRating?.let { MovieAgeLimit(requireNotNull(input.ratingSystem), it) }
@@ -266,8 +266,8 @@ internal class FlickPickViewModel @Inject constructor(
         val seen = hashSetOf<String>()
         // Search matching catalog pages first. Bound work when much of a profile's catalog is watched.
         for (number in 1..5) {
-            val page = discovery.discover(released, language, number, maximumRating = serverLimit?.let { it.system.country to it.maximum })
-            for (movie in page.items) {
+            val page = if (suggested == null) discovery.discover(released, language, number, maximumRating = serverLimit?.let { it.system.country to it.maximum }) else null
+            for (movie in suggested ?: requireNotNull(page).items) {
                 if (!seen.add(movie.id) || movie.id in watched) continue
                 val id = movie.id.removePrefix("tmdb:").toIntOrNull() ?: continue
                 if (limit != null && !discovery.allowsMovie(id, movie.imdbId, limit)) continue
@@ -276,10 +276,19 @@ internal class FlickPickViewModel @Inject constructor(
                 sample += movie.copy(imdbId = imdb)
                 if (sample.size == MAX_CANDIDATES) break
             }
-            if (!page.hasMore || sample.size == MAX_CANDIDATES) break
+            if (page?.hasMore != true || sample.size == MAX_CANDIDATES) break
         }
         require(isCurrentProfile(owner) && !state.value.fromList && state.value.maximumRating == input.maximumRating)
         return sample
+    }
+
+    internal suspend fun suggestedMoodPicks(query: DiscoveryQuery, owner: Int,
+        suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>): List<com.nuvio.tv.core.gemini.RankedTitle> {
+        val language = settings.settings.first().language
+        val released = query.copy(dateTo = minOf(query.dateTo.ifBlank { LocalDate.now().toString() }, LocalDate.now().toString()))
+        val found = suggestions.mapNotNull { pick -> discovery.resolveSuggestedTitle(released, pick.name, pick.year, language)?.let { it to pick.reason } }
+        val reasons = found.associate { it.first.id to it.second }
+        return catalogMoodSample(released, owner, found.map { it.first }).map { com.nuvio.tv.core.gemini.RankedTitle(it, reasons.getValue(it.id)) }
     }
 
     internal fun playRanked(movie: MetaPreview, owner: Int) {

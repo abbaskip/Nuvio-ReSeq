@@ -265,7 +265,7 @@ private fun MovieNightBackdrop(modifier: Modifier) {
 }
 
 @Composable
-private fun PickMode(label: String, icon: ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun PickMode(label: String, icon: ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = modifier,
         shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),
         scale = ButtonDefaults.scale(focusedScale = 1.025f),

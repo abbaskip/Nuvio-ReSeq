@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.search
 
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,19 +46,25 @@ internal fun DiscoveryQuery.matchSummary(genreNames: Map<Int, String>): String =
 internal fun DiscoveryMatchCard(item: MetaPreview, reason: String, compact: Boolean = false) {
     val colors = NuvioTheme.colors
     val type = MaterialTheme.typography
-    Column(verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 12.dp)) {
-        Text(reason, color = colors.TextPrimary, style = if (compact) type.bodySmall else type.bodyLarge,
-            maxLines = if (compact) 2 else 4, overflow = TextOverflow.Ellipsis)
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.TintedPanel),
-            verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(if (compact) 64.dp else 112.dp).aspectRatio(2f / 3f)
+    val shape = RoundedCornerShape(if (compact) 12.dp else 18.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(colors.TintedPanel)
+        .border(1.dp, colors.MutedAccent.copy(alpha = .28f), shape)) {
+        Row(Modifier.fillMaxWidth().background(colors.MutedAccent.copy(alpha = .12f))
+            .padding(horizontal = if (compact) 10.dp else 18.dp, vertical = if (compact) 6.dp else 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Explore, contentDescription = null, modifier = Modifier.size(if (compact) 16.dp else 21.dp), tint = colors.MutedAccent)
+            Text(reason, color = colors.TextPrimary, style = if (compact) type.bodySmall else type.bodyLarge,
+                maxLines = if (compact) 2 else 4, overflow = TextOverflow.Ellipsis)
+        }
+        Row(Modifier.fillMaxWidth().padding(if (compact) 8.dp else 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(if (compact) 62.dp else 100.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp))
                 .background(colors.BackgroundElevated), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Movie, contentDescription = null, tint = colors.MutedAccent)
                 AsyncImage(model = item.poster ?: item.background, contentDescription = null,
                     contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
             }
-            Column(Modifier.weight(1f).padding(horizontal = if (compact) 10.dp else 16.dp),
-                verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 7.dp)) {
                 Text(item.name, color = colors.TextPrimary, style = if (compact) type.titleMedium else type.headlineSmall,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val details = listOfNotNull(item.releaseInfo?.takeIf(String::isNotBlank),
@@ -66,7 +74,7 @@ internal fun DiscoveryMatchCard(item: MetaPreview, reason: String, compact: Bool
                     style = type.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(item.description?.takeIf(String::isNotBlank) ?: "No synopsis available.",
                     style = if (compact) type.bodySmall else type.bodyMedium, color = colors.TextSecondary,
-                    maxLines = if (compact) 2 else 5, overflow = TextOverflow.Ellipsis)
+                    maxLines = if (compact) 3 else 5, overflow = TextOverflow.Ellipsis)
             }
         }
     }

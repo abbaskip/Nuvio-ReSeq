@@ -29,6 +29,33 @@ import com.nuvio.tv.data.remote.api.TmdbExternalIdsResponse
 import kotlinx.coroutines.CancellationException
 
 class DiscoveryRepositoryTest {
+    @Test fun newYorkChristmasDecadeFallsBackToTheExactSequelAndYear() = runTest {
+        MockWebServer().use { server ->
+            val api = Retrofit.Builder().baseUrl(server.url("/3/"))
+                .addConverterFactory(MoshiConverterFactory.create(Moshi.Builder().build())).build().create(TmdbApi::class.java)
+            val repo = DiscoveryRepository(api, "test")
+            val query = requireNotNull(com.nuvio.tv.core.gemini.holidayReleaseQuery("Christmas movies set in NYC in the 90s"))
+            assertEquals("christmas, new york city", query.keywords)
+            assertTrue(query.matchAllKeywords)
+            assertEquals("1990-01-01", query.dateFrom)
+            assertEquals("1999-12-31", query.dateTo)
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":1,"name":"christmas"}]}"""))
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":2,"name":"new york city"}]}"""))
+            server.enqueue(MockResponse().setBody("""{"results":[]}"""))
+            assertTrue(repo.discover(query, "en", 1).items.isEmpty())
+            val searches = List(3) { server.takeRequest(2, TimeUnit.SECONDS)!!.requestUrl!! }
+            assertEquals("1,2", searches.last().queryParameter("with_keywords"))
+            val title = "Home Alone 2: Lost in New York"
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":1,"title":"Home Alone","release_date":"1990-11-16"},{"id":2,"title":"Home Alone 2: Lost in New York","release_date":"2004-11-20"},{"id":772,"title":"Home Alone 2: Lost in New York","release_date":"1992-11-20","poster_path":"/cover.jpg","overview":"Kevin spends Christmas in Manhattan."}]}"""))
+            val item = requireNotNull(repo.resolveSuggestedTitle(query, title, 1992, "en"))
+            assertEquals("tmdb:772", item.id)
+            assertEquals("1992", item.releaseInfo)
+            assertEquals("Kevin spends Christmas in Manhattan.", item.description)
+            assertTrue(item.poster!!.endsWith("/cover.jpg"))
+            assertEquals(title, server.takeRequest(2, TimeUnit.SECONDS)!!.requestUrl!!.queryParameter("query"))
+        }
+    }
+
     @Test fun spokenHolidayDecadeSearchUsesCatalogTagAndReleaseDatesWithoutATitleConstraint() = runTest {
         MockWebServer().use { server ->
             val api = Retrofit.Builder().baseUrl(server.url("/3/"))

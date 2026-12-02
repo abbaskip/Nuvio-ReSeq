@@ -39,6 +39,7 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
     Column(Modifier.fillMaxSize()) {
         SectionTitle("Advanced Discover")
         LazyRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            item { Action("In your own words", selected = true) { sheet = "voice" } }
             item { Action("Filters") { sheet = "filters" } }
             item { Action("Saved searches") { sheet = "saved" } }
             item { Action(if (state.picking) "Picking…" else "Random match", onClick = vm::sendToFlickPick) }
@@ -53,19 +54,25 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
             if (state.applied == null) Action("Browse movies and shows", onClick = vm::showResults)
             else Label("No matches", Modifier.padding(8.dp))
         }
-        LazyVerticalGrid(GridCells.Adaptive(116.dp), contentPadding = PaddingValues(6.dp),
+        LazyVerticalGrid(if (state.spokenRequest == null) GridCells.Adaptive(116.dp) else GridCells.Fixed(1), contentPadding = PaddingValues(6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(state.items, key = { it.apiType + "/" + it.id }) { item ->
                 Column(Modifier.mediaPanel().combinedClickable(
                     onClick = { detail = item }, onLongClickLabel = "Title actions", onLongClick = { detail = item })) {
-                    AsyncImage(item.poster, null, Modifier.fillMaxWidth().aspectRatio(2f / 3), contentScale = ContentScale.Crop)
-                    Label(item.name, Modifier.padding(6.dp), small = true, lines = 2)
+                    if (state.spokenRequest != null && state.applied != null) {
+                        DiscoveryMatchCard(item, state.reasons[item.id] ?: "Matches " + state.applied!!.matchSummary(state.genres.associate { it.id to it.name }))
+                    } else {
+                        AsyncImage(item.poster, null, Modifier.fillMaxWidth().aspectRatio(2f / 3), contentScale = ContentScale.Crop)
+                        Label(item.name, Modifier.padding(6.dp), small = true, lines = 2)
+                    }
                 }
             }
             if (state.hasMore && !state.loading) item(span = { GridItemSpan(maxLineSpan) }) { Action("More results", onClick = vm::loadMore) }
         }
     }
     when (sheet) {
+        "voice" -> GeminiPrompt("Describe your discovery", "Speak or type a request to search the catalog.",
+            "Christmas movies set in NYC in the 90s", { sheet = null }) { service, question, owner -> vm.searchSpoken(service, question, owner) }
         "filters" -> TouchSheet({ sheet = null }) {
             Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {

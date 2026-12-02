@@ -2,7 +2,6 @@ package com.nuvio.tv.ui.screens.search
 
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.tv.material3.Button
 import androidx.tv.material3.Text
 import com.nuvio.tv.core.gemini.GeminiDiscovery
 import com.nuvio.tv.data.repository.DiscoveryException
@@ -47,19 +46,19 @@ internal fun GeminiPrompt(
     }
     NuvioDialog(title = title, subtitle = description, onDismiss = onDismiss) {
         if (!configured) {
-            Button(onClick = { keyDialog = true }) { Text("Set Gemini API key") }
+            DiscoveryButton("Set Gemini API key", primary = true, onClick = { keyDialog = true })
         } else if (busy) {
             Text("Finding a match…")
         } else {
             DiscoveryField("In your own words", question, placeholder = example) { question = it.take(500) }
-            Button(onClick = {
+            DiscoveryButton("Speak", onClick = {
                 val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                     .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 try { speech.launch(intent) }
                 catch (_: android.content.ActivityNotFoundException) { error = "Voice input is unavailable. Enter your request using the keyboard." }
-            }) { Text("Speak") }
+            })
             error?.let { Text(it) }
-            Button(enabled = question.isNotBlank(), onClick = {
+            DiscoveryButton("Ask Gemini", primary = true, enabled = question.isNotBlank(), onClick = {
                 if (!busy) {
                     busy = true
                     error = null
@@ -80,8 +79,8 @@ internal fun GeminiPrompt(
                         finally { busy = false }
                     }
                 }
-            }) { Text("Ask Gemini") }
+            })
         }
-        Button(onClick = onDismiss) { Text("Cancel") }
+        DiscoveryButton("Cancel", onClick = onDismiss)
     }
 }

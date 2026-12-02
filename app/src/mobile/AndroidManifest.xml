@@ -11,6 +11,8 @@
         </intent>
     </queries>
     <uses-feature android:name="android.software.leanback" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="true" tools:replace="android:required" />
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" tools:node="remove" />
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" tools:node="remove" />
@@ -27,6 +29,7 @@
             <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>
         <service android:name=".mobile.PhoneCastService" android:foregroundServiceType="mediaPlayback" android:exported="false" />
+        <service android:name=".mobile.ConnectNotificationService" android:foregroundServiceType="connectedDevice" android:exported="false" />
         <service android:name=".mobile.MobileDownloadService" android:foregroundServiceType="dataSync" android:exported="false" />
         <activity android:name=".MainActivity" tools:node="remove" />
         <activity android:name=".launcher.AppIconDefault" tools:node="remove" />

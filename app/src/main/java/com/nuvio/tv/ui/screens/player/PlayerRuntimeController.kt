@@ -593,6 +593,7 @@ class PlayerRuntimeController(
     internal var metaCountry: String? = null
     internal var metaFetchJob: Job? = null
     internal var nextEpisodeVideo: Video? = null
+    @Volatile internal var manualQueueNext: Pair<String?, com.nuvio.tv.core.playbackqueue.QueueMedia>? = null
     internal var nextEpisodePreloadJob: Job? = null
     internal var nextEpisodePreloadTriggered: Boolean = false
     internal var userPausedManually = false

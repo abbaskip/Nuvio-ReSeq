@@ -33,13 +33,22 @@ internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewMod
     ConnectPairDialog(receiver.enrollment, "phone")
     val live: LiveTvViewModel = hiltViewModel()
     val channelIndex = remember(live, profile) { ConnectChannelIndex() }
+    val activity = androidx.activity.compose.LocalActivity.current as? androidx.activity.ComponentActivity
     LaunchedEffect(channelIndex) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             live.displayChannels.collect { channelIndex.prepare(it) }
         }
     }
-    LifecycleResumeEffect(receiver, live, channelIndex) {
+    LifecycleResumeEffect(receiver, live, channelIndex, activity) {
         val handler = Handler(Looper.getMainLooper())
+        val navigation = activity?.let { host ->
+            TvNavigation(host, { receiver.enrollment.current()?.profile == profile.toString() && receiver.enrollment.approvalRequest.value == null }) {
+                if (nav.currentDestination?.route != Screen.Home.route && !nav.popBackStack(Screen.Home.route, false)) {
+                    nav.navigate(Screen.Home.route) { launchSingleTop = true }
+                }
+            }
+        }
+        receiver.navigation = navigation
         receiver.tuneChannel = { key ->
             val channel = channelIndex.find(live.displayChannels.value, key)
             val owner = receiver.enrollment.current()
@@ -55,7 +64,7 @@ internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewMod
             channel != null && owner != null
         }
         receiver.foreground(true)
-        onPauseOrDispose { receiver.tuneChannel = null; receiver.foreground(false) }
+        onPauseOrDispose { receiver.navigation = null; navigation?.close(); receiver.tuneChannel = null; receiver.foreground(false) }
     }
 }
 
@@ -78,7 +87,7 @@ internal fun ConnectPairDialog(enrollment: ConnectEnrollment, device: String) {
     AlertDialog(onDismissRequest = { enrollment.decide(prompt, false) },
         title = { Text("Pair with this $device?") },
         text = { androidx.compose.foundation.layout.Column {
-            Text("Allow this phone to control playback and the queue on this profile?")
+            Text("Allow this phone to navigate ReSeq and control playback and the queue on this TV profile?")
         } },
         confirmButton = { TextButton(onClick = { enrollment.decide(prompt, true) }) { Text("Allow phone") } },
         dismissButton = { TextButton(onClick = { enrollment.decide(prompt, false) }) { Text("Cancel") } })

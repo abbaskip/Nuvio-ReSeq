@@ -132,16 +132,34 @@ jobs:
         run: |
           ./gradlew :app:${{ matrix.unit }} --tests 'com.nuvio.tv.core.playbackqueue.*' --tests '*QueueNzbFileTest' --tests '*GeminiDiscoveryTest' --tests '*DiscoveryRepositoryTest' --tests '*AdvancedDiscoverViewModelTest' --tests '*DriveProviderKeyRoundTripTest' --tests '*FlickPickViewModelTest' --tests '*TvMixViewModelTest' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
 
-  tv-instrumentation:
+  connect-instrumentation:
     if: github.ref == 'refs/heads/testing/connect-discovery'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: full
+            variant: Full
+            target: android-tv
+            arch: x86
+            profile: tv_1080p
+            tests: com.nuvio.tv.core.playbackqueue.NativeConnectPairingDeviceTest,com.nuvio.tv.core.playbackqueue.ConnectTvNavigationTest,com.nuvio.tv.ui.screens.library.PlaybackQueueTvTest,com.nuvio.tv.ui.screens.library.EpisodeOptionsTvTest,com.nuvio.tv.ui.screens.tvmix.CatalogDiscoveryTvTest
+            count: 10
+          - flavor: mobile
+            variant: Mobile
+            target: default
+            arch: x86_64
+            profile: pixel_6
+            tests: com.nuvio.tv.mobile.ConnectRemoteTouchTest,com.nuvio.tv.mobile.ConnectSystemControlsTest
+            count: 2
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/gradle
-      - name: Compile just the TV fixture and its test APK
+      - name: Compile the app and its Connect tests
         run: |
-          ./gradlew :app:assembleFullDebug :app:assembleFullDebugAndroidTest --init-script scripts/ci.gradle -PstabilityFixtures=true -Pandroid.injected.build.abi=x86 -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
+          ./gradlew :app:assemble${{ matrix.variant }}Debug :app:assemble${{ matrix.variant }}DebugAndroidTest --init-script scripts/ci.gradle -PstabilityFixtures=true -Pandroid.injected.build.abi=${{ matrix.arch }} -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
       - name: Enable Android emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -150,13 +168,13 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: android-tv
-          arch: x86
-          profile: tv_1080p
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.profile }}
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           script: |
-            adb -s emulator-5554 install -r -t app/build/intermediates/apk/full/debug/app-full-x86-debug.apk
-            adb -s emulator-5554 install -r -t app/build/intermediates/apk/androidTest/full/debug/app-full-debug-androidTest.apk
-            adb -s emulator-5554 shell am instrument -w -e class com.nuvio.tv.core.playbackqueue.NativeConnectPairingDeviceTest,com.nuvio.tv.ui.screens.library.PlaybackQueueTvTest,com.nuvio.tv.ui.screens.library.EpisodeOptionsTvTest,com.nuvio.tv.ui.screens.tvmix.CatalogDiscoveryTvTest io.github.abbaskip.nuvioreseq.iptvdebug.test/androidx.test.runner.AndroidJUnitRunner | tee build/connect-tv-tests.txt
-            grep -Fx 'OK (9 tests)' build/connect-tv-tests.txt
+            adb -s emulator-5554 install -r -t app/build/intermediates/apk/${{ matrix.flavor }}/debug/app-${{ matrix.flavor }}-${{ matrix.arch }}-debug.apk
+            adb -s emulator-5554 install -r -t app/build/intermediates/apk/androidTest/${{ matrix.flavor }}/debug/app-${{ matrix.flavor }}-debug-androidTest.apk
+            adb -s emulator-5554 shell am instrument -w -e class ${{ matrix.tests }} "$(adb -s emulator-5554 shell pm list instrumentation | sed -n 's/^instrumentation:\(io.github.abbaskip.nuvioreseq[^ ]*\/androidx.test.runner.AndroidJUnitRunner\) .*/\1/p')" | tee build/connect-device-tests.txt
+            grep -Fx 'OK (${{ matrix.count }} tests)' build/connect-device-tests.txt

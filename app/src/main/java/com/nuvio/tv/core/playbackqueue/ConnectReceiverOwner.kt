@@ -14,6 +14,7 @@ import javax.inject.Singleton
 class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val context: Context,
     internal val enrollment: ConnectEnrollment, private val queues: PlaybackQueueRepository, private val player: QueuePlayerTransport) {
     @Volatile internal var tuneChannel: ((String) -> Boolean)? = null
+    @Volatile internal var navigation: TvNavigation? = null
     private var work: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val status = MutableStateFlow("Sign in and open an unlocked profile to pair a phone.")
@@ -42,12 +43,15 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
     private suspend fun serve(owner: QueueScope) {
         check(enrollment.refresh() && queues.owner() == owner)
         fun read() = requireNotNull(queues.state.value?.takeIf { it.owner == owner }?.queue)
+        val name = com.nuvio.tv.core.auth.currentDeviceClientMetadata(context).deviceName.filterNot(Char::isISOControl).trim().take(64).ifBlank { "ReSeq TV" }
         val destination = ConnectDestination(::read, { change ->
             runBlocking { requireNotNull(queues.update(owner, change)) }
         }, enrollment::current, SystemClock::elapsedRealtime, object : RemotePlayer by player.controls {
             override fun tune(channel: String) = tuneChannel?.invoke(channel) == true
-        })
-        val server = requireNotNull(NativeReceiver.foreground(context, android.os.Build.MODEL, enrollment, destination))
+            override fun navigate(session: String, input: TvInput) = navigation?.submit(session, input) == true
+            override fun releaseKeys(session: String) { navigation?.release(session) }
+        }, name)
+        val server = requireNotNull(NativeReceiver.foreground(context, name, enrollment, destination))
         val endpoint = server.address
         address.value = endpoint
         status.value = "Ready. Select this TV from the Connect icon on your phone."

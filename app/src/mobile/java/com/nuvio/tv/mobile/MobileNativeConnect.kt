@@ -69,6 +69,7 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
     val snapshot = tv.state
     val p = snapshot.playback
     var expanded by rememberSaveable(tv.session) { mutableStateOf(false) }
+    var remote by rememberSaveable(tv.session) { mutableStateOf(false) }
     var queue by rememberSaveable(tv.session) { mutableStateOf(false) }
     val status by controller.message.collectAsStateWithLifecycle()
     fun dispatch(op: RemoteOperation, pos: Long? = null, paused: Boolean? = null, id: String? = null, before: String? = null) {
@@ -84,7 +85,7 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
     }
     val row = snapshot.current
     val details = listOfNotNull(row?.season?.let { "S$it" + (row.episode?.let { ep -> " · E$ep" } ?: "") }, row?.details).joinToString(" · ")
-    val next = !p.live && !snapshot.pending && snapshot.instance != null && (snapshot.total > 0 || snapshot.context != null)
+    val next = snapshot.showNext
     val playPause = { dispatch(RemoteOperation.SET_PAUSED, paused = p.playing) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp))
         .background(MaterialTheme.colorScheme.surfaceVariant).clickable { expanded = true }.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -95,12 +96,16 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
             Label(snapshot.current?.title ?: if (p.live) "Live TV" else "Connected · Idle", strong = true)
         }
         if (p.canPause) PlayerIcon(if (p.playing) "Pause" else "Play", if (p.playing) Icons.Default.Pause else Icons.Default.PlayArrow, onClick = playPause)
-        if (next) PlayerIcon("Next in queue", Icons.Default.SkipNext) { dispatch(RemoteOperation.NEXT) }
+        if (next) PlayerIcon("Next", Icons.Default.SkipNext) { dispatch(RemoteOperation.NEXT) }
+        if (tv.hasRemote == true) PlayerIcon("TV remote", Icons.Default.SettingsRemote) { remote = true }
     }
+    if (remote && tv.hasRemote == true) TouchSheet({ remote = false }) { MobileTvRemote(tv, controller) }
     if (expanded) TouchSheet({ expanded = false }) {
         LazyColumn(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             item {
                 SectionTitle(tv.name)
+                if (tv.hasRemote == true) Action("Open TV remote") { expanded = false; remote = true }
+                if (tv.hasRemote == false) Label("Update ReSeq on this TV to use the remote.", small = true)
                 channel?.logo?.let { AsyncImage(it, channel?.name, Modifier.fillMaxWidth().height(100.dp)) }
                 Label(row?.title ?: if (p.live) "Live TV" else "Idle", strong = true, lines = 5)
                 if (details.isNotEmpty()) Label(details, small = true, lines = 6)
@@ -137,7 +142,7 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                     if (p.canSeek) SeekThirty(false) { controller.seekFromPhone(-30_000, relative = true) }
                     if (p.canPause) PlayerIcon(if (p.playing) "Pause" else "Play", if (p.playing) Icons.Default.Pause else Icons.Default.PlayArrow, true, playPause)
                     if (p.canSeek) SeekThirty(true) { controller.seekFromPhone(30_000, relative = true) }
-                    if (next) PlayerIcon("Next in queue", Icons.Default.SkipNext) { dispatch(RemoteOperation.NEXT) }
+                    if (next) PlayerIcon("Next", Icons.Default.SkipNext) { dispatch(RemoteOperation.NEXT) }
                     if (snapshot.instance != null || snapshot.pending) PlayerIcon("Stop", Icons.Default.Stop) { dispatch(RemoteOperation.STOP) }
                 }
                 if (!p.live) Action("Queue (" + snapshot.total + ")") { queue = !queue }

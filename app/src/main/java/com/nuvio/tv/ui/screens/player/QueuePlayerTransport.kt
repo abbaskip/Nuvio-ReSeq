@@ -17,6 +17,7 @@ import javax.inject.Singleton
 @Singleton
 class QueuePlayerTransport @Inject constructor() {
     @Volatile private var active: WeakReference<PlayerRuntimeController>? = null
+    @Volatile private var next: Pair<String, com.nuvio.tv.core.playbackqueue.QueueMedia>? = null
     internal val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1,
         onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
     private data class Live(val id: String, val name: String, val row: com.nuvio.tv.core.playbackqueue.RemoteRow, val playing: Boolean, val stop: () -> Unit, val toggle: () -> Unit)
@@ -26,8 +27,14 @@ class QueuePlayerTransport @Inject constructor() {
         playbackChanges?.cancel()
         live = null
         active = WeakReference(controller)
+        next = null
         playbackChanges = controller.scope.launch {
-            controller.uiState.map { it.isPlaying }.distinctUntilChanged().collect { changes.tryEmit(Unit) }
+            controller.uiState.map { it.isPlaying to it.nextEpisode }.distinctUntilChanged().collect { (_, episode) ->
+                val instance = controller.queueInstance
+                val video = controller.nextEpisodeVideo?.takeIf { episode?.hasAired == true && episode.videoId == it.id }
+                next = instance?.let { id -> controller.queueNextMedia(video)?.let { id to it } }
+                changes.tryEmit(Unit)
+            }
         }
         changes.tryEmit(Unit)
     }
@@ -48,6 +55,11 @@ class QueuePlayerTransport @Inject constructor() {
     }
 
     internal val controls = object : RemotePlayer {
+        override fun nextEpisode(instance: String): com.nuvio.tv.core.playbackqueue.QueueMedia? {
+            val controller = active?.get()?.takeIf { it.queueInstance == instance && !it.isPartyControlLocked } ?: return null
+            return next?.takeIf { it.first == instance }?.second ?: controller.manualQueueNext
+                ?.takeIf { it.first != null && it.first == controller.queueSelection?.videoId }?.second
+        }
         override fun sources(ticket: String) = offers.get()?.takeIf { it.ticket == ticket }?.rows.orEmpty()
         override fun selectSource(ticket: String, id: String): Boolean {
             val offer = offers.get() ?: return false

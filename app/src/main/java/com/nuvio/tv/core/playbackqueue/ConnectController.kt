@@ -16,7 +16,16 @@ import javax.inject.Singleton
 import javax.net.ssl.SSLSocket
 
 internal data class NearbyTv(val service: NsdServiceInfo, val label: String)
-internal data class AttachedTv(val name: String, val session: String, val state: RemoteSnapshot)
+internal data class AttachedTv(val name: String, val session: String, val state: RemoteSnapshot, val hasRemote: Boolean? = null)
+
+@kotlinx.serialization.Serializable
+internal data class SavedTv(val scope: String, val pin: String, val name: String, val service: String?, val address: String) {
+    fun approvedBy(identity: ConnectIdentity) = scope == scopeOf(identity) && identity.permits(pin)
+    companion object {
+        fun scopeOf(identity: ConnectIdentity) = ConnectPairing.digest("resume TV", identity.issuer, identity.subject,
+            identity.profile, identity.localKey, identity.email)
+    }
+}
 
 @Singleton
 class ConnectController @Inject constructor(@ApplicationContext private val context: Context, internal val enrollment: ConnectEnrollment) {
@@ -35,10 +44,17 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
     private var commands: Channel<RemoteCommand>? = null
     private var timeline: ControllerTimeline? = null
     private var generation = 0L
+    private var selecting = false
+    private val saved by lazy { context.getSharedPreferences("connect_destination", Context.MODE_PRIVATE) }
+    private val activeTarget = MutableStateFlow<String?>(null)
+    internal val target = activeTarget.asStateFlow()
 
     init {
         scope.launch {
-            enrollment.eligibility.collect { if (it == null || (attached.value != null && enrollment.current() == null)) disconnect() }
+            enrollment.eligibility.collect {
+                if (!enrollment.available() || (attached.value != null && enrollment.current() == null)) suspendConnection()
+                if (enrollment.available()) resumeSaved()
+            }
         }
     }
 
@@ -79,7 +95,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
         suspendCancellableCoroutine<InetSocketAddress> { result ->
             nsd.resolveService(info, object : NsdManager.ResolveListener {
                 override fun onResolveFailed(service: NsdServiceInfo, code: Int) {
-                    if (result.isActive) result.resumeWith(Result.failure(IllegalStateException("TV unavailable")))
+                    if (result.isActive) result.resumeWith(Result.failure(java.io.IOException("TV unavailable")))
                 }
                 override fun onServiceResolved(service: NsdServiceInfo) {
                     if (result.isActive) result.resumeWith(runCatching { ConnectLan.parse(service.attributes["endpoint"]?.toString(Charsets.UTF_8).orEmpty())
@@ -90,7 +106,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
         }
     }
 
-    internal fun attach(device: NearbyTv) = attach(device.label) { resolve(device.service) }
+    internal fun attach(device: NearbyTv) = attach(device.label, service = device.service.serviceName) { resolve(device.service) }
 
     internal fun attachAddress(input: String): Boolean {
         val address = ConnectLan.parse(input) ?: return false
@@ -99,13 +115,38 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
         return true
     }
 
-    @Synchronized private fun attach(label: String, endpoint: suspend () -> InetSocketAddress) {
-        disconnect()
+    private suspend fun findSavedEndpoint(tv: SavedTv): InetSocketAddress {
+        val info = tv.service?.let { name -> NsdServiceInfo().apply { serviceName = name; serviceType = NativeReceiver.SERVICE } }
+        val resolved = try { info?.let { resolve(it) } } catch (_: TimeoutCancellationException) { null }
+            catch (_: java.io.IOException) { null }
+        return resolved ?: requireNotNull(ConnectLan.parse(tv.address))
+    }
+
+    internal fun resumeSaved() {
+        val expected = synchronized(this) { if (request?.isActive == true) return; generation }
+        scope.launch {
+            val raw = saved.getString("tv", null) ?: return@launch
+            val refreshed = try { enrollment.refresh() } catch (e: CancellationException) { throw e } catch (_: Exception) { false }
+            if (!refreshed) return@launch
+            val tv = runCatching { ConnectFrames.json.decodeFromString<SavedTv>(raw) }.getOrNull() ?: return@launch
+            val directory = enrollment.current()?.takeIf(tv::approvedBy) ?: return@launch
+            synchronized(this@ConnectController) {
+                if (generation != expected || request?.isActive == true || !directory.sameScope(enrollment.current())) return@launch
+                attach(tv.name, tv.service, tv) { findSavedEndpoint(tv) }
+            }
+        }
+    }
+
+    @Synchronized private fun attach(label: String, service: String? = null, restore: SavedTv? = null, endpoint: suspend () -> InetSocketAddress) {
+        suspendConnection()
+        if (restore == null) saved.edit().remove("tv").apply()
         if (!enrollment.available()) { status.value = "Sign in and unlock the same profile on both devices."; return }
+        selecting = restore == null
         status.value = "Connecting to $label…"
         val expected = generation
         request = scope.launch {
-            var pinnedKey: String? = null
+            var pinnedKey: String? = restore?.pin
+            var lastTarget = restore
             var previousDirectory: ConnectIdentity? = null
             var retries = 0
             while (isActive) {
@@ -114,9 +155,10 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                 try {
                     check(enrollment.refresh())
                     val directory = requireNotNull(enrollment.current())
+                    check(restore == null || restore.approvedBy(directory))
                     previousDirectory?.let { check(it.sameScope(directory)) }
-                    val lan = requireNotNull(ConnectLan.current(context))
-                    val address = lan.endpoint(endpoint())
+                    val lan = ConnectLan.current(context) ?: throw java.io.IOException("Local network unavailable")
+                    val address = lan.endpoint(lastTarget?.let { findSavedEndpoint(it) } ?: endpoint())
                     val tls = ConnectKeys.pairingTls(enrollment::current)
                     val raw = Socket()
                     transport = raw
@@ -133,7 +175,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     check(pinnedKey == null || pinnedKey == peerKey)
                     peer.soTimeout = PAIRING_TIMEOUT_MS + 5_000
                     ConnectPairing.initiate(peer.inputStream, peer.outputStream, directory, peerKey,
-                        { synchronized(this@ConnectController) { generation == expected && directory.sameScope(enrollment.current()) } }, { enrollment.remember(directory, peerKey) })
+                        { synchronized(this@ConnectController) { pinnedKey == null && generation == expected && directory.sameScope(enrollment.current()) } }, { enrollment.remember(directory, peerKey) })
                     fun validate() {
                         val current = enrollment.current()
                         check(directory.sameScope(current) && current?.permits(peerKey) == true)
@@ -146,10 +188,16 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     synchronized(this@ConnectController) {
                         check(generation == expected)
                         pinnedKey = peerKey
+                        retries = 0
                         previousDirectory = directory
+                        selecting = false
                         commands = channel
                         timeline = ControllerTimeline(snapshot)
-                        connection.value = AttachedTv(label, id, snapshot)
+                        val name = lastTarget?.name ?: label
+                        connection.value = AttachedTv(name, id, snapshot)
+                        activeTarget.value = name
+                        lastTarget = saveTarget(directory, peerKey, name, lastTarget?.service ?: service, address)
+                        command(RemoteOperation.SNAPSHOT, entry = REMOTE_CONTROLS)?.let { channel.trySend(it) }
                         status.value = null
                     }
                     peer.soTimeout = 35_000
@@ -177,7 +225,13 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                                     val shown = tracker.receive(acknowledged, reply.result, next) {
                                         command(RemoteOperation.SNAPSHOT)?.takeIf { channel.trySend(it).isSuccess }
                                     }
-                                    connection.value = connection.value?.copy(state = shown)
+                                    val name = reply.deviceName?.takeIf { acknowledged?.entry == REMOTE_CONTROLS }?.filterNot(Char::isISOControl)?.trim()?.take(64)?.takeIf(String::isNotEmpty)
+                                    connection.value = connection.value?.let { it.copy(state = shown, name = name ?: it.name,
+                                        hasRemote = if (acknowledged?.entry == REMOTE_CONTROLS) name != null else it.hasRemote) }
+                                    if (name != null) {
+                                        activeTarget.value = name
+                                        lastTarget = saveTarget(directory, peerKey, name, service ?: connectServiceName(name), address)
+                                    }
                                 }
                                 reply.snapshot?.takeIf { it.epoch == snapshot.epoch && it.offset > 0 }?.let { page.value = it }
                                 if (page.value?.queueRevision != connection.value?.state?.queueRevision) page.value = null
@@ -185,10 +239,11 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                             }
                         }
                     }
-                } catch (e: CancellationException) { throw e }
-                catch (e: Exception) {
-                    val retry = pinnedKey != null && retries < 3 && e is java.io.IOException && e !is javax.net.ssl.SSLException && e !is PairingFailure
+                } catch (e: Exception) {
+                    if (e is CancellationException && e !is TimeoutCancellationException) throw e
+                    val retry = pinnedKey != null && retries < 8 && (e is java.io.IOException || e is TimeoutCancellationException) && e !is javax.net.ssl.SSLException && e !is PairingFailure
                     synchronized(this@ConnectController) {
+                        if (generation == expected && !retry) activeTarget.value = null
                         if (generation == expected) status.value = if (retry) "Reconnecting to the TV…"
                             else if (e is PairingFailure) e.message else "Could not reach or verify the TV. Check that ReSeq is open and both devices use the same Wi-Fi."
                     }
@@ -198,9 +253,18 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     synchronized(this@ConnectController) { if (generation == expected) { connection.value = null; page.value = null; commands = null; socket = null } }
                     channel.cancel()
                 }
-                delay((1000L shl retries++) + kotlin.random.Random.nextLong(250))
+                delay((1000L shl retries.coerceAtMost(4)) + kotlin.random.Random.nextLong(250))
+                retries++
             }
         }
+    }
+
+    private fun saveTarget(directory: ConnectIdentity, pin: String, label: String, service: String?, address: InetSocketAddress): SavedTv {
+        val host = requireNotNull(address.address.hostAddress).substringBefore('%')
+        val endpoint = if (':' in host) "[$host]:${address.port}" else "$host:${address.port}"
+        val tv = SavedTv(SavedTv.scopeOf(directory), pin, label, service, endpoint)
+        saved.edit().putString("tv", ConnectFrames.json.encodeToString(SavedTv.serializer(), tv)).apply()
+        return tv
     }
 
     internal fun command(op: RemoteOperation, action: QueueAction? = null, position: Long? = null, paused: Boolean? = null,
@@ -229,6 +293,15 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
     }
 
     @Synchronized fun disconnect() {
+        saved.edit().remove("tv").apply()
+        suspendConnection()
+    }
+
+    @Synchronized internal fun cancelPairing() { if (selecting) disconnect() }
+
+    @Synchronized internal fun suspendConnection() {
+        selecting = false
+        activeTarget.value = null
         enrollment.deny()
         generation++
         timeline = null

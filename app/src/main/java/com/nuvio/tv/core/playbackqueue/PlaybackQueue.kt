@@ -147,6 +147,32 @@ data class PlaybackQueue(
             revision = revision + 1)
     }
 
+    private val hasScheduledNext: Boolean get() = (!parked && entries.isNotEmpty()) || continuation?.next != null ||
+        continuation?.action?.mode == QueueMode.SHUFFLE || continuation?.action?.mode == QueueMode.MIX
+
+    private fun manualNext(next: QueueMedia?): QueueMedia? {
+        val playing = current ?: return null
+        val context = continuation
+        if (context != null && (!context.anchor.sameSelection(playing.media) ||
+                (playing.explicitId != null && context.generation != playing.instance))) return null
+        val limit = context?.action?.seasonLimit
+        return next?.takeIf { it.contentId == playing.media.contentId && it.type == playing.media.type &&
+            !it.sameSelection(playing.media) && (limit == null || it.season == limit) }
+    }
+
+    internal fun canAdvanceFromPhone(instance: String, next: QueueMedia?): Boolean {
+        if (current?.instance != instance || completedInstance == instance || pending != null) return false
+        return hasScheduledNext || manualNext(next) != null
+    }
+
+    internal fun advanceFromPhone(instance: String, next: QueueMedia?): PlaybackQueue {
+        if (current?.instance != instance || completedInstance == instance || pending != null) return this
+        if (hasScheduledNext) return advance(instance, true)
+        val target = manualNext(next) ?: return this
+        return if (continuation == null) playNow(QueueAction(target, QueueMode.SEQUENCE))
+            else checkpoint(instance, target).advance(instance, true)
+    }
+
     fun advance(instance: String, allowGenerator: Boolean, token: String = uuid()): PlaybackQueue {
         if (current?.instance != instance || completedInstance == instance || pending != null) return this
         val entry = if (parked) null else entries.firstOrNull()

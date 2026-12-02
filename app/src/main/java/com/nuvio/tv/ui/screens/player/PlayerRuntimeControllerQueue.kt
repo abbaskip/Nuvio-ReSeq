@@ -4,6 +4,10 @@ import com.nuvio.tv.core.playbackqueue.*
 import com.nuvio.tv.domain.model.tvdbPlaybackContext
 import kotlinx.coroutines.flow.update
 
+internal fun PlayerRuntimeController.queueNextMedia(video: com.nuvio.tv.domain.model.Video?): QueueMedia? =
+    video?.let { catalogQueueMedia(contentType, contentId, it.id, contentName ?: title, it.season, it.episode,
+        it.title, it.tvdbPlaybackContext()?.encode() ?: "provider") }
+
 internal fun PlayerRuntimeController.queuePermitsInitialPlayback(): Boolean {
     val token = queueTicket ?: return true
     val repo = playbackQueue ?: return false
@@ -100,10 +104,7 @@ internal fun PlayerRuntimeController.handleQueueBoundary(confirmed: Boolean = fa
         }
         return true
     }
-    val next = nextEpisodeVideo?.takeIf { state.nextEpisode?.hasAired == true }?.let {
-        catalogQueueMedia(contentType, contentId, it.id, contentName ?: title, it.season, it.episode, it.title,
-            it.tvdbPlaybackContext()?.encode() ?: "provider")
-    }
+    val next = queueNextMedia(nextEpisodeVideo?.takeIf { state.nextEpisode?.hasAired == true })
     val allowGenerator = streamAutoPlayNextEpisodeEnabledSetting
     val before = repo.state.value?.queue ?: return false
     val ctx = before.continuation

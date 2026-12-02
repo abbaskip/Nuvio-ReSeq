@@ -130,7 +130,7 @@ internal class NativeReceiver private constructor(
 
     private fun listen(name: String) {
         nsd.registerService(NsdServiceInfo().apply {
-            serviceName = name.filterNot(Char::isISOControl).take(32).ifEmpty { "ReSeq TV" }
+            serviceName = connectServiceName(name)
             serviceType = SERVICE
             port = socket.localPort
             setAttribute("v", CONNECT_MAJOR.toString())

@@ -13,8 +13,11 @@ class ConnectProtocolTest {
     private val movie = QueueAction(QueueMedia("movie", "tt1", "tt1", "First film"))
     private var state = PlaybackQueue().playNow(movie, "first").started("first", movie.media)
     private val calls = mutableListOf<String>()
+    private var nextEpisode: QueueMedia? = null
     private val receiver = ConnectDestination({ state }, { change -> change(state).also { state = it } }, { directory }, { now },
         object : RemotePlayer {
+            override fun nextEpisode(instance: String) = nextEpisode
+            override fun navigate(session: String, input: TvInput) = calls.add(input.key.name)
             override fun sources(ticket: String) = listOf(RemoteSource("choice", "Source 1"))
             override fun selectSource(ticket: String, id: String) = id == "choice" && calls.add("source=" + ticket)
             override fun stop(instance: String) = calls.add("stop")
@@ -24,6 +27,78 @@ class ConnectProtocolTest {
     private fun attach(key: String) = requireNotNull(receiver.attach(key, CONNECT_MAJOR).session)
     private fun cmd(session: String, op: RemoteOperation) = RemoteCommand(session = session, epoch = receiver.epoch,
         id = UUID.randomUUID().toString(), operation = op, revision = state.queueRevision, stateRevision = state.revision, instance = state.current?.instance)
+
+    @Test fun oldControllersKeepTheirWireShapeAndNavigationRequiresANegotiatedSession() {
+        val phone = attach("phone")
+        val tablet = attach("tablet")
+        val button = cmd(phone, RemoteOperation.NAVIGATE).copy(input = TvInput(TvKey.SELECT, KeyPhase.DOWN, UUID.randomUUID().toString()))
+        val before = state
+        assertEquals("invalid", receiver.command("phone", button).result)
+        val capabilities = receiver.command("phone", cmd(phone, RemoteOperation.SNAPSHOT).copy(entry = REMOTE_CONTROLS))
+        assertEquals("ReSeq TV", capabilities.deviceName)
+        assertEquals(false, capabilities.snapshot?.canAdvance)
+        val legacy = ConnectFrames.json.encodeToString(RemoteReply.serializer(), receiver.observe(tablet, "tablet"))
+        assertFalse(legacy.contains("canAdvance"))
+        assertFalse(legacy.contains("deviceName"))
+        assertFalse(ConnectFrames.json.encodeToString(RemoteCommand.serializer(), cmd(phone, RemoteOperation.HEARTBEAT)).contains("input"))
+        assertEquals("denied", receiver.command("tablet", button).result)
+        assertEquals("applied", receiver.command("phone", button).result)
+        assertEquals("applied", receiver.command("phone", button).result)
+        receiver.disconnect(phone)
+        assertEquals("denied", receiver.command("phone", button).result)
+        assertEquals(listOf("SELECT"), calls)
+        assertSame(before, state)
+    }
+
+    @Test fun manualNextUsesThePlayersSelectedEpisodeWithoutAnExplicitQueue() {
+        val first = QueueMedia("series", "tt1", "tt1:1:6", "Firefly", 1, 4)
+        val ordered = com.nuvio.tv.domain.model.TvdbPlaybackContext(78874, "dvd", 297995, 1, 5, listOf(297995), "tt1:1:3")
+        val later = first.copy(videoId = "tt1:1:3", episode = 5, tvdb = ordered.encode())
+        state = PlaybackQueue().playNow(QueueAction(first), "episode").started("episode", first)
+        val phone = attach("phone")
+        receiver.command("phone", cmd(phone, RemoteOperation.SNAPSHOT).copy(entry = REMOTE_CONTROLS))
+        assertFalse(receiver.observe(phone, "phone").snapshot!!.showNext)
+        nextEpisode = later
+        assertTrue(receiver.observe(phone, "phone").snapshot!!.showNext)
+        val skip = cmd(phone, RemoteOperation.NEXT)
+        assertEquals("pending", receiver.command("phone", skip).result)
+        assertEquals(later, state.pending?.action?.media)
+        val ticket = state.pending?.token
+        receiver.command("phone", skip)
+        assertEquals(ticket, state.pending?.token)
+        assertFalse(receiver.observe(phone, "phone").snapshot!!.showNext)
+    }
+
+    @Test fun skipPreservesExplicitPrecedenceAndTheActiveShuffleOrMixGenerator() {
+        for (mode in listOf(QueueMode.SHUFFLE, QueueMode.MIX)) {
+            val episode = QueueMedia("series", "tt1", "tt1:1:1", "Show", 1, 1)
+            val action = QueueAction(episode, mode)
+            val base = PlaybackQueue().playNow(action, "gen").started("gen", episode)
+            val unrelated = episode.copy(contentId = "tt2")
+            assertTrue(base.canAdvanceFromPhone("gen", null))
+            assertEquals(action, base.advanceFromPhone("gen", unrelated).pending?.action)
+            val queued = base.enqueue(movie, false)
+            assertEquals(movie, queued.advanceFromPhone("gen", unrelated).pending?.action)
+            assertSame(queued, queued.advanceFromPhone("stale", unrelated))
+        }
+    }
+
+    @Test fun savedDestinationRequiresTheSameEnrolledIdentityAndAnExistingPin() {
+        val active = directory!!
+        val tv = SavedTv(SavedTv.scopeOf(active), "phone", "Living Room", null, "192.168.1.7:6223")
+        assertTrue(tv.approvedBy(active))
+        for (other in listOf(active.copy(profile = "2"), active.copy(subject = "other"), active.copy(localKey = "replaced"),
+            active.copy(issuer = "other"), active.copy(approvedKeys = emptySet()))) assertFalse(tv.approvedBy(other))
+    }
+
+    @Test fun discoveryUsesDistinctConfiguredNamesAndFitsDnsServiceLabels() {
+        assertEquals("Living Room Onn Box", connectServiceName(" Living Room Onn Box "))
+        assertEquals("Bedroom Onn Box", connectServiceName("Bedroom Onn Box"))
+        assertEquals("ReSeq TV", connectServiceName("\n  "))
+        val label = connectServiceName("📺".repeat(30))
+        assertTrue(label.toByteArray().size <= 63)
+        assertEquals("📺".repeat(15), label)
+    }
 
     @Test fun observingAndDisconnectingDoesNotTouchPlayback() {
         val before = state

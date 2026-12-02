@@ -217,7 +217,15 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
     }
     DisposableEffect(profile, native) {
         native.enrollment.enter(profile)
-        onDispose { native.disconnect(); native.stopDiscovery(); native.enrollment.leave(profile) }
+        onDispose { native.suspendConnection(); native.stopDiscovery(); native.enrollment.leave(profile) }
+    }
+    val hostContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.lifecycle.compose.LifecycleResumeEffect(native, attached != null) {
+        if (attached != null) {
+            ConnectNotificationService.start(hostContext)
+            native.send(native.command(com.nuvio.tv.core.playbackqueue.RemoteOperation.HEARTBEAT))
+        } else native.resumeSaved()
+        onPauseOrDispose { }
     }
     val cast = LocalCasting.current
     val castState by cast.state.collectAsStateWithLifecycle()

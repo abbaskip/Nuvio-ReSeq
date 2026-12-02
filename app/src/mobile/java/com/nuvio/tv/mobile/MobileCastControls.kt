@@ -31,7 +31,7 @@ import com.google.android.gms.cast.MediaTrack
     LaunchedEffect(attached?.session) { if (attached != null) picker = false }
     if (!picker) return
     DisposableEffect(native) { native?.discover(); onDispose { native?.stopDiscovery() } }
-    TouchSheet({ picker = false; if (native?.attached?.value == null) native?.disconnect() }) {
+    TouchSheet({ picker = false; native?.cancelPairing() }) {
         SectionTitle("Select a device")
         val eligible = native?.enrollment?.eligibility?.collectAsStateWithLifecycle()?.value
         if (native == null || eligible == null) {

@@ -1,6 +1,6 @@
 # ReSeq Connect and playback queue verification
 
-This feature is under review in [PR 60](https://github.com/abbaskip/Nuvio-ReSeq/pull/60). Use the TV/full or mobile library to open **Playback queue**. Both devices can queue and play independently when signed out. **Connect → Google Cast** opens the existing Cast sender. For native TV control, open ReSeq on the TV, tap the Connect icon on the phone, select the TV and compare the pairing code on both screens. Confirm on both devices.
+This feature is under review in [PR 60](https://github.com/abbaskip/Nuvio-ReSeq/pull/60). Use the TV/full or mobile library to open **Playback queue**. Both devices can queue and play independently when signed out. **Connect → Google Cast** opens the existing Cast sender. For native TV control, open ReSeq on the TV, tap the Connect icon on the phone, select the TV and approve the phone on the television once.
 
 ## Integration base
 
@@ -41,8 +41,8 @@ python3 scripts/ci_pipeline.py validate --apk
 
 The receiver advertises while the signed-in TV app is open on an unlocked profile. The phone scans when the Connect picker opens. If multicast discovery is unavailable, Library → Connect on the TV displays its LAN address for manual entry.
 
-1. Both endpoints check Connect major version 2. Each derives its local account namespace from the configured account service and the authenticated Nuvio account ID, and uses the selected profile ID after the app's normal unlock gate. They compare a role-specific digest of that scope over the encrypted channel. Discovery records contain only a device name and protocol version.
-2. Android Keystore holds a persistent P-256 key for each account/profile on each installation. A mutual TLS handshake proves possession of both private keys. During first use only pairing messages can pass. Both screens show the same 12 hexadecimal digits derived from the two key fingerprints, roles, scope and fresh nonces. The viewer compares them and explicitly approves on both devices within 90 seconds.
+1. Both endpoints check Connect major version 3. Each derives its local account namespace from the configured account service and the authenticated Nuvio account ID, and uses the selected profile ID after the app's normal unlock gate. They compare a role-specific digest of that scope over the encrypted channel. Discovery records contain only a device name and protocol version.
+2. Android Keystore holds a persistent P-256 key for each account/profile on each installation. A mutual TLS handshake proves possession of both private keys. During first use only pairing messages can pass. Selecting the TV initiates trust on the phone. The TV viewer approves the new phone within 90 seconds. The TLS handshake proves possession of each key, and subsequent connections check the remembered fingerprints and matching account email, service and active profile.
 3. Each device stores its peer's public-key fingerprint in private no-backup storage, scoped to the local identity and key. Returning devices perform a fresh TLS handshake and eligibility exchange. A replaced key or a missing grant on either device requires confirmation on both again. An account-service device registry and backend changes are unnecessary.
 4. The TV grants a control session and returns its first queue snapshot only after pairing. Every command and snapshot checks current eligibility, the generation of the local account/profile and the authenticated peer. Losing eligibility, forgetting pairings or leaving the receiver closes the link. Detachment has no path to the player. Ordinary TV Home navigation retains its existing behavior.
 

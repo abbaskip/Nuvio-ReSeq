@@ -64,6 +64,7 @@ sealed interface PostPlayMode {
 data class PlayerUiState(
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = true,
+    val isExoBufferingWithPlayIntent: Boolean = false,
     val playbackEnded: Boolean = false,
     val pendingExitReason: PlayerExitReason? = null,
     val title: String = "",
@@ -360,6 +361,7 @@ data class SubtitleSyncCue(
 
 sealed class PlayerEvent {
     data object OnPlayPause : PlayerEvent()
+    data class OnSetPlaybackPaused(val paused: Boolean) : PlayerEvent()
     data object OnSeekForward : PlayerEvent()
     data object OnSeekBackward : PlayerEvent()
     data class OnSeekBy(val deltaMs: Long) : PlayerEvent()

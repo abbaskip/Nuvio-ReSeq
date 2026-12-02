@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
+
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.view.KeyEvent as AndroidKeyEvent
@@ -479,7 +481,7 @@ internal fun ModernRowSection(
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
     onContinueWatchingOptions: (ContinueWatchingItem) -> Unit,
     isCatalogItemWatched: (MetaPreview) -> Boolean,
-    onCatalogItemLongPress: (MetaPreview, String) -> Unit,
+    onCatalogItemLongPress: (MetaPreview, String, CatalogMixSource?) -> Unit,
     onItemFocus: (MetaPreview) -> Unit,
     onPreloadAdjacentItem: (MetaPreview) -> Unit,
     enrichedPreviews: State<StableMap<String, MetaPreview>> = androidx.compose.runtime.mutableStateOf(StableMap()),
@@ -996,9 +998,10 @@ internal fun ModernRowSection(
                             val isPlaceholder = payload is ModernPayload.Catalog &&
                                 payload.itemId.startsWith("__placeholder_")
                             val onLongPress: () -> Unit = when {
-                                payload is ModernPayload.Catalog && metaPreview != null -> remember(metaPreview, payload.addonBaseUrl) {
+                                payload is ModernPayload.Catalog && metaPreview != null -> remember(metaPreview, payload.addonBaseUrl, row, onCatalogItemLongPress) {
                                     {
-                                        onCatalogItemLongPress(metaPreview, payload.addonBaseUrl)
+                                        onCatalogItemLongPress(metaPreview, payload.addonBaseUrl, CatalogMixSource(row.title,
+                                            row.items.list.mapNotNull { it.metaPreview }.filterNot { it.id.startsWith("__placeholder_") }))
                                         Unit
                                     }
                                 }

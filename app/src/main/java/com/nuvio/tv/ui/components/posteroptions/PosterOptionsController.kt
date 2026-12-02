@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components.posteroptions
 
+import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
+
 import android.util.Log
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.tmdb.TmdbService
@@ -134,7 +136,7 @@ class PosterOptionsController @Inject constructor(
             .launchIn(scope)
     }
 
-    fun show(item: MetaPreview, addonBaseUrl: String?) {
+    fun show(item: MetaPreview, addonBaseUrl: String?, source: CatalogMixSource? = null) {
         val launchScope = this.scope ?: return
         showJob?.cancel()
         showJob = launchScope.launch {
@@ -156,6 +158,7 @@ class PosterOptionsController @Inject constructor(
             _state.update { current ->
                 current.copy(
                     target = canonical,
+                    catalogMixSource = source,
                     originalItemId = item.id,
                     addonBaseUrl = addonBaseUrl.orEmpty(),
                     isInLibrary = initialIsInLibrary,
@@ -193,7 +196,7 @@ class PosterOptionsController @Inject constructor(
         showJob?.cancel()
         showJob = null
         targetFlow.value = null
-        _state.update { it.copy(target = null) }
+        _state.update { it.copy(target = null, catalogMixSource = null) }
     }
 
     fun toggleLibrary() {
@@ -229,6 +232,7 @@ class PosterOptionsController @Inject constructor(
         _state.update { current ->
             current.copy(
                 target = null,
+                catalogMixSource = null,
                 listPickerActive = true,
                 listPickerTitle = item.name,
                 listPickerContentType = item.apiType,

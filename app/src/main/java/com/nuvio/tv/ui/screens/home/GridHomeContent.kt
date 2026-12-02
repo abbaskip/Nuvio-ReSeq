@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
+
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -113,7 +115,7 @@ fun GridHomeContent(
     onRemoveContinueWatching: (String, Int?, Int?, Boolean) -> Unit,
     onMarkContinueWatchingWatched: (ContinueWatchingItem) -> Unit = {},
     isCatalogItemWatched: (MetaPreview) -> Boolean = { false },
-    onCatalogItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
+    onCatalogItemLongPress: (MetaPreview, String, CatalogMixSource?) -> Unit = { _, _, _ -> },
     posterCardStyle: PosterCardStyle = PosterCardDefaults.Style,
     onItemFocus: (com.nuvio.tv.domain.model.MetaPreview) -> Unit = {},
     catalogSeeAllLabel: String? = null,
@@ -787,9 +789,11 @@ fun GridHomeContent(
                                     )
                                 }
                             },
-                            onLongPress = remember(gridItem.item, gridItem.addonBaseUrl) {
+                            onLongPress = remember(gridItem, uiState.catalogRows, onCatalogItemLongPress) {
                                 {
-                                    onCatalogItemLongPress(gridItem.item, gridItem.addonBaseUrl)
+                                    val row = uiState.catalogRows.firstOrNull { it.catalogId == gridItem.catalogId &&
+                                        it.addonId == gridItem.addonId && it.addonBaseUrl == gridItem.addonBaseUrl && it.apiType == gridItem.catalogType }
+                                    onCatalogItemLongPress(gridItem.item, gridItem.addonBaseUrl, row?.let(::CatalogMixSource))
                                 }
                             }
                         )

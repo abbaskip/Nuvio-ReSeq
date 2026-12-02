@@ -298,7 +298,7 @@ fun CatalogSeeAllScreen(
                             },
                             onLongPress = {
                                 focusedItemKey = itemFocusKey
-                                posterOptionsController.show(item, catalogRow.addonBaseUrl)
+                                posterOptionsController.show(item, catalogRow.addonBaseUrl, com.nuvio.tv.ui.screens.tvmix.CatalogMixSource(catalogRow))
                             }
                         )
                     }
@@ -374,6 +374,7 @@ fun CatalogSeeAllScreen(
         com.nuvio.tv.ui.components.posteroptions.PosterOptionsHost(
             state = posterOptionsState,
             controller = posterOptionsController,
+            onCatalogMix = onCatalogMix,
             onNavigateToDetail = { id, type2, addonBaseUrl ->
                 onNavigateToDetail(id, type2, addonBaseUrl)
             }

@@ -504,6 +504,7 @@ private fun PlaybackNavHost(
                     )
             ) {
                 HomeScreen(
+                    onCatalogMix = ::openCatalogMix,
                     onNavigateToMix = { id, manage -> navController.navigate("tv-mix/$id?manage=$manage") },
                     onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                         val heroBackdrop = HeroBackdropState.consumeAndClear()
@@ -1788,6 +1789,7 @@ private fun PlaybackNavHost(
             )
         ) {
             com.nuvio.tv.ui.screens.collection.FolderDetailScreen(
+                onCatalogMix = ::openCatalogMix,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     val heroBackdrop = HeroBackdropState.consumeAndClear()
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = heroBackdrop))

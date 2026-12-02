@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components.posteroptions
 
+import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
+
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +63,9 @@ fun PosterOptionsDialog(
     onDetails: () -> Unit,
     onToggleLibrary: () -> Unit,
     onToggleWatched: () -> Unit,
-    mixItem: MetaPreview? = null
+    mixItem: MetaPreview? = null,
+    source: CatalogMixSource? = null,
+    onCatalogMix: ((String, List<MetaPreview>) -> Unit)? = null
 ) {
     val primaryFocusRequester = remember { FocusRequester() }
 
@@ -109,6 +113,12 @@ fun PosterOptionsDialog(
             )
         }
 
+        if (source != null && onCatalogMix != null) {
+            com.nuvio.tv.ui.screens.tvmix.CatalogMixAction(source.name, source.items) { name, shows ->
+                onDismiss()
+                onCatalogMix(name, shows)
+            }
+        }
         if (mixItem != null && isSeriesLikeType(mixItem.apiType)) com.nuvio.tv.ui.screens.tvmix.AddToMixAction(mixItem)
 
         if (mixItem == null || isSeriesLikeType(mixItem.apiType) || com.nuvio.tv.domain.model.canMarkSingleVideoType(mixItem.apiType)) Button(
@@ -232,6 +242,7 @@ fun PosterListPickerDialog(
 fun PosterOptionsHost(
     state: PosterOptionsState,
     controller: PosterOptionsController,
+    onCatalogMix: ((String, List<MetaPreview>) -> Unit)? = null,
     onNavigateToDetail: (id: String, type: String, addonBaseUrl: String) -> Unit
 ) {
     val chooseWatchedDate = com.nuvio.tv.ui.components.rememberWatchedDatePicker()
@@ -239,6 +250,7 @@ fun PosterOptionsHost(
     if (target != null) {
         val isSeries = isSeriesLikeType(target.apiType)
         PosterOptionsDialog(
+            source = state.catalogMixSource, onCatalogMix = onCatalogMix,
             mixItem = target.copy(sourceAddonBaseUrl = state.addonBaseUrl.takeIf { it.isNotBlank() } ?: target.sourceAddonBaseUrl),
             title = target.name,
             isInLibrary = state.isInLibrary,

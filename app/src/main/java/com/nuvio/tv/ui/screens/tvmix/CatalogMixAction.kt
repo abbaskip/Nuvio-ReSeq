@@ -9,6 +9,10 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.search.GeminiPrompt
 import java.io.IOException
 
+data class CatalogMixSource(val name: String, val items: List<MetaPreview>) {
+    constructor(row: com.nuvio.tv.domain.model.CatalogRow) : this(row.catalogName, row.items)
+}
+
 @Composable
 internal fun CatalogMixAction(name: String, items: List<MetaPreview>, open: (String, List<MetaPreview>) -> Unit) {
     val shows = remember(items) { items.filter { isSeriesLikeType(it.apiType) && it.id.isNotBlank() }.distinctBy { it.id } }

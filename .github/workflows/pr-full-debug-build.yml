@@ -42,11 +42,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git merge-base --is-ancestor 30972c25382840f28f3615ec716b51472b7bf704 HEAD
+          git merge-base --is-ancestor 6ee3f33213854b4cd115ac57ba9822cf3671c6b4 HEAD
           git merge-base --is-ancestor 2f2fb0f81ce089b70952eee8089dbae07c16d60d HEAD
           gh release download '${{ matrix.tag }}' --pattern '${{ matrix.reference }}' --dir build/reference
           echo '${{ matrix.digest }}  build/reference/${{ matrix.reference }}' | sha256sum -c -
-      - name: Build production variants with the existing app registrations and run focused tests
+      - name: Build production APKs with the existing app registrations
         env:
           APP_CONFIG: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
           CI_USE_DEBUG_SIGNING: 'true'
@@ -60,12 +60,10 @@ jobs:
           reference = next(Path("build/reference").glob("*.apk"))
           clients = approved_registrations(reference)
           env = os.environ | {"RESEQ_" + name: value for name, value in clients.items()}
-          tasks = ["./gradlew", ":app:${{ matrix.assemble }}", ":app:${{ matrix.unit }}"]
-          for group in ("com.nuvio.tv.core.playbackqueue.*", "*QueueNzbFileTest", "*GeminiDiscoveryTest",
-                        "*FlickPickViewModelTest", "*TvMixViewModelTest"):
-              tasks += ["--tests", group]
-          subprocess.run(tasks + ["--init-script", "scripts/ci.gradle", "-PuseLocalFfmpegDecoder=false",
-                                  "--max-workers=2", "-Pkotlin.compiler.execution.strategy=in-process", "--console=plain"], env=env, check=True)
+          subprocess.run(["./gradlew", ":app:${{ matrix.assemble }}", "--init-script", "scripts/ci.gradle",
+                          "-PuseLocalFfmpegDecoder=false", "--no-parallel", "--max-workers=1", "--no-daemon",
+                          "-Dorg.gradle.jvmargs=-Xmx7168m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8",
+                          "-Pkotlin.compiler.execution.strategy=in-process", "--console=plain"], env=env, check=True)
           PY
           python3 scripts/verify_apk_services.py --signed-registrations --properties local.properties --apk-dir app/build/outputs/apk/${{ matrix.flavor }}/release
       - name: Sign and verify in-place updates against the published app
@@ -109,6 +107,8 @@ jobs:
               assert certificate(signer, apk) == originals, apk.name
               badging = subprocess.check_output([aapt, "dump", "badging", str(apk)], text=True)
               assert "application-debuggable" not in badging, apk.name
+              manifest = subprocess.check_output([aapt, "dump", "xmltree", str(apk), "AndroidManifest.xml"], text=True)
+              assert not any("android:testOnly" in line and "0xffffffff" in line for line in manifest.splitlines()), apk.name
               print(apk.name, *previous, originals, os.environ["GITHUB_SHA"])
           PY
           sha256sum ReSeq-*-Update.apk
@@ -125,3 +125,35 @@ jobs:
           path: ReSeq-Connect-Discovery-Phone-Universal-Update.apk
           archive: false
           retention-days: 14
+      - name: Run focused regressions after providing the installable file
+        run: |
+          ./gradlew :app:${{ matrix.unit }} --tests 'com.nuvio.tv.core.playbackqueue.*' --tests '*QueueNzbFileTest' --tests '*GeminiDiscoveryTest' --tests '*FlickPickViewModelTest' --tests '*TvMixViewModelTest' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
+
+  tv-instrumentation:
+    if: github.ref == 'refs/heads/testing/connect-discovery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/gradle
+      - name: Compile just the TV fixture and its test APK
+        run: |
+          ./gradlew :app:assembleFullDebug :app:assembleFullDebugAndroidTest --init-script scripts/ci.gradle -PstabilityFixtures=true -Pandroid.injected.build.abi=x86 -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
+      - name: Enable Android emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          script: |
+            adb -s emulator-5554 install -r -t app/build/intermediates/apk/full/debug/app-full-x86-debug.apk
+            adb -s emulator-5554 install -r -t app/build/intermediates/apk/androidTest/full/debug/app-full-debug-androidTest.apk
+            adb -s emulator-5554 shell am instrument -w -e class com.nuvio.tv.ui.screens.library.PlaybackQueueTvTest,com.nuvio.tv.ui.screens.tvmix.CatalogDiscoveryTvTest io.github.abbaskip.nuvioreseq.iptvdebug.test/androidx.test.runner.AndroidJUnitRunner | tee build/connect-tv-tests.txt
+            grep -Fx 'OK (5 tests)' build/connect-tv-tests.txt

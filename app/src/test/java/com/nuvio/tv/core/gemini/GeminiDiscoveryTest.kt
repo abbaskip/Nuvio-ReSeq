@@ -94,6 +94,9 @@ class GeminiDiscoveryTest {
         assertFalse(body.contains("secret.invalid"))
         assertFalse(body.contains("Film 25"))
         coVerify(exactly = 1) { transport.request(any(), any(), any()) }
+        service.rank("Closest movie in this list", sample, 1, closest = true)
+        assertTrue(payload.captured.toString().contains("Film 50"))
+        coVerify(exactly = 2) { transport.request(any(), any(), any()) }
         coEvery { transport.request(any(), any(), any()) } coAnswers { active.value = 2; response }
         assertTrue(runCatching { service.rank("Funny", sample, 1) }.isFailure)
     }

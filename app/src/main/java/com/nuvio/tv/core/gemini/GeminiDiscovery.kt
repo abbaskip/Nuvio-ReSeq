@@ -12,6 +12,8 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 internal const val MAX_CANDIDATES = 24
+// Keep the compact list request bounded on the phone, including multilingual synopses.
+internal const val MAX_LIST_CANDIDATES = 1024
 internal data class SuggestedTitle(val name: String, val year: Int, val reason: String)
 internal data class RankedTitle(val item: MetaPreview, val reason: String)
 
@@ -71,7 +73,7 @@ internal class GeminiDiscovery @Inject constructor(
     }
 
     suspend fun rank(question: String, items: List<MetaPreview>, owner: Int, catalogQuery: DiscoveryQuery? = null, closest: Boolean = false): List<RankedTitle> {
-        val candidates = items.asSequence().distinctBy { it.apiType to it.id }.take(MAX_CANDIDATES).toList()
+        val candidates = items.asSequence().distinctBy { it.apiType to it.id }.take(if (closest) MAX_LIST_CANDIDATES else MAX_CANDIDATES).toList()
         if (candidates.isEmpty()) return emptyList()
         val data = buildJsonObject {
             put("question", question.take(500))
@@ -90,7 +92,7 @@ internal class GeminiDiscovery @Inject constructor(
             Return {"picks":[{"index":0,"reason":"A short sentence explaining the fit."}]}.
             Include only supplied indices, once each. Use the supplied year, synopsis and matched catalog filters
             as evidence. A catalog keyword can match even when the title and synopsis omit it. For alternatives
-            do not assume every tag matched. Give a specific reason for each pick. ${if (closest) "Choose at least one best available title even if it only partly fits. Explain that limitation honestly." else "Omit poor fits."} Use the viewer's language."""
+            do not assume every tag matched. Give a specific reason for each pick. ${if (closest) "Return the best one to six choices. Choose at least one best available title even if it only partly fits. Explain that limitation honestly." else "Omit poor fits."} Use the viewer's language."""
         return decodeRanking(answer(system, data.toString(), owner), candidates)
     }
 

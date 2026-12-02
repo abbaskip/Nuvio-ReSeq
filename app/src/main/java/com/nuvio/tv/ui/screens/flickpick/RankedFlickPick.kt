@@ -10,7 +10,7 @@ import androidx.compose.material.icons.filled.Explore
 import com.nuvio.tv.ui.screens.search.DiscoveryButton
 import androidx.tv.material3.Text
 import com.nuvio.tv.core.gemini.RankedTitle
-import com.nuvio.tv.core.gemini.holidayReleaseQuery
+import com.nuvio.tv.core.gemini.MAX_LIST_CANDIDATES
 import com.nuvio.tv.domain.model.DiscoveryQuery
 import com.nuvio.tv.ui.screens.search.DiscoveryMatchCard
 import com.nuvio.tv.ui.components.NuvioDialog
@@ -34,8 +34,8 @@ internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean,
         val picks = if (fromList) {
             val all = viewModel.rankingSample(profile)
             var pool = all
-            while (pool.size > com.nuvio.tv.core.gemini.MAX_CANDIDATES) {
-                pool = pool.chunked(com.nuvio.tv.core.gemini.MAX_CANDIDATES).flatMap { batch ->
+            while (pool.size > MAX_LIST_CANDIDATES) {
+                pool = pool.chunked(MAX_LIST_CANDIDATES).flatMap { batch ->
                     service.rank(question, batch, profile, closest = true).take(3).map { it.item }
                 }
             }

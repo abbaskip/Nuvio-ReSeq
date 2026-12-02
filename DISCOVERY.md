@@ -2,7 +2,7 @@
 
 ## Advanced Discovery
 
-Choose **In your own words**, type or dictate a request, then choose **Ask Gemini**. The request runs immediately and fills the editable filters. Change them and choose Show results to run a different search. The app checks dates, ratings, runtime, media type and available genre IDs before applying a response. Shorter reduces the runtime ceiling by 15 minutes (starting from 120). Newer and Top rated change the sort order.
+Choose **In your own words**, type or dictate a request, then choose **Find matches**. The request runs immediately and fills the editable filters. Change them and choose Show results to run a different search. The app checks dates, ratings, runtime, media type and available genre IDs before applying a response. Shorter reduces the runtime ceiling by 15 minutes (starting from 120). Newer and Top rated change the sort order.
 
 For example, **90s Christmas movies** selects the Christmas keyword and release dates from 1 January 1990 through 31 December 1999. A movie can match even when its title does not mention Christmas. For **Christmas movies set in NYC in the 90s**, Advanced Discover searches for both Christmas and New York City in that release window. When the catalog returns fewer than six results, Gemini can suggest specific titles and years. ReSeq searches TMDB for each suggestion and checks its identity and release date before displaying its cover, synopsis and match reason.
 
@@ -10,7 +10,7 @@ For example, **90s Christmas movies** selects the Christmas keyword and release 
 
 Choose **Discover → Pick for my mood** and describe the film you want. Gemini suggests named films with their release years and reasons. ReSeq looks them up in TMDB, applies the active watched and age rules, and draws a random film from the verified matches. **Back to list** reveals the matching movie cards in the results pane.
 
-In **From a list**, Gemini considers every eligible movie in the selected list and recommends the closest fit with a reason. Large lists are compared in groups and the finalists ranked again. The active watched and age rules also apply when playing a result.
+In **From a list**, Gemini considers every eligible movie in the selected list and recommends the closest fit with a reason. Lists of up to 1,024 eligible titles go to Gemini together. Larger lists are compared in groups and the finalists ranked again. The active watched and age rules also apply when playing a result.
 
 
 ## Catalog TV Mix

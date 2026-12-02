@@ -243,6 +243,17 @@ class TraktProgressServiceFailureTest {
         assertEquals(java.time.Instant.parse(old).toEpochMilli(), records.single { it.isCompleted() }.lastWatched)
     }
 
+    @Test fun `confirmed bulk history supplies Office native episodes without fetching its catalogue again`() = runBlocking {
+        val show = TraktShowDto(title = "The Office", ids = TraktIdsDto(imdb = "tt0386676", trakt = 447))
+        val season = TraktWatchedShowSeasonDto(7, listOf(TraktWatchedShowEpisodeDto(2, 1, "2026-11-15T12:59:06Z")))
+        val service = createService(watchedShows = listOf(TraktWatchedShowItemDto(show = show, seasons = listOf(season))))
+        withTimeout(TIMEOUT_MS) { service.observeRemoteProgressLoaded().first { it } }
+        val records = withTimeout(TIMEOUT_MS) { service.observeCanonicalWatchRecords("tt0386676").first() }
+        assertEquals(7 to 2, records.single().let { it.season to it.episode })
+        assertTrue(service.observeCanonicalWatchRecords("tt0123456").first().isEmpty())
+        coVerify(exactly = 0) { traktApi.getShowProgressWatched(any(), any()) }
+    }
+
     @Test fun `remove last watch deletes one Trakt play and replaying the action leaves the earlier watch alone`() = runBlocking {
         val service = createService()
         val episode = TraktEpisodeDto(number = 16, season = 6, ids = TraktIdsDto(trakt = 182129))
@@ -338,7 +349,8 @@ class TraktProgressServiceFailureTest {
         coVerify(exactly = 0) { traktApi.removeHistory(any(), any()) }
     }
 
-    private fun createService(episodePlayback: List<TraktPlaybackItemDto> = emptyList()): TraktProgressService {
+    private fun createService(episodePlayback: List<TraktPlaybackItemDto> = emptyList(),
+        watchedShows: List<TraktWatchedShowItemDto> = emptyList()): TraktProgressService {
         coEvery { traktApi.getLastActivities(any()) } returns Response.success(
             TraktLastActivitiesResponseDto(
                 movies = TraktLastActivitiesMediaDto(watchedAt = "2026-01-01T00:00:00.000Z"),
@@ -362,7 +374,8 @@ class TraktProgressServiceFailureTest {
             listOf(TraktHiddenItemDto(show = TraktShowDto(ids = TraktIdsDto(trakt = 2, imdb = DROPPED_SHOW_ID))))
         )
         coEvery { traktApi.getWatched(any(), any(), any(), any(), any()) } returns Response.success(emptyList())
-        coEvery { traktApi.getWatchedShows(any(), any(), any(), any()) } returns Response.success(emptyList())
+        coEvery { traktApi.getWatchedShows(any(), any(), any(), any()) } returns
+            Response.success(watchedShows, okhttp3.Headers.headersOf("X-Pagination-Page-Count", "1"))
 
         val authService = mockk<TraktAuthService>()
         every { authService.isCircuitClosed() } returns true

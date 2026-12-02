@@ -495,7 +495,9 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
                                 saved.singleOrNull { file -> file.video.matchesCachedWatch(watched) || file.downloadedVideo.matchesCachedWatch(watched) }?.details?.nextEpisodeLabel
                             }
                         } else null
-                        Label(cachedNext ?: video.label, Modifier.padding(top = 4.dp), lines = 2)
+                        val label = cachedNext ?: if (entry.chooseEpisode)
+                            "${video.title} · ${stringResource(R.string.cw_choose_episode)}" else video.label
+                        Label(label, Modifier.padding(top = 4.dp), lines = 2)
                         if (entry is ContinueWatchingItem.NextUp && !entry.info.hasAired) entry.info.airDateLabel?.let { Label(it, small = true) }
                     }
                 }

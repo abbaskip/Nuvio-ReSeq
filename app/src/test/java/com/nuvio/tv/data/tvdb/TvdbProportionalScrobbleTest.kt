@@ -82,6 +82,24 @@ class TvdbProportionalScrobbleTest {
             it.copy(catalog = it.catalog!!.copy(tvdbContext = video.tvdbPlaybackContext(), tvdbCoverageVerified = true))
         }, percent)
 
+    @Test fun officeNativeSeasonSevenHistorySelectsTheNextExtendedCutForBothTrackers() = runTest {
+        val nextToWatch = com.nuvio.tv.ui.screens.detail.SeriesNextToWatch(mockk(relaxed = true))
+        for (provider in listOf("trakt", "mdblist")) for (last in 2..3) {
+            val nativeHistory = rows.filter { it.season == 7 && it.number in 1..last }.map { row ->
+                WatchProgress(original.id, "series", "The Office", null, null, null, "${original.id}:7:${row.number}",
+                    row.season, row.number, row.title, 100, 100, 1000L + row.number!!, trackingProviderId = provider,
+                    source = if (provider == "trakt") WatchProgress.SOURCE_TRAKT_SHOW_PROGRESS else WatchProgress.SOURCE_REMOTE_HISTORY,
+                    tvdbEpisodeId = row.ids?.tvdb?.toLong().takeIf { provider == "mdblist" })
+            }
+            val projected = resolver.projectProgress(1, original.id, emptyMap(), nativeHistory)
+            val result = nextToWatch.resolve(original.id, "series", original.name, effective.videos, true, null,
+                projected, emptySet(), false) { emptyMap() }
+            assertEquals(provider, 7 to last + 1, result.nextSeason to result.nextEpisode)
+            assertEquals(if (last == 2) 10719833L else 10719834L,
+                effective.videos.single { it.id == result.nextVideoId }.episodeIdentity?.tvdbEpisodeId)
+        }
+    }
+
     @Test fun completedOfficeShortRewatchResolvesTheSameEpisodeForDetailsAndCw() = runTest {
         val history = rows.map { row -> WatchProgress(original.id, "series", "The Office", null, null, null,
             "${original.id}:${row.season}:${row.number}", row.season, row.number, row.title, 1, 1, 1_000,

@@ -191,25 +191,47 @@ class HomeCwResolutionRaceTest {
     }
 
     @Test fun removedOfficePauseGivesWayToExtendedCutS07E03OnHomeAndAfterRestart(): Unit = runBlocking {
+        resolveRemovedOfficePause(WatchProgressSource.NUVIO_SYNC)
+    }
+
+    @Test fun traktOfficeSurvivesDelayedHistoryAndAdvancesAfterRestart(): Unit = runBlocking {
+        resolveRemovedOfficePause(WatchProgressSource.TRAKT, delayHistory = true)
+    }
+
+    @Test fun mdbListOfficeSurvivesDelayedHistoryAndAdvancesAfterRestart(): Unit = runBlocking {
+        resolveRemovedOfficePause(WatchProgressSource.MDBLIST, delayHistory = true)
+    }
+
+    private suspend fun resolveRemovedOfficePause(source: WatchProgressSource, delayHistory: Boolean = false) {
         val directory = java.nio.file.Files.createTempDirectory("cw-office-pause").toFile()
         val catalog = officeOrderFixtures().getValue("alttwo")
         val meta = tvdbEpisodeOverlay(recordedProvider(catalog), 73244, catalog)
         val now = System.currentTimeMillis()
-        val watched = WatchProgress(meta.id, "series", "The Office", null, null, null, "${meta.id}:7:2", 7, 2,
-            null, 100, 100, now - 2000, source = WatchProgress.SOURCE_NUVIO_WATCHED)
+        val lastEpisode = if (source == WatchProgressSource.MDBLIST) 3 else 2
+        val anchor = meta.videos.single { it.displaySeason == 7 && it.displayEpisode == lastEpisode }
+        val watched = WatchProgress(meta.id, "series", "The Office", null, null, null, "${meta.id}:7:$lastEpisode", 7, lastEpisode,
+            null, 100, 100, now - 2000, source = when (source) {
+                WatchProgressSource.TRAKT -> WatchProgress.SOURCE_TRAKT_SHOW_PROGRESS
+                WatchProgressSource.MDBLIST -> WatchProgress.SOURCE_REMOTE_HISTORY
+                else -> WatchProgress.SOURCE_NUVIO_WATCHED
+            }, tvdbEpisodeId = anchor.episodeIdentity?.trackingEpisodeId.takeIf { source != WatchProgressSource.NUVIO_SYNC })
         val pause = watched.copy(videoId = "${meta.id}:6:23", season = 6, episode = 23, position = 12,
-            lastWatched = now, source = WatchProgress.SOURCE_LOCAL)
+            lastWatched = now, source = WatchProgress.SOURCE_LOCAL, tvdbEpisodeId = null)
         val history = reconcileTvdbProgress(meta, emptyMap(), listOf(watched))
-        val source = WatchProgressSource.NUVIO_SYNC
+        val releaseHistory = CompletableDeferred<Unit>().apply { if (!delayHistory) complete(Unit) }
         val playback = MutableStateFlow(listOf(pause))
         val progress = mockk<WatchProgressRepository>(relaxed = true) {
             every { allProgress } returns playback
             every { observeNextUpSeeds() } returns flowOf(listOf(watched))
             every { observeRemoteProgressLoaded() } returns flowOf(true)
             every { watchedItems } returns flowOf(emptyList())
-            every { getAllEpisodeProgress(meta.id) } returns flowOf(history)
+            every { getAllEpisodeProgress(meta.id) } returns flow {
+                if (!releaseHistory.isCompleted) emit(emptyMap())
+                releaseHistory.await()
+                emit(history)
+            }
             every { getAllEpisodeProgress(meta.id, 1) } returns flowOf(history)
-            every { watchedEpisodeTimes(meta.id) } returns flowOf(mapOf((7 to 2) to watched.lastWatched))
+            every { watchedEpisodeTimes(meta.id) } returns flowOf(mapOf((7 to lastEpisode) to watched.lastWatched))
             every { shouldUseAsNextUpSeed(any(), any()) } answers { firstArg<WatchProgress>().isCompleted() }
             every { activeProviderContinueWatchingCutoffEpochMs(any(), any()) } returns null
             coEvery { prepareNextUpSeed(any()) } coAnswers { firstArg() }
@@ -227,8 +249,9 @@ class HomeCwResolutionRaceTest {
         val store = CwProjectionStore(java.io.File(directory, "cw_enrichment"))
         val stored = CwMembershipReducer.progress(CwProjection(profileId = 1, source = source.name), listOf(pause))
         store.write(stored.copy(presentedMembers = stored.members))
-        val cw = owner()
-        val vm = home(cw.snapshot(), CompletableDeferred(Unit), CompletableDeferred(), cw, progress, orders, furthest = false)
+        var cw = owner()
+        suspend fun openHome() = home(cw.snapshot(), CompletableDeferred(Unit), CompletableDeferred(), cw, progress, orders, furthest = false)
+        var vm = openHome()
         try {
             vm.setHomeContentActive(true)
             withTimeout(5_000) { vm.uiState.first { it.continueWatchingItems.singleOrNull() is ContinueWatchingItem.InProgress } }
@@ -242,14 +265,33 @@ class HomeCwResolutionRaceTest {
             cw.enrich(stale, inProgress = listOf(pause.cached()))
             assertTrue(cw.projection.value!!.inProgress.isEmpty())
             assertTrue(owner().snapshot().forPresentation().inProgress.isEmpty())
+            if (delayHistory) {
+                withTimeout(16_000) { vm.uiState.first { state ->
+                    state.continueWatchingItems.singleOrNull()?.chooseEpisode == true
+                } }
+                assertTrue(owner().snapshot().forPresentation().nextUp.single().chooseEpisode)
+                if (source == WatchProgressSource.MDBLIST) {
+                    val catalogue = vm.cwMetaCache.getValue("series:${meta.id}")
+                    vm.viewModelScope.coroutineContext.job.cancelAndJoin()
+                    cw = owner()
+                    vm = openHome()
+                    vm.setHomeContentActive(true)
+                    withTimeout(5_000) { vm.uiState.first { it.continueWatchingItems.singleOrNull()?.chooseEpisode == true } }
+                    vm.cwMetaCache["series:${meta.id}"] = catalogue
+                    vm.loadContinueWatchingPipeline()
+                    cw.refreshFromStoredProgress(1, source.name)
+                }
+                releaseHistory.complete(Unit)
+            }
+            val expected = meta.videos.single { it.displaySeason == 7 && it.displayEpisode == lastEpisode + 1 }
             val card = withTimeout(10_000) { vm.uiState.first { state ->
-                (state.continueWatchingItems.singleOrNull() as? ContinueWatchingItem.NextUp)?.info?.tvdbContext?.episodeId == 10719833L
+                (state.continueWatchingItems.singleOrNull() as? ContinueWatchingItem.NextUp)?.info?.tvdbContext?.episodeId == expected.tvdbPlaybackContext()!!.episodeId
             } }.continueWatchingItems.single() as ContinueWatchingItem.NextUp
-            assertEquals(7 to 3, card.info.season to card.info.episode)
+            assertEquals(7 to lastEpisode + 1, card.info.season to card.info.episode)
             playback.value = emptyList()
             cw.refreshFromStoredProgress(1, source.name)
             val saved = owner().snapshot().forPresentation().nextUp.single()
-            assertEquals(7 to 3, saved.season to saved.episode)
+            assertEquals(7 to lastEpisode + 1, saved.season to saved.episode)
         } finally { vm.viewModelScope.coroutineContext.job.cancelAndJoin(); directory.deleteRecursively() }
     }
 

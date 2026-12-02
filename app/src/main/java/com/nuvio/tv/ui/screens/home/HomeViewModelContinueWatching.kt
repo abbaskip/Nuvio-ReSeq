@@ -67,6 +67,7 @@ private const val CW_MAX_NEXT_UP_LOOKUPS = 32
 private const val CW_MAX_NEXT_UP_CONCURRENCY = 4
 private const val CW_MAX_ENRICHMENT_CONCURRENCY = 4
 private const val CW_PROGRESS_DEBOUNCE_MS = 500L
+private const val CW_SELECTED_ORDER_TIMEOUT_MS = 22_000L
 
 private data class ProgressSnapshot(
     val items: List<WatchProgress>,
@@ -378,10 +379,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                 val recentNextUpSeeds = nextUpSeeds
                     .asSequence()
                     .filter { progress -> inWindow(progress.contentId, progress.lastWatched) }
-                    .sortedByDescending {
-                        if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") latestActivity[it.contentId] ?: it.lastWatched
-                        else it.lastWatched
-                    }
+                    .sortedByDescending { latestActivity[it.contentId] ?: it.lastWatched }
                     .take(CW_MAX_RECENT_PROGRESS_ITEMS)
                     .toList()
                 // All series that still have at least one watched-episode seed.
@@ -1635,11 +1633,15 @@ private suspend fun HomeViewModel.buildNextUpItem(
     recheckEpisode: Boolean = false,
     onPendingIdentity: () -> Unit = {}
 ): ContinueWatchingItem.NextUp? {
-    val progress = selectedOrderSeed(progress) ?: run {
+    val seed = selectedOrderSeed(progress) {
+        continueWatchingRepository.episodeLookupUnavailable(pipelineLease, progress.contentId)
+    } ?: run {
         traceCwCard(progress.contentId) { "pipeline identity-pending" }
+        continueWatchingRepository.episodeLookupUnavailable(pipelineLease, progress.contentId)
         onPendingIdentity()
         return null
     }
+    val progress = seed.progress
     debug?.recordNextUpAttempt(progress)
     if (shouldTraceNextUpSeries(progress)) {
         logNextUpDecision(
@@ -1650,6 +1652,7 @@ private suspend fun HomeViewModel.buildNextUpItem(
         pipelineLease = pipelineLease,
         recheckEpisode = recheckEpisode,
         progress = progress,
+        selectedHistory = seed.history,
         showUnairedNextUp = showUnairedNextUp,
         debug = debug
     ) ?: run {
@@ -1690,6 +1693,7 @@ private suspend fun HomeViewModel.buildNextUpItem(
                 nextUpSeeds = mapOf(progress.contentId to buildNextUpSeedCacheKey(progress, showUnairedNextUp))
             )
         }
+        if (cachedMeta == null) continueWatchingRepository.episodeLookupUnavailable(pipelineLease, progress.contentId)
         return null
     }
     val seedMeta = resolveMetaForProgress(progress, cwMetaCache, debug)
@@ -1742,29 +1746,33 @@ private suspend fun HomeViewModel.buildNextUpItem(
     return ContinueWatchingItem.NextUp(info)
 }
 
-internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress): WatchProgress? {
-    if (tvdbOrderStore?.selected(profileManager.activeProfileId.value, listOf(seed.contentId)) == null) return seed
+internal data class NextUpSeed(val progress: WatchProgress, val history: Map<Pair<Int, Int>, WatchProgress>? = null)
+
+internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress, onMissingHistory: suspend () -> Unit = {}): NextUpSeed? {
+    if (tvdbOrderStore?.selected(profileManager.activeProfileId.value, listOf(seed.contentId)) == null) return NextUpSeed(seed)
     val meta = resolveMetaForProgress(seed, cwMetaCache) ?: return null
     if (!meta.tvdbOrder) return null
     val videos = meta.videos.map { it.asTvdbVideo() }
     seed.rewatchRun?.let { run ->
         val video = run.selectedTvdbAnchor(videos) ?: return null
-        return seed.copy(videoId = video.id, season = video.season, episode = video.episode,
+        return NextUpSeed(seed.copy(videoId = video.id, season = video.season, episode = video.episode,
             tvdbEpisodeId = video.episodeIdentity?.trackingEpisodeId,
-            tvdbEpisodeIds = video.episodeIdentity?.trackingEpisodeIds, tvdbContext = video.tvdbPlaybackContext())
+            tvdbEpisodeIds = video.episodeIdentity?.trackingEpisodeIds, tvdbContext = video.tvdbPlaybackContext()))
     }
     val furthest = !seed.isReplayAnchor && layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
     // A native seed can arrive before its selected-order history. Once the seed has
     // an identity, the surviving canonical history can also prove that watch was undone.
     val requireCurrentWatch = seed.confirmedProviderReplay || (!furthest && seed.tvdbContext == null)
-    val resolved = withTimeoutOrNull(8_000L) {
+    val (history, resolved) = withTimeoutOrNull(CW_SELECTED_ORDER_TIMEOUT_MS) {
         watchProgressRepository.getAllEpisodeProgress(seed.contentId).map { snapshot ->
-            snapshot.values.filter { it.isCompleted() }.mapNotNull { entry ->
+            snapshot to snapshot.values.filter { it.isCompleted() }.mapNotNull { entry ->
                 com.nuvio.tv.data.tvdb.resolveTvdbProgressVideo(videos, entry)
                     ?.takeIf { (it.displaySeason ?: 0) > 0 }?.let { it to entry }
             }
-        }.firstOrNull { candidates ->
-            candidates.isNotEmpty() && (!requireCurrentWatch || candidates.any { it.second.lastWatched >= seed.lastWatched })
+        }.firstOrNull { (_, candidates) ->
+            val ready = candidates.isNotEmpty() && (!requireCurrentWatch || candidates.any { it.second.lastWatched >= seed.lastWatched })
+            if (!ready) onMissingHistory()
+            ready
         }
     } ?: return null
     val sequence = compareBy<Pair<Video, WatchProgress>>(
@@ -1773,9 +1781,9 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress): Watch
         else compareBy<Pair<Video, WatchProgress>> { it.second.lastWatched }.then(sequence)) ?: return null
     logNextUpDecision("tvdb-seed contentId=${seed.contentId} furthest=$furthest candidates=${resolved.size} " +
         "selected=${selected.first.displaySeason}x${selected.first.displayEpisode} identity=${selected.first.episodeIdentity?.tvdbEpisodeId}")
-    return selected.second.copy(name = seed.name, videoId = selected.first.id, season = selected.first.season,
+    return NextUpSeed(selected.second.copy(name = seed.name, videoId = selected.first.id, season = selected.first.season,
         episode = selected.first.episode, tvdbEpisodeId = selected.first.episodeIdentity?.trackingEpisodeId,
-        tvdbEpisodeIds = selected.first.episodeIdentity?.trackingEpisodeIds, tvdbContext = selected.first.tvdbPlaybackContext())
+        tvdbEpisodeIds = selected.first.episodeIdentity?.trackingEpisodeIds, tvdbContext = selected.first.tvdbPlaybackContext()), history)
 }
 
 private suspend fun HomeViewModel.enrichInProgressItem(
@@ -1996,6 +2004,7 @@ private suspend fun HomeViewModel.enrichNextUpItem(
 private suspend fun HomeViewModel.findNextUpEpisodeFromMetaSeed(
     pipelineLease: com.nuvio.tv.data.cw.CwLease,
     progress: WatchProgress,
+    selectedHistory: Map<Pair<Int, Int>, WatchProgress>?,
     showUnairedNextUp: Boolean,
     recheckEpisode: Boolean,
     debug: CwDebugSession? = null
@@ -2082,11 +2091,9 @@ private suspend fun HomeViewModel.findNextUpEpisodeFromMetaSeed(
         }
         return null
     }
-    val progressFlow = watchProgressRepository.getAllEpisodeProgress(contentId)
-    // The provider owns readiness. Cancelling its initial fetch after 150 ms
-    // discarded real history and then retried against a throttled/incomplete snapshot.
-    val committed = progressFlow.first()
-    val watchedTimes = watchProgressRepository.watchedEpisodeTimes(contentId).first()
+    // The shared Details resolver must see the same history that established the selected-order seed.
+    val committed = selectedHistory ?: watchProgressRepository.getAllEpisodeProgress(contentId).first()
+    val watchedTimes = if (meta.tvdbOrder) emptyMap() else watchProgressRepository.watchedEpisodeTimes(contentId).first()
     val key = season to episode
     val replay = progress.isReplayAnchor
     val sameSlot = committed[key]
@@ -2336,7 +2343,7 @@ private suspend fun HomeViewModel.loadCwMetadata(
     val typeCandidates = listOf(progress.contentType, "series", "tv").distinct()
     val useAllAddons = externalMetaPrefetchEnabled
     val selectedOrder = isSeriesTypeCW(progress.contentType) && tvdbOrderStore?.selected(profile, listOf(progress.contentId)) != null
-    val timeoutMs = if (selectedOrder) 22_000L else 6_000L
+    val timeoutMs = if (selectedOrder) CW_SELECTED_ORDER_TIMEOUT_MS else 6_000L
     val resolved = run {
         var summary: CwMetaSummary? = null
         var attempts = 0

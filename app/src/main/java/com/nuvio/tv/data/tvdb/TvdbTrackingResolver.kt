@@ -126,12 +126,9 @@ class TvdbTrackingResolver @Inject constructor(
                 entry.isNativeTrackerPause() && nativePauseIds(entry, meta) == null
             val otherTargets = if (entries.any { it.trackingProviderId == "simkl" && needsCatalogue(it) })
                 simklTargets(meta) else emptyList()
-            val mdbTargets = when {
-                entries.any { it.trackingProviderId == "mdblist" && it.contentId != contentId } ->
-                    mdbListTargets(meta, meta.videos.flatMap { it.episodeIdentity?.trackingEpisodeIds.orEmpty() }.toSet())
-                entries.any { it.trackingProviderId == "mdblist" && needsCatalogue(it) } -> mdbListTargets(meta, emptySet())
-                else -> emptyList()
-            }
+            val mdbRows = entries.filter { it.trackingProviderId == "mdblist" && it.season != null &&
+                it.episode != null && needsCatalogue(it) }
+            val mdbTargets = if (mdbRows.isEmpty()) emptyList() else mdbProgressTargets(meta, contentId, mdbRows)
             val projected = mutableListOf<WatchProgress>()
             val identified = entries.mapNotNull { entry ->
                 if (entry in traktEntries) {
@@ -148,7 +145,8 @@ class TvdbTrackingResolver @Inject constructor(
                         tvdbEpisodeId = target.contentIds.first(), tvdbEpisodeIds = target.contentIds.toList())
                 } else if (entry.isNativeTrackerPause()) {
                     val candidates = if (entry.trackingProviderId == "simkl") otherTargets else mdbTargets
-                    val ids = nativePauseIds(entry, meta) ?: candidates.verifiedPauseIds(entry)
+                    val ids = if (entry.contentId == contentId) nativePauseIds(entry, meta) ?: candidates.verifiedPauseIds(entry)
+                        else candidates.verifiedPauseIds(entry)
                     if (ids != null) {
                         projected += projectTrackerParts(entry.copy(contentId = contentId), ids, meta.videos)
                         null
@@ -275,6 +273,38 @@ class TvdbTrackingResolver @Inject constructor(
                 TvdbTrackingTarget(TrackingEpisode(s, e, record.title, record.tvdbId, numberingProvider = "simkl"), record.episodeIds.toSet(), parent, entry.media?.title, entry.media?.year)
             } }
         }
+    }
+
+    private suspend fun mdbProgressTargets(meta: Meta, contentId: String, rows: List<WatchProgress>): List<TvdbTrackingTarget> {
+        val catalogue = meta.episodeOrder?.content.orEmpty()
+        val byId = catalogue.associateBy { it.tvdbId }
+        val relevant = rows.filter { it.tvdbEpisodeId == null || it.tvdbEpisodeId in byId }
+        if (relevant.isEmpty()) return emptyList()
+        val known = mdbListTargets(meta, emptySet())
+        val byTitle by lazy { catalogue.groupBy { trackerEpisodeTitleKey(it.title) } }
+        val candidates = mutableSetOf<Long>()
+        for (row in relevant) {
+            if (row.contentId == contentId || known.any { it.matchesParent(row) &&
+                    it.episode.season == row.season && it.episode.number == row.episode }) continue
+            val id = row.tvdbEpisodeId
+            val title = row.episodeTitle
+            when {
+                id != null -> byId[id]?.let { candidates.addAll(it.episodeIds) }
+                !title.isNullOrBlank() -> byTitle[trackerEpisodeTitleKey(title)].orEmpty().forEach { candidates.addAll(it.episodeIds) }
+                else -> {
+                    // Older playback records can have just their TMDB parent and native slot.
+                    try {
+                        val parent = tmdbService.ensureTmdbId(row.contentId, "series")?.toIntOrNull() ?: continue
+                        val external = tmdb.getTvEpisodeExternalIds(parent, row.season!!, row.episode!!, tmdbService.apiKey()).body()
+                        byId[external?.tvdbId?.toLong()]?.let { candidates.addAll(it.episodeIds) }
+                    } catch (e: CancellationException) { throw e } catch (_: Exception) { continue }
+                }
+            }
+        }
+        if (candidates.isEmpty()) return known
+        // A foreign show's metadata outage must not discard this show's verified history.
+        return try { known + tmdbEpisodeTargets(meta, candidates) }
+        catch (e: CancellationException) { throw e } catch (_: Exception) { known }
     }
 
     private suspend fun mdbListTargets(meta: Meta, sourceIds: Set<Long>): List<TvdbTrackingTarget> {

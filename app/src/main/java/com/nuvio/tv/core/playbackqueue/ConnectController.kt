@@ -243,7 +243,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     if (e is CancellationException && e !is TimeoutCancellationException) throw e
                     val retry = pinnedKey != null && retries < 8 && (e is java.io.IOException || e is TimeoutCancellationException) && e !is javax.net.ssl.SSLException && e !is PairingFailure
                     synchronized(this@ConnectController) {
-                        if (generation == expected && !retry) activeTarget.value = null
+                        if (generation == expected && !retry) { activeTarget.value = null; enrollment.releaseBackground() }
                         if (generation == expected) status.value = if (retry) "Reconnecting to the TV…"
                             else if (e is PairingFailure) e.message else "Could not reach or verify the TV. Check that ReSeq is open and both devices use the same Wi-Fi."
                     }
@@ -299,7 +299,17 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
 
     @Synchronized internal fun cancelPairing() { if (selecting) disconnect() }
 
+    @Synchronized internal fun leaveSurface(profile: Int, activityClosed: Boolean) {
+        stopDiscovery()
+        if (!enrollment.leave(profile, keepConnection = activityClosed && activeTarget.value != null)) suspendConnection()
+    }
+
+    @Synchronized internal fun notificationStopped() {
+        if (enrollment.releaseBackground()) suspendConnection()
+    }
+
     @Synchronized internal fun suspendConnection() {
+        enrollment.releaseBackground()
         selecting = false
         activeTarget.value = null
         enrollment.deny()

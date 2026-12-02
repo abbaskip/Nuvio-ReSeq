@@ -215,9 +215,10 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
             }
         }
     }
-    DisposableEffect(profile, native) {
+    val activity = androidx.activity.compose.LocalActivity.current
+    DisposableEffect(profile, native, activity) {
         native.enrollment.enter(profile)
-        onDispose { native.suspendConnection(); native.stopDiscovery(); native.enrollment.leave(profile) }
+        onDispose { native.leaveSurface(profile, activity?.let { it.isFinishing || it.isChangingConfigurations || it.isDestroyed } == true) }
     }
     val hostContext = androidx.compose.ui.platform.LocalContext.current
     androidx.lifecycle.compose.LifecycleResumeEffect(native, attached != null) {

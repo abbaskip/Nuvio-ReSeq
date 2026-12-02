@@ -106,6 +106,7 @@ internal class ConnectNotificationService : Service() {
     override fun onDestroy() {
         scope.cancel()
         media.release()
+        controller.notificationStopped()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }

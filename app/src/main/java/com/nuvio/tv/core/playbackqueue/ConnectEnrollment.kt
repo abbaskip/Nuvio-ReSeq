@@ -23,22 +23,34 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val pinStates = locks.pinEnabled.stateIn(io, SharingStarted.Eagerly, null)
     private val surface = MutableStateFlow<Int?>(null)
+    private val backgroundOwner = MutableStateFlow<QueueScope?>(null)
     private data class Unlock(val issuer: String, val account: String, val profile: Int)
     private val unlocked = MutableStateFlow<Unlock?>(null)
     private val proof = MutableStateFlow<ConnectIdentity?>(null)
     private val pending = MutableStateFlow<PairPrompt?>(null)
     internal val approvalRequest = pending.asStateFlow()
-    private val changes = combine(queues.state.map { it?.owner }.distinctUntilChanged(), pinStates, surface, unlocked) { _, _, _, _ -> eligibleOwner() }
+    private val changes = combine(queues.state.map { it?.owner }.distinctUntilChanged(), pinStates, surface, unlocked, backgroundOwner) { _, _, _, _, _ -> eligibleOwner() }
     internal val eligibility = changes.stateIn(io, SharingStarted.Eagerly, null)
 
     // The UI registers only after its ordinary profile selection and unlock gates have passed.
-    internal fun enter(profile: Int) { surface.value = profile }
-    internal fun leave(profile: Int) {
+    internal fun enter(profile: Int) { surface.value = profile; backgroundOwner.value = null }
+    internal fun leave(profile: Int, keepConnection: Boolean = false): Boolean {
+        if (surface.value != profile) return false
+        val retained = eligibleOwner()?.takeIf { keepConnection && pinStates.value?.get(profile) != true }
+        backgroundOwner.value = retained
         if (surface.compareAndSet(profile, null)) {
             unlocked.value?.takeIf { it.profile == profile }?.let { unlocked.compareAndSet(it, null) }
-            proof.value = null
+            if (retained == null) proof.value = null
             deny()
         }
+        return retained != null
+    }
+
+    internal fun releaseBackground(): Boolean {
+        val retained = backgroundOwner.value ?: return false
+        if (!backgroundOwner.compareAndSet(retained, null) || surface.value != null) return false
+        proof.value = null
+        return true
     }
     internal fun localUnlock(subject: String, profile: Int) {
         val owner = queues.owner() ?: return
@@ -48,8 +60,9 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
     private fun eligibleOwner(): QueueScope? {
         val owner = queues.owner() ?: return null
         val states = pinStates.value ?: return null
-        return owner.takeIf { email().isNotEmpty() && it.account.isNotBlank() && it.issuer.isNotBlank() && surface.value == it.profile &&
-            (states[it.profile] != true || unlocked.value == Unlock(it.issuer, it.account, it.profile)) }
+        return owner.takeIf { email().isNotEmpty() && it.account.isNotBlank() && it.issuer.isNotBlank() &&
+            ((surface.value == it.profile && (states[it.profile] != true || unlocked.value == Unlock(it.issuer, it.account, it.profile))) ||
+                (backgroundOwner.value == it && states[it.profile] != true)) }
     }
     fun available() = eligibleOwner() != null
 

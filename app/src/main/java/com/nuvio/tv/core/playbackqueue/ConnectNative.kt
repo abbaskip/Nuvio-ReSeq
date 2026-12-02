@@ -33,10 +33,17 @@ internal object ConnectKeys {
     @Synchronized fun localCertificate(alias: String): X509Certificate {
         require(alias.startsWith(TLS_KEY_PREFIX))
         val keys = store()
-        if (!keys.containsAlias(alias)) {
+        val existing = keys.getCertificate(alias) as? X509Certificate
+        if (existing != null && runCatching { existing.checkValidity() }.isSuccess) return existing
+        if (existing != null) keys.deleteEntry(alias)
+        val now = System.currentTimeMillis()
+        run {
             val generator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
             generator.initialize(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
                 .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
+                // Some 32-bit Android TLS providers wrap the default 2048 expiry into 1911.
+                .setCertificateNotBefore(java.util.Date(now - 86_400_000L))
+                .setCertificateNotAfter(java.util.Date(now + 5L * 365 * 86_400_000L))
                 // Conscrypt signs the already-hashed TLS transcript with the non-exportable key.
                 .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_NONE).build())
             generator.generateKeyPair()

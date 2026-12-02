@@ -107,7 +107,7 @@ class PlaybackQueueTest {
     @Test fun headReservationIsRevokedByReorderStopOrFailure() {
         val q=play(PlaybackQueue(),shuffle).enqueue(film,false,"a").enqueue(mixA,false,"b")
         val staged=q.advance(q.current!!.instance,false,"reserved")
-        assertEquals(staged,staged.advance(q.current.instance,false))
+        assertEquals(staged,staged.advance(requireNotNull(q.current).instance,false))
         for (cancelled in listOf(staged.move("b","a"),staged.stop(),staged.failed("reserved"),staged.recover())) {
             assertEquals(cancelled,cancelled.started("reserved",film.media))
             assertEquals(2,cancelled.entries.size)

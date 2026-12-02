@@ -321,6 +321,7 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
             }, downloaded = vm.getCurrentStreamUrl().startsWith("file:") && (state.isPlaying || timeline.duration > 0),
                 back = back, event = { lastInteraction++; vm.onEvent(it) }, tool = { tracks = it })
         }
+        if (controls && tracks == null) com.nuvio.tv.ui.components.PlaybackQueueButton(Modifier.align(Alignment.CenterStart))
         state.activeSkipInterval?.takeUnless { state.skipIntervalDismissed }?.let { skip ->
             Box(Modifier.align(Alignment.CenterEnd)) { Action("Skip " + skip.type) { vm.onEvent(PlayerEvent.OnSkipIntro) } }
         }

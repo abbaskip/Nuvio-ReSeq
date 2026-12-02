@@ -2810,6 +2810,7 @@ private fun MetaDetailsContent(
                     ) {
                         EpisodesRow(
                             episodes = episodesForSeason,
+                            queueParent = meta,
                             episodeProgressMap = episodeProgressMap,
                             episodeRatings = visibleEpisodeImdbRatings,
                             watchedEpisodes = watchedEpisodes,

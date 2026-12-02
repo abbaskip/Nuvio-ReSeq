@@ -144,6 +144,8 @@ private fun PlaybackNavHost(
     mixViewModel: com.nuvio.tv.ui.screens.tvmix.TvMixViewModel,
     ratingsOwner: androidx.lifecycle.ViewModelStoreOwner
 ) {
+    com.nuvio.tv.ui.components.QueueNavigator(navController)
+    val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val recoveryContext = LocalContext.current
     val returnToGuide = androidx.compose.runtime.remember {
         com.nuvio.tv.livetv.multiview.MultiviewRecovery.takeGuideReturn(recoveryContext)
@@ -850,6 +852,9 @@ private fun PlaybackNavHost(
             )
         ) { backStackEntry ->
             val streamArgs = backStackEntry.arguments
+            val ticket = streamArgs?.getString("queueTicket")
+            if (!com.nuvio.tv.ui.components.queueRouteActive(ticket, navController, queueVm)) return@composable
+            val ticketSuffix = ticket?.let { "&queueTicket=" + it }.orEmpty()
             val streamSavedState = backStackEntry.savedStateHandle
             val restoreSourceSelection by streamSavedState.getStateFlow(
                 SOURCE_SELECTION_RESTORE_STATE_KEY, false
@@ -871,6 +876,7 @@ private fun PlaybackNavHost(
                     streamSavedState[SOURCE_SELECTION_RESTORE_STATE_KEY] = false
                 },
                 onBackPress = mixStreamBack@{
+                    ticket?.let { token -> queueVm.repository.owner()?.let { owner -> queueVm.repository.submit(owner) { it.cancel(token) } } }
                     if (mixViewModel.session.playing.value != null) {
                         mixViewModel.session.end()
                         returnToMix()
@@ -948,7 +954,7 @@ private fun PlaybackNavHost(
                                 tvdbContext = playbackInfo.tvdbContextJson,
                                 clearKeys = playbackInfo.clearKeys,
                                 streamType = playbackInfo.streamType
-                            )
+                            ) + ticketSuffix
                         )
                     }
                 },
@@ -995,7 +1001,7 @@ private fun PlaybackNavHost(
                                 clearKeys = playbackInfo.clearKeys,
                                 fromLinkCache = playbackInfo.fromLinkCache,
                                 streamType = playbackInfo.streamType
-                            )
+                            ) + ticketSuffix
                         ) {
                             popUpTo(Screen.Stream.route) { inclusive = true }
                         }
@@ -1184,6 +1190,7 @@ private fun PlaybackNavHost(
                 }
             )
         ) { backStackEntry ->
+            if (!com.nuvio.tv.ui.components.queueRouteActive(backStackEntry.arguments?.getString("queueTicket"), navController, queueVm)) return@composable
             fun popBackToStream(): Boolean {
                 val autoPlayNavigation = backStackEntry.arguments
                     ?.getString("autoPlayNav")

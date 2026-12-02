@@ -36,7 +36,7 @@ data class QueueMedia(
     }
 
     fun sameSelection(other: QueueMedia) = contentId == other.contentId && type == other.type &&
-        videoId == other.videoId && tvdb == other.tvdb
+        videoId == other.videoId && (tvdb ?: "provider") == (other.tvdb ?: "provider")
 }
 
 @Serializable

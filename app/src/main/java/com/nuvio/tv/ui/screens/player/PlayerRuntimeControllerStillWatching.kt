@@ -62,7 +62,10 @@ internal fun PlayerRuntimeController.onStillWatchingContinue() {
     stillWatchingPromptJob = null
     consecutiveAutoPlayCount = 0
     _uiState.update { it.copy(postPlayMode = null) }
-    playNextEpisode(userInitiated = true)
+    if (queueAwaitingConfirmation) {
+        queueAwaitingConfirmation = false
+        handleQueueBoundary(confirmed = true)
+    } else playNextEpisode(userInitiated = true)
 }
 
 internal fun PlayerRuntimeController.onDismissStillWatchingPrompt() {

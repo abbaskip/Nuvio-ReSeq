@@ -92,6 +92,7 @@ fun LiveTvPlayerScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     com.nuvio.tv.livetv.thumbs.LiveTvSeekThumbsHook(viewModel)
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
+    com.nuvio.tv.ui.components.FullscreenLiveQueue(playback.channelKey, playback.isPlaying && playback.catchupTitle == null)
     val user by viewModel.userState.collectAsStateWithLifecycle()
     val pictureShapes by viewModel.pictureShapes.collectAsStateWithLifecycle()
     val pictureShape = com.nuvio.tv.livetv.player.PictureShape.of(playback.channelKey?.let { pictureShapes[it] })

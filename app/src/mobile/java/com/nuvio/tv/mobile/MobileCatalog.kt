@@ -70,7 +70,7 @@ internal class MobileCatalogViewModel @Inject constructor(
     val watchProgress: com.nuvio.tv.domain.repository.WatchProgressRepository
 ) : ViewModel()
 
-internal enum class VideoAction { Play, Download, Manual, Details, Restart }
+internal enum class VideoAction { Play, Download, Manual, Details, Restart, PlayNext, Enqueue }
 
 internal fun mobileDetailRoute(item: MetaPreview, addon: String?, action: VideoAction): String =
     Screen.Detail.createRoute(item.id, item.apiType, addon) + "&operation=" + action.name + "&previewTitle=" + Uri.encode(item.name)
@@ -88,6 +88,12 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
     onWatch: (com.nuvio.tv.livetv.model.LiveChannel) -> Unit, tracking: TrackingSettingsViewModel,
     guideContent: (@Composable ((GuideLookup) -> Unit) -> Unit)?, mix: TvMixViewModel = hiltViewModel()) {
     val nav = rememberNavController()
+    val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = hiltViewModel()
+    com.nuvio.tv.ui.components.QueueNavigator(nav, queueVm) { action, ownerProfile ->
+        val m = action.media
+        val video = MobileVideo(ownerProfile, m.type, m.contentId, m.videoId, m.title, m.season, m.episode, m.episodeTitle, m.tvdb)
+        withContext(Dispatchers.IO) { catalog.downloads.localRoute(video, fromBeginning = action.fromBeginning) }
+    }
     LaunchedEffect(nav, tab) {
         if (tab == Tab.HOME) {
             var previous: String? = null
@@ -148,6 +154,15 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
     }
     val openVideo: (MobileVideo, VideoAction) -> Unit = { video, action ->
         scope.launch {
+            if (action == VideoAction.PlayNext || action == VideoAction.Enqueue) {
+                val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(video.type, video.contentId, video.videoId,
+                    video.title, video.season, video.episode, video.episodeName, video.tvdb)
+                val owner = queueVm.repository.owner()
+                if (media != null && owner?.profile == video.profile) {
+                    queueVm.repository.submit(owner) { it.enqueue(com.nuvio.tv.core.playbackqueue.QueueAction(media), action == VideoAction.PlayNext) }
+                } else Toast.makeText(context, "This item is unavailable for the playback queue.", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
             if (action == VideoAction.Details) {
                 nav.navigate(Screen.Detail.createRoute(video.contentId, video.type, returnFocusSeason = video.season, returnFocusEpisode = video.episode) +
                     "&operation=Details&previewTitle=" + Uri.encode(video.title))
@@ -244,15 +259,21 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             val video = MobileVideo(profile, optional("contentType").orEmpty(), optional("contentId").orEmpty(),
                 optional("videoId").orEmpty(), optional("title").orEmpty(), optional("season")?.toIntOrNull(),
                 optional("episode")?.toIntOrNull(), optional("episodeName"), optional("tvdbContext"), optional("poster"))
-            val leave = { mix.session.end(); nav.popBackStack(); Unit }
+            val ticket = optional("queueTicket")
+            if (!com.nuvio.tv.ui.components.queueRouteActive(ticket, nav, queueVm)) return@composable
+            val leave = {
+                ticket?.let { token -> queueVm.repository.owner()?.let { owner -> queueVm.repository.submit(owner) { it.cancel(token) } } }
+                mix.session.end(); nav.popBackStack(); Unit
+            }
             androidx.activity.compose.BackHandler(onBack = leave)
             MobileSourceDestination(video, catalog.downloads, download = optional("operation") == VideoAction.Download.name,
                 manual = optional("operation") == VideoAction.Manual.name || optional("manualSelection").toBoolean(),
                 fromBeginning = optional("startFromBeginning") == "true", back = leave, play = { route ->
-                nav.navigate(route) { popUpTo(entry.destination.id) { inclusive = true } }
+                nav.navigate(route + ticket?.let { "&queueTicket=" + it }.orEmpty()) { popUpTo(entry.destination.id) { inclusive = true } }
             })
         }
         composable(Screen.Player.route) { entry ->
+            if (!com.nuvio.tv.ui.components.queueRouteActive(entry.arguments?.getString("queueTicket"), nav, queueVm)) return@composable
             DisposableEffect(Unit) { playerVisible(true); onDispose { playerVisible(false) } }
             val args = entry.arguments
             val leave = { mix.session.end(); nav.popBackStack(); Unit }
@@ -685,6 +706,8 @@ internal fun VideoActions(label: String, close: () -> Unit, playable: Boolean = 
             if (playable) {
                 Action("Play", Modifier.fillMaxWidth()) { choose(VideoAction.Play) }
                 Action("Play manually", Modifier.fillMaxWidth()) { choose(VideoAction.Manual) }
+                Action("Play next", Modifier.fillMaxWidth()) { choose(VideoAction.PlayNext) }
+                Action("Add to queue", Modifier.fillMaxWidth()) { choose(VideoAction.Enqueue) }
                 DownloadAction(modifier = Modifier.fillMaxWidth(), showLabel = true) { choose(VideoAction.Download) }
             }
             if (showDetails) Action("Title details", Modifier.fillMaxWidth()) { choose(VideoAction.Details) }

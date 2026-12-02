@@ -450,7 +450,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                             // Snap the loading-logo fill to 100% once playback is
                             // ready so the logo finishes filling on dismissal.
                             loadingProgress = if (firstFrameReady && state.loadingProgress != null) 1f else state.loadingProgress,
-                            playbackEnded = naturalEnded
+                            playbackEnded = naturalEnded && !queueBoundaryHandled
                         )
                     }
                     // libmpv has no Media3 listener callbacks. Keep Android's active media
@@ -877,6 +877,7 @@ internal fun PlayerRuntimeController.handleNaturalPlaybackEnded() {
         return
     }
 
+    if (queueBoundaryHandled) return
     emitAddonPlayerEvent(AddonPlayerAction.STOP)
     emitCompletionScrobbleStop(progressPercent = 99.5f)
     if (contentType.equals("cloud", ignoreCase = true)) {
@@ -887,7 +888,7 @@ internal fun PlayerRuntimeController.handleNaturalPlaybackEnded() {
     } else {
         saveWatchProgress()
     }
-    resetPostPlayStateAfterPlaybackEnded()
+    if (!handleQueueBoundary()) resetPostPlayStateAfterPlaybackEnded()
 }
 
 /**

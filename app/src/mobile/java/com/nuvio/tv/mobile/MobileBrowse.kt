@@ -146,6 +146,7 @@ internal fun MobileLibrary(open: (MetaPreview, String?, VideoAction) -> Unit, co
         }
         DownloadsLink(downloads)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
+            item { com.nuvio.tv.ui.components.PlaybackQueueButton() }
             item { LibraryShortcut("Collections", Icons.Default.Collections, collections) }
             item { LibraryShortcut("TV Mix", Icons.Default.Shuffle, mix) }
             item { LibraryShortcut("IPTV library", Icons.Default.LiveTv, iptv) }

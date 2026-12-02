@@ -109,6 +109,9 @@ fun PosterOptionsDialog(
             )
         }
 
+        if (mixItem?.apiType == "movie") {
+            com.nuvio.tv.ui.components.QueueEntryActions(com.nuvio.tv.core.playbackqueue.catalogQueueMedia(mixItem.apiType, mixItem.id, mixItem.id, mixItem.name), onDismiss)
+        }
         if (mixItem != null && isSeriesLikeType(mixItem.apiType)) com.nuvio.tv.ui.screens.tvmix.AddToMixAction(mixItem)
 
         if (mixItem == null || isSeriesLikeType(mixItem.apiType) || com.nuvio.tv.domain.model.canMarkSingleVideoType(mixItem.apiType)) Button(

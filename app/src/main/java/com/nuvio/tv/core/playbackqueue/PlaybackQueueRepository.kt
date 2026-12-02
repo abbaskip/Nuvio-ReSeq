@@ -6,7 +6,7 @@ import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.ServerConfigurationStore
 import com.nuvio.tv.domain.model.AuthState
-import com.nuvio.tv.domain.model.TvdbPlaybackContext
+import kotlinx.coroutines.channels.Channel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,14 +22,6 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
-
-internal fun portableTvdbContext(value: String): Boolean {
-    if (value == "provider") return true
-    if (value.length > 16_384) return false
-    val context = TvdbPlaybackContext.decode(value) ?: return false
-    return context.encode() == value && safeQueueId(context.requestVideoId) &&
-        context.providerSources.orEmpty().all { safeQueueId(it.videoId) }
-}
 
 data class QueueScope(val issuer: String, val account: String, val profile: Int)
 
@@ -58,7 +50,14 @@ class PlaybackQueueRepository @Inject constructor(
     private val issue = MutableStateFlow<String?>(null)
     val error = issue.asStateFlow()
 
+    private val commands = Channel<Pair<QueueScope, (PlaybackQueue) -> PlaybackQueue>>(Channel.UNLIMITED)
+
     init {
+        io.launch {
+            for ((owner, command) in commands) {
+                runCatching { update(owner, command) }.onFailure { issue.value = "Could not update the playback queue." }
+            }
+        }
         io.launch {
             combine(auth.authState, profiles.activeProfileReady, profiles.activeProfileId) { _, _, _ -> scopeNow() }
                 .collect { owner ->
@@ -79,7 +78,7 @@ class PlaybackQueueRepository @Inject constructor(
         return QueueScope(if (user.isEmpty()) "" else issuer, user, profiles.activeProfileId.value)
     }
 
-    fun owner(): QueueScope? = visible.value?.owner?.takeIf { it == scopeNow() }
+    fun owner(): QueueScope? = scopeNow()
 
     suspend fun update(owner: QueueScope, change: (PlaybackQueue) -> PlaybackQueue): PlaybackQueue? =
         withContext(Dispatchers.IO) {
@@ -95,7 +94,7 @@ class PlaybackQueueRepository @Inject constructor(
                     val previous = if (owner in recovered || persisted.revision == 0L) persisted else persisted.recover()
                     val after = change(previous)
                     if (after != persisted) db.execSQL("INSERT OR REPLACE INTO queue_v1 VALUES (?,?,?,?)",
-                        arrayOf(owner.issuer, owner.account, owner.profile, json.encodeToString(PlaybackQueue.serializer(), after)))
+                        arrayOf<Any>(owner.issuer, owner.account, owner.profile, json.encodeToString(PlaybackQueue.serializer(), after)))
                     db.setTransactionSuccessful()
                     after
                 } finally {
@@ -108,7 +107,16 @@ class PlaybackQueueRepository @Inject constructor(
         }
 
     fun submit(owner: QueueScope, change: (PlaybackQueue) -> PlaybackQueue) {
-        io.launch { runCatching { update(owner, change) }.onFailure { issue.value = "Could not update the playback queue." } }
+        commands.trySend(owner to change)
+    }
+
+    private var delivered: String? = null
+
+    @Synchronized
+    fun claimLaunch(owner: QueueScope, token: String): Boolean {
+        if (owner != owner() || state.value?.queue?.pending?.token != token || delivered == token) return false
+        delivered = token
+        return true
     }
 
     fun dismissError() { issue.value = null }

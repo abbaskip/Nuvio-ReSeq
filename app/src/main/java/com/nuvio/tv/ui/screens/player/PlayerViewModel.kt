@@ -107,7 +107,8 @@ class PlayerViewModel @Inject constructor(
     partyRepository: com.nuvio.tv.core.party.PartyRepository,
     profileManager: com.nuvio.tv.core.profile.ProfileManager,
     savedStateHandle: SavedStateHandle,
-    mixSession: com.nuvio.tv.core.player.TvMixSession
+    mixSession: com.nuvio.tv.core.player.TvMixSession,
+    playbackQueue: com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository
 ) : ViewModel() {
 
     init {
@@ -163,7 +164,8 @@ class PlayerViewModel @Inject constructor(
         savedStateHandle = savedStateHandle,
         scope = viewModelScope,
         iptvSources = iptvSources,
-        mixSession = mixSession
+        mixSession = mixSession,
+        playbackQueue = playbackQueue
     )
 
     init {
@@ -343,6 +345,7 @@ class PlayerViewModel @Inject constructor(
 
     override fun onCleared() {
         postPlayRecommendationController.stop()
+        controller.leavePlaybackQueue()
         controller.onCleared()
         // Allow the trailer player to be re-created when returning to home screen.
         trailerPlayerPool.reclaim()

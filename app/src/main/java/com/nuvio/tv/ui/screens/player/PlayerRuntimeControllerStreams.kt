@@ -2088,6 +2088,7 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean) {
         if (userInitiated) partyBlocksControl()
         return
     }
+    if (!userInitiated && queueOwnsBoundary()) return
     val nextVideo = nextEpisodeVideo ?: return
     val type = contentType ?: return
     nextEpisodePreloadTriggered = false

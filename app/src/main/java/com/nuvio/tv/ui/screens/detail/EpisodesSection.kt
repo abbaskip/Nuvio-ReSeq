@@ -104,6 +104,7 @@ import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.core.tracking.TrackingMediaReference
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.WatchProgress
+import com.nuvio.tv.domain.model.tvdbPlaybackContext
 import com.nuvio.tv.domain.model.hasResolvedSource
 import com.nuvio.tv.domain.model.episodeListKey
 import com.nuvio.tv.domain.model.EpisodeOptionsOverlayStyle
@@ -495,6 +496,7 @@ private fun SeasonPosterImage(posterUrl: String?, shape: Shape) {
 @Composable
 fun EpisodesRow(
     episodes: List<Video>,
+    queueParent: Meta? = null,
     episodeProgressMap: Map<Pair<Int, Int>, com.nuvio.tv.domain.model.WatchProgress> = emptyMap(),
     episodeRatings: Map<Pair<Int, Int>, Double> = emptyMap(),
     watchedEpisodes: Set<Pair<Int, Int>> = emptySet(),
@@ -700,6 +702,10 @@ fun EpisodesRow(
 
         val watch = episodeProgressMap[selectedEpisode.season to selectedEpisode.episode]
         EpisodeOptionsOverlay(
+            queueMedia = queueParent?.takeIf { selectedEpisode.hasResolvedSource }?.let { parent ->
+                com.nuvio.tv.core.playbackqueue.catalogQueueMedia(parent.apiType, parent.id, selectedEpisode.id, parent.name,
+                    selectedEpisode.season, selectedEpisode.episode, selectedEpisode.title, selectedEpisode.tvdbPlaybackContext()?.encode())
+            },
             episode = selectedEpisode,
             imdbRating = selectedEpisode.season?.let { season ->
                 selectedEpisode.episode?.let { episode -> episodeRatings[season to episode] }

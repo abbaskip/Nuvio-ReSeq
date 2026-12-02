@@ -1635,6 +1635,9 @@ fun PlayerScreen(
                 .then(playerControlsDim)
         )
 
+        if (playerControlsVisible && !uiState.showMoreDialog) {
+            com.nuvio.tv.ui.components.PlaybackQueueButton(Modifier.align(Alignment.CenterStart))
+        }
         val showClockOverlay = uiState.showControls &&
             uiState.osdClockEnabled &&
             uiState.error == null &&

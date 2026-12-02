@@ -44,6 +44,7 @@ internal fun MobilePlayer(vm: LiveTvViewModel, onClose: () -> Unit) {
     val state by vm.playbackState.collectAsStateWithLifecycle()
     val cast = LocalCasting.current
     val castState by cast.state.collectAsStateWithLifecycle()
+    com.nuvio.tv.ui.components.FullscreenLiveQueue(state.channelKey, state.isPlaying && state.catchupTitle == null)
     val channel = vm.playback.playingChannel
     val streamUrl = vm.playback.playingUrl
     val leaveAfterCast by rememberUpdatedState(onClose)

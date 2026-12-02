@@ -106,6 +106,7 @@ private data class EpisodeOverlayAction(
 @Composable
 internal fun EpisodeOptionsOverlay(
     episode: Video,
+    queueMedia: com.nuvio.tv.core.playbackqueue.QueueMedia? = null,
     imdbRating: Double? = null,
     isWatched: Boolean,
     isRewatched: Boolean = false,
@@ -218,6 +219,7 @@ internal fun EpisodeOptionsOverlay(
         }
         else -> stringResource(R.string.episodes_dialog_subtitle)
     }
+    val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val actions = buildList {
         if (onRemoveWatch != null && lastWatchDate != null) {
             add(EpisodeOverlayAction(label = stringResource(R.string.episodes_remove_last_watch, lastWatchDate),
@@ -300,6 +302,16 @@ internal fun EpisodeOptionsOverlay(
                 onClick = onPlay
             )
         )
+        if (queueMedia != null && isPlayEnabled) {
+            for ((label, next) in listOf("Play next" to true, "Add to queue" to false)) {
+                add(EpisodeOverlayAction(label = label, onClick = {
+                    queueVm.repository.owner()?.let { owner ->
+                        queueVm.repository.submit(owner) { it.enqueue(com.nuvio.tv.core.playbackqueue.QueueAction(queueMedia), next) }
+                    }
+                    onDismiss()
+                }))
+            }
+        }
         if (showOpenEpisodeComments) {
             add(
                 EpisodeOverlayAction(

@@ -101,6 +101,39 @@ class ConnectProtocolTest {
         assertEquals(listOf("source=launch"), calls)
     }
 
+    @Test fun scrubThenSkipUsesTheLatestTargetWhilePreviousSamplesAreInFlight() {
+        val session = attach("phone")
+        val sample = receiver.observe(session, "phone").snapshot!!.copy(playback = RemotePlayback(
+            position = 10_000, duration = 600_000, canSeek = true))
+        val tracker = ControllerTimeline(sample)
+        val scrub = cmd(session, RemoteOperation.SEEK).copy(positionMs = 300_000)
+        tracker.request(scrub)
+        val lagging = tracker.receive(null, "changed", sample) { null }
+        val skip = cmd(session, RemoteOperation.SEEK).copy(positionMs = remoteSeekTarget(lagging.playback, 30_000, true))
+        assertEquals(330_000L, tracker.request(skip).playback.position)
+        val earlier = sample.copy(playback = sample.playback.copy(position = 300_000))
+        assertEquals(330_000L, tracker.receive(scrub, "applied", earlier) { null }.playback.position)
+        val actual = sample.copy(playback = sample.playback.copy(position = 329_900))
+        assertEquals(actual, tracker.receive(skip, "applied", actual) { null })
+        tracker.request(scrub)
+        assertEquals(actual, tracker.receive(scrub, "unavailable", null) { null })
+        tracker.request(skip)
+        val changed = sample.copy(instance = "next")
+        assertEquals(changed, tracker.receive(null, "changed", changed) { null })
+        assertNotNull(receiver.command("phone", scrub).snapshot)
+    }
+
+    @Test fun indexPreservesChannelWireKeysAndHandlesPlaylistChangesAndDuplicates() {
+        val channel = com.nuvio.tv.livetv.model.LiveChannel("channel-1", "s", "source", "One", null, null, null,
+            "g", "Group", 1, "https://example.invalid/fixture")
+        val index = ConnectChannelIndex()
+        val key = connectChannelKey(channel.key)
+        assertEquals("cabc7dd78d06806068a153f26952f6560b16c60757ab38b8ee84628743c3501e", key)
+        assertEquals(channel, index.find(listOf(channel), key))
+        assertNull(index.find(listOf(channel, channel.copy(name = "Duplicate")), key))
+        assertNull(index.find(emptyList(), key))
+    }
+
     @Test fun framesRejectOversizeTruncationAndInvalidUtf8() {
         val out = ByteArrayOutputStream()
         ConnectFrames.write(out, "Queue 🎬")

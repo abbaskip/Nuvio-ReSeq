@@ -32,18 +32,27 @@ internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewMod
     }
     ConnectPairDialog(receiver.enrollment, "phone")
     val live: LiveTvViewModel = hiltViewModel()
-    LifecycleResumeEffect(receiver, live) {
+    val channelIndex = remember(live, profile) { ConnectChannelIndex() }
+    LaunchedEffect(channelIndex) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            live.displayChannels.collect { channelIndex.prepare(it) }
+        }
+    }
+    LifecycleResumeEffect(receiver, live, channelIndex) {
         val handler = Handler(Looper.getMainLooper())
         receiver.tuneChannel = { key ->
-            val channel = live.displayChannels.value.singleOrNull { connectChannelKey(it.key) == key }
-            if (channel != null) handler.post {
-                if (receiver.enrollment.current() != null) {
+            val channel = channelIndex.find(live.displayChannels.value, key)
+            val owner = receiver.enrollment.current()
+            if (channel != null && owner != null) handler.post {
+                if (owner.sameScope(receiver.enrollment.current())) {
                     live.preview(channel)
                     LiveTvFullscreen.request()
-                    nav.navigate(Screen.LiveTv.route) { launchSingleTop = true }
+                    if (nav.currentDestination?.route != Screen.LiveTv.route) {
+                        nav.navigate(Screen.LiveTv.route) { launchSingleTop = true }
+                    }
                 }
             }
-            channel != null
+            channel != null && owner != null
         }
         receiver.foreground(true)
         onPauseOrDispose { receiver.tuneChannel = null; receiver.foreground(false) }

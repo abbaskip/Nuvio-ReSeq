@@ -70,7 +70,7 @@ class PlaybackQueueTvTest {
         downUntil("Remove partial watch")
         compose.onNodeWithText("Remove partial watch").assertIsDisplayed().performKeyInput { pressKey(Key.DirectionCenter) }
         compose.runOnIdle { assertTrue(removed) }
-        androidx.test.espresso.Espresso.pressBack()
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.waitUntil(5_000) { compose.onAllNodes(hasText("Watch history") and isFocused()).fetchSemanticsNodes().isNotEmpty() }
         downUntil("Start from beginning")
         compose.onNodeWithText("Start from beginning").assertIsDisplayed().performKeyInput { pressKey(Key.DirectionCenter) }

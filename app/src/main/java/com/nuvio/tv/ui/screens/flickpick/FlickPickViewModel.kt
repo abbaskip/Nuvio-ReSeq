@@ -233,18 +233,11 @@ internal class FlickPickViewModel @Inject constructor(
         // A TMDB candidate only needs its IMDb alias during ranking if there are IMDb plays to exclude.
         val checkImdb = watched.any { it.startsWith("tt") }
         val sample = if (list.sources.isEmpty()) {
-            library.movieListItems(list.tab, owner).filterNot { it.hasWatchedId(watched) }.shuffled()
-                .take(MAX_CANDIDATES).mapNotNull { libraryPick(it.toMetaPreview(), watched, hasTmdbHistory, limit, it.tmdbId, it.imdbId, checkImdb) }
+            library.movieListItems(list.tab, owner).filterNot { it.hasWatchedId(watched) }
+                .mapNotNull { libraryPick(it.toMetaPreview(), watched, hasTmdbHistory, limit, it.tmdbId, it.imdbId, checkImdb) }
         } else {
             val sample = mutableListOf<MetaPreview>()
-            try {
-                homeLists.moviePages(list, maxRequests = 2).firstOrNull { page ->
-                    sample.addAll(page.take(MAX_CANDIDATES - sample.size))
-                    sample.size >= MAX_CANDIDATES
-                }
-            } catch (failure: java.io.IOException) {
-                if (sample.isEmpty()) throw failure
-            }
+            homeLists.moviePages(list).collect { page -> sample.addAll(page) }
             sample.distinctBy { it.id }.mapNotNull { libraryPick(it, watched, hasTmdbHistory, limit, resolveImdb = checkImdb) }
         }
         require(owner == profiles.activeProfileId.value && state.value.selectedList == list.key && state.value.maximumRating == input.maximumRating)

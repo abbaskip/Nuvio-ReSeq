@@ -23,35 +23,44 @@ internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean,
     var asking by remember { mutableStateOf(false) }
     var matches by remember { mutableStateOf(emptyList<RankedTitle>()) }
     var owner by remember { mutableIntStateOf(-1) }
+    var showList by remember { mutableStateOf(false) }
     var position by remember { mutableIntStateOf(0) }
     if (trigger != null) trigger { asking = true } else PickMode("Pick for my mood", androidx.compose.material.icons.Icons.Default.Explore,
         true, Modifier.fillMaxWidth()) { asking = true }
     if (asking) GeminiPrompt(if (fromList) "Pick from this list" else "Pick from the movie catalog",
-        if (fromList) "Gemini compares your request with unwatched movies from this list."
-        else "Your words set the catalog filters. Your age limit still applies. Gemini can interpret your request and rank the matching unwatched movies.",
+        if (fromList) "Find the closest fit among the eligible movies in your list."
+        else "Describe a movie night and pick from matching TMDB titles.",
         if (fromList) "Something like Game Night" else "90s Christmas movies", { asking = false }) { service, question, profile ->
-        val query = if (fromList) null else service.interpret(question, DiscoveryQuery(),
-            viewModel.state.value.genres.associate { it.id to it.name }, profile, forMoviePick = true)
-        if (query?.television == true) throw IOException("Flick Pick plays movies. Use Advanced Discover for TV shows.")
-        val candidates = if (query == null) viewModel.rankingSample(profile) else viewModel.catalogMoodSample(query, profile)
-        if (fromList && candidates.isEmpty()) throw IOException("No eligible movies in this list sample. Try Discover for a catalog pick.")
-        val ranked = service.rank(question, candidates, profile, query).ifEmpty {
-            if (query == null || query != holidayReleaseQuery(question)) emptyList()
-            else candidates.map { movie ->
-                RankedTitle(movie, "Matches the catalog’s ${query.keywords} theme and was released in ${movie.releaseInfo ?: "the requested decade"}.")
+        val picks = if (fromList) {
+            val all = viewModel.rankingSample(profile)
+            var pool = all
+            while (pool.size > com.nuvio.tv.core.gemini.MAX_CANDIDATES) {
+                pool = pool.chunked(com.nuvio.tv.core.gemini.MAX_CANDIDATES).flatMap { batch ->
+                    service.rank(question, batch, profile, closest = true).take(3).map { it.item }
+                }
             }
+            service.rank(question, pool, profile, closest = true)
+        } else {
+            val filters = DiscoveryQuery()
+            viewModel.suggestedMoodPicks(filters, profile, service.suggestTitles(question, filters, profile)).shuffled()
         }
-        val picks = if (ranked.isEmpty() && query != null) viewModel.suggestedMoodPicks(query, profile,
-            service.suggestTitles(question, query, profile)) else ranked
-        if (picks.isEmpty()) throw IOException("No eligible catalog title matched this request. Try a different description.")
+        if (picks.isEmpty()) throw IOException("No eligible movie matched. Check your age and watched filters or try another description.")
         owner = profile
+        showList = false
         position = 0
         matches = picks
     }
-    val pick = matches.getOrNull(position)
+    if (showList && viewModel.isCurrentProfile(owner)) {
+        matches.forEachIndexed { index, match ->
+            androidx.tv.material3.Surface(onClick = { position = index; showList = false }) {
+                DiscoveryMatchCard(match.item, match.reason, compact = true)
+            }
+        }
+    }
+    val pick = matches.getOrNull(position)?.takeUnless { showList }
     if (pick != null && viewModel.isCurrentProfile(owner)) {
         val playFocus = remember { FocusRequester() }
-        NuvioDialog(title = "Why this pick", width = 600.dp, contentSpacing = 12.dp, onDismiss = { matches = emptyList() }) {
+        NuvioDialog(title = "Why this pick", width = 600.dp, contentSpacing = 12.dp, onDismiss = { showList = true }) {
             DiscoveryMatchCard(pick.item, pick.reason)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 DiscoveryButton("Play", modifier = Modifier.focusRequester(playFocus), primary = true, onClick = {
@@ -59,7 +68,7 @@ internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean,
                     viewModel.playRanked(pick.item, owner)
                 })
                 if (position < matches.lastIndex) DiscoveryButton("Another pick", onClick = { position++ })
-                DiscoveryButton(if (fromList) "Back to list" else "Back to Discover", onClick = { matches = emptyList() })
+                DiscoveryButton("Back to list", onClick = { showList = true })
             }
             LaunchedEffect(position == matches.lastIndex) { playFocus.requestFocus() }
         }

@@ -140,7 +140,7 @@ class FlickPickViewModelTest {
         val ids = vm.rankingSample(1).map { it.id }.toSet()
         assertEquals((1..22).filterNot { it == 3 || it == 20 }.map { "tt$it" }.toSet(), ids)
         entries.value = (1..99).map { entry("tt$it") }
-        assertTrue(vm.rankingSample(1).size <= 24)
+        assertEquals(97, vm.rankingSample(1).size)
     }
 
     @Test fun localLibraryWorksWithoutProviderTabsOrADiscoveryKey() = runTest(dispatcher) {

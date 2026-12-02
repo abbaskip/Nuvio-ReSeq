@@ -88,6 +88,27 @@ class TvMixViewModelTest {
         assertNotNull(vm.state.value.selection)
     }
 
+    @Test fun changingCatalogModeRedrawsThePreviewAndKeepsItsDefinitionTemporary() = runTest(dispatcher) {
+        val series = mix.preview().copy(id = "tt123", type = ContentType.SERIES)
+        val id = requireNotNull(vm.prepareCatalogMix("From Home", listOf(series)))
+        vm.open(id)
+        runCurrent()
+        every { progress.isWatchedByVideoId(any(), any()) } answers { secondArg<Int>() < 4 }
+        var confirmations = 0
+        for (mode in listOf(TvMixPlayMode.SHUFFLE_UNWATCHED, TvMixPlayMode.IN_ORDER, TvMixPlayMode.SHUFFLE_ALL)) {
+            vm.setMode(id, null, mode) { confirmations++ }
+            runCurrent()
+            assertEquals(mode, vm.temporaryMix(id)?.effectiveDefault)
+            val pick = requireNotNull(vm.state.value.selection)
+            if (mode == TvMixPlayMode.SHUFFLE_UNWATCHED) assertEquals(4, pick.video.episode)
+            if (mode == TvMixPlayMode.IN_ORDER) assertEquals(1, pick.video.episode)
+        }
+        assertEquals(3, confirmations)
+        assertNull(session.playing.value)
+        assertEquals(listOf(mix), saved.value)
+        coVerify(exactly = 0) { store.updateDefault(any(), any(), any()) }
+    }
+
     @Test fun catalogMixCannotSurviveAnOwnerChange() = runTest(dispatcher) {
         val id = vm.prepareCatalogMix("Catalog", listOf(mix.preview().copy(type = ContentType.SERIES)))!!
         vm.open(id)

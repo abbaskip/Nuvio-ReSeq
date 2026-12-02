@@ -201,6 +201,10 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
                 Text(mix?.name ?: "TV Mix", style = MaterialTheme.typography.headlineMedium, color = colors.TextPrimary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
+            if (temporary != null) MixButton("Mix mode", Icons.Default.Settings) {
+                modeShow = null
+                modePicker = true
+            }
             if (!fromCatalog) MixButton("Manage mix", Icons.Default.Settings, modifier = Modifier.focusRequester(manageFocusRequester),
                 enabled = mix != null) { managing = true }
             MixButton("Back", null, modifier = if (fromCatalog) Modifier.focusRequester(manageFocusRequester) else Modifier, onClick = leave)
@@ -311,12 +315,16 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
             state.error?.let { Text(it) }
         }
     }
-    if (modePicker && mix != null) NuvioDialog(title = modeShow?.name ?: "Mix default", onDismiss = { modePicker = false }) {
+    if (modePicker && mix != null) NuvioDialog(title = if (fromCatalog) "Mix mode" else modeShow?.name ?: "Mix default",
+        subtitle = if (fromCatalog) "In order shuffles the shows and plays each show’s episodes in sequence." else null,
+        onDismiss = { modePicker = false }) {
         if (modeShow != null) Button(onClick = { viewModel.setMode(mix.id, modeShow?.id, null) { modePicker = false } }) {
             Text("Follow mix default · ${mix.effectiveDefault.label}")
         }
         TvMixPlayMode.entries.forEach { mode ->
-            Button(onClick = { viewModel.setMode(mix.id, modeShow?.id, mode) { modePicker = false } }) { Text(mode.label) }
+            Button(onClick = { viewModel.setMode(mix.id, modeShow?.id, mode) { modePicker = false } }) {
+                Text(if (fromCatalog && mode == mix.effectiveDefault) "✓  " + mode.label else mode.label)
+            }
         }
         Button(onClick = { modePicker = false }) { Text("Cancel") }
     }

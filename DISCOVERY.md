@@ -15,7 +15,7 @@ In **From a list**, Gemini considers every eligible movie in the selected list a
 
 ## Catalog TV Mix
 
-On Home, hold OK on a poster in a series row and choose **Play as TV Mix**. This uses the loaded shows from that row. The same action appears in its **See All** view, inside a collection and on series results in Advanced Discovery. **Play as TV Mix** uses the shows already loaded on that screen. Load more first to broaden the pool. **Start mix** opens the normal episode preview. **Refine with Gemini** optionally selects matching shows from up to 24 candidates before opening it.
+On Home, hold OK on a poster in a series row and choose **Play as TV Mix**. This uses the loaded shows from that row. The same action appears in its **See All** view, inside a collection and on series results in Advanced Discovery. **Play as TV Mix** uses the shows already loaded on that screen. Load more first to broaden the pool. **Start mix** opens the episode preview. Select **Mix mode** there to choose **Shuffle (all episodes)**, **Shuffle (unwatched only)** or **In order**. In order shuffles shows and follows each show’s episode sequence. Changing mode redraws the preview for this session. **Refine with Gemini** optionally selects matching shows from up to 24 candidates before opening it.
 
 The active TV Mix coordinator holds this collection for one profile and one session. The addon owns its source list. The app writes no generated list to the mix store, Home or backup. Individual selections use the existing playback session, continuation, source-failure handling and episode resolution. A profile change, leaving the mix flow or process death discards the collection. Reopen the source row to start a new mix.
 

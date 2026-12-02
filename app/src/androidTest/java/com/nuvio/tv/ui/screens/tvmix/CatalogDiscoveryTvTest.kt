@@ -1,6 +1,8 @@
 package com.nuvio.tv.ui.screens.tvmix
 
 import androidx.compose.ui.test.*
+import androidx.compose.runtime.*
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -31,11 +33,29 @@ class CatalogDiscoveryTvTest {
         val movie = series.copy(type = ContentType.MOVIE, id = "movie")
         var launched = emptyList<MetaPreview>()
         compose.setContent {
-            NuvioTheme { CatalogMixAction("Sitcoms", listOf(movie, series, series)) { _, items -> launched = items } }
+            NuvioTheme {
+                val model = hiltViewModel<TvMixViewModel>()
+                var active by remember { mutableStateOf<String?>(null) }
+                val mixId = active
+                if (mixId == null) CatalogMixAction("Sitcoms", listOf(movie, series, series)) { name, items ->
+                    launched = items
+                    active = model.prepareCatalogMix(name, items)
+                } else TvMixScreen(mixId, false, model, {}, { active = null })
+            }
         }
         press("Play as TV Mix")
         press("Start mix")
         compose.runOnIdle { assertEquals(listOf(series), launched) }
+        press("Mix mode")
+        press("In order")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Cancel").fetchSemanticsNodes().isEmpty() }
+        press("Mix mode")
+        compose.onNodeWithText("✓  In order").assertIsDisplayed()
+        press("Shuffle (unwatched only)")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Cancel").fetchSemanticsNodes().isEmpty() }
+        press("Mix mode")
+        compose.onNodeWithText("✓  Shuffle (unwatched only)").assertIsDisplayed()
+        press("Shuffle (all episodes)")
     }
 
     @Test fun discoveryPromptOpensAndCancelsWithoutSubmitting() {

@@ -29,28 +29,32 @@ internal object ConnectDeployments {
 }
 
 internal object ConnectKeys {
-    private const val PREFIX = "reseq-connect-v1-"
+    private const val TLS_KEY_PREFIX = "reseq-connect-v2-"
+    private const val LEGACY_KEY_PREFIX = "reseq-connect-v1-"
     private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
     fun alias(issuer: String, subject: String, profile: String): String {
         val value = listOf(issuer, subject, profile).joinToString("") { "${it.length}:$it" }
-        return PREFIX + MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
+        return TLS_KEY_PREFIX + MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 
     @Synchronized fun localCertificate(alias: String): X509Certificate {
-        require(alias.startsWith(PREFIX))
+        require(alias.startsWith(TLS_KEY_PREFIX))
         val keys = store()
         if (!keys.containsAlias(alias)) {
             val generator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
             generator.initialize(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
                 .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
-                .setDigests(KeyProperties.DIGEST_SHA256).build())
+                // Conscrypt signs the already-hashed TLS transcript with the non-exportable key.
+                .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_NONE).build())
             generator.generateKeyPair()
         }
         return keys.getCertificate(alias) as X509Certificate
     }
     @Synchronized fun forget() {
         val keys = store()
-        keys.aliases().toList().filter { it.startsWith(PREFIX) }.forEach(keys::deleteEntry)
+        keys.aliases().toList()
+            .filter { it.startsWith(TLS_KEY_PREFIX) || it.startsWith(LEGACY_KEY_PREFIX) }
+            .forEach(keys::deleteEntry)
     }
 
     fun fingerprint(cert: X509Certificate) = MessageDigest.getInstance("SHA-256").digest(cert.publicKey.encoded)
@@ -75,6 +79,10 @@ internal object ConnectKeys {
             override fun chooseClientAlias(types: Array<out String>?, issuers: Array<out Principal>?, socket: java.net.Socket?) =
                 localAlias.takeIf { types?.contains("EC") == true }
             override fun chooseServerAlias(type: String?, issuers: Array<out Principal>?, socket: java.net.Socket?) = localAlias.takeIf { type == "EC" }
+            override fun chooseEngineClientAlias(types: Array<out String>?, issuers: Array<out Principal>?, engine: SSLEngine?) =
+                chooseClientAlias(types, issuers, null)
+            override fun chooseEngineServerAlias(type: String?, issuers: Array<out Principal>?, engine: SSLEngine?) =
+                chooseServerAlias(type, issuers, null)
         }
         val tm = object : X509TrustManager {
             override fun getAcceptedIssuers() = emptyArray<X509Certificate>()

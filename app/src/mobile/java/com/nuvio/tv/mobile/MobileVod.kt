@@ -58,6 +58,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
     val state by vm.uiState.collectAsStateWithLifecycle()
     val cast = LocalCasting.current
     val destination = com.nuvio.tv.ui.components.LocalQueueDestination.current
+    val routing = LocalDestinationRouting.current
     val p2p by vm.p2pEnabled.collectAsStateWithLifecycle(initialValue = false)
     val shared by vm.sharedStream.collectAsStateWithLifecycle()
     val preference by vm.playerPreference.collectAsStateWithLifecycle(null)
@@ -153,7 +154,19 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
             shared?.takeIf { state.selectedAddonFilter == null || it.stream.addonName == state.selectedAddonFilter }?.let {
                 item { Action("Play party’s shared source") { resolve(it.stream, null, false, false) } }
             }
-            items(state.filteredStreams) { stream -> SourceTile(stream, !busy) { selected = stream } }
+            items(state.filteredStreams) { stream -> SourceTile(stream, !busy) {
+                val session = routing?.controller?.attached?.value?.session
+                if (session == null || download || vm.queueTicket != null) selected = stream
+                else scope.launch {
+                    val action = vm.pinnedAction(stream)
+                    if (routing.controller.attached.value?.session != session) return@launch
+                    if (action != null) routing.vod(action) { resolve(stream, null, false, false) }
+                    else {
+                        message = "This source cannot be identified on the TV. Choose another source or play it locally."
+                        selected = stream
+                    }
+                }
+            } }
             val total = state.selectedAddonFilter?.let { name -> state.allStreams.count { it.addonName == name } } ?: state.allStreams.size
             if (state.filteredStreams.size < total) item { Action("More sources") { vm.expandFilteredStreamsIfNeeded() } }
             if (!state.isLoading && !busy && state.filteredStreams.isEmpty()) item { Action("Retry") { vm.onEvent(StreamScreenEvent.OnRetry) } }

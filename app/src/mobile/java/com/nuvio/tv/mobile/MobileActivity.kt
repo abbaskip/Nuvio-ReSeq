@@ -263,7 +263,11 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
                 }
             }
         }
-        if (multiview) MobileMultiview({ multiview = false })
+        CompositionLocalProvider(LocalDestinationRouting provides routing) {
+        if (multiview) Box(Modifier.fillMaxSize()) {
+            MobileMultiview({ multiview = false })
+            Box(Modifier.align(Alignment.TopEnd)) { MobileCastButton() }
+        }
         else if (playing) MobilePlayer(live, exitPlayer)
         else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (!inVodPlayer && (tab == Tab.HOME || tab == Tab.SOURCES)) MobileUpdatePrompt()
@@ -272,6 +276,7 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
                     listOf(Tab.HOME, Tab.SEARCH, Tab.LIBRARY, Tab.GUIDE, Tab.SOURCES).forEach {
                         NavItem(it, if (tab in listOf(Tab.SPORTS, Tab.CALENDAR)) Tab.GUIDE else tab, Modifier.weight(1f), select)
                     }
+                    Box(Modifier.align(Alignment.CenterVertically)) { MobileCastButton() }
                 }
             }
             if (tablet && !inVodPlayer && !tab.isLiveSection) tabs()
@@ -279,8 +284,7 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
                 CompositionLocalProvider(LocalMobileReplay provides { replay ->
                     val channel = live.channelByKey(replay.channelKey)
                     (channel != null && live.playCatchup(channel, replay.program)).also { if (it) playing = true }
-                }, LocalDestinationRouting provides routing,
-                    com.nuvio.tv.ui.components.LocalQueueDestination provides remoteQueue) { content() }
+                }, com.nuvio.tv.ui.components.LocalQueueDestination provides remoteQueue) { content() }
             }
             MobileNativeBar(routing)
             MobileCastBar(cast, castState, sources = { video -> tab = Tab.HOME; cast.requestedSources.value = video },
@@ -288,6 +292,7 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
             if (!tablet && !inVodPlayer && !tab.isLiveSection) tabs()
         }
         MobileDestinationPrompt(routing)
+        }
         MobileReminders(profile, sports) { channel ->
             tab = Tab.GUIDE
             multiview = false
@@ -309,6 +314,7 @@ private fun LiveSectionBar(current: Tab, wide: Boolean, back: () -> Unit, sectio
         LiveSectionTab("Sports", Icons.Default.SportsSoccer, current == Tab.SPORTS, wide) { section(Tab.SPORTS) }
         LiveSectionTab("Calendar", Icons.Default.CalendarMonth, current == Tab.CALENDAR, wide) { section(Tab.CALENDAR) }
         LiveSectionTab("Multiview", Icons.Default.GridView, false, wide, multiview)
+        MobileCastButton()
     }
 }
 

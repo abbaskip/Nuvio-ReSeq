@@ -111,7 +111,8 @@ internal class NativeReceiver private constructor(
     private val closed = AtomicBoolean()
     private val registered = AtomicBoolean()
     private val advert = object : NsdManager.RegistrationListener {
-        override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) = close()
+        // The displayed LAN address remains usable when multicast registration fails.
+        override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) = Unit
         override fun onServiceRegistered(info: NsdServiceInfo) {
             registered.set(true)
             if (closed.get()) unregister()

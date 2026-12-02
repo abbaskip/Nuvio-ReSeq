@@ -12,6 +12,7 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 internal const val MAX_CANDIDATES = 24
+internal data class SuggestedTitle(val name: String, val year: Int, val reason: String)
 internal data class RankedTitle(val item: MetaPreview, val reason: String)
 
 internal fun decodeRanking(json: String, candidates: List<MetaPreview>): List<RankedTitle> {
@@ -49,6 +50,7 @@ internal class GeminiDiscovery @Inject constructor(
             explicitly asks for words in the title. A movie mentioned as a comparison suggests genres and themes.
             Use matchAllKeywords for distinct required concepts, leave it false for alternative wordings.
             "90s Christmas movies" => {"releaseDecade":1990,"keywords":["christmas"],"television":false}.
+            "Christmas movies set in NYC in the 90s" => {"releaseDecade":1990,"keywords":["christmas","new york city"],"matchAllKeywords":true}.
             "French heist thrillers under 100 minutes" => {"genres":[53],"keywords":["heist"],"originalLanguage":"fr","runtimeTo":99}.
             "Movies set in the 1980s" => {"keywords":["1980s"]}. A vague mood can suggest a genre or remain unfiltered.
             minimumRating, minimumVotes, runtimeFrom, runtimeTo are numbers (runtime in minutes).
@@ -90,6 +92,25 @@ internal class GeminiDiscovery @Inject constructor(
             as evidence. A catalog keyword can match even when the title and synopsis omit it. For alternatives
             do not assume every tag matched. Give a specific reason for each pick. Omit poor fits. Use the viewer's language."""
         return decodeRanking(answer(system, data.toString(), owner), candidates)
+    }
+
+    suspend fun suggestTitles(question: String, filters: DiscoveryQuery, owner: Int): List<SuggestedTitle> {
+        val instruction = """Identify up to six real, close matches for the viewer's request.
+            Return {"titles":[{"name":"original or English release title","year":1992,"reason":"One concrete sentence about the fit."}]}.
+            Use the original release year of the film or first air year of the series. Respect the requested
+            setting, themes and release period. Omit uncertain titles. Use the viewer's language for reasons."""
+        val input = buildJsonObject {
+            put("question", question.take(500))
+            put("filters", Json.encodeToJsonElement(filters))
+        }
+        return Json.parseToJsonElement(answer(instruction, input.toString(), owner)).jsonObject.getValue("titles").jsonArray
+            .take(6).mapNotNull { value ->
+                val row = value as? JsonObject ?: return@mapNotNull null
+                val title = row["name"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.length in 1..160 } ?: return@mapNotNull null
+                val year = row["year"]?.jsonPrimitive?.intOrNull?.takeIf { it in 1870..2100 } ?: return@mapNotNull null
+                val reason = row["reason"]?.jsonPrimitive?.contentOrNull?.trim()?.take(240)?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
+                SuggestedTitle(title, year, reason)
+            }
     }
 
     private suspend fun answer(instruction: String, input: String, owner: Int, schema: JsonObject? = null): String = withContext(Dispatchers.IO) {

@@ -185,19 +185,7 @@ class DiscoveryRepository internal constructor(
         val television = key.type == "tv"
         val items = body.results.orEmpty().mapNotNull { result ->
             if (key.anyOfGenres.isNotEmpty() && result.genreIds.orEmpty().none { it in key.anyOfGenres }) return@mapNotNull null
-            val name = (if (television) result.name else result.title)?.takeIf(String::isNotBlank)
-                ?: result.originalTitle?.takeIf(String::isNotBlank) ?: result.originalName?.takeIf(String::isNotBlank)
-                ?: return@mapNotNull null
-            val date = if (television) result.firstAirDate else result.releaseDate
-            MetaPreview(
-                id = "tmdb:${result.id}", type = if (television) ContentType.SERIES else ContentType.MOVIE,
-                name = name, poster = result.posterPath?.let { "https://image.tmdb.org/t/p/w500$it" },
-                posterShape = PosterShape.POSTER,
-                background = result.backdropPath?.let { "https://image.tmdb.org/t/p/w1280$it" },
-                logo = null, description = result.overview, releaseInfo = date?.take(4), released = date,
-                // Grid cards use a legacy field name for their numeric rating. This screen labels the source TMDB.
-                imdbRating = result.voteAverage?.toFloat(), voteCount = result.voteCount, genres = emptyList()
-            )
+            preview(result, television)
         }.distinctBy { it.id }
         val matches = key.checkKeywords?.let { filter ->
             coroutineScope {
@@ -211,6 +199,48 @@ class DiscoveryRepository internal constructor(
         val totalPages = (body.totalPages ?: 1).coerceIn(1, 500)
         return cachePage(key, now, DiscoveryPage(matches, key.page < totalPages, body.totalResults ?: items.size, totalPages))
     }
+
+    private fun preview(result: com.nuvio.tv.data.remote.api.TmdbDiscoverResult, television: Boolean): MetaPreview? {
+        val name = (if (television) result.name else result.title)?.takeIf(String::isNotBlank)
+            ?: result.originalTitle?.takeIf(String::isNotBlank) ?: result.originalName?.takeIf(String::isNotBlank)
+            ?: return null
+        val date = if (television) result.firstAirDate else result.releaseDate
+        return MetaPreview(
+            id = "tmdb:${result.id}", type = if (television) ContentType.SERIES else ContentType.MOVIE,
+            name = name, poster = result.posterPath?.let { "https://image.tmdb.org/t/p/w500$it" },
+            posterShape = PosterShape.POSTER,
+            background = result.backdropPath?.let { "https://image.tmdb.org/t/p/w1280$it" },
+            logo = null, description = result.overview, releaseInfo = date?.take(4), released = date,
+            // Grid cards use a legacy field name for their numeric rating. This screen labels the source TMDB.
+            imdbRating = result.voteAverage?.toFloat(), voteCount = result.voteCount, genres = emptyList()
+        )
+    }
+
+    internal suspend fun resolveSuggestedTitle(query: DiscoveryQuery, name: String, year: Int, language: String): MetaPreview? =
+        withContext(Dispatchers.IO) {
+            // TMDB title search only returns a subset of Discover's fields. Enforce every hard constraint.
+            if (query.runtimeFrom.isNotBlank() || query.runtimeTo.isNotBlank() || query.originalLanguage.isNotBlank() ||
+                query.certification.isNotBlank() || query.seriesStatus.isNotBlank()) return@withContext null
+            val auth = credentials()
+            mutex.withLock {
+                activate(auth)
+                val response = api.searchTitles(query.mediaType, auth.apiKey, language, 1, name).checked(auth)
+                fun normalized(title: String) = title.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim()
+                val expected = normalized(name)
+                response.results.orEmpty().mapNotNull { row ->
+                    if (listOfNotNull(row.title, row.originalTitle, row.name, row.originalName).none { normalized(it) == expected }) return@mapNotNull null
+                    val genres = row.genreIds.orEmpty()
+                    if (query.genres.isNotEmpty() && (if (query.matchAllGenres) !genres.containsAll(query.genres) else genres.none { it in query.genres }) ||
+                        genres.any { it in query.excludedGenres }) return@mapNotNull null
+                    val movie = preview(row, query.television) ?: return@mapNotNull null
+                    val date = movie.released ?: return@mapNotNull null
+                    movie.takeIf { date.take(4).toIntOrNull() == year && date >= query.dateFrom &&
+                        (query.dateTo.isBlank() || date <= query.dateTo) && query.matchesTitle(it.name) &&
+                        (row.voteAverage ?: 0.0) >= (query.minimumRating.toDoubleOrNull() ?: 0.0) &&
+                        (row.voteCount ?: 0) >= (query.minimumVotes.toIntOrNull() ?: 0) }
+                }.distinctBy { it.id }.singleOrNull()
+            }
+        }
 
     private suspend fun matchesKeywords(type: String, id: Int, filter: KeywordQuery, auth: TmdbCredentialAccess): Boolean {
         val response = api.getTitleKeywords(type, id, auth.apiKey)

@@ -219,6 +219,11 @@ private fun MobileFlickPick(back: () -> Unit, open: OpenMobileTitle, vm: FlickPi
                 Action("Discover", Modifier.weight(1f), selected = !state.fromList) { vm.mode(false) }
                 Action("From a list", Modifier.weight(1f), selected = state.fromList) { vm.mode(true) }
             } }
+            if (!state.fromList || state.selectedList != null) item {
+                com.nuvio.tv.ui.screens.flickpick.RankedFlickPick(vm, state.fromList) { ask ->
+                    Action("Pick for my mood", Modifier.fillMaxWidth(), selected = true, onClick = ask)
+                }
+            }
             if (state.fromList) {
                 if (state.lists.isEmpty()) item { Label(if (state.libraryLoaded) "No movie lists available." else "Loading movie lists…", Modifier.mediaPanel().padding(14.dp)) }
                 items(state.lists) { list -> Action(list.tab.title, Modifier.fillMaxWidth(), state.selectedList == list.key) { vm.list(list.key) } }

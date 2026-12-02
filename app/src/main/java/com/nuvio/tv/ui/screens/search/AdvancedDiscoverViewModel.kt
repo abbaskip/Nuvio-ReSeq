@@ -67,6 +67,8 @@ data class AdvancedDiscoverUiState(
     val saveFailed: Boolean = false,
     val savedSuccessfully: Boolean = false,
     val resultRevision: Int = 0,
+    val spokenRequest: String? = null,
+    val reasons: Map<String, String> = emptyMap(),
     val cardWidthDp: Int = 126,
     val cardCornerRadiusDp: Int = 12
 )
@@ -136,6 +138,32 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         if (profileManager.activeProfileId.value == owner) edit(query)
     }
 
+    internal suspend fun searchSpoken(service: com.nuvio.tv.core.gemini.GeminiDiscovery, question: String, owner: Int) {
+        val previous = state.value
+        val query = service.interpret(question, previous.draft, previous.genres.associate { it.id to it.name }, owner, forMoviePick = true)
+        val language = settings.settings.first().language
+        val openEnded = query.copy(television = false) == DiscoveryQuery()
+        val page = if (openEnded) null else repository.discover(query, language, 1)
+        val recommendations = if (openEnded || page!!.items.size < 6) {
+            try {
+                service.suggestTitles(question, query, owner).mapNotNull { suggestion ->
+                    repository.resolveSuggestedTitle(query, suggestion.name, suggestion.year, language)?.let { it to suggestion.reason }
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { if (page?.items.isNullOrEmpty()) throw e else emptyList() }
+        } else emptyList()
+        require(profileManager.activeProfileId.value == owner)
+        applyInterpretation(query, owner)
+        currentCoroutineContext().ensureActive()
+        require(profileManager.activeProfileId.value == owner)
+        request?.cancel()
+        val found = (recommendations.map { it.first } + page?.items.orEmpty()).distinctBy { it.id }
+        _state.update { it.copy(applied = query, spokenRequest = question, reasons = recommendations.associate { (item, reason) -> item.id to reason },
+            page = 1, hasMore = page?.hasMore == true, totalResults = maxOf(found.size, page?.totalResults ?: 0),
+            loading = false, error = null, resultRevision = it.resultRevision + 1) }
+        results.value = Results(query, found)
+    }
+
     fun edit(query: DiscoveryQuery) {
         cancelPick()
         val changedType = query.television != _state.value.draft.television
@@ -160,7 +188,7 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         if (error != null) return
         request?.cancel()
         results.value = Results(query)
-        _state.update { it.copy(applied = query, items = emptyList(), page = 0, hasMore = false,
+        _state.update { it.copy(applied = query, spokenRequest = null, reasons = emptyMap(), items = emptyList(), page = 0, hasMore = false,
             totalResults = 0, error = null, loading = false, resultRevision = it.resultRevision + 1) }
         loadMore()
     }

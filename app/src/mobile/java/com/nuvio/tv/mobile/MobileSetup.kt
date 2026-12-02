@@ -35,7 +35,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
     val backup by drive.state.collectAsStateWithLifecycle()
     var add by remember { mutableStateOf<String?>(null) }
     var confirmation by remember { mutableStateOf<String?>(null) }
-    var keyTransfer by remember { mutableStateOf<Boolean?>(null) }
+    var importOlderKeys by remember { mutableStateOf(false) }
     var usenetTransfer by remember { mutableStateOf<Boolean?>(null) }
     var playbackRestore by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val keyVm: com.nuvio.tv.livetv.sync.ProviderKeyTransferViewModel = hiltViewModel()
@@ -86,10 +86,12 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
             }
             item { SectionTitle("TV Mix and Shuffle") }
             item { SettingsLink("Restore TV Mix and Shuffle") { playbackRestore = true } }
-            item { SectionTitle("Provider API keys"); Label("Standard backup includes supported provider keys. Use these controls for a separate passphrase-encrypted copy of this profile’s keys.", small = true) }
+            item { SectionTitle("Provider API keys"); Label("Transfer this profile’s keys using your standard Google Drive backup.", small = true) }
             if (!keyState.busy) item { Row {
-                Action("Back up keys") { keyTransfer = true }; Action("Restore keys") { keyTransfer = false }
+                Action("Back up keys") { keyVm.transferStandard(true) }
+                Action("Restore keys") { keyVm.transferStandard(false) }
             } } else item { LinearProgressIndicator() }
+            if (!keyState.busy) item { SettingsLink("Import older encrypted keys") { importOlderKeys = true } }
             keyState.message?.let { item { Label(it) } }
             item {
                 SectionTitle(stringResource(R.string.usenet_title))
@@ -238,20 +240,16 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
             }
         }
     }
-    keyTransfer?.let { upload ->
+    if (importOlderKeys) {
         var phrase by remember { mutableStateOf("") }
-        var repeat by remember { mutableStateOf("") }
-        TouchSheet({ keyTransfer = null }) {
+        TouchSheet({ importOlderKeys = false }) {
             Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp)) {
-                SectionTitle(if (upload) "Back up provider keys" else "Restore provider keys")
-                Label(if (upload) "Choose a passphrase of at least 10 characters and keep it to unlock your keys on other devices."
-                    else "Enter the passphrase you chose in Back up keys. If you used the regular Back up action on TV, close this and choose Restore instead.", small = true)
+                SectionTitle("Import older encrypted keys")
+                Label("Enter the passphrase used to create this older backup.", small = true)
                 OutlinedTextField(phrase, { phrase = it }, singleLine = true, label = { Label("Backup passphrase") }, visualTransformation = PasswordVisualTransformation())
-                if (upload) OutlinedTextField(repeat, { repeat = it }, singleLine = true,
-                    label = { Label("Confirm passphrase") }, visualTransformation = PasswordVisualTransformation())
-                Button(enabled = if (upload) phrase.length >= 10 && phrase == repeat else phrase.isNotEmpty(),
-                    onClick = { keyVm.transfer(upload, phrase); keyTransfer = null }, shape = RectangleShape) {
-                    Text(if (upload) "Back up keys" else "Restore keys")
+                Button(enabled = phrase.isNotEmpty(),
+                    onClick = { keyVm.transfer(false, phrase); importOlderKeys = false }, shape = RectangleShape) {
+                    Text("Import keys")
                 }
             }
         }

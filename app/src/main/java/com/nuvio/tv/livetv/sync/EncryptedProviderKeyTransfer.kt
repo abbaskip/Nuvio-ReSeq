@@ -77,6 +77,24 @@ internal class ProviderKeyTransferViewModel @Inject constructor(
 ) : ViewModel() {
     private val mutable = MutableStateFlow(ProviderTransferState())
     val state = mutable.asStateFlow()
+    fun transferStandard(upload: Boolean) {
+        if (mutable.value.busy) return
+        val profile = profiles.activeProfile ?: return
+        mutable.value = ProviderTransferState(busy = true)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val found = drive.transferStandardProviderKeys(profile, upload)
+                mutable.value = ProviderTransferState(message = when {
+                    !found && upload -> "No configured provider keys to back up."
+                    !found -> "No standard provider keys found for ${profile.name} in Drive."
+                    upload -> "Provider keys backed up for ${profile.name}."
+                    else -> "Provider keys restored for ${profile.name}."
+                })
+            } catch (cancel: CancellationException) { mutable.value = ProviderTransferState(); throw cancel }
+            catch (_: Exception) { mutable.value = ProviderTransferState(message = "Check your Drive connection and matching profile, then try again.") }
+        }
+    }
+
     fun transfer(upload: Boolean, passphrase: String) {
         if (mutable.value.busy) return
         if (passphrase.length !in (if (upload) 10 else 1)..1024) {

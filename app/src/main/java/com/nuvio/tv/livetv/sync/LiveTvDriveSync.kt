@@ -685,7 +685,14 @@ class LiveTvDriveSync @Inject constructor(
             }
         }
 
-    /** Manual transfer has its own encrypted document. Ordinary sync never searches for it. */
+    internal suspend fun transferStandardProviderKeys(profile: com.nuvio.tv.domain.model.UserProfile, upload: Boolean): Boolean =
+        mutex.withLock {
+            check(_state.value.connected && profiles.activeProfile == profile)
+            val access = token() ?: error("Reconnect Google Drive.")
+            syncProviderKeys(access, upload = upload, restore = !upload, force = true, selected = profile)
+        }
+
+    /** Legacy manual transfers used a separate encrypted document. */
     internal suspend fun transferProviderKeys(profileId: Int, transform: suspend (JSONObject?) -> JSONObject?) = mutex.withLock {
         check(_state.value.connected) { "Connect Google Drive first." }
         val access = token() ?: error("Reconnect Google Drive and try again.")
@@ -854,8 +861,10 @@ class LiveTvDriveSync @Inject constructor(
 
     /** Only configured keys are backed up. Empty fields on a new or partly configured device
      * cannot erase credentials already saved by another TV. */
-    internal suspend fun syncProviderKeys(token: String, upload: Boolean, restore: Boolean, force: Boolean): Boolean {
-        val localProfiles = profiles.profilesList.first()
+    internal suspend fun syncProviderKeys(token: String, upload: Boolean, restore: Boolean, force: Boolean,
+        selected: com.nuvio.tv.domain.model.UserProfile? = null): Boolean {
+        val allProfiles = profiles.profilesList.first()
+        val localProfiles = if (selected == null) allProfiles else listOf(allProfiles.single { it.id == selected.id && it.name == selected.name })
         val local = localProfiles.associate { it.id to providerKeys.observe(it.id).first() }
         val base = JSONObject(store.getString(KEY_PROVIDER_BASE, null) ?: "{}")
         fun slot(id: Int, name: String, service: String) = "$id:${sha(name)}:$service"
@@ -913,7 +922,7 @@ class LiveTvDriveSync @Inject constructor(
                 if (entry == null) merged.put(profileId, JSONObject().put("name", profile.name).put("keys", keys))
             }
         }
-        check(localProfiles == profiles.profilesList.first())
+        check(allProfiles == profiles.profilesList.first() && (selected == null || profiles.activeProfile == selected))
         val changed = previous.toString() != merged.toString()
         if (changed) {
             val document = JSONObject().put("format", 1).put("savedAt", System.currentTimeMillis())

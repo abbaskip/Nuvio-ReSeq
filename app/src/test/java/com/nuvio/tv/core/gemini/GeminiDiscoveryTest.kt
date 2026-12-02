@@ -20,6 +20,9 @@ class GeminiDiscoveryTest {
         for (spoken in listOf("90s Christmas movies", "Nineties Xmas films", "Christmas movies from the ’90s")) {
             assertEquals(spoken, expected, holidayReleaseQuery(spoken, 2026))
         }
+        val nyc = requireNotNull(holidayReleaseQuery("Christmas movies set in NYC in the 90s"))
+        assertEquals(nyc, holidayReleaseQuery("90s Christmas movie set in New York City"))
+        assertEquals(nyc.copy(dateFrom = "", dateTo = ""), holidayReleaseQuery("Christmas in NYC"))
         assertNull(holidayReleaseQuery("Christmas movies set in the 90s"))
         assertNull(holidayReleaseQuery("90s Christmas movies under 90 minutes"))
         val general = decodeFilters("""{"dateFrom":1975,"dateTo":"1981","keywords":["bank robbery","heist"],"genres":[53],"runtimeTo":99}""")
@@ -28,6 +31,34 @@ class GeminiDiscoveryTest {
         assertEquals("bank robbery, heist", general.keywords)
         assertEquals("99", general.runtimeTo)
         assertTrue(runCatching { decodeFilters("""{"releaseDecade":1994}""") }.isFailure)
+    }
+
+    @Test fun broadSuggestionsAcceptFortyDistinctValidFilmsFromOneAnswer() = runTest {
+        val account = mockk<GeminiAccount> {
+            every { activeProfile } returns MutableStateFlow(1)
+            every { revisions } returns MutableStateFlow(0L)
+            every { key(1) } returns "fixture"
+        }
+        val titles = buildJsonArray {
+            add(JsonNull)
+            repeat(45) { i ->
+                val movie = buildJsonObject { put("name", "Film $i"); put("year", 1992); put("reason", "Fits the theme") }
+                add(movie)
+                add(movie)
+            }
+        }
+        val answer = buildJsonObject { put("titles", titles) }.toString()
+        val payload = slot<JsonObject>()
+        val transport = mockk<GeminiTransport>()
+        coEvery { transport.request(capture(payload), "fixture", any()) } returns buildJsonObject {
+            put("candidates", buildJsonArray { add(buildJsonObject {
+                put("content", buildJsonObject { put("parts", buildJsonArray { add(buildJsonObject { put("text", answer) }) }) })
+            }) })
+        }.toString()
+        val films = GeminiDiscovery(account, transport).suggestTitles("Christmas in NYC", com.nuvio.tv.domain.model.DiscoveryQuery(), 1)
+        assertEquals((0 until 40).map { "Film $it" }, films.map { it.name })
+        assertEquals(8192, payload.captured.getValue("generationConfig").jsonObject.getValue("maxOutputTokens").jsonPrimitive.int)
+        coVerify(exactly = 1) { transport.request(any(), any(), any()) }
     }
 
     @Test fun freeFormInterpretationRequestsTypedFiltersForGenresThemesAndDates() = runTest {

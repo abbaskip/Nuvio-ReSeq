@@ -81,6 +81,18 @@ class FlickPickViewModelTest {
         assertNull(vm.takePick())
     }
 
+    @Test fun includeWatchedLetsACatalogMatchSurviveSelectionAndPlayback() = runTest(dispatcher) {
+        val vm = model()
+        runCurrent()
+        val movie = entry("tmdb:772").toMetaPreview().copy(imdbId = "tt0104431")
+        watched.value = setOf("imdb:tt0104431")
+        assertTrue(vm.catalogMoodSample(DiscoveryQuery(), 1, listOf(movie)).isEmpty())
+        assertEquals(listOf(movie), vm.catalogMoodSample(DiscoveryQuery(), 1, listOf(movie), includeWatched = true))
+        vm.playRanked(movie, 1, includeWatched = true)
+        advanceUntilIdle()
+        assertEquals(movie.id, vm.takePick()?.first?.id)
+    }
+
     @Test fun rankingDefersUnneededAliasLookupsAndRechecksHistoryBeforePlayback() = runTest(dispatcher) {
         val entry = entry("tmdb:10")
         entries.value = listOf(entry)

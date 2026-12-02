@@ -244,7 +244,7 @@ internal class FlickPickViewModel @Inject constructor(
         return sample
     }
 
-    internal suspend fun catalogMoodSample(query: DiscoveryQuery, owner: Int, suggested: List<MetaPreview>? = null): List<MetaPreview> {
+    internal suspend fun catalogMoodSample(query: DiscoveryQuery, owner: Int, suggested: List<MetaPreview>? = null, includeWatched: Boolean = false): List<MetaPreview> {
         require(isCurrentProfile(owner) && !state.value.fromList && !query.television)
         val input = state.value
         val limit = input.maximumRating?.let { MovieAgeLimit(requireNotNull(input.ratingSystem), it) }
@@ -253,7 +253,7 @@ internal class FlickPickViewModel @Inject constructor(
         val released = query.copy(dateTo = minOf(query.dateTo.ifBlank { today }, today))
         if (released.dateFrom > released.dateTo) return emptyList()
         val language = settings.settings.first().language
-        val watched = history.observeWatchedMovieIds().first().mapTo(hashSetOf()) { it.removePrefix("imdb:") }
+        val watched = if (includeWatched) emptySet() else history.observeWatchedMovieIds().first().mapTo(hashSetOf()) { it.removePrefix("imdb:") }
         val checkAliases = watched.any { it.startsWith("tt") }
         val sample = mutableListOf<MetaPreview>()
         val seen = hashSetOf<String>()
@@ -267,31 +267,38 @@ internal class FlickPickViewModel @Inject constructor(
                 val imdb = movie.imdbId ?: if (checkAliases) discovery.resolveImdbId(id, false) else null
                 if (imdb != null && imdb in watched) continue
                 sample += movie.copy(imdbId = imdb)
-                if (sample.size == MAX_CANDIDATES) break
+                if (suggested == null && sample.size == MAX_CANDIDATES) break
             }
-            if (page?.hasMore != true || sample.size == MAX_CANDIDATES) break
+            if (page?.hasMore != true || (suggested == null && sample.size == MAX_CANDIDATES)) break
         }
         require(isCurrentProfile(owner) && !state.value.fromList && state.value.maximumRating == input.maximumRating)
         return sample
     }
 
     internal suspend fun suggestedMoodPicks(query: DiscoveryQuery, owner: Int,
-        suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>): List<com.nuvio.tv.core.gemini.RankedTitle> {
+        suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>, includeWatched: Boolean = false): List<com.nuvio.tv.core.gemini.RankedTitle> {
         val language = settings.settings.first().language
         val released = query.copy(dateTo = minOf(query.dateTo.ifBlank { LocalDate.now().toString() }, LocalDate.now().toString()))
-        val found = suggestions.mapNotNull { pick -> discovery.resolveSuggestedTitle(released, pick.name, pick.year, language)?.let { it to pick.reason } }
+        val found = discovery.resolveSuggestions(released, language, suggestions)
+        val catalog = if (released.matchAllKeywords && released.keywordTerms.size == 2) {
+            discovery.holidaySettingMatches(released, language)
+        } else emptyList()
         val reasons = found.associate { it.first.id to it.second }
-        return catalogMoodSample(released, owner, found.map { it.first }).map { com.nuvio.tv.core.gemini.RankedTitle(it, reasons.getValue(it.id)) }
+        val items = found.map { it.first } + catalog
+        val catalogReason = "TMDB matches " + released.keywordTerms.joinToString(" and ") { it.text } + "."
+        return catalogMoodSample(released, owner, items, includeWatched).map {
+            com.nuvio.tv.core.gemini.RankedTitle(it, reasons[it.id] ?: catalogReason)
+        }
     }
 
-    internal fun playRanked(movie: MetaPreview, owner: Int) {
+    internal fun playRanked(movie: MetaPreview, owner: Int, includeWatched: Boolean = false) {
         if (state.value.busy || !isCurrentProfile(owner)) return
         val input = state.value
         val limit = input.maximumRating?.let { MovieAgeLimit(requireNotNull(input.ratingSystem), it) }
         mutable.update { it.copy(busy = true, failure = null, empty = false) }
         request = viewModelScope.launch {
             try {
-                val watched = history.observeWatchedMovieIds().first().mapTo(hashSetOf()) { it.removePrefix("imdb:") }
+                val watched = if (!input.fromList && includeWatched) emptySet() else history.observeWatchedMovieIds().first().mapTo(hashSetOf()) { it.removePrefix("imdb:") }
                 val list = input.lists.firstOrNull { input.fromList && it.key == input.selectedList }
                 val entry = if (list != null && list.sources.isEmpty()) {
                     library.movieListItems(list.tab, owner).firstOrNull { it.id == movie.id }

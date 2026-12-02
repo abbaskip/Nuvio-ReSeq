@@ -3,7 +3,35 @@ package com.nuvio.tv.core.playbackqueue
 import org.junit.Assert.*
 import org.junit.Test
 
-class PlaybackQueueTest {
+@org.junit.runner.RunWith(org.junit.runners.Parameterized::class)
+class PlaybackQueueTest(private val remote: Boolean) {
+    companion object {
+        @JvmStatic @org.junit.runners.Parameterized.Parameters(name = "remote={0}")
+        fun destinations() = listOf(false, true)
+    }
+
+    private fun dispatch(initial: PlaybackQueue, operation: RemoteOperation, action: QueueAction? = null): PlaybackQueue {
+        var state = initial
+        val proof = VerifiedDirectory("https://fixture.invalid", "account", "profile", "tv",
+            setOf("tv", "phone"), setOf("phone"), 0L, 1000L, true)
+        val receiver = ConnectDestination({ state }, { change -> change(state).also { state = it } }, { proof }, { 1L },
+            object : RemotePlayer {
+                override fun stop(instance: String) = error("unexpected stop")
+                override fun setPaused(instance: String, paused: Boolean) = error("unexpected pause")
+                override fun seek(instance: String, positionMs: Long) = error("unexpected seek")
+            })
+        val session = requireNotNull(receiver.attach("phone", 1).session)
+        val request = RemoteCommand(session = session, epoch = receiver.epoch, id = PlaybackQueue.uuid(), operation = operation,
+            action = action, revision = initial.queueRevision, instance = initial.current?.instance, stateRevision = initial.revision)
+        val reply = receiver.command("phone", request)
+        assertTrue(reply.result, reply.result in setOf("applied", "pending"))
+        receiver.disconnect(session)
+        return state
+    }
+
+    private fun PlaybackQueue.add(action: QueueAction, next: Boolean): PlaybackQueue =
+        if (remote) dispatch(this, if (next) RemoteOperation.PLAY_NEXT else RemoteOperation.ENQUEUE, action) else enqueue(action, next)
+
     private val office = episode("Office", 4, 3)
     private val frasier = episode("Frasier", 3, 2)
     private val sein = episode("Seinfeld", 2, 5)
@@ -14,11 +42,11 @@ class PlaybackQueueTest {
     private fun episode(name: String, ep: Int, season: Int = 1) =
         QueueAction(QueueMedia("series", name, "$name:$season:$ep", name, season, ep))
     private fun play(q: PlaybackQueue, a: QueueAction, next: QueueMedia? = null): PlaybackQueue {
-        val prepared = q.playNow(a)
+        val prepared = if (remote) dispatch(q, RemoteOperation.PLAY_NOW, a) else q.playNow(a)
         return prepared.started(prepared.pending!!.token, a.media, next)
     }
     private fun boundary(q: PlaybackQueue, expected: QueueAction, next: QueueMedia? = null): PlaybackQueue {
-        val reserved = q.advance(q.current!!.instance, allowGenerator = true)
+        val reserved = if (remote) dispatch(q, RemoteOperation.NEXT) else q.advance(q.current!!.instance, allowGenerator = true)
         val launch = requireNotNull(reserved.pending)
         assertEquals(expected.media, launch.action.media)
         return reserved.started(launch.token, expected.media, next)
@@ -27,7 +55,7 @@ class PlaybackQueueTest {
     @Test fun aQueuedEpisodesReturnToOfficeAnchor() {
         val next = episode("Office", 5, 3)
         val start = play(PlaybackQueue(), office, next.media)
-        val p = boundary(boundary(start.enqueue(frasier,false).enqueue(sein,false), frasier), sein)
+        val p = boundary(boundary(start.add(frasier,false).add(sein,false), frasier), sein)
         assertEquals(start.continuation, p.continuation)
         assertEquals(next.media, boundary(p, next).current!!.media)
     }
@@ -35,7 +63,7 @@ class PlaybackQueueTest {
     @Test fun bQueuedMoviesPreserveShuffle() {
         val next = episode("Seinfeld", 5)
         val start = play(PlaybackQueue(), shuffle, next.media)
-        val p = boundary(boundary(start.enqueue(film,false).enqueue(film,false), film), film)
+        val p = boundary(boundary(start.add(film,false).add(film,false), film), film)
         assertEquals(start.continuation, p.continuation)
         boundary(p, next)
     }
@@ -43,7 +71,7 @@ class PlaybackQueueTest {
     @Test fun cQueuedEpisodePreservesMix() {
         val next = episode("MixA", 2)
         val start = play(PlaybackQueue(), mixA, next.media)
-        val p = boundary(start.enqueue(frasier,false), frasier)
+        val p = boundary(start.add(frasier,false), frasier)
         assertEquals(start.continuation, p.continuation)
         boundary(p,next)
     }
@@ -51,7 +79,7 @@ class PlaybackQueueTest {
     @Test fun dNewShuffleStartsOneItemBeforeQueuedMovie() {
         val simpsons = episode("Simpsons",1).copy(mode=QueueMode.SHUFFLE)
         val next = episode("Simpsons",2)
-        val start = play(PlaybackQueue(),shuffle).enqueue(frasier,false).enqueue(simpsons,false).enqueue(film,false)
+        val start = play(PlaybackQueue(),shuffle).add(frasier,false).add(simpsons,false).add(film,false)
         val p = boundary(boundary(start,frasier),simpsons,next.media)
         assertNotEquals(start.continuation!!.generation,p.continuation!!.generation)
         boundary(boundary(p,film),next)
@@ -59,7 +87,7 @@ class PlaybackQueueTest {
 
     @Test fun eMixReplacementSurvivesSubsequentIndividualEpisode() {
         val next = episode("MixB",2)
-        val start = play(PlaybackQueue(),mixA).enqueue(film,false).enqueue(mixB,false).enqueue(frasier,false)
+        val start = play(PlaybackQueue(),mixA).add(film,false).add(mixB,false).add(frasier,false)
         val p = boundary(boundary(boundary(start,film),mixB,next.media),frasier)
         assertEquals(mixB,p.continuation!!.action)
         boundary(p,next)
@@ -68,7 +96,7 @@ class PlaybackQueueTest {
     @Test fun fConsecutiveModesYieldOneItemEach() {
         val final = office.copy(mode=QueueMode.SHUFFLE)
         val next = episode("Office",5,3)
-        var p = play(PlaybackQueue(),film).enqueue(shuffle,false).enqueue(mixA,false).enqueue(final,false)
+        var p = play(PlaybackQueue(),film).add(shuffle,false).add(mixA,false).add(final,false)
         for (mode in listOf(shuffle,mixA,final)) p=boundary(p,mode,next.media)
         assertEquals(final,p.continuation!!.action)
         assertTrue(p.entries.isEmpty())
@@ -76,7 +104,7 @@ class PlaybackQueueTest {
     }
 
     @Test fun gMoviePlayNowEndsUnderlyingShuffle() {
-        val p = boundary(play(PlaybackQueue(),shuffle).enqueue(frasier,false).enqueue(sein,false),frasier)
+        val p = boundary(play(PlaybackQueue(),shuffle).add(frasier,false).add(sein,false),frasier)
         val replaced=play(p,film)
         assertNull(replaced.continuation)
         assertEquals(sein,replaced.entries.single().action)
@@ -86,7 +114,7 @@ class PlaybackQueueTest {
 
     @Test fun hImmediateEpisodeEstablishesNewSequence() {
         val next=episode("Office",5,3)
-        val p=play(play(PlaybackQueue(),mixA).enqueue(film,false),office,next.media)
+        val p=play(play(PlaybackQueue(),mixA).add(film,false),office,next.media)
         val after=boundary(p,film)
         assertEquals(office.media,after.continuation!!.anchor)
         assertNull(after.advance(after.current!!.instance,false).pending)
@@ -94,7 +122,7 @@ class PlaybackQueueTest {
     }
 
     @Test fun iLocalAndRemoteHaveIndependentPlayback() {
-        val tv=play(PlaybackQueue(),shuffle).enqueue(frasier,false)
+        val tv=play(PlaybackQueue(),shuffle).add(frasier,false)
         val phone=play(PlaybackQueue(),film)
         assertNull(phone.continuation)
         assertEquals(shuffle,tv.continuation!!.action)

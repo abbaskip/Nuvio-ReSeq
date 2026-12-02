@@ -20,6 +20,7 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val status = MutableStateFlow("Native TV control is unavailable for this account service.")
     val message = status.asStateFlow()
+    internal val address = MutableStateFlow<String?>(null)
     @Synchronized fun foreground(value: Boolean) {
         foreground = value
         if (!value) { work?.cancel(); enrollment.deny() } else if (enabled) enable()
@@ -39,6 +40,7 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
                     override fun tune(channel: String) = tuneChannel?.invoke(channel) == true
                 }, enrollment::requestApproval)
                 server = requireNotNull(NativeReceiver.foreground(context, android.os.Build.MODEL, enrollment::current, destination))
+                address.value = server.address
                 status.value = "Available to approved phones while ReSeq is open."
                 coroutineScope {
                     launch {
@@ -56,7 +58,7 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
                 }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { status.value = "Device verification is unavailable. Check your account and open ReSeq again." }
-            finally { server?.close() }
+            finally { server?.close(); address.value = null }
         }
     }
     @Synchronized fun disable() { enabled = false; work?.cancel(); status.value = "TV control is turned off." }

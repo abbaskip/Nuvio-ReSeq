@@ -96,8 +96,9 @@ internal data class Hello(val major: Int, val nonce: String)
 
 /** Foreground owner closes this registration, listener and all clients together. */
 internal class NativeReceiver private constructor(
-    private val nsd: NsdManager, private val socket: SSLServerSocket, private val destination: ConnectDestination,
+    private val nsd: NsdManager, private val socket: SSLServerSocket, private val destination: ConnectDestination, private val lan: ConnectLan,
 ) : Closeable {
+    val address: String get() = lan.displayAddress(socket.localPort)
     private val observers = ConcurrentHashMap<String, () -> Unit>()
     fun publish() { observers.values.forEach { it() } }
     private val peers = ConcurrentHashMap.newKeySet<SSLSocket>()
@@ -127,7 +128,7 @@ internal class NativeReceiver private constructor(
             try {
                 while (!closed.get()) {
                     val peer = socket.accept() as SSLSocket
-                    if (!slots.tryAcquire()) { peer.close(); continue }
+                    if (!lan.contains(peer.inetAddress) || !slots.tryAcquire()) { peer.close(); continue }
                     peers.add(peer)
                     if (closed.get()) { peer.close(); break }
                     workers.execute {
@@ -198,13 +199,14 @@ internal class NativeReceiver private constructor(
         fun foreground(context: Context, name: String, proof: () -> VerifiedDirectory?, destination: ConnectDestination): NativeReceiver? {
             val d = proof() ?: return null
             if (!ConnectDeployments.qualified(d.issuer) || !d.unlocked) return null
+            val lan = ConnectLan.current(context) ?: return null
             val tls = ConnectKeys.tls(proof, android.os.SystemClock::elapsedRealtime)
             val server = tls.serverSocketFactory.createServerSocket() as SSLServerSocket
             try {
                 server.enabledProtocols = server.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }.toTypedArray()
                 server.needClientAuth = true
-                server.bind(InetSocketAddress(0), 4)
-                return NativeReceiver(context.getSystemService(NsdManager::class.java), server, destination).also { it.listen(name) }
+                server.bind(InetSocketAddress(lan.address, 0), 4)
+                return NativeReceiver(context.getSystemService(NsdManager::class.java), server, destination, lan).also { it.listen(name) }
             } catch (e: Exception) { server.close(); throw e }
         }
     }

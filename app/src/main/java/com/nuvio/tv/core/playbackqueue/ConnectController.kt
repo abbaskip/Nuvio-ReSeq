@@ -20,7 +20,7 @@ internal data class NearbyTv(val service: NsdServiceInfo, val label: String)
 internal data class AttachedTv(val name: String, val session: String, val state: RemoteSnapshot)
 
 @Singleton
-class ConnectController @Inject constructor(@ApplicationContext context: Context, internal val enrollment: ConnectEnrollment) {
+class ConnectController @Inject constructor(@ApplicationContext private val context: Context, internal val enrollment: ConnectEnrollment) {
     private val nsd = context.getSystemService(NsdManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val visible = MutableStateFlow<List<NearbyTv>>(emptyList())
@@ -81,7 +81,16 @@ class ConnectController @Inject constructor(@ApplicationContext context: Context
         }
     }
 
-    @Synchronized internal fun attach(device: NearbyTv) {
+    internal fun attach(device: NearbyTv) = attach(device.label) { resolve(device.service) }
+
+    internal fun attachAddress(input: String): Boolean {
+        val address = ConnectLan.parse(input) ?: return false
+        if (ConnectLan.current(context)?.contains(address.address) != true) return false
+        attach("ReSeq TV") { address }
+        return true
+    }
+
+    @Synchronized private fun attach(label: String, endpoint: suspend () -> InetSocketAddress) {
         disconnect()
         if (!enrollment.available()) return
         val expected = generation
@@ -99,13 +108,15 @@ class ConnectController @Inject constructor(@ApplicationContext context: Context
                         check(it.issuer == directory.issuer && it.subject == directory.subject &&
                             it.profile == directory.profile && it.localKey == directory.localKey)
                     }
-                    val address = resolve(device.service)
+                    val lan = requireNotNull(ConnectLan.current(context))
+                    val address = lan.endpoint(endpoint())
                     val tls = ConnectKeys.tls(enrollment::current, SystemClock::elapsedRealtime)
                     val peer = tls.socketFactory.createSocket() as SSLSocket
                     transport = peer
                     synchronized(this@ConnectController) { check(generation == expected); socket = peer }
                     peer.enabledProtocols = peer.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }.toTypedArray()
                     peer.soTimeout = 5000
+                    lan.network.bindSocket(peer)
                     peer.connect(address, 4000)
                     peer.startHandshake()
                     val peerKey = ConnectKeys.fingerprint(peer.session.peerCertificates.single() as java.security.cert.X509Certificate)
@@ -128,7 +139,7 @@ class ConnectController @Inject constructor(@ApplicationContext context: Context
                         pinnedKey = peerKey
                         previousDirectory = directory
                         commands = channel
-                        connection.value = AttachedTv(device.label, id, snapshot)
+                        connection.value = AttachedTv(label, id, snapshot)
                         status.value = null
                     }
                     peer.soTimeout = 35_000

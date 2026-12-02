@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.components
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.material3.*
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -62,10 +63,22 @@ internal fun TvConnectButton(vm: ConnectViewModel = hiltViewModel()) {
     val enrollment = receiver.enrollment
     val pending by enrollment.approvalRequest.collectAsStateWithLifecycle()
     val message by receiver.message.collectAsStateWithLifecycle()
+    val address by receiver.address.collectAsStateWithLifecycle()
+    var showAddress by remember(open) { mutableStateOf(false) }
+    LaunchedEffect(showAddress) { if (showAddress) { kotlinx.coroutines.delay(120_000); showAddress = false } }
     val scope = rememberCoroutineScope()
     Button(onClick = { open = true }) { Text(if (pending == null) "Connect" else "Connect · approval requested") }
     if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text("ReSeq Connect") },
-        text = { Text(pending?.let { "Approve the phone with key " + it.chunked(8).joinToString(" ") + " for this profile?" } ?: message) },
+        text = { androidx.compose.foundation.layout.Column {
+            if (pending == null && address != null) {
+                TextButton(onClick = { showAddress = !showAddress }) { Text(if (showAddress) "Hide TV address" else "Show TV address") }
+                if (showAddress) address?.let { value ->
+                    Text(value)
+                    val qr = remember(value) { com.nuvio.tv.core.qr.QrCodeGenerator.generate(value, 180, margin = 2) }
+                    androidx.compose.foundation.Image(qr.asImageBitmap(), "TV address")
+                }
+            }
+            Text(pending?.let { "Approve the phone with key " + it.chunked(8).joinToString(" ") + " for this profile?" } ?: message) } },
         confirmButton = {
             if (pending != null) TextButton(onClick = { pending?.let { key -> scope.launch { enrollment.approve(key) } } }) { Text("Approve phone") }
             else if (enrollment.available()) TextButton(onClick = receiver::enable) { Text("Enable on this TV") }

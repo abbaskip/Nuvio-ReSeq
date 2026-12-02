@@ -1,6 +1,23 @@
 package com.nuvio.tv.ui.screens.library
 
+import android.net.Uri
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.compose.rememberNavController
+import androidx.test.platform.app.InstrumentationRegistry
+import com.nuvio.tv.core.playbackqueue.*
+import com.nuvio.tv.ui.components.PlaybackQueueViewModel
+import com.nuvio.tv.ui.navigation.NuvioNavHost
+import com.nuvio.tv.ui.navigation.Screen
+import com.nuvio.tv.ui.theme.NuvioTheme
+import java.io.File
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
+import org.junit.Assume.assumeTrue
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
@@ -8,7 +25,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nuvio.tv.MainActivity
-import com.nuvio.tv.core.playbackqueue.QueueMedia
 import com.nuvio.tv.ui.components.PlaybackQueueButton
 import com.nuvio.tv.ui.components.QueueEntryActions
 import org.junit.Rule
@@ -18,6 +34,59 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PlaybackQueueTvTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test fun realTvPlayerAcknowledgesTheReservedMovie() = runBlocking {
+        val ready = CompletableDeferred<PlaybackQueueRepository>()
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.setContent {
+                val vm: PlaybackQueueViewModel = hiltViewModel()
+                LaunchedEffect(vm) { ready.complete(vm.repository) }
+            }
+        }
+        val repo = withTimeout(15_000) { ready.await() }
+        val scoped = withTimeout(15_000) { repo.state.first { it != null }!! }
+        assumeTrue(scoped.owner.account.isEmpty() && scoped.queue.entries.isEmpty() &&
+            scoped.queue.current == null && scoped.queue.pending == null)
+        val fixture = File.createTempFile("queue-player-", ".mp4", compose.activity.cacheDir)
+        val media = QueueMedia("movie", "queue-test-video", "queue-test-video", "Device movie")
+        val ticket = PlaybackQueue.uuid()
+        try {
+            InstrumentationRegistry.getInstrumentation().context.assets.open("thumbnail-test.mp4").use { source ->
+                fixture.outputStream().use { source.copyTo(it) }
+            }
+            repo.update(scoped.owner) { it.enqueue(QueueAction(media), false, ticket).startQueue(ticket) }
+            // The local file stands in for successful destination resolution. Navigation, rendering
+            // and the acknowledgement below use the application's TV player and coordinator.
+            check(repo.claimLaunch(scoped.owner, ticket))
+            val confirmation = async(start = CoroutineStart.UNDISPATCHED) {
+                withTimeout(40_000) { repo.state.first { it?.queue?.current?.instance == ticket }!!.queue }
+            }
+            compose.activityRule.scenario.onActivity { activity ->
+                activity.setContent {
+                    val nav = rememberNavController()
+                    NuvioTheme { NuvioNavHost(nav, startDestination = Screen.Library.route) }
+                    LaunchedEffect(nav) {
+                        nav.currentBackStackEntryFlow.first()
+                        nav.navigate(Screen.Player.createRoute(Uri.fromFile(fixture).toString(), media.title,
+                            contentId = media.contentId, contentType = media.type, contentName = media.title,
+                            videoId = media.videoId, profileId = scoped.owner.profile, tvdbContext = "provider") + "&queueTicket=" + ticket)
+                    }
+                }
+            }
+            val committed = confirmation.await()
+            assertEquals(media.videoId, committed.current?.media?.videoId)
+            assertEquals(ticket, committed.current?.explicitId)
+            assertNull(committed.pending)
+            assertTrue(committed.entries.isEmpty())
+        } finally {
+            repo.update(scoped.owner) { q ->
+                val cleaned = if (q.current?.instance == ticket) q.stop() else q.cancel(ticket)
+                cleaned.remove(ticket)
+            }
+            fixture.delete()
+        }
+        Unit
+    }
 
     @Test fun remoteAddsAndRemovesAnIdleEntry() {
         val title = "TV queue fixture"

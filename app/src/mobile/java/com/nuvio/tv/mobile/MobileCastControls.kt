@@ -33,6 +33,18 @@ import com.google.android.gms.cast.MediaTrack
         if (native == null || !native.enrollment.available()) {
             Label("ReSeq TV control is unavailable for this account service. Open ReSeq on the TV to use its local queue.")
         } else {
+            var manual by remember { mutableStateOf(false) }
+            var address by remember { mutableStateOf("") }
+            var invalid by remember { mutableStateOf(false) }
+            Action("Enter TV address") { manual = !manual }
+            if (manual) {
+                OutlinedTextField(address, { address = it.take(90); invalid = false },
+                    label = { Text("Address shown on the TV") }, singleLine = true)
+                if (invalid) Label("Enter the address and port shown on a TV on this network.")
+                Action("Connect to address") {
+                    if (native.attachAddress(address.trim())) picker = false else invalid = true
+                }
+            }
             val devices by native.devices.collectAsStateWithLifecycle()
             val status by native.message.collectAsStateWithLifecycle()
             Label(status ?: if (devices.isEmpty()) "Open ReSeq on the TV to make it available." else "Nearby ReSeq TVs")

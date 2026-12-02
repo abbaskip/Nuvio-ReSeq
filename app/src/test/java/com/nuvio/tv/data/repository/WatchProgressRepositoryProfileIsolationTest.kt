@@ -37,6 +37,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class WatchProgressRepositoryProfileIsolationTest {
+    @Test fun `removed Nuvio pause cannot hide the surviving resume for the same show`() = runTest {
+        val earlier = progress("show", 50, 100).copy(contentType = "series", season = 7, episode = 3,
+            videoId = "show:7:3", poster = "poster", lastWatched = 1000)
+        val removed = earlier.copy(season = 6, episode = 23, videoId = "show:6:23", lastWatched = 2000)
+        val state = com.nuvio.tv.data.cw.CwProjection(profileId = 1, source = WatchProgressSource.NUVIO_SYNC.name)
+        val cw = mockk<com.nuvio.tv.data.cw.ContinueWatchingRepository> {
+            every { projection } returns MutableStateFlow(com.nuvio.tv.data.cw.CwMembershipReducer.removePause(state, removed))
+        }
+        val h = harness(1, cw = cw)
+        val rows = MutableStateFlow(listOf(removed, earlier))
+        every { h.progressPreferences.observeAllRawProgress(1) } returns rows
+        assertEquals(listOf(earlier), h.repository.allProgress.first())
+        val replay = removed.copy(lastWatched = 3000)
+        rows.value += replay
+        assertEquals(listOf(replay), h.repository.allProgress.first())
+    }
+
     @Test fun `selected watch time survives TVDB translation and every history writer for single and bulk marks`() = runTest {
         val watchedAt = 1_578_000_000_000L
         val providers = TrackingProviderId.entries.map { id -> mockk<TrackingProgressProvider>(relaxed = true) {
@@ -71,6 +88,34 @@ class WatchProgressRepositoryProfileIsolationTest {
                 rows.all { it.watchedAtEpochMs == watchedAt && it.userSelectedWatchTime } }) }
         }
     }
+    @Test fun `Nuvio watched history without playback rows supplies the latest Office completion in both orders`() = runTest {
+        val order = com.nuvio.tv.data.tvdb.officeOrderFixtures().getValue("alttwo")
+        val meta = com.nuvio.tv.data.tvdb.tvdbEpisodeOverlay(com.nuvio.tv.data.tvdb.recordedProvider(order), 73244, order)
+        val selected = MutableStateFlow<com.nuvio.tv.data.tvdb.TvdbOrderPreference?>(null)
+        val tvdb = mockk<com.nuvio.tv.data.tvdb.TvdbTrackingResolver> {
+            every { observeSelection(1, meta.id) } returns selected
+            coEvery { projectProgress(1, meta.id, any(), any(), any()) } coAnswers {
+                com.nuvio.tv.data.tvdb.reconcileTvdbProgress(meta, emptyMap(), arg(3))
+            }
+        }
+        val h = harness(1, tvdb)
+        val watchedAt = com.nuvio.tv.data.tvdb.TVDB_NATIVE_CLOUD_PROGRESS_FROM + 60_000
+        val watched = com.nuvio.tv.domain.model.WatchedItem(meta.id, "series", "The Office", 7, 2, watchedAt)
+        val old = progress(meta.id, 12, 100).copy(contentType = "series", season = 6, episode = 23,
+            videoId = "${meta.id}:6:23", lastWatched = watchedAt - 1, tvdbEpisodeId = 2046171)
+        every { h.watchedPreferences.observeAllItems(1) } returns flowOf(listOf(watched))
+        every { h.progressPreferences.observeEpisodeRecords(meta.id, 1) } returns flowOf(listOf(old))
+        every { h.progressPreferences.getAllEpisodeProgress(meta.id, 1) } returns flowOf(mapOf((6 to 23) to old))
+        for (preference in listOf(null, com.nuvio.tv.data.tvdb.TvdbOrderPreference(73244, "alttwo"))) {
+            selected.value = preference
+            val rows = h.repository.getAllEpisodeProgress(meta.id, 1).first()
+            val completion = rows.getValue(7 to 2)
+            assertEquals(watchedAt, completion.lastWatched)
+            org.junit.Assert.assertTrue(completion.isCompleted())
+            if (preference != null) assertEquals(10719832L, completion.tvdbContext?.episodeId)
+        }
+    }
+
     @Test fun `switching from TVDB to Provider Default restores native progress without restarting or resubscribing`() = runTest {
         val tvdb = mockk<com.nuvio.tv.data.tvdb.TvdbTrackingResolver>()
         val selection = MutableStateFlow<com.nuvio.tv.data.tvdb.TvdbOrderPreference?>(com.nuvio.tv.data.tvdb.TvdbOrderPreference(73244, "alternate"))
@@ -589,6 +634,7 @@ class WatchProgressRepositoryProfileIsolationTest {
         coEvery { progressPreferences.getAllRawEntries(any()) } returns emptyMap()
         every { progressPreferences.observeDeviceProgress(any(), any()) } returns flowOf(emptyList())
         val watchedPreferences = mockk<WatchedItemsPreferences>(relaxed = true)
+        every { watchedPreferences.observeAllItems(any()) } returns flowOf(emptyList())
         val mutationStore = mockk<WatchStateMutationStore>(relaxed = true)
         val authManager = mockk<AuthManager>(relaxed = true)
         every { authManager.isAuthenticated } returns false

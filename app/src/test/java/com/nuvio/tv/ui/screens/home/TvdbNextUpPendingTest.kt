@@ -62,6 +62,20 @@ class TvdbNextUpPendingTest {
         confirmVerified(repository)
     }
 
+    @Test fun `an older mapped completion cannot stand in for a native watch still being translated`() = runTest {
+        val older = effective.videos.first { it.hasResolvedSource && it.title != "Shindig" }
+        val latest = effective.videos.single { it.title == "Shindig" }
+        val incoming = seed.copy(source = WatchProgress.SOURCE_NUVIO_WATCHED, lastWatched = 200)
+        fun completed(video: Video, time: Long) = incoming.copy(videoId = video.id, season = video.season,
+            episode = video.episode, tvdbContext = video.tvdbPlaybackContext(), lastWatched = time)
+        every { repository.getAllEpisodeProgress(effective.id) } returns flow {
+            emit(mapOf((older.season!! to older.episode!!) to completed(older, 100)))
+            delay(500)
+            emit(mapOf((latest.season!! to latest.episode!!) to completed(latest, 200)))
+        }
+        assertEquals(latest.tvdbPlaybackContext(), vm.selectedOrderSeed(incoming)?.tvdbContext)
+    }
+
     @Test fun `revoked but identifiable incoming seed cannot outrank remaining history`() = runTest {
         val revoked = effective.videos.single { it.title == "Shindig" }
         val retained = effective.videos.first { it.episodeIdentity != null && it != revoked && it.hasResolvedSource }

@@ -75,6 +75,7 @@ private data class ProgressSnapshot(
 )
 
 private data class ContinueWatchingSettingsSnapshot(
+    val lease: com.nuvio.tv.data.cw.CwLease,
     val items: List<WatchProgress>,
     val nextUpSeeds: List<WatchProgress>,
     val daysCap: Int,
@@ -327,6 +328,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
             val nextUpFromFurthestEpisode = settingsSnapshot[3] as Boolean
             val continueWatchingSortMode = settingsSnapshot[4] as ContinueWatchingSortMode
             ContinueWatchingSettingsSnapshot(
+                lease = progressSnapshot.lease,
                 items = items,
                 nextUpSeeds = nextUpSeeds,
                 daysCap = daysCap,
@@ -342,6 +344,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
             val debug = CwDebugSession()
             val pipelineProfileId = profileManager.activeProfileId.value
             val projection = continueWatchingRepository.snapshot()
+            if (snapshot.lease.profileId != projection.profileId || snapshot.lease.source != projection.source) return@coroutineScope
             val pipelineLease = continueWatchingRepository.nextUpLease(projection, snapshot.nextUpFromFurthestEpisode)
                 ?: return@coroutineScope
             val pendingEpisodes = projection.members.filterValues { it.nextUp?.chooseEpisode == true }.keys
@@ -461,7 +464,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                 val inProgressOnly = buildList {
                     val liveInProgress = deduplicateInProgress(
                         recentItems.filter { progress ->
-                            progress.isResumableForContinueWatching() &&
+                            projection.members[progress.contentId]?.inProgress != null && progress.isResumableForContinueWatching() &&
                                 progress.lastWatched >= (completedAt[progress.contentId] ?: Long.MIN_VALUE)
                         }
                     )
@@ -1751,8 +1754,9 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress): Watch
             tvdbEpisodeIds = video.episodeIdentity?.trackingEpisodeIds, tvdbContext = video.tvdbPlaybackContext())
     }
     val furthest = !seed.isReplayAnchor && layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
-    val requireCurrentWatch = seed.confirmedProviderReplay || (com.nuvio.tv.BuildConfig.FLAVOR == "mobile" &&
-        !furthest && seed.trackingProviderId == "mdblist")
+    // A native seed can arrive before its selected-order history. Once the seed has
+    // an identity, the surviving canonical history can also prove that watch was undone.
+    val requireCurrentWatch = seed.confirmedProviderReplay || (!furthest && seed.tvdbContext == null)
     val resolved = withTimeoutOrNull(8_000L) {
         watchProgressRepository.getAllEpisodeProgress(seed.contentId).map { snapshot ->
             snapshot.values.filter { it.isCompleted() }.mapNotNull { entry ->
@@ -2085,7 +2089,11 @@ private suspend fun HomeViewModel.findNextUpEpisodeFromMetaSeed(
     val watchedTimes = watchProgressRepository.watchedEpisodeTimes(contentId).first()
     val key = season to episode
     val replay = progress.isReplayAnchor
-    val history = if (replay) mapOf(key to progress) else if (key in committed) committed else committed + (key to progress)
+    val sameSlot = committed[key]
+    val history = if (replay) mapOf(key to progress)
+        else if (sameSlot == null || sameSlot.lastWatched < progress.lastWatched ||
+            (sameSlot.lastWatched == progress.lastWatched && !sameSlot.isCompleted())) committed + (key to progress)
+        else committed
     val choice = com.nuvio.tv.ui.screens.detail.SeriesNextToWatch(appContext).resolve(
         contentId, progress.contentType, meta.name, meta.videos.map { it.asTvdbVideo() }, meta.tvdbOrder,
         null, history, if (meta.tvdbOrder || replay) emptySet() else watchedTimes.keys,

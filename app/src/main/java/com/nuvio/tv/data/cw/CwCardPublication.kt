@@ -58,7 +58,9 @@ internal class CwCardPublication {
             p.tvdbContentIds.sorted(), p.tvdbWatchedIds.sorted(), p.trackingProviderId) }
         // Positive finished-series evidence can clear a settled card without another watch.
         val hasCard = member?.let { it.inProgress != null || it.nextUp != null }
-        return listOf(hasCard, preferFurthest.takeIf { member?.nextUp != null }, raw, member?.latestCompletionAt, state.completed[id], state.removals[id],
+        val episode = member?.nextUp?.let { listOf("next", it.videoId, it.season, it.episode, it.tvdbContext?.storageKey(id)) }
+            ?: member?.inProgress?.let { listOf("resume", it.videoId, it.season, it.episode, it.tvdbContext?.storageKey(id)) }
+        return listOf(hasCard, episode, preferFurthest.takeIf { member?.nextUp != null }, raw, member?.latestCompletionAt, state.completed[id], state.removals[id],
             id in state.hiddenByProvider).toString()
     }
 }

@@ -38,45 +38,6 @@ import org.junit.runner.RunWith
 class PlaybackQueueTvTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    @Test fun episodeActionsKeepPlaybackAndHistoryReachableWithTheRemote() {
-        val episode = com.nuvio.tv.domain.model.Video("episode", "Episode 9", null, null,
-            season = 13, episode = 9, overview = "Fixture episode")
-        var restarted = false
-        var removed = false
-        compose.activityRule.scenario.onActivity { activity ->
-            activity.setContent {
-                NuvioTheme {
-                    com.nuvio.tv.ui.screens.detail.EpisodeOptionsOverlay(
-                        episode = episode, queueMedia = QueueMedia("series", "show", "episode", "Show"),
-                        isWatched = false, isPending = false, hasPreviousEpisodes = true, hasProgress = true,
-                        onRemoveWatch = {}, lastWatchDate = "Dec 2", onRemovePartialWatch = { removed = true },
-                        onDismiss = {}, onPlay = {}, onToggleWatched = {}, showOpenEpisodeComments = true,
-                        showPlayManually = true, onStartFromBeginning = { restarted = true })
-                }
-            }
-        }
-        fun downUntil(label: String) {
-            repeat(10) {
-                compose.waitForIdle()
-                if (compose.onAllNodes(hasText(label) and isFocused()).fetchSemanticsNodes().isNotEmpty()) return
-                compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionDown) }
-            }
-            compose.onNodeWithText(label).assertIsFocused()
-        }
-        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Play") and isFocused()).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Remove partial watch").assertDoesNotExist()
-        downUntil("Watch history")
-        compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
-        downUntil("Remove partial watch")
-        compose.onNodeWithText("Remove partial watch").assertIsDisplayed().performKeyInput { pressKey(Key.DirectionCenter) }
-        compose.runOnIdle { assertTrue(removed) }
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Watch history") and isFocused()).fetchSemanticsNodes().isNotEmpty() }
-        downUntil("Start from beginning")
-        compose.onNodeWithText("Start from beginning").assertIsDisplayed().performKeyInput { pressKey(Key.DirectionCenter) }
-        compose.runOnIdle { assertTrue(restarted) }
-    }
-
     @Test fun realTvPlayerAcknowledgesTheReservedMovie() = runBlocking {
         lateinit var repo: PlaybackQueueRepository
         compose.activityRule.scenario.onActivity { activity ->

@@ -365,20 +365,6 @@ internal fun EpisodeOptionsOverlay(
         }
     }
 
-    LaunchedEffect(episode.id, showWatchHistory) {
-        if (!showWatchHistory && restoreHistoryFocus) {
-            restoreHistoryFocus = false
-            historyFocusRequester.requestFocusAfterFrames()
-            return@LaunchedEffect
-        }
-        detailsScrollState.scrollTo(0)
-        if (descriptionFocused) return@LaunchedEffect
-        when {
-            hasEnabledAction -> primaryFocusRequester.requestFocus()
-            !isNoneStyle -> detailsFocusRequester.requestFocus()
-        }
-    }
-
     Dialog(
         onDismissRequest = {
             when {
@@ -393,6 +379,24 @@ internal fun EpisodeOptionsOverlay(
         )
     ) {
         AmbientDialogEffect(onDismiss)
+        val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+        var previousEpisode by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(episode.id, showWatchHistory, windowFocused) {
+            if (!windowFocused || ratingPageVisible) return@LaunchedEffect
+            if (!showWatchHistory && restoreHistoryFocus) {
+                restoreHistoryFocus = false
+                historyFocusRequester.requestFocusAfterFrames()
+                return@LaunchedEffect
+            }
+            detailsScrollState.scrollTo(0)
+            val keepDescriptionFocus = previousEpisode != null && previousEpisode != episode.id && descriptionFocused
+            previousEpisode = episode.id
+            if (keepDescriptionFocus) return@LaunchedEffect
+            when {
+                hasEnabledAction -> primaryFocusRequester.requestFocusAfterFrames()
+                !isNoneStyle -> detailsFocusRequester.requestFocusAfterFrames()
+            }
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()

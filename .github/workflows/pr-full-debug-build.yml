@@ -42,8 +42,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git merge-base --is-ancestor 73d94b944 HEAD
-          git merge-base --is-ancestor d8a265abd HEAD
+          git merge-base --is-ancestor 76f0be3c7 HEAD
+          git merge-base --is-ancestor 73951e2ad HEAD
+          git merge-base --is-ancestor 45440bd46 HEAD
+          git merge-base --is-ancestor 417bd65b7 HEAD
           gh release download '${{ matrix.tag }}' --pattern '${{ matrix.reference }}' --dir build/reference
           echo '${{ matrix.digest }}  build/reference/${{ matrix.reference }}' | sha256sum -c -
       - name: Build production APKs with the existing app registrations

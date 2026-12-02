@@ -46,6 +46,7 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
             item { Action("TV Mix", onClick = openMix) }
             item { Action("TMDB key") { sheet = "key" } }
         }
+        state.spokenRequest?.let { Label(it, Modifier.padding(horizontal = 8.dp), lines = 2) }
         if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (state.pickEmpty) Label("No matching titles available.")
         state.pickError?.let { Label(failureMessage(it)) }
@@ -60,7 +61,7 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
                 Column(Modifier.mediaPanel().combinedClickable(
                     onClick = { detail = item }, onLongClickLabel = "Title actions", onLongClick = { detail = item })) {
                     if (state.spokenRequest != null && state.applied != null) {
-                        DiscoveryMatchCard(item, state.reasons[item.id] ?: "Matches " + state.applied!!.matchSummary(state.genres.associate { it.id to it.name }))
+                        DiscoveryMatchCard(item, state.reasons[item.id] ?: state.spokenRequest.orEmpty())
                     } else {
                         AsyncImage(item.poster, null, Modifier.fillMaxWidth().aspectRatio(2f / 3), contentScale = ContentScale.Crop)
                         Label(item.name, Modifier.padding(6.dp), small = true, lines = 2)
@@ -71,7 +72,7 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
         }
     }
     when (sheet) {
-        "voice" -> GeminiPrompt("Describe your discovery", "Speak or type a request to search the catalog.",
+        "voice" -> GeminiPrompt("Describe your discovery", "Get film or series recommendations. Use Filters to narrow the matches.",
             "Christmas movies set in NYC in the 90s", { sheet = null }) { service, question, owner -> vm.searchSpoken(service, question, owner) }
         "filters" -> TouchSheet({ sheet = null }) {
             Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(12.dp),

@@ -78,6 +78,44 @@ class AdvancedDiscoverViewModelTest {
         mockk<WatchProgressRepository> { every { observeWatchedMovieIds() } returns movies },
         mockk<WatchedSeriesStateHolder> { every { fullyWatchedSeriesIds } returns shows }, credentials, layout, picks, shuffles)
 
+    @Test fun promptMatchesCanBeNarrowedAndRestoredWithoutSearchingTheCatalog() = runTest(dispatcher) {
+        val prompt = "blockbuster bingworthy TV series from the past ten years"
+        val service = mockk<com.nuvio.tv.core.gemini.GeminiDiscovery>()
+        val query = DiscoveryQuery(television = true)
+        val recommended = com.nuvio.tv.core.gemini.TitleRecommendations(true, emptyList())
+        val older = com.nuvio.tv.domain.model.DiscoveryTitle(item(1).copy(type = ContentType.SERIES), "Strong fit from 12 years ago", emptyList(), 8.0)
+        coEvery { service.recommendTitles(prompt, false, 1) } returns recommended
+        coEvery { repository.resolveRecommendations(query, "en", recommended.titles) } returns listOf(older)
+        val vm = viewModel()
+        runCurrent()
+        vm.searchSpoken(service, prompt, 1)
+        advanceUntilIdle()
+        assertEquals(query, vm.state.value.draft)
+        assertEquals(listOf(older.item), vm.state.value.items)
+        assertEquals(older.reason, vm.state.value.reasons[older.item.id])
+        val narrowed = query.copy(dateFrom = "2016-12-02")
+        coEvery { repository.refineRecommendations(listOf(older), narrowed, "en") } returns DiscoveryPage(emptyList(), false, 0)
+        vm.edit(narrowed)
+        vm.showResults()
+        advanceUntilIdle()
+        vm.sendToFlickPick()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.items.isEmpty())
+        assertTrue(vm.state.value.pickEmpty)
+        assertFalse(vm.state.value.hasMore)
+        coEvery { repository.refineRecommendations(listOf(older), query, "en") } returns DiscoveryPage(listOf(older.item), false, 1)
+        vm.edit(query)
+        vm.showResults()
+        advanceUntilIdle()
+        assertEquals(listOf(older.item), vm.state.value.items)
+        vm.reset()
+        advanceUntilIdle()
+        assertNull(vm.state.value.spokenRequest)
+        assertTrue(vm.state.value.items.isEmpty())
+        coVerify(exactly = 0) { repository.discover(any(), any(), any()) }
+        coVerify(exactly = 1) { service.recommendTitles(any(), any(), any()) }
+    }
+
     @Test fun sendUsesEditedQueryAndTheShowsSavedShuffleIdentity() = runTest(dispatcher) {
         val query = DiscoveryQuery(television = true, titleContains = "Office", minimumRating = "7", hideWatched = true)
         shows.value = setOf("tmdb:1")

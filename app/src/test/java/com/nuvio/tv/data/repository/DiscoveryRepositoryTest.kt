@@ -29,6 +29,29 @@ import com.nuvio.tv.data.remote.api.TmdbExternalIdsResponse
 import kotlinx.coroutines.CancellationException
 
 class DiscoveryRepositoryTest {
+    @Test fun tvRecommendationsUseRealTitleIdsAndOnlyManualFiltersEnforceACutoff() = runTest {
+        MockWebServer().use { server ->
+            val api = Retrofit.Builder().baseUrl(server.url("/3/"))
+                .addConverterFactory(MoshiConverterFactory.create(Moshi.Builder().build())).build().create(TmdbApi::class.java)
+            val repository = DiscoveryRepository(api, "test")
+            val query = DiscoveryQuery(television = true)
+            val reason = "Exceptionally good fit though it debuted twelve years ago."
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":14,"name":"A series","first_air_date":"2014-04-06","original_language":"en","genre_ids":[18]}]}"""))
+            val pool = repository.resolveRecommendations(query, "en", listOf(com.nuvio.tv.core.gemini.SuggestedTitle("A series", 2014, reason)))
+            assertEquals(reason, pool.single().reason)
+            assertEquals("tmdb:14", pool.single().item.id)
+            assertEquals("/3/search/tv", server.takeRequest().requestUrl!!.encodedPath)
+            assertTrue(repository.refineRecommendations(pool, query.copy(dateFrom = "2016-12-02"), "en").items.isEmpty())
+            assertEquals(1, repository.refineRecommendations(pool, query.copy(genres = setOf(18), originalLanguage = "en"), "en").items.size)
+            assertTrue(repository.refineRecommendations(pool, query.copy(titleContains = "blockbuster"), "en").items.isEmpty())
+            server.enqueue(MockResponse().setBody("""{"id":14,"status":"Ended","episode_run_time":[45]}"""))
+            val detailed = query.copy(runtimeFrom = "40", seriesStatus = "3")
+            assertEquals(pool.map { it.item }, repository.refineRecommendations(pool, detailed, "en").items)
+            assertEquals("/3/tv/14", server.takeRequest().requestUrl!!.encodedPath)
+            assertEquals(2, server.requestCount)
+        }
+    }
+
     @Test fun missingCityTagStillFindsTheSequelFromTheHolidayCatalog() = runTest {
         MockWebServer().use { server ->
             val api = Retrofit.Builder().baseUrl(server.url("/3/"))

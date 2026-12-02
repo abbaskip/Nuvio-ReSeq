@@ -12,11 +12,7 @@ import org.junit.Test
 
 class GeminiDiscoveryTest {
     @Test fun releaseDecadesAndKeywordArraysBecomeEditableDiscoverFilters() {
-        val expected = decodeFilters("""{"releaseDecade":1990,"keywords":["christmas"],"television":false}""")
-        assertEquals("1990-01-01", expected.dateFrom)
-        assertEquals("1999-12-31", expected.dateTo)
-        assertEquals("christmas", expected.keywords)
-        assertEquals("", expected.titleContains)
+        val expected = com.nuvio.tv.domain.model.DiscoveryQuery(keywords = "christmas", dateFrom = "1990-01-01", dateTo = "1999-12-31")
         for (spoken in listOf("90s Christmas movies", "Nineties Xmas films", "Christmas movies from the ’90s")) {
             assertEquals(spoken, expected, holidayReleaseQuery(spoken, 2026))
         }
@@ -25,12 +21,6 @@ class GeminiDiscoveryTest {
         assertEquals(nyc.copy(dateFrom = "", dateTo = ""), holidayReleaseQuery("Christmas in NYC"))
         assertNull(holidayReleaseQuery("Christmas movies set in the 90s"))
         assertNull(holidayReleaseQuery("90s Christmas movies under 90 minutes"))
-        val general = decodeFilters("""{"dateFrom":1975,"dateTo":"1981","keywords":["bank robbery","heist"],"genres":[53],"runtimeTo":99}""")
-        assertEquals("1975-01-01", general.dateFrom)
-        assertEquals("1981-12-31", general.dateTo)
-        assertEquals("bank robbery, heist", general.keywords)
-        assertEquals("99", general.runtimeTo)
-        assertTrue(runCatching { decodeFilters("""{"releaseDecade":1994}""") }.isFailure)
     }
 
     @Test fun broadSuggestionsAcceptFortyDistinctValidFilmsFromOneAnswer() = runTest {
@@ -61,13 +51,13 @@ class GeminiDiscoveryTest {
         coVerify(exactly = 1) { transport.request(any(), any(), any()) }
     }
 
-    @Test fun freeFormInterpretationRequestsTypedFiltersForGenresThemesAndDates() = runTest {
+    @Test fun recommendationsPassTheWholePromptAndRetainAnExplainedDateException() = runTest {
         val account = mockk<GeminiAccount> {
             every { activeProfile } returns MutableStateFlow(1)
             every { revisions } returns MutableStateFlow(0L)
             every { key(1) } returns "fixture"
         }
-        val modelText = """{"genres":[53],"keywords":["heist"],"releaseDecade":1980,"originalLanguage":"fr","runtimeTo":99}"""
+        val modelText = """{"mediaType":"tv","titles":[{"name":"A series","year":2014,"reason":"Excellent fit although it premiered 12 years ago."}]}"""
         val payload = slot<JsonObject>()
         val transport = mockk<GeminiTransport>()
         coEvery { transport.request(capture(payload), "fixture", any()) } returns buildJsonObject {
@@ -75,23 +65,13 @@ class GeminiDiscoveryTest {
                 put("content", buildJsonObject { put("parts", buildJsonArray { add(buildJsonObject { put("text", modelText) }) }) })
             }) })
         }.toString()
-        val query = GeminiDiscovery(account, transport).interpret("eighties French heist thrillers under 100 minutes",
-            com.nuvio.tv.domain.model.DiscoveryQuery(), mapOf(53 to "Thriller"), 1)
-        assertEquals("heist", query.keywords)
-        assertEquals("1989-12-31", query.tmdbParameters()["primary_release_date.lte"])
-        assertEquals("99", query.tmdbParameters()["with_runtime.lte"])
-        assertEquals("fr", query.originalLanguage)
-        assertEquals(discoveryFilterSchema, payload.captured["generationConfig"]!!.jsonObject["responseSchema"])
-    }
-
-    @Test fun interpretsOnlySupportedFilters() {
-        val query = decodeFilters("""{"originalLanguage":"fr","genres":[53],"runtimeTo":"99","hideWatched":true}""")
-        assertEquals("fr", query.originalLanguage)
-        assertEquals("53", query.tmdbParameters()["with_genres"])
-        assertTrue(query.hideWatched)
-        for (invalid in listOf("{}", """{"url":"invented"}""", """{"runtimeTo":"-5"}""",
-            """{"genres":[53],"excludedGenres":[53]}""", """{"television":true,"certification":"PG"}""")) {
-            assertTrue(invalid, runCatching { decodeFilters(invalid) }.isFailure)
+        val service = GeminiDiscovery(account, transport)
+        for (prompt in listOf("Hollywood rom coms from the last twenty years", "blockbuster bingworthy TV series from the past ten years")) {
+            val result = service.recommendTitles(prompt, false, 1)
+            val contents = payload.captured.getValue("contents").jsonArray.single().jsonObject
+            assertEquals(prompt, contents.getValue("parts").jsonArray.single().jsonObject.getValue("text").jsonPrimitive.content)
+            assertTrue(result.television)
+            assertEquals("Excellent fit although it premiered 12 years ago.", result.titles.single().reason)
         }
     }
 

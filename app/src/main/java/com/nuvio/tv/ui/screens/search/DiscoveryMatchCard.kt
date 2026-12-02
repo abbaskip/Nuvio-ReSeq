@@ -19,28 +19,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.nuvio.tv.domain.model.MetaPreview
-import com.nuvio.tv.domain.model.DiscoveryQuery
 import com.nuvio.tv.ui.theme.NuvioTheme
-
-internal fun DiscoveryQuery.matchSummary(genreNames: Map<Int, String>): String = buildList {
-    add(if (television) "TV series" else "movies")
-    if (keywordTerms.isNotEmpty()) add(keywordTerms.joinToString(if (matchAllKeywords) " + " else " or ") { it.text })
-    if (dateFrom.isNotBlank() || dateTo.isNotBlank()) {
-        add(listOfNotNull(dateFrom.takeIf(String::isNotBlank)?.let { "from $it" },
-            dateTo.takeIf(String::isNotBlank)?.let { "through $it" }).joinToString(" "))
-    }
-    if (genres.isNotEmpty()) add(genres.map { genreNames[it] ?: it.toString() }.joinToString(if (matchAllGenres) " + " else " or "))
-    if (excludedGenres.isNotEmpty()) add("excluding " + excludedGenres.joinToString { genreNames[it] ?: it.toString() })
-    if (titleTerms.isNotEmpty()) add("title contains " + titleTerms.joinToString(if (matchAllTitles) " + " else " or ") { it.text })
-    if (originalLanguage.isNotBlank()) add(originalLanguage)
-    if (runtimeFrom.isNotBlank()) add("at least $runtimeFrom min")
-    if (runtimeTo.isNotBlank()) add("up to $runtimeTo min")
-    if (minimumRating.isNotBlank()) add("rated $minimumRating or higher")
-    if (minimumVotes.isNotBlank()) add("at least $minimumVotes votes")
-    if (certification.isNotBlank()) add("$certificationCountry $certification")
-    if (seriesStatus.isNotBlank()) add(mapOf("0" to "returning", "3" to "ended", "4" to "canceled").getValue(seriesStatus))
-    if (hideWatched) add("unwatched")
-}.joinToString(" · ")
 
 @Composable
 internal fun DiscoveryMatchCard(item: MetaPreview, reason: String, compact: Boolean = false) {

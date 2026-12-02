@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,10 +51,15 @@ import com.google.android.gms.cast.MediaTrack
             }
             val devices by native.devices.collectAsStateWithLifecycle()
             val status by native.message.collectAsStateWithLifecycle()
+            val scope = rememberCoroutineScope()
             Label(status ?: if (devices.isEmpty()) "Open ReSeq on the TV to make it available." else "Nearby ReSeq TVs")
             devices.forEach { device -> Action(device.label) {
                 native.attach(device)
             } }
+            if (attached != null) Action("Forget paired devices") {
+                native.disconnect()
+                scope.launch { native.enrollment.forget() }
+            }
         }
         Action(state.device?.let { "Google Cast · $it" } ?: "Google Cast…") {
             picker = false

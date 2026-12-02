@@ -40,8 +40,10 @@ class TvdbNextUpPendingTest {
 
     @Test fun `MDBList Home can use verified completed history when the separate seed is newer`() = runTest {
         val video = effective.videos.single { it.title == "Shindig" }
-        val latest = seed.copy(lastWatched = 200, trackingProviderId = "mdblist", source = WatchProgress.SOURCE_REMOTE_HISTORY)
-        val completed = latest.copy(lastWatched = 170, tvdbContext = video.tvdbPlaybackContext())
+        val latest = seed.copy(lastWatched = 200, tvdbEpisodeId = 12345L, trackingProviderId = "mdblist",
+            source = WatchProgress.SOURCE_REMOTE_HISTORY)
+        val completed = latest.copy(lastWatched = 170, tvdbEpisodeId = video.episodeIdentity!!.trackingEpisodeId,
+            tvdbContext = video.tvdbPlaybackContext())
         every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(mapOf((1 to 4) to completed))
         assertEquals(video.tvdbPlaybackContext(), vm.selectedOrderSeed(latest)?.progress?.tvdbContext)
     }

@@ -36,6 +36,7 @@ class MdbListSyncRepository(
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val mutex = Mutex()
     private val gate = TrackingRefreshGate()
+    private val progressReloadGate = TrackingRefreshGate()
     private val mutableState = MutableStateFlow(MdbListSyncState())
     private val mutableProjection = MutableStateFlow(MdbListProgressState())
     val state = mutableState.asStateFlow()
@@ -88,19 +89,24 @@ class MdbListSyncRepository(
         coroutineScope.launch { refresh(intent) }
     }
 
-    suspend fun refresh(intent: TrackingRefreshIntent) = withContext(dispatcher) {
+    suspend fun refresh(intent: TrackingRefreshIntent, reloadProgress: Boolean = false) = withContext(dispatcher) {
         val scope = auth.scope()
-        gate.runIfNeeded(scope.generation, shouldRun = {
+        // An activities-only check cannot satisfy an explicit reload of watch records.
+        val refreshGate = if (reloadProgress) progressReloadGate else gate
+        refreshGate.runIfNeeded(scope.generation, shouldRun = {
             auth.state.value.isAuthenticated && matchesCurrent(scope) && shouldRefresh(intent)
         }) {
             mutex.withLock {
                 checkScope(scope)
+                if (!shouldRefresh(intent)) return@withLock
                 val attemptedAt = now()
                 try {
                     if (auth.state.value.user?.id == null) api.refreshUser(scope)
                     val snapshot = loadCurrent() ?: return@withLock
                     mutableState.value = mutableState.value.copy(isLoading = true, error = null, attemptedAtEpochMs = attemptedAt)
-                    val result = MdbListSyncEngine(remote(scope), now).synchronize(snapshot, ratingsEnabled(),
+                    val input = if (reloadProgress) snapshot.copy(invalidatedBuckets = snapshot.invalidatedBuckets +
+                        setOf(MdbListSyncBucket.WATCHED, MdbListSyncBucket.PLAYBACK)) else snapshot
+                    val result = MdbListSyncEngine(remote(scope), now).synchronize(input, ratingsEnabled(),
                         requestEpisodeIdentities = requestEpisodeIdentities)
                     commit(scope, result)
                     mutableState.value = mutableState.value.copy(attemptedAtEpochMs = attemptedAt)

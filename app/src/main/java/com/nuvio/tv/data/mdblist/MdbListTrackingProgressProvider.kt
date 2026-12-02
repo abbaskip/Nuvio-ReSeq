@@ -143,7 +143,7 @@ class MdbListTrackingProgressProvider @Inject constructor(
 
     override suspend fun refreshForContinueWatching(intent: TrackingRefreshIntent) {
         val scope = sync.currentScope()
-        refresh(intent)
+        sync.refresh(intent, reloadProgress = intent == TrackingRefreshIntent.USER_INITIATED)
         val state = sync.state.value
         check(state.scope == scope && sync.currentScope() == scope && state.hasLoaded && state.error == null)
     }

@@ -1765,7 +1765,7 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress, onMiss
     // MDBList already supplies a snapshot of completed tracker history. As on TV,
     // use its latest verified episode even if a separate seed has a later timestamp.
     val trackerHistory = seed.trackingProviderId == "mdblist" && seed.source == WatchProgress.SOURCE_REMOTE_HISTORY
-    val requireCurrentWatch = seed.confirmedProviderReplay || (!furthest && seed.tvdbContext == null)
+    val requireCurrentWatch = seed.confirmedProviderReplay || (!trackerHistory && !furthest && seed.tvdbContext == null)
     val (history, resolved) = withTimeoutOrNull(CW_SELECTED_ORDER_TIMEOUT_MS) {
         watchProgressRepository.getAllEpisodeProgress(seed.contentId).map { snapshot ->
             snapshot to snapshot.values.filter { it.isCompleted() }.mapNotNull { entry ->
@@ -1774,8 +1774,7 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress, onMiss
             }
         }.firstOrNull { (_, candidates) ->
             val ready = candidates.isNotEmpty() && (!requireCurrentWatch || candidates.any { (_, watch) ->
-                watch.lastWatched >= seed.lastWatched || trackerHistory && !seed.confirmedProviderReplay &&
-                    (seed.tvdbContentIds.isEmpty() || watch.tvdbContentIds.any(seed.tvdbContentIds::contains))
+                watch.lastWatched >= seed.lastWatched
             })
             if (!ready) onMissingHistory()
             ready

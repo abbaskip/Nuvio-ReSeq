@@ -98,6 +98,7 @@ fun NuvioNavHost(
     // The session owner below only supplies a store, not a Hilt factory. Resolve the
     // shared mix coordinator from the activity before installing that owner.
     val mixViewModel: com.nuvio.tv.ui.screens.tvmix.TvMixViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val ratingsOwner = checkNotNull(LocalViewModelStoreOwner.current)
     val activity = LocalActivity.current
     DisposableEffect(mixViewModel) {
@@ -106,6 +107,8 @@ fun NuvioNavHost(
         }
     }
     PlaybackAvailabilityProvider {
+        com.nuvio.tv.ui.components.ConnectReceiverLifecycle(navController)
+        com.nuvio.tv.ui.components.QueueNavigator(navController, vm = queueVm, generator = mixViewModel)
         // The NavController keeps its back stack ViewModels in the store of the owner it is
         // composed under, so use the session store when MainActivity provides one.
         val navViewModelStoreOwner = LocalNavViewModelStoreOwner.current
@@ -115,7 +118,7 @@ fun NuvioNavHost(
                 LocalBackgroundTrailerController.current?.let { controller ->
                     BackgroundTrailerLayer(controller = controller)
                 }
-                PlaybackNavHost(navController, startDestination, hideBuiltInHeaders, mixViewModel, ratingsOwner)
+                PlaybackNavHost(navController, startDestination, hideBuiltInHeaders, mixViewModel, queueVm, ratingsOwner)
             }
         }
     }
@@ -142,11 +145,9 @@ private fun PlaybackNavHost(
     startDestination: String,
     hideBuiltInHeaders: Boolean,
     mixViewModel: com.nuvio.tv.ui.screens.tvmix.TvMixViewModel,
+    queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel,
     ratingsOwner: androidx.lifecycle.ViewModelStoreOwner
 ) {
-    com.nuvio.tv.ui.components.ConnectReceiverLifecycle(navController)
-    com.nuvio.tv.ui.components.QueueNavigator(navController, generator = mixViewModel)
-    val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val recoveryContext = LocalContext.current
     val returnToGuide = androidx.compose.runtime.remember {
         com.nuvio.tv.livetv.multiview.MultiviewRecovery.takeGuideReturn(recoveryContext)

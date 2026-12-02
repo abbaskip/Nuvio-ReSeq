@@ -3,11 +3,14 @@ package com.nuvio.tv.ui.screens.library
 import android.net.Uri
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.compose.rememberNavController
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nuvio.tv.core.playbackqueue.*
 import com.nuvio.tv.ui.components.PlaybackQueueViewModel
+import com.nuvio.tv.ui.navigation.LocalNavViewModelStoreOwner
+import com.nuvio.tv.ui.navigation.rememberNavSessionViewModelStoreOwner
 import com.nuvio.tv.ui.navigation.NuvioNavHost
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -36,15 +39,12 @@ class PlaybackQueueTvTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun realTvPlayerAcknowledgesTheReservedMovie() = runBlocking {
-        val ready = CompletableDeferred<PlaybackQueueRepository>()
+        lateinit var repo: PlaybackQueueRepository
         compose.activityRule.scenario.onActivity { activity ->
-            activity.setContent {
-                val vm: PlaybackQueueViewModel = hiltViewModel()
-                LaunchedEffect(vm) { ready.complete(vm.repository) }
-            }
+            repo = ViewModelProvider(activity)[PlaybackQueueViewModel::class.java].repository
         }
-        val repo = withTimeout(15_000) { ready.await() }
-        val scoped = withTimeout(15_000) { repo.state.first { it != null }!! }
+        compose.waitUntil(15_000) { repo.state.value != null }
+        val scoped = requireNotNull(repo.state.value)
         assumeTrue(scoped.owner.account.isEmpty() && scoped.queue.entries.isEmpty() &&
             scoped.queue.current == null && scoped.queue.pending == null)
         val fixture = File.createTempFile("queue-player-", ".mp4", compose.activity.cacheDir)
@@ -64,7 +64,10 @@ class PlaybackQueueTvTest {
             compose.activityRule.scenario.onActivity { activity ->
                 activity.setContent {
                     val nav = rememberNavController()
-                    NuvioTheme { NuvioNavHost(nav, startDestination = Screen.Library.route) }
+                    val session = rememberNavSessionViewModelStoreOwner(nav)
+                    CompositionLocalProvider(LocalNavViewModelStoreOwner provides session) {
+                        NuvioTheme { NuvioNavHost(nav, startDestination = Screen.Library.route) }
+                    }
                     LaunchedEffect(nav) {
                         nav.currentBackStackEntryFlow.first()
                         nav.navigate(Screen.Player.createRoute(Uri.fromFile(fixture).toString(), media.title,
@@ -73,6 +76,7 @@ class PlaybackQueueTvTest {
                     }
                 }
             }
+            compose.waitUntil(40_000) { confirmation.isCompleted }
             val committed = confirmation.await()
             assertEquals(media.videoId, committed.current?.media?.videoId)
             assertEquals(ticket, committed.current?.explicitId)

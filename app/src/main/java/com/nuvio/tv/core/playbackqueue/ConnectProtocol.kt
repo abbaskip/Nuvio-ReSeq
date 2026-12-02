@@ -12,10 +12,10 @@ import java.util.UUID
 /** Locally authenticated application scope and device pins for that scope. */
 internal data class ConnectIdentity(
     val issuer: String, val subject: String, val profile: String, val localKey: String,
-    val approvedKeys: Set<String>, val generation: Long = 0,
+    val approvedKeys: Set<String>, val generation: Long = 0, val email: String = "",
 ) {
     fun sameScope(other: ConnectIdentity?) = other != null && issuer == other.issuer &&
-        subject == other.subject && profile == other.profile && localKey == other.localKey && generation == other.generation
+        email == other.email && subject == other.subject && profile == other.profile && localKey == other.localKey && generation == other.generation
     fun permits(peerKey: String) = peerKey != localKey && peerKey in approvedKeys
 }
 
@@ -49,7 +49,7 @@ internal data class RemoteCommand(
 )
 
 @Serializable
-internal data class RemoteRow(val id: String, val title: String, val season: Int?, val episode: Int?)
+internal data class RemoteRow(val id: String, val title: String, val season: Int?, val episode: Int?, val details: String? = null, val channel: String? = null)
 
 @Serializable
 internal data class RemoteSource(val id: String, val label: String)
@@ -76,6 +76,7 @@ internal interface RemotePlayer {
     fun selectSource(ticket: String, id: String): Boolean = false
     fun tune(channel: String): Boolean = false
     fun liveInstance(): String? = null
+    fun liveRow(): RemoteRow? = null
     fun liveTitle(): String? = null
     fun stop(instance: String): Boolean
     fun setPaused(instance: String, paused: Boolean): Boolean
@@ -141,7 +142,7 @@ internal class ConnectDestination(
         if (receipts.size >= 4096) return RemoteReply("reconnect")
         var result = "applied"
         val after = update { latest ->
-            val current = latest.current?.instance ?: player.liveInstance()
+            val current = player.liveInstance() ?: latest.current?.instance
             if (c.operation !in setOf(RemoteOperation.ENQUEUE, RemoteOperation.PLAY_NEXT) &&
                 (c.revision != latest.queueRevision || c.instance != current ||
                     (c.operation in setOf(RemoteOperation.PLAY_NOW, RemoteOperation.NEXT, RemoteOperation.STOP, RemoteOperation.TUNE, RemoteOperation.CHOOSE_SOURCE,
@@ -195,11 +196,11 @@ internal class ConnectDestination(
     }
 
     private fun snapshot(q: PlaybackQueue, offset: Int) = RemoteSnapshot(epoch, q.revision, q.queueRevision,
-        q.current?.instance ?: player.liveInstance(), q.current?.let { row(it.instance, it.media) } ?: player.liveInstance()?.let { RemoteRow(it, player.liveTitle().orEmpty(), null, null) }, q.continuation?.action?.mode?.name,
+        player.liveInstance() ?: q.current?.instance, player.liveRow() ?: q.current?.let { row(it.instance, it.media) } ?: player.liveInstance()?.let { RemoteRow(it, player.liveTitle().orEmpty(), null, null) }, q.continuation?.action?.mode?.name,
         q.continuation?.generation, q.parked, q.entries.size, offset,
-        q.entries.drop(offset).take(50).map { row(it.id, it.action.media) }, player.sample(q.current?.instance ?: player.liveInstance()),
+        q.entries.drop(offset).take(50).map { row(it.id, it.action.media) }, player.sample(player.liveInstance() ?: q.current?.instance),
         q.pending?.takeUnless { it.failed }?.let { player.sources(it.token) }.orEmpty(),
         q.pending != null, q.pending?.failed == true, q.pending?.takeIf { it.failed }?.entryId, q.suspended?.media?.title?.take(160))
 
-    private fun row(id: String, media: QueueMedia) = RemoteRow(id, media.title.take(160), media.season, media.episode)
+    private fun row(id: String, media: QueueMedia) = RemoteRow(id, media.title.take(160), media.season, media.episode, media.episodeTitle)
 }

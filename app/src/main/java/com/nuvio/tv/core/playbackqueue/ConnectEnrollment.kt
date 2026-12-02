@@ -17,7 +17,7 @@ internal data class PairPrompt(val code: String, val decision: CompletableDeferr
 
 @Singleton
 class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context, private val queues: PlaybackQueueRepository,
-    locks: ProfileLockStateDataStore) {
+    private val auth: com.nuvio.tv.core.auth.AuthManager, locks: ProfileLockStateDataStore) {
     private val approvals = AtomicFile(File(context.noBackupFilesDir, "connect-paired-v2.json"))
     private val lock = Mutex()
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -44,17 +44,18 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
         val owner = queues.owner() ?: return
         if (owner.account == subject) unlocked.value = Unlock(owner.issuer, subject, profile)
     }
+    private fun email() = (auth.authState.value as? com.nuvio.tv.domain.model.AuthState.FullAccount)?.email?.trim()?.lowercase().orEmpty()
     private fun eligibleOwner(): QueueScope? {
         val owner = queues.owner() ?: return null
         val states = pinStates.value ?: return null
-        return owner.takeIf { it.account.isNotBlank() && it.issuer.isNotBlank() && surface.value == it.profile &&
+        return owner.takeIf { email().isNotEmpty() && it.account.isNotBlank() && it.issuer.isNotBlank() && surface.value == it.profile &&
             (states[it.profile] != true || unlocked.value == Unlock(it.issuer, it.account, it.profile)) }
     }
     fun available() = eligibleOwner() != null
 
     internal fun current(): ConnectIdentity? {
         val owner = eligibleOwner() ?: return null
-        return proof.value?.takeIf { it.generation == owner.generation && it.subject == owner.account &&
+        return proof.value?.takeIf { it.email == email() && it.generation == owner.generation && it.subject == owner.account &&
             it.profile == owner.profile.toString() && it.issuer == owner.issuer.trimEnd('/') }
     }
     internal suspend fun refresh(): Boolean = withContext(Dispatchers.IO) { lock.withLock {
@@ -62,7 +63,7 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
         val issuer = owner.issuer.trimEnd('/')
         val profile = owner.profile.toString()
         val key = ConnectKeys.fingerprint(ConnectKeys.localCertificate(ConnectKeys.alias(issuer, owner.account, profile)))
-        val d = ConnectIdentity(issuer, owner.account, profile, key, emptySet(), owner.generation)
+        val d = ConnectIdentity(issuer, owner.account, profile, key, emptySet(), owner.generation, email())
         if (eligibleOwner() != owner) return@withLock false
         proof.value = d.copy(approvedKeys = readApprovals()[scopeKey(d)].orEmpty())
         true

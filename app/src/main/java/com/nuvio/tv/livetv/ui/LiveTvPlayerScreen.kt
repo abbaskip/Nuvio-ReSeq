@@ -93,8 +93,6 @@ fun LiveTvPlayerScreen(
     com.nuvio.tv.livetv.thumbs.LiveTvSeekThumbsHook(viewModel)
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     com.nuvio.tv.ui.components.FullscreenLiveQueue(playback.channelKey, playback.isPlaying && playback.catchupTitle == null)
-    com.nuvio.tv.ui.components.LiveConnectControls(playback.channelKey?.takeIf { playback.catchupTitle == null },
-        viewModel.playback.playingChannel?.name, playback.isPlaying, { viewModel.playback.stop(); onBack() }, viewModel.playback::togglePause)
     val user by viewModel.userState.collectAsStateWithLifecycle()
     val pictureShapes by viewModel.pictureShapes.collectAsStateWithLifecycle()
     val pictureShape = com.nuvio.tv.livetv.player.PictureShape.of(playback.channelKey?.let { pictureShapes[it] })
@@ -319,6 +317,8 @@ fun LiveTvPlayerScreen(
 
     // What is on now, with artwork supplied by the EPG.
     val nowProgram = rememberShowDetails(current?.key, current?.let { ch -> programs[ch.key]?.firstOrNull { now >= it.startMs && now < it.stopMs } })
+    com.nuvio.tv.ui.components.LiveConnectControls(playback.channelKey?.takeIf { playback.catchupTitle == null },
+        viewModel.playback.playingChannel?.name, nowProgram?.title, nowProgram?.description, playback.isPlaying, { viewModel.playback.stop(); onBack() }, viewModel.playback::togglePause)
     val watchingTitle = playback.catchupTitle ?: nowProgram?.title
     val poster by androidx.compose.runtime.produceState<String?>(initialValue = null, watchingTitle, current?.key) {
         value = null

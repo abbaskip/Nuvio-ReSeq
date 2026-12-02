@@ -32,7 +32,7 @@ import com.google.android.gms.cast.MediaTrack
     if (!picker) return
     DisposableEffect(native) { native?.discover(); onDispose { native?.stopDiscovery() } }
     TouchSheet({ picker = false; if (native?.attached?.value == null) native?.disconnect() }) {
-        SectionTitle("Connect")
+        SectionTitle("Select a device")
         val eligible = native?.enrollment?.eligibility?.collectAsStateWithLifecycle()?.value
         if (native == null || eligible == null) {
             Label("Sign in and open the same unlocked Nuvio profile on both devices.")
@@ -40,7 +40,14 @@ import com.google.android.gms.cast.MediaTrack
             var manual by remember { mutableStateOf(false) }
             var address by remember { mutableStateOf("") }
             var invalid by remember { mutableStateOf(false) }
-            Action("Enter TV address") { manual = !manual }
+            val devices by native.devices.collectAsStateWithLifecycle()
+            val status by native.message.collectAsStateWithLifecycle()
+            val scope = rememberCoroutineScope()
+            devices.forEach { device ->
+                ConnectDeviceRow(device.label, Icons.Default.Tv) { native.attach(device) }
+            }
+            if (devices.isEmpty() || status != null) Label(status ?: "Looking for ReSeq TVs…", Modifier.padding(horizontal = 20.dp), small = true)
+            ConnectDeviceRow("Enter TV address", Icons.Default.Add) { manual = !manual }
             if (manual) {
                 OutlinedTextField(address, { address = it.take(90); invalid = false },
                     label = { Text("Address shown on the TV") }, singleLine = true)
@@ -49,19 +56,12 @@ import com.google.android.gms.cast.MediaTrack
                     invalid = !native.attachAddress(address.trim())
                 }
             }
-            val devices by native.devices.collectAsStateWithLifecycle()
-            val status by native.message.collectAsStateWithLifecycle()
-            val scope = rememberCoroutineScope()
-            Label(status ?: if (devices.isEmpty()) "Open ReSeq on the TV to make it available." else "Nearby ReSeq TVs")
-            devices.forEach { device -> Action(device.label) {
-                native.attach(device)
-            } }
             if (attached != null) Action("Forget paired devices") {
                 native.disconnect()
                 scope.launch { native.enrollment.forget() }
             }
         }
-        Action(state.device?.let { "Google Cast · $it" } ?: "Google Cast…") {
+        ConnectDeviceRow(state.device?.let { "Chromecast · $it" } ?: "Cast with Chromecast", Icons.Default.Cast) {
             picker = false
             native?.disconnect()
             casting.initialize().addOnCompleteListener(activity) { task ->
@@ -165,4 +165,13 @@ import com.google.android.gms.cast.MediaTrack
 
 @Composable private fun CastPlayPause(state: CastControls, casting: MobileCasting) {
     PlayerIcon(if (state.playing) "Pause" else "Play", if (state.playing) Icons.Default.Pause else Icons.Default.PlayArrow, onClick = casting::toggle)
+}
+
+@Composable private fun ConnectDeviceRow(name: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+        .padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Label(name, lines = 2)
+    }
 }

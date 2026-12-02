@@ -106,7 +106,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
             var retries = 0
             while (isActive) {
                 val channel = Channel<RemoteCommand>(16)
-                var transport: SSLSocket? = null
+                var transport: Socket? = null
                 try {
                     check(enrollment.refresh())
                     val directory = requireNotNull(enrollment.current())
@@ -114,19 +114,22 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     val lan = requireNotNull(ConnectLan.current(context))
                     val address = lan.endpoint(endpoint())
                     val tls = ConnectKeys.pairingTls(enrollment::current)
-                    val peer = tls.socketFactory.createSocket() as SSLSocket
+                    val raw = Socket()
+                    transport = raw
+                    synchronized(this@ConnectController) { check(generation == expected); socket = raw }
+                    lan.network.bindSocket(raw)
+                    raw.connect(address, 4000)
+                    val peer = tls.socketFactory.createSocket(raw, address.address.hostAddress, address.port, true) as SSLSocket
                     transport = peer
                     synchronized(this@ConnectController) { check(generation == expected); socket = peer }
                     peer.enabledProtocols = peer.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }.toTypedArray()
                     peer.soTimeout = 5000
-                    lan.network.bindSocket(peer)
-                    peer.connect(address, 4000)
                     peer.startHandshake()
                     val peerKey = ConnectKeys.fingerprint(peer.session.peerCertificates.single() as java.security.cert.X509Certificate)
                     check(pinnedKey == null || pinnedKey == peerKey)
                     peer.soTimeout = PAIRING_TIMEOUT_MS + 5_000
                     ConnectPairing.initiate(peer.inputStream, peer.outputStream, directory, peerKey,
-                        { code -> enrollment.confirm(directory, code) }, { enrollment.remember(directory, peerKey) })
+                        { synchronized(this@ConnectController) { generation == expected && directory.sameScope(enrollment.current()) } }, { enrollment.remember(directory, peerKey) })
                     fun validate() {
                         val current = enrollment.current()
                         check(directory.sameScope(current) && current?.permits(peerKey) == true)

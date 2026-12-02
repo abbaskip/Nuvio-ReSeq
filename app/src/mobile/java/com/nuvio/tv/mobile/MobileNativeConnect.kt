@@ -1,5 +1,14 @@
 package com.nuvio.tv.mobile
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import coil3.compose.AsyncImage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -51,7 +60,7 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
     }
 }
 
-@Composable internal fun MobileNativeBar(routing: MobileDestinationRouting) {
+@Composable internal fun MobileNativeBar(routing: MobileDestinationRouting, live: com.nuvio.tv.livetv.ui.LiveTvViewModel) {
     val controller = routing.controller
     val attached by controller.attached.collectAsStateWithLifecycle()
     val tv = attached ?: return
@@ -65,21 +74,32 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
     fun dispatch(op: RemoteOperation, pos: Long? = null, paused: Boolean? = null, id: String? = null, before: String? = null) {
         controller.send(controller.command(op, position = pos, paused = paused, entry = id, before = before))
     }
-    Row(Modifier.fillMaxWidth().clickable { expanded = true }.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val channels by live.displayChannels.collectAsStateWithLifecycle()
+    val channel = remember(channels, snapshot.current?.channel) { snapshot.current?.channel?.let { key -> channels.firstOrNull { connectChannelKey(it.key) == key } } }
+    val row = snapshot.current
+    val details = listOfNotNull(row?.season?.let { "S$it" + (row.episode?.let { ep -> " · E$ep" } ?: "") }, row?.details).joinToString(" · ")
+    val next = !p.live && snapshot.total > 0 && snapshot.instance != null
+    val playPause = { dispatch(RemoteOperation.SET_PAUSED, paused = p.playing) }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp))
+        .background(MaterialTheme.colorScheme.surfaceVariant).clickable { expanded = true }.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (channel?.logo != null) AsyncImage(channel.logo, null, Modifier.size(42.dp)) else Icon(Icons.Default.Tv, null)
         Column(Modifier.weight(1f)) {
             Label(tv.name, small = true)
             Label(snapshot.current?.title ?: if (p.live) "Live TV" else "Connected · Idle", strong = true)
         }
-        if (p.canPause) Action(if (p.playing) "Pause" else "Play") { dispatch(RemoteOperation.SET_PAUSED, paused = p.playing) }
+        if (p.canPause) PlayerIcon(if (p.playing) "Pause" else "Play", if (p.playing) Icons.Default.Pause else Icons.Default.PlayArrow, onClick = playPause)
+        if (next) PlayerIcon("Next in queue", Icons.Default.SkipNext) { dispatch(RemoteOperation.NEXT) }
     }
     if (expanded) TouchSheet({ expanded = false }) {
         LazyColumn(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             item {
                 SectionTitle(tv.name)
-                Label(snapshot.current?.title ?: if (p.live) "Live TV" else "Idle")
+                channel?.logo?.let { AsyncImage(it, channel.name, Modifier.fillMaxWidth().height(100.dp)) }
+                Label(row?.title ?: if (p.live) "Live TV" else "Idle", strong = true, lines = 5)
+                if (details.isNotEmpty()) Label(details, small = true, lines = 6)
                 status?.let { Label(it) }
                 snapshot.context?.let { Label("Continuation · " + it.lowercase()) }
-                if (p.canPause) Action(if (p.playing) "Pause" else "Play") { dispatch(RemoteOperation.SET_PAUSED, paused = p.playing) }
+
                 if (snapshot.sources.isNotEmpty()) {
                     SectionTitle("Choose a source on " + tv.name)
                     snapshot.sources.forEach { source ->
@@ -92,10 +112,7 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                         onValueChange = { scrub = it }, onValueChangeFinished = {
                             scrub?.let { dispatch(RemoteOperation.SEEK, (it * p.duration).toLong()) }; scrub = null
                         })
-                    Row {
-                        Action("−30 s") { dispatch(RemoteOperation.SEEK, (p.position - 30000).coerceAtLeast(0)) }
-                        Action("+30 s") { dispatch(RemoteOperation.SEEK, (p.position + 30000).coerceAtMost(p.duration)) }
-                    }
+                    Label(playerTime(p.position) + " / " + playerTime(p.duration), small = true)
                 }
                 if (!snapshot.pending && snapshot.instance == null) snapshot.resumeTitle?.let { title ->
                     Action("Resume " + title) { dispatch(RemoteOperation.RESUME_PREVIOUS) }
@@ -109,8 +126,13 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                     }
                     if (snapshot.instance != null) Action("Resume previous item") { dispatch(RemoteOperation.RESUME_PREVIOUS) }
                 }
-                if (snapshot.instance != null || snapshot.pending) Action("Stop on " + tv.name) { dispatch(RemoteOperation.STOP) }
-                if (!p.live && snapshot.total > 0 && snapshot.instance != null) Action("Next") { dispatch(RemoteOperation.NEXT) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    if (p.canSeek) SeekThirty(false) { dispatch(RemoteOperation.SEEK, (p.position - 30000).coerceAtLeast(0)) }
+                    if (p.canPause) PlayerIcon(if (p.playing) "Pause" else "Play", if (p.playing) Icons.Default.Pause else Icons.Default.PlayArrow, true, playPause)
+                    if (p.canSeek) SeekThirty(true) { dispatch(RemoteOperation.SEEK, (p.position + 30000).coerceAtMost(p.duration)) }
+                    if (next) PlayerIcon("Next in queue", Icons.Default.SkipNext) { dispatch(RemoteOperation.NEXT) }
+                    if (snapshot.instance != null || snapshot.pending) PlayerIcon("Stop", Icons.Default.Stop) { dispatch(RemoteOperation.STOP) }
+                }
                 if (!p.live) Action("Queue (" + snapshot.total + ")") { queue = !queue }
                 Action("Disconnect") { controller.disconnect(); expanded = false }
             }
@@ -141,6 +163,15 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable private fun SeekThirty(forward: Boolean, click: () -> Unit) {
+    IconButton(onClick = click, modifier = Modifier.semantics { contentDescription = if (forward) "Forward 30 seconds" else "Back 30 seconds" }) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(if (forward) Icons.Default.FastForward else Icons.Default.FastRewind, null, Modifier.size(22.dp))
+            Label("30s", small = true)
         }
     }
 }

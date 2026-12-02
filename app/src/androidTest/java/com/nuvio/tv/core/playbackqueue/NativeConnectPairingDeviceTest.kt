@@ -25,7 +25,7 @@ class NativeConnectPairingDeviceTest {
             val certs = aliases.map(ConnectKeys::localCertificate)
             val keys = certs.map(ConnectKeys::fingerprint)
             val identities = keys.map { ConnectIdentity("fixture", "account", "1", it, emptySet()) }.toMutableList()
-            val codes = java.util.concurrent.CopyOnWriteArrayList<String>()
+            val peers = java.util.concurrent.CopyOnWriteArrayList<String>()
             val first = QueueAction(QueueMedia("movie", "tt1", "tt1", "Playing"))
             val second = QueueAction(QueueMedia("movie", "tt2", "tt2", "Queued"))
             var queue = PlaybackQueue().playNow(first, "original").started("original", first.media)
@@ -47,7 +47,7 @@ class NativeConnectPairingDeviceTest {
                             tls.startHandshake()
                             val peer = ConnectKeys.fingerprint(tls.session.peerCertificates.single() as X509Certificate)
                             check(ConnectPairing.receive(tls.inputStream, tls.outputStream, identities[0], peer,
-                                { codes.add(it); true }, { identities[0] = identities[0].copy(approvedKeys = setOf(peer)); true }))
+                                { peers.add(it); true }, { identities[0] = identities[0].copy(approvedKeys = setOf(peer)); true }))
                             val attach = destination.attach(peer, CONNECT_MAJOR)
                             ConnectFrames.write(tls.outputStream, ConnectFrames.json.encodeToString(attach))
                             if (attempt == 1) {
@@ -63,7 +63,7 @@ class NativeConnectPairingDeviceTest {
                         tls.startHandshake()
                         val peer = ConnectKeys.fingerprint(tls.session.peerCertificates.single() as X509Certificate)
                         ConnectPairing.initiate(tls.inputStream, tls.outputStream, identities[1], peer,
-                            { codes.add(it); true }, { identities[1] = identities[1].copy(approvedKeys = setOf(peer)); true })
+                            { peers.add(it); true }, { identities[1] = identities[1].copy(approvedKeys = setOf(peer)); true })
                         val reply = ConnectFrames.json.decodeFromString<RemoteReply>(ConnectFrames.read(tls.inputStream))
                         assertEquals("original", reply.snapshot?.instance)
                         if (attempt == 1) ConnectFrames.write(tls.outputStream, ConnectFrames.json.encodeToString(
@@ -71,8 +71,8 @@ class NativeConnectPairingDeviceTest {
                                 id = UUID.randomUUID().toString(), operation = RemoteOperation.ENQUEUE, action = second)))
                     }
                     assertTrue(served.get(8, TimeUnit.SECONDS))
-                    assertEquals(2, codes.size)
-                    assertEquals(codes.first(), codes.last())
+                    assertEquals(2, peers.size)
+                    assertEquals(keys.toSet(), peers.toSet())
                 }
             }
             assertEquals("original", queue.current?.instance)

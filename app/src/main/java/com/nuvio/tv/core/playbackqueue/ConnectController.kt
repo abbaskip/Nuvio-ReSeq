@@ -43,6 +43,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
 
     @Synchronized internal fun discover() {
         if (discovery != null) return
+        if (request?.isActive != true) status.value = null
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(serviceType: String) = Unit
             override fun onDiscoveryStopped(serviceType: String) = Unit
@@ -80,7 +81,9 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     if (result.isActive) result.resumeWith(Result.failure(IllegalStateException("TV unavailable")))
                 }
                 override fun onServiceResolved(service: NsdServiceInfo) {
-                    if (result.isActive) result.resumeWith(runCatching { InetSocketAddress(requireNotNull(service.host), service.port) })
+                    if (result.isActive) result.resumeWith(runCatching { ConnectLan.parse(service.attributes["endpoint"]?.toString(Charsets.UTF_8).orEmpty())
+                            ?.takeIf { it.port == service.port && ConnectLan.current(context)?.contains(it.address) == true }
+                            ?: InetSocketAddress(requireNotNull(service.host), service.port) })
                 }
             })
         }

@@ -13,7 +13,7 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-internal data class PairPrompt(val code: String, val decision: CompletableDeferred<Boolean> = CompletableDeferred())
+internal data class PairPrompt(val peerKey: String, val decision: CompletableDeferred<Boolean> = CompletableDeferred())
 
 @Singleton
 class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context, private val queues: PlaybackQueueRepository,
@@ -69,8 +69,8 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
         true
     } }
 
-    internal fun confirm(d: ConnectIdentity, code: String): Boolean = runBlocking {
-        val request = PairPrompt(code)
+    internal fun confirm(d: ConnectIdentity, peerKey: String): Boolean = runBlocking {
+        val request = PairPrompt(peerKey)
         if (!d.sameScope(current()) || !pending.compareAndSet(null, request)) return@runBlocking false
         try {
             withTimeoutOrNull(PAIRING_TIMEOUT_MS.toLong()) { request.decision.await() } == true && d.sameScope(current())

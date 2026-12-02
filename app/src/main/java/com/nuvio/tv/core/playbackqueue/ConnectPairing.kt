@@ -27,7 +27,6 @@ internal object ConnectPairing {
     private fun fresh() = UUID.randomUUID().toString()
     private fun eligibility(d: ConnectIdentity, role: String, phone: String, tv: String, a: String, b: String = "") =
         digest("reseq-connect-v3", role, d.issuer, d.email, d.subject, d.profile, phone, tv, a, b)
-    private fun code(scope: String) = digest("compare both screens", scope).take(12).uppercase().chunked(4).joinToString(" ")
 
     private inline fun <reified T> read(input: InputStream): T = ConnectFrames.json.decodeFromString(ConnectFrames.read(input))
     private inline fun <reified T> write(output: OutputStream, value: T) =
@@ -46,7 +45,7 @@ internal object ConnectPairing {
         val confirm = !hello.remembered || !d.permits(phone)
         write(output, PairChallenge("eligible", nonce, proof, confirm))
         // Each device makes its own decision. No queue data is sent by the pairing exchange.
-        val allowed = !confirm || approve(code(proof))
+        val allowed = !confirm || approve(phone)
         val other = read<PairConsent>(input)
         val accepted = allowed && other.approved && remember()
         write(output, PairConsent(accepted))
@@ -62,7 +61,7 @@ internal object ConnectPairing {
         if (reply.result != "eligible") throw PairingFailure("Use the same signed-in account and unlocked profile on both devices, and check both app versions.")
         val proof = eligibility(d, "tv", d.localKey, tv, nonce, reply.nonce)
         require(validNonce(reply.nonce) && tv != d.localKey && reply.scope == proof && (known || reply.confirm))
-        val accepted = !reply.confirm || approve(code(proof))
+        val accepted = !reply.confirm || approve(tv)
         write(output, PairConsent(accepted))
         if (!read<PairConsent>(input).approved || !accepted || !remember())
             throw PairingFailure("Pairing was declined or expired. Select the TV to try again.")

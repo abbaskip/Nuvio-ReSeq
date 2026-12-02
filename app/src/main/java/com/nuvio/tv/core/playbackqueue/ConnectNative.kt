@@ -134,6 +134,7 @@ internal class NativeReceiver private constructor(
             serviceType = SERVICE
             port = socket.localPort
             setAttribute("v", CONNECT_MAJOR.toString())
+            setAttribute("endpoint", lan.displayAddress(socket.localPort))
         }, NsdManager.PROTOCOL_DNS_SD, advert)
         workers.execute {
             try {
@@ -160,7 +161,7 @@ internal class NativeReceiver private constructor(
         val identity = enrollment.current() ?: return
         peer.soTimeout = PAIRING_TIMEOUT_MS + 5_000
         if (!ConnectPairing.receive(input, output, identity, fingerprint,
-                { code -> enrollment.confirm(identity, code) }, { enrollment.remember(identity, fingerprint) })) return
+                { peerKey -> enrollment.confirm(identity, peerKey) }, { enrollment.remember(identity, fingerprint) })) return
         if (!identity.sameScope(enrollment.current())) return
         val reply = destination.attach(fingerprint, CONNECT_MAJOR)
         val session = reply.session

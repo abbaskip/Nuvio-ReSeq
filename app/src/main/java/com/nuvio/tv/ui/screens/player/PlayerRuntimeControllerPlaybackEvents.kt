@@ -387,6 +387,9 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                             if (firstFrameReady) {
                                 hasRenderedFirstFrame = true
                                 com.nuvio.tv.core.usenet.UsenetPlayback.onFirstFrame(currentStreamUrl, context.applicationContext)
+                                if (mpvFallbackUserAgentRetried) {
+                                    PlayerPlaybackNetworking.rememberFallbackUserAgentHost(currentStreamUrl)
+                                }
                                 markMpvChaptersStale()
                                 resetMpvStartupWatchdog()
                                 scheduleMpvStableProgressReset()
@@ -809,7 +812,7 @@ internal fun PlayerRuntimeController.saveWatchProgressIfNeeded() {
     if (_playbackTimeline.value.isLive) return
     val currentPosition = currentPlaybackPositionMs() ?: return
     val duration = getEffectiveDuration(currentPosition)
-    // Don't save progress for very short streams (< 2:01) — these are
+    // Don't save progress for very short streams (< 2:01) â€” these are
     // typically error/warning messages or "stream not ready" placeholders that
     // would incorrectly mark content as watched when the user exits.
     if (isShortPlaceholderDuration(duration)) return
@@ -971,7 +974,7 @@ internal fun PlayerRuntimeController.saveWatchProgressInternal(position: Long, d
                 // Only save in-progress when the episode has not already been
                 // marked as completed during this playback session.  After
                 // natural playback completion the player can report stale
-                // position/duration values (e.g. duration=0 → fallbackPercent=5)
+                // position/duration values (e.g. duration=0 â†’ fallbackPercent=5)
                 // which would overwrite the completed entry in the mutation
                 // store and push an incorrect low-progress value to remote.
                 watchProgressRepository.saveProgress(

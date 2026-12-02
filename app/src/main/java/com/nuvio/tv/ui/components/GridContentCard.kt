@@ -240,7 +240,7 @@ fun GridContentCard(
                         model = imageModel,
                         contentDescription = item.name,
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
+                        contentScale = if (posterCardStyle.fitPoster && effectivePosterShape == PosterShape.POSTER) ContentScale.Fit else ContentScale.Crop,
                         placeholder = bgPainter,
                         error = bgPainter,
                         fallback = bgPainter

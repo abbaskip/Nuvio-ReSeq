@@ -1613,6 +1613,8 @@ private fun PlaybackNavHost(
         rootComposable(Screen.FlickPick.route) {
             com.nuvio.tv.ui.screens.flickpick.FlickPickScreen(
                 onTmdbSettings = { navController.navigate(Screen.TmdbSettings.route) },
+                onDetails = { movie -> navController.navigate(Screen.Detail.createRoute(itemId = movie.id,
+                    itemType = movie.apiType, addonBaseUrl = movie.sourceAddonBaseUrl, heroBackdropUrl = movie.backdropUrl)) },
                 onPlay = { movie, profile -> playFlickPick(Screen.FlickPick, movie, profile) }
             )
         }

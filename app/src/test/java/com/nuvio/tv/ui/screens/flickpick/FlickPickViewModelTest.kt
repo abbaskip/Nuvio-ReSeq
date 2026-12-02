@@ -93,6 +93,20 @@ class FlickPickViewModelTest {
         assertEquals(movie.id, vm.takePick()?.first?.id)
     }
 
+    @Test fun resetDiscardsMoodResultsAndIgnoresAnEarlierRequest() = runTest(dispatcher) {
+        val vm = model()
+        runCurrent()
+        val mood = MoodResults(1, listOf(com.nuvio.tv.core.gemini.RankedTitle(entry("tmdb:772").toMetaPreview(), "A match")), true)
+        val generation = vm.state.value.moodGeneration
+        vm.acceptMood(generation, mood)
+        vm.showMood(null)
+        assertEquals(mood.copy(index = null), vm.state.value.mood)
+        vm.reset()
+        assertNull(vm.state.value.mood)
+        vm.acceptMood(generation, mood)
+        assertNull(vm.state.value.mood)
+    }
+
     @Test fun rankingDefersUnneededAliasLookupsAndRechecksHistoryBeforePlayback() = runTest(dispatcher) {
         val entry = entry("tmdb:10")
         entries.value = listOf(entry)

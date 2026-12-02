@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,6 +53,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -170,8 +172,18 @@ fun AdvancedDiscoverScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Explore, contentDescription = null, modifier = Modifier.size(34.dp), tint = NuvioTheme.colors.MutedAccent)
-                Text(stringResource(R.string.advanced_discover_title), Modifier.weight(1f),
+                Text(stringResource(R.string.advanced_discover_title),
                     style = MaterialTheme.typography.headlineMedium, color = NuvioTheme.colors.TextPrimary)
+                state.applied?.let { applied ->
+                    Column(horizontalAlignment = Alignment.End) {
+                        if (!applied.hasTextFilters) DiscoveryNote(stringResource(
+                            R.string.advanced_discover_result_count, state.items.size, state.totalResults))
+                        else if (state.items.isNotEmpty() || (state.page > 0 && !state.loading && !state.filteringWatched))
+                            DiscoveryNote(stringResource(R.string.advanced_discover_title_matches_loaded, state.items.size))
+                        if (applied != query) DiscoveryNote(stringResource(R.string.advanced_discover_pending_changes))
+                    }
+                }
+                Spacer(Modifier.weight(1f))
                 DiscoveryButton(stringResource(R.string.advanced_discover_back), onClick = onBack)
             }
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -328,28 +340,18 @@ fun AdvancedDiscoverScreen(
                 }
 
                 Column(Modifier.weight(0.58f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    state.items.getOrNull(focusedIndex)?.let { focused ->
+                        val applied = state.applied
+                        if (applied != null && state.spokenRequest != null) {
+                            DiscoveryMatchCard(focused, state.reasons[focused.id] ?: "Matches " + applied.matchSummary(state.genres.associate { it.id to it.name }), compact = true)
+                        } else DiscoveryTitlePreview(focused)
+                    }
                     if (state.error == DiscoveryFailure.CONFIGURATION || state.referenceError == DiscoveryFailure.CONFIGURATION ||
                         state.pickError == DiscoveryFailure.CONFIGURATION) {
                         DiscoveryButton(stringResource(R.string.advanced_discover_configure_tmdb), onClick = onOpenTmdbSettings)
                     }
                     if (state.applied?.television == true && state.items.isNotEmpty() && onCatalogMix != null) {
                         com.nuvio.tv.ui.screens.tvmix.CatalogMixAction("Discovery", state.items, onCatalogMix)
-                    }
-                    if (state.applied != null) {
-                        if (state.applied!!.hasTextFilters) {
-                            if (state.items.isNotEmpty() || (state.page > 0 && !state.loading && !state.filteringWatched)) {
-                                DiscoveryNote(stringResource(R.string.advanced_discover_title_matches_loaded, state.items.size))
-                            }
-                        } else {
-                            DiscoveryNote(stringResource(R.string.advanced_discover_result_count, state.items.size, state.totalResults))
-                        }
-                        if (state.applied != query) DiscoveryNote(stringResource(R.string.advanced_discover_pending_changes))
-                    }
-                    state.items.getOrNull(focusedIndex)?.let { focused ->
-                        val applied = state.applied
-                        if (applied != null && state.spokenRequest != null) {
-                            DiscoveryMatchCard(focused, state.reasons[focused.id] ?: "Matches " + applied.matchSummary(state.genres.associate { it.id to it.name }), compact = true)
-                        } else DiscoveryTitlePreview(focused)
                     }
                     if (state.error != null) {
                         DiscoveryNote(failureMessage(state.error!!))
@@ -365,11 +367,13 @@ fun AdvancedDiscoverScreen(
                             }
                         }
                     } else {
-                        Box(Modifier.weight(1f).onFocusChanged { gridHasFocus = it.hasFocus }) {
+                        BoxWithConstraints(Modifier.weight(1f).onFocusChanged { gridHasFocus = it.hasFocus }) {
+                            // Leave room for the focused poster and its title within the visible grid.
+                            val cardWidth = minOf(state.cardWidthDp.dp, ((maxHeight - 40.dp) / 1.5f).coerceAtLeast(48.dp))
                             DiscoverGrid(
                                 items = state.items,
-                                posterCardStyle = PosterCardStyle(width = state.cardWidthDp.dp, height = (state.cardWidthDp * 1.5f).dp,
-                                    cornerRadius = state.cardCornerRadiusDp.dp),
+                                posterCardStyle = PosterCardStyle(width = cardWidth, height = cardWidth * 1.5f,
+                                    cornerRadius = state.cardCornerRadiusDp.dp, fitPoster = true),
                                 focusResults = false, firstItemFocusRequester = firstItemFocus, focusedItemIndex = focusedIndex,
                                 shouldRestoreFocusedItem = restoreGrid, onRestoreFocusedItemHandled = { restoreGrid = false },
                                 onItemFocused = { focusedIndex = it }, pendingCount = 0,
@@ -385,12 +389,14 @@ fun AdvancedDiscoverScreen(
                             )
                         }
                     }
-                    if (state.applied?.hasTextFilters == true && state.items.isNotEmpty() &&
-                        state.hasMore && state.error == null) {
-                        DiscoveryButton(stringResource(R.string.advanced_discover_load_more),
-                            enabled = !state.loading && !state.filteringWatched, onClick = viewModel::loadMore)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        if (state.applied?.hasTextFilters == true && state.items.isNotEmpty() && state.hasMore && state.error == null) {
+                            DiscoveryButton(stringResource(R.string.advanced_discover_load_more),
+                                enabled = !state.loading && !state.filteringWatched, onClick = viewModel::loadMore)
+                        }
+                        DiscoveryNote(stringResource(R.string.advanced_discover_attribution))
                     }
-                    DiscoveryNote(stringResource(R.string.advanced_discover_attribution))
                 }
             }
         }
@@ -485,13 +491,13 @@ fun AdvancedDiscoverScreen(
 
 @Composable
 internal fun DiscoveryButton(label: String, modifier: Modifier = Modifier, enabled: Boolean = true,
-    primary: Boolean = false, icon: ImageVector? = null, onClick: () -> Unit) {
+    primary: Boolean = false, icon: ImageVector? = null, primaryColor: Color? = null, onClick: () -> Unit) {
     val colors = NuvioTheme.colors
     Button(onClick = onClick, modifier = modifier, enabled = enabled,
         shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),
         scale = ButtonDefaults.scale(focusedScale = 1.02f),
         colors = ButtonDefaults.colors(
-            containerColor = if (primary) colors.MutedAccent else colors.TintedControl,
+            containerColor = if (primary) primaryColor ?: colors.MutedAccent else colors.TintedControl,
             contentColor = if (primary) colors.TextInverse else colors.TextPrimary,
             focusedContainerColor = colors.PaleFocus,
             focusedContentColor = colors.TextInverse

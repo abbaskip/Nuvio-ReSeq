@@ -70,11 +70,33 @@ class CatalogDiscoveryTvTest {
     }
 
     @Test fun flickPickMoodOpensFromDiscoverWithoutChoosingAList() {
-        compose.setContent { NuvioTheme { com.nuvio.tv.ui.screens.flickpick.FlickPickScreen({ _, _ -> }, {}) } }
+        lateinit var model: com.nuvio.tv.ui.screens.flickpick.FlickPickViewModel
+        var detailOpens = 0
+        val movie = TvMix("fixture", "Example film").preview().copy(id = "tmdb:772", type = ContentType.MOVIE)
+        compose.setContent {
+            NuvioTheme {
+                model = hiltViewModel()
+                com.nuvio.tv.ui.screens.flickpick.FlickPickScreen({ _, _ -> }, {}, {
+                    assertEquals(movie.id, it.id)
+                    detailOpens++
+                }, model)
+            }
+        }
         press("Pick for my mood")
         compose.onNodeWithText("Pick from the movie catalog").assertIsDisplayed()
         press("Cancel")
         compose.onNodeWithText("Pick for my mood").assertIsDisplayed()
+        compose.runOnIdle {
+            model.acceptMood(model.state.value.moodGeneration, com.nuvio.tv.ui.screens.flickpick.MoodResults(
+                model.profile.value, listOf(com.nuvio.tv.core.gemini.RankedTitle(movie, "A verified match")), false))
+        }
+        press("Details")
+        compose.onNodeWithText("1 match").performScrollTo().assertIsDisplayed()
+        press("Details")
+        compose.runOnIdle { assertEquals(2, detailOpens) }
+        press(compose.activity.getString(com.nuvio.tv.R.string.advanced_discover_reset))
+        compose.onNodeWithText("1 match").assertDoesNotExist()
+        compose.onNodeWithText("A verified match").assertDoesNotExist()
     }
 
     @Test fun movieCardShowsTheReasonAboveTheTitleAndSynopsisWithoutArtwork() {

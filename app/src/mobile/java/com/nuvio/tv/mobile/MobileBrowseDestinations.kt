@@ -220,7 +220,8 @@ private fun MobileFlickPick(back: () -> Unit, open: OpenMobileTitle, vm: FlickPi
                 Action("From a list", Modifier.weight(1f), selected = state.fromList) { vm.mode(true) }
             } }
             if (!state.fromList || state.selectedList != null) item {
-                com.nuvio.tv.ui.screens.flickpick.RankedFlickPick(vm, state.fromList) { ask ->
+                com.nuvio.tv.ui.screens.flickpick.RankedFlickPick(vm, state.fromList,
+                    onDetails = { open(it, it.sourceAddonBaseUrl, VideoAction.Details) }) { ask ->
                     Action("Pick for my mood", Modifier.fillMaxWidth(), selected = true, onClick = ask)
                 }
             }

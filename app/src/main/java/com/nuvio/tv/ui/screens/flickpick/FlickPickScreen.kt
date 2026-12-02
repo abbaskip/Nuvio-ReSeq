@@ -61,12 +61,13 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import java.time.LocalDate
 
 private enum class Picker { GENRES, ERA, LIST, AGE, DATES }
-private val MovieGold = Color(0xFFF7CB79)
+internal val MovieGold = Color(0xFFF7CB79)
 
 @Composable
 internal fun FlickPickScreen(
     onPlay: (MetaPreview, Int) -> Unit,
     onTmdbSettings: () -> Unit,
+    onDetails: (MetaPreview) -> Unit,
     viewModel: FlickPickViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -164,7 +165,7 @@ internal fun FlickPickScreen(
                             listTitle ?: stringResource(if (state.libraryLoaded) R.string.flick_pick_choose_list else R.string.flick_pick_loading_lists),
                             Icons.Default.List, Modifier.fillMaxWidth(), selected = listTitle != null) { picker = Picker.LIST }
                         if (canPlay && !state.busy) key(profile, state.selectedList, state.maximumRating) {
-                            RankedFlickPick(viewModel, fromList = true)
+                            RankedFlickPick(viewModel, fromList = true, onDetails = onDetails)
                         }
                         if (state.ratingSystem != null) {
                             FilterTile(ratingTitle, state.maximumRating ?: anyRating, Icons.Default.Star,
@@ -172,7 +173,7 @@ internal fun FlickPickScreen(
                         }
                     } else {
                         if (!state.busy) key(profile, state.maximumRating) {
-                            RankedFlickPick(viewModel, fromList = false)
+                            RankedFlickPick(viewModel, fromList = false, onDetails = onDetails)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             FilterTile(stringResource(R.string.flick_pick_genres),

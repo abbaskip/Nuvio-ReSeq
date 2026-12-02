@@ -26,7 +26,7 @@ import java.io.IOException
 @Composable
 internal fun GeminiPrompt(
     title: String, description: String, example: String, onDismiss: () -> Unit,
-    service: GeminiDiscovery = hiltViewModel(),
+    service: GeminiDiscovery = hiltViewModel(), options: @Composable () -> Unit = {},
     submit: suspend (GeminiDiscovery, String, Int) -> Unit
 ) {
     val owner = remember { service.profile.value }
@@ -76,6 +76,7 @@ internal fun GeminiPrompt(
                 catch (_: android.content.ActivityNotFoundException) { error = "Voice input is unavailable. Enter your request using the keyboard." }
                 }) { Icon(Icons.Default.Mic, "Speak", tint = colors.MutedAccent) }
             }
+            options()
             error?.let { Text(it) }
             DiscoveryButton(if (title.startsWith("Pick")) "Pick me a flick!" else if (title.contains("mix", true)) "Find my shows" else "Find matches", primary = true, enabled = question.isNotBlank(), onClick = {
                 if (!busy) {

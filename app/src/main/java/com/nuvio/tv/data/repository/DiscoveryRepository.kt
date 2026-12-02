@@ -216,31 +216,56 @@ class DiscoveryRepository internal constructor(
         )
     }
 
+    // Some holiday films name the city in the synopsis but lack a TMDB setting keyword.
+    internal suspend fun holidaySettingMatches(query: DiscoveryQuery, language: String): List<MetaPreview> {
+        val (holiday, place) = query.keywordTerms.takeIf { query.matchAllKeywords && it.size == 2 } ?: return emptyList()
+        val names = if (place.text == "new york city") listOf("New York", "NYC", "Manhattan", "Brooklyn", "the Bronx", "Staten Island")
+            else listOf(place.text)
+        val terms = names.map { DiscoveryTerm(it, quoted = true) }
+        val matches = discover(query, language, 1).items.toMutableList()
+        val holidayOnly = query.copy(keywords = holiday.text, matchAllKeywords = false)
+        for (number in 1..3) {
+            val page = discover(holidayOnly, language, number)
+            matches += page.items.filter { movie ->
+                terms.any { it.matchesTitle(movie.name) || it.matchesTitle(movie.description.orEmpty()) }
+            }
+            if (!page.hasMore) break
+        }
+        return matches.distinctBy { it.id }
+    }
+
+    internal suspend fun resolveSuggestions(query: DiscoveryQuery, language: String,
+        suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>): List<Pair<MetaPreview, String>> = coroutineScope {
+        suggestions.chunked(4).flatMap { group ->
+            group.map { suggestion -> async {
+                resolveSuggestedTitle(query, suggestion.name, suggestion.year, language)?.let { it to suggestion.reason }
+            } }.awaitAll().filterNotNull()
+        }
+    }
+
     internal suspend fun resolveSuggestedTitle(query: DiscoveryQuery, name: String, year: Int, language: String): MetaPreview? =
         withContext(Dispatchers.IO) {
             // TMDB title search only returns a subset of Discover's fields. Enforce every hard constraint.
             if (query.runtimeFrom.isNotBlank() || query.runtimeTo.isNotBlank() || query.originalLanguage.isNotBlank() ||
                 query.certification.isNotBlank() || query.seriesStatus.isNotBlank()) return@withContext null
             val auth = credentials()
-            mutex.withLock {
-                activate(auth)
-                val response = api.searchTitles(query.mediaType, auth.apiKey, language, 1, name).checked(auth)
-                fun normalized(title: String) = title.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim()
-                val expected = normalized(name)
-                response.results.orEmpty().mapNotNull { row ->
-                    val titles = listOfNotNull(row.title, row.originalTitle, row.name, row.originalName)
-                    if (titles.none { normalized(it) == expected || normalized(it.substringBefore(':')) == expected }) return@mapNotNull null
-                    val genres = row.genreIds.orEmpty()
-                    if (query.genres.isNotEmpty() && (if (query.matchAllGenres) !genres.containsAll(query.genres) else genres.none { it in query.genres }) ||
-                        genres.any { it in query.excludedGenres }) return@mapNotNull null
-                    val movie = preview(row, query.television) ?: return@mapNotNull null
-                    val date = movie.released ?: return@mapNotNull null
-                    movie.takeIf { date.take(4).toIntOrNull() == year && date >= query.dateFrom &&
-                        (query.dateTo.isBlank() || date <= query.dateTo) && query.matchesTitle(it.name) &&
-                        (row.voteAverage ?: 0.0) >= (query.minimumRating.toDoubleOrNull() ?: 0.0) &&
-                        (row.voteCount ?: 0) >= (query.minimumVotes.toIntOrNull() ?: 0) }
-                }.distinctBy { it.id }.singleOrNull()
-            }
+            mutex.withLock { activate(auth) }
+            val response = api.searchTitles(query.mediaType, auth.apiKey, language, 1, name).checked(auth)
+            fun normalized(title: String) = title.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim()
+            val expected = normalized(name)
+            response.results.orEmpty().mapNotNull { row ->
+                val titles = listOfNotNull(row.title, row.originalTitle, row.name, row.originalName)
+                if (titles.none { normalized(it) == expected || normalized(it.substringBefore(':')) == expected }) return@mapNotNull null
+                val genres = row.genreIds.orEmpty()
+                if (query.genres.isNotEmpty() && (if (query.matchAllGenres) !genres.containsAll(query.genres) else genres.none { it in query.genres }) ||
+                    genres.any { it in query.excludedGenres }) return@mapNotNull null
+                val movie = preview(row, query.television) ?: return@mapNotNull null
+                val date = movie.released ?: return@mapNotNull null
+                movie.takeIf { date.take(4).toIntOrNull() == year && date >= query.dateFrom &&
+                    (query.dateTo.isBlank() || date <= query.dateTo) && query.matchesTitle(it.name) &&
+                    (row.voteAverage ?: 0.0) >= (query.minimumRating.toDoubleOrNull() ?: 0.0) &&
+                    (row.voteCount ?: 0) >= (query.minimumVotes.toIntOrNull() ?: 0) }
+            }.distinctBy { it.id }.singleOrNull()
         }
 
     private suspend fun matchesKeywords(type: String, id: Int, filter: KeywordQuery, auth: TmdbCredentialAccess): Boolean {

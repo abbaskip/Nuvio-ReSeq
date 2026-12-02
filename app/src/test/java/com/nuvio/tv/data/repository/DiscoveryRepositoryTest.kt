@@ -29,6 +29,26 @@ import com.nuvio.tv.data.remote.api.TmdbExternalIdsResponse
 import kotlinx.coroutines.CancellationException
 
 class DiscoveryRepositoryTest {
+    @Test fun missingCityTagStillFindsTheSequelFromTheHolidayCatalog() = runTest {
+        MockWebServer().use { server ->
+            val api = Retrofit.Builder().baseUrl(server.url("/3/"))
+                .addConverterFactory(MoshiConverterFactory.create(Moshi.Builder().build())).build().create(TmdbApi::class.java)
+            val repo = DiscoveryRepository(api, "fixture")
+            val query = requireNotNull(com.nuvio.tv.core.gemini.holidayReleaseQuery("90s Christmas movie set in New York City"))
+            val holiday = """{"results":[{"id":1,"name":"christmas"}]}"""
+            server.enqueue(MockResponse().setBody(holiday))
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":2,"name":"new york city"}]}"""))
+            server.enqueue(MockResponse().setBody("""{"results":[]}"""))
+            server.enqueue(MockResponse().setBody(holiday))
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":772,"title":"Home Alone 2: Lost in New York","release_date":"1992-11-20"},{"id":771,"title":"Home Alone","release_date":"1990-11-16","overview":"A kid defends a house in Chicago."}]}"""))
+            assertEquals(listOf("tmdb:772"), repo.holidaySettingMatches(query, "en").map { it.id })
+            val last = List(5) { server.takeRequest(2, TimeUnit.SECONDS)!!.requestUrl!! }.last()
+            assertEquals("1", last.queryParameter("with_keywords"))
+            assertEquals("1990-01-01", last.queryParameter("primary_release_date.gte"))
+            assertEquals("1999-12-31", last.queryParameter("primary_release_date.lte"))
+        }
+    }
+
     @Test fun newYorkChristmasDecadeFallsBackToTheExactSequelAndYear() = runTest {
         MockWebServer().use { server ->
             val api = Retrofit.Builder().baseUrl(server.url("/3/"))

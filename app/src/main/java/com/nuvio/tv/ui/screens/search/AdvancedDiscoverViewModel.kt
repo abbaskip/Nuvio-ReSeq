@@ -144,20 +144,20 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         val language = settings.settings.first().language
         val openEnded = query.copy(television = false) == DiscoveryQuery()
         val page = if (openEnded) null else repository.discover(query, language, 1)
+        val settingMatches = if (query.matchAllKeywords && com.nuvio.tv.core.gemini.holidayReleaseQuery(question) == query)
+            repository.holidaySettingMatches(query, language) else emptyList()
         val recommendations = if (openEnded || page!!.items.size < 6) {
             try {
-                service.suggestTitles(question, query, owner).mapNotNull { suggestion ->
-                    repository.resolveSuggestedTitle(query, suggestion.name, suggestion.year, language)?.let { it to suggestion.reason }
-                }
+                repository.resolveSuggestions(query, language, service.suggestTitles(question, query, owner))
             } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { if (page?.items.isNullOrEmpty()) throw e else emptyList() }
+            catch (e: Exception) { if (page?.items.isNullOrEmpty() && settingMatches.isEmpty()) throw e else emptyList() }
         } else emptyList()
         require(profileManager.activeProfileId.value == owner)
         applyInterpretation(query, owner)
         currentCoroutineContext().ensureActive()
         require(profileManager.activeProfileId.value == owner)
         request?.cancel()
-        val found = (recommendations.map { it.first } + page?.items.orEmpty()).distinctBy { it.id }
+        val found = (recommendations.map { it.first } + page?.items.orEmpty() + settingMatches).distinctBy { it.id }
         _state.update { it.copy(applied = query, spokenRequest = question, reasons = recommendations.associate { (item, reason) -> item.id to reason },
             page = 1, hasMore = page?.hasMore == true, totalResults = maxOf(found.size, page?.totalResults ?: 0),
             loading = false, error = null, resultRevision = it.resultRevision + 1) }

@@ -8,7 +8,7 @@ For example, **90s Christmas movies** selects the Christmas keyword and release 
 
 ## Flick Pick
 
-Choose **Discover → Pick for my mood** and describe the film you want. Gemini suggests named films with their release years and reasons. ReSeq looks them up in TMDB, applies the active watched and age rules, and draws a random film from the verified matches. **Back to list** reveals the matching movie cards in the results pane.
+Choose **Discover → Pick for my mood** and describe the film you want. For broad requests Gemini aims for 25–40 distinct films with release years and reasons. Narrow requests can return fewer. Holiday-and-city searches also use TMDB holiday tags, release dates, and city names in film titles or descriptions. ReSeq looks them up in TMDB, applies the active watched and age rules, and draws a random film from the verified matches. Enable **Include watched movies** in the mood prompt to find favourites again. **Back to list** shows the count and the matching movie cards in the results pane.
 
 In **From a list**, Gemini considers every eligible movie in the selected list and recommends the closest fit with a reason. Lists of up to 1,024 eligible titles go to Gemini together. Larger lists are compared in groups and the finalists ranked again. The active watched and age rules also apply when playing a result.
 

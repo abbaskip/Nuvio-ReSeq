@@ -70,7 +70,7 @@ internal class GeminiDiscovery @Inject constructor(
         return query
     }
 
-    suspend fun rank(question: String, items: List<MetaPreview>, owner: Int, catalogQuery: DiscoveryQuery? = null): List<RankedTitle> {
+    suspend fun rank(question: String, items: List<MetaPreview>, owner: Int, catalogQuery: DiscoveryQuery? = null, closest: Boolean = false): List<RankedTitle> {
         val candidates = items.asSequence().distinctBy { it.apiType to it.id }.take(MAX_CANDIDATES).toList()
         if (candidates.isEmpty()) return emptyList()
         val data = buildJsonObject {
@@ -90,7 +90,7 @@ internal class GeminiDiscovery @Inject constructor(
             Return {"picks":[{"index":0,"reason":"A short sentence explaining the fit."}]}.
             Include only supplied indices, once each. Use the supplied year, synopsis and matched catalog filters
             as evidence. A catalog keyword can match even when the title and synopsis omit it. For alternatives
-            do not assume every tag matched. Give a specific reason for each pick. Omit poor fits. Use the viewer's language."""
+            do not assume every tag matched. Give a specific reason for each pick. ${if (closest) "Choose at least one best available title even if it only partly fits. Explain that limitation honestly." else "Omit poor fits."} Use the viewer's language."""
         return decodeRanking(answer(system, data.toString(), owner), candidates)
     }
 

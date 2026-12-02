@@ -24,14 +24,15 @@ import com.google.android.gms.cast.MediaTrack
     val activity = LocalActivity.current as FragmentActivity
     val state by casting.state.collectAsStateWithLifecycle()
     var picker by rememberSaveable { mutableStateOf(false) }
-    PlayerIcon("Connect", if (state.device == null) Icons.Default.Cast else Icons.Default.CastConnected) { picker = true }
-    if (!picker) return
     val native = LocalDestinationRouting.current?.controller
+    val attached = native?.attached?.collectAsStateWithLifecycle()?.value
+    PlayerIcon("Connect", if (state.device == null && attached == null) Icons.Default.Cast else Icons.Default.CastConnected) { picker = true }
+    if (!picker) return
     DisposableEffect(native) { native?.discover(); onDispose { native?.stopDiscovery() } }
     TouchSheet({ picker = false }) {
         SectionTitle("Connect")
         if (native == null || !native.enrollment.available()) {
-            Label("ReSeq TV control is unavailable for this account service. Open ReSeq on the TV to use its local queue.")
+            Label("ReSeq TV control is unavailable for this account service. Google Cast uses a separate receiver.")
         } else {
             var manual by remember { mutableStateOf(false) }
             var address by remember { mutableStateOf("") }

@@ -226,6 +226,8 @@ fun PlayerScreen(
     onOpenPartyMedia: (PartyMedia) -> Unit = {}
 ) {
     PlayerSeekThumbsHook(viewModel)
+    var browseHome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (browseHome) com.nuvio.tv.ui.components.QueueHomeBrowser(onClose = { browseHome = false })
     val uiState by viewModel.uiState.collectAsState()
     val promptForRating by viewModel.promptToRateAfterWatching.collectAsState(initial = false)
     var ratingRequested by androidx.compose.runtime.saveable.rememberSaveable(uiState.currentVideoId) { mutableStateOf(false) }
@@ -1635,8 +1637,13 @@ fun PlayerScreen(
                 .then(playerControlsDim)
         )
 
-        if (playerControlsVisible && !uiState.showMoreDialog) {
-            com.nuvio.tv.ui.components.PlaybackQueueButton(Modifier.align(Alignment.CenterStart))
+        Column(Modifier.align(Alignment.CenterStart)) {
+            com.nuvio.tv.ui.components.PlaybackQueueButton { open ->
+                if (playerControlsVisible && !uiState.showMoreDialog) {
+                    Button(onClick = open) { Text("Playback queue") }
+                    Button(onClick = { browseHome = true }) { Text("Browse Home") }
+                }
+            }
         }
         val showClockOverlay = uiState.showControls &&
             uiState.osdClockEnabled &&

@@ -58,7 +58,7 @@ class PlaybackQueueTvTest {
             // The local file stands in for successful destination resolution. Navigation, rendering
             // and the acknowledgement below use the application's TV player and coordinator.
             check(repo.claimLaunch(scoped.owner, ticket))
-            val confirmation = async(start = CoroutineStart.UNDISPATCHED) {
+            val confirmation = async(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
                 withTimeout(40_000) { repo.state.first { it?.queue?.current?.instance == ticket }!!.queue }
             }
             compose.activityRule.scenario.onActivity { activity ->

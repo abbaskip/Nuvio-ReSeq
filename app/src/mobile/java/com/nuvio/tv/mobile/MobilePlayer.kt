@@ -115,7 +115,7 @@ internal fun MobilePlayer(vm: LiveTvViewModel, onClose: () -> Unit) {
             Row(Modifier.align(Alignment.TopStart), verticalAlignment = Alignment.CenterVertically) {
                 PlayerIcon("Back", Icons.AutoMirrored.Filled.ArrowBack, onClick = onClose)
                 Label(vm.playback.playingChannel?.name.orEmpty(), Modifier.background(Color.Black.copy(alpha = .7f)).padding(6.dp))
-                if (channel?.drm == null && receiverUrl(streamUrl)) MobileCastButton()
+                MobileCastButton()
             }
             Row(Modifier.align(Alignment.BottomEnd)) {
                 PlayerIcon(if (state.userPaused) "Resume" else "Pause", if (state.userPaused) Icons.Default.PlayArrow else Icons.Default.Pause) { vm.playback.togglePause() }

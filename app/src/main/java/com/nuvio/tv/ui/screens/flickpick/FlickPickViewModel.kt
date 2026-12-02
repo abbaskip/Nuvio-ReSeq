@@ -13,6 +13,7 @@ import com.nuvio.tv.data.repository.DiscoveryException
 import com.nuvio.tv.data.repository.DiscoveryFailure
 import com.nuvio.tv.data.repository.DiscoveryRepository
 import com.nuvio.tv.domain.model.MovieAgeLimit
+import com.nuvio.tv.domain.model.DiscoveryQuery
 import com.nuvio.tv.domain.model.MovieRatingSystem
 import com.nuvio.tv.domain.model.LibraryListTab
 import com.nuvio.tv.domain.model.MetaPreview
@@ -68,6 +69,7 @@ internal class FlickPickViewModel @Inject constructor(
 ) : ViewModel() {
     private val mutable = MutableStateFlow(FlickPickState())
     val state = mutable.asStateFlow()
+    val profile = profiles.activeProfileId
     private var request: Job? = null
     private var references: Job? = null
     private var listJob: Job? = null
@@ -249,6 +251,37 @@ internal class FlickPickViewModel @Inject constructor(
         return sample
     }
 
+    internal suspend fun catalogMoodSample(query: DiscoveryQuery, owner: Int): List<MetaPreview> {
+        require(isCurrentProfile(owner) && !state.value.fromList && !query.television)
+        val input = state.value
+        val limit = input.maximumRating?.let { MovieAgeLimit(requireNotNull(input.ratingSystem), it) }
+        val serverLimit = limit?.takeIf { query.certification.isBlank() || query.certificationCountry == it.system.country }
+        val today = LocalDate.now().toString()
+        val released = query.copy(dateTo = minOf(query.dateTo.ifBlank { today }, today))
+        if (released.dateFrom > released.dateTo) return emptyList()
+        val language = settings.settings.first().language
+        val watched = history.observeWatchedMovieIds().first().mapTo(hashSetOf()) { it.removePrefix("imdb:") }
+        val checkAliases = watched.any { it.startsWith("tt") }
+        val sample = mutableListOf<MetaPreview>()
+        val seen = hashSetOf<String>()
+        // Search matching catalog pages first. Bound work when much of a profile's catalog is watched.
+        for (number in 1..5) {
+            val page = discovery.discover(released, language, number, maximumRating = serverLimit?.let { it.system.country to it.maximum })
+            for (movie in page.items) {
+                if (!seen.add(movie.id) || movie.id in watched) continue
+                val id = movie.id.removePrefix("tmdb:").toIntOrNull() ?: continue
+                if (limit != null && !discovery.allowsMovie(id, movie.imdbId, limit)) continue
+                val imdb = movie.imdbId ?: if (checkAliases) discovery.resolveImdbId(id, false) else null
+                if (imdb != null && imdb in watched) continue
+                sample += movie.copy(imdbId = imdb)
+                if (sample.size == MAX_CANDIDATES) break
+            }
+            if (!page.hasMore || sample.size == MAX_CANDIDATES) break
+        }
+        require(isCurrentProfile(owner) && !state.value.fromList && state.value.maximumRating == input.maximumRating)
+        return sample
+    }
+
     internal fun playRanked(movie: MetaPreview, owner: Int) {
         if (state.value.busy || !isCurrentProfile(owner)) return
         val input = state.value
@@ -257,13 +290,22 @@ internal class FlickPickViewModel @Inject constructor(
         request = viewModelScope.launch {
             try {
                 val watched = history.observeWatchedMovieIds().first().mapTo(hashSetOf()) { it.removePrefix("imdb:") }
-                val list = input.lists.firstOrNull { it.key == input.selectedList }
+                val list = input.lists.firstOrNull { input.fromList && it.key == input.selectedList }
                 val entry = if (list != null && list.sources.isEmpty()) {
                     library.movieListItems(list.tab, owner).firstOrNull { it.id == movie.id }
                 } else null
-                val pick = if (list == null || (list.sources.isEmpty() && (entry == null || entry.hasWatchedId(watched)))) null
-                    else libraryPick(movie, watched, watched.any { it.startsWith("tmdb:") }, limit, entry?.tmdbId, entry?.imdbId ?: movie.imdbId)
+                val pick = when {
+                    !input.fromList -> {
+                        val id = movie.id.removePrefix("tmdb:").toInt()
+                        val imdb = movie.imdbId ?: discovery.resolveImdbId(id, false)
+                        movie.copy(imdbId = imdb).takeUnless { movie.id in watched || imdb in watched ||
+                            (limit != null && !discovery.allowsMovie(id, imdb, limit)) }
+                    }
+                    list == null || (list.sources.isEmpty() && (entry == null || entry.hasWatchedId(watched))) -> null
+                    else -> libraryPick(movie, watched, watched.any { it.startsWith("tmdb:") }, limit, entry?.tmdbId, entry?.imdbId ?: movie.imdbId)
+                }
                 currentCoroutineContext().ensureActive()
+                if (!input.fromList && pick != null && isCurrentProfile(owner)) offers.record(owner, pick.id)
                 if (isCurrentProfile(owner)) mutable.update { it.copy(pick = pick, empty = pick == null) }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { mutable.update { it.copy(failure = e.failure()) } }

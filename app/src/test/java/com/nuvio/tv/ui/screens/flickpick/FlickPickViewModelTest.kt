@@ -103,6 +103,27 @@ class FlickPickViewModelTest {
         assertEquals("tt10", vm.takePick()?.first?.imdbId)
     }
 
+    @Test fun moodSearchWithoutAListQueriesFilteredCatalogPagesAndRechecksThePickAtPlayback() = runTest(dispatcher) {
+        val query = requireNotNull(com.nuvio.tv.core.gemini.holidayReleaseQuery("90s Christmas movies"))
+        watched.value = setOf("imdb:tt10")
+        coEvery { discovery.discover(query, "en", 1) } returns DiscoveryPage(listOf(entry("tmdb:10").toMetaPreview()), true, 2, 2)
+        coEvery { discovery.discover(query, "en", 2) } returns DiscoveryPage(listOf(entry("tmdb:11").toMetaPreview()), false, 2, 2)
+        coEvery { discovery.resolveImdbId(10, false) } returns "tt10"
+        coEvery { discovery.resolveImdbId(11, false) } returns "tt11"
+        val vm = model()
+        runCurrent()
+        assertNull(vm.state.value.selectedList)
+        val movie = vm.catalogMoodSample(query, 1).single()
+        assertEquals("tmdb:11", movie.id)
+        vm.playRanked(movie, 1)
+        advanceUntilIdle()
+        assertEquals(movie, vm.takePick()?.first)
+        watched.value += "tt11"
+        vm.playRanked(movie, 1)
+        advanceUntilIdle()
+        assertNull(vm.takePick())
+    }
+
     @Test fun rankingOnlySendsEligibleMoviesFromChosenListAndCapsTheSample() = runTest(dispatcher) {
         watched.value = setOf("tt20")
         entries.value = (1..22).map { entry("tt$it") } + entry("tt92", "other") + entry("tv", type = "series")

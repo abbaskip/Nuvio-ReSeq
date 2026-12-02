@@ -104,11 +104,11 @@ fun AdvancedDiscoverScreen(
     }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf(false) }
-    var interpreted by remember { mutableStateOf(false) }
+    var interpreted by remember { mutableStateOf<DiscoveryQuery?>(null) }
     if (ask) GeminiPrompt("Describe your discovery", "Replace the current filters with ones based on your request. Review them before showing results or picking a title.", "French thrillers under 100 minutes", { ask = false }) { service, question, owner ->
         val filters = service.interpret(question, query, state.genres.associate { it.id to it.name }, owner)
         viewModel.applyInterpretation(filters, owner)
-        interpreted = true
+        interpreted = filters
     }
     var showSave by rememberSaveable { mutableStateOf(false) }
     var focusedIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -205,21 +205,7 @@ fun AdvancedDiscoverScreen(
                     }
                     item {
                         DiscoveryButton("In your own words", Modifier.fillMaxWidth(), onClick = { ask = true })
-                        if (interpreted && query != DiscoveryQuery()) {
-                            DiscoveryNote(buildList {
-                                add(if (query.television) "Series" else "Movies")
-                                addAll(state.genres.filter { it.id in query.genres }.map { it.name })
-                                addAll(state.genres.filter { it.id in query.excludedGenres }.map { "Exclude " + it.name })
-                                if (query.originalLanguage.isNotBlank()) add(query.originalLanguage)
-                                if (query.dateFrom.isNotBlank()) add("From " + query.dateFrom)
-                                if (query.dateTo.isNotBlank()) add("Through " + query.dateTo)
-                                if (query.runtimeFrom.isNotBlank()) add("At least " + query.runtimeFrom + " min")
-                                if (query.runtimeTo.isNotBlank()) add("Up to " + query.runtimeTo + " min")
-                                if (query.hideWatched) add("Unwatched")
-                                if (query.keywords.isNotBlank()) add(query.keywords)
-                                if (query.titleContains.isNotBlank()) add(query.titleContains)
-                            }.joinToString(" · "))
-                        }
+                        if (interpreted == query) DiscoveryNote(query.matchSummary(state.genres.associate { it.id to it.name }))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             DiscoveryButton("Shorter", Modifier.weight(1f),
                                 enabled = (query.runtimeTo.toIntOrNull() ?: 120) - 15 >= maxOf(1, query.runtimeFrom.toIntOrNull() ?: 0),
@@ -360,7 +346,10 @@ fun AdvancedDiscoverScreen(
                         if (state.applied != query) DiscoveryNote(stringResource(R.string.advanced_discover_pending_changes))
                     }
                     state.items.getOrNull(focusedIndex)?.let { focused ->
-                        DiscoveryTitlePreview(focused)
+                        val applied = state.applied
+                        if (applied != null && applied == interpreted) {
+                            DiscoveryMatchCard(focused, "Matches " + applied.matchSummary(state.genres.associate { it.id to it.name }), compact = true)
+                        } else DiscoveryTitlePreview(focused)
                     }
                     if (state.error != null) {
                         DiscoveryNote(failureMessage(state.error!!))

@@ -29,6 +29,26 @@ import com.nuvio.tv.data.remote.api.TmdbExternalIdsResponse
 import kotlinx.coroutines.CancellationException
 
 class DiscoveryRepositoryTest {
+    @Test fun spokenHolidayDecadeSearchUsesCatalogTagAndReleaseDatesWithoutATitleConstraint() = runTest {
+        MockWebServer().use { server ->
+            val api = Retrofit.Builder().baseUrl(server.url("/3/"))
+                .addConverterFactory(MoshiConverterFactory.create(Moshi.Builder().build())).build().create(TmdbApi::class.java)
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":207317,"name":"christmas"}]}"""))
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":771,"title":"Home Alone","release_date":"1990-11-16","poster_path":"/poster.jpg","overview":"A boy defends his home."}]}"""))
+            val query = requireNotNull(com.nuvio.tv.core.gemini.holidayReleaseQuery("90s Christmas movies"))
+            val result = DiscoveryRepository(api, "test").discover(query, "en", 1).items.single()
+            assertEquals("Home Alone", result.name)
+            assertEquals("A boy defends his home.", result.description)
+            assertTrue(result.poster!!.endsWith("/poster.jpg"))
+            assertEquals("christmas", server.takeRequest().requestUrl!!.queryParameter("query"))
+            val url = server.takeRequest().requestUrl!!
+            assertEquals("/3/discover/movie", url.encodedPath)
+            assertEquals("207317", url.queryParameter("with_keywords"))
+            assertEquals("1990-01-01", url.queryParameter("primary_release_date.gte"))
+            assertEquals("1999-12-31", url.queryParameter("primary_release_date.lte"))
+        }
+    }
+
     private val api = mockk<TmdbApi>()
     private val movie = TmdbDiscoverResult(id = 99, title = "A Film", releaseDate = "2020-02-04", voteAverage = 7.2, voteCount = 1500)
 

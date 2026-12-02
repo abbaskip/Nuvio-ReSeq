@@ -1676,23 +1676,31 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress, onMiss
     val furthest = !seed.isReplayAnchor && layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
     // A native seed can arrive before its selected-order history. Once the seed has
     // an identity, the surviving canonical history can also prove that watch was undone.
-    // MDBList already supplies a snapshot of completed tracker history. As on TV,
-    // use its latest verified episode even if a separate seed has a later timestamp.
-    val trackerHistory = seed.trackingProviderId == "mdblist" && seed.source == WatchProgress.SOURCE_REMOTE_HISTORY
     val requireCurrentWatch = seed.confirmedProviderReplay || (!furthest && seed.tvdbContext == null)
+    val allowOlderMdbHistory = requireCurrentWatch && !seed.confirmedProviderReplay &&
+        seed.trackingProviderId == "mdblist" && seed.source == WatchProgress.SOURCE_REMOTE_HISTORY
+    val seedIds = if (allowOlderMdbHistory) seed.tvdbContentIds else emptySet()
+
+    fun eligible(watch: WatchProgress): Boolean {
+        if (!requireCurrentWatch || watch.lastWatched >= seed.lastWatched) return true
+        if (!allowOlderMdbHistory) return false
+        // A timestamp can differ between MDBList's seed and translated history.
+        // Only its own verified episode can stand in for the incoming watch.
+        if (seedIds.isNotEmpty()) return watch.tvdbContentIds.any(seedIds::contains)
+        val covered = watch.mdbListHistoryEpisodes ?: return false
+        return seed.mdbListHistoryEpisodes?.any(covered::contains)
+            ?: covered.any { it.season == seed.season && it.episode == seed.episode }
+    }
     val (history, resolved) = withTimeoutOrNull(CW_SELECTED_ORDER_TIMEOUT_MS) {
         watchProgressRepository.getAllEpisodeProgress(seed.contentId).map { snapshot ->
-            snapshot to snapshot.values.filter { it.isCompleted() }.mapNotNull { entry ->
+            snapshot to snapshot.values.mapNotNull { entry ->
+                if (!entry.isCompleted() || !eligible(entry)) return@mapNotNull null
                 com.nuvio.tv.data.tvdb.resolveTvdbProgressVideo(videos, entry)
                     ?.takeIf { (it.displaySeason ?: 0) > 0 }?.let { it to entry }
             }
         }.firstOrNull { (_, candidates) ->
-            val ready = candidates.isNotEmpty() && (!requireCurrentWatch || candidates.any { (_, watch) ->
-                watch.lastWatched >= seed.lastWatched || trackerHistory && !seed.confirmedProviderReplay &&
-                    (seed.tvdbContentIds.isEmpty() || watch.tvdbContentIds.any(seed.tvdbContentIds::contains))
-            })
-            if (!ready) onMissingHistory()
-            ready
+            if (candidates.isEmpty()) onMissingHistory()
+            candidates.isNotEmpty()
         }
     } ?: return null
     val sequence = compareBy<Pair<Video, WatchProgress>>(

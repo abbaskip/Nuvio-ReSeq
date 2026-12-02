@@ -52,7 +52,9 @@ data class WatchProgress(
     @Transient val rewatchRun: com.nuvio.tv.core.tracking.RewatchRunPosition? = null,
     @Transient val confirmedProviderReplay: Boolean = false,
     /** The playback row before addon or TVDB episode numbering was applied. */
-    val nativePause: NativeEpisodePause? = null
+    val nativePause: NativeEpisodePause? = null,
+    /** Native MDBList completions verified to cover this selected-order episode. */
+    @Transient val mdbListHistoryEpisodes: Set<EpisodeCoordinates>? = null
 ) : TrackingAttributedItem {
     val isReplayAnchor: Boolean get() = rewatchRun != null || confirmedProviderReplay
     override val trackingContentId: String

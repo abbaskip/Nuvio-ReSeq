@@ -2,6 +2,11 @@ package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
+import com.nuvio.tv.data.mdblist.MdbListIds
+import com.nuvio.tv.data.mdblist.MdbListMedia
+import com.nuvio.tv.data.mdblist.MdbListProgressProjection
+import com.nuvio.tv.data.mdblist.MdbListSyncSnapshot
+import com.nuvio.tv.data.mdblist.mdbListTestEpisode
 import com.nuvio.tv.data.tvdb.*
 import com.nuvio.tv.domain.model.*
 import com.nuvio.tv.domain.repository.WatchProgressRepository
@@ -38,12 +43,48 @@ class TvdbNextUpPendingTest {
         assertEquals("Firefly", vm.selectedOrderSeed(seed)!!.progress.name)
     }
 
+    private fun mdbHistory(nativeEpisode: Int, title: String, time: Long): Map<Pair<Int, Int>, WatchProgress> {
+        val video = effective.videos.single { it.title == title }
+        val record = mdbListTestEpisode(1, nativeEpisode).copy(media = MdbListMedia(MdbListIds(imdb = effective.id)),
+            episodeTvdbId = video.episodeIdentity!!.trackingEpisodeId)
+        val raw = MdbListProgressProjection(MdbListSyncSnapshot(1, watched = listOf(record)))
+            .watchedEpisodeProgress(effective.id).single().copy(lastWatched = time)
+        return reconcileTvdbProgress(effective, emptyMap(), listOf(raw))
+    }
+
+    private val mdbSeed = seed.copy(lastWatched = 200, trackingProviderId = "mdblist", source = WatchProgress.SOURCE_REMOTE_HISTORY)
+
     @Test fun `MDBList Home can use verified completed history when the separate seed is newer`() = runTest {
-        val video = effective.videos.single { it.title == "Shindig" }
-        val latest = seed.copy(lastWatched = 200, trackingProviderId = "mdblist", source = WatchProgress.SOURCE_REMOTE_HISTORY)
-        val completed = latest.copy(lastWatched = 170, tvdbContext = video.tvdbPlaybackContext())
-        every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(mapOf((1 to 4) to completed))
-        assertEquals(video.tvdbPlaybackContext(), vm.selectedOrderSeed(latest)?.progress?.tvdbContext)
+        // Native episode 6 is episode 4 in the selected order. Another watch can have
+        // a later timestamp than its translated row without belonging to the incoming seed.
+        val matching = mdbHistory(6, "Shindig", 170)
+        val other = mdbHistory(1, "The Train Job", 180)
+        every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(matching + other)
+        assertEquals(matching.values.single().tvdbContext, vm.selectedOrderSeed(mdbSeed)?.progress?.tvdbContext)
+    }
+
+    @Test fun `MDBList waits for a delayed rewatch when the seed has no TVDB ID`() = runTest {
+        // Deliberately give the other episode display coordinates that could be
+        // mistaken for the incoming tracker coordinates.
+        val other = mdbHistory(6, "The Train Job", 170)
+        val matching = mdbHistory(2, "Shindig", 200)
+        val incoming = mdbSeed.copy(videoId = "${effective.id}:1:2", episode = 2)
+        every { repository.getAllEpisodeProgress(effective.id) } returns flow {
+            emit(other)
+            delay(250)
+            emit(other + matching)
+        }
+        var pending = 0
+        val selected = vm.selectedOrderSeed(incoming) { pending++ }
+        assertEquals(1, pending)
+        assertEquals(matching.values.single().tvdbContext, selected?.progress?.tvdbContext)
+    }
+
+    @Test fun `MDBList cannot substitute stale history for a confirmed replay or a conflicting TVDB ID`() = runTest {
+        val matching = mdbHistory(6, "Shindig", 170)
+        every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(matching)
+        assertNull(vm.selectedOrderSeed(mdbSeed.copy(confirmedProviderReplay = true)))
+        assertNull(vm.selectedOrderSeed(mdbSeed.copy(tvdbEpisodeId = 297989)))
     }
 
     @Test fun `pending canonical history is awaited and verified identity supplies the selected-order seed`() = runTest {

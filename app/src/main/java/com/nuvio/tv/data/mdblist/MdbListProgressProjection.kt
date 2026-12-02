@@ -1,6 +1,7 @@
 package com.nuvio.tv.data.mdblist
 
 import com.nuvio.tv.core.tracking.selectPreferredTrackingNextUpSeeds
+import com.nuvio.tv.domain.model.EpisodeCoordinates
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.WatchedItem
 
@@ -102,7 +103,9 @@ internal class MdbListProgressProjection private constructor(
             if (record.season == null || record.episode == null) return@mapNotNull null
             progress(
                 record.type, record.media, record.season, record.episode, record.episodeTitle,
-                100f, record.watchedAt, null, WatchProgress.SOURCE_REMOTE_HISTORY, record.episodeTvdbId
+                100f, record.watchedAt, null, WatchProgress.SOURCE_REMOTE_HISTORY, record.episodeTvdbId,
+                nativeHistoryEpisodes = if (record.season >= 0 && record.episode > 0)
+                    setOf(EpisodeCoordinates(record.season, record.episode)) else null
             )
         }
 
@@ -227,7 +230,8 @@ internal class MdbListProgressProjection private constructor(
             timestamp: String,
             runtime: Int?,
             source: String,
-            tvdbEpisodeId: Long? = null
+            tvdbEpisodeId: Long? = null,
+            nativeHistoryEpisodes: Set<EpisodeCoordinates>? = null
         ) = WatchProgress(
             tvdbEpisodeId = tvdbEpisodeId,
             contentId = media.ids.contentId,
@@ -247,6 +251,7 @@ internal class MdbListProgressProjection private constructor(
             source = source,
             trackingProviderId = "mdblist",
             trackingProviderItemId = media.ids.mdblist?.let { "mdblist:$it" },
+            mdbListHistoryEpisodes = nativeHistoryEpisodes,
             completionThresholdOverride = COMPLETION_PERCENT / 100f
         )
     }

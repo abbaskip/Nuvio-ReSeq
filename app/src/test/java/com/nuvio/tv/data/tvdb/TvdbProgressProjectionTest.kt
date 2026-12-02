@@ -18,6 +18,24 @@ class TvdbProgressProjectionTest {
         assertEquals(1, record.episode)
     }
 
+    @Test fun `a completed combined episode retains both native MDBList watches only while fully covered`() {
+        val orders = officeOrderFixtures()
+        val extended = tvdbEpisodeOverlay(recordedProvider(orders.getValue("official")), 73244, orders.getValue("alttwo"))
+        val video = extended.videos.single { it.season == 5 && it.episode == 16 }
+        val watches = video.tvdbPlaybackContext()!!.episodeIds.mapIndexed { index, id ->
+            val native = EpisodeCoordinates(5, 14 + index)
+            progress(id).copy(contentId = extended.id, season = native.season, episode = native.episode, position = 100,
+                source = WatchProgress.SOURCE_REMOTE_HISTORY, trackingProviderId = "mdblist", mdbListHistoryEpisodes = setOf(native))
+        }
+        fun project(rows: List<WatchProgress>) = reconcileTvdbProgress(extended, emptyMap(), rows).getValue(5 to 16)
+        val expected = setOf(EpisodeCoordinates(5, 14), EpisodeCoordinates(5, 15))
+        assertEquals(expected, project(watches).mdbListHistoryEpisodes)
+        assertNull(project(watches.take(1)).mdbListHistoryEpisodes)
+        val replay = watches.last().copy(position = 20, lastWatched = 2, source = WatchProgress.SOURCE_REMOTE_PLAYBACK,
+            isProviderPlaybackPosition = true, mdbListHistoryEpisodes = null)
+        assertNull(project(watches + replay).mdbListHistoryEpisodes)
+    }
+
     @Test fun `unknown identity and numeric-only legacy progress cannot mark another episode`() {
         val raw = mapOf((1 to 1) to progress(), (1 to 2) to progress(123456))
         assertTrue(reconcileTvdbProgress(meta, raw).isEmpty())

@@ -111,6 +111,7 @@ private fun reconcileTvdbVideoRecords(videos: List<Video>, progress: List<WatchP
         val whole = complete.containsAll(ids) || crossesEnd
         (video.season!! to video.episode!!) to entry.copy(videoId = video.id, season = video.season, episode = video.episode,
             nativePause = entry.originalEpisodePause(),
+            mdbListHistoryEpisodes = if (whole) nativeMdbListCompletions(entries) else null,
             position = if (whole) entry.duration.coerceAtLeast(1) else entry.position,
             duration = if (whole) entry.duration.coerceAtLeast(1) else entry.duration,
             progressPercent = if (whole) 100f else entry.progressPercent,
@@ -118,6 +119,12 @@ private fun reconcileTvdbVideoRecords(videos: List<Video>, progress: List<WatchP
             completionThresholdOverride = if (!whole && entry in fromNative) 1f else entry.completionThresholdOverride,
             tvdbContext = video.tvdbPlaybackContext())
     }.toMap()
+}
+
+private fun nativeMdbListCompletions(entries: List<WatchProgress>): Set<EpisodeCoordinates>? {
+    if (entries.size == 1) return entries.single().mdbListHistoryEpisodes
+    if (entries.none { it.mdbListHistoryEpisodes != null }) return null
+    return buildSet { for (entry in entries) entry.mdbListHistoryEpisodes?.let(::addAll) }
 }
 
 internal fun resolveTvdbProgressVideo(videos: List<Video>, entry: WatchProgress): Video? =

@@ -1,0 +1,131 @@
+package com.nuvio.tv.core.playbackqueue
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class PlaybackQueueTest {
+    private val office = episode("Office", 4, 3)
+    private val frasier = episode("Frasier", 3, 2)
+    private val sein = episode("Seinfeld", 2, 5)
+    private val film = QueueAction(QueueMedia("movie", "movie1", "movie1", "Movie"))
+    private val shuffle = sein.copy(mode = QueueMode.SHUFFLE)
+    private val mixA = episode("MixA", 1).copy(mode = QueueMode.MIX)
+    private val mixB = episode("MixB", 1).copy(mode = QueueMode.MIX)
+    private fun episode(name: String, ep: Int, season: Int = 1) =
+        QueueAction(QueueMedia("series", name, "$name:$season:$ep", name, season, ep))
+    private fun play(q: PlaybackQueue, a: QueueAction, next: QueueMedia? = null): PlaybackQueue {
+        val prepared = q.playNow(a)
+        return prepared.started(prepared.pending!!.token, a.media, next)
+    }
+    private fun boundary(q: PlaybackQueue, expected: QueueAction, next: QueueMedia? = null): PlaybackQueue {
+        val reserved = q.advance(q.current!!.instance, allowGenerator = true)
+        val launch = requireNotNull(reserved.pending)
+        assertEquals(expected.media, launch.action.media)
+        return reserved.started(launch.token, expected.media, next)
+    }
+
+    @Test fun aQueuedEpisodesReturnToOfficeAnchor() {
+        val next = episode("Office", 5, 3)
+        val start = play(PlaybackQueue(), office, next.media)
+        val p = boundary(boundary(start.enqueue(frasier,false).enqueue(sein,false), frasier), sein)
+        assertEquals(start.continuation, p.continuation)
+        assertEquals(next.media, boundary(p, next).current!!.media)
+    }
+
+    @Test fun bQueuedMoviesPreserveShuffle() {
+        val next = episode("Seinfeld", 5)
+        val start = play(PlaybackQueue(), shuffle, next.media)
+        val p = boundary(boundary(start.enqueue(film,false).enqueue(film,false), film), film)
+        assertEquals(start.continuation, p.continuation)
+        boundary(p, next)
+    }
+
+    @Test fun cQueuedEpisodePreservesMix() {
+        val next = episode("MixA", 2)
+        val start = play(PlaybackQueue(), mixA, next.media)
+        val p = boundary(start.enqueue(frasier,false), frasier)
+        assertEquals(start.continuation, p.continuation)
+        boundary(p,next)
+    }
+
+    @Test fun dNewShuffleStartsOneItemBeforeQueuedMovie() {
+        val simpsons = episode("Simpsons",1).copy(mode=QueueMode.SHUFFLE)
+        val next = episode("Simpsons",2)
+        val start = play(PlaybackQueue(),shuffle).enqueue(frasier,false).enqueue(simpsons,false).enqueue(film,false)
+        val p = boundary(boundary(start,frasier),simpsons,next.media)
+        assertNotEquals(start.continuation!!.generation,p.continuation!!.generation)
+        boundary(boundary(p,film),next)
+    }
+
+    @Test fun eMixReplacementSurvivesSubsequentIndividualEpisode() {
+        val next = episode("MixB",2)
+        val start = play(PlaybackQueue(),mixA).enqueue(film,false).enqueue(mixB,false).enqueue(frasier,false)
+        val p = boundary(boundary(boundary(start,film),mixB,next.media),frasier)
+        assertEquals(mixB,p.continuation!!.action)
+        boundary(p,next)
+    }
+
+    @Test fun fConsecutiveModesYieldOneItemEach() {
+        val final = office.copy(mode=QueueMode.SHUFFLE)
+        val next = episode("Office",5,3)
+        var p = play(PlaybackQueue(),film).enqueue(shuffle,false).enqueue(mixA,false).enqueue(final,false)
+        for (mode in listOf(shuffle,mixA,final)) p=boundary(p,mode,next.media)
+        assertEquals(final,p.continuation!!.action)
+        assertTrue(p.entries.isEmpty())
+        boundary(p,next)
+    }
+
+    @Test fun gMoviePlayNowEndsUnderlyingShuffle() {
+        val p = boundary(play(PlaybackQueue(),shuffle).enqueue(frasier,false).enqueue(sein,false),frasier)
+        val replaced=play(p,film)
+        assertNull(replaced.continuation)
+        assertEquals(sein,replaced.entries.single().action)
+        assertNull(boundary(replaced,sein).continuation)
+        assertEquals(replaced,replaced.advance(p.current!!.instance,true))
+    }
+
+    @Test fun hImmediateEpisodeEstablishesNewSequence() {
+        val next=episode("Office",5,3)
+        val p=play(play(PlaybackQueue(),mixA).enqueue(film,false),office,next.media)
+        val after=boundary(p,film)
+        assertEquals(office.media,after.continuation!!.anchor)
+        assertNull(after.advance(after.current!!.instance,false).pending)
+        boundary(after,next)
+    }
+
+    @Test fun iLocalAndRemoteHaveIndependentPlayback() {
+        val tv=play(PlaybackQueue(),shuffle).enqueue(frasier,false)
+        val phone=play(PlaybackQueue(),film)
+        assertNull(phone.continuation)
+        assertEquals(shuffle,tv.continuation!!.action)
+        val remote=play(tv,film)
+        assertNull(remote.continuation)
+        assertEquals(phone.current!!.media,remote.current!!.media)
+        assertNotEquals(phone.current!!.instance,remote.current!!.instance)
+    }
+
+    @Test fun headReservationIsRevokedByReorderStopOrFailure() {
+        val q=play(PlaybackQueue(),shuffle).enqueue(film,false,"a").enqueue(mixA,false,"b")
+        val staged=q.advance(q.current!!.instance,false,"reserved")
+        assertEquals(staged,staged.advance(q.current.instance,false))
+        for (cancelled in listOf(staged.move("b","a"),staged.stop(),staged.failed("reserved"),staged.recover())) {
+            assertEquals(cancelled,cancelled.started("reserved",film.media))
+            assertEquals(2,cancelled.entries.size)
+        }
+        assertEquals(q.continuation,staged.failed("reserved").continuation)
+        assertNull(q.stop().current)
+        assertTrue(q.stop().parked)
+    }
+
+    @Test fun idleAndParkedQueuesRequireExplicitStart() {
+        val idle=PlaybackQueue().enqueue(film,true,"1").enqueue(frasier,true,"2")
+        assertNull(idle.pending)
+        assertEquals(listOf("2","1"),idle.entries.map { it.id })
+        val stopped=play(idle.stop(),office)
+        assertNull(stopped.advance(stopped.current!!.instance,false).pending)
+        val resumed=stopped.startQueue("resume").started("resume",frasier.media)
+        assertFalse(resumed.parked)
+        assertEquals(stopped.continuation,resumed.clear().continuation)
+    }
+}
+

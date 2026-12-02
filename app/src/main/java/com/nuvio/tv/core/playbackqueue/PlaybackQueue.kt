@@ -1,0 +1,181 @@
+package com.nuvio.tv.core.playbackqueue
+
+import kotlinx.serialization.Serializable
+import java.util.UUID
+
+@Serializable
+enum class QueueMode { ITEM, SEQUENCE, SHUFFLE, MIX }
+
+@Serializable
+data class SourcePin(val provider: String, val release: String, val fileIndex: Int? = null) {
+    init {
+        require(safeQueueId(provider) && safeQueueId(release))
+        require(fileIndex == null || fileIndex >= 0)
+    }
+}
+
+// Persist catalogue coordinates only. In particular a stream URL, portal command or addon base URL is not an ID.
+internal fun safeQueueId(id: String): Boolean = id.length in 1..512 &&
+    id.all { it.isLetterOrDigit() || it in ":_-." } && !id.contains("..")
+
+@Serializable
+data class QueueMedia(
+    val type: String,
+    val contentId: String,
+    val videoId: String,
+    val title: String,
+    val season: Int? = null,
+    val episode: Int? = null,
+    val episodeTitle: String? = null,
+    val tvdb: String? = null,
+) {
+    init {
+        require(safeQueueId(type) && safeQueueId(contentId) && safeQueueId(videoId))
+        require(title.length <= 512 && (episodeTitle?.length ?: 0) <= 512)
+        require(tvdb == null || portableTvdbContext(tvdb))
+    }
+
+    fun sameSelection(other: QueueMedia) = contentId == other.contentId && type == other.type &&
+        videoId == other.videoId && tvdb == other.tvdb
+}
+
+@Serializable
+data class QueueAction(
+    val media: QueueMedia,
+    val mode: QueueMode = QueueMode.ITEM,
+    val pin: SourcePin? = null,
+    val fromBeginning: Boolean = false,
+    val seasonLimit: Int? = null,
+)
+
+@Serializable
+data class ExplicitEntry(val id: String, val action: QueueAction)
+
+@Serializable
+data class Continuation(
+    val generation: String,
+    val action: QueueAction,
+    val anchor: QueueMedia,
+    val next: QueueMedia? = null,
+    val consumed: List<String> = emptyList(),
+    val bingeGroup: String? = null,
+)
+
+@Serializable
+data class PlayingItem(val instance: String, val media: QueueMedia, val explicitId: String? = null)
+
+@Serializable
+enum class LaunchOrigin { MANUAL, EXPLICIT, GENERATED }
+
+@Serializable
+data class PendingPlayback(
+    val token: String,
+    val origin: LaunchOrigin,
+    val action: QueueAction,
+    val entryId: String? = null,
+    val resumeQueue: Boolean = false,
+    val failed: Boolean = false,
+)
+
+@Serializable
+data class PlaybackQueue(
+    val revision: Long = 0,
+    val queueRevision: Long = 0,
+    val entries: List<ExplicitEntry> = emptyList(),
+    val current: PlayingItem? = null,
+    val continuation: Continuation? = null,
+    val parked: Boolean = false,
+    val pending: PendingPlayback? = null,
+    val completedInstance: String? = null,
+) {
+    fun enqueue(action: QueueAction, next: Boolean, id: String = uuid()): PlaybackQueue {
+        if (entries.any { it.id == id }) return this
+        require(entries.size < MAX_ENTRIES) { "Queue is full" }
+        val item = ExplicitEntry(id, action)
+        return edit(if (next) listOf(item) + entries else entries + item)
+    }
+
+    fun remove(id: String) = edit(entries.filterNot { it.id == id })
+
+    fun move(id: String, before: String?): PlaybackQueue {
+        val item = entries.firstOrNull { it.id == id } ?: return this
+        if (before == id) return this
+        val reordered = entries.filterNot { it.id == id }.toMutableList()
+        val index = if (before == null) reordered.size else reordered.indexOfFirst { it.id == before }
+        if (index < 0) return this
+        reordered.add(index, item)
+        return edit(reordered)
+    }
+
+    fun clear() = edit(emptyList())
+
+    private fun edit(items: List<ExplicitEntry>): PlaybackQueue {
+        if (items == entries) return this
+        val reservation = pending?.takeUnless { it.entryId != null && it.entryId != items.firstOrNull()?.id }
+        return copy(entries = items, pending = reservation, revision = revision + 1, queueRevision = queueRevision + 1)
+    }
+
+    fun playNow(action: QueueAction, token: String = uuid()) =
+        copy(pending = PendingPlayback(token, LaunchOrigin.MANUAL, action), revision = revision + 1)
+
+    fun startQueue(token: String = uuid()): PlaybackQueue {
+        val head = entries.firstOrNull() ?: return this
+        return copy(pending = PendingPlayback(token, LaunchOrigin.EXPLICIT, head.action, head.id, resumeQueue = true),
+            revision = revision + 1)
+    }
+
+    fun advance(instance: String, allowGenerator: Boolean, token: String = uuid()): PlaybackQueue {
+        if (current?.instance != instance || completedInstance == instance || pending != null) return this
+        val entry = if (parked) null else entries.firstOrNull()
+        val generator = continuation
+        val launch = when {
+            entry != null -> PendingPlayback(token, LaunchOrigin.EXPLICIT, entry.action, entry.id)
+            allowGenerator && generator?.next != null ->
+                PendingPlayback(token, LaunchOrigin.GENERATED, generator.action.copy(media = generator.next))
+            else -> null
+        }
+        return copy(pending = launch, completedInstance = instance, revision = revision + 1)
+    }
+
+    /** A first-frame callback must echo the reservation issued before navigation. */
+    fun started(token: String, actual: QueueMedia, next: QueueMedia? = null): PlaybackQueue {
+        val launch = pending?.takeIf { it.token == token && !it.failed } ?: return this
+        if (launch.action.mode == QueueMode.ITEM && !launch.action.media.sameSelection(actual)) return this
+        if (launch.entryId != null && entries.firstOrNull()?.id != launch.entryId) return this
+        val context = when {
+            launch.origin == LaunchOrigin.GENERATED -> continuation?.copy(anchor = actual, next = next)
+            launch.origin == LaunchOrigin.EXPLICIT && launch.action.mode == QueueMode.ITEM -> continuation
+            launch.action.mode != QueueMode.ITEM -> Continuation(token, launch.action, actual, next)
+            actual.episode != null -> Continuation(token, launch.action.copy(mode = QueueMode.SEQUENCE), actual, next)
+            else -> null
+        }
+        return copy(current = PlayingItem(token, actual, launch.entryId), continuation = context,
+            entries = if (launch.entryId != null) entries.drop(1) else entries,
+            queueRevision = queueRevision + if (launch.entryId != null) 1 else 0,
+            parked = parked && !launch.resumeQueue, pending = null, completedInstance = null, revision = revision + 1)
+    }
+
+    fun checkpoint(instance: String, next: QueueMedia?): PlaybackQueue {
+        val ctx = continuation ?: return this
+        if (current?.instance != instance || !ctx.anchor.sameSelection(current.media) || ctx.next == next) return this
+        return copy(continuation = ctx.copy(next = next), revision = revision + 1)
+    }
+
+    fun failed(token: String): PlaybackQueue = pending?.takeIf { it.token == token && !it.failed }?.let {
+        copy(pending = it.copy(failed = true), revision = revision + 1)
+    } ?: this
+
+    fun cancel(token: String) = if (pending?.token == token) copy(pending = null, revision = revision + 1) else this
+
+    fun stop() = copy(current = null, continuation = null, parked = entries.isNotEmpty(), pending = null,
+        completedInstance = null, revision = revision + 1)
+
+    fun recover() = copy(current = null, pending = null, completedInstance = null,
+        parked = parked || entries.isNotEmpty(), revision = revision + 1)
+
+    companion object {
+        const val MAX_ENTRIES = 500
+        fun uuid(): String = UUID.randomUUID().toString()
+    }
+}
+

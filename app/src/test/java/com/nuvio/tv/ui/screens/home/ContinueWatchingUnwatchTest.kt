@@ -101,7 +101,7 @@ class ContinueWatchingUnwatchTest {
         val resolved = resolve(removed, p(4))
         val output = applyHomeShuffle(HomeUiState(continueWatchingItems = resolved.nextUp.map { it.homeCard() }),
             EpisodeShuffleProfile(1, true, mapOf("show" to EpisodeShuffleSettings(true, false))),
-            mapOf("show" to (1..4).map { 1 to it }.toSet()), EpisodeShuffle(), 1,
+            mapOf("show" to (1..4).map { 1 to it }.toSet()), EpisodeShuffle(),
             ContinueWatchingSortMode.SPLIT_UPCOMING, emptyList()) { _, _ ->
                 videos.take(5).map { Video(it.id, it.title!!, it.released, null, season = it.season, episode = it.episode, overview = null) }
             }

@@ -128,7 +128,7 @@ class ShuffleHomeRefreshTest {
         homeActive.value = false
         runCurrent()
         native.value = snapshot.copy(selectedItemId = "on-demand")
-        refresh.update { it.copy(visit = 2) }
+        refresh.update { it.copy(metadata = it.metadata + 1) }
         minute()
         assertEquals("on-demand", home.value.selectedItemId)
         assertEquals(before.continueWatchingItems.map { it.contentId() }, home.value.continueWatchingItems.map { it.contentId() })
@@ -217,7 +217,7 @@ class ShuffleHomeRefreshTest {
         val home = home()
         assertEquals(id, home.onlyCard().contentId())
         minute()
-        refresh.update { it.copy(visit = 2) }
+        refresh.update { it.copy(metadata = it.metadata + 1) }
         runCurrent()
         assertEquals(id, home.onlyCard().contentId())
     }
@@ -505,7 +505,7 @@ class ShuffleHomeRefreshTest {
         assertEquals(id, home.onlyCard().contentId())
         minute()
         cache[key] = summary(video.copy(available = false))
-        refresh.update { it.copy(visit = 2) }
+        refresh.update { it.copy(metadata = it.metadata + 1) }
         runCurrent()
         assertEquals(card.info.videoId, (home.onlyCard() as ContinueWatchingItem.NextUp).info.videoId)
         assertFalse(home.onlyCard().shufflePlayback)
@@ -518,7 +518,7 @@ class ShuffleHomeRefreshTest {
         minute()
         val split = video.copy(episodeIdentity = video.episodeIdentity!!.copy(canonicalEpisodeIds = listOf(11L, 12L)))
         cache[key] = summary(split)
-        refresh.update { it.copy(visit = 2) }
+        refresh.update { it.copy(metadata = it.metadata + 1) }
         runCurrent()
         val next = home.onlyCard() as ContinueWatchingItem.NextUp
         assertEquals(11L, next.info.tvdbEpisodeId)

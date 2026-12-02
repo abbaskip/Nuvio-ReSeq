@@ -113,7 +113,6 @@ fun HomeScreen(
             if (event == Lifecycle.Event.ON_START) viewModel.setHomeContentActive(true)
             if (event == Lifecycle.Event.ON_STOP) viewModel.setHomeContentActive(false)
             if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.beginShuffleHomeVisit()
                 viewModel.refreshHomeCatalogsIfStale()
             }
         }

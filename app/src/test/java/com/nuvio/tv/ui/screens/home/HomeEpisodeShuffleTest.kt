@@ -64,16 +64,19 @@ class HomeEpisodeShuffleTest {
     }
 
     @Test
-    fun `home emissions preserve selection and a new visit advances it`() {
+    fun `returning Home preserves selection until the show has new watch activity`() {
         val first = project().continueWatchingItems.single()
-        repeat(20) { assertEquals(first, project().continueWatchingItems.single()) }
-        assertNotEquals(first, project(visit = 2).continueWatchingItems.single())
+        repeat(20) { assertEquals(first, project(state.copy()).continueWatchingItems.single()) }
+        val later = upcoming.copy(info = upcoming.info.copy(lastWatched = 200))
+        assertNotEquals((first as ContinueWatchingItem.NextUp).info.videoId,
+            (project(HomeUiState(upcomingItems = listOf(later))).continueWatchingItems.single() as ContinueWatchingItem.NextUp).info.videoId)
     }
 
     @Test
     fun `focus identity follows the show across random targets and resume`() {
         val first = project().continueWatchingItems.single()
-        val second = project(visit = 2).continueWatchingItems.single()
+        val later = upcoming.copy(info = upcoming.info.copy(lastWatched = 200))
+        val second = project(HomeUiState(upcomingItems = listOf(later))).continueWatchingItems.single()
         val resume = ContinueWatchingItem.InProgress(progress(), shufflePlayback = true)
         assertEquals(first.shuffleFocusKey, second.shuffleFocusKey)
         assertEquals(first.shuffleFocusKey, resume.shuffleFocusKey)
@@ -183,10 +186,9 @@ class HomeEpisodeShuffleTest {
         input: HomeUiState = state,
         profile: EpisodeShuffleProfile = this.profile,
         watched: Map<String, Set<Pair<Int, Int>>> = emptyMap(),
-        visit: Long = 1,
         catalogue: List<Video>? = videos,
         finished: List<ContinueWatchingItem.NextUp> = emptyList()
-    ) = applyHomeShuffle(input, profile, watched, shuffle, visit, ContinueWatchingSortMode.SPLIT_UPCOMING, finished) { _, _ -> catalogue }
+    ) = applyHomeShuffle(input, profile, watched, shuffle, ContinueWatchingSortMode.SPLIT_UPCOMING, finished) { _, _ -> catalogue }
 
     private fun progress() = WatchProgress("show", "series", "Show", null, null, null,
         "show:1:3", 1, 3, "Episode 3", 34000, 100000, 100, progressPercent = 34f)

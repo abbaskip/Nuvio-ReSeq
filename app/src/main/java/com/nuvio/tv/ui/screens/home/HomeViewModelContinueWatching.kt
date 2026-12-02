@@ -1762,6 +1762,9 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress, onMiss
     val furthest = !seed.isReplayAnchor && layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
     // A native seed can arrive before its selected-order history. Once the seed has
     // an identity, the surviving canonical history can also prove that watch was undone.
+    // MDBList already supplies a snapshot of completed tracker history. As on TV,
+    // use its latest verified episode even if a separate seed has a later timestamp.
+    val trackerHistory = seed.trackingProviderId == "mdblist" && seed.source == WatchProgress.SOURCE_REMOTE_HISTORY
     val requireCurrentWatch = seed.confirmedProviderReplay || (!furthest && seed.tvdbContext == null)
     val (history, resolved) = withTimeoutOrNull(CW_SELECTED_ORDER_TIMEOUT_MS) {
         watchProgressRepository.getAllEpisodeProgress(seed.contentId).map { snapshot ->
@@ -1770,7 +1773,10 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress, onMiss
                     ?.takeIf { (it.displaySeason ?: 0) > 0 }?.let { it to entry }
             }
         }.firstOrNull { (_, candidates) ->
-            val ready = candidates.isNotEmpty() && (!requireCurrentWatch || candidates.any { it.second.lastWatched >= seed.lastWatched })
+            val ready = candidates.isNotEmpty() && (!requireCurrentWatch || candidates.any { (_, watch) ->
+                watch.lastWatched >= seed.lastWatched || trackerHistory && !seed.confirmedProviderReplay &&
+                    (seed.tvdbContentIds.isEmpty() || watch.tvdbContentIds.any(seed.tvdbContentIds::contains))
+            })
             if (!ready) onMissingHistory()
             ready
         }

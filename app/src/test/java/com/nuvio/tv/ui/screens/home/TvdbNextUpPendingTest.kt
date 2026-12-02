@@ -38,6 +38,14 @@ class TvdbNextUpPendingTest {
         assertEquals("Firefly", vm.selectedOrderSeed(seed)!!.progress.name)
     }
 
+    @Test fun `MDBList Home can use verified completed history when the separate seed is newer`() = runTest {
+        val video = effective.videos.single { it.title == "Shindig" }
+        val latest = seed.copy(lastWatched = 200, trackingProviderId = "mdblist", source = WatchProgress.SOURCE_REMOTE_HISTORY)
+        val completed = latest.copy(lastWatched = 170, tvdbContext = video.tvdbPlaybackContext())
+        every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(mapOf((1 to 4) to completed))
+        assertEquals(video.tvdbPlaybackContext(), vm.selectedOrderSeed(latest)?.progress?.tvdbContext)
+    }
+
     @Test fun `pending canonical history is awaited and verified identity supplies the selected-order seed`() = runTest {
         val video = effective.videos.single { it.title == "Shindig" }
         val verified = seed.copy(videoId = video.id, season = video.season, episode = video.episode,

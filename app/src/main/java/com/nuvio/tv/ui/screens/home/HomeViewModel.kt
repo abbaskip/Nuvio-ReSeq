@@ -157,10 +157,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun beginShuffleHomeVisit() {
-        shuffleHomeRefresh.update { it.copy(visit = it.visit + 1) }
-    }
-
     internal val _modernHomePresentation = MutableStateFlow(ModernHomePresentationState())
     val modernHomePresentation: StateFlow<ModernHomePresentationState> = _modernHomePresentation.asStateFlow()
 

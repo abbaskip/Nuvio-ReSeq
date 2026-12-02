@@ -228,7 +228,8 @@ class DiscoveryRepository internal constructor(
                 fun normalized(title: String) = title.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim()
                 val expected = normalized(name)
                 response.results.orEmpty().mapNotNull { row ->
-                    if (listOfNotNull(row.title, row.originalTitle, row.name, row.originalName).none { normalized(it) == expected }) return@mapNotNull null
+                    val titles = listOfNotNull(row.title, row.originalTitle, row.name, row.originalName)
+                    if (titles.none { normalized(it) == expected || normalized(it.substringBefore(':')) == expected }) return@mapNotNull null
                     val genres = row.genreIds.orEmpty()
                     if (query.genres.isNotEmpty() && (if (query.matchAllGenres) !genres.containsAll(query.genres) else genres.none { it in query.genres }) ||
                         genres.any { it in query.excludedGenres }) return@mapNotNull null

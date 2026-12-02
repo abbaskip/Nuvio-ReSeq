@@ -8,9 +8,10 @@ For example, **90s Christmas movies** selects the Christmas keyword and release 
 
 ## Flick Pick
 
-Choose **Discover → Pick for my mood** to search the movie catalog. Speak or type a request such as **90s Christmas movies**. The request sets the search filters for this pick. The current profile's watched history and selected age limit also apply. ReSeq checks up to five pages of filtered catalog results for up to 24 eligible movies, then asks Gemini to rank those movies. The match reason appears above a card with the cover, title, release information and synopsis. Choose **Play** or **Another pick**.
+Choose **Discover → Pick for my mood** and describe the film you want. Gemini suggests named films with their release years and reasons. ReSeq looks them up in TMDB, applies the active watched and age rules, and draws a random film from the verified matches. **Back to list** reveals the matching movie cards in the results pane.
 
-In **From a list**, choose a movie list and **Pick for my mood**. ReSeq samples up to 24 candidates. For an addon or collection it reads at most two source pages. It checks watched identifiers and the selected regional age limit before submitting candidates. Gemini receives the question, titles, release information, genres and brief descriptions with temporary numeric indices. ReSeq discards indices outside the sample and duplicate answers. Another pick advances through the in-memory results. Playback uses the selected item's original identity.
+In **From a list**, Gemini considers every eligible movie in the selected list and recommends the closest fit with a reason. Large lists are compared in groups and the finalists ranked again. The active watched and age rules also apply when playing a result.
+
 
 ## Catalog TV Mix
 
@@ -20,4 +21,4 @@ The active TV Mix coordinator holds this collection for one profile and one sess
 
 ## Gemini key and costs
 
-Settings > Content Discovery and Sports Hub use the same protected profile credential and its existing backup identity. Catalog mood picks can make a request to interpret the search and another to rank eligible movies. If ranking yields no matches, Gemini can suggest titles for catalog verification. Straightforward holiday-and-decade requests resolve their search filters locally. Advanced Discover can also request title suggestions when catalog keywords return few matches. List picks and TV Mix refinement use a single ranking request. Browsing, paginating, playing an episode and advancing through already-ranked movies incur no Gemini requests. A missing key opens key setup. A failed request leaves the manual controls available. Existing optional Sports operations retain their own usage and backoff rules.
+Settings > Content Discovery and Sports Hub use the same protected profile credential and its existing backup identity. Catalog mood picks request suggestions once. List picks may use multiple Gemini requests to compare every eligible movie. Browsing, paginating, playing an episode and advancing through already-ranked movies incur no Gemini requests. A missing key opens key setup. A failed request leaves the manual controls available. Existing optional Sports operations retain their own usage and backoff rules.

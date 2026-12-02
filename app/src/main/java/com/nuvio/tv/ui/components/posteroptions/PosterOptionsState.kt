@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components.posteroptions
 
+import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
+
 import androidx.compose.runtime.Immutable
 import com.nuvio.tv.domain.model.LibraryListTab
 import com.nuvio.tv.domain.model.LibrarySourceMode
@@ -9,6 +11,7 @@ import com.nuvio.tv.core.tracking.TrackingMembershipRemovalConfirmation
 @Immutable
 data class PosterOptionsState(
     val target: MetaPreview? = null,
+    val catalogMixSource: CatalogMixSource? = null,
     /** The original item ID before canonicalization (e.g. "tmdb:123"). Used for optimistic badge updates. */
     val originalItemId: String? = null,
     val addonBaseUrl: String = "",

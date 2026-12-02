@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.collection
 
+import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
+
 import androidx.compose.ui.semantics.clearAndSetSemantics
 
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -108,6 +110,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun FolderDetailScreen(
     viewModel: FolderDetailViewModel = hiltViewModel(),
+    onCatalogMix: ((String, List<MetaPreview>) -> Unit)? = null,
     onNavigateToDetail: (String, String, String) -> Unit,
     onBack: () -> Unit
 ) {
@@ -175,8 +178,8 @@ fun FolderDetailScreen(
             },
             onItemFocus = viewModel::onItemFocused,
             onPreloadAdjacentItem = viewModel::preloadAdjacentItem,
-            onCatalogItemLongPress = { item, addonBaseUrl ->
-                viewModel.posterOptions.show(item, addonBaseUrl)
+            onCatalogItemLongPress = { item, addonBaseUrl, source ->
+                viewModel.posterOptions.show(item, addonBaseUrl, source)
             },
             trailerPreviewUrls = trailerPreviewUrls,
             trailerPreviewAudioUrls = trailerPreviewAudioUrls,
@@ -207,8 +210,8 @@ fun FolderDetailScreen(
                             focusedItemKey = focusedItemKey
                         )
                     },
-                    onItemLongPress = { item, addonBaseUrl ->
-                        viewModel.posterOptions.show(item, addonBaseUrl)
+                    onItemLongPress = { item, addonBaseUrl, source ->
+                        viewModel.posterOptions.show(item, addonBaseUrl, source)
                     }
                 )
                 FolderViewMode.ROWS -> {
@@ -223,8 +226,8 @@ fun FolderDetailScreen(
                             viewModel.saveRowsFocusState(vi, vo, rk, ikm, m, ma, ri, ii)
                         },
                         onItemFocus = viewModel::onItemFocused,
-                        onItemLongPress = { item, addonBaseUrl ->
-                            viewModel.posterOptions.show(item, addonBaseUrl)
+                        onItemLongPress = { item, addonBaseUrl, source ->
+                            viewModel.posterOptions.show(item, addonBaseUrl, source)
                         }
                     )
                 }
@@ -237,6 +240,7 @@ fun FolderDetailScreen(
     com.nuvio.tv.ui.components.posteroptions.PosterOptionsHost(
         state = posterOptionsState,
         controller = viewModel.posterOptions,
+        onCatalogMix = onCatalogMix,
         onNavigateToDetail = { id, type, addonBaseUrl ->
             onNavigateToDetail(id, type, addonBaseUrl)
         }
@@ -298,7 +302,7 @@ private fun TabbedGridContent(
     onSaveFocusState: (Int, Int, String?) -> Unit,
     onLoadMore: () -> Unit = {},
     isItemWatched: (MetaPreview) -> Boolean = { false },
-    onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> }
+    onItemLongPress: (MetaPreview, String, CatalogMixSource?) -> Unit = { _, _, _ -> }
 ) {
     val tabFocusRequesters = remember(uiState.tabs.size) { uiState.tabs.indices.map { FocusRequester() } }
     var gridHasFocus by remember { mutableStateOf(false) }
@@ -554,7 +558,7 @@ private fun TabbedGridContent(
                         },
                         onLongPress = {
                             lastFocusedItemKey = itemKey
-                            onItemLongPress(item, currentTab.catalogRow.addonBaseUrl)
+                            onItemLongPress(item, currentTab.catalogRow.addonBaseUrl, CatalogMixSource(currentTab.catalogRow))
                         }
                     )
                 }
@@ -628,7 +632,7 @@ private fun RowsContent(
     onSaveFocusState: (Int, Int, String?, Map<String, String>, Map<String, Int>, Map<String, String>, Int, Int) -> Unit,
     isItemWatched: (MetaPreview) -> Boolean = { false },
     onItemFocus: (MetaPreview) -> Unit = {},
-    onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
+    onItemLongPress: (MetaPreview, String, CatalogMixSource?) -> Unit = { _, _, _ -> },
     posterCardStyle: PosterCardStyle = PosterCardDefaults.Style,
     focusedPosterBackdropExpandEnabled: Boolean = false,
     focusedPosterBackdropExpandDelaySeconds: Int = 3,
@@ -876,7 +880,7 @@ private fun RowsContent(
                         CatalogRowSection(
                             catalogRow = catalogRow,
                             onItemClick = onNavigateToDetail,
-                            onItemLongPress = onItemLongPress,
+                            onItemLongPress = { item, addon -> onItemLongPress(item, addon, CatalogMixSource(catalogRow)) },
                             posterCardStyle = posterCardStyle,
                             focusedPosterBackdropExpandEnabled = focusedPosterBackdropExpandEnabled,
                             focusedPosterBackdropExpandDelaySeconds = focusedPosterBackdropExpandDelaySeconds,
@@ -938,7 +942,7 @@ private fun FollowLayoutContent(
     onSaveTabFocusState: (Int, Int, String?) -> Unit = { _, _, _ -> },
     onItemFocus: (MetaPreview) -> Unit = {},
     onPreloadAdjacentItem: (MetaPreview) -> Unit = {},
-    onCatalogItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
+    onCatalogItemLongPress: (MetaPreview, String, CatalogMixSource?) -> Unit = { _, _, _ -> },
     trailerPreviewUrls: Map<String, String> = emptyMap(),
     trailerPreviewAudioUrls: Map<String, String> = emptyMap(),
     onRequestTrailerPreview: (String, String, String?, String) -> Unit = { _, _, _, _ -> },

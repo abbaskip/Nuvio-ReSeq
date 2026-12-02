@@ -851,7 +851,7 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
                                     addonBaseUrl = row.addonBaseUrl,
                                     catalogId = row.catalogId,
                                     catalogName = row.catalogName,
-                                    addonId = row.addonId
+                                    addonId = row.addonId, catalogType = row.apiType
                                 ))
                             }
                             if (showSeeAll) {

@@ -27,12 +27,14 @@ import com.google.android.gms.cast.MediaTrack
     val native = LocalDestinationRouting.current?.controller
     val attached = native?.attached?.collectAsStateWithLifecycle()?.value
     PlayerIcon("Connect", if (state.device == null && attached == null) Icons.Default.Cast else Icons.Default.CastConnected) { picker = true }
+    LaunchedEffect(attached?.session) { if (attached != null) picker = false }
     if (!picker) return
     DisposableEffect(native) { native?.discover(); onDispose { native?.stopDiscovery() } }
-    TouchSheet({ picker = false }) {
+    TouchSheet({ picker = false; if (native?.attached?.value == null) native?.disconnect() }) {
         SectionTitle("Connect")
-        if (native == null || !native.enrollment.available()) {
-            Label("ReSeq TV control is unavailable for this account service. Google Cast uses a separate receiver.")
+        val eligible = native?.enrollment?.eligibility?.collectAsStateWithLifecycle()?.value
+        if (native == null || eligible == null) {
+            Label("Sign in and open the same unlocked Nuvio profile on both devices.")
         } else {
             var manual by remember { mutableStateOf(false) }
             var address by remember { mutableStateOf("") }
@@ -43,7 +45,7 @@ import com.google.android.gms.cast.MediaTrack
                     label = { Text("Address shown on the TV") }, singleLine = true)
                 if (invalid) Label("Enter the address and port shown on a TV on this network.")
                 Action("Connect to address") {
-                    if (native.attachAddress(address.trim())) picker = false else invalid = true
+                    invalid = !native.attachAddress(address.trim())
                 }
             }
             val devices by native.devices.collectAsStateWithLifecycle()

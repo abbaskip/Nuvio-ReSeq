@@ -28,8 +28,8 @@ class NativeTlsDeviceTest {
             val contexts = aliases.mapIndexed { i, alias ->
                 val key = store.getKey(alias, null) as PrivateKey
                 assertNull(key.encoded)
-                val proof = VerifiedDirectory(issuer, "fixture-account", profile, prints[i], prints.toSet(), prints.toSet(), 1, 1000, true)
-                ConnectKeys.mutualTls(alias, certs[i], key, { proof }, { 2L })
+                val proof = ConnectIdentity(issuer, "fixture-account", profile, prints[i], prints.toSet())
+                ConnectKeys.pairingTls(alias, certs[i], key) { proof }
             }
             (contexts[0].serverSocketFactory.createServerSocket(0, 1, InetAddress.getLoopbackAddress()) as SSLServerSocket).use { receiver ->
                 receiver.needClientAuth = true

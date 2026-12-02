@@ -14,52 +14,52 @@ import javax.inject.Singleton
 class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val context: Context,
     internal val enrollment: ConnectEnrollment, private val queues: PlaybackQueueRepository, private val player: QueuePlayerTransport) {
     @Volatile internal var tuneChannel: ((String) -> Boolean)? = null
-    private var foreground = false
-    private var enabled = false
     private var work: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val status = MutableStateFlow("Native TV control is unavailable for this account service.")
+    private val status = MutableStateFlow("Sign in and open an unlocked profile to pair a phone.")
     val message = status.asStateFlow()
     internal val address = MutableStateFlow<String?>(null)
+
     @Synchronized fun foreground(value: Boolean) {
-        foreground = value
-        if (!value) { work?.cancel(); enrollment.deny() } else if (enabled) enable()
-    }
-    @Synchronized fun enable() {
-        if (!foreground || !enrollment.available() || work?.isActive == true) return
-        enabled = true
-        work = scope.launch {
-            var server: NativeReceiver? = null
-            try {
-                check(enrollment.refresh(enroll = true))
-                val owner = requireNotNull(queues.owner())
-                fun read() = requireNotNull(queues.state.value?.takeIf { it.owner == owner }?.queue)
-                val destination = ConnectDestination(::read, { change ->
-                    runBlocking { requireNotNull(queues.update(owner, change)) }
-                }, enrollment::current, SystemClock::elapsedRealtime, object : RemotePlayer by player.controls {
-                    override fun tune(channel: String) = tuneChannel?.invoke(channel) == true
-                }, enrollment::requestApproval)
-                server = requireNotNull(NativeReceiver.foreground(context, android.os.Build.MODEL, enrollment::current, destination))
-                address.value = server.address
-                status.value = "Available to approved phones while ReSeq is open."
-                coroutineScope {
-                    launch {
-                        while (isActive) {
-                            delay(12 * 60_000L)
-                            check(enrollment.refresh(enroll = false))
-                            server.publish()
-                        }
-                    }
-                    launch { player.changes.collect { server.publish() } }
-                    queues.state.collect { scoped ->
-                        check(scoped?.owner == owner && enrollment.current() != null)
-                        server.publish()
-                    }
+        work?.cancel()
+        enrollment.deny()
+        work = if (value) scope.launch {
+            enrollment.eligibility.collectLatest { owner ->
+                if (owner == null) {
+                    status.value = "Sign in and open an unlocked profile to pair a phone."
+                    return@collectLatest
                 }
-            } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { status.value = "Device verification is unavailable. Check your account and open ReSeq again." }
-            finally { server?.close(); address.value = null }
-        }
+                while (isActive) {
+                    try { serve(owner) }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { status.value = "Waiting for a local Wi-Fi or Ethernet connection." }
+                    delay(3_000)
+                }
+            }
+        } else null
     }
-    @Synchronized fun disable() { enabled = false; work?.cancel(); status.value = "TV control is turned off." }
+
+    private suspend fun serve(owner: QueueScope) {
+        check(enrollment.refresh() && queues.owner() == owner)
+        fun read() = requireNotNull(queues.state.value?.takeIf { it.owner == owner }?.queue)
+        val destination = ConnectDestination(::read, { change ->
+            runBlocking { requireNotNull(queues.update(owner, change)) }
+        }, enrollment::current, SystemClock::elapsedRealtime, object : RemotePlayer by player.controls {
+            override fun tune(channel: String) = tuneChannel?.invoke(channel) == true
+        })
+        val server = requireNotNull(NativeReceiver.foreground(context, android.os.Build.MODEL, enrollment, destination))
+        val endpoint = server.address
+        address.value = endpoint
+        status.value = "Ready. Select this TV from the Connect icon on your phone."
+        try {
+            coroutineScope {
+                launch { player.changes.collect { server.publish() } }
+                launch { queues.state.collect { if (it?.owner == owner) server.publish() } }
+                while (isActive) {
+                    delay(3_000)
+                    check(server.available() && enrollment.current() != null)
+                }
+            }
+        } finally { server.close(); address.compareAndSet(endpoint, null) }
+    }
 }

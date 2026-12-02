@@ -19,13 +19,18 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class ConnectViewModel @Inject constructor(val receiver: ConnectReceiverOwner, val controller: ConnectController,
+class ConnectViewModel @Inject constructor(val profiles: com.nuvio.tv.core.profile.ProfileManager, val receiver: ConnectReceiverOwner, val controller: ConnectController,
     val player: com.nuvio.tv.ui.screens.player.QueuePlayerTransport) : ViewModel()
 
 @Composable
 internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewModel = hiltViewModel()) {
     val receiver = vm.receiver
-    if (!receiver.enrollment.available()) return
+    val profile by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
+    DisposableEffect(profile, receiver) {
+        receiver.enrollment.enter(profile)
+        onDispose { receiver.enrollment.leave(profile) }
+    }
+    ConnectPairDialog(receiver.enrollment, "phone")
     val live: LiveTvViewModel = hiltViewModel()
     LifecycleResumeEffect(receiver, live) {
         val handler = Handler(Looper.getMainLooper())
@@ -57,37 +62,32 @@ internal fun LiveConnectControls(key: String?, name: String?, playing: Boolean, 
 }
 
 @Composable
+internal fun ConnectPairDialog(enrollment: ConnectEnrollment, device: String) {
+    val request by enrollment.approvalRequest.collectAsStateWithLifecycle()
+    val prompt = request ?: return
+    AlertDialog(onDismissRequest = { enrollment.decide(prompt, false) },
+        title = { Text("Pair with this $device?") },
+        text = { androidx.compose.foundation.layout.Column {
+            Text("Check that both screens show this code.")
+            Text(prompt.code, style = MaterialTheme.typography.headlineMedium)
+        } },
+        confirmButton = { TextButton(onClick = { enrollment.decide(prompt, true) }) { Text("Codes match · Pair") } },
+        dismissButton = { TextButton(onClick = { enrollment.decide(prompt, false) }) { Text("Cancel") } })
+}
+
+@Composable
 internal fun TvConnectButton(vm: ConnectViewModel = hiltViewModel()) {
     var open by remember { mutableStateOf(false) }
     val receiver = vm.receiver
-    val enrollment = receiver.enrollment
-    val pending by enrollment.approvalRequest.collectAsStateWithLifecycle()
     val message by receiver.message.collectAsStateWithLifecycle()
     val address by receiver.address.collectAsStateWithLifecycle()
-    var showAddress by remember(open) { mutableStateOf(false) }
-    LaunchedEffect(showAddress) { if (showAddress) { kotlinx.coroutines.delay(120_000); showAddress = false } }
     val scope = rememberCoroutineScope()
-    Button(onClick = { open = true }) { Text(if (pending == null) "Connect" else "Connect · approval requested") }
+    Button(onClick = { open = true }) { Text("Connect") }
     if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text("ReSeq Connect") },
         text = { androidx.compose.foundation.layout.Column {
-            if (pending == null && address != null) {
-                TextButton(onClick = { showAddress = !showAddress }) { Text(if (showAddress) "Hide TV address" else "Show TV address") }
-                if (showAddress) address?.let { value ->
-                    Text(value)
-                    val qr = remember(value) { com.nuvio.tv.core.qr.QrCodeGenerator.generate(value, 180, margin = 2) }
-                    androidx.compose.foundation.Image(qr.asImageBitmap(), "TV address")
-                }
-            }
-            Text(pending?.let { "Approve the phone with key " + it.chunked(8).joinToString(" ") + " for this profile?" } ?: message) } },
-        confirmButton = {
-            if (pending != null) TextButton(onClick = { pending?.let { key -> scope.launch { enrollment.approve(key) } } }) { Text("Approve phone") }
-            else if (enrollment.available()) TextButton(onClick = receiver::enable) { Text("Enable on this TV") }
-        },
-        dismissButton = {
-            if (pending != null) TextButton(onClick = enrollment::deny) { Text("Deny") }
-            else {
-                if (enrollment.available()) TextButton(onClick = { receiver.disable(); scope.launch { enrollment.forget() } }) { Text("Forget devices") }
-                TextButton(onClick = { open = false }) { Text("Close") }
-            }
-        })
+            Text(message)
+            address?.let { Text("TV address"); Text(it) }
+        } },
+        confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
+        dismissButton = { TextButton(onClick = { scope.launch { receiver.enrollment.forget() }; open = false }) { Text("Forget paired devices") } })
 }

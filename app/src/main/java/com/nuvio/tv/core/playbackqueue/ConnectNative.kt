@@ -5,7 +5,6 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import kotlinx.serialization.Serializable
 import java.io.Closeable
 import java.net.InetSocketAddress
 import java.security.KeyPairGenerator
@@ -21,12 +20,6 @@ import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.*
-
-/** This list only gains an issuer after its live roster/metadata and profile contracts pass qualification. */
-internal object ConnectDeployments {
-    private val verifiedIssuers = emptySet<String>()
-    fun qualified(issuer: String) = issuer in verifiedIssuers
-}
 
 internal object ConnectKeys {
     private const val TLS_KEY_PREFIX = "reseq-connect-v2-"
@@ -60,16 +53,17 @@ internal object ConnectKeys {
     fun fingerprint(cert: X509Certificate) = MessageDigest.getInstance("SHA-256").digest(cert.publicKey.encoded)
         .joinToString("") { "%02x".format(it) }
 
-    fun tls(directory: () -> VerifiedDirectory?, clock: () -> Long): SSLContext {
+    fun pairingTls(directory: () -> ConnectIdentity?): SSLContext {
         val initial = requireNotNull(directory())
         val localAlias = alias(initial.issuer, initial.subject, initial.profile)
         val cert = localCertificate(localAlias)
         val key = store().getKey(localAlias, null) as PrivateKey
-        return mutualTls(localAlias, cert, key, directory, clock)
+        return pairingTls(localAlias, cert, key, directory)
     }
 
-    internal fun mutualTls(localAlias: String, cert: X509Certificate, key: PrivateKey,
-        directory: () -> VerifiedDirectory?, clock: () -> Long): SSLContext {
+    internal fun pairingTls(localAlias: String, cert: X509Certificate, key: PrivateKey,
+        directory: () -> ConnectIdentity?): SSLContext {
+        val initialScope = requireNotNull(directory())
         val own = fingerprint(cert)
         val km = object : X509ExtendedKeyManager() {
             override fun getPrivateKey(alias: String?) = key.takeIf { alias == localAlias }
@@ -90,7 +84,9 @@ internal object ConnectKeys {
                 val peer = chain?.singleOrNull() ?: throw CertificateException("Unverified device")
                 peer.checkValidity()
                 val proof = directory() ?: throw CertificateException("Verification unavailable")
-                if (proof.localKey != own || !proof.enrolled(fingerprint(peer), clock())) throw CertificateException("Unverified device")
+                // TLS proves possession here. ConnectPairing authorizes keys before any control traffic.
+                if (!initialScope.sameScope(proof) || proof.localKey != own || peer.publicKey.algorithm != "EC" ||
+                    fingerprint(peer) == own) throw CertificateException("Ineligible pairing key")
             }
             override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = check(chain)
             override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = check(chain)
@@ -99,14 +95,13 @@ internal object ConnectKeys {
     }
 }
 
-@Serializable
-internal data class Hello(val major: Int, val nonce: String)
-
 /** Foreground owner closes this registration, listener and all clients together. */
 internal class NativeReceiver private constructor(
     private val nsd: NsdManager, private val socket: SSLServerSocket, private val destination: ConnectDestination, private val lan: ConnectLan,
+    private val enrollment: ConnectEnrollment, private val appContext: Context,
 ) : Closeable {
     val address: String get() = lan.displayAddress(socket.localPort)
+    fun available() = !closed.get() && lan.network == ConnectLan.current(appContext)?.network
     private val observers = ConcurrentHashMap<String, () -> Unit>()
     fun publish() { observers.values.forEach { it() } }
     private val peers = ConcurrentHashMap.newKeySet<SSLSocket>()
@@ -130,7 +125,7 @@ internal class NativeReceiver private constructor(
             serviceName = name.filterNot(Char::isISOControl).take(32).ifEmpty { "ReSeq TV" }
             serviceType = SERVICE
             port = socket.localPort
-            setAttribute("v", "1")
+            setAttribute("v", CONNECT_MAJOR.toString())
         }, NsdManager.PROTOCOL_DNS_SD, advert)
         workers.execute {
             try {
@@ -154,9 +149,12 @@ internal class NativeReceiver private constructor(
         val fingerprint = ConnectKeys.fingerprint(peer.session.peerCertificates.single() as X509Certificate)
         val input = peer.inputStream
         val output = peer.outputStream
-        val hello = ConnectFrames.json.decodeFromString<Hello>(ConnectFrames.read(input))
-        require(runCatching { java.util.UUID.fromString(hello.nonce).toString() }.getOrNull() == hello.nonce)
-        val reply = destination.attach(fingerprint, hello.major)
+        val identity = enrollment.current() ?: return
+        peer.soTimeout = PAIRING_TIMEOUT_MS + 5_000
+        if (!ConnectPairing.receive(input, output, identity, fingerprint,
+                { code -> enrollment.confirm(identity, code) }, { enrollment.remember(identity, fingerprint) })) return
+        if (!identity.sameScope(enrollment.current())) return
+        val reply = destination.attach(fingerprint, CONNECT_MAJOR)
         val session = reply.session
         try {
             fun send(r: RemoteReply) = synchronized(output) {
@@ -204,17 +202,16 @@ internal class NativeReceiver private constructor(
 
     companion object {
         const val SERVICE = "_nuvio-rc._tcp."
-        fun foreground(context: Context, name: String, proof: () -> VerifiedDirectory?, destination: ConnectDestination): NativeReceiver? {
-            val d = proof() ?: return null
-            if (!ConnectDeployments.qualified(d.issuer) || !d.unlocked) return null
+        fun foreground(context: Context, name: String, enrollment: ConnectEnrollment, destination: ConnectDestination): NativeReceiver? {
+            if (enrollment.current() == null) return null
             val lan = ConnectLan.current(context) ?: return null
-            val tls = ConnectKeys.tls(proof, android.os.SystemClock::elapsedRealtime)
+            val tls = ConnectKeys.pairingTls(enrollment::current)
             val server = tls.serverSocketFactory.createServerSocket() as SSLServerSocket
             try {
                 server.enabledProtocols = server.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }.toTypedArray()
                 server.needClientAuth = true
                 server.bind(InetSocketAddress(lan.address, 0), 4)
-                return NativeReceiver(context.getSystemService(NsdManager::class.java), server, destination, lan).also { it.listen(name) }
+                return NativeReceiver(context.getSystemService(NsdManager::class.java), server, destination, lan, enrollment, context).also { it.listen(name) }
             } catch (e: Exception) { server.close(); throw e }
         }
     }

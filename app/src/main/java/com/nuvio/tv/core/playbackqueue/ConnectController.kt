@@ -3,7 +3,6 @@ package com.nuvio.tv.core.playbackqueue
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
-import android.os.SystemClock
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -36,8 +35,14 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
     private var commands: Channel<RemoteCommand>? = null
     private var generation = 0L
 
+    init {
+        scope.launch {
+            enrollment.eligibility.collect { if (it == null || (attached.value != null && enrollment.current() == null)) disconnect() }
+        }
+    }
+
     @Synchronized internal fun discover() {
-        if (!enrollment.available() || discovery != null) return
+        if (discovery != null) return
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(serviceType: String) = Unit
             override fun onDiscoveryStopped(serviceType: String) = Unit
@@ -92,25 +97,23 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
 
     @Synchronized private fun attach(label: String, endpoint: suspend () -> InetSocketAddress) {
         disconnect()
-        if (!enrollment.available()) return
+        if (!enrollment.available()) { status.value = "Sign in and unlock the same profile on both devices."; return }
+        status.value = "Connecting to $label…"
         val expected = generation
         request = scope.launch {
             var pinnedKey: String? = null
-            var previousDirectory: VerifiedDirectory? = null
+            var previousDirectory: ConnectIdentity? = null
             var retries = 0
             while (isActive) {
                 val channel = Channel<RemoteCommand>(16)
                 var transport: SSLSocket? = null
                 try {
-                    check(enrollment.refresh(enroll = pinnedKey == null))
+                    check(enrollment.refresh())
                     val directory = requireNotNull(enrollment.current())
-                    previousDirectory?.let {
-                        check(it.issuer == directory.issuer && it.subject == directory.subject &&
-                            it.profile == directory.profile && it.localKey == directory.localKey)
-                    }
+                    previousDirectory?.let { check(it.sameScope(directory)) }
                     val lan = requireNotNull(ConnectLan.current(context))
                     val address = lan.endpoint(endpoint())
-                    val tls = ConnectKeys.tls(enrollment::current, SystemClock::elapsedRealtime)
+                    val tls = ConnectKeys.pairingTls(enrollment::current)
                     val peer = tls.socketFactory.createSocket() as SSLSocket
                     transport = peer
                     synchronized(this@ConnectController) { check(generation == expected); socket = peer }
@@ -121,16 +124,15 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     peer.startHandshake()
                     val peerKey = ConnectKeys.fingerprint(peer.session.peerCertificates.single() as java.security.cert.X509Certificate)
                     check(pinnedKey == null || pinnedKey == peerKey)
+                    peer.soTimeout = PAIRING_TIMEOUT_MS + 5_000
+                    ConnectPairing.initiate(peer.inputStream, peer.outputStream, directory, peerKey,
+                        { code -> enrollment.confirm(directory, code) }, { enrollment.remember(directory, peerKey) })
                     fun validate() {
-                        check(enrollment.current()?.enrolled(peerKey, SystemClock.elapsedRealtime()) == true)
+                        val current = enrollment.current()
+                        check(directory.sameScope(current) && current?.permits(peerKey) == true)
                     }
                     validate()
-                    ConnectFrames.write(peer.outputStream, ConnectFrames.json.encodeToString(Hello.serializer(), Hello(1, UUID.randomUUID().toString())))
                     val hello = ConnectFrames.json.decodeFromString<RemoteReply>(ConnectFrames.read(peer.inputStream))
-                    if (hello.result == "approval_required") {
-                        status.value = "Approve this phone on the TV, then select the TV again."
-                        return@launch
-                    }
                     check(hello.result == "attached")
                     val id = requireNotNull(hello.session)
                     val snapshot = requireNotNull(hello.snapshot)
@@ -145,11 +147,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     peer.soTimeout = 35_000
                     coroutineScope {
                         launch {
-                            var verifiedAt = SystemClock.elapsedRealtime()
                             while (isActive) {
-                                if (SystemClock.elapsedRealtime() - verifiedAt > 12 * 60_000L) {
-                                    check(enrollment.refresh(enroll = false)); verifiedAt = SystemClock.elapsedRealtime()
-                                }
                                 val poll = if (connection.value?.state?.playback?.playing == true) 2_000L else 10_000L
                                 val c = withTimeoutOrNull(poll) { channel.receive() } ?: command(RemoteOperation.HEARTBEAT) ?: break
                                 validate()
@@ -174,10 +172,10 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     }
                 } catch (e: CancellationException) { throw e }
                 catch (e: Exception) {
-                    val retry = pinnedKey != null && retries < 3 && e is java.io.IOException && e !is javax.net.ssl.SSLException
+                    val retry = pinnedKey != null && retries < 3 && e is java.io.IOException && e !is javax.net.ssl.SSLException && e !is PairingFailure
                     synchronized(this@ConnectController) {
                         if (generation == expected) status.value = if (retry) "Reconnecting to the TV…"
-                            else "Could not verify or reach the TV. Open ReSeq on the TV."
+                            else if (e is PairingFailure) e.message else "Could not reach or verify the TV. Check that ReSeq is open and both devices use the same Wi-Fi."
                     }
                     if (!retry) return@launch
                 } finally {
@@ -205,6 +203,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
     }
 
     @Synchronized fun disconnect() {
+        enrollment.deny()
         generation++
         page.value = null
         connection.value = null

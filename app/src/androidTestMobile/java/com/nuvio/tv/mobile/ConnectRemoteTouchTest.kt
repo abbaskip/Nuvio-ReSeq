@@ -16,10 +16,11 @@ class ConnectRemoteTouchTest {
         val keys = mutableListOf<TvInput>()
         val seeks = mutableListOf<Long>()
         var pauses = 0
+        var skips = 0
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent { MaterialTheme {
                 TvRemotePanel("Living Room Onn Box", RemotePlayback(playing = true, canPause = true, canSeek = true),
-                    { key, phase, id -> keys.add(TvInput(key, phase, id)) }, { seeks.add(it) }, { pauses++ })
+                    { key, phase, id -> keys.add(TvInput(key, phase, id)) }, { seeks.add(it) }, { pauses++ }, { skips++ })
             } }
         }
         compose.onNodeWithText("Living Room Onn Box").assertIsDisplayed()
@@ -27,6 +28,7 @@ class ConnectRemoteTouchTest {
             compose.onNodeWithContentDescription(label).assertHasClickAction().performClick()
         }
         compose.onNodeWithContentDescription("Pause").performClick()
+        compose.onNodeWithContentDescription("Next").performClick()
         compose.onNodeWithContentDescription("Rewind 30 seconds").performClick()
         compose.onNodeWithContentDescription("Forward 30 seconds").performClick()
         compose.runOnIdle {
@@ -34,6 +36,7 @@ class ConnectRemoteTouchTest {
             assertTrue(keys.chunked(2).all { (down, up) -> down.phase == KeyPhase.DOWN && up == down.copy(phase = KeyPhase.UP) })
             assertEquals(listOf(-30_000L, 30_000L), seeks)
             assertEquals(1, pauses)
+            assertEquals(1, skips)
             keys.clear()
         }
         compose.mainClock.autoAdvance = false

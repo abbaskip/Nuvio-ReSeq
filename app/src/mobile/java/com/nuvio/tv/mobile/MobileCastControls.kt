@@ -27,8 +27,12 @@ import com.google.android.gms.cast.MediaTrack
     var picker by rememberSaveable { mutableStateOf(false) }
     val native = LocalDestinationRouting.current?.controller
     val attached = native?.attached?.collectAsStateWithLifecycle()?.value
+    var remote by rememberSaveable(attached?.session) { mutableStateOf(false) }
     PlayerIcon("Connect", if (state.device == null && attached == null) Icons.Default.Cast else Icons.Default.CastConnected) { picker = true }
     LaunchedEffect(attached?.session) { if (attached != null) picker = false }
+    if (remote && attached?.hasRemote == true && native != null) {
+        TouchSheet({ remote = false }) { MobileTvRemote(attached, native) }
+    }
     if (!picker) return
     DisposableEffect(native) { native?.discover(); onDispose { native?.stopDiscovery() } }
     TouchSheet({ picker = false; native?.cancelPairing() }) {
@@ -43,6 +47,10 @@ import com.google.android.gms.cast.MediaTrack
             val devices by native.devices.collectAsStateWithLifecycle()
             val status by native.message.collectAsStateWithLifecycle()
             val scope = rememberCoroutineScope()
+            if (attached?.hasRemote == true) ConnectDeviceRow("Remote · " + attached.name, Icons.Default.SettingsRemote) {
+                picker = false
+                remote = true
+            }
             devices.forEach { device ->
                 ConnectDeviceRow(device.label, Icons.Default.Tv) { native.attach(device) }
             }

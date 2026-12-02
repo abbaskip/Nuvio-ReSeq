@@ -29,12 +29,13 @@ internal fun MobileTvRemote(tv: AttachedTv, controller: ConnectController) {
             controller.send(it.copy(input = TvInput(key, phase, gesture)))
         }
     }, { controller.seekFromPhone(it, relative = true) },
-        { controller.send(controller.command(RemoteOperation.SET_PAUSED, paused = tv.state.playback.playing)) })
+        { controller.send(controller.command(RemoteOperation.SET_PAUSED, paused = tv.state.playback.playing)) },
+        if (tv.state.showNext) ({ controller.send(controller.command(RemoteOperation.NEXT)) }) else null)
 }
 
 @Composable
 internal fun TvRemotePanel(name: String, playback: RemotePlayback, send: (TvKey, KeyPhase, String) -> Unit,
-    seek: (Long) -> Unit, playPause: () -> Unit) {
+    seek: (Long) -> Unit, playPause: () -> Unit, next: (() -> Unit)? = null) {
     val keys = @Composable { key: TvKey, label: String, modifier: Modifier, content: @Composable () -> Unit ->
         RemoteButton(label, modifier, true, 125, { phase, id -> send(key, phase, id) }, content)
     }
@@ -65,6 +66,7 @@ internal fun TvRemotePanel(name: String, playback: RemotePlayback, send: (TvKey,
             RemoteButton("Forward 30 seconds", Modifier, p.canSeek, 450, { phase, _ ->
                 if (phase == KeyPhase.DOWN || phase == KeyPhase.REPEAT) seek(30_000)
             }) { Icon(Icons.Default.FastForward, null) }
+            if (next != null) IconButton(onClick = next) { Icon(Icons.Default.SkipNext, "Next") }
         }
     }
 }

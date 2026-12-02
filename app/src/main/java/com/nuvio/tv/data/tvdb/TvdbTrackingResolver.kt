@@ -126,8 +126,14 @@ class TvdbTrackingResolver @Inject constructor(
                 entry.isNativeTrackerPause() && nativePauseIds(entry, meta) == null
             val otherTargets = if (entries.any { it.trackingProviderId == "simkl" && needsCatalogue(it) })
                 simklTargets(meta) else emptyList()
+            val mdbHistory = entries.filter { it.contentId == contentId && it.trackingProviderId == "mdblist" &&
+                it.source == WatchProgress.SOURCE_REMOTE_HISTORY && it.isCompleted() && (it.season ?: 0) > 0 && it.episode != null }
+            val missingAnchors = setOfNotNull(mdbHistory.maxByOrNull { it.lastWatched },
+                mdbHistory.maxWithOrNull(compareBy({ it.season }, { it.episode }))).filterTo(mutableSetOf()) {
+                it.tvdbContentIds.isEmpty() && resolveTvdbProgressVideo(meta.videos, it) == null
+            }
             val mdbRows = entries.filter { it.trackingProviderId == "mdblist" && it.season != null &&
-                it.episode != null && needsCatalogue(it) }
+                it.episode != null && (needsCatalogue(it) || it in missingAnchors) }
             val mdbTargets = if (mdbRows.isEmpty()) emptyList() else mdbProgressTargets(meta, contentId, mdbRows)
             val projected = mutableListOf<WatchProgress>()
             val identified = entries.mapNotNull { entry ->
@@ -151,7 +157,7 @@ class TvdbTrackingResolver @Inject constructor(
                         projected += projectTrackerParts(entry.copy(contentId = contentId), ids, meta.videos)
                         null
                     } else entry.takeIf { it.contentId == contentId }
-                } else if (entry.contentId != contentId) {
+                } else if (entry.contentId != contentId || entry in missingAnchors) {
                     val selectedTargets = when (entry.trackingProviderId) { "simkl" -> otherTargets; "mdblist" -> mdbTargets; else -> emptyList() }
                     val target = selectedTargets.filter { it.matchesParent(entry) }.singleOrNull {
                         it.episode.season == entry.season && it.episode.number == entry.episode
@@ -284,13 +290,14 @@ class TvdbTrackingResolver @Inject constructor(
         val byTitle by lazy { catalogue.groupBy { trackerEpisodeTitleKey(it.title) } }
         val candidates = mutableSetOf<Long>()
         for (row in relevant) {
-            if (row.contentId == contentId || known.any { it.matchesParent(row) &&
+            if ((row.contentId == contentId && row.isNativeTrackerPause()) || known.any { it.matchesParent(row) &&
                     it.episode.season == row.season && it.episode.number == row.episode }) continue
             val id = row.tvdbEpisodeId
             val title = row.episodeTitle
             when {
                 id != null -> byId[id]?.let { candidates.addAll(it.episodeIds) }
-                !title.isNullOrBlank() -> byTitle[trackerEpisodeTitleKey(title)].orEmpty().forEach { candidates.addAll(it.episodeIds) }
+                !title.isNullOrBlank() && !byTitle[trackerEpisodeTitleKey(title)].isNullOrEmpty() ->
+                    byTitle[trackerEpisodeTitleKey(title)].orEmpty().forEach { candidates.addAll(it.episodeIds) }
                 else -> {
                     // Older playback records can have just their TMDB parent and native slot.
                     try {

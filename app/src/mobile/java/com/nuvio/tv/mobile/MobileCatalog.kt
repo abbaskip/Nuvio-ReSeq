@@ -355,7 +355,6 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
     val state by vm.uiState.collectAsStateWithLifecycle()
     LifecycleStartEffect(vm) {
         vm.setHomeContentActive(true)
-        vm.beginShuffleHomeVisit()
         vm.refreshHomeCatalogsIfStale()
         onStopOrDispose { vm.setHomeContentActive(false) }
     }

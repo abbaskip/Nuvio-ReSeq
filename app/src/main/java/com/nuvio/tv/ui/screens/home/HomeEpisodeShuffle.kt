@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-internal data class HomeShuffleRefresh(val visit: Long = System.nanoTime(), val metadata: Int = 0)
+internal data class HomeShuffleRefresh(val metadata: Int = 0)
 
 /** Decoration belongs to the exact durable card list it was calculated from. */
 internal data class HomeCwDecoration(
@@ -111,7 +111,7 @@ private fun HomeViewModel.observeShuffleInputs(
 )
 
 private fun HomeViewModel.projectShuffleHomeState(state: HomeUiState, inputs: HomeShuffleInputs): HomeUiState {
-    val (profile, history, refresh, seedSnapshot) = inputs
+    val (profile, history, _, seedSnapshot) = inputs
     val seeds = seedSnapshot.second.takeIf { seedSnapshot.first == profile.profileId }.orEmpty()
     val watched = history.first.toMutableMap()
     (state.continueWatchingItems + state.upcomingItems).forEach { item ->
@@ -133,7 +133,7 @@ private fun HomeViewModel.projectShuffleHomeState(state: HomeUiState, inputs: Ho
         if (meta == null) traceCwCard(seed.contentId) { "tracker seed without cached metadata" }
         seed.toShuffleCard(meta)
     }
-    return applyHomeShuffle(state, profile, watched, episodeShuffle, refresh.visit, continueWatchingSortMode, cards) { id, type ->
+    return applyHomeShuffle(state, profile, watched, episodeShuffle, continueWatchingSortMode, cards) { id, type ->
         val cached = cachedCwMeta(type, id)
         if (cached == null) traceCwCard(id) {
             if (cwMetaNegativeCacheTimestamps.containsKey("$type:$id")) "negative metadata entry" else "cold metadata cache"
@@ -345,7 +345,6 @@ internal fun applyHomeShuffle(
     profile: EpisodeShuffleProfile,
     watched: Map<String, Set<Pair<Int, Int>>>,
     shuffle: EpisodeShuffle,
-    visit: Long,
     sortMode: ContinueWatchingSortMode,
     finished: List<ContinueWatchingItem.NextUp> = emptyList(),
     videos: (String, String) -> List<Video>?
@@ -383,7 +382,8 @@ internal fun applyHomeShuffle(
                         shuffle.homeSelection(profile.profileId, info.contentId, settings.includeWatched)
                     } else shuffle.select(
                         profile.profileId, info.contentId, catalogue, settings.includeWatched,
-                        watched[info.contentId].orEmpty(), surface = ShuffleSurface.HOME, visit = visit
+                        watched[info.contentId].orEmpty(), surface = ShuffleSurface.HOME,
+                        visit = maxOf(info.lastWatched, info.latestSeriesActivity ?: 0)
                     )
                     if (selected == null) {
                         traceCwCard(info.contentId) { "no eligible shuffle episode" }

@@ -178,6 +178,29 @@ class TvdbTrackingResolverTest {
         assertLiveScrobbleDelivery(TrackingProviderId.MDBLIST, result)
     }
 
+    @Test fun `MDBList completion without an episode title or TVDB ID resolves against its own parent`() = runTest {
+        val orders = officeOrderFixtures()
+        val office = recordedProvider(orders.getValue("official"))
+        val extended = tvdbEpisodeOverlay(office, 73244, orders.getValue("alttwo"))
+        every { source.getCachedMeta("series", office.id) } returns office
+        coEvery { overlay.apply(1, office) } returns extended
+        val row = com.nuvio.tv.domain.model.WatchProgress(office.id, "series", "The Office", null, null, null,
+            "${office.id}:7:3", 7, 3, null, 100, 100, 100, trackingProviderId = "mdblist",
+            source = com.nuvio.tv.domain.model.WatchProgress.SOURCE_REMOTE_HISTORY)
+        every { tmdbService.apiKey() } returns "fixture"
+        coEvery { tmdbService.ensureTmdbId(office.id, "series") } returns "2316"
+        coEvery { tmdb.getTvEpisodeExternalIds(2316, 7, 3, "fixture") } returns Response.success(TmdbExternalIdsResponse(44, tvdbId = 2825841))
+        coEvery { tmdb.findByExternalId("2825841", "fixture", "tvdb_id") } returns Response.success(
+            TmdbFindResponse(tvEpisodeResults = listOf(TmdbFindResult(44, name = "Andy's Play", airDate = "2010-10-07",
+                showId = 2316, seasonNumber = 7, episodeNumber = 3))))
+        coEvery { tmdb.getTvExternalIds(2316, "fixture") } returns Response.success(TmdbExternalIdsResponse(2316, imdbId = office.id, tvdbId = 73244))
+        val history = resolver.projectProgress(1, office.id, emptyMap(), listOf(row))
+        assertTrue(history.getValue(7 to 3).isCompleted())
+        val next = com.nuvio.tv.ui.screens.detail.SeriesNextToWatch(mockk(relaxed = true))
+            .resolve(office.id, "series", office.name, extended.videos, true, null, history, emptySet(), false) { emptyMap() }
+        assertEquals(7 to 4, next.nextSeason to next.nextEpisode)
+    }
+
     @Test fun `an ID collision with another show or unrelated content never scrobbles`() = runTest {
         prepare()
         coEvery { auth.executeAuthorizedRequest<List<TraktSearchResultDto>>(any()) } coAnswers {

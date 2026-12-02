@@ -54,7 +54,6 @@ class EpisodeShuffle @Inject constructor() {
         if (newerVisit) session.visit = visit
         session.selected = session.selected?.let { prev ->
             picker.find(prev.id, includeWatched, current)
-                ?: prev.takeIf { surface == ShuffleSurface.HOME }
         } ?: preferredVideoId?.let { picker.find(it, includeWatched, current) }
                 ?: picker.pick(includeWatched, current, consumeSelection = surface != ShuffleSurface.PLAYBACK || current == null)
         return session.selected

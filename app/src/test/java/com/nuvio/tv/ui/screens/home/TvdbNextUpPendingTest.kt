@@ -55,12 +55,38 @@ class TvdbNextUpPendingTest {
     private val mdbSeed = seed.copy(lastWatched = 200, trackingProviderId = "mdblist", source = WatchProgress.SOURCE_REMOTE_HISTORY)
 
     @Test fun `MDBList Home can use verified completed history when the separate seed is newer`() = runTest {
+        val video = effective.videos.single { it.title == "Shindig" }
+        val latest = seed.copy(lastWatched = 200, tvdbEpisodeId = 12345L, trackingProviderId = "mdblist",
+            source = WatchProgress.SOURCE_REMOTE_HISTORY)
+        val completed = latest.copy(lastWatched = 170, tvdbEpisodeId = video.episodeIdentity!!.trackingEpisodeId,
+            tvdbContext = video.tvdbPlaybackContext())
+        every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(mapOf((1 to 4) to completed))
+        assertEquals(video.tvdbPlaybackContext(), vm.selectedOrderSeed(latest)?.progress?.tvdbContext)
+    }
+
+    @Test fun `MDBList matches an older native watch among newer unrelated rows`() = runTest {
         // Native episode 6 is episode 4 in the selected order. Another watch can have
         // a later timestamp than its translated row without belonging to the incoming seed.
         val matching = mdbHistory(6, "Shindig", 170)
         val other = mdbHistory(1, "The Train Job", 180)
         every { repository.getAllEpisodeProgress(effective.id) } returns flowOf(matching + other)
         assertEquals(matching.values.single().tvdbContext, vm.selectedOrderSeed(mdbSeed)?.progress?.tvdbContext)
+        assertEquals(matching.values.single().tvdbContext,
+            vm.selectedOrderSeed(mdbSeed.copy(tvdbEpisodeId = 12345L))?.progress?.tvdbContext)
+    }
+
+    @Test fun `an unknown MDBList ID waits when only an unrelated older watch is available`() = runTest {
+        val unrelated = mdbHistory(1, "The Train Job", 180)
+        val matching = mdbHistory(6, "Shindig", 170)
+        every { repository.getAllEpisodeProgress(effective.id) } returns flow {
+            emit(unrelated)
+            delay(250)
+            emit(unrelated + matching)
+        }
+        var pending = 0
+        val selected = vm.selectedOrderSeed(mdbSeed.copy(tvdbEpisodeId = 12345L)) { pending++ }
+        assertEquals(1, pending)
+        assertEquals(matching.values.single().tvdbContext, selected?.progress?.tvdbContext)
     }
 
     @Test fun `MDBList waits for a delayed rewatch when the seed has no TVDB ID`() = runTest {

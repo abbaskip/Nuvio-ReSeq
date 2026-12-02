@@ -343,9 +343,11 @@ class TvdbTrackingResolver @Inject constructor(
     internal suspend fun tmdbEpisodeTargets(meta: Meta, sourceIds: Set<Long>,
         content: TvdbTrackerContentIndex = TvdbTrackerContentIndex(meta)): List<TvdbTrackingTarget> {
         val status = meta.episodeOrder ?: return emptyList()
-        if (tmdbService.apiKey().isBlank()) return emptyList()
+        // The HTTP client also supplies the active profile's key on builds without a bundled key.
         return status.content.filter { it.officialCoordinates != null && it.episodeIds.any(sourceIds::contains) }.mapNotNull { row ->
-            val result = tmdb.findByExternalId(row.tvdbId.toString(), tmdbService.apiKey(), "tvdb_id").body()?.tvEpisodeResults?.singleOrNull()
+            val response = tmdb.findByExternalId(row.tvdbId.toString(), tmdbService.apiKey(), "tvdb_id")
+            if (response.code() == 401) return emptyList()
+            val result = response.body()?.tvEpisodeResults?.singleOrNull()
                 ?: return@mapNotNull null
             val showId = result.showId ?: return@mapNotNull null
             val parent = tmdb.getTvExternalIds(showId, tmdbService.apiKey()).body() ?: return@mapNotNull null

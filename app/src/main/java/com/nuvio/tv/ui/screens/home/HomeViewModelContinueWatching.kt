@@ -1680,16 +1680,31 @@ internal suspend fun HomeViewModel.selectedOrderSeed(seed: WatchProgress, onMiss
     val allowOlderMdbHistory = requireCurrentWatch && !seed.confirmedProviderReplay &&
         seed.trackingProviderId == "mdblist" && seed.source == WatchProgress.SOURCE_REMOTE_HISTORY
     val seedIds = if (allowOlderMdbHistory) seed.tvdbContentIds else emptySet()
+    val seedHasCatalogId by lazy(LazyThreadSafetyMode.NONE) {
+        videos.any { video -> video.episodeIdentity?.let { identity ->
+            identity.tvdbEpisodeId in seedIds || identity.trackingEpisodeIds.any(seedIds::contains)
+        } == true }
+    }
 
     fun eligible(watch: WatchProgress): Boolean {
         if (!requireCurrentWatch || watch.lastWatched >= seed.lastWatched) return true
         if (!allowOlderMdbHistory) return false
         // A timestamp can differ between MDBList's seed and translated history.
         // Only its own verified episode can stand in for the incoming watch.
-        if (seedIds.isNotEmpty()) return watch.tvdbContentIds.any(seedIds::contains)
-        val covered = watch.mdbListHistoryEpisodes ?: return false
-        return seed.mdbListHistoryEpisodes?.any(covered::contains)
-            ?: covered.any { it.season == seed.season && it.episode == seed.episode }
+        if (seedIds.isNotEmpty()) {
+            if (watch.tvdbContentIds.any(seedIds::contains)) return true
+            if (seedHasCatalogId) return false
+        }
+        watch.mdbListHistoryEpisodes?.let { covered ->
+            return seed.mdbListHistoryEpisodes?.any(covered::contains)
+                ?: covered.any { it.season == seed.season && it.episode == seed.episode }
+        }
+        // An older history row may retain the native episode on the row itself,
+        // with the selected-order coordinates stored separately in its context.
+        val selected = watch.tvdbContext ?: return false
+        return watch.trackingProviderId == seed.trackingProviderId && watch.source == seed.source &&
+            watch.season == seed.season && watch.episode == seed.episode && watch.videoId == seed.videoId &&
+            (watch.season != selected.season || watch.episode != selected.episode)
     }
     val (history, resolved) = withTimeoutOrNull(CW_SELECTED_ORDER_TIMEOUT_MS) {
         watchProgressRepository.getAllEpisodeProgress(seed.contentId).map { snapshot ->

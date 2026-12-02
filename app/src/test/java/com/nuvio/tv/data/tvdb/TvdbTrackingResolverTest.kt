@@ -1,6 +1,8 @@
 package com.nuvio.tv.data.tvdb
 
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.di.NetworkModule
+import com.nuvio.tv.core.tmdb.TmdbLocalKeyInterceptor
 import com.nuvio.tv.core.tmdb.TmdbService
 import com.nuvio.tv.core.tracking.*
 import com.nuvio.tv.data.remote.api.*
@@ -12,6 +14,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import retrofit2.Response
 
 class TvdbTrackingResolverTest {
@@ -187,14 +191,21 @@ class TvdbTrackingResolverTest {
         val row = com.nuvio.tv.domain.model.WatchProgress(office.id, "series", "The Office", null, null, null,
             "${office.id}:7:3", 7, 3, null, 100, 100, 100, trackingProviderId = "mdblist",
             source = com.nuvio.tv.domain.model.WatchProgress.SOURCE_REMOTE_HISTORY)
-        every { tmdbService.apiKey() } returns "fixture"
+        every { tmdbService.apiKey() } returns ""
         coEvery { tmdbService.ensureTmdbId(office.id, "series") } returns "2316"
-        coEvery { tmdb.getTvEpisodeExternalIds(2316, 7, 3, "fixture") } returns Response.success(TmdbExternalIdsResponse(44, tvdbId = 2825841))
-        coEvery { tmdb.findByExternalId("2825841", "fixture", "tvdb_id") } returns Response.success(
-            TmdbFindResponse(tvEpisodeResults = listOf(TmdbFindResult(44, name = "Andy's Play", airDate = "2010-10-07",
-                showId = 2316, seasonNumber = 7, episodeNumber = 3))))
-        coEvery { tmdb.getTvExternalIds(2316, "fixture") } returns Response.success(TmdbExternalIdsResponse(2316, imdbId = office.id, tvdbId = 73244))
-        val history = resolver.projectProgress(1, office.id, emptyMap(), listOf(row))
+        val history = MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"id":44,"tvdb_id":2825841}"""))
+            server.enqueue(MockResponse().setBody("""{"tv_episode_results":[{"id":44,"name":"Andy's Play","air_date":"2010-10-07","show_id":2316,"season_number":7,"episode_number":3}]}"""))
+            server.enqueue(MockResponse().setBody("""{"id":2316,"imdb_id":"${office.id}","tvdb_id":73244}"""))
+            val interceptor = TmdbLocalKeyInterceptor({ "profile-test-key" }, server.hostName)
+            val api = NetworkModule.provideTmdbRetrofit(interceptor, NetworkModule.provideMoshi()).newBuilder()
+                .baseUrl(server.url("/3/")).build().create(TmdbApi::class.java)
+            val tracking = TvdbTrackingResolver(store, dagger.Lazy { overlay }, source, profiles, trakt, auth, api, tmdbService)
+            val projected = tracking.projectProgress(1, office.id, emptyMap(), listOf(row))
+            assertEquals(3, server.requestCount)
+            repeat(3) { assertEquals("profile-test-key", server.takeRequest().requestUrl!!.queryParameter("api_key")) }
+            projected
+        }
         assertTrue(history.getValue(7 to 3).isCompleted())
         val next = com.nuvio.tv.ui.screens.detail.SeriesNextToWatch(mockk(relaxed = true))
             .resolve(office.id, "series", office.name, extended.videos, true, null, history, emptySet(), false) { emptyMap() }

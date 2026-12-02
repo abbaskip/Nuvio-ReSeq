@@ -44,6 +44,25 @@ class RecentDeviceProgressTest {
         assertEquals(listOf(replay), restarted.observeDeviceProgress(1, "MDBLIST").first { it.isNotEmpty() })
     }
 
+    @Test fun `removing two acknowledged MDBList pauses in reverse order keeps both out after restart`() = runTest {
+        val prefs = WatchProgressPreferences(factory, profiles)
+        val local = listOf(19, 23).map { n ->
+            p.copy(videoId = "office:6:$n", episode = n, tvdbEpisodeIds = null, position = 350_000, lastWatched = 9000L + n)
+        }
+        local.forEach { prefs.saveProgress(it, 1) }
+        prefs.recordDeviceProgress(1, local)
+        val remote = local.map { it.copy(source = WatchProgress.SOURCE_REMOTE_PLAYBACK, trackingProviderId = "mdblist") }
+        prefs.confirmDeviceProgress(1, "MDBLIST", remote)
+        prefs.confirmDeviceProgress(1, "MDBLIST", remote.take(1))
+        val restarted = WatchProgressPreferences(factory, profiles)
+        restarted.confirmDeviceProgress(1, "MDBLIST", emptyList())
+        assertTrue(restarted.observeDeviceProgress(1, "MDBLIST").first().isEmpty())
+        val replay = local.first().copy(lastWatched = 15000)
+        restarted.saveProgress(replay, 1)
+        restarted.recordDeviceProgress(1, listOf(replay))
+        assertEquals(listOf(replay), restarted.observeDeviceProgress(1, "MDBLIST").first { it.isNotEmpty() })
+    }
+
     @Test fun `unconfirmed interrupted episode survives another device play and app restart`() = runTest {
         val preferences = WatchProgressPreferences(factory, profiles)
         val episode = p.copy(position = 350_000)

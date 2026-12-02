@@ -130,7 +130,10 @@ class WatchProgressPreferences @Inject constructor(
                     source in receipt.completedSources.orEmpty() -> receipt
                     matches.any { it.isCompleted() } -> receipt.copy(completedSources = receipt.completedSources.orEmpty() + source)
                     matches.isNotEmpty() -> receipt.copy(confirmedSources = receipt.confirmedSources + source)
-                    receipt.progress.isDeviceEpisodeResume() -> receipt.copy(confirmedSources = receipt.confirmedSources - source)
+                    // MDBList publishes its full playback list. Once it has acknowledged this
+                    // device play, clearing the remote pause must not re-enable the saved copy.
+                    receipt.progress.isDeviceEpisodeResume() && source != "MDBLIST" ->
+                        receipt.copy(confirmedSources = receipt.confirmedSources - source)
                     else -> receipt
                 }
             }

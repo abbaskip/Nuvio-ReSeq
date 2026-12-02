@@ -40,6 +40,20 @@ class MdbListTrackingProgressProviderTest {
     }
 
     @Test
+    fun `explicit Home refresh replaces saved pauses and history even with unchanged activity timestamps`() = runTest {
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        val pauses = listOf(19, 23).map { n -> mdbListTestPlayback().copy(id = n.toLong(), type = MdbListItemType.EPISODE, season = 6, episode = n) }
+        harness.seed(harness.snapshot().copy(watched = listOf(mdbListTestEpisode(6, 18)), playback = pauses))
+        harness.remote.watched = listOf(mdbListTestEpisode(7, 3))
+        val provider = provider(harness)
+        provider.refreshForContinueWatching(com.nuvio.tv.core.tracking.TrackingRefreshIntent.USER_INITIATED)
+        assertEquals(listOf("activities", "watched", "playback"), harness.remote.calls)
+        assertTrue(provider.allProgress.first().isEmpty())
+        val seed = provider.nextUpSeeds.first().single()
+        assertEquals(7 to 3, seed.season to seed.episode)
+    }
+
+    @Test
     fun `all consumers reuse the fresh cached projection without issuing reads`() = runTest {
         val harness = MdbListSyncTestHarness(backgroundScope)
         harness.seed(harness.snapshot().copy(

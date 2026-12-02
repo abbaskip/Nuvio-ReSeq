@@ -1419,7 +1419,7 @@ private fun StreamCard(
     val unknownStreamLabel = stringResource(R.string.stream_unknown)
     val queueViewModel: StreamScreenViewModel = hiltViewModel()
     var sourceMenu by remember(stream) { mutableStateOf(false) }
-    val canPin = remember(stream) { com.nuvio.tv.core.playbackqueue.sourcePin(stream) != null }
+    val canPin = remember(stream) { com.nuvio.tv.core.playbackqueue.hasPinCandidate(stream) }
     if (sourceMenu) androidx.compose.material3.AlertDialog(
         onDismissRequest = { sourceMenu = false }, title = { Text("Queue this file") },
         confirmButton = { Button(onClick = { queueViewModel.enqueueSource(stream, false); sourceMenu = false }) { Text("Add to queue") } },

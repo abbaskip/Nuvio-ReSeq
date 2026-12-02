@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.stream
 
+import com.nuvio.tv.core.playbackqueue.matchesCandidate
+
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
@@ -172,7 +174,10 @@ class StreamScreenViewModel @Inject constructor(
     }
 
     internal suspend fun pinnedAction(stream: Stream): com.nuvio.tv.core.playbackqueue.QueueAction? {
-        val source = com.nuvio.tv.core.playbackqueue.sourcePin(stream) ?: return null
+        val source = com.nuvio.tv.core.playbackqueue.verifiedSourcePin(stream) ?: run {
+            updateUiStateIfChanged { it.copy(playbackErrorMessage = "This source does not identify one exact playable file.") }
+            return null
+        }
         val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(contentType, contentId, videoId, contentName ?: title,
             season, episode, episodeName, tvdbContextReady.await()?.encode() ?: "provider") ?: return null
         return com.nuvio.tv.core.playbackqueue.QueueAction(media, pin = source)
@@ -529,7 +534,12 @@ class StreamScreenViewModel @Inject constructor(
             streamLoadCompleted = false
             val storedSettings = playerSettingsDataStore.playerSettings.first()
             val mixContinuation = mixSession?.continuationFor(playbackProfileId, contentId, videoId)
-            val nextSelection = mixContinuation?.let { StreamAutoPlayPolicy.nextEpisodeSelection(storedSettings) }
+            val queue = playbackQueue?.state?.value?.takeIf { it.owner == queueOwner }?.queue
+            val generatedMix = queue?.continuation?.takeIf { context ->
+                queue.pending?.let { it.token == queueTicket && it.origin == com.nuvio.tv.core.playbackqueue.LaunchOrigin.GENERATED } == true &&
+                    context.action.mode == com.nuvio.tv.core.playbackqueue.QueueMode.MIX
+            }
+            val nextSelection = if (mixContinuation != null || generatedMix != null) StreamAutoPlayPolicy.nextEpisodeSelection(storedSettings) else null
             val playerSettings = when {
                 nextSelection != null -> nextSelection.settings
                 autoSelectStream -> StreamAutoPlayPolicy.forExplicitAutoPlay(storedSettings)
@@ -544,7 +554,12 @@ class StreamScreenViewModel @Inject constructor(
             val skipMixOnEmptyFallback = mixSourceAttempt != null && playerSettings.streamAutoPlayAnySourceFallbackEnabled &&
                 playerSettings.streamAutoPlayTimeoutSeconds != PlayerSettings.STREAM_AUTOPLAY_TIMEOUT_UNLIMITED
             var mixSourceFailed = false
-            val continuationBingeGroup = mixContinuation?.preferredBingeGroup
+            val previousGroup = generatedMix?.let { checkpoint ->
+                bingeGroupCacheDataStore.get(checkpoint.anchor.contentId)?.takeIf { group ->
+                    com.nuvio.tv.core.playbackqueue.queueGroupFingerprint(group) == checkpoint.bingeGroup
+                }
+            }
+            val continuationBingeGroup = (previousGroup ?: mixContinuation?.preferredBingeGroup)
                 ?.takeIf { storedSettings.streamAutoPlayPreferBingeGroupForNextEpisode }
             if (manualSelection || nextSelection?.automatic == false) {
                 directAutoPlayModeInitializedForSession = true
@@ -674,14 +689,14 @@ class StreamScreenViewModel @Inject constructor(
             autoPlayInstalledAddonNames = installedAddonOrder.toSet()
             val directDebridSourceNames = emptyList<String>()
             val directDebridAvailable = false
-            val persistedBingeGroup = if (mixContinuation != null) continuationBingeGroup else if (playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode &&
+            val persistedBingeGroup = if (mixContinuation != null || generatedMix != null) continuationBingeGroup else if (playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode &&
                 playerSettings.streamAutoPlayReuseBingeGroup) {
                 contentId?.let { bingeGroupCacheDataStore.get(it) }
             } else null
-            val persistedFilename = if (mixContinuation == null && persistedBingeGroup != null) {
+            val persistedFilename = if (mixContinuation == null && generatedMix == null && persistedBingeGroup != null) {
                 contentId?.let { bingeGroupCacheDataStore.getFilename(it) }
             } else null
-            val persistedInfoHash = if (mixContinuation == null && persistedBingeGroup != null) {
+            val persistedInfoHash = if (mixContinuation == null && generatedMix == null && persistedBingeGroup != null) {
                 contentId?.let { bingeGroupCacheDataStore.getInfoHash(it) }
             } else null
 
@@ -783,7 +798,7 @@ class StreamScreenViewModel @Inject constructor(
                 val shouldAutoSelect = !useTieredAutoPlay && !autoPlayHandledForSession && !resolvedAutoPlayTarget && isAllLoaded
                 val selectedAutoPlayStream = if (pin != null) {
                     if (!isAllLoaded || resolvedAutoPlayTarget) null else {
-                        allStreams.singleOrNull { com.nuvio.tv.core.playbackqueue.sourcePin(it) == pin }.also {
+                        allStreams.singleOrNull { pin.matchesCandidate(it) }.also {
                             if (it == null) failQueueLaunch()
                         }
                     }
@@ -1517,7 +1532,7 @@ class StreamScreenViewModel @Inject constructor(
     }
 
     suspend fun resolveStreamForPlayback(stream: Stream, saveLastLink: Boolean = true): StreamPlaybackInfo? {
-        if (pin != null && com.nuvio.tv.core.playbackqueue.sourcePin(stream) != pin) return null
+        if (pin != null && !pin.matchesCandidate(stream)) return null
         usenetSelectionStarted = true
         if (stream.usenet == null) UsenetPlayback.cancelPreparation(usenetPrefetchOwner)
         if (saveLastLink && playerSettingsDataStore.playerSettings.first().streamAutoPlayFallbackActive) {
@@ -1550,7 +1565,7 @@ class StreamScreenViewModel @Inject constructor(
             updateUiStateIfChanged { it.copy(showDirectAutoPlayOverlay = true,
                 directAutoPlayMessage = context.getString(R.string.usenet_opening), playbackErrorMessage = null) }
             return try {
-                val resolved = UsenetPlayback.resolve(stream, videoId, season, episode, context)
+                val resolved = UsenetPlayback.resolve(stream, videoId, season, episode, context, expectedQueueFile = pin?.manifestFile)
                 pendingUsenetPlayback.replace(requireNotNull(resolved.url))
                 updateUiStateIfChanged { it.copy(showDirectAutoPlayOverlay = it.isDirectAutoPlayFlow, directAutoPlayMessage = null) }
                 getStreamForPlayback(resolved, saveLastLink)
@@ -1665,7 +1680,7 @@ class StreamScreenViewModel @Inject constructor(
      */
     suspend fun resolveAutoPlayStreamForPlayback(stream: Stream): StreamPlaybackInfo? {
         if (pin != null) {
-            if (com.nuvio.tv.core.playbackqueue.sourcePin(stream) != pin) return null
+            if (!pin.matchesCandidate(stream)) return null
             return resolveForPlayback(stream, saveLastLink = false) { failQueueLaunch() }.also {
                 if (it == null) failQueueLaunch()
             }

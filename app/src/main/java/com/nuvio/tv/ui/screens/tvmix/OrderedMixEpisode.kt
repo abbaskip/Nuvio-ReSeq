@@ -3,6 +3,19 @@ package com.nuvio.tv.ui.screens.tvmix
 import com.nuvio.tv.data.cw.CwProjection
 import com.nuvio.tv.domain.model.*
 
+/** A lagging Continue Watching projection may still contain the episode this generator just played. */
+internal fun advanceOrderedMixPoint(point: com.nuvio.tv.core.playbackqueue.OrderedMixPoint, projected: TvMixSelection): TvMixSelection? {
+    if (point.finale) return null
+    val videos = projected.meta.videos.watchableEpisodes().sortedWith(episodeSequenceComparator)
+    val previous = videos.resolvedEpisodeForPlayback(TvdbPlaybackContext.decode(point.media.tvdb), point.media.videoId) ?: return null
+    val anchor = videos.indexOfFirst { it.episodeListKey == previous.episodeListKey }
+    val index = videos.indexOfFirst { it.episodeListKey == projected.video.episodeListKey }
+    if (index > anchor) return projected
+    val next = videos.getOrNull(anchor + 1) ?: return null
+    val finale = projected.meta.videos.filter { (it.displaySeason ?: 0) > 0 && it.displayEpisode != null }.maxWithOrNull(episodeSequenceComparator)
+    return projected.copy(video = next, resume = false, finalEpisode = next.episodeListKey == finale?.episodeListKey)
+}
+
 /** Use the same settled card and selected-order identity the Home action would open. */
 internal fun orderedMixEpisode(show: TvMixShow, meta: Meta, projection: CwProjection,
     hasHistory: Boolean, historyReady: Boolean): TvMixSelection? {

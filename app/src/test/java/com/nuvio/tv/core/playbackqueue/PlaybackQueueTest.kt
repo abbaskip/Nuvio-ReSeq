@@ -132,6 +132,18 @@ class PlaybackQueueTest(private val remote: Boolean) {
         assertNotEquals(phone.current!!.instance,remote.current!!.instance)
     }
 
+    @Test fun orderedMixProgressCommitsOnlyWithTheSelectedFirstFrame() {
+        val launch = PlaybackQueue().playNow(mixA, "mix")
+        val point = OrderedMixPoint("show", office.media, false)
+        val prepared = launch.selected("mix", office.media, point)
+        assertNull(prepared.failed("mix").continuation)
+        val playing = prepared.started("mix", office.media)
+        assertEquals(point, playing.continuation?.orderedShows?.get("show"))
+        val queued = playing.enqueue(film, false).advance("mix", true)
+        val interrupted = queued.started(requireNotNull(queued.pending).token, film.media)
+        assertEquals(point, interrupted.continuation?.orderedShows?.get("show"))
+    }
+
     @Test fun failedReplacementCanRetryOrRestoreWithoutLosingQueueOrMix() {
         val playing = play(PlaybackQueue(), mixA).enqueue(film, false, "head")
         val failed = playing.playNow(office, "failed").failed("failed")

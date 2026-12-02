@@ -101,7 +101,7 @@ class TvMixViewModel @Inject constructor(
 
     private suspend fun drawMix(id: String, profileId: Int, previous: Pair<String, String>?,
         lastPlayed: Pair<String, String>?, skipShow: String?, onlyShow: String?, failedSourceShows: Set<String>,
-        allowPrompt: Boolean, expectedDefinition: String? = null): Pair<TvMixSelection?, TvMixShow?> {
+        allowPrompt: Boolean, expectedDefinition: String? = null, points: Map<String, OrderedMixPoint> = emptyMap()): Pair<TvMixSelection?, TvMixShow?> {
         val mix = store.observe(profileId).first().firstOrNull { it.id == id }
         if (expectedDefinition != null && mix?.queueDefinition() != expectedDefinition) return null to null
         val ordered = mutableMapOf<Pair<String, String>, TvMixSelection>()
@@ -133,8 +133,10 @@ class TvMixViewModel @Inject constructor(
                             state.progress.isNotEmpty(), !progress.hasActiveTrackingProgressProvider() ||
                                 progress.observeRemoteProgressLoaded().first())
                             ?: return@withTimeoutOrNull null
-                        ordered[pick.key] = pick
-                        return@withTimeoutOrNull meta to listOf(pick.video)
+                        val point = points[show.id]?.takeIf { it.restartAt == show.restartRequestedAt }
+                        val selection = if (point == null) pick else advanceOrderedMixPoint(point, pick) ?: return@withTimeoutOrNull null
+                        ordered[selection.key] = selection
+                        return@withTimeoutOrNull meta to listOf(selection.video)
                     }
                     val reconciled = reconcileTvdbVideoProgress(meta.videos, state.progress)
                     val native = meta.videos.any { video -> video.episodeIdentity != null }
@@ -153,15 +155,20 @@ class TvMixViewModel @Inject constructor(
         return selected to prompt
     }
 
-    internal suspend fun drawQueued(profile: Int, action: QueueAction, checkpoint: Continuation?): QueueMedia? {
+    internal suspend fun drawQueued(profile: Int, action: QueueAction, checkpoint: Continuation?): QueuePick? {
         if (profiles.activeProfileId.value != profile) return null
         val anchor = checkpoint?.anchor
         val seed = action.media
         if (action.mode == QueueMode.MIX) {
             val last = anchor?.let { it.contentId to it.videoId }
             val definition = action.mixDefinition ?: return null
-            val pick = drawMix(seed.contentId.removePrefix("tvmix:"), profile, last, last, null, null, emptySet(), false, definition).first ?: return null
-            return pick.video.asQueueMedia(pick.meta)
+            val id = seed.contentId.removePrefix("tvmix:")
+            val pick = drawMix(id, profile, last, last, null, null, emptySet(), false, definition, checkpoint?.orderedShows.orEmpty()).first ?: return null
+            val media = pick.video.asQueueMedia(pick.meta) ?: return null
+            val mix = store.observe(profile).first().singleOrNull { it.id == id && it.queueDefinition() == definition } ?: return null
+            val ordered = pick.orderedShowId?.let { show -> OrderedMixPoint(show, media, pick.finalEpisode,
+                mix.shows.firstOrNull { it.id == show }?.restartRequestedAt) }
+            return QueuePick(media, ordered)
         }
         val result = metadata.getMetaFromAllAddons(seed.type, seed.contentId).first { it !is NetworkResult.Loading }
         val meta = (result as? NetworkResult.Success)?.data ?: return null
@@ -175,7 +182,7 @@ class TvMixViewModel @Inject constructor(
             val remaining = eligible.filterNot { it.id in checkpoint?.consumed.orEmpty() }
             (remaining.ifEmpty { eligible }).filterNot { it.id == anchor?.videoId }.randomOrNull() ?: eligible.singleOrNull()
         } else eligible.sortedWith(episodeSequenceComparator).firstOrNull()
-        return pick?.asQueueMedia(meta)
+        return pick?.asQueueMedia(meta)?.let { QueuePick(it) }
     }
 
     private fun Video.asQueueMedia(meta: Meta) = catalogQueueMedia(meta.apiType, meta.id, id, meta.name,
@@ -184,9 +191,11 @@ class TvMixViewModel @Inject constructor(
     fun play(): TvMixSelection? {
         val s = _state.value
         val selected = s.selection ?: return null
+        val definition = mixes.value.firstOrNull { it.id == s.mixId }
         session.playing.value = TvMixSession.Playing(profiles.activeProfileId.value, s.mixId ?: return null, selected,
             continuation = s.autoStart || s.continuePrompt, preferredBingeGroup = preferredBingeGroup,
-            mixDefinition = mixes.value.firstOrNull { it.id == s.mixId }?.queueDefinition())
+            mixDefinition = definition?.queueDefinition(),
+            orderedRestartAt = definition?.shows?.firstOrNull { it.id == selected.orderedShowId }?.restartRequestedAt)
         preferredBingeGroup = null
         _state.update { it.copy(continuePrompt = false, autoStart = false) }
         return selected

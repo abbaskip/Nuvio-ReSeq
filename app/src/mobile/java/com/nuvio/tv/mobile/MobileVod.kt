@@ -162,7 +162,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
     selected?.let { stream -> TouchSheet({ selected = null }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SourceText(stream)
-            if (com.nuvio.tv.core.playbackqueue.sourcePin(stream) != null) {
+            if (com.nuvio.tv.core.playbackqueue.hasPinCandidate(stream)) {
                 for ((label, next) in listOf("Play this file next" to true, "Add this file to queue" to false)) {
                     Action(label + (destination?.let { " on " + it.name } ?: ""), Modifier.fillMaxWidth()) {
                         selected = null
@@ -332,7 +332,6 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
             }, downloaded = vm.getCurrentStreamUrl().startsWith("file:") && (state.isPlaying || timeline.duration > 0),
                 back = back, event = { lastInteraction++; vm.onEvent(it) }, tool = { tracks = it })
         }
-        if (controls && tracks == null) com.nuvio.tv.ui.components.PlaybackQueueButton(Modifier.align(Alignment.CenterStart))
         state.activeSkipInterval?.takeUnless { state.skipIntervalDismissed }?.let { skip ->
             Box(Modifier.align(Alignment.CenterEnd)) { Action("Skip " + skip.type) { vm.onEvent(PlayerEvent.OnSkipIntro) } }
         }

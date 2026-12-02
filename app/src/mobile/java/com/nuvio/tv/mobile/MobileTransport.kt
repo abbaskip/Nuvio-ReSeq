@@ -84,6 +84,9 @@ internal fun BoxScope.MobileTransport(state: PlayerUiState, timeline: PlaybackTi
                 }
             }
             PlayerIcon("Chapters", Icons.Default.Bookmarks) { tool("Chapters") }
+            com.nuvio.tv.ui.components.PlaybackQueueButton { open ->
+                PlayerIcon("Playback queue", Icons.AutoMirrored.Filled.PlaylistPlay, onClick = open)
+            }
             PlayerIcon("Episodes", Icons.Default.VideoLibrary) { event(PlayerEvent.OnShowEpisodesPanel) }
             PlayerIcon("Watch Party", Icons.Default.Groups) { tool("Watch Party") }
         }

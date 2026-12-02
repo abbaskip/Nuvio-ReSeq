@@ -33,11 +33,12 @@ internal fun PlayerRuntimeController.acknowledgeQueuePlayback() {
     queueInstance = token
     remoteTransport?.bind(this)
     queueBoundaryHandled = false
+    val group = queueGroupFingerprint(currentStreamBingeGroup)
     val mix = mixSession?.playing?.value
     val match = mixSession?.matches(profileId, contentId, currentVideoId) == true
     repo.submit(owner) { queue ->
         if (!repo.acceptsPlayer(queueAdmission)) return@submit queue
-        val after = if (ticket != null) queue.started(ticket, actual)
+        val after = if (ticket != null) queue.started(ticket, actual, group = group)
         else {
             val launch = when {
                 match && mix != null -> QueueAction(actual.copy(contentId = "tvmix:" + mix.mixId), QueueMode.MIX, mixDefinition = mix.mixDefinition)
@@ -45,7 +46,11 @@ internal fun PlayerRuntimeController.acknowledgeQueuePlayback() {
                     QueueAction(actual, QueueMode.SHUFFLE, includeWatched = playbackShuffleState?.settings?.includeWatched == true)
                 else -> QueueAction(actual)
             }
-            queue.playNow(launch, token).started(token, actual)
+            val staged = queue.playNow(launch, token)
+            val ordered = mix?.takeIf { match }?.selection?.orderedShowId?.let {
+                OrderedMixPoint(it, actual, mix.selection.finalEpisode, mix.orderedRestartAt)
+            }
+            staged.selected(token, actual, ordered).started(token, actual, group = group)
         }
         if (ticket == null && !match && mix != null && after.current?.instance == token) {
             mixSession?.playing?.compareAndSet(mix, null)

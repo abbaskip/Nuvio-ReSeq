@@ -785,7 +785,7 @@ class BuiltInUsenetService @Inject constructor(
                 blurayLabel?.let {
                     StreamBadge(name = it, tagColor = BLURAY_COLOR, textColor = "#FFFFFF", tagStyle = "label")
                 }),
-            isDirectUsenet = true,
+            isDirectUsenet = true, queueProviderId = indexerId, queueReleaseId = releaseGuid,
             usenet = UsenetSource(nzbUrl, config.servers(), emptyList(), searched?.first, searched?.second,
                 publishedAt.takeIf { it > 0 }, playbackSettings?.settings?.value?.allowPrivateNetwork ?: false),
             quality = resolution.takeIf { it > 0 }?.let { "${it}p" }, qualityValue = resolution)

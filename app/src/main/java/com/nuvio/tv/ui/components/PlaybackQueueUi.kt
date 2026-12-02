@@ -48,8 +48,8 @@ internal fun QueueNavigator(nav: NavHostController, vm: PlaybackQueueViewModel =
                 repo.submit(owner) { it.failed(launch.token) }
                 return@LaunchedEffect
             }
-            if (repo.update(owner) { it.selected(launch.token, pick) }?.pending?.selection != pick) return@LaunchedEffect
-            pick
+            if (repo.update(owner) { it.selected(launch.token, pick.media, pick.ordered) }?.pending?.selection != pick.media) return@LaunchedEffect
+            pick.media
         } else a.media
         val downloaded = if (a.pin == null && !a.chooseSource) local(a.copy(media = m), owner.profile) else null
         val route = downloaded ?: Screen.Stream.createRoute(videoId = m.videoId, contentType = m.type,
@@ -114,9 +114,11 @@ internal fun QueueEntryActions(media: QueueMedia?, close: () -> Unit, mode: Queu
 }
 
 @Composable
-internal fun PlaybackQueueButton(modifier: Modifier = Modifier, vm: PlaybackQueueViewModel = hiltViewModel()) {
+internal fun PlaybackQueueButton(modifier: Modifier = Modifier, vm: PlaybackQueueViewModel = hiltViewModel(),
+    trigger: (@Composable (() -> Unit) -> Unit)? = null) {
     var open by rememberSaveable { mutableStateOf(false) }
-    Button(modifier = modifier, onClick = { open = true }) { Text("Playback queue") }
+    if (trigger != null) trigger { open = true }
+    else Button(modifier = modifier, onClick = { open = true }) { Text("Playback queue") }
     if (!open) return
     val scoped by vm.repository.state.collectAsStateWithLifecycle()
     val error by vm.repository.error.collectAsStateWithLifecycle()

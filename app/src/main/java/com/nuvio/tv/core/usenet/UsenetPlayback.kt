@@ -128,8 +128,27 @@ internal object UsenetPlayback {
         return season to episode
     }
 
+    /** Inspect only the bounded NZB manifest. No article connection or player lease is opened. */
+    suspend fun inspectQueueFile(stream: Stream): String? {
+        val source = stream.usenet ?: return null
+        if (stream.fileIdx != null && stream.fileIdx != 0) return null
+        return suspendCancellableCoroutine { continuation ->
+            val preparation = UsenetPreparation()
+            continuation.invokeOnCancellation { preparation.close() }
+            Dispatchers.IO.asExecutor().execute {
+                preparation.use {
+                    val pin = runCatching {
+                        NzbDownload.fetch(source.nzbUrl, stream.behaviorHints?.proxyHeaders?.request.orEmpty(), it).queueFileFingerprint()
+                    }.getOrNull()
+                    if (continuation.isActive) continuation.resumeWith(Result.success(pin))
+                }
+            }
+        }
+    }
+
     suspend fun resolve(
-        stream: Stream, videoId: String? = null, season: Int? = null, episode: Int? = null, context: Context? = null
+        stream: Stream, videoId: String? = null, season: Int? = null, episode: Int? = null, context: Context? = null,
+        expectedQueueFile: String? = null
     ): Stream {
         val trace = UsenetStartupTrace()
         var success = false
@@ -138,8 +157,8 @@ internal object UsenetPlayback {
         var awaitingHandoff: Stream? = null
         try {
             val result = kotlinx.coroutines.withTimeoutOrNull(120_000L) {
-                val resolved = engine()?.resolve(stream, engineSeason, engineEpisode)
-                    ?: resolveWithinDeadline(stream, engineSeason, engineEpisode, trace, context)
+                val resolved = if (expectedQueueFile != null) resolveWithinDeadline(stream, engineSeason, engineEpisode, trace, context, expectedQueueFile)
+                    else engine()?.resolve(stream, engineSeason, engineEpisode) ?: resolveWithinDeadline(stream, engineSeason, engineEpisode, trace, context, null)
                 resolved.also { awaitingHandoff = it }
             } ?: throw UsenetFailure("Timed out preparing this Usenet release.")
             awaitingHandoff = null
@@ -160,12 +179,12 @@ internal object UsenetPlayback {
         }
     }
 
-    private suspend fun resolveWithinDeadline(stream: Stream, season: Int?, episode: Int?, trace: UsenetStartupTrace, context: Context?): Stream = suspendCancellableCoroutine { continuation ->
+    private suspend fun resolveWithinDeadline(stream: Stream, season: Int?, episode: Int?, trace: UsenetStartupTrace, context: Context?, expectedQueueFile: String?): Stream = suspendCancellableCoroutine { continuation ->
         val preparation = UsenetPreparation()
         continuation.invokeOnCancellation { preparation.close() }
         Dispatchers.IO.asExecutor().execute {
             try {
-                val prepared = prepare(stream, season, episode, preparation, trace, context) { continuation.context.ensureActive() }
+                val prepared = prepare(stream, season, episode, preparation, trace, context, expectedQueueFile) { continuation.context.ensureActive() }
                 continuation.resume(prepared, onCancellation = { _, value, _ -> value.url?.let(::release) })
             } catch (error: Exception) {
                 preparation.close()
@@ -176,7 +195,7 @@ internal object UsenetPlayback {
         }
     }
 
-    private fun prepare(stream: Stream, season: Int?, episode: Int?, preparation: UsenetPreparation, trace: UsenetStartupTrace, context: Context?, checkActive: () -> Unit): Stream {
+    private fun prepare(stream: Stream, season: Int?, episode: Int?, preparation: UsenetPreparation, trace: UsenetStartupTrace, context: Context?, expectedQueueFile: String?, checkActive: () -> Unit): Stream {
         val source = requireNotNull(stream.usenet)
         val profile = UsenetMemoryProfile.current
         val directSettings = context?.takeIf { stream.isDirectUsenet }?.let { UsenetSettings.read(it) }
@@ -189,6 +208,7 @@ internal object UsenetPlayback {
         if (stream.isDirectUsenet && context != null) {
             runCatching { UsenetSourceStats.get(context).grabbed(source.nzbUrl) }
         }
+        if (expectedQueueFile != null) ensureUsenet(document.queueFileFingerprint() == expectedQueueFile, "The queued Usenet file has changed.")
         trace.mark("nzb_received")
         trace.add("files", document.files.size.toLong())
         checkActive()
@@ -204,6 +224,7 @@ internal object UsenetPlayback {
         val file = UsenetSelection.select(document.files, cache, stream.fileIdx, source.filters, season, episode, document.password) {
             preparationCheck?.invoke()
         }
+        if (expectedQueueFile != null) ensureUsenet(file.name == document.files.single().name, "The queued Usenet file is unavailable.")
         trace.mark("selection_done")
         checkActive()
         preparationCheck = null

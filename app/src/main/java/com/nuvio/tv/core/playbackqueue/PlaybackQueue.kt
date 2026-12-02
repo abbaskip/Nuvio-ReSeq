@@ -7,14 +7,19 @@ import java.util.UUID
 enum class QueueMode { ITEM, SEQUENCE, SHUFFLE, MIX }
 
 @Serializable
-data class SourcePin(val provider: String, val release: String, val fileIndex: Int? = null) {
+data class SourcePin(val provider: String, val release: String, val fileIndex: Int? = null, val manifestFile: String? = null) {
     init {
         require(safeQueueId(provider) && safeQueueId(release))
         require(fileIndex == null || fileIndex >= 0)
+        require(if (provider.startsWith("nntp:")) manifestFile?.matches(Regex("[0-9a-f]{64}")) == true else manifestFile == null)
     }
 }
 
 // Persist catalogue coordinates only. In particular a stream URL, portal command or addon base URL is not an ID.
+internal fun queueGroupFingerprint(value: String?) = value?.takeIf { it.isNotBlank() && it.length <= 4096 }?.let {
+    java.security.MessageDigest.getInstance("SHA-256").digest(it.toByteArray(Charsets.UTF_8)).joinToString("") { byte -> "%02x".format(byte) }
+}
+
 internal fun safeQueueId(id: String): Boolean = id.length in 1..512 &&
     id.replace("%3A", ":", ignoreCase = true).replace("%25", "").all { it.isLetterOrDigit() || it in ":_-." } &&
     !id.contains("..")
@@ -58,6 +63,11 @@ data class QueueAction(
 data class ExplicitEntry(val id: String, val action: QueueAction)
 
 @Serializable
+data class OrderedMixPoint(val show: String, val media: QueueMedia, val finale: Boolean, val restartAt: Long? = null)
+
+data class QueuePick(val media: QueueMedia, val ordered: OrderedMixPoint? = null)
+
+@Serializable
 data class Continuation(
     val generation: String,
     val action: QueueAction,
@@ -65,6 +75,7 @@ data class Continuation(
     val next: QueueMedia? = null,
     val consumed: List<String> = emptyList(),
     val bingeGroup: String? = null,
+    val orderedShows: Map<String, OrderedMixPoint> = emptyMap(),
 )
 
 @Serializable
@@ -82,6 +93,7 @@ data class PendingPlayback(
     val resumeQueue: Boolean = false,
     val failed: Boolean = false,
     val selection: QueueMedia? = null,
+    val ordered: OrderedMixPoint? = null,
 )
 
 @Serializable
@@ -149,13 +161,13 @@ data class PlaybackQueue(
         return copy(pending = launch, completedInstance = instance, revision = revision + 1)
     }
 
-    fun selected(token: String, media: QueueMedia): PlaybackQueue {
+    fun selected(token: String, media: QueueMedia, ordered: OrderedMixPoint? = null): PlaybackQueue {
         val p = pending?.takeIf { it.token == token && !it.failed && it.selection == null } ?: return this
-        return copy(pending = p.copy(selection = media), revision = revision + 1)
+        return copy(pending = p.copy(selection = media, ordered = ordered), revision = revision + 1)
     }
 
     /** A first-frame callback must echo the reservation issued before navigation. */
-    fun started(token: String, actual: QueueMedia, next: QueueMedia? = null): PlaybackQueue {
+    fun started(token: String, actual: QueueMedia, next: QueueMedia? = null, group: String? = null): PlaybackQueue {
         val launch = pending?.takeIf { it.token == token && !it.failed } ?: return this
         if (launch.selection != null && !launch.selection.sameSelection(actual)) return this
         if (launch.action.mode == QueueMode.ITEM && !launch.action.media.sameSelection(actual)) return this
@@ -170,8 +182,15 @@ data class PlaybackQueue(
             actual.episode != null -> Continuation(token, launch.action.copy(mode = QueueMode.SEQUENCE), actual, next)
             else -> null
         }
+        val pickedGroup = if (group != null && launch.action.mode == QueueMode.MIX && context != null)
+            context.copy(bingeGroup = group) else context
+        val order = launch.ordered?.takeIf { launch.action.mode == QueueMode.MIX && it.media.sameSelection(actual) }
+        val committedContext = if (pickedGroup != null && order != null) {
+            val points = (pickedGroup.orderedShows - order.show).entries.toList().takeLast(MAX_ENTRIES - 1).associate { it.key to it.value }
+            pickedGroup.copy(orderedShows = points + (order.show to order))
+        } else pickedGroup
         val explicit = if (launch.origin == LaunchOrigin.RESTORE) current?.explicitId else launch.entryId
-        return copy(current = PlayingItem(token, actual, explicit, launch.action.pin), continuation = context,
+        return copy(current = PlayingItem(token, actual, explicit, launch.action.pin), continuation = committedContext,
             entries = if (launch.entryId != null) entries.drop(1) else entries,
             queueRevision = queueRevision + if (launch.entryId != null) 1 else 0,
             parked = parked && !launch.resumeQueue, pending = null, completedInstance = null, revision = revision + 1)

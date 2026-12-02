@@ -46,6 +46,8 @@ data class QueueAction(
     val pin: SourcePin? = null,
     val fromBeginning: Boolean = false,
     val seasonLimit: Int? = null,
+    val chooseSource: Boolean = false,
+    val includeWatched: Boolean = false,
 )
 
 @Serializable
@@ -75,6 +77,7 @@ data class PendingPlayback(
     val entryId: String? = null,
     val resumeQueue: Boolean = false,
     val failed: Boolean = false,
+    val selection: QueueMedia? = null,
 )
 
 @Serializable
@@ -132,20 +135,28 @@ data class PlaybackQueue(
             entry != null -> PendingPlayback(token, LaunchOrigin.EXPLICIT, entry.action, entry.id)
             allowGenerator && generator?.next != null ->
                 PendingPlayback(token, LaunchOrigin.GENERATED, generator.action.copy(media = generator.next))
+            allowGenerator && generator?.action?.mode in setOf(QueueMode.SHUFFLE, QueueMode.MIX) ->
+                PendingPlayback(token, LaunchOrigin.GENERATED, requireNotNull(generator).action)
             else -> null
         }
         return copy(pending = launch, completedInstance = instance, revision = revision + 1)
     }
 
+    fun selected(token: String, media: QueueMedia): PlaybackQueue {
+        val p = pending?.takeIf { it.token == token && !it.failed && it.selection == null } ?: return this
+        return copy(pending = p.copy(selection = media), revision = revision + 1)
+    }
+
     /** A first-frame callback must echo the reservation issued before navigation. */
     fun started(token: String, actual: QueueMedia, next: QueueMedia? = null): PlaybackQueue {
         val launch = pending?.takeIf { it.token == token && !it.failed } ?: return this
+        if (launch.selection != null && !launch.selection.sameSelection(actual)) return this
         if (launch.action.mode == QueueMode.ITEM && !launch.action.media.sameSelection(actual)) return this
         if (launch.entryId != null && entries.firstOrNull()?.id != launch.entryId) return this
         val context = when {
-            launch.origin == LaunchOrigin.GENERATED -> continuation?.copy(anchor = actual, next = next)
+            launch.origin == LaunchOrigin.GENERATED -> continuation?.copy(anchor = actual, next = next, consumed = (continuation.consumed + actual.videoId).takeLast(MAX_ENTRIES))
             launch.origin == LaunchOrigin.EXPLICIT && launch.action.mode == QueueMode.ITEM -> continuation
-            launch.action.mode != QueueMode.ITEM -> Continuation(token, launch.action, actual, next)
+            launch.action.mode != QueueMode.ITEM -> Continuation(token, launch.action, actual, next, listOf(actual.videoId))
             actual.episode != null -> Continuation(token, launch.action.copy(mode = QueueMode.SEQUENCE), actual, next)
             else -> null
         }
@@ -153,6 +164,12 @@ data class PlaybackQueue(
             entries = if (launch.entryId != null) entries.drop(1) else entries,
             queueRevision = queueRevision + if (launch.entryId != null) 1 else 0,
             parked = parked && !launch.resumeQueue, pending = null, completedInstance = null, revision = revision + 1)
+    }
+
+    fun chooseAnotherSource(id: String): PlaybackQueue {
+        val head = entries.firstOrNull()?.takeIf { it.id == id } ?: return this
+        val changed = head.copy(action = head.action.copy(pin = null, chooseSource = true))
+        return edit(listOf(changed) + entries.drop(1)).startQueue()
     }
 
     fun checkpoint(instance: String, next: QueueMedia?): PlaybackQueue {

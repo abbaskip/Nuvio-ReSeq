@@ -79,7 +79,8 @@ data class ExternalPlaybackMetadata(
     val episodeTitle: String?,
     val year: String?,
     val profileId: Int,
-    val tvdbContextJson: String? = null
+    val tvdbContextJson: String? = null,
+    val queueTicket: String? = null
 ) {
     /**
      * Builds a display title for external players.
@@ -208,7 +209,8 @@ class ExternalPlaybackTracker @Inject constructor(
     private val cloudPlaybackSessionStore: CloudLibraryPlaybackSessionStore,
     private val profileManager: com.nuvio.tv.core.profile.ProfileManager,
     private val torrentService: TorrentService,
-    private val mixSession: TvMixSession? = null
+    private val mixSession: TvMixSession? = null,
+    private val playbackQueue: com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository? = null
 ) {
     companion object {
         private const val TAG = "ExtPlaybackTracker"
@@ -237,6 +239,7 @@ class ExternalPlaybackTracker @Inject constructor(
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var launchQueueOwner: com.nuvio.tv.core.playbackqueue.QueueScope? = null
     private var zidooMonitorJob: Job? = null
     private var awaitingExternalPlayerResult = false
     // Armed only when the loader is raised on return from a persisted (process-recreated) session,
@@ -343,6 +346,7 @@ class ExternalPlaybackTracker @Inject constructor(
         staleReturnWatchdogJob = null
         awaitingExternalPlayerResult = true
         pendingMetadata = metadata
+        launchQueueOwner = playbackQueue?.owner()?.takeIf { it.profile == metadata.profileId }
         pendingCloudSessionToken = cloudSessionToken
         isAutoLaunch = autoLaunch
         // A manual launch is always fresh; only an auto-launch within the window is a continuation
@@ -650,6 +654,7 @@ class ExternalPlaybackTracker @Inject constructor(
 
         if (result == null) {
             Log.d(TAG, "External player returned no progress data")
+            if (zidooMonitorJob?.isActive != true) failQueueHandoff(metadata)
             _autoNextOverlay.value = null
             // The native Zidoo player can return before the monitor detects its final position.
             // Keep the session until that active fallback finishes, including its persisted copy.
@@ -696,6 +701,39 @@ class ExternalPlaybackTracker @Inject constructor(
         processResult(metadata, result)
     }
 
+    private fun failQueueHandoff(metadata: ExternalPlaybackMetadata) {
+        val owner = launchQueueOwner ?: return
+        metadata.queueTicket?.let { token -> playbackQueue?.submit(owner) { it.failed(token) } }
+    }
+
+    private fun finishQueueHandoff(metadata: ExternalPlaybackMetadata, result: ExternalPlayerResult, completed: Boolean): Boolean {
+        val ticket = metadata.queueTicket
+        val owner = launchQueueOwner ?: return ticket != null
+        val repo = playbackQueue ?: return false
+        val q = repo.state.value?.takeIf { it.owner == owner }?.queue ?: return ticket != null
+        if (ticket != null && q.pending?.token != ticket) return true
+        if (ticket == null && (q.entries.isEmpty() || q.parked)) return false
+        if (!completed && (result.positionMs ?: 0L) <= 0L) { failQueueHandoff(metadata); return ticket != null }
+        val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(metadata.contentType, metadata.contentId, metadata.videoId, metadata.contentName,
+            metadata.season, metadata.episode, metadata.episodeTitle, metadata.tvdbContextJson) ?: return ticket != null
+        val token = ticket ?: com.nuvio.tv.core.playbackqueue.PlaybackQueue.uuid()
+        val allowGenerator = autoNextEnabledForPendingLaunch == true
+        val snap = nextEpisodeSnapshot
+        val checkpoint = if (metadata.tvdbContextJson.isNullOrBlank() || metadata.tvdbContextJson == "provider")
+            com.nuvio.tv.core.playbackqueue.catalogQueueMedia(metadata.contentType, metadata.contentId, snap.nextVideoId, metadata.contentName,
+                snap.nextSeason, snap.nextEpisode) else null
+        repo.submit(owner) { previous ->
+            val staged = if (ticket == null) previous.playNow(com.nuvio.tv.core.playbackqueue.QueueAction(media), token) else previous
+            val started = staged.started(token, media, checkpoint)
+            when {
+                started.current?.instance != token -> previous
+                !completed || result.endedByUser || autoNextChainAborted -> started.stop()
+                else -> started.advance(token, allowGenerator)
+            }
+        }
+        return true
+    }
+
     /** Completion check + save + auto-next + cleanup for a result with a resolved duration. */
     private fun processResult(metadata: ExternalPlaybackMetadata, result: ExternalPlayerResult) {
         // Debrid cache-sync placeholders (e.g. Comet) play a few-second clip to its end and report
@@ -705,6 +743,7 @@ class ExternalPlaybackTracker @Inject constructor(
         val duration = result.durationMs
         if (duration != null && duration in 1 until MIN_REAL_PLAYBACK_DURATION_MS) {
             Log.d(TAG, "Ignoring ${duration}ms playback (likely a cache-sync placeholder)")
+            failQueueHandoff(metadata)
             if (mixSession?.matches(metadata.profileId, metadata.contentId, metadata.videoId) == true) mixSession.returnedExternally(false, false)
             _autoNextOverlay.value = null
             clearPersistedMetadata()
@@ -713,6 +752,7 @@ class ExternalPlaybackTracker @Inject constructor(
         }
 
         val completed = isPlaybackCompleted(result)
+        val queueHandled = finishQueueHandoff(metadata, result, completed)
         val cloudSessionToken = pendingCloudSessionToken ?: loadPersistedCloudSessionToken()
         if (metadata.contentType.equals("cloud", ignoreCase = true) && cloudSessionToken != null) {
             saveCloudProgress(
@@ -724,7 +764,7 @@ class ExternalPlaybackTracker @Inject constructor(
             )
             clearPersistedMetadata()
             stopTracking()
-            if (completed) {
+            if (completed && !queueHandled) {
                 maybeTriggerCloudAutoNext(metadata, cloudSessionToken)
             } else {
                 _autoNextOverlay.value = null
@@ -742,7 +782,8 @@ class ExternalPlaybackTracker @Inject constructor(
             if (mixSession?.matches(metadata.profileId, metadata.contentId, metadata.videoId) == true && result.endedByUser) {
                 mixSession.returnedExternally(false, false)
                 _autoNextOverlay.value = null
-            } else maybeTriggerAutoNextEpisode(metadata)
+            } else if (!queueHandled) maybeTriggerAutoNextEpisode(metadata)
+            else _autoNextOverlay.value = null
         } else {
             saveProgress(metadata, result.positionMs, result.durationMs)
             if (mixSession?.matches(metadata.profileId, metadata.contentId, metadata.videoId) == true) mixSession.returnedExternally(false, false)

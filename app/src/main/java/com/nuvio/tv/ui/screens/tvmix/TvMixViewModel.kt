@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.player.EpisodeShufflePlayback
+import com.nuvio.tv.core.playbackqueue.*
 import com.nuvio.tv.core.player.TvMixSession
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.TvMixStore
@@ -82,53 +83,8 @@ class TvMixViewModel @Inject constructor(
         _state.update { it.copy(selection = null, loading = true, error = null, finishedShow = null, finishedShowProfileId = null) }
         request = viewModelScope.launch {
             try {
-                val mix = store.observe(profileId).first().firstOrNull { it.id == id }
-                val ordered = mutableMapOf<Pair<String, String>, TvMixSelection>()
-                var prompt: TvMixShow? = null
-                val draw = mix?.let { selectTvMixEpisode(it.shows.filterNot { show ->
-                    (onlyShow != null && show.id != onlyShow) || show.id == skipShow ||
-                        show.id in failedSourceShows || show.imdbId in failedSourceShows
-                }, previous, lastPlayed = lastPlayed) { show ->
-                    if (prompt != null) return@selectTvMixEpisode null
-                    val mode = mix.modeFor(show)
-                    if (mode == TvMixPlayMode.IN_ORDER && show.awaitingRestart) {
-                        if (canPrompt) prompt = show
-                        return@selectTvMixEpisode null
-                    }
-                    // A failed provider is bounded; cancellation/profile switching still cancels the selection.
-                    withTimeoutOrNull(20_000) {
-                        try {
-                            val lookup = lookupId(show.id, show.imdbId, show.type)
-                            // Saved entries contain a cover/name, not the source catalog's full
-                            // metadata. Skip the catalog-sufficient shortcut and resolve episodes.
-                            val result = metadata.getMetaFromAllAddons(show.type, lookup)
-                                .first { result -> result !is NetworkResult.Loading }
-                            val meta = (result as? NetworkResult.Success)?.data ?: return@withTimeoutOrNull null
-                            if (meta.id in failedSourceShows) return@withTimeoutOrNull null
-                            val state = shuffle.observe(profileId, meta.id, meta.apiType).first()
-                            if (mode == TvMixPlayMode.IN_ORDER) {
-                                val projection = continueWatching.observeProjection().first { it.profileId == profileId }
-                                val pick = orderedMixEpisode(show, meta, projection, state.watched.isNotEmpty() ||
-                                    state.progress.isNotEmpty(), !progress.hasActiveTrackingProgressProvider() ||
-                                        progress.observeRemoteProgressLoaded().first())
-                                    ?: return@withTimeoutOrNull null
-                                ordered[pick.key] = pick
-                                return@withTimeoutOrNull meta to listOf(pick.video)
-                            }
-                            val reconciled = reconcileTvdbVideoProgress(meta.videos, state.progress)
-                            val native = meta.videos.any { video -> video.episodeIdentity != null }
-                            val watched = if (native) reconciled.filterValues { p -> p.isCompleted() }.keys else state.watched
-                            val unwatched = mode == TvMixPlayMode.SHUFFLE_UNWATCHED
-                            val remote = if (unwatched && !native) meta.videos.filter { video ->
-                                video.episode?.let { ep -> progress.isWatchedByVideoId(video.id, ep) } == true
-                            }.mapNotNull { video -> video.season?.let { season -> season to video.episode!! } }.toSet() else emptySet()
-                            val picker = RandomEpisodePicker(meta.id, meta.videos, watched + remote, reconciled)
-                            meta to picker.eligibleVideos(!unwatched)
-                        } catch (e: CancellationException) { throw e }
-                        catch (_: Exception) { null }
-                    }
-                } }
-                val selected = draw?.let { ordered[it.key] ?: it }
+                val (selected, prompt) = drawMix(id, profileId, previous, lastPlayed,
+                    skipShow, onlyShow, failedSourceShows.toSet(), canPrompt)
                 if (profiles.activeProfileId.value == profileId) _state.update { it.copy(
                     selection = selected.takeIf { prompt == null }, loading = false, finishedShow = prompt,
                     finishedShowProfileId = profileId.takeIf { prompt != null },
@@ -142,6 +98,86 @@ class TvMixViewModel @Inject constructor(
             catch (_: Exception) { _state.update { it.copy(loading = false, autoStart = false, error = "Could not load this mix. Try again.") } }
         }
     }
+
+    private suspend fun drawMix(id: String, profileId: Int, previous: Pair<String, String>?,
+        lastPlayed: Pair<String, String>?, skipShow: String?, onlyShow: String?, failedSourceShows: Set<String>,
+        allowPrompt: Boolean): Pair<TvMixSelection?, TvMixShow?> {
+        val mix = store.observe(profileId).first().firstOrNull { it.id == id }
+        val ordered = mutableMapOf<Pair<String, String>, TvMixSelection>()
+        var prompt: TvMixShow? = null
+        val draw = mix?.let { selectTvMixEpisode(it.shows.filterNot { show ->
+            (onlyShow != null && show.id != onlyShow) || show.id == skipShow ||
+                show.id in failedSourceShows || show.imdbId in failedSourceShows
+        }, previous, lastPlayed = lastPlayed) { show ->
+            if (prompt != null) return@selectTvMixEpisode null
+            val mode = mix.modeFor(show)
+            if (mode == TvMixPlayMode.IN_ORDER && show.awaitingRestart) {
+                if (allowPrompt) prompt = show
+                return@selectTvMixEpisode null
+            }
+            // A failed provider is bounded; cancellation/profile switching still cancels the selection.
+            withTimeoutOrNull(20_000) {
+                try {
+                    val lookup = lookupId(show.id, show.imdbId, show.type)
+                    // Saved entries contain a cover/name, not the source catalog's full
+                    // metadata. Skip the catalog-sufficient shortcut and resolve episodes.
+                    val result = metadata.getMetaFromAllAddons(show.type, lookup)
+                        .first { result -> result !is NetworkResult.Loading }
+                    val meta = (result as? NetworkResult.Success)?.data ?: return@withTimeoutOrNull null
+                    if (meta.id in failedSourceShows) return@withTimeoutOrNull null
+                    val state = shuffle.observe(profileId, meta.id, meta.apiType).first()
+                    if (mode == TvMixPlayMode.IN_ORDER) {
+                        val projection = continueWatching.observeProjection().first { it.profileId == profileId }
+                        val pick = orderedMixEpisode(show, meta, projection, state.watched.isNotEmpty() ||
+                            state.progress.isNotEmpty(), !progress.hasActiveTrackingProgressProvider() ||
+                                progress.observeRemoteProgressLoaded().first())
+                            ?: return@withTimeoutOrNull null
+                        ordered[pick.key] = pick
+                        return@withTimeoutOrNull meta to listOf(pick.video)
+                    }
+                    val reconciled = reconcileTvdbVideoProgress(meta.videos, state.progress)
+                    val native = meta.videos.any { video -> video.episodeIdentity != null }
+                    val watched = if (native) reconciled.filterValues { p -> p.isCompleted() }.keys else state.watched
+                    val unwatched = mode == TvMixPlayMode.SHUFFLE_UNWATCHED
+                    val remote = if (unwatched && !native) meta.videos.filter { video ->
+                        video.episode?.let { ep -> progress.isWatchedByVideoId(video.id, ep) } == true
+                    }.mapNotNull { video -> video.season?.let { season -> season to video.episode!! } }.toSet() else emptySet()
+                    val picker = RandomEpisodePicker(meta.id, meta.videos, watched + remote, reconciled)
+                    meta to picker.eligibleVideos(!unwatched)
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { null }
+            }
+        } }
+        val selected = draw?.let { ordered[it.key] ?: it }
+        return selected to prompt
+    }
+
+    internal suspend fun drawQueued(profile: Int, action: QueueAction, checkpoint: Continuation?): QueueMedia? {
+        if (profiles.activeProfileId.value != profile) return null
+        val anchor = checkpoint?.anchor
+        val seed = action.media
+        if (action.mode == QueueMode.MIX) {
+            val last = anchor?.let { it.contentId to it.videoId }
+            val pick = drawMix(seed.contentId.removePrefix("tvmix:"), profile, last, last, null, null, emptySet(), false).first ?: return null
+            return pick.video.asQueueMedia(pick.meta)
+        }
+        val result = metadata.getMetaFromAllAddons(seed.type, seed.contentId).first { it !is NetworkResult.Loading }
+        val meta = (result as? NetworkResult.Success)?.data ?: return null
+        val videos = meta.videos.filter { it.hasResolvedSource && (action.seasonLimit == null || it.displaySeason == action.seasonLimit) }
+        val state = shuffle.observe(profile, meta.id, meta.apiType).first()
+        val reconciled = reconcileTvdbVideoProgress(videos, state.progress)
+        val watched = if (videos.any { it.episodeIdentity != null }) reconciled.filterValues { it.isCompleted() }.keys else state.watched
+        val picker = RandomEpisodePicker(meta.id, videos, watched, reconciled)
+        val eligible = picker.eligibleVideos(action.includeWatched)
+        val pick = if (action.mode == QueueMode.SHUFFLE) {
+            val remaining = eligible.filterNot { it.id in checkpoint?.consumed.orEmpty() }
+            (remaining.ifEmpty { eligible }).filterNot { it.id == anchor?.videoId }.randomOrNull() ?: eligible.singleOrNull()
+        } else eligible.sortedWith(episodeSequenceComparator).firstOrNull()
+        return pick?.asQueueMedia(meta)
+    }
+
+    private fun Video.asQueueMedia(meta: Meta) = catalogQueueMedia(meta.apiType, meta.id, id, meta.name,
+        season, episode, title, tvdbPlaybackContext()?.encode() ?: "provider")
 
     fun play(): TvMixSelection? {
         val s = _state.value

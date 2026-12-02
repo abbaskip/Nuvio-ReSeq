@@ -13,6 +13,7 @@ internal fun PlayerRuntimeController.acknowledgeQueuePlayback() {
     if (queueSelection?.sameSelection(actual) == true) return
     val ticket = queueTicket
     val token = ticket ?: PlaybackQueue.uuid()
+    queueManagedGenerator = ticket != null && (repo.state.value?.queue?.pending?.action?.mode != QueueMode.ITEM)
     queueTicket = null
     queueSelection = actual
     queueInstance = token
@@ -22,7 +23,12 @@ internal fun PlayerRuntimeController.acknowledgeQueuePlayback() {
     repo.submit(owner) { queue ->
         val after = if (ticket != null) queue.started(ticket, actual)
         else {
-            val launch = QueueAction(actual, if (match) QueueMode.MIX else QueueMode.ITEM)
+            val launch = when {
+                match && mix != null -> QueueAction(actual.copy(contentId = "tvmix:" + mix.mixId), QueueMode.MIX)
+                actual.episode != null && playbackShuffleState?.settings?.enabled == true ->
+                    QueueAction(actual, QueueMode.SHUFFLE, includeWatched = playbackShuffleState?.settings?.includeWatched == true)
+                else -> QueueAction(actual)
+            }
             queue.playNow(launch, token).started(token, actual)
         }
         if (ticket == null && !match && mix != null && after.current?.instance == token) {
@@ -37,7 +43,7 @@ internal fun PlayerRuntimeController.queueOwnsBoundary(): Boolean {
     val q = scoped.queue
     if (scoped.owner != queueOwner || q.current?.instance != queueInstance || q.current == null ||
         isPartyControlLocked || _uiState.value.isLive) return false
-    return (!q.parked && q.entries.isNotEmpty()) || q.current.explicitId != null
+    return (!q.parked && q.entries.isNotEmpty()) || q.current.explicitId != null || queueManagedGenerator
 }
 
 internal fun PlayerRuntimeController.handleQueueBoundary(confirmed: Boolean = false): Boolean {
@@ -69,7 +75,19 @@ internal fun PlayerRuntimeController.handleQueueBoundary(confirmed: Boolean = fa
             it.tvdbPlaybackContext()?.encode() ?: "provider")
     }
     val allowGenerator = streamAutoPlayNextEpisodeEnabledSetting
-    repo.submit(owner) { q -> q.checkpoint(token, next).advance(token, allowGenerator) }
+    val before = repo.state.value?.queue ?: return false
+    val ctx = before.continuation
+    val generatorReady = allowGenerator && ctx != null &&
+        (ctx.next != null || ctx.action.mode in setOf(QueueMode.SHUFFLE, QueueMode.MIX) ||
+            (ctx.anchor.sameSelection(before.current?.media ?: return false) && next != null))
+    if ((before.parked || before.entries.isEmpty()) && !generatorReady) {
+        _uiState.update { it.copy(postPlayMode = null, nextEpisode = null, playbackEnded = true) }
+        return true
+    }
+    repo.submit(owner) { q ->
+        val capture = if (q.continuation?.action?.mode == QueueMode.SEQUENCE) q.checkpoint(token, next) else q
+        capture.advance(token, allowGenerator)
+    }
     return true
 }
 

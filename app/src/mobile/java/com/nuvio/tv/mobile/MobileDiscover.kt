@@ -207,6 +207,8 @@ internal fun MixList(vm: TvMixViewModel, back: () -> Unit, play: (com.nuvio.tv.d
             Action(mix.name, selected = state.mixId == mix.id) { vm.open(mix.id) }
             if (state.mixId == mix.id) {
                 Label(mix.shows.joinToString(" · ") { it.name })
+                com.nuvio.tv.ui.components.QueueEntryActions(com.nuvio.tv.core.playbackqueue.catalogQueueMedia("series", "tvmix:" + mix.id,
+                    "tvmix:" + mix.id, mix.name), {}, com.nuvio.tv.core.playbackqueue.QueueMode.MIX)
                 Action("Manage mix") { editing = mix.id; confirm = false }
                 Action("Mix default · ${mix.effectiveDefault.label}") {
                     editing = mix.id; modeShowId = null; modePicker = true

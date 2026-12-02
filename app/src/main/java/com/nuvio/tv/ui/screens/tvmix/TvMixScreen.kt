@@ -201,6 +201,9 @@ fun TvMixScreen(id: String, manageOnOpen: Boolean, viewModel: TvMixViewModel,
             }
             MixButton("Manage mix", Icons.Default.Settings, modifier = Modifier.focusRequester(manageFocusRequester),
                 enabled = mix != null) { managing = true }
+            if (mix != null) com.nuvio.tv.ui.components.QueueEntryActions(
+                com.nuvio.tv.core.playbackqueue.catalogQueueMedia("series", "tvmix:" + mix.id, "tvmix:" + mix.id, mix.name),
+                {}, com.nuvio.tv.core.playbackqueue.QueueMode.MIX)
             MixButton("Back", null, onClick = leave)
         }
         LazyColumn(

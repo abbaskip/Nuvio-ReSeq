@@ -550,6 +550,7 @@ class PlayerRuntimeController(
     internal var queueInstance: String? = null
     internal var queueSelection: com.nuvio.tv.core.playbackqueue.QueueMedia? = null
     internal var queueBoundaryHandled = false
+    internal var queueManagedGenerator = false
     internal var queueAwaitingConfirmation = false
     internal var hasRenderedFirstFrame = false
         set(value) {

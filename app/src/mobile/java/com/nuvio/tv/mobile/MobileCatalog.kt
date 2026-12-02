@@ -89,7 +89,7 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
     guideContent: (@Composable ((GuideLookup) -> Unit) -> Unit)?, mix: TvMixViewModel = hiltViewModel()) {
     val nav = rememberNavController()
     val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = hiltViewModel()
-    com.nuvio.tv.ui.components.QueueNavigator(nav, queueVm) { action, ownerProfile ->
+    com.nuvio.tv.ui.components.QueueNavigator(nav, queueVm, mix) { action, ownerProfile ->
         val m = action.media
         val video = MobileVideo(ownerProfile, m.type, m.contentId, m.videoId, m.title, m.season, m.episode, m.episodeTitle, m.tvdb)
         withContext(Dispatchers.IO) { catalog.downloads.localRoute(video, fromBeginning = action.fromBeginning) }
@@ -977,6 +977,9 @@ private fun CatalogDetail(profile: Int, initial: String?, preview: String, id: S
     if (comments) MobileComments(state, vm::onEvent) { comments = false }
     if (shuffle) TouchSheet({ shuffle = false }) {
         SectionTitle("Episode shuffle")
+        state.meta?.let { meta -> com.nuvio.tv.ui.components.QueueEntryActions(
+            com.nuvio.tv.core.playbackqueue.catalogQueueMedia(meta.apiType, meta.id, meta.id, meta.name),
+            { shuffle = false }, com.nuvio.tv.core.playbackqueue.QueueMode.SHUFFLE, state.episodeShuffle.includeWatched) }
         Action("Shuffle episodes", selected = state.episodeShuffle.enabled) { detailScope.launch {
             vm.setEpisodeShuffle(state.episodeShuffle.copy(enabled = !state.episodeShuffle.enabled))
         } }

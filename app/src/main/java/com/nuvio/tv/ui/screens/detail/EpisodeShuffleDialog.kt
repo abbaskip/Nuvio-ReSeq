@@ -99,6 +99,8 @@ internal fun EpisodeShuffleDialog(
         subtitle = stringResource(R.string.shuffle_choose_episodes),
         width = 420.dp
     ) {
+        com.nuvio.tv.ui.components.QueueEntryActions(com.nuvio.tv.core.playbackqueue.catalogQueueMedia(meta.apiType, meta.id, meta.id, meta.name),
+            onDismiss, com.nuvio.tv.core.playbackqueue.QueueMode.SHUFFLE, includeWatched)
         LaunchedEffect(readyPicker != null, focusAll) {
             if (readyPicker != null) focusRequester.requestFocusAfterFrames()
         }

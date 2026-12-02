@@ -23,7 +23,14 @@ import com.google.android.gms.cast.MediaTrack
 @Composable internal fun MobileCastButton(casting: MobileCasting = LocalCasting.current) {
     val activity = LocalActivity.current as FragmentActivity
     val state by casting.state.collectAsStateWithLifecycle()
-    PlayerIcon("Cast", if (state.device == null) Icons.Default.Cast else Icons.Default.CastConnected) {
+    var picker by rememberSaveable { mutableStateOf(false) }
+    PlayerIcon("Connect", if (state.device == null) Icons.Default.Cast else Icons.Default.CastConnected) { picker = true }
+    if (!picker) return
+    TouchSheet({ picker = false }) {
+        SectionTitle("Connect")
+        Label("ReSeq TV control is unavailable for this account service. Open ReSeq on the TV to use its local queue.")
+        Action(state.device?.let { "Google Cast · $it" } ?: "Google Cast…") {
+            picker = false
         casting.initialize().addOnCompleteListener(activity) { task ->
             val fragments = activity.supportFragmentManager
             val tag = "reseq-cast-dialog"
@@ -38,6 +45,7 @@ import com.google.android.gms.cast.MediaTrack
                 MediaRouteControllerDialogFragment()
             else MediaRouteChooserDialogFragment().apply { routeSelector = selector }
             dialog.showNow(fragments, tag)
+        }
         }
     }
 }

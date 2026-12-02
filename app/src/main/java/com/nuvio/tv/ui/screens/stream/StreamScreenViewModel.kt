@@ -119,7 +119,8 @@ class StreamScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val tvdbOrderStore: com.nuvio.tv.data.tvdb.TvdbOrderStore? = null,
     private val iptvSources: com.nuvio.tv.livetv.ondemand.IptvStreamSources? = null,
-    private val mixSession: com.nuvio.tv.core.player.TvMixSession? = null
+    private val mixSession: com.nuvio.tv.core.player.TvMixSession? = null,
+    private val playbackQueue: com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository? = null
 ) : ViewModel() {
     private var autoPlayHandledForSession = false
     private var tieredAutoPlayJob: kotlinx.coroutines.Job? = null
@@ -157,6 +158,27 @@ class StreamScreenViewModel @Inject constructor(
 
     private val videoId: String = savedStateHandle["videoId"] ?: ""
     private val contentType: String = savedStateHandle["contentType"] ?: ""
+    val queueTicket: String? = savedStateHandle.getOptionalString("queueTicket")
+    private val queueOwner = playbackQueue?.owner()
+    private val pin = playbackQueue?.state?.value?.queue?.pending?.takeIf { it.token == queueTicket }?.action?.pin
+
+    fun enqueueSource(stream: Stream, next: Boolean) {
+        val repo = playbackQueue ?: return
+        val owner = repo.owner()?.takeIf { it.profile == playbackProfileId } ?: return
+        val source = com.nuvio.tv.core.playbackqueue.sourcePin(stream) ?: return
+        viewModelScope.launch {
+            val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(contentType, contentId, videoId, contentName ?: title,
+                season, episode, episodeName, tvdbContextReady.await()?.encode() ?: "provider") ?: return@launch
+            repo.submit(owner) { it.enqueue(com.nuvio.tv.core.playbackqueue.QueueAction(media, pin = source), next) }
+        }
+    }
+
+    fun failQueueLaunch() {
+        val token = queueTicket ?: return
+        val owner = queueOwner ?: return
+        playbackQueue?.submit(owner) { it.failed(token) }
+    }
+
     private val autoSelectStream = savedStateHandle.get<Boolean>("autoSelectStream") == true
     private val title: String = savedStateHandle["title"] ?: ""
     private val poster: String? = savedStateHandle.getOptionalString("poster")
@@ -748,7 +770,13 @@ class StreamScreenViewModel @Inject constructor(
                 // chance to return higher-quality streams before the selector
                 // picks from whatever is available.
                 val shouldAutoSelect = !useTieredAutoPlay && !autoPlayHandledForSession && !resolvedAutoPlayTarget && isAllLoaded
-                val selectedAutoPlayStream = if (earlyBingeGroupMatch != null) {
+                val selectedAutoPlayStream = if (pin != null) {
+                    if (!isAllLoaded || resolvedAutoPlayTarget) null else {
+                        allStreams.singleOrNull { com.nuvio.tv.core.playbackqueue.sourcePin(it) == pin }.also {
+                            if (it == null) failQueueLaunch()
+                        }
+                    }
+                } else if (earlyBingeGroupMatch != null) {
                     earlyBingeGroupMatch
                 } else if (!shouldAutoSelect) {
                     null
@@ -1478,6 +1506,7 @@ class StreamScreenViewModel @Inject constructor(
     }
 
     suspend fun resolveStreamForPlayback(stream: Stream, saveLastLink: Boolean = true): StreamPlaybackInfo? {
+        if (pin != null && com.nuvio.tv.core.playbackqueue.sourcePin(stream) != pin) return null
         usenetSelectionStarted = true
         if (stream.usenet == null) UsenetPlayback.cancelPreparation(usenetPrefetchOwner)
         if (saveLastLink && playerSettingsDataStore.playerSettings.first().streamAutoPlayFallbackActive) {
@@ -1624,6 +1653,12 @@ class StreamScreenViewModel @Inject constructor(
      * tried here are handed to the player, so its own fallback skips them and the count covers both.
      */
     suspend fun resolveAutoPlayStreamForPlayback(stream: Stream): StreamPlaybackInfo? {
+        if (pin != null) {
+            if (com.nuvio.tv.core.playbackqueue.sourcePin(stream) != pin) return null
+            return resolveForPlayback(stream, saveLastLink = false) { failQueueLaunch() }.also {
+                if (it == null) failQueueLaunch()
+            }
+        }
         val settings = playerSettingsDataStore.playerSettings.first()
         if (!settings.streamAutoPlayFallbackActive) return resolveStreamForPlayback(stream)
         val run = resolveWithSourceFallback<StreamPlaybackInfo, DebridResolveFailure>(
@@ -2193,7 +2228,8 @@ class StreamScreenViewModel @Inject constructor(
             episodeTitle = playbackInfo.episodeTitle,
             year = playbackInfo.year,
             profileId = playbackInfo.profileId,
-            tvdbContextJson = playbackInfo.tvdbContextJson
+            tvdbContextJson = playbackInfo.tvdbContextJson,
+            queueTicket = queueTicket
         )
 
         var launched = false

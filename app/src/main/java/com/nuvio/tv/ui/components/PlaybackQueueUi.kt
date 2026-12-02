@@ -24,6 +24,7 @@ class PlaybackQueueViewModel @Inject constructor(val repository: PlaybackQueueRe
 
 @Composable
 internal fun QueueNavigator(nav: NavHostController, vm: PlaybackQueueViewModel = hiltViewModel(),
+    generator: com.nuvio.tv.ui.screens.tvmix.TvMixViewModel,
     resolveLocal: suspend (QueueAction, Int) -> String? = { _, _ -> null }) {
     val scoped by vm.repository.state.collectAsStateWithLifecycle()
     val launch = scoped?.queue?.pending
@@ -33,15 +34,26 @@ internal fun QueueNavigator(nav: NavHostController, vm: PlaybackQueueViewModel =
         if (owner == null || launch == null || launch.failed) return@LaunchedEffect
         val repo = vm.repository
         val a = launch.action
-        val m = a.media
-        if (a.pin != null || a.mode in setOf(QueueMode.MIX, QueueMode.SHUFFLE)) {
-            repo.submit(owner) { it.failed(launch.token) }
-            return@LaunchedEffect
-        }
-        val route = local(a, owner.profile) ?: Screen.Stream.createRoute(videoId = m.videoId, contentType = m.type,
+        val needsDraw = a.mode in setOf(QueueMode.MIX, QueueMode.SHUFFLE) ||
+            (a.mode == QueueMode.SEQUENCE && a.media.episode == null)
+        val m = launch.selection ?: if (needsDraw) {
+            val checkpoint = scoped?.queue?.continuation?.takeIf { launch.origin == LaunchOrigin.GENERATED }
+            val pick = try {
+                kotlinx.coroutines.withTimeoutOrNull(60_000) { generator.drawQueued(owner.profile, a, checkpoint) }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+            if (pick == null) {
+                repo.submit(owner) { it.failed(launch.token) }
+                return@LaunchedEffect
+            }
+            if (repo.update(owner) { it.selected(launch.token, pick) }?.pending?.selection != pick) return@LaunchedEffect
+            pick
+        } else a.media
+        val downloaded = if (a.pin == null && !a.chooseSource) local(a.copy(media = m), owner.profile) else null
+        val route = downloaded ?: Screen.Stream.createRoute(videoId = m.videoId, contentType = m.type,
             contentId = m.contentId, title = m.title, contentName = m.title, season = m.season, episode = m.episode,
             episodeName = m.episodeTitle, profileId = owner.profile, tvdbContext = m.tvdb ?: "provider",
-            startFromBeginning = a.fromBeginning, autoSelectStream = true)
+            startFromBeginning = a.fromBeginning, autoSelectStream = a.pin == null && !a.chooseSource,
+            manualSelection = a.pin != null || a.chooseSource)
         if (repo.claimLaunch(owner, launch.token)) {
             runCatching {
                 nav.navigate(route + "&queueTicket=" + launch.token) {
@@ -77,12 +89,13 @@ internal fun FullscreenLiveQueue(channel: String?, playing: Boolean, vm: Playbac
 }
 
 @Composable
-internal fun QueueEntryActions(media: QueueMedia?, close: () -> Unit, vm: PlaybackQueueViewModel = hiltViewModel()) {
+internal fun QueueEntryActions(media: QueueMedia?, close: () -> Unit, mode: QueueMode = QueueMode.ITEM,
+    includeWatched: Boolean = false, vm: PlaybackQueueViewModel = hiltViewModel()) {
     if (media == null) return
     val scoped by vm.repository.state.collectAsStateWithLifecycle()
     val owner = scoped?.owner ?: return
     for ((label, next) in listOf("Play next" to true, "Add to queue" to false)) {
-        Button(onClick = { vm.repository.submit(owner) { it.enqueue(QueueAction(media), next) }; close() }) { Text(label) }
+        Button(onClick = { vm.repository.submit(owner) { it.enqueue(QueueAction(media, mode, includeWatched = includeWatched), next) }; close() }) { Text(if (mode == QueueMode.SHUFFLE) "$label · Shuffle" else label) }
     }
 }
 
@@ -122,7 +135,12 @@ internal fun PlaybackQueueButton(modifier: Modifier = Modifier, vm: PlaybackQueu
                             TextButton(onClick = { edit { it.clear() } }) { Text("Clear queue") }
                         }
                     }
-                    if (queue.pending?.failed == true) item { Text("Playback could not start. Retry or remove the entry to skip it.") }
+                    if (queue.pending?.failed == true) item {
+                        Text("Playback could not start. Retry or remove the entry to skip it.")
+                        queue.pending.entryId?.let { id ->
+                            TextButton(onClick = { edit { it.chooseAnotherSource(id) }; open = false }) { Text("Choose another source") }
+                        }
+                    }
                     itemsIndexed(queue.entries, key = { _, entry -> entry.id }) { index, entry ->
                         Column {
                             Text((index + 1).toString() + ". " + entry.action.media.label())

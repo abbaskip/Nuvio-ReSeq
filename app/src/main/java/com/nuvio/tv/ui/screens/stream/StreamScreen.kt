@@ -84,6 +84,7 @@ import com.nuvio.tv.core.party.matches
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.toAbsoluteAlignment
 import com.nuvio.tv.ui.util.localizeEpisodeTitle
+import androidx.tv.material3.Button
 import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
@@ -1396,6 +1397,14 @@ private fun StreamCard(
     val context = LocalContext.current
     val density = LocalDensity.current
     val unknownStreamLabel = stringResource(R.string.stream_unknown)
+    val queueViewModel: StreamScreenViewModel = hiltViewModel()
+    var sourceMenu by remember(stream) { mutableStateOf(false) }
+    val canPin = remember(stream) { com.nuvio.tv.core.playbackqueue.sourcePin(stream) != null }
+    if (sourceMenu) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { sourceMenu = false }, title = { Text("Queue this file") },
+        confirmButton = { Button(onClick = { queueViewModel.enqueueSource(stream, false); sourceMenu = false }) { Text("Add to queue") } },
+        dismissButton = { Button(onClick = { queueViewModel.enqueueSource(stream, true); sourceMenu = false }) { Text("Play next") } }
+    )
     val streamName = remember(stream, unknownStreamLabel) { stream.getDisplayNameOrNull() ?: unknownStreamLabel }
     val streamDescription = remember(stream) { stream.getDisplayDescription() }
     val hasBadges = stream.badges.isNotEmpty() || (showFileSizeBadges && stream.behaviorHints?.videoSize != null) || reserveBadgeSpace
@@ -1426,6 +1435,7 @@ private fun StreamCard(
     }
 
     Card(
+        onLongClick = if (canPin) ({ sourceMenu = true }) else null,
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()

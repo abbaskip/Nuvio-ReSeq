@@ -231,6 +231,7 @@ class PlayerViewModel @Inject constructor(
     internal fun stopForWatchedRating(enabled: Boolean): com.nuvio.tv.core.tracking.WatchedRatingRequest? {
         val eligible = enabled && !playbackTimeline.value.isLive &&
             controller.currentEpisode == null && controller.currentTvdbContext() == null
+        controller.leavePlaybackQueue()
         stopAndRelease() // Flush tracking before reading the completion decision for this item.
         if (!eligible) return null
         return com.nuvio.tv.core.tracking.watchedRatingRequest(

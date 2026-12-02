@@ -80,7 +80,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
             if (prepared.isTorrent && !p2p && !allowedTorrent) { consent = prepared; return }
             val url = prepared.url ?: prepared.infoHash?.takeIf { prepared.isTorrent }?.let { "torrent://$it" }
             require(!url.isNullOrBlank()) { "This source did not return a playable file." }
-            if (cast.state.value.device != null) {
+            if (vm.queueTicket == null && cast.state.value.device != null) {
                 val torrent = prepared.infoHash?.takeIf { prepared.isTorrent && !receiverUrl(url) && !cast.isCurrentTorrent(url) }?.let {
                     CastTorrent(it, prepared.fileIdx, prepared.filename, prepared.sources.orEmpty())
                 }
@@ -127,7 +127,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
         }
     }
     LaunchedEffect(state.autoPlayStream, state.autoPlayPlaybackInfo, preference) {
-        if (!manual && preference != null && (state.autoPlayStream != null || state.autoPlayPlaybackInfo != null))
+        if ((!manual || vm.queueTicket != null) && preference != null && (state.autoPlayStream != null || state.autoPlayPlaybackInfo != null))
             resolve(state.autoPlayStream, state.autoPlayPlaybackInfo, true, download)
     }
     val sourceList = rememberLazyListState()
@@ -161,6 +161,10 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
     selected?.let { stream -> TouchSheet({ selected = null }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SourceText(stream)
+            if (com.nuvio.tv.core.playbackqueue.sourcePin(stream) != null) {
+                Action("Play this file next", Modifier.fillMaxWidth()) { vm.enqueueSource(stream, true); selected = null }
+                Action("Add this file to queue", Modifier.fillMaxWidth()) { vm.enqueueSource(stream, false); selected = null }
+            }
             Action("Play this file", Modifier.fillMaxWidth()) { selected = null; resolve(stream, null, false, false) }
             DownloadAction("Download this file", Modifier.fillMaxWidth(), showLabel = true) { selected = null; resolve(stream, null, false, true) }
         }
@@ -221,7 +225,7 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
     val castUrl = vm.getCurrentStreamUrl().takeIf { it.isNotBlank() && !it.startsWith("torrent://") }
     val leaveAfterCast by rememberUpdatedState(back)
     LaunchedEffect(castState.device, castUrl) {
-        if (castState.device != null && castUrl != null) {
+        if (vm.controller.savedStateHandle.get<String>("queueTicket") == null && castState.device != null && castUrl != null) {
             val controller = vm.controller
             val video = controller.downloadIdentity() ?: controller.cloudPlaybackContext?.let { cloud ->
                 cloud.currentFile?.let { file -> MobileVideo(controller.profileId, "cloud", cloud.item.stableKey,

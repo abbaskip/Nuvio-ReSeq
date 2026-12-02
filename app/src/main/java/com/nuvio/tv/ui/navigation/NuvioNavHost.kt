@@ -144,7 +144,7 @@ private fun PlaybackNavHost(
     mixViewModel: com.nuvio.tv.ui.screens.tvmix.TvMixViewModel,
     ratingsOwner: androidx.lifecycle.ViewModelStoreOwner
 ) {
-    com.nuvio.tv.ui.components.QueueNavigator(navController)
+    com.nuvio.tv.ui.components.QueueNavigator(navController, generator = mixViewModel)
     val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val recoveryContext = LocalContext.current
     val returnToGuide = androidx.compose.runtime.remember {

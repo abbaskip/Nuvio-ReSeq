@@ -11,6 +11,9 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import okio.BufferedSource
+import okio.buffer
+import okio.source
 import java.io.File
 import java.io.FileNotFoundException
 import java.net.HttpURLConnection
@@ -40,9 +43,13 @@ object LauncherImages {
         val file = File(dir(context), name("v2|" + key + "|" + logoUrl))
         if (!file.exists() || file.length() == 0L) {
             val logo = logoUrl?.let { fetch(it) }
-            val tile = draw(logo, label)
+            val tile = try { draw(logo, label) } finally { logo?.recycle() }
             val tmp = File(file.parentFile, file.name + ".tmp")
-            tmp.outputStream().use { tile.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            try {
+                tmp.outputStream().use { tile.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            } finally {
+                tile.recycle()
+            }
             if (!tmp.renameTo(file)) { tmp.copyTo(file, overwrite = true); tmp.delete() }
         }
         Uri.parse("content://${context.packageName}.launcherimg/${file.name}")
@@ -66,27 +73,45 @@ object LauncherImages {
                 c.readTimeout = 8_000
                 c.instanceFollowRedirects = false
                 c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36")
-                val code = c.responseCode
-                if (code in 300..399) {
-                    val next = c.getHeaderField("Location")
+                try {
+                    val code = c.responseCode
+                    if (code in 300..399) {
+                        val next = c.getHeaderField("Location") ?: break
+                        address = URL(URL(address), next).toString()
+                        continue
+                    }
+                    if (code == 200 && c.contentLengthLong <= MAX_LOGO_BYTES) {
+                        val bytes = c.inputStream.source().buffer().use(::readLogoBytes) ?: break
+                        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                        options.inSampleSize = logoSampleSize(options.outWidth, options.outHeight) ?: break
+                        options.inJustDecodeBounds = false
+                        result = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                    }
+                    break
+                } finally {
                     c.disconnect()
-                    if (next == null) break
-                    address = URL(URL(address), next).toString()
-                    continue
                 }
-                if (code == 200) {
-                    val bytes = c.inputStream.use { it.readBytes() }
-                    c.disconnect()
-                    if (bytes.size <= 3_000_000) result = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                } else {
-                    c.disconnect()
-                }
-                break
             }
             result
         } catch (e: Exception) {
             null
         }
+    }
+
+    private const val MAX_LOGO_BYTES = 3_000_000L
+
+    internal fun readLogoBytes(source: BufferedSource): ByteArray? =
+        if (source.request(MAX_LOGO_BYTES + 1)) null else source.readByteArray()
+
+    // The artwork is drawn into a 320 x 224 box. Leave room for filtering while bounding
+    // decoded memory even when one side of a compressed image is exceptionally long.
+    internal fun logoSampleSize(width: Int, height: Int): Int? {
+        if (width <= 0 || height <= 0) return null
+        val longest = maxOf(width, height).toLong()
+        var sample = 1
+        while (longest > 1024L * sample) sample *= 2
+        return sample
     }
 
     private fun draw(logo: Bitmap?, label: String): Bitmap {

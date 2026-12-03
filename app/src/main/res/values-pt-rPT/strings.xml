@@ -3406,4 +3406,6 @@
     <string name="tracking_sources_subtitle">Escolhe onde o Nuvio ReSeq lê a tua biblioteca e o progresso de visualização. A reprodução faz scrobble para todos os serviços ligados.</string>
     <string name="tracking_watch_progress_dialog_subtitle">Escolhe o serviço que o Nuvio ReSeq lê para retomar e Continuar a ver. O scrobbling mantém-se ativo para todos os serviços ligados.</string>
     <string name="rc6_tracker_registration_notice">O ReSeq passou a usar ligações próprias ao Trakt, Simkl e MDBList. Se utiliza algum destes serviços, abra as definições e inicie sessão novamente em cada um para continuar a sincronizar o histórico de visualização.</string>
+    <string name="subtitle_no_subtitles_found">Não foram encontradas legendas</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Escolha primeiro o idioma preferido ou secundário das legendas</string>
 </resources>

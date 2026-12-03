@@ -3567,4 +3567,6 @@
     <string name="web_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
     <string name="web_debrid_tab_formatter">Formatter</string>
     <string name="rc6_tracker_registration_notice">ReSeq kini menggunakan koneksi sendiri ke Trakt, Simkl, dan MDBList. Jika Anda menggunakan layanan ini, buka Setelan dan masuk kembali ke setiap layanan yang Anda gunakan agar riwayat tontonan tetap tersinkron.</string>
+    <string name="subtitle_no_subtitles_found">Subtitle tidak ditemukan</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Pilih bahasa subtitle utama atau kedua terlebih dahulu</string>
 </resources>

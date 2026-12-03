@@ -3577,4 +3577,6 @@
     <string name="addon_tracking_consent_title">İzleme verisi toplayan eklenti</string>
     <string name="addon_tracking_consent_unchecked">İşaretsiz</string>
     <string name="rc6_tracker_registration_notice">ReSeq artık Trakt, Simkl ve MDBList için kendi bağlantılarını kullanıyor. Bu hizmetlerden birini kullanıyorsanız izleme geçmişinizin eşitlenmeye devam etmesi için ayarları açıp kullandığınız her hizmette yeniden oturum açın.</string>
+    <string name="subtitle_no_subtitles_found">Altyazı bulunamadı</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Önce tercih edilen veya ikinci altyazı dilini seçin</string>
 </resources>

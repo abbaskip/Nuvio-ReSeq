@@ -1082,7 +1082,7 @@
     <string name="layout_cw_enabled_sub">Hiển thị hàng Tiếp tục xem trên màn hình chính.</string>
     <string name="layout_use_episode_thumbnails_cw">Dùng ảnh thu nhỏ tập phim trong Tiếp tục xem</string>
     <string name="layout_use_episode_thumbnails_cw_sub">Dùng ảnh thu nhỏ tập phim làm hình ảnh mặc định. Khi tắt, sẽ dùng phông nền.</string>
-    <string name="layout_blur_unwatched">Làm mờ tập phim chưa xem.</string>
+    <string name="layout_blur_unwatched">Làm mờ tập phim chưa xem</string>
     <string name="layout_blur_unwatched_sub">Làm mờ ảnh thu nhỏ các tập phim chưa xem để tránh tiết lộ nội dung.</string>
     <string name="layout_episode_options_overlay">Lớp phủ tùy chọn tập phim</string>
     <string name="layout_episode_options_overlay_sub">Chọn giao diện hiển thị khi nhấn giữ một tập phim.</string>
@@ -1127,7 +1127,7 @@
     <string name="layout_show_full_release_date_sub">Đối với phim điện ảnh, hiển thị ngày phát hành đầy đủ thay vì chỉ hiển thị năm.</string>
     <string name="layout_section_focused">Poster đang chọn</string>
     <string name="layout_section_focused_desc">Tùy chọn nâng cao cho thẻ poster đang chọn.</string>
-    <string name="layout_expand_poster">Mở rộng poster đang chọn thành phông nền.</string>
+    <string name="layout_expand_poster">Mở rộng poster đang chọn thành phông nền</string>
     <string name="layout_expand_poster_sub">Mở rộng poster đang chọn sau thời gian chờ.</string>
     <string name="layout_expand_delay">Độ trễ mở rộng phông nền</string>
     <string name="layout_expand_delay_sub">Thời gian chờ trước khi mở rộng các thẻ đang chọn.</string>
@@ -3599,4 +3599,6 @@
     <string name="addon_tracking_consent_title">Tiện ích theo dõi</string>
     <string name="addon_tracking_consent_unchecked">Chưa chọn</string>
     <string name="rc6_tracker_registration_notice">ReSeq hiện sử dụng kết nối riêng với Trakt, Simkl và MDBList. Nếu bạn dùng các dịch vụ này, hãy mở Cài đặt và đăng nhập lại vào từng dịch vụ bạn dùng để tiếp tục đồng bộ lịch sử xem.</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Chọn ngôn ngữ phụ đề ưu tiên hoặc thứ hai trước</string>
+    <string name="subtitle_no_subtitles_found">Không tìm thấy phụ đề</string>
 </resources>

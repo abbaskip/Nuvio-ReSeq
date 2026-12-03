@@ -2389,4 +2389,6 @@
     <string name="addon_tracking_consent_cancel">ரத்து செய்</string>
     <string name="addon_tracking_consent_install">நிறுவு</string>
     <string name="rc6_tracker_registration_notice">ReSeq இப்போது Trakt, Simkl மற்றும் MDBList சேவைகளுக்குத் தனது சொந்த இணைப்புகளைப் பயன்படுத்துகிறது. இவற்றைப் பயன்படுத்தினால், பார்வை வரலாறு தொடர்ந்து ஒத்திசைய அமைப்புகளைத் திறந்து நீங்கள் பயன்படுத்தும் ஒவ்வொரு சேவையிலும் மீண்டும் உள்நுழையவும்.</string>
+    <string name="subtitle_no_subtitles_found">வசன வரிகள் எதுவும் கிடைக்கவில்லை</string>
+    <string name="sub_show_only_preferred_languages_needs_language">முதலில் வசன வரிகளுக்கான விருப்ப மொழி அல்லது இரண்டாவது மொழியைத் தேர்ந்தெடுக்கவும்</string>
 </resources>

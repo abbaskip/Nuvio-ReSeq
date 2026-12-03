@@ -3537,4 +3537,6 @@
     <string name="addon_tracking_consent_title">Tracking-add-on</string>
     <string name="addon_tracking_consent_unchecked">Niet aangevinkt</string>
     <string name="rc6_tracker_registration_notice">ReSeq gebruikt nu eigen verbindingen met Trakt, Simkl en MDBList. Gebruik je een van deze diensten? Open de instellingen en meld je opnieuw aan bij elke dienst die je gebruikt om je kijkgeschiedenis te blijven synchroniseren.</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Kies eerst een voorkeurstaal of secundaire voorkeurstaal voor ondertitels</string>
+    <string name="subtitle_no_subtitles_found">Geen ondertitels gevonden</string>
 </resources>

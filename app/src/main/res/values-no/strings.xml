@@ -1253,4 +1253,6 @@
     <string name="addon_tracking_consent_cancel">Avbryt</string>
     <string name="addon_tracking_consent_install">Installer</string>
     <string name="rc6_tracker_registration_notice">ReSeq bruker nå egne tilkoblinger til Trakt, Simkl og MDBList. Hvis du bruker noen av disse tjenestene, åpner du innstillingene og logger på hver av dem på nytt for å fortsette å synkronisere seerhistorikken din.</string>
+    <string name="subtitle_no_subtitles_found">Ingen undertekster funnet</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Velg først et foretrukket eller sekundært undertekstspråk</string>
 </resources>

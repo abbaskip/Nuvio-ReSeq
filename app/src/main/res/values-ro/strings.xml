@@ -3441,4 +3441,6 @@
     <string name="youtube_resolution_failed">Nu s-a putut încărca acest videoclip YouTube.</string>
     <string name="youtube_resolving_stream">Se încarcă videoclipul YouTube</string>
     <string name="rc6_tracker_registration_notice">ReSeq folosește acum conexiuni proprii la Trakt, Simkl și MDBList. Dacă folosești aceste servicii, deschide setările și conectează-te din nou la fiecare serviciu folosit pentru a continua sincronizarea istoricului de vizionare.</string>
+    <string name="subtitle_no_subtitles_found">Nu s-au găsit subtitrări</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Alege mai întâi limba preferată sau secundară pentru subtitrări</string>
 </resources>

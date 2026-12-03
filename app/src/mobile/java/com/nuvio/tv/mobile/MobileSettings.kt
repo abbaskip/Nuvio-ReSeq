@@ -28,7 +28,9 @@ import com.nuvio.tv.domain.model.AuthState
 import com.nuvio.tv.ui.screens.account.AccountViewModel
 import com.nuvio.tv.ui.screens.plugin.*
 import com.nuvio.tv.ui.screens.profile.ProfileSelectionViewModel
+import com.nuvio.tv.ui.screens.search.TouchGeminiKeyEditor
 import com.nuvio.tv.ui.screens.settings.*
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import com.nuvio.tv.data.local.*
 import com.nuvio.tv.data.simkl.SimklConnectionMode
 import com.nuvio.tv.data.simkl.SimklRewatchMode
@@ -37,7 +39,7 @@ import kotlinx.coroutines.launch
 private enum class SettingsPage(private val title: String = "", @StringRes private val titleRes: Int? = null) {
     ACCOUNT("Nuvio account"), PROFILES("Profiles"), ADDONS("Catalog sources"), PLUGINS("Extensions"),
     PLAYBACK("Playback and source selection"), TRACKING("Tracking and TVDB"), DRIVE("Google Drive backup and restore"),
-    DEBRID("Debrid providers"), THEME("Appearance"), IPTV("IPTV sources"), TMDB("TMDB metadata"), PROVIDERS("AnimeSkip"),
+    DEBRID("Debrid providers"), THEME("Appearance"), IPTV("IPTV sources"), TMDB("TMDB metadata"), GEMINI("Gemini API key"), PROVIDERS("AnimeSkip"),
     USENET(titleRes = R.string.usenet_title), SERVERS("Media servers"), HOME("Home and title details"), ABOUT("About and credits");
 
     @Composable
@@ -81,7 +83,7 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                             "Accounts and backup" to listOf(SettingsPage.ACCOUNT, SettingsPage.PROFILES, SettingsPage.TRACKING, SettingsPage.DRIVE),
                             "Content sources" to listOf(SettingsPage.IPTV, SettingsPage.ADDONS, SettingsPage.PLUGINS, SettingsPage.USENET, SettingsPage.DEBRID, SettingsPage.SERVERS),
                             "Home and playback" to listOf(SettingsPage.HOME, SettingsPage.PLAYBACK, SettingsPage.THEME),
-                            "Metadata and extras" to listOf(SettingsPage.TMDB, SettingsPage.PROVIDERS, SettingsPage.ABOUT)
+                            "Metadata and extras" to listOf(SettingsPage.TMDB, SettingsPage.GEMINI, SettingsPage.PROVIDERS, SettingsPage.ABOUT)
                         )
                         groups.chunked(if (twoColumns) 2 else 1).forEach { groupRow ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -130,6 +132,9 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                                 SettingsPage.DEBRID -> DebridSettings(catalog.debrid)
                                 SettingsPage.THEME -> AppearanceSettings(catalog.themes)
                                 SettingsPage.TMDB -> MobileTmdbSettings()
+                                SettingsPage.GEMINI -> CompositionLocalProvider(LocalTouchSettings provides true) {
+                                    TouchGeminiKeyEditor { page = null }
+                                }
                                 SettingsPage.PROVIDERS -> MobileAnimeSkipSettings()
                                 SettingsPage.SERVERS -> MobileMediaServers()
                                 else -> Unit

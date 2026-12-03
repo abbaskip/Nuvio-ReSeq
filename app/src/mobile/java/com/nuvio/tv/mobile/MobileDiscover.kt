@@ -26,6 +26,7 @@ import com.nuvio.tv.ui.screens.search.*
 import com.nuvio.tv.ui.screens.settings.TmdbApiKeyError
 import com.nuvio.tv.ui.screens.settings.TmdbSettingsViewModel
 import com.nuvio.tv.ui.screens.tvmix.TvMixViewModel
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 
 @Composable
 internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
@@ -72,8 +73,12 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
         }
     }
     when (sheet) {
-        "voice" -> GeminiPrompt("Describe your discovery", "Get film or series recommendations. Use Filters to narrow the matches.",
-            stringResource(R.string.advanced_discover_example), { sheet = null }) { service, question, owner -> vm.searchSpoken(service, question, owner) }
+        "voice" -> CompositionLocalProvider(LocalTouchSettings provides true) {
+            GeminiPrompt("Describe your discovery", "Get film or series recommendations. Use Filters to narrow the matches.",
+                stringResource(R.string.advanced_discover_example), { sheet = null }) { service, question, owner ->
+                vm.searchSpoken(service, question, owner)
+            }
+        }
         "filters" -> TouchSheet({ sheet = null }) {
             Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {

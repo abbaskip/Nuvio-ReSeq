@@ -74,6 +74,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import coil3.compose.AsyncImage
 import com.nuvio.tv.data.repository.DiscoveryFailure
 import com.nuvio.tv.domain.model.DiscoveryQuery
@@ -493,12 +494,25 @@ fun AdvancedDiscoverScreen(
 internal fun DiscoveryButton(label: String, modifier: Modifier = Modifier, enabled: Boolean = true,
     primary: Boolean = false, icon: ImageVector? = null, primaryColor: Color? = null, onClick: () -> Unit) {
     val colors = NuvioTheme.colors
+    val container = if (primary) primaryColor ?: colors.MutedAccent else colors.TintedControl
+    val content = if (primary) colors.TextInverse else colors.TextPrimary
+    if (LocalTouchSettings.current) {
+        androidx.compose.material3.Button(onClick = onClick, modifier = modifier, enabled = enabled,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = container, contentColor = content)) {
+            if (icon != null) {
+                androidx.compose.material3.Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(7.dp))
+            }
+            androidx.compose.material3.Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        return
+    }
     Button(onClick = onClick, modifier = modifier, enabled = enabled,
         shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),
         scale = ButtonDefaults.scale(focusedScale = 1.02f),
         colors = ButtonDefaults.colors(
-            containerColor = if (primary) primaryColor ?: colors.MutedAccent else colors.TintedControl,
-            contentColor = if (primary) colors.TextInverse else colors.TextPrimary,
+            containerColor = container,
+            contentColor = content,
             focusedContainerColor = colors.PaleFocus,
             focusedContentColor = colors.TextInverse
         )) {

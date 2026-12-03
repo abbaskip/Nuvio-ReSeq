@@ -8,6 +8,8 @@ import android.os.SystemClock
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -56,6 +58,7 @@ fun NuvioDialog(
     containerCornerRadius: Dp = NuvioTheme.radii.xl,
     contentPadding: Dp = NuvioTheme.spacing.xl,
     contentSpacing: Dp = NuvioTheme.spacing.lg,
+    scrollOnTouch: Boolean = false,
     backgroundContent: @Composable BoxScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -103,6 +106,7 @@ fun NuvioDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(if (touch && scrollOnTouch) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .padding(if (touch) contentPadding.coerceAtMost(16.dp) else contentPadding),
                 verticalArrangement = Arrangement.spacedBy(if (touch) contentSpacing.coerceAtMost(8.dp) else contentSpacing)
             ) {

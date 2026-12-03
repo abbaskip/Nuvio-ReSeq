@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.flickpick
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Brush
@@ -9,6 +10,7 @@ import com.nuvio.tv.domain.model.MetaPreview
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.Explore
 import com.nuvio.tv.ui.screens.search.DiscoveryButton
@@ -18,12 +20,14 @@ import com.nuvio.tv.domain.model.DiscoveryQuery
 import com.nuvio.tv.ui.screens.search.DiscoveryMatchCard
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.search.GeminiPrompt
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import java.io.IOException
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean, onDetails: (MetaPreview) -> Unit,
     trigger: @Composable ((() -> Unit) -> Unit)? = null) {
+    val touch = LocalTouchSettings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val generation = state.moodGeneration
     val mood = state.mood?.takeIf { viewModel.isCurrentProfile(it.owner) }
@@ -69,7 +73,9 @@ internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean, o
         Text(if (matches.size == 1) "1 match" else "${matches.size} matches")
         matches.forEachIndexed { index, match ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                androidx.tv.material3.Surface(onClick = { viewModel.showMood(index) }) {
+                if (touch) Box(Modifier.clickable(role = Role.Button, onClick = { viewModel.showMood(index) })) {
+                    DiscoveryMatchCard(match.item, match.reason, compact = true)
+                } else androidx.tv.material3.Surface(onClick = { viewModel.showMood(index) }) {
                     DiscoveryMatchCard(match.item, match.reason, compact = true)
                 }
                 DiscoveryButton("Details", onClick = { onDetails(match.item) })
@@ -80,7 +86,7 @@ internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean, o
     val pick = position?.let(matches::getOrNull)
     if (mood != null && position != null && pick != null) {
         val playFocus = remember { FocusRequester() }
-        NuvioDialog(title = "Why this pick", width = 600.dp, contentSpacing = 12.dp, containerBrush = panel, containerBorderColor = MovieGold.copy(alpha = .55f), onDismiss = { viewModel.showMood(null) }) {
+        NuvioDialog(title = "Why this pick", width = 600.dp, contentSpacing = 12.dp, scrollOnTouch = true, containerBrush = panel, containerBorderColor = MovieGold.copy(alpha = .55f), onDismiss = { viewModel.showMood(null) }) {
             DiscoveryMatchCard(pick.item, pick.reason)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DiscoveryButton("Play", modifier = Modifier.focusRequester(playFocus), primary = true, primaryColor = MovieGold, onClick = {
@@ -93,7 +99,7 @@ internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean, o
                 if (position < matches.lastIndex) DiscoveryButton("Another pick", onClick = { viewModel.showMood(position + 1) })
                 DiscoveryButton("Back to list", onClick = { viewModel.showMood(null) })
             }
-            LaunchedEffect(position == matches.lastIndex) { playFocus.requestFocus() }
+            if (!touch) LaunchedEffect(position == matches.lastIndex) { playFocus.requestFocus() }
         }
     }
 }

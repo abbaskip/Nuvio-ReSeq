@@ -52,6 +52,8 @@ jobs:
           git merge-base --is-ancestor 7dd962f81 HEAD
           git merge-base --is-ancestor 45440bd46 HEAD
           git merge-base --is-ancestor 417bd65b7 HEAD
+          git merge-base --is-ancestor 3b33a59f4 HEAD
+          git merge-base --is-ancestor 8afc06289 HEAD
           gh release download '${{ matrix.tag }}' --pattern '${{ matrix.reference }}' --dir build/reference
           echo '${{ matrix.digest }}  build/reference/${{ matrix.reference }}' | sha256sum -c -
       - name: Build production APKs with the existing app registrations
@@ -135,7 +137,7 @@ jobs:
           retention-days: 14
       - name: Run focused regressions after providing the installable file
         run: |
-          ./gradlew :app:${{ matrix.unit }} --tests 'com.nuvio.tv.core.playbackqueue.*' --tests '*QueueNzbFileTest' --tests '*GeminiDiscoveryTest' --tests '*DiscoveryRepositoryTest' --tests '*AdvancedDiscoverViewModelTest' --tests '*DriveProviderKeyRoundTripTest' --tests '*FlickPickViewModelTest' --tests '*TvMixViewModelTest' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
+          ./gradlew :app:${{ matrix.unit }} --tests 'com.nuvio.tv.core.playbackqueue.*' --tests '*QueueNzbFileTest' --tests '*GeminiDiscoveryTest' --tests '*DiscoveryRepositoryTest' --tests '*AdvancedDiscoverViewModelTest' --tests '*DriveProviderKeyRoundTripTest' --tests '*FlickPickViewModelTest' --tests '*TvMixViewModelTest' --tests '*MdbListSyncDecoderTest' --tests '*MdbListSyncRepositoryTest' --tests '*HomeCwResolutionRaceTest.refreshedMdbListOfficeOpensTheStingInExtendedOrderAfterRestart' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
 
   connect-instrumentation:
     if: github.ref == 'refs/heads/testing/connect-discovery'

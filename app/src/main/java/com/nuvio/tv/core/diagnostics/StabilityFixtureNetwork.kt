@@ -14,7 +14,8 @@ import okhttp3.Interceptor
 object StabilityFixtureNetwork {
     fun install() {
         if (!BuildConfig.STABILITY_FIXTURES) return
-        check(BuildConfig.APPLICATION_ID in setOf("io.github.abbaskip.nuvioreseq.debug", "io.github.abbaskip.nuvioreseq.iptvdebug"))
+        check(BuildConfig.APPLICATION_ID in setOf("io.github.abbaskip.nuvioreseq.debug",
+            "io.github.abbaskip.nuvioreseq.mobile.debug", "io.github.abbaskip.nuvioreseq.iptvdebug"))
         ProxySelector.setDefault(object : ProxySelector() {
             override fun select(uri: URI): List<Proxy> = if (uri.host in setOf("127.0.0.1", "localhost", "::1"))
                 listOf(Proxy.NO_PROXY) else listOf(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", 38793)))

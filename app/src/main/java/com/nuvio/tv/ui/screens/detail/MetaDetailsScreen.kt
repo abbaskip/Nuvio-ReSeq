@@ -787,7 +787,7 @@ fun MetaDetailsScreen(
                 val context = LocalContext.current
                 val genresString = remember(meta.genres) {
                     meta.genres.takeIf { it.isNotEmpty() }
-                        ?.joinToString(" • ") { localizedGenreLabel(context, it) }
+                        ?.joinToString(" â€¢ ") { localizedGenreLabel(context, it) }
                 }
                 val yearString = remember(meta.releaseInfo) {
                     formatDetailYearRange(meta.releaseInfo)
@@ -2516,7 +2516,7 @@ private fun MetaDetailsContent(
             }
             .onPreviewKeyEvent { randomEpisodePlaybackPending }
     ) {
-        // Sticky background — backdrop or trailer
+        // Sticky background â€” backdrop or trailer
         BackdropLayer(
             backdropRequest = backdropRequest,
             heroBackdropRequest = if (shouldShowSeedBackdropUnderlay) heroBackdropRequest else null,
@@ -2784,7 +2784,10 @@ private fun MetaDetailsContent(
                         SeasonTabs(
                             seasons = seasons,
                             selectedSeason = selectedSeason,
-                            onSeasonSelected = onSeasonSelected,
+                            onSeasonSelected = { season ->
+                                if (season != edgeTarget?.first) edgeTarget = null
+                                onSeasonSelected(season)
+                            },
                             onSeasonLongPress = { seasonOptionsDialogSeason = it },
                             selectedTabFocusRequester = selectedSeasonFocusRequester,
                             upFocusRequester = heroPlayFocusRequester,
@@ -2864,10 +2867,10 @@ private fun MetaDetailsContent(
                                 }
                             },
                             onSeasonEdge = { direction ->
-                                val ordered = seasons.filter { it > 0 }.sorted() + seasons.filter { it == 0 }
+                                val ordered = seasonTabOrder(seasons)
                                 val current = ordered.indexOf(selectedSeason)
                                 val target = ordered.getOrNull(current + direction)
-                                if (current < 0 || target == null) false else {
+                                if (current < 0 || target == null || edgeTarget != null || pendingRestoreType == RestoreTarget.EPISODE) false else {
                                     edgeTarget = target to direction
                                     onSeasonSelected(target)
                                     true
@@ -2894,11 +2897,11 @@ private fun MetaDetailsContent(
                                 if (ntwId != null) {
                                     ntwId
                                 } else if (nextToWatch != null) {
-                                    // nextToWatch resolved but target is in a different season — mark done and fall through.
+                                    // nextToWatch resolved but target is in a different season â€” mark done and fall through.
                                     initialEpisodeScrollDone = true
                                     defaultSeriesVideo?.id?.takeIf { defaultId -> episodesForSeason.any { it.id == defaultId } }
                                 } else {
-                                    // nextToWatch not yet calculated — emit null so LaunchedEffect waits.
+                                    // nextToWatch not yet calculated â€” emit null so LaunchedEffect waits.
                                     null
                                 }
                             } else if (lastFocusedEpisodeIdBySeason[selectedSeason] == null && !initialEpisodeScrollDone && pendingRestoreType != RestoreTarget.EPISODE) {

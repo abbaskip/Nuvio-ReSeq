@@ -364,7 +364,6 @@ internal fun PlayerRuntimeController.tryMpvFallbackUserAgentRetry(
     mpvLastErrorLogLine = null
     mpvLastFileError = null
     resetMpvStartupWatchdog()
-    view.consumePlaybackFailure()
     Log.w(
         PlayerRuntimeController.TAG,
         "MPV retrying stream with fallback User-Agent after HTTP $httpCode"

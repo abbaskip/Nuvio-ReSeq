@@ -167,11 +167,7 @@ fun SeasonTabs(
     posterStyle: SeasonPosterTabsStyle? = null
 ) {
     // Move season 0 (specials) to the end
-    val sortedSeasons = remember(seasons) {
-        val regularSeasons = seasons.filter { it > 0 }.sorted()
-        val specials = seasons.filter { it == 0 }
-        regularSeasons + specials
-    }
+    val sortedSeasons = remember(seasons) { seasonTabOrder(seasons) }
 
     val isRtl = isRtlLayout()
     val initialSeasonIndex = remember(sortedSeasons, selectedSeason) {
@@ -630,13 +626,16 @@ fun EpisodesRow(
                 val isHorizontalKey = native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_LEFT ||
                     native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT
                 if (isHorizontalKey && native.action == AndroidKeyEvent.ACTION_DOWN && native.repeatCount == 0 && !isOverlayOpen) {
-                        val forward = (native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT) != rtl
-                        val edge = if (forward) dedupedEpisodes.lastOrNull() else dedupedEpisodes.firstOrNull()
-                        if (edge != null && edge.episodeListKey == focusedKey && onSeasonEdge(if (forward) 1 else -1)) {
-                            return@onPreviewKeyEvent true
-                        }
-                    }
-                    if (
+                    val direction = seasonEdgeDirection(
+                        pressedRight = native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT,
+                        rtl = rtl,
+                        focusedKey = focusedKey,
+                        firstKey = dedupedEpisodes.firstOrNull()?.episodeListKey,
+                        lastKey = dedupedEpisodes.lastOrNull()?.episodeListKey
+                    )
+                    if (direction != 0 && onSeasonEdge(direction)) return@onPreviewKeyEvent true
+                }
+                if (
                     isHorizontalKey &&
                     native.action == AndroidKeyEvent.ACTION_DOWN &&
                     native.repeatCount > 0
@@ -669,7 +668,10 @@ fun EpisodesRow(
             val episodeFocusRequester = remember(episode.episodeListKey) { episodeFocusRequesters.getOrPut(episode.episodeListKey) { FocusRequester() } }
             val episodeOnClick = remember(episode, onEpisodeClick) { { onEpisodeClick(episode) } }
             val episodeOnLongPress = remember(episode.episodeListKey) { { optionsEpisode = episode } }
-            val episodeOnFocused = remember(episode.episodeListKey) { { focusedKey = episode.episodeListKey; onEpisodeFocused(episode.episodeListKey) } }
+            val episodeOnFocused = {
+                focusedKey = episode.episodeListKey
+                onEpisodeFocused(episode.episodeListKey)
+            }
             val isRestoreTarget = episode.episodeListKey == restoreEpisodeId || episode.id == restoreEpisodeId
             val episodeOnFocusRestored = remember(isRestoreTarget, onRestoreFocusHandled) {
                 if (isRestoreTarget) onRestoreFocusHandled else null
@@ -1082,7 +1084,7 @@ private fun EpisodeCard(
                         // Floor-fade text-protection scrim across the whole card: fully transparent
                         // over the artwork up top, easing in gradually (no abrupt onset, which banded
                         // into a visible "line" over smooth/blurred thumbnails) and ramping to ~95%
-                        // black in the bottom strip where the text sits. The scrim — not the shadow —
+                        // black in the bottom strip where the text sits. The scrim â€” not the shadow â€”
                         // carries legibility (WCAG 3:1 title / ~4.5:1 description).
                         val localBrush = Brush.verticalGradient(
                             colorStops = arrayOf(

@@ -90,7 +90,7 @@ class MdbListSyncRepository(
         coroutineScope.launch { refresh(intent) }
     }
 
-    suspend fun refresh(intent: TrackingRefreshIntent, reloadProgress: Boolean = false) = withContext(dispatcher) {
+    suspend fun refresh(intent: TrackingRefreshIntent, reloadProgress: Boolean = repairTvWatchedHistory && intent == TrackingRefreshIntent.USER_INITIATED) = withContext(dispatcher) {
         val scope = auth.scope()
         // An activities-only check cannot satisfy an explicit reload of watch records.
         val refreshGate = if (reloadProgress) progressReloadGate else gate
@@ -191,6 +191,7 @@ class MdbListSyncRepository(
             previous.activities === snapshot.activities &&
             previous.checkedAtEpochMs == snapshot.checkedAtEpochMs &&
             previous.fetchedWatchedEpisodeIds == snapshot.fetchedWatchedEpisodeIds &&
+            previous.watchedHistoryVersion == snapshot.watchedHistoryVersion &&
             previous.isInitialized == snapshot.isInitialized &&
             previous.accountId == snapshot.accountId
         val storedSnapshot = if (onlyPlaybackChanged) {
@@ -246,7 +247,7 @@ class MdbListSyncRepository(
         if (current.retryAtEpochMs?.let { it > now } == true) return false
         if (intent != TrackingRefreshIntent.AUTOMATIC) return true
         if (current.error != null) return current.attemptedAtEpochMs?.let { now - it !in 0 until ERROR_RETRY_MS } ?: true
-        if (requestEpisodeIdentities && current.snapshot?.fetchedWatchedEpisodeIds == false) return true
+        if (requestEpisodeIdentities && current.snapshot?.hasCurrentEpisodeHistory() == false) return true
         if (current.snapshot?.invalidatedBuckets?.isNotEmpty() == true) return true
         return current.snapshot?.checkedAtEpochMs?.let { now - it !in 0 until AUTOMATIC_INTERVAL_MS } ?: true
     }

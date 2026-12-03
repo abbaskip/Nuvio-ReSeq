@@ -14,15 +14,21 @@ class MdbListSyncEngine(
         val expired = watermark == null || mdbListTimestamp(activities.serverTime) -
             mdbListTimestamp(watermark) !in 0 until JOURNAL_RETENTION_MS
         val watched = when {
-            full || expired || (requestEpisodeIdentities && !previous.fetchedWatchedEpisodeIds) || MdbListSyncBucket.WATCHED in previous.invalidatedBuckets -> remote.watched()
+            full || expired || (requestEpisodeIdentities && !previous.hasCurrentEpisodeHistory()) ||
+                MdbListSyncBucket.WATCHED in previous.invalidatedBuckets -> remote.watched()
             activities.watchedChanged(previousActivities) -> {
                 val journal = remote.journal(watermark)
+                // Advancing the watermark without the reported episode change leaves
+                // the previous watch as Next Up's anchor on subsequent refreshes.
+                val episodeActivity = activities.values["episode_watched_at"]
+                val missingEpisodeChange = repairTvWatchedHistory && episodeActivity != previousActivities.values["episode_watched_at"] &&
+                    journal.items.none { it.type == MdbListItemType.EPISODE }
                 val needsIdentity = requestEpisodeIdentities && journal.items.any { change ->
                     !change.removed && change.type == MdbListItemType.EPISODE && change.episodeTvdbId == null &&
                         previous.watched.none { it.type == change.type && it.season == change.season &&
                             it.episode == change.episode && it.episodeTvdbId != null && it.media.ids.matches(change.ids) }
                 }
-                if (journal.requiresFullSync || needsIdentity) remote.watched()
+                if (journal.requiresFullSync || missingEpisodeChange || needsIdentity) remote.watched()
                 else applyMdbListJournal(previous, journal.items)
             }
             else -> previous.watched
@@ -57,6 +63,8 @@ class MdbListSyncEngine(
             checkedAtEpochMs = now(),
             isInitialized = true,
             fetchedWatchedEpisodeIds = requestEpisodeIdentities || previous.fetchedWatchedEpisodeIds,
+            watchedHistoryVersion = if (repairTvWatchedHistory && requestEpisodeIdentities) maxOf(previous.watchedHistoryVersion, MDBLIST_WATCHED_HISTORY_VERSION)
+                else previous.watchedHistoryVersion,
             invalidatedBuckets = emptySet()
         )
         return if (watched === previous.watched && playback === previous.playback) next else next.normalizeMedia()

@@ -16,13 +16,32 @@ import org.junit.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class MdbListSyncRepositoryTest {
+    @Test fun syncNowRepairsStaleEpisodeHistoryWithUnchangedActivityTimestamps() = runTest {
+        val harness = MdbListSyncTestHarness(backgroundScope, requestEpisodeIdentities = true)
+        val lastWatch = mdbListTestEpisode(7, 4).copy(episodeTvdbId = 2878671)
+        val newWatch = lastWatch.copy(episode = 5, episodeTvdbId = 2948651, watchedAt = "2026-12-03T07:58:00Z")
+        harness.seed(harness.snapshot().copy(watched = listOf(lastWatch), fetchedWatchedEpisodeIds = true, watchedHistoryVersion = MDBLIST_WATCHED_HISTORY_VERSION))
+        harness.remote.watched = listOf(lastWatch, newWatch)
+        harness.repository.ensureLoaded()
+        harness.repository.refreshAsync(TrackingRefreshIntent.USER_INITIATED)
+        runCurrent()
+        if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") {
+            assertEquals(listOf("activities"), harness.remote.calls)
+            assertEquals(4, harness.repository.currentProjection().nextUp(false).single().episode)
+            return@runTest
+        }
+        assertEquals(listOf("activities", "watched", "playback"), harness.remote.calls)
+        assertEquals(5, harness.repository.currentProjection().nextUp(false).single().episode)
+    }
+
     @Test
     fun `upgrade rereads watched episode IDs once even for a freshly refreshed phone`() = runTest {
         val harness = MdbListSyncTestHarness(backgroundScope, requestEpisodeIdentities = true)
         val correct = mdbListTestEpisode(7, 4).copy(episodeTvdbId = 2878671)
         val pause = mdbListTestPlayback(26f)
         harness.seed(harness.snapshot().copy(watched = listOf(correct.copy(episodeTvdbId = 4)), playback = listOf(pause)))
-        val legacy = harness.storage.profiles.getValue(1).dropLast(1) + ""","requestedEpisodeIdentities":true}"""
+        val legacyMarker = if (com.nuvio.tv.BuildConfig.FLAVOR == "full") ""","fetchedWatchedEpisodeIds":true""" else ""
+        val legacy = harness.storage.profiles.getValue(1).dropLast(1) + ""","requestedEpisodeIdentities":true""" + legacyMarker + "}"
         harness.storage.profiles[1] = legacy
         harness.remote.watched = listOf(correct)
         harness.repository.ensureLoaded()

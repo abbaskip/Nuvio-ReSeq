@@ -247,6 +247,7 @@ class HomeCwResolutionRaceTest {
             }
         }
         val releaseHistory = CompletableDeferred<Unit>().apply { if (!delayHistory) complete(Unit) }
+        val currentHistory = MutableStateFlow(history)
         val playback = MutableStateFlow(listOf(pause))
         val nextUpSeeds = MutableStateFlow(listOf(if (useMdbResponse) watched.copy(tvdbEpisodeId = 4) else watched))
         val progress = mockk<WatchProgressRepository>(relaxed = true) {
@@ -257,10 +258,10 @@ class HomeCwResolutionRaceTest {
             every { getAllEpisodeProgress(meta.id) } returns flow {
                 if (!releaseHistory.isCompleted) emit(if (useMdbResponse) history.filterKeys { it.first == 6 } else emptyMap())
                 releaseHistory.await()
-                emit(history)
+                emitAll(currentHistory)
             }
-            every { getAllEpisodeProgress(meta.id, 1) } returns flowOf(history)
-            every { watchedEpisodeTimes(meta.id) } returns flowOf(mapOf((7 to lastEpisode) to watched.lastWatched))
+            every { getAllEpisodeProgress(meta.id, 1) } returns currentHistory
+            every { watchedEpisodeTimes(meta.id) } returns currentHistory.map { rows -> rows.mapValues { it.value.lastWatched } }
             every { shouldUseAsNextUpSeed(any(), any()) } answers { firstArg<WatchProgress>().isCompleted() }
             every { activeProviderContinueWatchingCutoffEpochMs(any(), any()) } returns null
             coEvery { prepareNextUpSeed(any()) } coAnswers { firstArg() }
@@ -324,6 +325,30 @@ class HomeCwResolutionRaceTest {
             cw.refreshFromStoredProgress(1, source.name)
             val saved = owner().snapshot().forPresentation().nextUp.single()
             assertEquals(7 to lastEpisode + 1, saved.season to saved.episode)
+            if (raw != null) {
+                // Home is already offering The Sting. A new watch must replace that
+                // saved card even when the next episode was watched on an earlier run.
+                val refreshed = decodeMdbListWatched("""{"episodes":[
+                    {"last_watched_at":"2017-01-01T00:00:00Z",
+                     "episode":{"season":7,"number":6,"ids":{"tvdb":2948661},"show":$show}},
+                    {"last_watched_at":"${java.time.Instant.ofEpochMilli(now)}",
+                     "episode":{"season":7,"number":5,"title":"The Sting","ids":{"tvdb":2948651},"show":$show}}
+                ]}""")
+                val mdb = MdbListProgressProjection(MdbListSyncSnapshot(1, watched = refreshed.items))
+                val updated = reconcileTvdbProgress(meta, emptyMap(), raw.watchedEpisodeProgress(meta.id) + mdb.watchedEpisodeProgress(meta.id))
+                currentHistory.value = updated
+                nextUpSeeds.value = mdb.nextUp(false)
+                cw.refreshFromStoredProgress(1, source.name)
+                val details = com.nuvio.tv.ui.screens.detail.SeriesNextToWatch(mockk(relaxed = true))
+                    .resolve(meta.id, "series", meta.name, meta.videos, true, null, updated, emptySet(), false) { emptyMap() }
+                assertEquals(7 to 6, details.nextSeason to details.nextEpisode)
+                val nextCard = withTimeout(10_000) { vm.uiState.first { state ->
+                    (state.continueWatchingItems.singleOrNull() as? ContinueWatchingItem.NextUp)?.info?.episode == 6
+                } }.continueWatchingItems.single() as ContinueWatchingItem.NextUp
+                assertEquals("Costume Contest (Extended Cut)", nextCard.info.episodeTitle)
+                val restored = owner().snapshot().forPresentation().nextUp.single()
+                assertEquals(7 to 6, restored.season to restored.episode)
+            }
         } finally { vm.viewModelScope.coroutineContext.job.cancelAndJoin(); directory.deleteRecursively() }
     }
 

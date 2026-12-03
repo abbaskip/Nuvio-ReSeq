@@ -59,6 +59,30 @@ class MdbListSyncEngineTest {
     }
 
     @Test
+    fun episodeWatchActivityWithoutAnEpisodeDeltaRecoversTheLatestOfficeRewatch() = runTest {
+        val previousEpisode = mdbListTestEpisode(7, 4, watchedAt = TIME).copy(
+            media = MdbListMedia(MdbListIds(imdb = "tt0386676", tmdb = 2316), "The Office"),
+            episodeTvdbId = 2878671)
+        val priorStingWatch = previousEpisode.copy(episode = 5, episodeTvdbId = 2948651, watchedAt = "2017-01-01T00:00:00Z")
+        val newWatch = "2026-09-06T08:58:00Z"
+        val previous = snapshot().copy(watched = listOf(previousEpisode, priorStingWatch), fetchedWatchedEpisodeIds = true, watchedHistoryVersion = MDBLIST_WATCHED_HISTORY_VERSION)
+        val remote = Remote().apply {
+            activities = activities.copy(values = activities.values + ("episode_watched_at" to newWatch), serverTime = newWatch)
+            watched = listOf(previousEpisode, priorStingWatch.copy(watchedAt = newWatch))
+        }
+        val refreshed = MdbListSyncEngine(remote).synchronize(previous, requestEpisodeIdentities = true)
+        val projection = MdbListProgressProjection(refreshed)
+        if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") {
+            assertEquals(previous.watched, refreshed.watched)
+            assertEquals(listOf("activities", "journal:$TIME"), remote.calls)
+            return@runTest
+        }
+        assertEquals(5, projection.nextUp(false).single().episode)
+        assertEquals(5, projection.watchedEpisodeProgress("tt0386676").maxBy { it.lastWatched }.episode)
+        assertEquals(listOf("activities", "journal:$TIME", "watched"), remote.calls)
+    }
+
+    @Test
     fun `playback and dropped invalidations refresh only their own buckets`() = runTest {
         for ((key, expected) in listOf("paused_at" to "playback", "episode_paused_at" to "playback", "dropped_at" to "dropped")) {
             val remote = Remote().apply { activities = activities.copy(values = activities.values + (key to TIME)) }

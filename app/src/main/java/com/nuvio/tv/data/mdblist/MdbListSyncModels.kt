@@ -151,9 +151,18 @@ data class MdbListSyncSnapshot(
     val library: MdbListLibrarySnapshot? = null,
     val storageRevision: String? = null,
     val ratings: List<MdbListRatingRecord>? = null,
-    // Older caches used tvdb_ids.episode as an ID. Their old marker is ignored on load.
-    val fetchedWatchedEpisodeIds: Boolean = false
+    // TV 1.0.0 could save a current watermark with stale episode history.
+    // Its fetchedWatchedEpisodeIds flag is insufficient to trust that watermark.
+    val fetchedWatchedEpisodeIds: Boolean = false,
+    val watchedHistoryVersion: Int = 0
 )
+
+internal const val MDBLIST_WATCHED_HISTORY_VERSION = 1
+
+internal val repairTvWatchedHistory: Boolean get() = com.nuvio.tv.BuildConfig.FLAVOR == "full"
+
+internal fun MdbListSyncSnapshot.hasCurrentEpisodeHistory(): Boolean =
+    if (repairTvWatchedHistory) watchedHistoryVersion >= MDBLIST_WATCHED_HISTORY_VERSION else fetchedWatchedEpisodeIds
 
 @Serializable
 enum class MdbListSyncBucket { WATCHED, PLAYBACK, DROPPED, RATINGS }

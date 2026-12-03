@@ -232,6 +232,7 @@ class HomeCwResolutionRaceTest {
                 else -> WatchProgress.SOURCE_NUVIO_WATCHED
             }, tvdbEpisodeId = anchor.episodeIdentity?.trackingEpisodeId.takeIf { source != WatchProgressSource.NUVIO_SYNC })
         val pause = watched.copy(videoId = "${meta.id}:6:23", season = 6, episode = 23, position = 12,
+            duration = 100, progressPercent = 12f,
             lastWatched = now, source = WatchProgress.SOURCE_LOCAL, tvdbEpisodeId = null)
         val history = if (raw == null) reconcileTvdbProgress(meta, emptyMap(), listOf(watched)) else {
             val tracking = TvdbTrackingResolver(

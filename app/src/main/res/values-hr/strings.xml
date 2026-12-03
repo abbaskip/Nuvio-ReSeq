@@ -3530,4 +3530,6 @@
     <string name="autosync_tolerance_value">%1$d ms</string>
     <string name="cd_emoji_option">Emoji %1$s</string>
     <string name="rc6_tracker_registration_notice">ReSeq sada koristi vlastite veze sa servisima Trakt, Simkl i MDBList. Ako koristite neki od njih, otvorite postavke i ponovno se prijavite u svaki koji koristite kako bi se povijest gledanja i dalje sinkronizirala.</string>
+    <string name="episodes_watch_history">Povijest gledanja</string>
+    <string name="episodes_partial_watch_sync_pending">Napredak gledanja uklonjen je s ovog uređaja. Čeka se sinkronizacija.</string>
 </resources>

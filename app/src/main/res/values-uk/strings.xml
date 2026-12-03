@@ -2865,4 +2865,6 @@
     <string name="addon_tracking_consent_cancel">Скасувати</string>
     <string name="addon_tracking_consent_install">Встановити</string>
     <string name="rc6_tracker_registration_notice">ReSeq тепер використовує власні підключення до Trakt, Simkl і MDBList. Якщо ви користуєтесь цими сервісами, відкрийте налаштування та знову ввійдіть у кожен із них, щоб продовжити синхронізацію історії переглядів.</string>
+    <string name="episodes_watch_history">Історія переглядів</string>
+    <string name="episodes_partial_watch_sync_pending">Прогрес перегляду видалено з цього пристрою. Очікується синхронізація.</string>
 </resources>

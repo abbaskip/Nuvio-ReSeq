@@ -3533,4 +3533,6 @@
     <string name="addon_tracking_consent_title">Aktivitáskövető kiegészítő</string>
     <string name="addon_tracking_consent_unchecked">Nincs bejelölve</string>
     <string name="rc6_tracker_registration_notice">A ReSeq mostantól saját kapcsolaton keresztül éri el a Trakt, a Simkl és az MDBList szolgáltatást. Ha használja valamelyiket, a beállításokban jelentkezzen be újra mindegyik használt szolgáltatásba a megtekintési előzmények további szinkronizálásához.</string>
+    <string name="episodes_watch_history">Megtekintési előzmények</string>
+    <string name="episodes_partial_watch_sync_pending">A lejátszási pozíció törölve erről az eszközről. A szinkronizálás függőben van.</string>
 </resources>

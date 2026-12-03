@@ -3686,4 +3686,6 @@
     <string name="rewatch_prompt_subtitle">Rozpocząć nową sesję oglądania w Simkl?</string>
     <string name="simkl_reconnect_same_account">Zaloguj się na to samo konto Simkl co wcześniej.</string>
     <string name="rc6_tracker_registration_notice">ReSeq korzysta teraz z własnych połączeń z serwisami Trakt, Simkl i MDBList. Jeśli z nich korzystasz, otwórz ustawienia i zaloguj się ponownie do każdego używanego serwisu, aby nadal synchronizować historię oglądania.</string>
+    <string name="episodes_watch_history">Historia oglądania</string>
+    <string name="episodes_partial_watch_sync_pending">Postęp oglądania został usunięty z tego urządzenia. Oczekiwanie na synchronizację.</string>
 </resources>

@@ -3608,4 +3608,6 @@
     <string name="audio_downmix_lfe_level_full">100%</string>
     <string name="audio_downmix_lfe_level_half">50%</string>
     <string name="rc6_tracker_registration_notice">ל־ReSeq יש כעת חיבורים משלו לשירותי Trakt, Simkl ו־MDBList. כדי להמשיך לסנכרן את היסטוריית הצפייה, יש לפתוח את ההגדרות ולהתחבר מחדש לכל אחד מהשירותים שבשימוש.</string>
+    <string name="episodes_watch_history">היסטוריית צפייה</string>
+    <string name="episodes_partial_watch_sync_pending">התקדמות הצפייה הוסרה מהמכשיר הזה. בהמתנה לסנכרון.</string>
 </resources>

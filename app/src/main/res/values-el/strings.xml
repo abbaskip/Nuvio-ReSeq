@@ -3468,4 +3468,6 @@
     <string name="addon_tracking_consent_title">Πρόσθετο παρακολούθησης</string>
     <string name="addon_tracking_consent_unchecked">Μη επιλεγμένο</string>
     <string name="rc6_tracker_registration_notice">Το ReSeq χρησιμοποιεί πλέον δικές του συνδέσεις με τα Trakt, Simkl και MDBList. Αν χρησιμοποιείτε κάποια από αυτές τις υπηρεσίες, ανοίξτε τις Ρυθμίσεις και συνδεθείτε ξανά σε καθεμία για να συνεχιστεί ο συγχρονισμός του ιστορικού σας.</string>
+    <string name="episodes_watch_history">Ιστορικό παρακολούθησης</string>
+    <string name="episodes_partial_watch_sync_pending">Η πρόοδος παρακολούθησης αφαιρέθηκε από αυτή τη συσκευή. Εκκρεμεί ο συγχρονισμός.</string>
 </resources>

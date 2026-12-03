@@ -3600,4 +3600,6 @@
     <string name="addon_tracking_consent_title">Addon de suivi</string>
     <string name="addon_tracking_consent_unchecked">Non coché</string>
     <string name="rc6_tracker_registration_notice">ReSeq utilise désormais ses propres connexions à Trakt, Simkl et MDBList. Si vous utilisez ces services, ouvrez les paramètres et reconnectez-vous à chacun pour continuer à synchroniser votre historique de visionnage.</string>
+    <string name="episodes_watch_history">Historique de visionnage</string>
+    <string name="episodes_partial_watch_sync_pending">La progression de lecture a été effacée sur cet appareil. Synchronisation en attente.</string>
 </resources>

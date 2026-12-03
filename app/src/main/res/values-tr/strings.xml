@@ -3578,4 +3578,6 @@
     <string name="addon_tracking_consent_title">İzleme verisi toplayan eklenti</string>
     <string name="addon_tracking_consent_unchecked">İşaretsiz</string>
     <string name="rc6_tracker_registration_notice">ReSeq artık Trakt, Simkl ve MDBList için kendi bağlantılarını kullanıyor. Bu hizmetlerden birini kullanıyorsanız izleme geçmişinizin eşitlenmeye devam etmesi için ayarları açıp kullandığınız her hizmette yeniden oturum açın.</string>
+    <string name="episodes_watch_history">İzleme geçmişi</string>
+    <string name="episodes_partial_watch_sync_pending">İzleme ilerlemesi bu cihazdan kaldırıldı. Eşitleme bekleniyor.</string>
 </resources>

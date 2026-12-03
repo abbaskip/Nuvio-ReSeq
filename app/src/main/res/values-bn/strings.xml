@@ -3347,4 +3347,6 @@
     <string name="addon_tracking_consent_cancel">বাতিল</string>
     <string name="addon_tracking_consent_install">ইনস্টল করুন</string>
     <string name="rc6_tracker_registration_notice">ReSeq এখন Trakt, Simkl ও MDBList-এর জন্য নিজস্ব সংযোগ ব্যবহার করে। এগুলির কোনোটি ব্যবহার করলে সেটিংস খুলে প্রতিটিতে আবার সাইন ইন করুন, যাতে আপনার দেখার ইতিহাস সিঙ্ক হতে থাকে।</string>
+    <string name="episodes_watch_history">দেখার ইতিহাস</string>
+    <string name="episodes_partial_watch_sync_pending">এই ডিভাইস থেকে আংশিক দেখার অগ্রগতি সরানো হয়েছে। সিঙ্ক হওয়া বাকি আছে।</string>
 </resources>

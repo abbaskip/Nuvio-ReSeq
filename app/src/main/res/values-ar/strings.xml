@@ -3615,4 +3615,6 @@
     <string name="web_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
     <string name="appearance_app_icon_confirmation_message">عند التبديل إلى %1$s سيُغلق Nuvio ReSeq. وقد يحتاج بانر التلفاز إلى إعادة تشغيل الجهاز قبل تحديثه. اضغط زر موافق للمتابعة.</string>
     <string name="rc6_tracker_registration_notice">يستخدم ReSeq الآن اتصالاته الخاصة بخدمات Trakt وSimkl وMDBList. إذا كنت تستخدم أيًا منها، فافتح الإعدادات وسجّل الدخول إلى كل خدمة تستخدمها مرة أخرى لمواصلة مزامنة سجل المشاهدة.</string>
+    <string name="episodes_watch_history">سجل المشاهدة</string>
+    <string name="episodes_partial_watch_sync_pending">أُزيل تقدّم المشاهدة من هذا الجهاز. المزامنة معلّقة.</string>
 </resources>

@@ -1254,4 +1254,6 @@
     <string name="addon_tracking_consent_cancel">Avbryt</string>
     <string name="addon_tracking_consent_install">Installer</string>
     <string name="rc6_tracker_registration_notice">ReSeq bruker nå egne tilkoblinger til Trakt, Simkl og MDBList. Hvis du bruker noen av disse tjenestene, åpner du innstillingene og logger på hver av dem på nytt for å fortsette å synkronisere seerhistorikken din.</string>
+    <string name="episodes_watch_history">Avspillingshistorikk</string>
+    <string name="episodes_partial_watch_sync_pending">Avspillingsfremdriften er fjernet fra denne enheten. Venter på synkronisering.</string>
 </resources>

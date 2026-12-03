@@ -435,6 +435,11 @@ androidComponents {
     onVariants(selector().withBuildType("debug").withFlavor("distribution" to "full")) { variant ->
         variant.applicationId.set("io.github.abbaskip.nuvioreseq.iptvdebug")
     }
+    if (stabilityFixtures) {
+        onVariants(selector().withBuildType("debug").withFlavor("distribution" to "mobile")) { variant ->
+            variant.applicationId.set("io.github.abbaskip.nuvioreseq.mobile.debug")
+        }
+    }
     // Only the full flavor ships the in-app updater.
     onVariants(selector().withFlavor("distribution" to "full")) { variant ->
         // AGP makes no ART profile for debuggable variants, and ART ignores .dm files for them anyway.

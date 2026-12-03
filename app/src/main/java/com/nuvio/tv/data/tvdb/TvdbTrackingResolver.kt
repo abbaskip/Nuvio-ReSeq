@@ -130,7 +130,9 @@ class TvdbTrackingResolver @Inject constructor(
                 it.source == WatchProgress.SOURCE_REMOTE_HISTORY && it.isCompleted() && (it.season ?: 0) > 0 && it.episode != null }
             val missingAnchors = setOfNotNull(mdbHistory.maxByOrNull { it.lastWatched },
                 mdbHistory.maxWithOrNull(compareBy({ it.season }, { it.episode }))).filterTo(mutableSetOf()) {
-                it.tvdbContentIds.isEmpty() && resolveTvdbProgressVideo(meta.videos, it) == null
+                val ids = it.tvdbContentIds
+                it.tvdbContext == null && (ids.isEmpty() || meta.episodeOrder?.content.orEmpty().none { row -> row.tvdbId in ids }) &&
+                    resolveTvdbProgressVideo(meta.videos, it) == null
             }
             val mdbRows = entries.filter { it.trackingProviderId == "mdblist" && it.season != null &&
                 it.episode != null && (needsCatalogue(it) || it in missingAnchors) }
@@ -284,7 +286,8 @@ class TvdbTrackingResolver @Inject constructor(
     private suspend fun mdbProgressTargets(meta: Meta, contentId: String, rows: List<WatchProgress>): List<TvdbTrackingTarget> {
         val catalogue = meta.episodeOrder?.content.orEmpty()
         val byId = catalogue.associateBy { it.tvdbId }
-        val relevant = rows.filter { it.tvdbEpisodeId == null || it.tvdbEpisodeId in byId }
+        val relevant = rows.filter { it.tvdbEpisodeId == null || it.tvdbEpisodeId in byId ||
+            (it.contentId == contentId && it.source == WatchProgress.SOURCE_REMOTE_HISTORY) }
         if (relevant.isEmpty()) return emptyList()
         val known = mdbListTargets(meta, emptySet())
         val byTitle by lazy { catalogue.groupBy { trackerEpisodeTitleKey(it.title) } }
@@ -292,7 +295,7 @@ class TvdbTrackingResolver @Inject constructor(
         for (row in relevant) {
             if ((row.contentId == contentId && row.isNativeTrackerPause()) || known.any { it.matchesParent(row) &&
                     it.episode.season == row.season && it.episode.number == row.episode }) continue
-            val id = row.tvdbEpisodeId
+            val id = row.tvdbEpisodeId?.takeIf(byId::containsKey)
             val title = row.episodeTitle
             when {
                 id != null -> byId[id]?.let { candidates.addAll(it.episodeIds) }

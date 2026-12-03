@@ -51,12 +51,17 @@ private fun watchedRecord(
     }
     if (type == MdbListItemType.EPISODE && (episode == null || episode < 1)) throw MdbListDecodingException()
     val ids = target.objectValue("ids")
+    val episodeId = if (type == MdbListItemType.EPISODE) {
+        ids?.number("tvdb", "tvdbid")?.takeIf { it > 0 } ?: target.objectValue("tvdb_ids")
+            // Older compact links carried an ID without a display season or code.
+            ?.takeUnless { "season" in it || "display_code" in target || "tvdb" in target }
+            ?.number("episode")?.takeIf { it > 0 }
+    } else null
     return MdbListWatchedRecord(
         type, media, watchedAt, season, episode,
         episodeTitle = target.text("title", "name").takeIf { type == MdbListItemType.EPISODE },
         episodeTmdbId = ids?.number("tmdb", "tmdbid").takeIf { type == MdbListItemType.EPISODE },
-        // The optional tvdb_ids.episode is an episode number in TVDB's order.
-        episodeTvdbId = ids?.number("tvdb", "tvdbid")?.takeIf { type == MdbListItemType.EPISODE && it > 0 }
+        episodeTvdbId = episodeId
     )
 }
 

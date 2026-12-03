@@ -193,23 +193,24 @@ class TvdbTrackingResolverTest {
             source = com.nuvio.tv.domain.model.WatchProgress.SOURCE_REMOTE_HISTORY)
         every { tmdbService.apiKey() } returns ""
         coEvery { tmdbService.ensureTmdbId(office.id, "series") } returns "2316"
-        val history = MockWebServer().use { server ->
-            server.enqueue(MockResponse().setBody("""{"id":44,"tvdb_id":2825841}"""))
-            server.enqueue(MockResponse().setBody("""{"tv_episode_results":[{"id":44,"name":"Andy's Play","air_date":"2010-10-07","show_id":2316,"season_number":7,"episode_number":3}]}"""))
-            server.enqueue(MockResponse().setBody("""{"id":2316,"imdb_id":"${office.id}","tvdb_id":73244}"""))
+        MockWebServer().use { server ->
             val interceptor = TmdbLocalKeyInterceptor({ "profile-test-key" }, server.hostName)
             val api = NetworkModule.provideTmdbRetrofit(interceptor, NetworkModule.provideMoshi()).newBuilder()
                 .baseUrl(server.url("/3/")).build().create(TmdbApi::class.java)
             val tracking = TvdbTrackingResolver(store, dagger.Lazy { overlay }, source, profiles, trakt, auth, api, tmdbService)
-            val projected = tracking.projectProgress(1, office.id, emptyMap(), listOf(row))
-            assertEquals(3, server.requestCount)
-            repeat(3) { assertEquals("profile-test-key", server.takeRequest().requestUrl!!.queryParameter("api_key")) }
-            projected
+            for (incomingId in listOf(null, 3L)) {
+                server.enqueue(MockResponse().setBody("""{"id":44,"tvdb_id":2825841}"""))
+                server.enqueue(MockResponse().setBody("""{"tv_episode_results":[{"id":44,"name":"Andy's Play","air_date":"2010-10-07","show_id":2316,"season_number":7,"episode_number":3}]}"""))
+                server.enqueue(MockResponse().setBody("""{"id":2316,"imdb_id":"${office.id}","tvdb_id":73244}"""))
+                val history = tracking.projectProgress(1, office.id, emptyMap(), listOf(row.copy(tvdbEpisodeId = incomingId)))
+                assertTrue(history.getValue(7 to 3).isCompleted())
+                val next = com.nuvio.tv.ui.screens.detail.SeriesNextToWatch(mockk(relaxed = true))
+                    .resolve(office.id, "series", office.name, extended.videos, true, null, history, emptySet(), false) { emptyMap() }
+                assertEquals(7 to 4, next.nextSeason to next.nextEpisode)
+                repeat(3) { assertEquals("profile-test-key", server.takeRequest().requestUrl!!.queryParameter("api_key")) }
+            }
+            assertEquals(6, server.requestCount)
         }
-        assertTrue(history.getValue(7 to 3).isCompleted())
-        val next = com.nuvio.tv.ui.screens.detail.SeriesNextToWatch(mockk(relaxed = true))
-            .resolve(office.id, "series", office.name, extended.videos, true, null, history, emptySet(), false) { emptyMap() }
-        assertEquals(7 to 4, next.nextSeason to next.nextEpisode)
     }
 
     @Test fun `an ID collision with another show or unrelated content never scrobbles`() = runTest {

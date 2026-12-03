@@ -352,6 +352,7 @@ class TvMixViewModelTest {
         assertTrue(route.contains("season=2&episode=7"))
         assertTrue(route.contains("profileId=1"))
         assertTrue(route.contains("manualSelection=false"))
+        assertFalse(route.contains("userOpenedPicker=true"))
         assertTrue(route.contains("startFromBeginning=true"))
         val context = TvdbPlaybackContext.decode(URLDecoder.decode(route.substringAfter("tvdbContext="), "UTF-8"))!!
         assertEquals("dvd", context.orderType)

@@ -689,6 +689,7 @@ private fun PlaybackNavHost(
                             runtime = runtime,
                             returnToDetailOnBack = contentType.equals("series", ignoreCase = true),
                             profileId = pickProfile,
+                            userOpenedPicker = pickProfile == null,
                             autoSelectStream = pickProfile != null,
                             contentLanguage = contentLanguage
                         )
@@ -712,6 +713,7 @@ private fun PlaybackNavHost(
                             contentName = title,
                             runtime = runtime,
                             manualSelection = true,
+                            userOpenedPicker = true,
                             returnToDetailOnBack = contentType.equals("series", ignoreCase = true),
                             contentLanguage = contentLanguage
                         )
@@ -735,6 +737,7 @@ private fun PlaybackNavHost(
                             contentName = title,
                             runtime = runtime,
                             startFromBeginning = true,
+                            userOpenedPicker = true,
                             returnToDetailOnBack = contentType.equals("series", ignoreCase = true),
                             contentLanguage = contentLanguage
                         )
@@ -828,6 +831,7 @@ private fun PlaybackNavHost(
                     nullable = true
                     defaultValue = "false"
                 },
+                navArgument("userOpenedPicker") { type = NavType.BoolType; defaultValue = false },
                 navArgument("autoSelectStream") {
                     type = NavType.BoolType
                     defaultValue = false
@@ -864,6 +868,13 @@ private fun PlaybackNavHost(
                 ?.getString("startFromBeginning")
                 ?.toBooleanStrictOrNull() == true
             StreamScreen(
+                onLinkedDetails = if (streamArgs?.getBoolean("userOpenedPicker") == true && mixPlaying == null) { target ->
+                    if (navController.currentBackStackEntry == backStackEntry) {
+                        navController.navigate(Screen.Detail.createRoute(target.id, target.type)) {
+                            popUpTo(backStackEntry.destination.id) { inclusive = true }
+                        }
+                    }
+                } else null,
                 startFromBeginning = startFromBeginning,
                 onExternalPlayerLaunched = if (mixPlaying != null) ({ returnToMix() }) else null,
                 restoreSourceSelection = restoreSourceSelection,

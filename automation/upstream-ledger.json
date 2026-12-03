@@ -21134,10 +21134,10 @@
       "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
     },
     "216ca300fa3dca7e9a098f95fc9ef7799494fcc4": {
-      "outcome": "awaiting me",
-      "reason": "Auto-opening a linked title can save a click for directory add-ons. ReSeq source tiers currently select playable media; a high-ranked Details link could interrupt unattended Next Episode or TV Mix despite another playable source. Manual links already work. Recommend only when no playable source remains on a user-opened picker. Small scoped change plus routing and tier regressions once the precedence is chosen.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "outcome": "integrated",
+      "reason": "Adapted by explicit maintainer decision: only a user-opened, completed picker with one pure Details link skips the picker. Kept ReSeq's autoplay, Next Episode and TV Mix selection. The upstream autoplay replacement was declined.",
+      "run": "20261203T095904Z-fb40ee",
+      "base": "f98f118306e4dacb08618f4cc2a57ed62d398cf5",
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/core/deeplink/DeepLinkParser.kt": "100644 blob 010f6d5e367741479a2b6ff530be38c3659c12f7",
         "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
@@ -21145,19 +21145,45 @@
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 8a3971ffc301942c20c1de8dee6cf1240477e944",
         "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f",
+      "previous_review": {
+        "outcome": "awaiting me",
+        "reason": "Auto-opening a linked title can save a click for directory add-ons. ReSeq source tiers currently select playable media; a high-ranked Details link could interrupt unattended Next Episode or TV Mix despite another playable source. Manual links already work. Recommend only when no playable source remains on a user-opened picker. Small scoped change plus routing and tier regressions once the precedence is chosen.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/core/deeplink/DeepLinkParser.kt": "100644 blob 010f6d5e367741479a2b6ff530be38c3659c12f7",
+          "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 1d9393b9163d05e21869985574ce9619aa3e9edf",
+          "app/src/main/java/com/nuvio/tv/core/player/TieredStreamAutoPlay.kt": "100644 blob ce669760719075de62af1734051068213a645732",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 8a3971ffc301942c20c1de8dee6cf1240477e944",
+          "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 67d571017217a1c5c127f7d6e86849e228b9402f"
+        },
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      }
     },
     "7f7af4cceba72ceab845a8243942e445cfa807c6": {
-      "outcome": "awaiting me",
-      "reason": "Auto-opening a linked title can save a click for directory add-ons. ReSeq source tiers currently select playable media; a high-ranked Details link could interrupt unattended Next Episode or TV Mix despite another playable source. Manual links already work. Recommend only when no playable source remains on a user-opened picker. Small scoped change plus routing and tier regressions once the precedence is chosen.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "outcome": "integrated",
+      "reason": "Adapted by explicit maintainer decision: only a user-opened, completed picker with one pure Details link skips the picker. Kept ReSeq's autoplay, Next Episode and TV Mix selection. The upstream autoplay replacement was declined.",
+      "run": "20261203T095904Z-fb40ee",
+      "base": "f98f118306e4dacb08618f4cc2a57ed62d398cf5",
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/core/deeplink/DeepLinkParser.kt": "100644 blob 010f6d5e367741479a2b6ff530be38c3659c12f7",
         "app/src/main/java/com/nuvio/tv/core/player/TieredStreamAutoPlay.kt": "100644 blob ce669760719075de62af1734051068213a645732",
         "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 8a3971ffc301942c20c1de8dee6cf1240477e944"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f",
+      "previous_review": {
+        "outcome": "awaiting me",
+        "reason": "Auto-opening a linked title can save a click for directory add-ons. ReSeq source tiers currently select playable media; a high-ranked Details link could interrupt unattended Next Episode or TV Mix despite another playable source. Manual links already work. Recommend only when no playable source remains on a user-opened picker. Small scoped change plus routing and tier regressions once the precedence is chosen.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/core/deeplink/DeepLinkParser.kt": "100644 blob 010f6d5e367741479a2b6ff530be38c3659c12f7",
+          "app/src/main/java/com/nuvio/tv/core/player/TieredStreamAutoPlay.kt": "100644 blob ce669760719075de62af1734051068213a645732",
+          "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 8a3971ffc301942c20c1de8dee6cf1240477e944"
+        },
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      }
     },
     "f455ed20b91d322f99fcf924993b30fc86a3eeea": {
       "outcome": "equivalent",

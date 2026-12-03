@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.core.usenet.UsenetPlayback
 import com.nuvio.tv.data.local.InternalPlayerEngine
 import com.nuvio.tv.data.local.PlayerPreference
+import com.nuvio.tv.domain.deeplink.AppDeepLink
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.sourceEpisode
@@ -36,7 +37,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun MobileSourceDestination(video: MobileVideo, media: MobileOfflineMedia, download: Boolean, manual: Boolean,
-    fromBeginning: Boolean, back: () -> Unit, play: (String) -> Unit) {
+    fromBeginning: Boolean, back: () -> Unit, onLinkedDetails: ((AppDeepLink.Meta) -> Unit)?, play: (String) -> Unit) {
     val revision by media.changes.collectAsStateWithLifecycle()
     var checked by remember(video.key, revision, fromBeginning) { mutableStateOf(false) }
     var local by remember(video.key, revision, fromBeginning) { mutableStateOf<String?>(null) }
@@ -47,13 +48,13 @@ internal fun MobileSourceDestination(video: MobileVideo, media: MobileOfflineMed
     when {
         !checked -> LinearProgressIndicator()
         local != null && !manual && !download -> LaunchedEffect(local) { local?.let(play) }
-        else -> MobileSources(video, download, manual, local, fromBeginning, back, play)
+        else -> MobileSources(video, download, manual, local, fromBeginning, back, onLinkedDetails, play)
     }
 }
 
 @Composable
 private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean, local: String?, fromBeginning: Boolean,
-    back: () -> Unit, play: (String) -> Unit,
+    back: () -> Unit, onLinkedDetails: ((AppDeepLink.Meta) -> Unit)?, play: (String) -> Unit,
     vm: StreamScreenViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val cast = LocalCasting.current
@@ -67,6 +68,8 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
     var message by remember { mutableStateOf<String?>(null) }
     var choice by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
     var consent by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
+    PickerDetailsEffect(state, hasExtraResult = local != null || shared != null,
+        open = onLinkedDetails.takeUnless { download || busy || selected != null || choice != null || consent != null })
     suspend fun use(info: StreamPlaybackInfo?, save: Boolean, replace: Boolean, override: PlayerPreference? = null, allowedTorrent: Boolean = false) {
         if (info == null) return
         val prepared = vm.attachTvdbContext(info)

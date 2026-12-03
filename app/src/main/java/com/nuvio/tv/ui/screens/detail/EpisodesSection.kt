@@ -840,7 +840,7 @@ private fun EpisodeCard(
     // The check marks any watched episode. The R beside it is the rewatch marker and only appears
     // when the running session has covered this exact episode.
     val showRewatchBadge = showCompletedBadge && isMarkedRewatched
-    val showNotStartedBadge = remember(showCompletedBadge, progressPercent) { !showCompletedBadge && progressPercent < 0.02f }
+    val showNotStartedBadge = remember(showCompletedBadge, progressPercent) { !showCompletedBadge && progressPercent < WatchProgress.STARTED_THRESHOLD }
     val isUnavailable = remember(episode.available) { episode.available == false }
     val isUnmatched = !episode.hasResolvedSource
     val cardBgColor = NuvioTheme.colors.BackgroundCard

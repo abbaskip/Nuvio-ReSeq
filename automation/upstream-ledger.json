@@ -3342,6 +3342,7 @@
     },
     "ca8bdce45b956ccd8ae35ece45e1e3c9d1873265": {
       "outcome": "declined",
+      "partial_reuse": "The Details episode badge reads WatchProgress.STARTED_THRESHOLD. ReSeq keeps its existing started and completion rules.",
       "reason": "WatchProgress keeps the 2% started threshold for ordinary progress while CwMembershipReducer already admits positively identified native provider pauses. Removing the global threshold would populate Home with accidental starts.",
       "run": "20261202T150130Z-79f90a",
       "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
@@ -21178,6 +21179,7 @@
     },
     "39609959148300cc75e5d9c61256be17fb6b9dde": {
       "outcome": "declined",
+      "partial_reuse": "Reused viewport-relative D-pad scrolling for release notes and large-text layout for the existing unknown-sources explanation. ReSeq keeps its installer and confirmation flow.",
       "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
       "run": "20261202T150130Z-79f90a",
       "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
@@ -21603,6 +21605,7 @@
     },
     "199c12b920b5998f362c6a503f47ea2765cce815": {
       "outcome": "declined",
+      "partial_reuse": "Ported regression scenarios for finishing a paused episode and switching next-up modes to the ReSeq repository and resolver tests. Episode selection and TVDB ordering are unchanged.",
       "reason": "The stale-pause fix is present in the shared ReSeq CW reducer. Upstream also lets a later-numbered stale pause survive a newer completion in furthest mode. Importing raw season/episode comparisons conflicts with TVDB alternate orders, split mappings and rewatch recency. Keep actual watch activity authoritative and use the selected order for next-up.",
       "run": "20261202T150130Z-79f90a",
       "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",

@@ -56,6 +56,23 @@ class ContinueWatchingRepositoryTest {
     private fun p(episode: Int = 1, time: Long = 1_000) = WatchProgress("show", "series", "Show", null, null,
         null, "show:1:$episode", 1, episode, null, 20, 100, time)
 
+    @Test fun `finishing a paused episode replaces its resume card even if the old pause arrives again`() = runTest {
+        val cw = repository()
+        val pause = p(5)
+        cw.committedProgress(1, listOf(pause))
+        assertEquals(5, cw.snapshot().forPresentation().inProgress.single().episode)
+
+        val completed = pause.copy(position = pause.duration, lastWatched = 2_000)
+        cw.committedProgress(1, listOf(completed))
+        val next = completed.seriesChoice().copy(videoId = "show:1:6", season = 1, episode = 6, chooseEpisode = false)
+        cw.enrich(cw.snapshot().lease, nextUp = listOf(next))
+        cw.committedProgress(1, listOf(pause))
+
+        val home = cw.snapshot().forPresentation()
+        assertTrue(home.inProgress.isEmpty())
+        assertEquals(next, home.nextUp.single())
+    }
+
     @Test fun `undo a normal or split rewatch returns a finished show to its prior absence without a placeholder or late Details flicker`() = runTest {
         for (split in listOf(false, true)) for (confirmedFirst in listOf(true, false)) {
             var confirmed = confirmedFirst

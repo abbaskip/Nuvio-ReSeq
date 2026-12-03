@@ -11,7 +11,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.core.tracking.*
-import com.nuvio.tv.ui.components.TrailerPlayer
 import com.nuvio.tv.ui.screens.detail.PersonalRatingsViewModel
 import com.nuvio.tv.ui.screens.player.*
 
@@ -110,10 +109,8 @@ internal fun MobileRecommendations(state: PostPlayRecommendationUiState, vm: Pla
             item.description?.let { Label(it, lines = 4) }
             if (!trailersAllowed && item.hasTrailer) Label(TRAILER_DATA_MESSAGE, small = true)
             else if (state.isTrailerPlaying && item.hasTrailer) {
-                TrailerPlayer(trailerUrl = item.trailerVideoUrl, trailerAudioUrl = item.trailerAudioUrl,
-                    isPlaying = true, onEnded = vm::onPostPlayTrailerEnded, onError = vm::onPostPlayTrailerEnded,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9))
-                Action("Stop trailer", onClick = vm::onPostPlayTrailerEnded)
+                FullscreenTrailer(title = item.title, url = item.trailerVideoUrl, audioUrl = item.trailerAudioUrl,
+                    close = vm::onPostPlayTrailerEnded)
             } else if (item.hasTrailer) Action("Play trailer", onClick = vm::playPostPlayTrailer)
             Action("Play") { open(item, VideoAction.Play) }
             Action("Play manually") { open(item, VideoAction.Manual) }

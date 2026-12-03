@@ -27,6 +27,21 @@ jobs:
         run: |
           ./gradlew :app:testMobileDebugUnitTest --tests 'com.nuvio.tv.mobile.*' --tests 'com.nuvio.tv.livetv.sync.*' --tests '*ContinueWatchingRepositoryTest' --tests '*TraktProgressServiceRefreshTest' --tests '*LiveTvGroupPreferencesTest' --tests '*TieredStreamAutoPlayTest' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process --max-workers=2 --console=plain
 
+      - name: Build the trailer playback fixture
+        if: matrix.app == 'Mobile'
+        run: |
+          ./gradlew :app:assembleMobileDebug :app:assembleMobileDebugAndroidTest -Pandroid.injected.build.abi=x86_64 -PstabilityFixtures=true --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process --max-workers=2
+          mkdir -p build/trailer-fixture
+          cp app/build/intermediates/apk/mobile/debug/app-mobile-x86_64-debug.apk build/trailer-fixture/app.apk
+          cp app/build/intermediates/apk/androidTest/mobile/debug/app-mobile-debug-androidTest.apk build/trailer-fixture/test.apk
+      - uses: actions/upload-artifact@v6
+        if: matrix.app == 'Mobile'
+        with:
+          name: mobile-trailer-fixture
+          path: build/trailer-fixture/
+          compression-level: 0
+          retention-days: 1
+
   signed-inputs:
     uses: ./.github/workflows/signed-input-handoff.yml
     permissions:
@@ -126,7 +141,7 @@ jobs:
         run: rm -f local.properties
 
   touch-test:
-    needs: build
+    needs: [build, restore-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -135,6 +150,10 @@ jobs:
         with:
           name: mobile-release-apks
           path: build/mobile-downloads
+      - uses: actions/download-artifact@v6
+        with:
+          name: mobile-trailer-fixture
+          path: build/trailer-fixture
       - name: Verify downloaded bytes and enable emulator acceleration
         run: |
           (cd build/mobile-downloads && sha256sum -c SHA256SUMS.txt)
@@ -157,6 +176,11 @@ jobs:
             adb -s emulator-5554 shell ip6tables -I OUTPUT ! -o lo -j REJECT
             adb -s emulator-5554 shell iptables -C OUTPUT ! -o lo -j REJECT
             adb -s emulator-5554 shell ip6tables -C OUTPUT ! -o lo -j REJECT
+            adb -s emulator-5554 install -t build/trailer-fixture/app.apk
+            adb -s emulator-5554 install -t build/trailer-fixture/test.apk
+            adb -s emulator-5554 shell am instrument -w -e class com.nuvio.tv.mobile.MobileFullscreenTrailerTest io.github.abbaskip.nuvioreseq.mobile.debug.test/androidx.test.runner.AndroidJUnitRunner | tee build/trailer-test.log
+            grep -F 'OK (2 tests)' build/trailer-test.log
+            adb -s emulator-5554 shell am force-stop io.github.abbaskip.nuvioreseq.mobile.debug
             python3 scripts/mobile_smoke.py --extended --apk build/mobile-downloads/*-universal.apk
             adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE -n io.github.abbaskip.nuvioreseq.mobile/androidx.profileinstaller.ProfileInstallReceiver | grep -E 'result=(1|2)(,|$)'
             adb shell cmd package compile -f -m speed-profile io.github.abbaskip.nuvioreseq.mobile | grep Success

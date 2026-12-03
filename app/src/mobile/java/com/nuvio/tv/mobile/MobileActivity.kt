@@ -42,6 +42,8 @@ import kotlinx.coroutines.flow.first
 import androidx.lifecycle.repeatOnLifecycle
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import com.nuvio.tv.core.runtime.PluginRuntimeHooks
+import com.nuvio.tv.core.player.LocalTrailerPlayerPool
+import com.nuvio.tv.core.player.TrailerPlayerPool
 import com.nuvio.tv.core.storage.DatabaseVersions
 import com.nuvio.tv.core.sync.StartupSyncService
 import com.nuvio.tv.data.local.ThemeDataStore
@@ -60,6 +62,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
     @Inject lateinit var themes: ThemeDataStore
     @Inject lateinit var offlineWatches: com.nuvio.tv.data.repository.OfflineWatchQueue
     @Inject internal lateinit var trailerNetwork: MobileTrailerNetwork
+    @Inject lateinit var trailerPlayerPool: TrailerPlayerPool
     @Inject lateinit var profileLocks: com.nuvio.tv.data.local.ProfileLockStateDataStore
     @Inject lateinit var profileManager: com.nuvio.tv.core.profile.ProfileManager
     @Inject lateinit var trackerRegistrationHistory: dagger.Lazy<com.nuvio.tv.ui.components.TrackerRegistrationHistory>
@@ -135,18 +138,28 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
                             locks == null -> CircularProgressIndicator()
                             locked && unlockedProfile != active -> ProfileUnlock(active, unlocked = { unlockedProfile = active })
                             else -> CompositionLocalProvider(LocalSelectedProfile provides { id -> unlockedProfile = id },
-                                LocalCasting provides casting,
-                                LocalTrailerNetwork provides trailerNetwork,
                                 LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-                                MobileShell(active, sports.get(), sync::requestNavigationSync)
-                                com.nuvio.tv.ui.components.TrackerRegistrationNotice(active, trackerRegistrationHistory)
-                                MobileRewatchPrompt(rewatchConsent)
+                                ProvidePlaybackServices {
+                                    MobileShell(active, sports.get(), sync::requestNavigationSync)
+                                    com.nuvio.tv.ui.components.TrackerRegistrationNotice(active, trackerRegistrationHistory)
+                                    MobileRewatchPrompt(rewatchConsent)
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    @Composable
+    internal fun ProvidePlaybackServices(content: @Composable () -> Unit) {
+        CompositionLocalProvider(
+            LocalCasting provides casting,
+            LocalTrailerNetwork provides trailerNetwork,
+            LocalTrailerPlayerPool provides trailerPlayerPool,
+            content = content
+        )
     }
 
     override fun onResume() {

@@ -1,187 +1,28 @@
-name: Combined ReSeq in-place test updates
-
-on:
-  workflow_dispatch:
-    inputs:
-      devices_only:
-        description: Run emulator tests without rebuilding the signed APKs
-        type: boolean
-        default: false
-
+name: Verify TV release translations
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
-  apk:
-    if: github.ref == 'refs/heads/testing/connect-discovery' && !inputs.devices_only
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 115
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - flavor: full
-            assemble: assembleFullRelease
-            unit: testFullDebugUnitTest
-            package: io.github.abbaskip.nuvioreseq
-            abi: armeabi-v7a
-            artifact: ReSeq-Connect-Discovery-Onn-Update.apk
-            tag: v1.0.0-rc.6.1
-            reference: Nuvio-ReSeq-v1.0.0-rc.6.1-armeabi-v7a.apk
-            digest: 429a9dd2f6d7b696ea7a5f437f1d37865ddc9b8222e1dd68ff9334dcdf52da8e
-          - flavor: mobile
-            assemble: assembleMobileRelease
-            unit: testMobileDebugUnitTest
-            package: io.github.abbaskip.nuvioreseq.mobile
-            abi: arm64-v8a
-            artifact: ReSeq-Connect-Discovery-Phone-Update.apk
-            tag: mobile-v0.1.0-beta.3.4.2
-            reference: Nuvio-ReSeq-Mobile-v0.1.0-beta.3.4.2-arm64-v8a.apk
-            digest: 614e9d46825eec2ef4c023037f49ce9a25392875e618fbd11a1cd2fba47aa473
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - uses: ./.github/actions/gradle
-      - name: Check both PR heads and the published upgrade reference
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Check the complete TV lint report
         run: |
-          git merge-base --is-ancestor f78a41290 HEAD
-          git merge-base --is-ancestor 6e96549c9 HEAD
-          git merge-base --is-ancestor 7dd962f81 HEAD
-          git merge-base --is-ancestor 45440bd46 HEAD
-          git merge-base --is-ancestor 417bd65b7 HEAD
-          git merge-base --is-ancestor 3b33a59f4 HEAD
-          git merge-base --is-ancestor 8afc06289 HEAD
-          gh release download '${{ matrix.tag }}' --pattern '${{ matrix.reference }}' --dir build/reference
-          echo '${{ matrix.digest }}  build/reference/${{ matrix.reference }}' | sha256sum -c -
-      - name: Build production APKs with the existing app registrations
-        env:
-          APP_CONFIG: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
-          CI_USE_DEBUG_SIGNING: 'true'
-        run: |
-          python3 scripts/ci_app_config.py --output local.properties
-          python3 - <<'PY'
-          import os, subprocess, sys
-          from pathlib import Path
-          sys.path.insert(0, "scripts")
-          from verify_apk_services import approved_registrations
-          reference = next(Path("build/reference").glob("*.apk"))
-          clients = approved_registrations(reference)
-          env = os.environ | {"RESEQ_" + name: value for name, value in clients.items()}
-          subprocess.run(["./gradlew", ":app:${{ matrix.assemble }}", "--init-script", "scripts/ci.gradle",
-                          "-PuseLocalFfmpegDecoder=false", "--no-parallel", "--max-workers=1", "--no-daemon",
-                          "-Dorg.gradle.jvmargs=-Xmx7168m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8",
-                          "-Pkotlin.compiler.execution.strategy=in-process", "--console=plain"], env=env, check=True)
-          PY
-          python3 scripts/verify_apk_services.py --signed-registrations --properties local.properties --apk-dir app/build/outputs/apk/${{ matrix.flavor }}/release
-      - name: Sign and verify in-place updates against the published app
-        env:
-          KEYSTORE: ${{ secrets.NUVIO_RELEASE_KEYSTORE_BASE64 }}
-          KEY_ALIAS: ${{ secrets.NUVIO_RELEASE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.NUVIO_RELEASE_KEY_PASSWORD }}
-          STORE_PASSWORD: ${{ secrets.NUVIO_RELEASE_STORE_PASSWORD }}
-        run: |
-          set -euo pipefail
-          umask 077
-          signing_store=$(mktemp "$RUNNER_TEMP/reseq-signing.XXXXXXXX")
-          trap 'rm -f "$signing_store"' EXIT
-          printf '%s' "$KEYSTORE" | base64 --decode > "$signing_store"
-          tools="$ANDROID_HOME/build-tools/36.0.0"
-          sign_update() {
-            "$tools/apksigner" sign --ks "$signing_store" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$2" "$1"
-          }
-          base=app/build/outputs/apk/${{ matrix.flavor }}/release/app-${{ matrix.flavor }}
-          sign_update "$base-${{ matrix.abi }}-release.apk" '${{ matrix.artifact }}'
-          if [[ '${{ matrix.flavor }}' == mobile ]]; then
-            sign_update "$base-universal-release.apk" ReSeq-Connect-Discovery-Phone-Universal-Update.apk
-          fi
-          rm -f "$signing_store"
-          unset KEYSTORE KEY_PASSWORD STORE_PASSWORD KEY_ALIAS
-          python3 - <<'PY'
-          import os, subprocess, sys
-          from pathlib import Path
-          sys.path.insert(0, "scripts")
-          from prepare_release_apks import certificate, identity, verify_source_revision
-          tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/36.0.0"
-          aapt, signer = str(tools / "aapt"), str(tools / "apksigner")
-          reference = next(Path("build/reference").glob("*.apk"))
-          previous = identity(aapt, reference)
-          assert previous[0] == "${{ matrix.package }}"
-          originals = certificate(signer, reference)
-          updates = sorted(Path(".").glob("ReSeq-*-Update.apk"))
-          verify_source_revision(updates, os.environ["GITHUB_SHA"])
-          for apk in updates:
-              assert identity(aapt, apk) == previous, apk.name
-              assert certificate(signer, apk) == originals, apk.name
-              badging = subprocess.check_output([aapt, "dump", "badging", str(apk)], text=True)
-              assert "application-debuggable" not in badging, apk.name
-              manifest = subprocess.check_output([aapt, "dump", "xmltree", str(apk), "AndroidManifest.xml"], text=True)
-              assert not any("android:testOnly" in line and "0xffffffff" in line for line in manifest.splitlines()), apk.name
-              print(apk.name, *previous, originals, os.environ["GITHUB_SHA"])
-          PY
-          sha256sum ReSeq-*-Update.apk
-      - uses: actions/upload-artifact@v7
+          ./gradlew :app:lintFullDebug --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
+          mkdir -p build/translation-review
+          gzip -dc automation/lint-reference-beta7.1.xml.gz > build/translation-review/released.xml
+          python3 scripts/lint_guard.py check --project . --report app/build/reports/lint-results-fullDebug.xml --baseline automation/lint-baseline.json --released-report build/translation-review/released.xml --ratchet-proposal build/translation-review/proposal.json --summary build/translation-review/verdict.json
+      - uses: actions/upload-artifact@v6
+        if: always()
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.artifact }}
-          archive: false
-          retention-days: 14
-      - uses: actions/upload-artifact@v7
-        if: matrix.flavor == 'mobile'
-        with:
-          name: ReSeq-Connect-Discovery-Phone-Universal-Update.apk
-          path: ReSeq-Connect-Discovery-Phone-Universal-Update.apk
-          archive: false
-          retention-days: 14
-      - name: Run focused regressions after providing the installable file
-        run: |
-          ./gradlew :app:${{ matrix.unit }} --tests 'com.nuvio.tv.core.playbackqueue.*' --tests '*QueueNzbFileTest' --tests '*GeminiDiscoveryTest' --tests '*DiscoveryRepositoryTest' --tests '*AdvancedDiscoverViewModelTest' --tests '*DriveProviderKeyRoundTripTest' --tests '*FlickPickViewModelTest' --tests '*TvMixViewModelTest' --tests '*MdbListSyncDecoderTest' --tests '*MdbListSyncRepositoryTest' --tests '*HomeCwResolutionRaceTest.refreshedMdbListOfficeOpensTheStingInExtendedOrderAfterRestart' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
-
-  connect-instrumentation:
-    if: github.ref == 'refs/heads/testing/connect-discovery'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - flavor: full
-            variant: Full
-            target: android-tv
-            arch: x86
-            profile: tv_1080p
-            tests: com.nuvio.tv.core.playbackqueue.NativeConnectPairingDeviceTest,com.nuvio.tv.core.playbackqueue.ConnectTvNavigationTest,com.nuvio.tv.ui.screens.library.PlaybackQueueTvTest,com.nuvio.tv.ui.screens.library.EpisodeOptionsTvTest,com.nuvio.tv.ui.screens.tvmix.CatalogDiscoveryTvTest
-            count: 10
-          - flavor: mobile
-            variant: Mobile
-            target: default
-            arch: x86_64
-            profile: pixel_6
-            tests: com.nuvio.tv.mobile.ConnectRemoteTouchTest,com.nuvio.tv.mobile.ConnectSystemControlsTest
-            count: 2
-    steps:
-      - uses: actions/checkout@v6
-      - uses: ./.github/actions/gradle
-      - name: Compile the app and its Connect tests
-        run: |
-          ./gradlew :app:assemble${{ matrix.variant }}Debug :app:assemble${{ matrix.variant }}DebugAndroidTest --init-script scripts/ci.gradle -PstabilityFixtures=true -Pandroid.injected.build.abi=${{ matrix.arch }} -PuseLocalFfmpegDecoder=false --no-parallel --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process --console=plain
-      - name: Enable Android emulator acceleration
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: ${{ matrix.target }}
-          arch: ${{ matrix.arch }}
-          profile: ${{ matrix.profile }}
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
-          script: |
-            adb -s emulator-5554 install -r -t app/build/intermediates/apk/${{ matrix.flavor }}/debug/app-${{ matrix.flavor }}-${{ matrix.arch }}-debug.apk
-            adb -s emulator-5554 install -r -t app/build/intermediates/apk/androidTest/${{ matrix.flavor }}/debug/app-${{ matrix.flavor }}-debug-androidTest.apk
-            adb -s emulator-5554 shell am instrument -w -e class ${{ matrix.tests }} "$(adb -s emulator-5554 shell pm list instrumentation | sed -n 's/^instrumentation:\(io.github.abbaskip.nuvioreseq[^ ]*\/androidx.test.runner.AndroidJUnitRunner\) .*/\1/p')" | tee build/connect-device-tests.txt
-            grep -Fx 'OK (${{ matrix.count }} tests)' build/connect-device-tests.txt
+          name: tv-lint-allowances
+          path: |
+            build/translation-review/proposal.json
+            build/translation-review/verdict.json
+          if-no-files-found: error
+          retention-days: 2

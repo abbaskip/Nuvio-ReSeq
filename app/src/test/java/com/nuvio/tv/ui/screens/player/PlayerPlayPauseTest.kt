@@ -79,6 +79,10 @@ class PlayerPlayPauseTest {
         val controller = controllerWithExoPlayer(playWhenReady = true, playbackState = playbackState)
         val target = AddonPlayerEventTarget("tv", "fixture")
         val dispatcher = mockk<AddonEventDispatcher>(relaxed = true)
+        every { controller.profileId } returns 3
+        every { controller.discFeatureTitle } returns null
+        every { controller.navigationArgs.tvdbContextJson } returns "provider"
+        every { controller.lastAddonPlayerAction } returns AddonPlayerAction.START
         every { controller.hasRenderedFirstFrame } returns hasRenderedFirstFrame
         every { controller.contentType } returns target.type
         every { controller.currentVideoId } returns target.videoId
@@ -88,7 +92,7 @@ class PlayerPlayPauseTest {
 
         controller.onEvent(PlayerEvent.OnPlayPause, showPlaybackControls = false)
 
-        verify(exactly = expectedCount) { dispatcher.player(target, AddonPlayerAction.PAUSE, any(), any()) }
+        verify(exactly = expectedCount) { dispatcher.player(target, AddonPlayerAction.PAUSE, any(), any(), 3) }
     }
 
     private fun controllerWithExoPlayer(

@@ -106,7 +106,7 @@ fun AdvancedDiscoverScreen(
     }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf(false) }
-    if (ask) GeminiPrompt("Describe your discovery", "Get film or series recommendations. Use filters to narrow the matches.", "Christmas movies set in NYC in the 90s", { ask = false }) { service, question, owner ->
+    if (ask) GeminiPrompt("Describe your discovery", "Get film or series recommendations. Use filters to narrow the matches.", stringResource(R.string.advanced_discover_example), { ask = false }) { service, question, owner ->
         viewModel.searchSpoken(service, question, owner)
     }
     var showSave by rememberSaveable { mutableStateOf(false) }

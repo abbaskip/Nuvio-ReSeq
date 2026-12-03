@@ -1,8 +1,8 @@
-name: ReSeq Mobile signed prerelease
+name: ReSeq Mobile signed release
 
 on:
   push:
-    branches: ['release/mobile-v*-alpha.*', 'release/mobile-v*-beta.*']
+    branches: ['release/mobile-v*-alpha.*', 'release/mobile-v*-beta.*', 'release/mobile-v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: read
@@ -61,6 +61,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APP_CONFIG: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
         run: |
+          previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and (.tag_name | startswith("mobile-v"))) | .tag_name' | sed -n '1p')
+          test -n "$previous"
+          gh release download "$previous" --pattern '*-arm64-v8a.apk' --dir build/mobile-reference
           gh release download v1.0.0-rc.3.1 --pattern '*-arm64-v8a.apk' --dir build/signer-reference
           python3 scripts/mobile_parity.py
           python3 scripts/verify_apk_services.py --signed-registrations --properties local.properties --apk-dir app/build/outputs/apk/mobile/release
@@ -90,12 +93,16 @@ jobs:
                          for value in dex_strings(archive.read(name))):
                   raise ValueError('Mobile and the distributed TV app must use the same Drive client')
           signer = certificate(str(sdk / 'apksigner'), reference)
+          previous_mobile, = Path('build/mobile-reference').glob('*.apk')
+          old_package, old_code, _ = identity(str(sdk / 'aapt'), previous_mobile)
+          if old_package != MOBILE_ID or certificate(str(sdk / 'apksigner'), previous_mobile) != signer:
+              raise ValueError('Previous mobile release has an unexpected package or signer')
           out = Path('build/mobile-downloads')
           out.mkdir()
           for abi in ('universal', 'arm64-v8a'):
               apk = outputs[abi]
               package, code, label = identity(str(sdk / 'aapt'), apk)
-              if package != MOBILE_ID or code < 1 or label != version or certificate(str(sdk / 'apksigner'), apk) != signer:
+              if package != MOBILE_ID or code <= old_code or label != version or certificate(str(sdk / 'apksigner'), apk) != signer:
                   raise ValueError(f'Unexpected package, version or signer for {apk}')
               with ZipFile(apk) as archive:
                   for name in ('assets/dexopt/baseline.prof', 'assets/dexopt/baseline.profm'):
@@ -109,7 +116,7 @@ jobs:
           (cd build/mobile-downloads && sha256sum *.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v6
         with:
-          name: mobile-prerelease-apks
+          name: mobile-release-apks
           path: build/mobile-downloads/
           compression-level: 0
           if-no-files-found: error
@@ -126,7 +133,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v6
         with:
-          name: mobile-prerelease-apks
+          name: mobile-release-apks
           path: build/mobile-downloads
       - name: Verify downloaded bytes and enable emulator acceleration
         run: |

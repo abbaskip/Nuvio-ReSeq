@@ -55,6 +55,14 @@ class MobileDownloadsTest(unittest.TestCase):
             with self.subTest(event=event["release"]["tag_name"]):
                 self.assertEqual(latest, update_readme(latest, event))
 
+    def test_stable_replaces_beta_and_stays_ahead_of_later_beta_events(self):
+        beta = update_readme(self.readme, publication("9.0.0-beta.10"))
+        stable = update_readme(beta, publication("9.0.0"))
+        self.assertIn("ReSeq Mobile 9.0.0 release notes", stable)
+        self.assertIn("mobile-v9.0.0/Nuvio-ReSeq-Mobile-v9.0.0-arm64-v8a.apk", stable)
+        self.assertEqual(stable, update_readme(stable, publication("9.0.0-beta.11")))
+        self.assertEqual(stable, update_readme(stable, publication("9.0.0")))
+
     def test_incomplete_release_cannot_replace_links(self):
         event = publication("9.0.0-beta.3.4.10")
         event["release"]["assets"][1]["size"] = 0

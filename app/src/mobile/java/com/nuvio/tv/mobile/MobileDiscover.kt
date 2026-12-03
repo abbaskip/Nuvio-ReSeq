@@ -73,7 +73,7 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
     }
     when (sheet) {
         "voice" -> GeminiPrompt("Describe your discovery", "Get film or series recommendations. Use Filters to narrow the matches.",
-            "Christmas movies set in NYC in the 90s", { sheet = null }) { service, question, owner -> vm.searchSpoken(service, question, owner) }
+            stringResource(R.string.advanced_discover_example), { sheet = null }) { service, question, owner -> vm.searchSpoken(service, question, owner) }
         "filters" -> TouchSheet({ sheet = null }) {
             Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Discovery uses English fallback in locales awaiting translations. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="advanced_discover_example">Highly rated mystery movies from the 2000s</string>
     <string name="advanced_discover_title">Advanced Discover</string>
     <string name="advanced_discover_match_section">Find a title</string>
     <string name="advanced_discover_release_section">Release and language</string>

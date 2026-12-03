@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.ondemand
 import com.nuvio.tv.domain.model.EpisodeCoordinates
 import org.junit.Assert.*
 import org.junit.Test
+import java.time.LocalDate
 
 class VodMatchPolicyTest {
     private fun item(name: String = "The Office", year: Int? = 2005, tmdb: String? = "2316", kind: VodKind = VodKind.SERIES) =
@@ -189,6 +190,18 @@ class VodMatchPolicyTest {
     }
     @Test fun `provider episode coordinates alone cannot match generic episode titles`() {
         assertTrue(VodMatchPolicy.episodes(target("Episode 3"), listOf(episode("Episode 3", 5, 3)), "The Office").isEmpty())
+    }
+
+    @Test fun `a generic title can use a unique air date across different numbering`() {
+        val day = LocalDate.of(2026, 11, 26)
+        val wanted = target("Aflevering 52").copy(providerCoordinates = EpisodeCoordinates(37, 52), episodeAirDate = day)
+        val correct = episode("E4. NL | Soap", 49, 4).copy(airDate = day)
+        val wrong = episode("Soap S37E52", 37, 52).copy(airDate = day.minusDays(1))
+        assertEquals(listOf(correct), VodMatchPolicy.episodes(wanted, listOf(wrong, correct), "Soap"))
+        assertTrue(VodMatchPolicy.episodes(wanted, listOf(wrong), "Soap").isEmpty())
+        assertTrue(VodMatchPolicy.episodes(wanted, listOf(correct, correct.copy(episode = 5)), "Soap").isEmpty())
+        assertTrue(VodMatchPolicy.episodes(wanted.copy(tvdbEpisodeIds = setOf(1, 2)), listOf(correct), "Soap").isEmpty())
+        assertTrue(VodMatchPolicy.episodes(wanted.copy(tvdbEpisodeIds = setOf(1)), listOf(correct.copy(tvdbId = 2)), "Soap").isEmpty())
     }
     @Test fun `explicit episode ids beat localized titles and numbering`() {
         val expected = episode("Titre local", 9, 17, tvdb = 101)

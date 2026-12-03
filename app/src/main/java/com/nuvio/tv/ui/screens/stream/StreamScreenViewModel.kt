@@ -461,7 +461,7 @@ class StreamScreenViewModel @Inject constructor(
                 }
                 loadStreams(forceRefresh = true)
             }
-            StreamScreenEvent.OnRetry -> loadStreams()
+            StreamScreenEvent.OnRetry -> loadStreams(forceRefresh = true)
             StreamScreenEvent.OnBackPress -> {
                 cancelPendingSourceAutoPlay()
                 cancelStreamsLoad()

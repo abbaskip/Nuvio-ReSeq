@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
+import java.time.LocalDate
 
 class IptvVodStreamsTest {
     private val profileId = MutableStateFlow(1)
@@ -22,8 +23,27 @@ class IptvVodStreamsTest {
         coEvery { aliases.resolve(VodKind.SERIES, "123", null, null) } returns VodTitleIdentity("123", setOf("Gibi", "As If"))
         val withAliases = IptvVodStreams(repository, metadata, tmdb, mockk(relaxed = true), profiles, aliases)
         val target = withAliases.prepare("series", "tmdb:123:1:1", 1, 1,
-            StreamContentContext("tmdb:123", "Gibi", 2021, "Episode 1"))!!
+            StreamContentContext("tmdb:123", "Gibi", 2021, "The First Episode"))!!
         assertEquals(setOf("Gibi", "As If"), target.alternateTitles)
+    }
+
+    @Test fun `generic Dutch episode titles use the release day of the selected metadata episode`() = runBlocking {
+        val selected = Video("tt0096597:37:52", "Aflevering 52", "2026-11-26T19:00:00Z", null,
+            season = 37, episode = 52, overview = null)
+        val meta = mockk<Meta>(relaxed = true) {
+            every { imdbId } returns "tt0096597"
+            every { videos } returns listOf(selected, selected.copy(id = "tt0096597:37:53", episode = 53, released = "2026-11-30"))
+        }
+        every { metadata.getProviderMeta("series", "tt0096597") } returns
+            kotlinx.coroutines.flow.flowOf(com.nuvio.tv.core.network.NetworkResult.Success(meta))
+        coEvery { tmdb.ensureTmdbId("tt0096597", "series") } returns "123"
+        val target = loader.prepare("series", selected.id, 37, 52,
+            StreamContentContext("tt0096597", "Goede Tijden, Slechte Tijden", 1990, selected.title))!!
+        assertEquals(LocalDate.of(2026, 11, 26), target.episodeAirDate)
+        every { meta.videos } returns listOf(selected, selected.copy(id = "tt0096597:37:53", episode = 53))
+        val ambiguous = loader.prepare("series", selected.id, 37, 52,
+            StreamContentContext("tt0096597", "Goede Tijden, Slechte Tijden", 1990, selected.title))!!
+        assertNull(ambiguous.episodeAirDate)
     }
 
     @Test fun `selected coordinates remain separate from verified catalogue episode ids`() = runBlocking {

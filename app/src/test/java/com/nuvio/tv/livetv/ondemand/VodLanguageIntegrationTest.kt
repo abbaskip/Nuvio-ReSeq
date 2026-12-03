@@ -21,11 +21,52 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.LocalDate
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [28], application = Application::class, qualifiers = "en-rAU")
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class VodLanguageIntegrationTest {
+    @Test fun `retry fetches new provider episodes without reimporting the catalogue`() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        context.deleteDatabase("livetv_on_demand.db")
+        MockWebServer().use { server ->
+            fun response(episodes: String) = MockResponse().setBody("""{"info":{"tmdb_id":"123"},"episodes":{"49":[$episodes]}}""")
+            val previous = """{"id":"51","episode_num":3,"title":"E3. NL | Soap","info":{"releasedate":"2026-11-25"}}"""
+            val current = """{"id":"52","episode_num":4,"title":"E4. NL | Soap","info":{"releasedate":"2026-11-26"}}"""
+            server.enqueue(response(previous))
+            server.enqueue(response("$previous,$current"))
+            server.enqueue(response("$previous,$current"))
+            server.start()
+            val playlist = PlaylistSource("p", "Fixture", "", xtreamServer = server.url("/").toString(), importVod = true)
+            val prefs = mockk<LiveTvPreferences> {
+                every { playlists } returns flowOf(listOf(playlist))
+                every { settings } returns flowOf(LiveTvSettings())
+                every { userState } returns flowOf(LiveUserState())
+            }
+            val db = OnDemandDatabase(context)
+            try {
+                val item = VodItem("p", VodKind.SERIES, "123", "Soap", null, "1", null, "123", 1990, null, 0)
+                db.replace("p", VodKind.SERIES, listOf("1" to "Dutch TV")) { emit -> emit(item); true }
+                val repo = OnDemandRepository(db, prefs)
+                val target = VodStreamTarget(VodKind.SERIES, "123", "Soap", 1990, setOf("Aflevering 52"),
+                    providerCoordinates = EpisodeCoordinates(37, 52), episodeAirDate = LocalDate.of(2026, 11, 26))
+                assertTrue(repo.integratedSources(target, "p").isEmpty())
+                assertTrue(repo.integratedSources(target, "p").isEmpty())
+                assertEquals(1, server.requestCount)
+                val stream = repo.integratedSources(target, "p", forceRefresh = true).single()
+                assertTrue(stream.url.endsWith("/52.mp4"))
+                assertEquals("S49E04", stream.episodeTag)
+                assertEquals(2, server.requestCount)
+                ShadowSystemClock.advanceBy(Duration.ofMinutes(5))
+                assertEquals(2, repo.info(item)!!.episodes.size)
+                assertEquals(3, server.requestCount)
+            } finally { db.close() }
+        }
+    }
+
     @Test fun `indexed episode lookup inherits folders ranks English and exposes hints to manual and autoplay selection`() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         context.deleteDatabase("livetv_on_demand.db")

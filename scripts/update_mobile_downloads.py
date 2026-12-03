@@ -7,12 +7,18 @@ import sys
 
 START = "<!-- mobile-downloads:start -->"
 END = "<!-- mobile-downloads:end -->"
-MOBILE_TAG = r"mobile-v(\d+\.\d+\.\d+)-(alpha|beta)\.(\d+(?:\.\d+)*)"
+MOBILE_TAG = r"mobile-v(\d+\.\d+\.\d+)(?:-(alpha|beta)\.(\d+(?:\.\d+)*))?"
 
 
-def version_order(match: re.Match[str]) -> tuple[tuple[int, ...], bool, tuple[int, ...]]:
+def version_order(match: re.Match[str]) -> tuple[tuple[int, ...], int, tuple[int, ...]]:
     core, channel, revision = match.groups()
-    return tuple(map(int, core.split("."))), channel == "beta", tuple(map(int, revision.split(".")))
+    phase = {"alpha": 0, "beta": 1, None: 2}[channel]
+    return tuple(map(int, core.split("."))), phase, tuple(map(int, revision.split("."))) if revision else ()
+
+
+def version_label(match: re.Match[str]) -> str:
+    core, channel, revision = match.groups()
+    return f"{core} {channel.title()} {revision}" if channel else core
 
 
 def update_readme(readme: str, event: dict) -> str:
@@ -45,10 +51,8 @@ def update_readme(readme: str, event: dict) -> str:
 
     previous_tag = previous[0]
     previous_version = previous_tag.removeprefix("mobile-v")
-    core, channel, revision = incoming.groups()
-    label = f"{core} {channel.title()} {revision}"
-    old_core, old_channel, old_revision = previous.groups()
-    old_label = f"{old_core} {old_channel.title()} {old_revision}"
+    label = version_label(incoming)
+    old_label = version_label(previous)
     updated = downloads.replace(previous_tag, tag)
     updated = updated.replace(f"Nuvio-ReSeq-Mobile-v{previous_version}-", f"Nuvio-ReSeq-Mobile-v{version}-")
     updated = updated.replace(f"ReSeq Mobile {old_label} release notes", f"ReSeq Mobile {label} release notes")

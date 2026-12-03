@@ -31,6 +31,10 @@ import org.json.JSONObject
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import android.os.SystemClock
+import com.nuvio.tv.core.util.parseEpisodeReleaseLocalDate
+import java.time.ZoneOffset
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -86,7 +90,8 @@ data class VodEpisode(
     val imdbId: String? = null,
     val tmdbId: Long? = null,
     val tvdbId: Long? = null,
-    val portalCoordinates: Boolean = false
+    val portalCoordinates: Boolean = false,
+    val airDate: LocalDate? = null
 )
 
 /** What the provider says about a movie or series (for the fallback detail screen). */
@@ -153,7 +158,8 @@ class OnDemandRepository @Inject constructor(
     // Holders and waiters retain their mutex. Once idle, an old detail key can be reclaimed.
     private val infoLocks = com.google.common.collect.MapMaker().weakValues().makeMap<String, Mutex>()
     private val detailRequests = kotlinx.coroutines.sync.Semaphore(4)
-    private val infoCache = com.nuvio.tv.livetv.data.boundedCache<String, VodInfo>(300)
+    private class CachedInfo(val info: VodInfo, val fetchedAt: Long = SystemClock.elapsedRealtime())
+    private val infoCache = com.nuvio.tv.livetv.data.boundedCache<String, CachedInfo>(300)
     private val artworkGate = kotlinx.coroutines.sync.Semaphore(2)
     private val artworkAttempts = ConcurrentHashMap<String, Long>()
     private val artworkInFlight = ConcurrentHashMap.newKeySet<Triple<String, VodKind, String>>()
@@ -753,7 +759,7 @@ class OnDemandRepository @Inject constructor(
     }
 
     /** Provider details for a movie or series (series include every episode). Cached. */
-    suspend fun info(item: VodItem): VodInfo? = withContext(Dispatchers.IO) {
+    suspend fun info(item: VodItem, forceRefresh: Boolean = false): VodInfo? = withContext(Dispatchers.IO) {
         val stored = playlist(item.playlistId) ?: return@withContext null
         if (stored.isM3u && item.id.startsWith("m3u-")) return@withContext if (db.m3u.current(stored)) db.m3u.info(item) else null
         val pl = if (stored.isM3u) db.m3u.login(stored)?.forCatalog(stored) ?: return@withContext null else stored
@@ -761,19 +767,30 @@ class OnDemandRepository @Inject constructor(
             listOf(pl.xtreamServer, pl.xtreamUsername, pl.xtreamPassword, pl.userAgent, pl.stalkerPortal, pl.stalkerMac,
                 pl.stalkerUsername, pl.stalkerPassword, pl.stalkerSerial, pl.stalkerDeviceId, pl.stalkerDeviceId2)
                 .joinToString("\u0000").toByteArray()).toHexString()
-        infoCache[cacheKey]?.let { return@withContext it }
+        val refreshable = !pl.isStalker && item.kind == VodKind.SERIES
+        fun fresh(entry: CachedInfo) = !refreshable || SystemClock.elapsedRealtime() - entry.fetchedAt < SERIES_INFO_TTL_MS
+        val before = infoCache[cacheKey]
+        val refresh = refreshable && forceRefresh
+        if (!refresh && before != null && fresh(before)) return@withContext before.info
         infoLocks.getOrPut(cacheKey) { Mutex() }.withLock {
-        infoCache[cacheKey]?.let { return@withLock it }
-        if (pl.isStalker) {
-            return@withLock try {
-                stalker.info(pl, item).also { if (it.episodes.size <= 200) infoCache[cacheKey] = it }
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                throw cancelled
-            } catch (_: Exception) { null }
+            val cached = infoCache[cacheKey]
+            if (cached != null && fresh(cached) && (!refresh || cached !== before)) return@withLock cached.info
+            val result = if (pl.isStalker) {
+                try { stalker.info(pl, item) }
+                catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                catch (_: Exception) { null }
+            } else fetchXtreamInfo(pl, item, stored.isM3u)
+            if (result != null && (!pl.isStalker || result.episodes.size <= 200)) {
+                infoCache[cacheKey] = CachedInfo(result)
+            }
+            result ?: cached?.info
         }
+    }
+
+    private fun fetchXtreamInfo(pl: PlaylistSource, item: VodItem, fromM3u: Boolean): VodInfo? {
         val api = pl.xtreamApiUrl()
         val action = if (item.kind == VodKind.MOVIE) "get_vod_info&vod_id=${item.id}" else "get_series_info&series_id=${item.id}"
-        val json = runCatching { JSONObject(getText("$api&action=$action", pl.userAgent, detailHttp)) }.getOrNull() ?: return@withLock null
+        val json = runCatching { JSONObject(getText("$api&action=$action", pl.userAgent, detailHttp)) }.getOrNull() ?: return null
         val info = json.optJSONObject("info") ?: JSONObject()
         val episodes = ArrayList<VodEpisode>()
         json.optJSONObject("episodes")?.let { byseason ->
@@ -794,16 +811,20 @@ class OnDemandRepository @Inject constructor(
                         title = e.optString("title").ifBlank { "Episode $num" },
                         plot = einfo?.optString("plot")?.takeIf { it.isNotBlank() },
                         image = einfo?.optString("movie_image")?.takeIf { it.startsWith("http") },
-                        url = if (stored.isM3u) StalkerVod.marker(item, season, num, id, m3u = true) else "${pl.xtreamBase()}/series/${enc(pl.xtreamUsername)}/${enc(pl.xtreamPassword)}/$id.$ext",
+                        url = if (fromM3u) StalkerVod.marker(item, season, num, id, m3u = true) else "${pl.xtreamBase()}/series/${enc(pl.xtreamUsername)}/${enc(pl.xtreamPassword)}/$id.$ext",
                         tech = einfo?.let { parseTech(it) },
                         imdbId = (einfo?.optString("imdb_id") ?: e.optString("imdb_id")).takeIf(IMDB_ID::matches),
                         tmdbId = (einfo?.optString("tmdb_id") ?: e.optString("tmdb_id")).toLongOrNull()?.takeIf { it > 0 },
-                        tvdbId = (einfo?.optString("tvdb_id") ?: e.optString("tvdb_id")).toLongOrNull()?.takeIf { it > 0 }
+                        tvdbId = (einfo?.optString("tvdb_id") ?: e.optString("tvdb_id")).toLongOrNull()?.takeIf { it > 0 },
+                        airDate = sequenceOf(einfo, e).filterNotNull().firstNotNullOfOrNull { fields ->
+                            sequenceOf("air_date", "airDate", "release_date", "releasedate", "releaseDate")
+                                .firstNotNullOfOrNull { parseEpisodeReleaseLocalDate(fields.optString(it), ZoneOffset.UTC) }
+                        }
                     )
                 }
             }
         }
-        val result = VodInfo(
+        return VodInfo(
             plot = info.optString("plot").ifBlank { info.optString("description") }.takeIf { it.isNotBlank() },
             cover = (info.optString("movie_image").ifBlank { info.optString("cover") }).takeIf { it.startsWith("http") },
             backdrop = info.optJSONArray("backdrop_path")?.optString(0)?.takeIf { it.startsWith("http") },
@@ -815,9 +836,6 @@ class OnDemandRepository @Inject constructor(
             tmdbId = info.optString("tmdb_id").ifBlank { info.optString("tmdb") }.takeIf { it.toLongOrNull()?.let { id -> id > 0 } == true },
             imdbId = info.optString("imdb_id").takeIf(IMDB_ID::matches)
         )
-        infoCache[cacheKey] = result
-        result
-        }
     }
 
     // ------------------------------------------------------------------ poster cache
@@ -923,7 +941,7 @@ class OnDemandRepository @Inject constructor(
     )
 
     /** Indexed title lookup; no catalogue import or broad scan is required to open an episode. */
-    internal suspend fun integratedSources(target: VodStreamTarget, playlistId: String): List<OnDemandSource> = withContext(Dispatchers.IO) {
+    internal suspend fun integratedSources(target: VodStreamTarget, playlistId: String, forceRefresh: Boolean = false): List<OnDemandSource> = withContext(Dispatchers.IO) {
         val pl = playlist(playlistId)?.takeIf { it.enabled && it.supportsVod && it.importVod } ?: return@withContext emptyList()
         prefixMutex.withLock {
             if (!prefixesReady) { db.loadPrefixes(); prefixesReady = true }
@@ -948,7 +966,7 @@ class OnDemandRepository @Inject constructor(
                 detailRequests.withPermit {
                     // A catalog's matching TMDB id is sufficient for a movie link. Other cases
                     // verify the detail response before trusting a title/year fallback.
-                    val detail = if (target.kind == VodKind.SERIES || !VodMatchPolicy.titleMatches(target, item)) info(item) else null
+                    val detail = if (target.kind == VodKind.SERIES || !VodMatchPolicy.titleMatches(target, item)) info(item, forceRefresh) else null
                     if (!VodMatchPolicy.parentMatches(target, item, detail)) return@withPermit emptyList()
                     val episodes = if (target.kind == VodKind.SERIES) VodMatchPolicy.episodes(target, detail?.episodes.orEmpty(), item.name) else emptyList()
                     val category = db.categoryName(item.playlistId, item.kind, item.categoryId).orEmpty()
@@ -1031,6 +1049,7 @@ class OnDemandRepository @Inject constructor(
         }.getOrNull() ?: java.util.Locale.getDefault()
         private const val TAG = "OnDemand"
         private val IMDB_ID = Regex("tt[0-9]+")
+        private const val SERIES_INFO_TTL_MS = 5 * 60 * 1000L
         /** Re-import each provider once a day. */
         private const val REFRESH_MS = 24L * 60 * 60 * 1000
     }

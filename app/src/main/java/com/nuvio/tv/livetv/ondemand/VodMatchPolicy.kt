@@ -2,6 +2,7 @@ package com.nuvio.tv.livetv.ondemand
 
 import com.nuvio.tv.domain.model.EpisodeCoordinates
 import java.text.Normalizer
+import java.time.LocalDate
 
 internal data class VodStreamTarget(
     val kind: VodKind,
@@ -14,7 +15,8 @@ internal data class VodStreamTarget(
     val imdbEpisodeId: String? = null,
     val imdbId: String? = null,
     val providerCoordinates: EpisodeCoordinates? = null,
-    val alternateTitles: Set<String> = emptySet()
+    val alternateTitles: Set<String> = emptySet(),
+    val episodeAirDate: LocalDate? = null
 )
 
 /** IDs and titles establish episode identity before a standard metadata numbering fallback. */
@@ -49,11 +51,17 @@ internal object VodMatchPolicy {
         }
         // Same title in distinct episode positions is ambiguous; leave those in the browser.
         if (matches.isNotEmpty()) return matches.takeIf { it.map { e -> e.season to e.episode }.distinct().size == 1 }.orEmpty()
+        val airDate = target.episodeAirDate?.takeIf { titles.isEmpty() && target.tvdbEpisodeIds.size <= 1 }
+        if (airDate != null) {
+            val airedThatDay = candidates.filter { it.airDate == airDate }
+            // A dated listing can have more than one episode on the same day.
+            if (airedThatDay.isNotEmpty()) return listOfNotNull(airedThatDay.singleOrNull()?.takeUnless { contradicts(target, it) })
+        }
         val wanted = target.providerCoordinates ?: return emptyList()
         // This is called only after the parent series has been verified. An explicit filename
         // number wins over an unreliable API episode_num (or the array-position fallback).
         return candidates.mapNotNull { candidate ->
-            if (contradicts(target, candidate)) return@mapNotNull null
+            if (contradicts(target, candidate) || airDate != null && candidate.airDate != null && candidate.airDate != airDate) return@mapNotNull null
             // A Stalker season command accepts an explicit episode selector supplied by the portal.
             val numbered = filenameCoordinates(candidate.title) ?: if (candidate.portalCoordinates)
                 EpisodeCoordinates(candidate.season, candidate.episode) else return@mapNotNull null
@@ -82,9 +90,10 @@ internal object VodMatchPolicy {
     private val coordinates = Regex("""(?i)(?<![\p{L}\p{N}])(?:S\s*\d{1,3}[\s._\-\u2010-\u2015]*E\s*\d{1,4}|\d{1,3}x\d{1,4}|season\s*\d+\s*episode\s*\d+)(?![\p{L}\p{N}])""")
     private val edition = Regex("""(?i)\s*[\[(](?:extended(?: cut| edition)?|uncut|director's cut)[\])]\s*""")
     private val part = Regex("""(?i)\((\d+)\)|\bpart\s*(\d+)\b""")
-    private val generic = Regex("""(?:episode|ep|part|chapter|episodio|folge|capitulo|odcinek)?\d*""")
+    private val generic = Regex("""(?:episode|ep|part|chapter|episodio|folge|capitulo|odcinek|aflevering|afl)?\d*""")
     private val placeholders = setOf("noepisodetitle", "episodetitle", "notitle", "untitled", "unknown", "tba", "tbd", "tobeannounced", "specialepisode")
     private fun distinctive(key: String) = key.length >= 3 && key !in placeholders && !generic.matches(key)
+    fun isGenericEpisodeTitle(title: String?) = !distinctive(episodeKey(title.orEmpty()))
     private fun normalized(value: String) = Normalizer.normalize(value, Normalizer.Form.NFKD)
         .lowercase().replace(Regex("""\p{M}"""), "").replace('&', ' ').replace(Regex("""[^\p{L}\p{N}]+"""), "")
     private fun titleKey(value: String) = normalized(OnDemandDatabase.displayTitle(value))

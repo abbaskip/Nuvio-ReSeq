@@ -152,6 +152,7 @@ class StreamRepositoryImpl @Inject constructor(
                     priorityBingeGroup = priorityBingeGroup,
                     preferredPluginOnly = preferredPluginOnly,
                     continuePluginOnly = continuePluginOnly,
+                    forceRefresh = forceRefresh,
                     contentContext = contentContext,
                     profileId = sourceConfiguration.profileId,
                     usenet = sourceConfiguration.usenet.takeUnless { isNativeServerRequest || continuePluginOnly }
@@ -256,6 +257,7 @@ class StreamRepositoryImpl @Inject constructor(
         priorityBingeGroup: String?,
         preferredPluginOnly: Boolean,
         continuePluginOnly: Boolean,
+        forceRefresh: Boolean,
         usenet: UsenetSourceConfiguration?
     ): Flow<NetworkResult<List<AddonStreams>>> = flow {
         emit(NetworkResult.Loading)
@@ -327,7 +329,7 @@ class StreamRepositoryImpl @Inject constructor(
                             val isPlaylist = com.nuvio.tv.livetv.ondemand.IptvStreamSources.isPlaylist(addon.baseUrl)
                             val streamsResult = if (isPlaylist) NetworkResult.Success(
                                 iptvStreams?.load(addon.baseUrl, addon.displayName, iptvTarget?.await(), profileId,
-                                    usenet?.streamTemplates).orEmpty()
+                                    usenet?.streamTemplates, forceRefresh = forceRefresh).orEmpty()
                             ) else getStreamsFromAddon(addon, type, videoId)
                             when (streamsResult) {
                                 is NetworkResult.Success -> {

@@ -27,13 +27,14 @@ class ConnectSystemControlsTest {
         try {
             val system = MediaController(context, session.sessionToken)
             assertEquals(MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE, system.playbackInfo.playbackType)
-            assertEquals(11_000L, system.playbackState.position)
-            assertTrue(system.playbackState.actions and PlaybackState.ACTION_SEEK_TO != 0L)
-            assertTrue(system.playbackState.actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L)
+            val paused = requireNotNull(system.playbackState)
+            assertEquals(11_000L, paused.position)
+            assertTrue(paused.actions and PlaybackState.ACTION_SEEK_TO != 0L)
+            assertTrue(paused.actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L)
             system.transportControls.apply { play(); pause(); skipToNext(); seekTo(26_000) }
             assertEquals(listOf("play", "pause", "next", "seek=26000"), List(4) { calls.poll(4, TimeUnit.SECONDS) })
             instrumentation.runOnMainSync { session.updateConnectPlayback(RemotePlayback(), active = false, next = false) }
-            assertEquals(0L, system.playbackState.actions)
+            assertEquals(0L, requireNotNull(system.playbackState).actions)
             assertFalse(session.isActive)
         } finally { instrumentation.runOnMainSync { session.release() } }
     }

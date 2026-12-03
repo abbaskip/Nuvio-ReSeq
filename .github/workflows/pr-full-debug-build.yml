@@ -2,13 +2,18 @@ name: Combined ReSeq in-place test updates
 
 on:
   workflow_dispatch:
+    inputs:
+      devices_only:
+        description: Run emulator tests without rebuilding the signed APKs
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   apk:
-    if: github.ref == 'refs/heads/testing/connect-discovery'
+    if: github.ref == 'refs/heads/testing/connect-discovery' && !inputs.devices_only
     runs-on: ubuntu-latest
     timeout-minutes: 115
     strategy:

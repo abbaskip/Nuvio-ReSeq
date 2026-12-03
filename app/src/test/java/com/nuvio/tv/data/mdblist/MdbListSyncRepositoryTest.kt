@@ -17,6 +17,29 @@ import org.junit.Test
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class MdbListSyncRepositoryTest {
     @Test
+    fun `upgrade rereads watched episode IDs once even for a freshly refreshed phone`() = runTest {
+        val harness = MdbListSyncTestHarness(backgroundScope, requestEpisodeIdentities = true)
+        val correct = mdbListTestEpisode(7, 4).copy(episodeTvdbId = 2878671)
+        val pause = mdbListTestPlayback(26f)
+        harness.seed(harness.snapshot().copy(watched = listOf(correct.copy(episodeTvdbId = 4)), playback = listOf(pause)))
+        val legacy = harness.storage.profiles.getValue(1).dropLast(1) + ""","requestedEpisodeIdentities":true}"""
+        harness.storage.profiles[1] = legacy
+        harness.remote.watched = listOf(correct)
+        harness.repository.ensureLoaded()
+        harness.repository.refresh(TrackingRefreshIntent.AUTOMATIC)
+        assertEquals(listOf("activities", "watched"), harness.remote.calls)
+        assertEquals(listOf(correct), harness.repository.currentSnapshot()!!.watched)
+        assertEquals(listOf(pause), harness.repository.currentSnapshot()!!.playback)
+        val reopened = MdbListSyncTestHarness(backgroundScope, requestEpisodeIdentities = true)
+        reopened.storage.profiles[1] = harness.storage.profiles.getValue(1)
+        reopened.repository.ensureLoaded()
+        reopened.http.now += MdbListSyncRepository.AUTOMATIC_INTERVAL_MS
+        reopened.repository.refresh(TrackingRefreshIntent.AUTOMATIC)
+        assertEquals(listOf("activities"), reopened.remote.calls)
+        assertEquals(listOf(correct), reopened.repository.currentSnapshot()!!.watched)
+    }
+
+    @Test
     fun `cached account loads without network and survives process recreation`() = runTest {
         val harness = MdbListSyncTestHarness(backgroundScope)
         harness.seed()

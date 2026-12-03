@@ -151,7 +151,8 @@ data class MdbListSyncSnapshot(
     val library: MdbListLibrarySnapshot? = null,
     val storageRevision: String? = null,
     val ratings: List<MdbListRatingRecord>? = null,
-    val requestedEpisodeIdentities: Boolean = false
+    // Older caches used tvdb_ids.episode as an ID. Their old marker is ignored on load.
+    val fetchedWatchedEpisodeIds: Boolean = false
 )
 
 @Serializable

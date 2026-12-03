@@ -189,6 +189,7 @@ class MdbListSyncRepository(
             previous.watermark == snapshot.watermark &&
             previous.activities === snapshot.activities &&
             previous.checkedAtEpochMs == snapshot.checkedAtEpochMs &&
+            previous.fetchedWatchedEpisodeIds == snapshot.fetchedWatchedEpisodeIds &&
             previous.isInitialized == snapshot.isInitialized &&
             previous.accountId == snapshot.accountId
         val storedSnapshot = if (onlyPlaybackChanged) {
@@ -244,6 +245,7 @@ class MdbListSyncRepository(
         if (current.retryAtEpochMs?.let { it > now } == true) return false
         if (intent != TrackingRefreshIntent.AUTOMATIC) return true
         if (current.error != null) return current.attemptedAtEpochMs?.let { now - it !in 0 until ERROR_RETRY_MS } ?: true
+        if (requestEpisodeIdentities && current.snapshot?.fetchedWatchedEpisodeIds == false) return true
         if (current.snapshot?.invalidatedBuckets?.isNotEmpty() == true) return true
         return current.snapshot?.checkedAtEpochMs?.let { now - it !in 0 until AUTOMATIC_INTERVAL_MS } ?: true
     }

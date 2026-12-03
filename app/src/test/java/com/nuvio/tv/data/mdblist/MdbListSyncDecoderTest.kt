@@ -11,6 +11,7 @@ class MdbListSyncDecoderTest {
         val result = decodeMdbListWatched("""{
           "episodes":[{"last_watched_at":"2026-09-01T12:00:00Z","episode":{
             "season":2,"number":3,"name":"Third","ids":{"tmdb":500,"tvdb":600},
+            "tvdb_ids":{"series":123,"season":23,"episode":5},
             "show":{"title":"Series","ids":{"imdb":"tt1234","tmdb":50,"mdblist":"abc"}}
           }}],"pagination":{"next_cursor":"opaque+/="}
         }""")
@@ -23,6 +24,16 @@ class MdbListSyncDecoderTest {
         assertEquals(2, episode.season)
         assertEquals(3, episode.episode)
         assertEquals("opaque+/=", result.nextCursor)
+    }
+
+    @Test
+    fun `a TVDB display number alone leaves the episode identity available for lookup`() {
+        val record = decodeMdbListWatched("""{"episodes":[{"watched_at":"2026-12-01T00:00:00Z","episode":{
+            "season":7,"number":4,"tvdb_ids":{"series":73244,"season":7,"episode":4},
+            "show":{"ids":{"imdb":"tt0386676","tmdb":2316}}
+        }}]}""").items.single()
+        assertNull(record.episodeTvdbId)
+        assertEquals(7 to 4, record.season to record.episode)
     }
 
     @Test

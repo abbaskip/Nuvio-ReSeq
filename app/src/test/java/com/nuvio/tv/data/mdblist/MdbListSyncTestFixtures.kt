@@ -76,7 +76,7 @@ internal class MdbListTestSyncRemote : MdbListSyncRemote {
     override suspend fun journal(since: String) = MdbListPage<MdbListJournalRecord>(emptyList()).also { calls += "journal" }
 }
 
-internal class MdbListSyncTestHarness(coroutineScope: CoroutineScope) {
+internal class MdbListSyncTestHarness(coroutineScope: CoroutineScope, requestEpisodeIdentities: Boolean = false) {
     val http = MdbListTestHarness().apply {
         now = mdbListTimestamp(MDBLIST_TEST_TIME)
         connected(expiresIn = 30L * 24 * 60 * 60 * 1_000)
@@ -87,7 +87,8 @@ internal class MdbListSyncTestHarness(coroutineScope: CoroutineScope) {
     val remote = MdbListTestSyncRemote()
     val repository = MdbListSyncRepository(
         storage, http.store, http.api, activeProfile, coroutineScope, { http.now },
-        coroutineScope.coroutineContext[ContinuationInterceptor] as CoroutineDispatcher
+        coroutineScope.coroutineContext[ContinuationInterceptor] as CoroutineDispatcher,
+        requestEpisodeIdentities = requestEpisodeIdentities
     ) { remote }
 
     fun seed(snapshot: MdbListSyncSnapshot = snapshot(), profileId: Int = 1) {

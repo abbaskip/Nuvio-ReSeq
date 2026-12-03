@@ -3023,4 +3023,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq tani përdor lidhjet e veta me Trakt, Simkl dhe MDBList. Nëse përdorni ndonjërin prej këtyre shërbimeve, hapni cilësimet dhe hyni përsëri në secilin që përdorni për të vazhduar sinkronizimin e historikut të shikimit.</string>
     <string name="subtitle_no_subtitles_found">Nuk u gjetën titra</string>
     <string name="sub_show_only_preferred_languages_needs_language">Zgjidh fillimisht gjuhën e preferuar ose dytësore të titrave</string>
+    <string name="episodes_partial_watch_sync_pending">Përparimi i shikimit të pjesshëm u hoq nga kjo pajisje. Sinkronizimi është në pritje.</string>
 </resources>

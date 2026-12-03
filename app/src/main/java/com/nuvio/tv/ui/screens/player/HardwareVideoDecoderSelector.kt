@@ -176,6 +176,7 @@ internal class HardwareVideoStartupGate(
  * and [HardwareVideoStartupGate] keeping new non-tunneled `c2.mtk.*` codec creation on the real
  * surface.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class HardwareFirstVideoRenderer(
     builder: MediaCodecVideoRenderer.Builder,
     private val isInBackgroundProvider: () -> Boolean = { false },

@@ -82,6 +82,7 @@ import org.checkerframework.checker.nullness.qual.RequiresNonNull;
   }
 
   @Override
+  @androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
   public boolean read(ExtractorInput input) throws IOException {
     checkNotNull(processor);
     while (true) {

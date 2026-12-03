@@ -3496,4 +3496,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq ora usa connessioni proprie a Trakt, Simkl e MDBList. Se usi uno o più di questi servizi, apri le impostazioni e accedi di nuovo a ciascuno per continuare a sincronizzare la cronologia di visione.</string>
     <string name="subtitle_no_subtitles_found">Nessun sottotitolo trovato</string>
     <string name="sub_show_only_preferred_languages_needs_language">Scegli prima la lingua preferita o secondaria per i sottotitoli</string>
+    <string name="episodes_partial_watch_sync_pending">L’avanzamento della visione parziale è stato rimosso da questo dispositivo. Sincronizzazione in attesa.</string>
 </resources>

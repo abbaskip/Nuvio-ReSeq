@@ -3601,4 +3601,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq utilise désormais ses propres connexions à Trakt, Simkl et MDBList. Si vous utilisez ces services, ouvrez les paramètres et reconnectez-vous à chacun pour continuer à synchroniser votre historique de visionnage.</string>
     <string name="sub_show_only_preferred_languages_needs_language">Choisissez d’abord une langue de sous-titres préférée ou secondaire</string>
     <string name="subtitle_no_subtitles_found">Aucun sous-titre trouvé</string>
+    <string name="episodes_partial_watch_sync_pending">La progression de lecture a été supprimée de cet appareil. Synchronisation en attente.</string>
 </resources>

@@ -3609,4 +3609,5 @@
     <string name="rc6_tracker_registration_notice">ל־ReSeq יש כעת חיבורים משלו לשירותי Trakt, Simkl ו־MDBList. כדי להמשיך לסנכרן את היסטוריית הצפייה, יש לפתוח את ההגדרות ולהתחבר מחדש לכל אחד מהשירותים שבשימוש.</string>
     <string name="subtitle_no_subtitles_found">לא נמצאו כתוביות</string>
     <string name="sub_show_only_preferred_languages_needs_language">תחילה יש לבחור שפה מועדפת או משנית לכתוביות</string>
+    <string name="episodes_partial_watch_sync_pending">התקדמות הצפייה החלקית הוסרה מהמכשיר הזה. הסנכרון בהמתנה.</string>
 </resources>

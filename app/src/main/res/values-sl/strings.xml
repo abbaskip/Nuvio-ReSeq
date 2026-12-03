@@ -2308,4 +2308,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq zdaj uporablja lastne povezave s storitvami Trakt, Simkl in MDBList. Če uporabljate katero od njih, odprite nastavitve in se znova prijavite v vsako uporabljeno storitev, da se bo zgodovina ogledov še naprej sinhronizirala.</string>
     <string name="subtitle_no_subtitles_found">Ni najdenih podnapisov</string>
     <string name="sub_show_only_preferred_languages_needs_language">Najprej izberite želeni ali drugi jezik podnapisov</string>
+    <string name="episodes_partial_watch_sync_pending">Napredek delnega ogleda je odstranjen iz te naprave. Čakanje na sinhronizacijo.</string>
 </resources>

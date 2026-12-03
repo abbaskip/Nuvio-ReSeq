@@ -3601,4 +3601,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq hiện sử dụng kết nối riêng với Trakt, Simkl và MDBList. Nếu bạn dùng các dịch vụ này, hãy mở Cài đặt và đăng nhập lại vào từng dịch vụ bạn dùng để tiếp tục đồng bộ lịch sử xem.</string>
     <string name="sub_show_only_preferred_languages_needs_language">Chọn ngôn ngữ phụ đề ưu tiên hoặc thứ hai trước</string>
     <string name="subtitle_no_subtitles_found">Không tìm thấy phụ đề</string>
+    <string name="episodes_partial_watch_sync_pending">Đã xóa tiến độ xem dở khỏi thiết bị này. Đang chờ đồng bộ.</string>
 </resources>

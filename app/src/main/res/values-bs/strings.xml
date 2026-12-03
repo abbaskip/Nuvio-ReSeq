@@ -1625,4 +1625,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq sada koristi vlastite veze sa servisima Trakt, Simkl i MDBList. Ako koristite neki od njih, otvorite postavke i ponovo se prijavite u svaki koji koristite da se historija gledanja nastavi sinhronizirati.</string>
     <string name="subtitle_no_subtitles_found">Nisu pronađeni titlovi</string>
     <string name="sub_show_only_preferred_languages_needs_language">Prvo odaberite željeni ili drugi jezik titlova</string>
+    <string name="episodes_partial_watch_sync_pending">Napredak djelimičnog gledanja uklonjen je s ovog uređaja. Čeka se sinhronizacija.</string>
 </resources>

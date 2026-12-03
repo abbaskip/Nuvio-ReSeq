@@ -2404,4 +2404,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq verwendet jetzt eigene Verbindungen zu Trakt, Simkl und MDBList. Öffne die Einstellungen und melde dich bei jedem dieser Dienste, den du nutzt, erneut an, damit dein Wiedergabeverlauf weiter synchronisiert wird.</string>
     <string name="subtitle_no_subtitles_found">Keine Untertitel gefunden</string>
     <string name="sub_show_only_preferred_languages_needs_language">Wähle zuerst eine bevorzugte oder zweite Untertitelsprache</string>
+    <string name="episodes_partial_watch_sync_pending">Der Fortschritt der angefangenen Wiedergabe wurde von diesem Gerät entfernt. Die Synchronisierung steht noch aus.</string>
 </resources>

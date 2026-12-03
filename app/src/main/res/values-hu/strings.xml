@@ -3534,4 +3534,5 @@
     <string name="rc6_tracker_registration_notice">A ReSeq mostantól saját kapcsolaton keresztül éri el a Trakt, a Simkl és az MDBList szolgáltatást. Ha használja valamelyiket, a beállításokban jelentkezzen be újra mindegyik használt szolgáltatásba a megtekintési előzmények további szinkronizálásához.</string>
     <string name="subtitle_no_subtitles_found">Nem találhatók feliratok</string>
     <string name="sub_show_only_preferred_languages_needs_language">Először válassz elsődleges vagy másodlagos feliratnyelvet</string>
+    <string name="episodes_partial_watch_sync_pending">A félbehagyott lejátszás állapota törölve erről az eszközről. Szinkronizálásra vár.</string>
 </resources>

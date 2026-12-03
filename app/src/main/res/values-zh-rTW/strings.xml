@@ -3360,4 +3360,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq 現在使用自己的應用程式身分連線至 Trakt、Simkl 和 MDBList。如果你有使用這些服務，請開啟設定並重新登入使用中的各項服務，以繼續同步觀看紀錄。</string>
     <string name="subtitle_no_subtitles_found">找不到字幕</string>
     <string name="sub_show_only_preferred_languages_needs_language">請先選擇偏好或次要字幕語言</string>
+    <string name="episodes_partial_watch_sync_pending">已從此裝置移除未看完的播放進度。等待同步。</string>
 </resources>

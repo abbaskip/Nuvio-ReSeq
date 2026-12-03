@@ -3249,4 +3249,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq теперь использует собственные подключения к Trakt, Simkl и MDBList. Если вы пользуетесь этими сервисами, откройте настройки и заново войдите в каждый из них, чтобы продолжить синхронизацию истории просмотров.</string>
     <string name="subtitle_no_subtitles_found">Субтитры не найдены</string>
     <string name="sub_show_only_preferred_languages_needs_language">Сначала выберите основной или дополнительный язык субтитров</string>
+    <string name="episodes_partial_watch_sync_pending">Прогресс незавершённого просмотра удалён с этого устройства. Ожидается синхронизация.</string>
 </resources>

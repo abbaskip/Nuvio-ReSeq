@@ -3624,4 +3624,5 @@
     <string name="rc6_tracker_registration_notice">ReSeq teraz používa vlastné pripojenia k službám Trakt, Simkl a MDBList. Ak niektorú používate, otvorte nastavenia a znova sa do nej prihláste, aby sa história sledovania naďalej synchronizovala.</string>
     <string name="subtitle_no_subtitles_found">Nenašli sa žiadne titulky</string>
     <string name="sub_show_only_preferred_languages_needs_language">Najprv vyberte preferovaný alebo druhý jazyk titulkov</string>
+    <string name="episodes_partial_watch_sync_pending">Priebeh rozpozeraného videa bol z tohto zariadenia odstránený. Čaká sa na synchronizáciu.</string>
 </resources>

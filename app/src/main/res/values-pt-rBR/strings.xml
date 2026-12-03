@@ -3554,4 +3554,5 @@
     <string name="rc6_tracker_registration_notice">O ReSeq agora usa conexões próprias com Trakt, Simkl e MDBList. Se você usa algum desses serviços, abra as configurações e entre novamente em cada um para continuar sincronizando seu histórico de exibição.</string>
     <string name="subtitle_no_subtitles_found">Nenhuma legenda encontrada</string>
     <string name="sub_show_only_preferred_languages_needs_language">Escolha primeiro o idioma preferido ou secundário das legendas</string>
+    <string name="episodes_partial_watch_sync_pending">O progresso da reprodução parcial foi removido deste dispositivo. Sincronização pendente.</string>
 </resources>

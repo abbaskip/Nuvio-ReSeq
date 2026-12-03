@@ -1463,7 +1463,7 @@ internal fun sortContinueWatchingItems(
         ContinueWatchingSortMode.DEFAULT, ContinueWatchingSortMode.SPLIT_UPCOMING -> items.sortedByDescending { item ->
             when (item) {
                 is ContinueWatchingItem.InProgress -> item.progress.lastWatched
-                is ContinueWatchingItem.NextUp -> item.info.sortTimestamp
+                is ContinueWatchingItem.NextUp -> maxOf(item.info.sortTimestamp, item.info.latestSeriesActivity ?: Long.MIN_VALUE)
             }
         }
 
@@ -1478,7 +1478,8 @@ internal fun sortContinueWatchingItems(
             val sortedReleased = released.sortedByDescending { item ->
                 when (item) {
                     is ContinueWatchingItem.InProgress -> item.progress.lastWatched
-                    is ContinueWatchingItem.NextUp -> if (item.info.isReleaseAlert) item.info.sortTimestamp else item.info.lastWatched
+                    is ContinueWatchingItem.NextUp -> maxOf(if (item.info.isReleaseAlert) item.info.sortTimestamp else item.info.lastWatched,
+                        item.info.latestSeriesActivity ?: Long.MIN_VALUE)
                 }
             }
 

@@ -37,6 +37,7 @@ class MdbListSyncRepository(
     private val mutex = Mutex()
     private val gate = TrackingRefreshGate()
     private val progressReloadGate = TrackingRefreshGate()
+    internal val episodeCatalogue = MdbListEpisodeCatalogue(api, ::currentScope, now)
     private val mutableState = MutableStateFlow(MdbListSyncState())
     private val mutableProjection = MutableStateFlow(MdbListProgressState())
     val state = mutableState.asStateFlow()

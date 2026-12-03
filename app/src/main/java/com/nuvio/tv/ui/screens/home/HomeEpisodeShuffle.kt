@@ -337,7 +337,8 @@ private fun WatchProgress.toShuffleCard(meta: CwMetaSummary?) = ContinueWatching
     contentId = contentId, contentType = contentType, name = name.ifBlank { meta?.name ?: contentId },
     poster = poster ?: meta?.poster, backdrop = backdrop ?: meta?.backdropUrl, logo = logo ?: meta?.logo,
     videoId = videoId, season = season ?: 1, episode = episode ?: 1, episodeTitle = null, thumbnail = null,
-    lastWatched = lastWatched, sortTimestamp = lastWatched, seedSeason = season, seedEpisode = episode
+    lastWatched = lastWatched, sortTimestamp = lastWatched, latestSeriesActivity = latestSeriesActivity,
+    seedSeason = season, seedEpisode = episode
 ), chooseEpisode = true)
 
 internal fun applyHomeShuffle(
@@ -398,13 +399,13 @@ internal fun applyHomeShuffle(
                         episodeTitle = selected.title, episodeDescription = selected.overview,
                         thumbnail = selected.thumbnail, released = selected.released,
                         hasAired = true, airDateLabel = null, releaseTimestamp = null,
-                        isReleaseAlert = false, isNewSeasonRelease = false
+                        isReleaseAlert = false, isNewSeasonRelease = false, sortTimestamp = info.lastWatched
                     ))
                 }
             }
         }
     }
     val unique = projected.distinctBy { it.shuffleFocusKey ?: continueWatchingItemKey(it) }
-    val (current, upcoming) = splitUpcomingItems(unique, sortMode)
+    val (current, upcoming) = splitUpcomingItems(sortContinueWatchingItems(unique, sortMode), sortMode)
     return state.copy(continueWatchingItems = current, upcomingItems = upcoming)
 }

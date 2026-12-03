@@ -292,6 +292,7 @@ class TvdbTrackingResolver @Inject constructor(
         val known = mdbListTargets(meta, emptySet())
         val byTitle by lazy { catalogue.groupBy { trackerEpisodeTitleKey(it.title) } }
         val candidates = mutableSetOf<Long>()
+        val unresolved = mutableListOf<WatchProgress>()
         for (row in relevant) {
             if ((row.contentId == contentId && row.isNativeTrackerPause()) || known.any { it.matchesParent(row) &&
                     it.episode.season == row.season && it.episode.number == row.episode }) continue
@@ -301,26 +302,33 @@ class TvdbTrackingResolver @Inject constructor(
                 id != null -> byId[id]?.let { candidates.addAll(it.episodeIds) }
                 !title.isNullOrBlank() && !byTitle[trackerEpisodeTitleKey(title)].isNullOrEmpty() ->
                     byTitle[trackerEpisodeTitleKey(title)].orEmpty().forEach { candidates.addAll(it.episodeIds) }
-                else -> {
-                    // Older playback records can have just their TMDB parent and native slot.
-                    try {
-                        val parent = tmdbService.ensureTmdbId(row.contentId, "series")?.toIntOrNull() ?: continue
-                        val external = tmdb.getTvEpisodeExternalIds(parent, row.season!!, row.episode!!, tmdbService.apiKey()).body()
-                        byId[external?.tvdbId?.toLong()]?.let { candidates.addAll(it.episodeIds) }
-                    } catch (e: CancellationException) { throw e } catch (_: Exception) { continue }
-                }
+                else -> unresolved += row
             }
         }
-        if (candidates.isEmpty()) return known
-        // A foreign show's metadata outage must not discard this show's verified history.
-        return try { known + tmdbEpisodeTargets(meta, candidates) }
-        catch (e: CancellationException) { throw e } catch (_: Exception) { known }
+        val slots = relevant.filter { it.contentId == contentId && it.season != null && it.season >= 0 &&
+            it.episode != null && it.episode > 0 }.map { EpisodeCoordinates(it.season!!, it.episode!!) }.toSet()
+        val targets = mdbCatalogueTargets(meta, known, candidates, slots)
+        val remaining = mutableSetOf<Long>()
+        for (row in unresolved) {
+            if (targets.any { it.matchesParent(row) && it.episode.season == row.season && it.episode.number == row.episode }) continue
+            try {
+                val parent = tmdbService.ensureTmdbId(row.contentId, "series")?.toIntOrNull() ?: continue
+                val external = tmdb.getTvEpisodeExternalIds(parent, row.season!!, row.episode!!, tmdbService.apiKey()).body()
+                byId[external?.tvdbId?.toLong()]?.let { remaining.addAll(it.episodeIds) }
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { continue }
+        }
+        return mdbCatalogueTargets(meta, targets, remaining)
     }
 
     private suspend fun mdbListTargets(meta: Meta, sourceIds: Set<Long>): List<TvdbTrackingTarget> {
         val status = meta.episodeOrder ?: return emptyList()
         val content = TvdbTrackerContentIndex(meta)
         val catalogueIds = status.content.mapTo(hashSetOf()) { it.tvdbId }
+        val standardTitles by lazy {
+            meta.videos.mapNotNull { it.episodeIdentity }.filter { it.contentVerified }.flatMap { it.providerSources }
+                .filter { it.providerTvdbEpisodeId != null }.groupBy { it.providerTvdbEpisodeId }
+                .mapValues { (_, rows) -> rows.map { it.title }.distinct().singleOrNull() }
+        }
         val known = mdbList?.get()?.let { repository ->
             repository.ensureLoaded()
             repository.state.value.snapshot?.watched.orEmpty().mapNotNull { row ->
@@ -329,17 +337,34 @@ class TvdbTrackingResolver @Inject constructor(
                 if (row.episodeTvdbId !in catalogueIds) return@mapNotNull null
                 val native = row.media.ids.tvdb == status.seriesId || row.media.ids.imdb == (meta.imdbId ?: meta.id)
                 if (!native && (row.episodeTvdbId == null || row.episodeTmdbId == null || row.media.ids.tmdb == null)) return@mapNotNull null
-                val coverage = content.match(row.episodeTvdbId, row.episodeTitle, null) ?: return@mapNotNull null
+                val title = row.episodeTitle ?: if (native &&
+                    (row.media.ids.tvdb == null || row.media.ids.tvdb == status.seriesId)) standardTitles[row.episodeTvdbId] else null
+                val coverage = content.match(row.episodeTvdbId, title, null) ?: return@mapNotNull null
                 val s = row.season ?: return@mapNotNull null
                 val e = row.episode ?: return@mapNotNull null
-                TvdbTrackingTarget(TrackingEpisode(s, e, row.episodeTitle, row.episodeTvdbId,
+                TvdbTrackingTarget(TrackingEpisode(s, e, title, row.episodeTvdbId,
                     tmdbId = row.episodeTmdbId, numberingProvider = "mdblist"), coverage,
                     TrackingExternalIds(imdb = row.media.ids.imdb, tmdb = row.media.ids.tmdb, tvdb = row.media.ids.tvdb?.toString()))
             }
         }.orEmpty()
-        if (known.flatMap { it.contentIds }.containsAll(sourceIds)) return known
-        val found = tmdbEpisodeTargets(meta, sourceIds, content)
-        return (known + found).distinctBy { Triple(it.parentIds?.tmdb, it.episode.season, it.episode.number) }
+        return mdbCatalogueTargets(meta, known, sourceIds)
+    }
+
+    private suspend fun mdbCatalogueTargets(meta: Meta, known: List<TvdbTrackingTarget>, ids: Set<Long>,
+        slots: Set<EpisodeCoordinates> = emptySet()): List<TvdbTrackingTarget> {
+        fun missingSlots(targets: List<TvdbTrackingTarget>) = slots - targets.filter {
+            it.parentIds?.tvdb == meta.episodeOrder?.seriesId?.toString() || it.parentIds?.imdb == meta.id
+        }.mapNotNull { target -> target.episode.season?.let { EpisodeCoordinates(it, target.episode.number) } }.toSet()
+        val missing = ids - known.flatMap { it.contentIds }.toSet()
+        val unresolvedSlots = missingSlots(known)
+        if (missing.isEmpty() && unresolvedSlots.isEmpty()) return known
+        val native = try {
+            mdbList?.get()?.episodeCatalogue?.targets(meta, missing, unresolvedSlots).orEmpty()
+        } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
+        val remaining = missing - native.flatMap { it.contentIds }.toSet()
+        val translated = if (remaining.isEmpty()) emptyList() else try { tmdbEpisodeTargets(meta, remaining) }
+            catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
+        return (known + native + translated).distinct()
     }
 
     /** Read-only episode translation shared by tracking and Seekr preview lookup. */

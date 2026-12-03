@@ -174,6 +174,31 @@ class HomeEpisodeShuffleTest {
         assertEquals(5, card.info.seedEpisode)
     }
 
+    @Test fun newerShuffleWatchesSortAheadOfAnAlreadyResolvedSequentialCard() {
+        fun card(id: String, watched: Long) = finishedCard.copy(info = finishedCard.info.copy(
+            contentId = id, videoId = "$id:7:5", lastWatched = watched, sortTimestamp = watched))
+        val sequential = card("sequential", 100)
+        val shuffleCards = listOf(card("first-shuffle", 200), card("last-shuffle", 400), card("middle-shuffle", 300))
+        val settings = profile.copy(shows = shuffleCards.associate { it.info.contentId to EpisodeShuffleSettings(true, true) })
+        for (mode in ContinueWatchingSortMode.entries) {
+            val result = applyHomeShuffle(HomeUiState(continueWatchingItems = listOf(sequential)), settings, emptyMap(),
+                shuffle, mode, shuffleCards) { _, _ -> null }
+            assertEquals(listOf("last-shuffle", "middle-shuffle", "first-shuffle", "sequential"),
+                result.continueWatchingItems.map { (it as ContinueWatchingItem.NextUp).info.contentId })
+            assertEquals(sequential, result.continueWatchingItems.last())
+        }
+    }
+
+    @Test fun laterSeriesWatchRanksTheShowWithoutChangingItsFurthestEpisode() {
+        val sequential = finishedCard.copy(info = finishedCard.info.copy(contentId = "sequential",
+            lastWatched = 200, sortTimestamp = 200))
+        val rewatched = finishedCard.copy(info = finishedCard.info.copy(lastWatched = 100, sortTimestamp = 100,
+            latestSeriesActivity = 300))
+        for (mode in ContinueWatchingSortMode.entries) {
+            assertEquals(listOf(rewatched, sequential), sortContinueWatchingItems(listOf(sequential, rewatched), mode))
+        }
+    }
+
     @Test
     fun `finished show needs shuffle on and never duplicates an existing card`() {
         val otherShowOnly = profile.copy(shows = mapOf("other" to EpisodeShuffleSettings(true, false)))

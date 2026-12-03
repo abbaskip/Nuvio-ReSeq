@@ -9,7 +9,8 @@ private val genericEpisodeTitle = Regex("(?:episode|ep|e) ?\\d+")
 
 private data class ProviderCoverage(val video: Video, val episodes: List<TvdbEpisode>) {
     val ids get() = episodes.map { it.id }
-    fun reference() = EpisodeSourceIdentity(video.id, EpisodeCoordinates(video.season!!, video.episode!!), ids, video.title, video.runtime)
+    fun reference() = EpisodeSourceIdentity(video.id, EpisodeCoordinates(video.season!!, video.episode!!), ids, video.title,
+        video.runtime, video.providerTvdbEpisodeId)
 }
 
 /** The selected order supplies stream-search numbers. Content correspondence is
@@ -18,6 +19,7 @@ internal fun tvdbEpisodeOverlay(meta: Meta, seriesId: Long, order: TvdbEpisodeOr
     sources: Map<Long, TvdbSourceReference> = emptyMap()): Meta {
     val graph = TvdbContentCoverage(order)
     val coverage = graph.byId
+    val providerIdTitles by lazy { graph.records.associate { it.id to tvdbEpisodeMatchTitle(it.title) } }
     fun oldCoverage(ref: TvdbSourceReference) = ref.trackingEpisodeIds.flatMap { coverage[it]?.map(TvdbEpisode::id) ?: listOf(it) }
     val oldByVideo = sources.values.groupBy { it.videoId }
     val oldByCoordinates = sources.values.groupBy { it.coordinates }
@@ -43,8 +45,15 @@ internal fun tvdbEpisodeOverlay(meta: Meta, seriesId: Long, order: TvdbEpisodeOr
         } else {
             val date = video.released?.take(10)
             val signature = tvdbEpisodeMatchTitle(video.title)
-            if (date == null || signature.isBlank() || genericEpisodeTitle.matches(signature)) emptyList()
-            else graph.match(video.title, date)
+            if (signature.isBlank() || genericEpisodeTitle.matches(signature)) emptyList()
+            else {
+                val dated = graph.match(video.title, date)
+                val id = video.providerTvdbEpisodeId
+                if (id == null || providerIdTitles[id] != signature) dated else {
+                    val identified = coverage[id].orEmpty()
+                    if (dated.isEmpty() || dated == identified) identified else emptyList()
+                }
+            }
         }
         episodes.takeIf { it.isNotEmpty() }?.let { ProviderCoverage(video, it) }
     }

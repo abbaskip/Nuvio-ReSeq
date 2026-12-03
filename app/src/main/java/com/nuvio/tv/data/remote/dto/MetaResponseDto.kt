@@ -96,7 +96,8 @@ data class VideoDto(
     @Json(name = "season_poster_path") val seasonPosterPath: String? = null,
     @Json(name = "imdb_id") val imdbId: String? = null,
     @Json(name = "imdbSeason") val imdbSeason: Any? = null,
-    @Json(name = "imdbEpisode") val imdbEpisode: Any? = null
+    @Json(name = "imdbEpisode") val imdbEpisode: Any? = null,
+    @Json(name = "tvdb_id") val tvdbEpisodeId: Any? = null
 )
 
 @JsonClass(generateAdapter = true)

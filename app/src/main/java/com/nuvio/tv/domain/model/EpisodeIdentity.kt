@@ -59,7 +59,7 @@ data class EpisodeCoordinates(val season: Int, val episode: Int) {
 
 @Immutable
 data class EpisodeSourceIdentity(val videoId: String, val coordinates: EpisodeCoordinates,
-    val episodeIds: List<Long>, val title: String, val runtimeMinutes: Int? = null)
+    val episodeIds: List<Long>, val title: String, val runtimeMinutes: Int? = null, val providerTvdbEpisodeId: Long? = null)
 
 /** Additional identity for an explicitly selected TVDB episode. Ordinary videos need none. */
 @Immutable

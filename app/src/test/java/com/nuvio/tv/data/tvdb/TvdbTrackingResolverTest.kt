@@ -5,10 +5,14 @@ import com.nuvio.tv.core.di.NetworkModule
 import com.nuvio.tv.core.tmdb.TmdbLocalKeyInterceptor
 import com.nuvio.tv.core.tmdb.TmdbService
 import com.nuvio.tv.core.tracking.*
+import com.nuvio.tv.data.mdblist.*
+import com.nuvio.tv.data.mapper.toDomain
 import com.nuvio.tv.data.remote.api.*
 import com.nuvio.tv.data.remote.dto.trakt.*
 import com.nuvio.tv.data.repository.*
 import com.nuvio.tv.domain.model.tvdbPlaybackContext
+import com.nuvio.tv.domain.model.sourceEpisode
+import com.nuvio.tv.domain.model.sourceSeason
 import io.mockk.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -16,6 +20,8 @@ import org.junit.Assert.*
 import org.junit.Test
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.RecordedRequest
 import retrofit2.Response
 
 class TvdbTrackingResolverTest {
@@ -211,6 +217,160 @@ class TvdbTrackingResolverTest {
             }
             assertEquals(6, server.requestCount)
         }
+    }
+
+    @Test fun extendedCutRewatchPostsOneMdbListCompletionWithProfileKey() = runTest {
+        val orders = officeOrderFixtures()
+        val office = recordedProvider(orders.getValue("official")).copy(name = "The Office")
+        val extended = tvdbEpisodeOverlay(office, 73244, orders.getValue("alttwo"))
+        val video = extended.videos.single { it.episodeIdentity?.tvdbEpisodeId == 10719834L }
+        val media = buildTrackingMediaReference("series", office.id, video.id, office.name,
+            seasonNumber = video.sourceSeason, episodeNumber = video.sourceEpisode, episodeTitle = video.title)
+        val playback = media.copy(catalog = media.catalog!!.copy(tvdbContext = requireNotNull(video.tvdbPlaybackContext())))
+        every { source.getCachedMeta("series", office.id) } returns office
+        coEvery { store.knownSeries(1, listOf(office.id)) } returns 73244
+        coEvery { overlay.forOrder(1, office, TvdbOrderPreference(73244, "alttwo")) } returns extended
+        every { tmdbService.apiKey() } returns ""
+
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        harness.http.engine.intercept = { request ->
+            if (request.path == "/tvdb/show/73244/") harness.http.engine.responses.addFirst(MdbListHttpResponse(404, "{}"))
+        }
+        // A compact watched row identifies the previous play but lacks a title to verify the selected cut.
+        val previous = mdbListTestEpisode(7, 4, watchedAt = "2017-01-01T00:00:00Z").copy(
+            media = MdbListMedia(MdbListIds(imdb = office.id, tmdb = 2316, tvdb = 73244)),
+            episodeTvdbId = 2878671, episodeTmdbId = 170269)
+        harness.seed(harness.snapshot().copy(watched = listOf(previous)))
+        harness.repository.ensureLoaded()
+        MockWebServer().use { server ->
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val url = requireNotNull(request.requestUrl)
+                    if (url.queryParameter("api_key") != "profile-test-key") return MockResponse().setResponseCode(401)
+                    return when (url.encodedPath) {
+                        "/3/find/2878671" -> MockResponse().setBody("""{"tv_episode_results":[{"id":170269,"name":"Sex Ed",
+                            "air_date":"2010-10-14","show_id":2316,"season_number":7,"episode_number":4}]}""")
+                        "/3/tv/2316/external_ids" -> MockResponse().setBody("""{"id":2316,"imdb_id":"${office.id}","tvdb_id":73244}""")
+                        else -> MockResponse().setResponseCode(404)
+                    }
+                }
+            }
+            val interceptor = TmdbLocalKeyInterceptor({ "profile-test-key" }, server.hostName)
+            val api = NetworkModule.provideTmdbRetrofit(interceptor, NetworkModule.provideMoshi()).newBuilder()
+                .baseUrl(server.url("/3/")).build().create(TmdbApi::class.java)
+            val resolver = TvdbTrackingResolver(store, dagger.Lazy { overlay }, source, profiles, trakt, auth, api,
+                tmdbService, mdbList = dagger.Lazy { harness.repository })
+            val adapter = MdbListTrackingScrobbler(harness.http.store, harness.repository,
+                MdbListScrobbleService(harness.http.api, harness.repository),
+                MdbListEpisodeMappingService(mockk(), api, tmdbService, profiles, store))
+            val registry = mockk<TrackingProviderRegistry> { every { connectedScrobblers() } returns listOf(adapter) }
+            val coordinator = TrackingScrobbleCoordinator(registry, resolver)
+            suspend fun stopAt(percent: Double) {
+                val failures = coordinator.scrobble(TrackingScrobbleAction.STOP,
+                    TrackingScrobbleEvent(playback, percent, hasPlaybackSession = true, playbackId = 42))
+                assertTrue("MDBList requests=${harness.http.engine.requests.size}, failures=$failures", failures.isEmpty())
+            }
+            harness.http.reply(body = """{"action":"pause","progress":35,"paused_at":"$MDBLIST_TEST_TIME"}""")
+            stopAt(35.0)
+            assertEquals(previous.watchedAt, harness.repository.currentSnapshot()!!.watched.single().watchedAt)
+            assertEquals(35f, harness.repository.currentSnapshot()!!.playback.single().progress, 0f)
+
+            harness.http.reply(body = """{"action":"scrobble","progress":80,"watched_at":"$MDBLIST_TEST_TIME"}""")
+            stopAt(80.0)
+            stopAt(100.0)
+            val requests = harness.http.engine.requests.filter { it.path.startsWith("/scrobble/") }
+            assertEquals(listOf("/scrobble/stop", "/scrobble/stop"), requests.map { it.path })
+            assertEquals(listOf(35.0, 80.0), requests.map { request ->
+                val body = mdbListResponseElement(request.body).objectValue()
+                val show = requireNotNull(body.objectValue("show"))
+                assertEquals(office.id, show.objectValue("ids")?.text("imdb"))
+                assertEquals(7 to 4, show.integer("season") to show.integer("episode"))
+                requireNotNull(body.text("progress")).toDouble()
+            })
+            val snapshot = requireNotNull(harness.repository.currentSnapshot())
+            assertEquals(MDBLIST_TEST_TIME, snapshot.watched.single().watchedAt)
+            assertTrue(snapshot.playback.isEmpty())
+        }
+    }
+
+    @Test fun keylessOfficeCompletionUsesTheVerifiedStandardEpisodeAndMdbListSeason() = runTest {
+        val orders = officeOrderFixtures()
+        val original = recordedProvider(orders.getValue("official"))
+        val dto = com.nuvio.tv.data.remote.dto.VideoDto(id = "${original.id}:7:4", season = 7, episode = 4,
+            name = "Sex Ed", released = "2001-01-31T22:00:00Z", tvdbEpisodeId = "2878671")
+        val office = original.copy(name = "The Office", videos = original.videos.map {
+            if (it.id == dto.id) dto.toDomain() else it
+        })
+        val extended = tvdbEpisodeOverlay(office, 73244, orders.getValue("alttwo"))
+        val video = extended.videos.single { it.episodeIdentity?.tvdbEpisodeId == 10719834L }
+        val context = requireNotNull(video.tvdbPlaybackContext())
+        assertTrue(video.episodeIdentity!!.contentVerified)
+        val media = buildTrackingMediaReference("series", office.id, video.id, office.name,
+            seasonNumber = video.sourceSeason, episodeNumber = video.sourceEpisode, episodeTitle = video.title)
+        every { source.getCachedMeta("series", office.id) } returns office
+        coEvery { store.knownSeries(1, listOf(office.id)) } returns 73244
+        coEvery { overlay.forOrder(1, office, TvdbOrderPreference(73244, "alttwo")) } returns extended
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        harness.seed(harness.snapshot().copy(watched = emptyList()))
+        harness.repository.ensureLoaded()
+        val resolver = TvdbTrackingResolver(store, dagger.Lazy { overlay }, source, profiles, trakt, auth,
+            tmdb, tmdbService, mdbList = dagger.Lazy { harness.repository })
+        val adapter = MdbListTrackingScrobbler(harness.http.store, harness.repository,
+            MdbListScrobbleService(harness.http.api, harness.repository),
+            MdbListEpisodeMappingService(mockk(), tmdb, tmdbService, profiles, store))
+        val coordinator = TrackingScrobbleCoordinator(mockk { every { connectedScrobblers() } returns listOf(adapter) }, resolver)
+        harness.http.reply(body = """{"ids":{"imdb":"tt0386676","tvdb":73244,"tmdb":2316}}""")
+        harness.http.reply(404)
+        harness.http.reply(body = """{"tmdb":2316,"season":7,"episodes":[{"episode":4,"tmdb":170269,"air_date":"2010-10-14"}]}""")
+        val event = TrackingScrobbleEvent(media.copy(catalog = media.catalog!!.copy(tvdbContext = context)), 80.0, playbackId = 7)
+        for (play in listOf(event, event.copy(playbackId = 8))) {
+            harness.http.reply(body = """{"action":"scrobble","progress":80,"watched_at":"$MDBLIST_TEST_TIME"}""")
+            assertTrue(coordinator.scrobble(TrackingScrobbleAction.STOP, play).isEmpty())
+        }
+        assertEquals(listOf("/tvdb/show/73244/", "/shows/2316/tvdb-map", "/shows/2316/seasons/7/air-dates",
+            "/scrobble/stop", "/scrobble/stop"), harness.http.engine.requests.map { it.path })
+        val watched = harness.repository.currentSnapshot()!!.watched.single()
+        assertEquals(7 to 4, watched.season to watched.episode)
+        assertEquals(170269L, watched.episodeTmdbId)
+        confirmVerified(tmdb, tmdbService)
+    }
+
+    @Test fun mdbListNumberingMapPreservesMergedCoverageAndRejectsUnverifiedSlots() = runTest {
+        val orders = officeOrderFixtures()
+        val office = recordedProvider(orders.getValue("official"))
+        val extended = tvdbEpisodeOverlay(office, 73244, orders.getValue("alttwo"))
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        val catalogue = harness.repository.episodeCatalogue
+        harness.http.reply(body = """{"ids":{"imdb":"tt0386676","tvdb":73244,"tmdb":2316}}""")
+        harness.http.reply(body = """{"tmdb":2316,"tvdb":73244,"episodes":[
+            {"season":7,"episode":3,"tmdb_season":3,"tmdb_episode":9},
+            {"season":7,"episode":4,"tmdb_season":3,"tmdb_episode":9},
+            {"season":7,"episode":5,"tmdb_season":3,"tmdb_episode":10,"spans":2}]}""")
+        val target = catalogue.targets(extended, setOf(2878671L)).single()
+        assertEquals(3 to 9, target.episode.season to target.episode.number)
+        assertEquals(setOf(2825841L, 2878671L), target.contentIds)
+        assertTrue(eligibleTvdbTargets(setOf(2878671L), listOf(target), true, emptySet()).isEmpty())
+        assertTrue(catalogue.targets(extended, setOf(2948651L)).isEmpty())
+        assertEquals(2, harness.http.engine.requests.size)
+    }
+
+    @Test fun missingMdbListMapDoesNotTurnAmbiguousDatesOrAConflictingParentIntoAWatchedEpisode() = runTest {
+        val orders = officeOrderFixtures()
+        val original = recordedProvider(orders.getValue("official"))
+        val office = original.copy(videos = original.videos.map { video ->
+            if (video.season == 7 && video.episode == 4) video.copy(providerTvdbEpisodeId = 2878671L) else video
+        })
+        val extended = tvdbEpisodeOverlay(office, 73244, orders.getValue("alttwo"))
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        harness.http.reply(body = """{"ids":{"imdb":"tt0386676","tvdb":73244,"tmdb":2316}}""")
+        harness.http.reply(404)
+        harness.http.reply(body = """{"tmdb":2316,"season":7,"episodes":[
+            {"episode":4,"tmdb":170269,"air_date":"2010-10-14"},{"episode":5,"tmdb":170270,"air_date":"2010-10-14"}]}""")
+        assertTrue(harness.repository.episodeCatalogue.targets(extended, setOf(2878671)).isEmpty())
+        harness.switch(2, 84)
+        harness.http.reply(body = """{"ids":{"imdb":"tt0386676","tvdb":999,"tmdb":2316}}""")
+        assertTrue(harness.repository.episodeCatalogue.targets(extended, setOf(2878671)).isEmpty())
+        assertEquals(4, harness.http.engine.requests.size)
     }
 
     @Test fun `an ID collision with another show or unrelated content never scrobbles`() = runTest {

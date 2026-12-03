@@ -228,7 +228,8 @@ data class Video(
     val seasonPoster: String? = null,
     val imdbId: String? = null,
     val imdbSeason: Int? = null,
-    val imdbEpisode: Int? = null
+    val imdbEpisode: Int? = null,
+    val providerTvdbEpisodeId: Long? = null
 )
 
 @Immutable

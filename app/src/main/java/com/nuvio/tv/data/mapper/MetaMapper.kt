@@ -86,6 +86,7 @@ fun VideoDto.toDomain(episodeLabel: String = "Episode"): Video {
         rating = rating?.trim()?.toDoubleOrNull()?.takeIf { it > 0.0 },
         available = available,
         imdbId = imdbId,
+        providerTvdbEpisodeId = tvdbEpisodeId?.toString()?.removeSuffix(".0")?.toLongOrNull()?.takeIf { it > 0 },
         imdbSeason = imdbSeason?.toString()?.toDoubleOrNull()?.toInt(),
         imdbEpisode = imdbEpisode?.toString()?.toDoubleOrNull()?.toInt(),
         seasonPoster = (seasonPoster ?: seasonPosterPath)?.trim()?.takeIf { it.isNotBlank() }

@@ -50,8 +50,10 @@ Other commands:
   `.debug` suffix (`io.github.abbaskip.nuvioreseq.debug`), while the release build keeps `io.github.abbaskip.nuvioreseq`. The
   journey checks that its expected package is installed before it starts.
 - The labels of the journeys are the English ones. The generator and the benchmarks pin the
-  device locale to `en-US` for the duration of the run, so a device in another language does
-  not degrade every label lookup.
+  device locale and the app locale of the package under test (`cmd locale set-app-locales`)
+  to `en-US` for the duration of the run, so a device in another language does not degrade
+  every label lookup. The app locale also covers devices that deny `setprop
+  persist.sys.locale` to the shell, and the previous app locale is restored afterwards.
 
 ### Degraded journeys
 

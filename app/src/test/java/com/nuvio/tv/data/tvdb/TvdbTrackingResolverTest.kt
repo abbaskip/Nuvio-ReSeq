@@ -373,6 +373,23 @@ class TvdbTrackingResolverTest {
         assertEquals(4, harness.http.engine.requests.size)
     }
 
+    @Test fun addonWithOnlyTitleAndAirDateUsesMdbListNativeSlotEvenWhenItsOwnOrderDiffers() = runTest {
+        val orders = officeOrderFixtures()
+        val base = recordedProvider(orders.getValue("official"))
+        val original = base.copy(videos = base.videos.map { video ->
+            if (video.season == 7 && video.episode == 4) video.copy(id = "${base.id}:27:14", season = 27, episode = 14)
+            else video
+        })
+        val extended = tvdbEpisodeOverlay(original, 73244, orders.getValue("alttwo"))
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        harness.http.reply(body = """{"ids":{"imdb":"tt0386676","tvdb":73244,"tmdb":2316}}""")
+        harness.http.reply(404)
+        harness.http.reply(body = """{"tmdb":2316,"season":7,"episodes":[{"episode":4,"tmdb":170269,"air_date":"2010-10-14"}]}""")
+        val target = harness.repository.episodeCatalogue.targets(extended, setOf(2878671)).single()
+        assertEquals(7 to 4, target.episode.season to target.episode.number)
+        assertEquals(170269L, target.episode.tmdbId)
+    }
+
     @Test fun `an ID collision with another show or unrelated content never scrobbles`() = runTest {
         prepare()
         coEvery { auth.executeAuthorizedRequest<List<TraktSearchResultDto>>(any()) } coAnswers {

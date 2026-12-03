@@ -3,6 +3,7 @@ package com.nuvio.tv.data.mdblist
 import com.nuvio.tv.core.tracking.TrackingEpisode
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.data.tvdb.TvdbTrackingTarget
+import com.nuvio.tv.data.tvdb.tvdbEpisodeMatchTitle
 import com.nuvio.tv.domain.model.EpisodeContentIdentity
 import com.nuvio.tv.domain.model.EpisodeCoordinates
 import com.nuvio.tv.domain.model.Meta
@@ -51,18 +52,19 @@ internal class MdbListEpisodeCatalogue(private val api: MdbListApiClient, privat
             // A 404 alone proves nothing about an episode. Require the addon's identified episode and
             // a unique matching broadcast date in MDBList's own native season before using its slot.
             val sources = meta.videos.asSequence().mapNotNull { it.episodeIdentity }.filter { it.contentVerified }
-                .flatMap { it.providerSources.asSequence() }.filter { it.providerTvdbEpisodeId != null }.distinct()
-                .groupBy { it.coordinates }
+                .flatMap { it.providerSources.asSequence() }.filter { it.episodeIds.size == 1 }.distinct()
+                .groupBy { it.episodeIds.single() }
             val seasons = (slots.map { it.season } + official.filterValues { rows ->
                 rows.any { row -> row.episodeIds.any(ids::contains) }
             }.keys.map { it.season }).distinct()
             val verified = mutableListOf<TvdbTrackingTarget>()
             for (season in seasons) {
-                val candidates = sources.filterKeys { slot -> slot.season == season }.mapNotNull { (slot, sourceRows) ->
-                    val source = sourceRows.singleOrNull() ?: return@mapNotNull null
-                    val row = official[slot]?.singleOrNull() ?: return@mapNotNull null
-                    if (source.providerTvdbEpisodeId == row.tvdbId && row.episodeIds == listOf(row.tvdbId) &&
-                        source.episodeIds == row.episodeIds && (slot in slots || row.tvdbId in ids)) row else null
+                val candidates = official.filterKeys { it.season == season }.mapNotNull { (slot, rows) ->
+                    val row = rows.singleOrNull() ?: return@mapNotNull null
+                    if ((slot !in slots && row.tvdbId !in ids) || row.episodeIds != listOf(row.tvdbId)) return@mapNotNull null
+                    val source = sources[row.tvdbId]?.singleOrNull() ?: return@mapNotNull null
+                    if ((source.providerTvdbEpisodeId == null || source.providerTvdbEpisodeId == row.tvdbId) &&
+                        tvdbEpisodeMatchTitle(source.title) == tvdbEpisodeMatchTitle(row.title)) row else null
                 }
                 if (candidates.isEmpty()) continue
                 val dates = page(account, "/shows/$parent/seasons/$season/air-dates") ?: continue

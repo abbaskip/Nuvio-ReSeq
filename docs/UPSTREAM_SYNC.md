@@ -14,6 +14,9 @@ Production TV and mobile builds receive the ReSeq Simkl V2 device client ID loca
 
 During engineering run targeted tests for changed code and each adaptation. Settle dependent merge, documentation, refactor, test and compile-only commits together using `review --related SHA` for each related SHA, after checking for distinct behaviour and merge resolutions. Record the feature, shared reason and adapted paths. On the final commit only, run the full TV and mobile suites once. Archive validation with the signed APKs and promote those exact verified artifacts after approval. Automated coverage is sufficient. Physical testing and profiling require an explicit request.
 
+For a paired maintenance release, build and sign both flavors from the same commit. Run tests for the changed behaviour during development. The TV release workflow runs the full TV and mobile suites and lint once for the final commit. Start the mobile release branch once the TV workflow finishes successfully. Mobile reuses the green GitHub validation for that exact SHA. A standalone mobile release runs its mobile regression selection. Every mobile release checks the signed package and a phone smoke journey; trailer rendering, provider and extended journeys run when those paths changed. Run additional targeted acceptance before publishing either app if a reported blocker affects both.
+
+
 For CI runner, SDK or emulator-setup failures, run `ci-failure --run RUN --job-id JOB --reason "failed setup step"` before retrying. The coordinator records the GitHub job link and exits with a hold on the second distinct failed job. Stop after two infrastructure failures for the same job and report the failing step. Do not reset the count by relabelling, redispatching on a different harness branch or submitting a fresh run. Investigate application assertions separately.
 
 

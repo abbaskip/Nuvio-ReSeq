@@ -387,6 +387,9 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                             if (firstFrameReady) {
                                 hasRenderedFirstFrame = true
                                 com.nuvio.tv.core.usenet.UsenetPlayback.onFirstFrame(currentStreamUrl, context.applicationContext)
+                                if (mpvFallbackUserAgentRetried) {
+                                    PlayerPlaybackNetworking.rememberFallbackUserAgentHost(currentStreamUrl)
+                                }
                                 markMpvChaptersStale()
                                 resetMpvStartupWatchdog()
                                 scheduleMpvStableProgressReset()
@@ -453,6 +456,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                             playbackEnded = naturalEnded && !queueBoundaryHandled
                         )
                     }
+                    if (playingForWatchClock) tryShowParentalGuide()
                     // libmpv has no Media3 listener callbacks. Keep Android's active media
                     // session in sync with the state sampled by this existing progress tick.
                     refreshMpvMediaSession()
@@ -808,7 +812,7 @@ internal fun PlayerRuntimeController.saveWatchProgressIfNeeded() {
     if (_playbackTimeline.value.isLive) return
     val currentPosition = currentPlaybackPositionMs() ?: return
     val duration = getEffectiveDuration(currentPosition)
-    // Don't save progress for very short streams (< 2:01) — these are
+    // Don't save progress for very short streams (< 2:01) â€” these are
     // typically error/warning messages or "stream not ready" placeholders that
     // would incorrectly mark content as watched when the user exits.
     if (isShortPlaceholderDuration(duration)) return
@@ -971,7 +975,7 @@ internal fun PlayerRuntimeController.saveWatchProgressInternal(position: Long, d
                 // Only save in-progress when the episode has not already been
                 // marked as completed during this playback session.  After
                 // natural playback completion the player can report stale
-                // position/duration values (e.g. duration=0 → fallbackPercent=5)
+                // position/duration values (e.g. duration=0 â†’ fallbackPercent=5)
                 // which would overwrite the completed entry in the mutation
                 // store and push an incorrect low-progress value to remote.
                 watchProgressRepository.saveProgress(
@@ -1512,6 +1516,9 @@ fun PlayerRuntimeController.hideControls() {
     _uiState.update { it.copy(showControls = false, showSeekOverlay = false, showMoreDialog = false) }
 }
 
+internal fun Player.isBufferingWithPlayIntent(): Boolean =
+    playbackState == Player.STATE_BUFFERING && playWhenReady
+
 fun PlayerRuntimeController.onEvent(
     event: PlayerEvent,
     showPlaybackControls: Boolean = true,
@@ -1520,14 +1527,24 @@ fun PlayerRuntimeController.onEvent(
         onUserInteraction()
     }
     when (event) {
-        PlayerEvent.OnPlayPause -> {
-            if (isPartyControlLocked) {
+        PlayerEvent.OnPlayPause, is PlayerEvent.OnSetPlaybackPaused -> {
+            val partyControlsLocked = isPartyControlLocked
+            val usingMpv = isUsingMpvEngine()
+            val player = _exoPlayer
+            val bufferingWithPlayIntent = player?.isBufferingWithPlayIntent() == true
+            val canPause = when {
+                partyControlsLocked -> hasActivePlayIntent()
+                usingMpv -> isPlaybackCurrentlyPlaying()
+                else -> player?.isPlaying == true || bufferingWithPlayIntent
+            }
+            if (event is PlayerEvent.OnSetPlaybackPaused && event.paused != canPause) return
+
+            if (partyControlsLocked) {
                 toggleOwnPlayback()
                 return
             }
-            if (isUsingMpvEngine()) {
-                val playing = isPlaybackCurrentlyPlaying()
-                if (playing) {
+            if (usingMpv) {
+                if (canPause) {
                     userPausedManually = true
                     setPlaybackPaused(true)
                     stopProgressUpdates()
@@ -1545,20 +1562,22 @@ fun PlayerRuntimeController.onEvent(
                     scheduleHideControls()
                     emitScrobbleStart()
                 }
-                publishPartyPlayback(paused = playing)
-            } else {
-                _exoPlayer?.let { player ->
-                    if (player.isPlaying) {
-                        userPausedManually = true
-                        player.pause()
-                        schedulePauseOverlay()
-                    } else {
-                        userPausedManually = false
-                        cancelPauseOverlay()
-                        player.play()
+                publishPartyPlayback(paused = canPause)
+            } else if (player != null) {
+                if (canPause) {
+                    userPausedManually = true
+                    player.pause()
+                    if (bufferingWithPlayIntent && hasRenderedFirstFrame) {
+                        emitPauseScrobbleForCurrentProgress()
+                        saveWatchProgress()
                     }
-                    publishPartyPlayback(paused = !player.playWhenReady)
+                    schedulePauseOverlay()
+                } else {
+                    userPausedManually = false
+                    cancelPauseOverlay()
+                    player.play()
                 }
+                publishPartyPlayback(paused = !player.playWhenReady)
             }
             if (showPlaybackControls) showControlsTemporarily()
         }

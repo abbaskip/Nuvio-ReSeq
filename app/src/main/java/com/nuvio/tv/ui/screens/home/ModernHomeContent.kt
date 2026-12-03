@@ -1083,7 +1083,7 @@ fun ModernHomeContent(
                 }
             }
 
-            val onTrailerEndedLambda = remember {
+            val onTrailerEndedLambda = remember(shouldPlayCollectionHeroVideoState, collectionHeroVideoPlaybackKey) {
                 {
                     if (shouldPlayCollectionHeroVideoState.value && collectionHeroVideoPlaybackKey != null) {
                         endedCollectionHeroVideoPlaybackKey = collectionHeroVideoPlaybackKey
@@ -1105,16 +1105,7 @@ fun ModernHomeContent(
                 }
             }
             fullscreenHeroTrailerPlaying.value = isHeroTrailerPlayingFullscreenState.value
-            stopHeroTrailer.value = remember {
-                {
-                    val collectionKey = collectionHeroVideoPlaybackKeyState.value
-                    if (shouldPlayCollectionHeroVideoState.value && collectionKey != null) {
-                        endedCollectionHeroVideoPlaybackKey = collectionKey
-                    } else {
-                        endedHeroTrailerFocusKey = expandedCatalogFocusKey.value
-                    }
-                }
-            }
+            stopHeroTrailer.value = onTrailerEndedLambda
 
             ModernHeroSection(
                 heroSceneState = heroSceneStateLambda,

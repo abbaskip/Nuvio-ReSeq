@@ -967,7 +967,6 @@
     <string name="subtitle_dialog_title">Titlovi</string>
     <string name="subtitle_no_builtin">Nema ugrađenih titlova</string>
     <string name="subtitle_loading_addon">Učitavanje titlova sa addona…</string>
-    <string name="subtitle_no_addon">Nema dostupnih addon titlova</string>
     <string name="subtitle_text_color">Boja Teksta</string>
     <string name="subtitle_outline_color">Boja Outline-a</string>
     <string name="subtitle_reset_defaults">Vrati na Zadano</string>
@@ -1626,4 +1625,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq sada koristi vlastite veze sa servisima Trakt, Simkl i MDBList. Ako koristite neki od njih, otvorite postavke i ponovo se prijavite u svaki koji koristite da se historija gledanja nastavi sinhronizirati.</string>
     <string name="episodes_watch_history">Historija gledanja</string>
     <string name="episodes_partial_watch_sync_pending">Napredak gledanja je uklonjen s ovog uređaja. Sinhronizacija je na čekanju.</string>
+    <string name="subtitle_no_subtitles_found">Nisu pronađeni titlovi</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Prvo odaberite željeni ili drugi jezik titlova</string>
 </resources>

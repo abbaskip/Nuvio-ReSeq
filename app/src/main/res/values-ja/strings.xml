@@ -1975,7 +1975,6 @@
     <string name="subtitle_dialog_title">字幕</string>
     <string name="subtitle_no_builtin">内蔵字幕はありません</string>
     <string name="subtitle_loading_addon">アドオンの字幕を読み込み中\u2026</string>
-    <string name="subtitle_no_addon">アドオン字幕はありません</string>
     <string name="subtitle_text_color">文字色</string>
     <string name="subtitle_outline_color">アウトラインの色</string>
     <string name="subtitle_reset_defaults">デフォルトにリセット</string>
@@ -3562,4 +3561,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq は Trakt、Simkl、MDBList に独自の接続を使用するようになりました。視聴履歴の同期を続けるには、設定を開き、ご利用の各サービスに再度ログインしてください。</string>
     <string name="episodes_watch_history">視聴履歴</string>
     <string name="episodes_partial_watch_sync_pending">このデバイスから途中までの視聴記録を削除しました。同期待ちです。</string>
+    <string name="subtitle_no_subtitles_found">字幕が見つかりませんでした</string>
+    <string name="sub_show_only_preferred_languages_needs_language">先に字幕の優先言語または第2言語を選んでください</string>
 </resources>

@@ -488,7 +488,7 @@ class StreamScreenViewModel @Inject constructor(
         streamLoadJob = null
         streamBadgePresentationJob?.cancel()
         streamBadgePresentationRequestId += 1
-        updateUiStateIfChanged { it.copy(isLoading = false, autoPlayFallback = null) }
+        updateUiStateIfChanged { it.copy(isLoading = false, autoPlayFallback = null, sourcesFinished = false) }
     }
 
     private fun cancelPendingSourceAutoPlay() {
@@ -513,7 +513,7 @@ class StreamScreenViewModel @Inject constructor(
     private fun loadStreams(forceRefresh: Boolean = false) {
         tieredAutoPlayJob?.cancel()
         tieredAutoPlayJob = null
-        updateUiStateIfChanged { it.copy(autoPlayFallback = null) }
+        updateUiStateIfChanged { it.copy(autoPlayFallback = null, sourcesFinished = false) }
         streamRepository.setLocalPluginSearchPaused(false)
         streamLoadScope?.cancel()
         streamLoadScope = null
@@ -906,6 +906,7 @@ class StreamScreenViewModel @Inject constructor(
                         "Using embedded video streams for videoId=$videoId count=${embeddedAddonStreams.streams.size}"
                     )
                     applySuccess(listOf(embeddedAddonStreams), isAllLoaded = true)
+                    updateUiStateIfChanged { it.copy(sourcesFinished = !resolvedAutoPlayTarget) }
                     updateSourceChipsForEmbedded(embeddedAddonStreams.addonName)
                     if (useTieredAutoPlay && !resolvedAutoPlayTarget && !autoPlayHandledForSession) {
                         tieredAutoPlayJob = launch {
@@ -941,6 +942,7 @@ class StreamScreenViewModel @Inject constructor(
             )
 
             var lastSuccessData: List<AddonStreams>? = null
+            var finalResponseSucceeded = false
             var autoSelectTriggered = false
             var timeoutElapsed = false
             var debridPreparationLaunched = false
@@ -1007,6 +1009,7 @@ class StreamScreenViewModel @Inject constructor(
                         contentName ?: title, com.nuvio.tv.core.tracking.extractTrackingYear(year), episodeName, capturedTvdbContext),
                     priorityBingeGroup = persistedBingeGroup
                 ).collect { result ->
+                    finalResponseSucceeded = result is NetworkResult.Success
                     when (result) {
                         is NetworkResult.Success -> {
                             lastSuccessData = result.data
@@ -1113,6 +1116,9 @@ class StreamScreenViewModel @Inject constructor(
                     autoSelectTriggered = true
                     lastSuccessData?.let { applySuccess(it, isAllLoaded = true) }
                 }
+                // A timeout also runs applySuccess(isAllLoaded = true). Only normal collection
+                // completion proves a later source cannot still supply another picker entry.
+                updateUiStateIfChanged { it.copy(sourcesFinished = finalResponseSucceeded && !resolvedAutoPlayTarget) }
                 markRemainingSourceChipsAsError()
                 if (!useTieredAutoPlay && directAutoPlayFlowEnabledForSession && !resolvedAutoPlayTarget) {
                     directAutoPlayFlowEnabledForSession = false
@@ -2425,7 +2431,10 @@ class StreamScreenViewModel @Inject constructor(
                     )
                 }
                 // Download subtitle files to local cache and convert to content:// URIs
-                subtitleFileCache.cacheSubtitles(inputs)
+                subtitleFileCache.cacheSubtitles(
+                    inputs,
+                    episode?.let { com.nuvio.tv.core.player.SubtitleEpisode(season = season, episode = it) },
+                )
             }
         } catch (cancellation: CancellationException) {
             throw cancellation

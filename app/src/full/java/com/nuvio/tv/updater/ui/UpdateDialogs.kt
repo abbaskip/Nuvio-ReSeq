@@ -4,10 +4,10 @@ package com.nuvio.tv.updater.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,7 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,11 +29,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -47,10 +41,10 @@ import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.NuvioDialog
+import com.nuvio.tv.ui.components.dialogPageScroll
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.updater.model.AppUpdate
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun UpdateReleaseNotesDialog(
@@ -59,7 +53,6 @@ internal fun UpdateReleaseNotesDialog(
 ) {
     val notesFocusRequester = remember { FocusRequester() }
     val scrollState = rememberScrollState()
-    val coroutineScope = rememberCoroutineScope()
     var isFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(NuvioTheme.radii.md)
     val focusRingColor = NuvioTheme.colors.FocusRing
@@ -78,31 +71,12 @@ internal fun UpdateReleaseNotesDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .weight(1f, fill = false)
                 .heightIn(max = 420.dp)
                 .clip(shape)
                 .background(NuvioTheme.colors.BackgroundCard)
                 .onFocusChanged { isFocused = it.isFocused }
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) {
-                        false
-                    } else {
-                        when (event.key) {
-                            Key.DirectionDown -> {
-                                if (scrollState.value < scrollState.maxValue) {
-                                    coroutineScope.launch { scrollState.animateScrollBy(160f) }
-                                }
-                                true
-                            }
-                            Key.DirectionUp -> {
-                                if (scrollState.value > 0) {
-                                    coroutineScope.launch { scrollState.animateScrollBy(-160f) }
-                                }
-                                true
-                            }
-                            else -> false
-                        }
-                    }
-                }
+                .dialogPageScroll(scrollState)
                 .focusRequester(notesFocusRequester)
                 .focusable()
                 .drawWithContent {
@@ -140,12 +114,14 @@ internal fun UpdateReleaseNotesDialog(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun UpdateUnknownSourcesDialog(
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val settingsFocusRequester = remember { FocusRequester() }
+    val scroll = rememberScrollState()
 
     LaunchedEffect(Unit) {
         settingsFocusRequester.requestFocusAfterFrames()
@@ -154,13 +130,27 @@ internal fun UpdateUnknownSourcesDialog(
     NuvioDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.update_title),
-        subtitle = stringResource(R.string.update_unknown_sources),
         width = 560.dp,
         suppressFirstKeyUp = false
     ) {
-        Row(
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .dialogPageScroll(scroll)
+                .focusable(enabled = scroll.canScrollBackward || scroll.canScrollForward)
+                .verticalScroll(scroll)
+        ) {
+            Text(
+                text = stringResource(R.string.update_unknown_sources),
+                style = MaterialTheme.typography.bodyMedium,
+                color = NuvioTheme.colors.TextSecondary
+            )
+        }
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
             Button(
                 onClick = onOpenSettings,

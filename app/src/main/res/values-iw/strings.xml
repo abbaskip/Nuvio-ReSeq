@@ -1972,7 +1972,6 @@
     <string name="subtitle_dialog_title">כתוביות</string>
     <string name="subtitle_no_builtin">אין כתוביות מובנות זמינות</string>
     <string name="subtitle_loading_addon">הכתוביות מהתוספים נטענות…</string>
-    <string name="subtitle_no_addon">אין כתוביות תוסף זמינות</string>
     <string name="subtitle_text_color">צבע טקסט</string>
     <string name="subtitle_outline_color">צבע קו מתאר</string>
     <string name="subtitle_reset_defaults">איפוס לברירות מחדל</string>
@@ -3610,4 +3609,6 @@
     <string name="rc6_tracker_registration_notice">ל־ReSeq יש כעת חיבורים משלו לשירותי Trakt, Simkl ו־MDBList. כדי להמשיך לסנכרן את היסטוריית הצפייה, יש לפתוח את ההגדרות ולהתחבר מחדש לכל אחד מהשירותים שבשימוש.</string>
     <string name="episodes_watch_history">היסטוריית צפייה</string>
     <string name="episodes_partial_watch_sync_pending">התקדמות הצפייה הוסרה מהמכשיר הזה. בהמתנה לסנכרון.</string>
+    <string name="subtitle_no_subtitles_found">לא נמצאו כתוביות</string>
+    <string name="sub_show_only_preferred_languages_needs_language">תחילה יש לבחור שפה מועדפת או משנית לכתוביות</string>
 </resources>

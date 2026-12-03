@@ -93,6 +93,9 @@ fun VideoDto.toDomain(episodeLabel: String = "Episode"): Video {
     )
 }
 
+private val RUNTIME_HOURS = Regex("(\\d+)\\s*h")
+private val RUNTIME_MINUTES = Regex("(\\d+)\\s*m(?:in)?")
+
 fun MetaLinkDto.toDomain(): MetaLink? {
     return url?.let {
         MetaLink(
@@ -144,8 +147,8 @@ private fun parseKeyedSeasonPosters(value: Any?): Map<Int, String> {
 
 private fun parseEpisodeRuntimeMinutes(runtime: String?): Int? {
     val normalized = runtime?.trim()?.lowercase()?.takeIf { it.isNotBlank() } ?: return null
-    val hourMatch = "(\\d+)\\s*h".toRegex().find(normalized)
-    val minuteMatch = "(\\d+)\\s*m(?:in)?".toRegex().find(normalized)
+    val hourMatch = RUNTIME_HOURS.find(normalized)
+    val minuteMatch = RUNTIME_MINUTES.find(normalized)
     val hours = hourMatch?.groupValues?.getOrNull(1)?.toIntOrNull()
     val minutes = minuteMatch?.groupValues?.getOrNull(1)?.toIntOrNull()
     if (hours != null || minutes != null) {

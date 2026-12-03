@@ -787,7 +787,7 @@ fun MetaDetailsScreen(
                 val context = LocalContext.current
                 val genresString = remember(meta.genres) {
                     meta.genres.takeIf { it.isNotEmpty() }
-                        ?.joinToString(" • ") { localizedGenreLabel(context, it) }
+                        ?.joinToString(" â€¢ ") { localizedGenreLabel(context, it) }
                 }
                 val yearString = remember(meta.releaseInfo) {
                     formatDetailYearRange(meta.releaseInfo)
@@ -1770,6 +1770,17 @@ private fun MetaDetailsContent(
         pendingRestoreCompanyId = null
     }
 
+    var edgeTarget by remember(meta.id) { mutableStateOf<Pair<Int, Int>?>(null) }
+    LaunchedEffect(edgeTarget, selectedSeason, episodesForSeason) {
+        val (season, direction) = edgeTarget ?: return@LaunchedEffect
+        if (selectedSeason != season) return@LaunchedEffect
+        val row = episodesForSeason.filter { it.season == season }.distinctBy { it.episodeListKey }
+        val target = (if (direction > 0) row.firstOrNull() else row.lastOrNull()) ?: return@LaunchedEffect
+        edgeTarget = null
+        markEpisodeRestore(target.episodeListKey, restoreOnResume = false)
+        restoreFocusToken += 1
+    }
+
     fun markCastMemberRestore(personId: Int) {
         capturePageScroll()
         restoreOnNextResume = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
@@ -2519,7 +2530,7 @@ private fun MetaDetailsContent(
             }
             .onPreviewKeyEvent { randomEpisodePlaybackPending }
     ) {
-        // Sticky background — backdrop or trailer
+        // Sticky background â€” backdrop or trailer
         BackdropLayer(
             backdropRequest = backdropRequest,
             heroBackdropRequest = if (shouldShowSeedBackdropUnderlay) heroBackdropRequest else null,
@@ -2787,7 +2798,10 @@ private fun MetaDetailsContent(
                         SeasonTabs(
                             seasons = seasons,
                             selectedSeason = selectedSeason,
-                            onSeasonSelected = onSeasonSelected,
+                            onSeasonSelected = { season ->
+                                if (season != edgeTarget?.first) edgeTarget = null
+                                onSeasonSelected(season)
+                            },
                             onSeasonLongPress = { seasonOptionsDialogSeason = it },
                             selectedTabFocusRequester = selectedSeasonFocusRequester,
                             upFocusRequester = heroPlayFocusRequester,
@@ -2867,6 +2881,16 @@ private fun MetaDetailsContent(
                                     clearPendingRestore()
                                 }
                             },
+                            onSeasonEdge = { direction ->
+                                val ordered = seasonTabOrder(seasons)
+                                val current = ordered.indexOf(selectedSeason)
+                                val target = ordered.getOrNull(current + direction)
+                                if (current < 0 || target == null || edgeTarget != null || pendingRestoreType == RestoreTarget.EPISODE) false else {
+                                    edgeTarget = target to direction
+                                    onSeasonSelected(target)
+                                    true
+                                }
+                            },
                             onEpisodeFocused = { episodeId ->
                                 lastFocusedEpisodeIdBySeason[selectedSeason] = episodeId
                                 if (lastDetailDpadKey == KeyEvent.KEYCODE_DPAD_UP && !showSeasonTabs) {
@@ -2888,11 +2912,11 @@ private fun MetaDetailsContent(
                                 if (ntwId != null) {
                                     ntwId
                                 } else if (nextToWatch != null) {
-                                    // nextToWatch resolved but target is in a different season — mark done and fall through.
+                                    // nextToWatch resolved but target is in a different season â€” mark done and fall through.
                                     initialEpisodeScrollDone = true
                                     defaultSeriesVideo?.id?.takeIf { defaultId -> episodesForSeason.any { it.id == defaultId } }
                                 } else {
-                                    // nextToWatch not yet calculated — emit null so LaunchedEffect waits.
+                                    // nextToWatch not yet calculated â€” emit null so LaunchedEffect waits.
                                     null
                                 }
                             } else if (lastFocusedEpisodeIdBySeason[selectedSeason] == null && !initialEpisodeScrollDone && pendingRestoreType != RestoreTarget.EPISODE) {

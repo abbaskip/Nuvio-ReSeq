@@ -20,6 +20,26 @@ class CaughtUpNextUpTest {
         "show:1:4", 1, 4, "Finale", 100, 100, 4_000)
     private val resolver = SeriesNextToWatch(mockk<Context>(relaxed = true))
 
+    @Test fun `switching next up modes reuses the same history and follows the selected anchor`() = runTest {
+        val laterPause = finale.copy(position = 25)
+        val recentReplay = finale.copy(videoId = "show:1:1", episode = 1, lastWatched = 8_000)
+        val history = mapOf((1 to 1) to recentReplay, (1 to 4) to laterPause)
+        val watchedTimes = mapOf((1 to 1) to recentReplay.lastWatched)
+        for (ordered in listOf(true, false)) {
+            suspend fun resolve(furthest: Boolean) = resolver.resolve(
+                "show", "series", "Show", episodes, ordered, null, history, watchedTimes.keys, furthest
+            ) { watchedTimes }
+
+            val fromLatest = resolve(false)
+            assertFalse(fromLatest.isResume)
+            assertEquals(2, fromLatest.nextEpisode)
+            val fromFurthest = resolve(true)
+            assertTrue(fromFurthest.isResume)
+            assertEquals(4, fromFurthest.nextEpisode)
+            assertEquals(fromLatest, resolve(false))
+        }
+    }
+
     @Test fun caughtUpWithEarlierGapsAndNewRelease() = runTest {
         val history = mapOf((1 to 4) to finale)
         for (furthest in listOf(true, false)) {

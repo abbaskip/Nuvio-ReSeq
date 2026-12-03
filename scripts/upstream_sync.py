@@ -373,7 +373,8 @@ def validation(run):
                  ":app:assembleMobileDebug",
                  "--init-script", "scripts/ci.gradle",
                  "-PuseLocalFfmpegDecoder=false", "-Pkotlin.compiler.execution.strategy=in-process",
-                 "--max-workers=2", "--console=plain"],
+                 # Both Kotlin compilers share the Windows daemon heap when run in-process.
+                 "--max-workers=1" if os.name == "nt" else "--max-workers=2", "--console=plain"],
                 [sys.executable, "scripts/mobile_parity.py", "--merged", "--tv"],
                 [sys.executable, "scripts/lint_guard.py", "check", "--project", ".",
                  "--report", str(lint_report), "--baseline", "automation/lint-baseline.json",

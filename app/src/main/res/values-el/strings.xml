@@ -1791,7 +1791,6 @@
   <string name="subtitle_dialog_title">Υπότιτλοι</string>
   <string name="subtitle_no_builtin">Δεν υπάρχουν ενσωματωμένοι υπότιτλοι</string>
   <string name="subtitle_loading_addon">Φόρτωση υποτίτλων από πρόσθετα…</string>
-  <string name="subtitle_no_addon">Δεν υπάρχουν υπότιτλοι από πρόσθετα</string>
   <string name="subtitle_text_color">Χρώμα κειμένου</string>
   <string name="subtitle_outline_color">Χρώμα περιγράμματος</string>
   <string name="subtitle_reset_defaults">Επαναφορά προεπιλογών</string>
@@ -3470,4 +3469,6 @@
     <string name="rc6_tracker_registration_notice">Το ReSeq χρησιμοποιεί πλέον δικές του συνδέσεις με τα Trakt, Simkl και MDBList. Αν χρησιμοποιείτε κάποια από αυτές τις υπηρεσίες, ανοίξτε τις Ρυθμίσεις και συνδεθείτε ξανά σε καθεμία για να συνεχιστεί ο συγχρονισμός του ιστορικού σας.</string>
     <string name="episodes_watch_history">Ιστορικό παρακολούθησης</string>
     <string name="episodes_partial_watch_sync_pending">Η πρόοδος παρακολούθησης αφαιρέθηκε από αυτή τη συσκευή. Εκκρεμεί ο συγχρονισμός.</string>
+    <string name="subtitle_no_subtitles_found">Δεν βρέθηκαν υπότιτλοι</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Επιλέξτε πρώτα την προτιμώμενη ή τη δεύτερη γλώσσα υποτίτλων</string>
 </resources>

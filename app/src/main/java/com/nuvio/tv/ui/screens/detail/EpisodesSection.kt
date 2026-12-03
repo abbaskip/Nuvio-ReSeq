@@ -168,11 +168,7 @@ fun SeasonTabs(
     posterStyle: SeasonPosterTabsStyle? = null
 ) {
     // Move season 0 (specials) to the end
-    val sortedSeasons = remember(seasons) {
-        val regularSeasons = seasons.filter { it > 0 }.sorted()
-        val specials = seasons.filter { it == 0 }
-        regularSeasons + specials
-    }
+    val sortedSeasons = remember(seasons) { seasonTabOrder(seasons) }
 
     val isRtl = isRtlLayout()
     val initialSeasonIndex = remember(sortedSeasons, selectedSeason) {
@@ -528,6 +524,7 @@ fun EpisodesRow(
     restoreFocusToken: Int = 0,
     onRestoreFocusHandled: () -> Unit = {},
     onEpisodeFocused: (episodeId: String) -> Unit = {},
+    onSeasonEdge: (Int) -> Boolean = { false },
     scrollToEpisodeId: String? = null,
     onScrollToEpisodeHandled: () -> Unit = {},
     anchorEpisodeId: String? = null,
@@ -535,6 +532,8 @@ fun EpisodesRow(
     ratingMedia: (Video) -> TrackingMediaReference? = { null }
 ) {
     val dedupedEpisodes = remember(episodes) { episodes.distinctBy { it.episodeListKey } }
+    val rtl = isRtlLayout()
+    var focusedKey by remember { mutableStateOf<String?>(null) }
     var optionsEpisode by remember { mutableStateOf<Video?>(null) }
     val isOverlayOpen = optionsEpisode != null
     val cardMetrics = rememberEpisodeCardMetrics(posterCardCornerRadiusDp)
@@ -628,6 +627,16 @@ fun EpisodesRow(
                 val native = event.nativeKeyEvent
                 val isHorizontalKey = native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_LEFT ||
                     native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT
+                if (isHorizontalKey && native.action == AndroidKeyEvent.ACTION_DOWN && native.repeatCount == 0 && !isOverlayOpen) {
+                    val direction = seasonEdgeDirection(
+                        pressedRight = native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT,
+                        rtl = rtl,
+                        focusedKey = focusedKey,
+                        firstKey = dedupedEpisodes.firstOrNull()?.episodeListKey,
+                        lastKey = dedupedEpisodes.lastOrNull()?.episodeListKey
+                    )
+                    if (direction != 0 && onSeasonEdge(direction)) return@onPreviewKeyEvent true
+                }
                 if (
                     isHorizontalKey &&
                     native.action == AndroidKeyEvent.ACTION_DOWN &&
@@ -661,7 +670,10 @@ fun EpisodesRow(
             val episodeFocusRequester = remember(episode.episodeListKey) { episodeFocusRequesters.getOrPut(episode.episodeListKey) { FocusRequester() } }
             val episodeOnClick = remember(episode, onEpisodeClick) { { onEpisodeClick(episode) } }
             val episodeOnLongPress = remember(episode.episodeListKey) { { optionsEpisode = episode } }
-            val episodeOnFocused = remember(episode.episodeListKey) { { onEpisodeFocused(episode.episodeListKey) } }
+            val episodeOnFocused = {
+                focusedKey = episode.episodeListKey
+                onEpisodeFocused(episode.episodeListKey)
+            }
             val isRestoreTarget = episode.episodeListKey == restoreEpisodeId || episode.id == restoreEpisodeId
             val episodeOnFocusRestored = remember(isRestoreTarget, onRestoreFocusHandled) {
                 if (isRestoreTarget) onRestoreFocusHandled else null
@@ -834,7 +846,7 @@ private fun EpisodeCard(
     // The check marks any watched episode. The R beside it is the rewatch marker and only appears
     // when the running session has covered this exact episode.
     val showRewatchBadge = showCompletedBadge && isMarkedRewatched
-    val showNotStartedBadge = remember(showCompletedBadge, progressPercent) { !showCompletedBadge && progressPercent < 0.02f }
+    val showNotStartedBadge = remember(showCompletedBadge, progressPercent) { !showCompletedBadge && progressPercent < WatchProgress.STARTED_THRESHOLD }
     val isUnavailable = remember(episode.available) { episode.available == false }
     val isUnmatched = !episode.hasResolvedSource
     val cardBgColor = NuvioTheme.colors.BackgroundCard
@@ -1078,7 +1090,7 @@ private fun EpisodeCard(
                         // Floor-fade text-protection scrim across the whole card: fully transparent
                         // over the artwork up top, easing in gradually (no abrupt onset, which banded
                         // into a visible "line" over smooth/blurred thumbnails) and ramping to ~95%
-                        // black in the bottom strip where the text sits. The scrim — not the shadow —
+                        // black in the bottom strip where the text sits. The scrim â€” not the shadow â€”
                         // carries legibility (WCAG 3:1 title / ~4.5:1 description).
                         val localBrush = Brush.verticalGradient(
                             colorStops = arrayOf(

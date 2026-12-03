@@ -1973,7 +1973,6 @@
     <string name="subtitle_dialog_title">Subtítulos</string>
     <string name="subtitle_no_builtin">No hay subtítulos integrados disponibles</string>
     <string name="subtitle_loading_addon">Cargando subtítulos de los addons\u2026</string>
-    <string name="subtitle_no_addon">No hay subtítulos de addons disponibles</string>
     <string name="subtitle_text_color">Color del Texto</string>
     <string name="subtitle_outline_color">Color del Contorno</string>
     <string name="subtitle_reset_defaults">Restablecer Valores</string>
@@ -3598,4 +3597,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq ahora usa sus propias conexiones con Trakt, Simkl y MDBList. Si usas alguno de estos servicios, abre Configuración y vuelve a iniciar sesión en cada uno para seguir sincronizando tu historial.</string>
     <string name="episodes_watch_history">Historial de reproducción</string>
     <string name="episodes_partial_watch_sync_pending">Se eliminó el progreso de reproducción de este dispositivo. La sincronización está pendiente.</string>
+    <string name="subtitle_no_subtitles_found">No se encontraron subtítulos</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Primero elige un idioma de subtítulos preferido o secundario</string>
 </resources>

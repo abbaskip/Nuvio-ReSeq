@@ -159,7 +159,7 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             }
         else openTitleLocal(item, addon, action)
     }
-    val openVideoLocal: (MobileVideo, VideoAction) -> Unit = { video, action ->
+    fun openVideoLocal(video: MobileVideo, action: VideoAction, userOpenedPicker: Boolean) {
         scope.launch {
             if (action == VideoAction.PlayNext || action == VideoAction.Enqueue) {
                 val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(video.type, video.contentId, video.videoId,
@@ -193,23 +193,24 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             when {
                 local != null && (action == VideoAction.Play || restart) -> nav.navigate(local)
                 local != null && action == VideoAction.Download -> Toast.makeText(context, "Already downloaded", Toast.LENGTH_SHORT).show()
-                else -> nav.navigate(video.sources(action == VideoAction.Manual, action == VideoAction.Download, restart) + "&operation=" + action.name)
+                else -> nav.navigate(video.sources(action == VideoAction.Manual, action == VideoAction.Download, restart, userOpenedPicker = userOpenedPicker && action != VideoAction.Download) + "&operation=" + action.name)
             }
         }
     }
-    val openVideo: (MobileVideo, VideoAction) -> Unit = { video, operation ->
+    fun routeVideo(video: MobileVideo, operation: VideoAction, userOpenedPicker: Boolean) {
         val media = com.nuvio.tv.core.playbackqueue.catalogQueueMedia(video.type, video.contentId, video.videoId,
             video.title, video.season, video.episode, video.episodeName, video.tvdb)
         if (routing?.connected == true && media != null && operation in setOf(VideoAction.Play, VideoAction.Restart, VideoAction.Manual)) {
             val action = com.nuvio.tv.core.playbackqueue.QueueAction(media, video.playMode ?: com.nuvio.tv.core.playbackqueue.QueueMode.ITEM,
                 includeWatched = video.includeWatched, fromBeginning = operation == VideoAction.Restart, chooseSource = operation == VideoAction.Manual)
             routing.vod(action) { playOnPhone(action) }
-        } else openVideoLocal(video, operation)
+        } else openVideoLocal(video, operation, userOpenedPicker)
     }
+    val openVideo: (MobileVideo, VideoAction) -> Unit = { video, action -> routeVideo(video, action, userOpenedPicker = true) }
     val openPartyTitle: (com.nuvio.tv.core.party.PartyMedia) -> Unit = { media ->
         if (nav.currentDestination?.route == Screen.Player.route) nav.popBackStack()
-        openVideo(MobileVideo(profile, media.type, media.metaId, media.videoId ?: media.metaId, media.title, media.season,
-            media.episode, media.episodeTitle, poster = media.poster), VideoAction.Play)
+        routeVideo(MobileVideo(profile, media.type, media.metaId, media.videoId ?: media.metaId, media.title, media.season,
+            media.episode, media.episodeTitle, poster = media.poster), VideoAction.Play, userOpenedPicker = false)
     }
     LaunchedEffect(catalog.external, profile) {
         catalog.external.autoPlayNext.collect { next ->
@@ -217,7 +218,7 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                 val video = MobileVideo(profile, next.contentType, next.contentId, next.nextVideoId, next.contentName,
                     next.nextSeason, next.nextEpisode, tvdb = next.tvdbContextJson, poster = next.poster)
                 if (nav.currentDestination?.route?.startsWith("stream/") == true) nav.popBackStack()
-                openVideo(video, VideoAction.Play)
+                routeVideo(video, VideoAction.Play, userOpenedPicker = false)
             }
         }
     }
@@ -282,7 +283,8 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                 args.getString("guideNumber").orEmpty(), args.getString("guideSubtitle").orEmpty(), catalog.downloads)
         }
         composable(Screen.Stream.route + "&operation={operation}",
-            arguments = listOf(navArgument("autoSelectStream") { type = NavType.BoolType; defaultValue = false })) { entry ->
+            arguments = listOf(navArgument("userOpenedPicker") { type = NavType.BoolType; defaultValue = false },
+                navArgument("autoSelectStream") { type = NavType.BoolType; defaultValue = false })) { entry ->
             val args = requireNotNull(entry.arguments)
             fun optional(name: String) = args.getString(name)?.takeIf { it.isNotBlank() && it != "{$name}" }
             val video = MobileVideo(profile, optional("contentType").orEmpty(), optional("contentId").orEmpty(),
@@ -297,6 +299,13 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             androidx.activity.compose.BackHandler(onBack = leave)
             MobileSourceDestination(video, catalog.downloads, download = optional("operation") == VideoAction.Download.name,
                 manual = optional("operation") == VideoAction.Manual.name || optional("manualSelection").toBoolean(),
+                onLinkedDetails = if (args.getBoolean("userOpenedPicker")) { target ->
+                    if (nav.currentBackStackEntry == entry) {
+                        nav.navigate(Screen.Detail.createRoute(target.id, target.type) + "&operation=Details") {
+                            popUpTo(entry.destination.id) { inclusive = true }
+                        }
+                    }
+                } else null,
                 fromBeginning = optional("startFromBeginning") == "true", back = leave, play = { route ->
                 nav.navigate(route + ticket?.let { "&queueTicket=" + it }.orEmpty()) { popUpTo(entry.destination.id) { inclusive = true } }
             })

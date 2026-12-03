@@ -1266,7 +1266,6 @@
     <string name="subtitle_dialog_title">வசனங்கள்</string>
     <string name="subtitle_no_builtin">உட்பொதிக்கப்பட்ட வசனங்கள் இல்லை</string>
     <string name="subtitle_loading_addon">ஆடான்களிலிருந்து வசனங்கள் ஏற்றப்படுகிறது\u2026</string>
-    <string name="subtitle_no_addon">ஆடான் வசனங்கள் இல்லை</string>
     <string name="subtitle_text_color">உரை நிறம்</string>
     <string name="subtitle_outline_color">வெளிக்கோடு நிறம்</string>
     <string name="subtitle_reset_defaults">இயல்புநிலைக்கு மீட்டமை</string>
@@ -2392,4 +2391,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq இப்போது Trakt, Simkl மற்றும் MDBList சேவைகளுக்குத் தனது சொந்த இணைப்புகளைப் பயன்படுத்துகிறது. இவற்றைப் பயன்படுத்தினால், பார்வை வரலாறு தொடர்ந்து ஒத்திசைய அமைப்புகளைத் திறந்து நீங்கள் பயன்படுத்தும் ஒவ்வொரு சேவையிலும் மீண்டும் உள்நுழையவும்.</string>
     <string name="episodes_watch_history">பார்த்த வரலாறு</string>
     <string name="episodes_partial_watch_sync_pending">இந்தச் சாதனத்திலிருந்து பார்த்த இடம் அகற்றப்பட்டது. ஒத்திசைவு நிலுவையில் உள்ளது.</string>
+    <string name="subtitle_no_subtitles_found">வசன வரிகள் எதுவும் கிடைக்கவில்லை</string>
+    <string name="sub_show_only_preferred_languages_needs_language">முதலில் வசன வரிகளுக்கான விருப்ப மொழி அல்லது இரண்டாவது மொழியைத் தேர்ந்தெடுக்கவும்</string>
 </resources>

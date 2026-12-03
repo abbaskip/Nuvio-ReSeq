@@ -1966,7 +1966,6 @@
     <string name="subtitle_dialog_title">Altyazılar</string>
     <string name="subtitle_no_builtin">Dosyaya gömülü altyazı yok</string>
     <string name="subtitle_loading_addon">Altyazılar eklentilerden yükleniyor\u2026</string>
-    <string name="subtitle_no_addon">Eklentiler aracılığıyla altyazı bulunamadı</string>
     <string name="subtitle_text_color">Metin Rengi</string>
     <string name="subtitle_outline_color">Dış Çizgi Rengi</string>
     <string name="subtitle_reset_defaults">Varsayılanlara Sıfırla</string>
@@ -3580,4 +3579,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq artık Trakt, Simkl ve MDBList için kendi bağlantılarını kullanıyor. Bu hizmetlerden birini kullanıyorsanız izleme geçmişinizin eşitlenmeye devam etmesi için ayarları açıp kullandığınız her hizmette yeniden oturum açın.</string>
     <string name="episodes_watch_history">İzleme geçmişi</string>
     <string name="episodes_partial_watch_sync_pending">İzleme ilerlemesi bu cihazdan kaldırıldı. Eşitleme bekleniyor.</string>
+    <string name="subtitle_no_subtitles_found">Altyazı bulunamadı</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Önce tercih edilen veya ikinci altyazı dilini seçin</string>
 </resources>

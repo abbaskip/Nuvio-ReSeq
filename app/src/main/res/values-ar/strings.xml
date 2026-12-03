@@ -1500,7 +1500,6 @@
     <string name="subtitle_dialog_title">الترجمات</string>
     <string name="subtitle_no_builtin">لا توجد ترجمات مدمجة متاحة</string>
     <string name="subtitle_loading_addon">جارٍ تحميل الترجمات من الإضافات\u2026</string>
-    <string name="subtitle_no_addon">لا توجد ترجمات متاحة من الإضافات</string>
     <string name="subtitle_text_color">لون النص</string>
     <string name="subtitle_outline_color">لون الإطار</string>
     <string name="subtitle_reset_defaults">استعادة الافتراضيات</string>
@@ -3617,4 +3616,6 @@
     <string name="rc6_tracker_registration_notice">يستخدم ReSeq الآن اتصالاته الخاصة بخدمات Trakt وSimkl وMDBList. إذا كنت تستخدم أيًا منها، فافتح الإعدادات وسجّل الدخول إلى كل خدمة تستخدمها مرة أخرى لمواصلة مزامنة سجل المشاهدة.</string>
     <string name="episodes_watch_history">سجل المشاهدة</string>
     <string name="episodes_partial_watch_sync_pending">أُزيل تقدّم المشاهدة من هذا الجهاز. المزامنة معلّقة.</string>
+    <string name="subtitle_no_subtitles_found">لم يتم العثور على ترجمات</string>
+    <string name="sub_show_only_preferred_languages_needs_language">اختر أولاً لغة الترجمة المفضلة أو اللغة الثانوية</string>
 </resources>

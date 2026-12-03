@@ -1748,7 +1748,6 @@
     <string name="subtitle_dialog_title">Ondertiteling</string>
     <string name="subtitle_no_builtin">Geen ingebouwde ondertitels beschikbaar</string>
     <string name="subtitle_loading_addon">Ondertitels laden van add-ons\u2026</string>
-    <string name="subtitle_no_addon">Geen ondertitels van add-ons beschikbaar</string>
     <string name="subtitle_text_color">Tekstkleur</string>
     <string name="subtitle_outline_color">Randkleur</string>
     <string name="subtitle_reset_defaults">Standaardwaarden herstellen</string>
@@ -3540,4 +3539,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq gebruikt nu eigen verbindingen met Trakt, Simkl en MDBList. Gebruik je een van deze diensten? Open de instellingen en meld je opnieuw aan bij elke dienst die je gebruikt om je kijkgeschiedenis te blijven synchroniseren.</string>
     <string name="episodes_watch_history">Kijkgeschiedenis</string>
     <string name="episodes_partial_watch_sync_pending">De kijkvoortgang is van dit apparaat verwijderd. Wachten op synchronisatie.</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Kies eerst een voorkeurstaal of secundaire voorkeurstaal voor ondertitels</string>
+    <string name="subtitle_no_subtitles_found">Geen ondertitels gevonden</string>
 </resources>

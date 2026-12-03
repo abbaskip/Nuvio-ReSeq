@@ -1424,7 +1424,6 @@
     <string name="subtitle_dialog_title">Subtitle</string>
     <string name="subtitle_no_builtin">Tidak ada subtitle bawaan tersedia</string>
     <string name="subtitle_loading_addon">Memuat subtitle dari addon\u2026</string>
-    <string name="subtitle_no_addon">Tidak ada subtitle addon tersedia</string>
     <string name="subtitle_text_color">Warna Teks</string>
     <string name="subtitle_outline_color">Warna Garis Tepi</string>
     <string name="subtitle_reset_defaults">Setelan Bawaan</string>
@@ -3570,4 +3569,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq kini menggunakan koneksi sendiri ke Trakt, Simkl, dan MDBList. Jika Anda menggunakan layanan ini, buka Setelan dan masuk kembali ke setiap layanan yang Anda gunakan agar riwayat tontonan tetap tersinkron.</string>
     <string name="episodes_watch_history">Riwayat tontonan</string>
     <string name="episodes_partial_watch_sync_pending">Progres tontonan telah dihapus dari perangkat ini. Menunggu sinkronisasi.</string>
+    <string name="subtitle_no_subtitles_found">Subtitle tidak ditemukan</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Pilih bahasa subtitle utama atau kedua terlebih dahulu</string>
 </resources>

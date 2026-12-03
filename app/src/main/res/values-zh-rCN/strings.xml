@@ -1829,7 +1829,6 @@
     <string name="subtitle_dialog_title">字幕</string>
     <string name="subtitle_no_builtin">没有可用的内置字幕</string>
     <string name="subtitle_loading_addon">正在从扩展加载字幕…</string>
-    <string name="subtitle_no_addon">没有可用的扩展字幕</string>
     <string name="subtitle_text_color">文字颜色</string>
     <string name="subtitle_outline_color">外框颜色</string>
     <string name="subtitle_reset_defaults">重置为默认</string>
@@ -3361,4 +3360,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq 现已使用自己的应用身份连接 Trakt、Simkl 和 MDBList。如果你使用其中任何一项服务，请打开设置并重新登录相应服务，以继续同步观看记录。</string>
     <string name="episodes_watch_history">观看历史</string>
     <string name="episodes_partial_watch_sync_pending">已从此设备移除未看完的播放进度，等待同步。</string>
+    <string name="subtitle_no_subtitles_found">未找到字幕</string>
+    <string name="sub_show_only_preferred_languages_needs_language">请先选择首选或备选字幕语言</string>
 </resources>

@@ -1830,7 +1830,6 @@
     <string name="subtitle_dialog_title">সাবটাইটেল</string>
     <string name="subtitle_no_builtin">কোনো বিল্ট-ইন সাবটাইটেল উপলব্ধ নেই</string>
     <string name="subtitle_loading_addon">অ্যাডন থেকে সাবটাইটেল লোড করা হচ্ছে…</string>
-    <string name="subtitle_no_addon">কোনো অ্যাডন সাবটাইটেল উপলব্ধ নেই</string>
     <string name="subtitle_text_color">টেক্সট কালার</string>
     <string name="subtitle_outline_color">আউটলাইনের রঙ</string>
     <string name="subtitle_reset_defaults">ডিফল্ট রিসেট করুন</string>
@@ -3349,4 +3348,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq এখন Trakt, Simkl ও MDBList-এর জন্য নিজস্ব সংযোগ ব্যবহার করে। এগুলির কোনোটি ব্যবহার করলে সেটিংস খুলে প্রতিটিতে আবার সাইন ইন করুন, যাতে আপনার দেখার ইতিহাস সিঙ্ক হতে থাকে।</string>
     <string name="episodes_watch_history">দেখার ইতিহাস</string>
     <string name="episodes_partial_watch_sync_pending">এই ডিভাইস থেকে আংশিক দেখার অগ্রগতি সরানো হয়েছে। সিঙ্ক হওয়া বাকি আছে।</string>
+    <string name="subtitle_no_subtitles_found">কোনো সাবটাইটেল পাওয়া যায়নি</string>
+    <string name="sub_show_only_preferred_languages_needs_language">আগে সাবটাইটেলের পছন্দের বা দ্বিতীয় ভাষা বেছে নিন</string>
 </resources>

@@ -722,7 +722,6 @@
     <string name="subtitle_dialog_title">Subtitrai</string>
     <string name="subtitle_no_builtin">Integruotų subtitrų nėra</string>
     <string name="subtitle_loading_addon">Įkeliami subtitrai iš priedų…</string>
-    <string name="subtitle_no_addon">Priedų subtitrų nėra</string>
     <string name="subtitle_text_color">Teksto spalva</string>
     <string name="subtitle_outline_color">Kontūro spalva</string>
     <string name="subtitle_reset_defaults">Atkurti numatytuosius</string>
@@ -3466,4 +3465,6 @@
     <string name="rc6_tracker_registration_notice">Dabar „ReSeq“ naudoja savo ryšius su „Trakt“, „Simkl“ ir „MDBList“. Jei naudojatės šiomis paslaugomis, atverkite nustatymus ir iš naujo prisijunkite prie kiekvienos naudojamos paslaugos, kad žiūrėjimo istorija ir toliau būtų sinchronizuojama.</string>
     <string name="episodes_watch_history">Peržiūrų istorija</string>
     <string name="episodes_partial_watch_sync_pending">Žiūrėjimo eiga pašalinta iš šio įrenginio. Laukiama sinchronizavimo.</string>
+    <string name="subtitle_no_subtitles_found">Subtitrų nerasta</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Pirmiausia pasirinkite pageidaujamą arba antrąją subtitrų kalbą</string>
 </resources>

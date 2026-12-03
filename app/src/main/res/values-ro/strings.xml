@@ -575,7 +575,6 @@
     <string name="subtitle_dialog_title">Subtitrări</string>
     <string name="subtitle_no_builtin">Nu există subtitrări încorporate</string>
     <string name="subtitle_loading_addon">Se încarcă subtitrările din addon-uri\u2026</string>
-    <string name="subtitle_no_addon">Nu există subtitrări din addon-uri</string>
     <string name="subtitle_text_color">Culoare text</string>
     <string name="subtitle_outline_color">Culoare contur</string>
     <string name="subtitle_reset_defaults">Resetează valorile implicite</string>
@@ -3444,4 +3443,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq folosește acum conexiuni proprii la Trakt, Simkl și MDBList. Dacă folosești aceste servicii, deschide setările și conectează-te din nou la fiecare serviciu folosit pentru a continua sincronizarea istoricului de vizionare.</string>
     <string name="episodes_watch_history">Istoric de vizionare</string>
     <string name="episodes_partial_watch_sync_pending">Progresul vizionării a fost șters de pe acest dispozitiv. Sincronizarea este în așteptare.</string>
+    <string name="subtitle_no_subtitles_found">Nu s-au găsit subtitrări</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Alege mai întâi limba preferată sau secundară pentru subtitrări</string>
 </resources>

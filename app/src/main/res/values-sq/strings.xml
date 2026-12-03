@@ -1611,7 +1611,6 @@
     <string name="subtitle_dialog_title">Titrat</string>
     <string name="subtitle_no_builtin">Nuk ka titra të integruar të disponueshëm</string>
     <string name="subtitle_loading_addon">Duke ngarkuar titrat nga shtesat\u2026</string>
-    <string name="subtitle_no_addon">Nuk ka titra të disponueshëm nga shtesat</string>
     <string name="subtitle_text_color">Ngjyra e tekstit</string>
     <string name="subtitle_outline_color">Ngjyra e konturit</string>
     <string name="subtitle_reset_defaults">Rivendos parazgjedhjet</string>
@@ -3024,4 +3023,6 @@
     <string name="rc6_tracker_registration_notice">ReSeq tani përdor lidhjet e veta me Trakt, Simkl dhe MDBList. Nëse përdorni ndonjërin prej këtyre shërbimeve, hapni cilësimet dhe hyni përsëri në secilin që përdorni për të vazhduar sinkronizimin e historikut të shikimit.</string>
     <string name="episodes_watch_history">Historiku i shikimit</string>
     <string name="episodes_partial_watch_sync_pending">Ecuria e shikimit u hoq nga kjo pajisje. Në pritje të sinkronizimit.</string>
+    <string name="subtitle_no_subtitles_found">Nuk u gjetën titra</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Zgjidh fillimisht gjuhën e preferuar ose dytësore të titrave</string>
 </resources>

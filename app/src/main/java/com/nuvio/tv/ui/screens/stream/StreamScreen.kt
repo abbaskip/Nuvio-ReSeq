@@ -132,6 +132,7 @@ fun StreamScreen(
     restoreSourceSelection: Boolean = false,
     onSourceSelectionRestoreHandled: () -> Unit = {},
     onBackPress: () -> Unit,
+    onLinkedDetails: ((com.nuvio.tv.domain.deeplink.AppDeepLink.Meta) -> Unit)? = null,
     onExternalPlayerLaunched: (() -> Unit)? = null,
     onStreamSelected: (StreamPlaybackInfo) -> Unit,
     onAutoPlayResolved: (StreamPlaybackInfo) -> Unit
@@ -171,6 +172,9 @@ fun StreamScreen(
     val streamHazeState = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) HazeState() else null
     }
+
+    PickerDetailsEffect(uiState, hasExtraResult = sharedStream != null,
+        open = onLinkedDetails.takeUnless { restoreSourceSelection || pendingRestoreOnResume || restoreFocusedStream })
 
     LaunchedEffect(restoreSourceSelection) {
         if (restoreSourceSelection) {

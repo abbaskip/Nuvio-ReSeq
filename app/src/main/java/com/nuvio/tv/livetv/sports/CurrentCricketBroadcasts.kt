@@ -59,6 +59,7 @@ internal class CurrentCricketBroadcasts(known: List<SportsEvent>, private val no
         for (air in airings) {
             val fixture = confirmed[air.id] ?: scheduled[air.id] ?: continue
             val current = matches[fixture.id].orEmpty()
+            if (current.any { it.mapped }) { linked[air.id] = fixture; continue }
             // One grouped EPG card can contain simultaneous broadcasts of different Tests.
             // A detail-card match on one channel alone cannot assign the other channels to it.
             if (scheduled[air.id]?.id != fixture.id && !air.guideHits.all { (key, p) ->

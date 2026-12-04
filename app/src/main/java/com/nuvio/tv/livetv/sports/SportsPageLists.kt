@@ -6,15 +6,25 @@ internal data class SportsPageFilters(
     val settings: SportsSettings,
     val follows: SportsFollows,
     val active: Set<String>,
-    val followedSports: List<Sport>
+    val followedSports: List<Sport>,
+    val localSports: List<Sport> = emptyList(),
+    val hasMappingSource: Boolean = false
 ) {
+    fun showLocals(saved: String?) = hasMappingSource && (localSports.isNotEmpty() || saved?.startsWith(CHIP_LOCALS) == true)
+
     fun chip(saved: String?): String {
-        val default = if (follows.isEmpty) CHIP_ALL else CHIP_MINE
+        val default = defaultSportsChip(follows)
         if (saved == null || saved == CHIP_LIVE || saved.startsWith(CHIP_LEAGUE)) return default
+        if (saved.startsWith(CHIP_LOCALS) && !hasMappingSource) return default
         if (saved.startsWith(CHIP_SPORT) && followedSports.none { CHIP_SPORT + it.name == saved }) return default
         return if (Sport.entries.any { it.name == saved }) default else saved
     }
 }
+
+private fun defaultSportsChip(follows: SportsFollows) = if (follows.isEmpty) CHIP_ALL else CHIP_MINE
+
+internal fun SportsPageFilters?.displayChip(saved: String?, follows: SportsFollows): String =
+    this?.chip(saved) ?: saved?.takeUnless { it.startsWith(CHIP_LOCALS) } ?: defaultSportsChip(follows)
 
 /** The displayed game state depends on the event feeds and clock, never on channel-match progress. */
 internal class SportsDisplayFeed(rawEvents: List<SportsEvent>, rawKnown: List<SportsEvent>, val now: Long) {
@@ -50,6 +60,8 @@ internal class SportsPageLists(
     val playing: SportsEvent?,
     val playingKey: String?
 ) {
+    val localSports get() = filters.localSports
+
     companion object {
         fun build(request: SportsPageRequest, filters: SportsPageFilters,
             feed: SportsDisplayFeed, rawMatches: Map<String, List<ChannelMatch>>,
@@ -65,7 +77,9 @@ internal class SportsPageLists(
             val fixtures = feed.scheduledBetween(start, end)
                 .filter { it.leagueId in active || mine(it) }
             val dayEvents = SportsEventListings.onMyChannels(fixtures, matches, settings.onlyOnMyChannels && hasChannels, matched, now, mine)
-            val shown = if (chip == CHIP_TV_NOW) SportsCurrentGuide.withFixtures(SportsEventListings.tvNow(events, now),
+            val shown = if (chip.startsWith(CHIP_LOCALS)) dayEvents.filter { ev ->
+                ev.leagueId !in settings.hiddenLeagues && ev.localRegion != null && (chip == CHIP_LOCALS || chip == CHIP_LOCAL_SPORT + (SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER).name)
+            } else if (chip == CHIP_TV_NOW) SportsCurrentGuide.withFixtures(SportsEventListings.tvNow(events, now),
                 SportsCurrentGuide.fixtures(events).filter { it.leagueId in active }, matches, now).filter { it.leagueId in active }
                 else dayEvents
             val sport = sports.firstOrNull { CHIP_SPORT + it.name == chip }

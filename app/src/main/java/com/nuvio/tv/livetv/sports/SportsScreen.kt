@@ -137,6 +137,8 @@ object SportsLaunch {
 internal const val CHIP_MINE = "mine"
 internal const val CHIP_LIVE = "live"
 internal const val CHIP_TV_NOW = "tv_now"
+internal const val CHIP_LOCALS = "locals"
+internal const val CHIP_LOCAL_SPORT = "locals:"
 internal const val CHIP_ALL = "all"
 /** A league from the top bar: "lg:" + its id. */
 internal const val CHIP_LEAGUE = "lg:"
@@ -201,6 +203,7 @@ fun SportsScreen(
         it.filters.follows == follows && it.filters.settings == settings }
     val events = page?.events.orEmpty()
     val calendarFixture = remember(viewModel, initialEventId) { initialEventId?.let(viewModel::calendarFixture) }
+        ?.takeIf { it.source != EventSource.MAPPED || projection?.filters?.hasMappingSource == true }
     val hubMatches = projection?.matches.orEmpty()
     val matches = if (calendarFixture != null && calendarFixture.guideHits.isNotEmpty() && openId == calendarFixture.id) {
         val verified by remember(viewModel, calendarFixture) { viewModel.repo.calendarChannels(calendarFixture) }
@@ -636,7 +639,7 @@ private fun SportsHub(
     }
     LaunchedEffect(day) { showPickedDay() }
     fun dayTabReq(offset: Int) = dayTabReqs.getOrPut(offset) { FocusRequester() }
-    val effectiveChip = pageFilters?.chip(chip) ?: chip ?: if (follows.isEmpty) CHIP_ALL else CHIP_MINE
+    val effectiveChip = pageFilters.displayChip(chip, follows)
     val rowsSport: Sport? = effectiveChip.takeIf { it.startsWith(CHIP_SPORT) }?.let { c -> followedSports.firstOrNull { CHIP_SPORT + it.name == c } }
     val rowsPage = effectiveChip == CHIP_MINE || rowsSport != null
     val leagueView = effectiveChip.takeIf { it.startsWith(CHIP_LEAGUE) }?.removePrefix(CHIP_LEAGUE)
@@ -658,7 +661,7 @@ private fun SportsHub(
     val dayEvents = page?.dayEvents.orEmpty()
     val shown = page?.shown.orEmpty()
     val liveCount = page?.liveCount ?: 0
-    val allEvents = effectiveChip == CHIP_ALL
+    val allEvents = effectiveChip == CHIP_ALL || effectiveChip.startsWith(CHIP_LOCALS)
     val columns = if (videoOn || allEvents) 1 else 2
     var focusedEventId by remember(day, effectiveChip) { mutableStateOf<String?>(null) }
     val highlighted = if (allEvents) shown.firstOrNull { it.id == focusedEventId }
@@ -786,6 +789,17 @@ private fun SportsHub(
                     "▦", if (liveCount > 0) "All Events · $liveCount live" else "All Events",
                     effectiveChip == CHIP_ALL, upTo, withLabel = true
                 ) { pickChip(CHIP_ALL) }
+            }
+            if (pageFilters?.showLocals(effectiveChip) == true) {
+                item(key = CHIP_LOCALS) {
+                    FilterIcon("⌂", "Locals", effectiveChip == CHIP_LOCALS, upTo, withLabel = true) { pickChip(CHIP_LOCALS) }
+                }
+                val localChoices = if (rowsSport != null) listOf(rowsSport).filter { it in page?.localSports.orEmpty() }
+                    else if (effectiveChip.startsWith(CHIP_LOCALS)) page?.localSports.orEmpty() else emptyList()
+                items(localChoices, key = { CHIP_LOCAL_SPORT + it.name }) { sport ->
+                    val key = CHIP_LOCAL_SPORT + sport.name
+                    FilterIcon(sport.icon, sport.label + " Locals", effectiveChip == key, upTo, withLabel = true) { pickChip(key) }
+                }
             }
             item(key = CHIP_TV_NOW) {
                 FilterIcon("▣", "TV Now", effectiveChip == CHIP_TV_NOW, upTo, withLabel = true) { pickChip(CHIP_TV_NOW) }
@@ -1161,6 +1175,7 @@ private fun EmptyDay(chip: String, loading: Boolean, anyToday: Boolean, followsE
         LiveText(
             when {
                 loading && !anyToday -> "Getting today's games…"
+                chip.startsWith(CHIP_LOCALS) -> "No local events for this selection."
                 chip == CHIP_MINE && followsEmpty -> "You're not following any teams yet."
                 chip == CHIP_MINE -> "Nothing from your teams on this day."
                 chip == CHIP_TV_NOW -> "No sports are airing on your TV guide right now."

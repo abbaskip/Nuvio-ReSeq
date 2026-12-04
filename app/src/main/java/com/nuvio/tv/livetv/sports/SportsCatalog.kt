@@ -290,7 +290,9 @@ object SportsCatalog {
     )
 
     private val byId by lazy { (leagues + SportsProviderCoverage.leagues).associateBy { it.id } }
-    fun league(id: String): League? = byId[id] ?: extraById[id] ?: SportsTaxonomy.leagueById[id]
+    fun league(id: String): League? = league(id, extraById)
+    internal fun scheduleLeague(id: String): League? = league(id, scheduleById)
+    private fun league(id: String, extra: Map<String, League>): League? = byId[id] ?: extra[id] ?: SportsTaxonomy.leagueById[id]
         ?: if (id.startsWith("taxonomy/legacy/")) SportsTaxonomy.wholeSportLeagues.firstOrNull { it.id == id } else null
 
     /**
@@ -302,9 +304,24 @@ object SportsCatalog {
     val extra: List<League> get() = _extra.value
     @Volatile private var extraById: Map<String, League> = emptyMap()
 
-    fun setExtra(list: List<League>) {
-        extraById = list.associateBy { it.id }
-        _extra.value = list
+    private var mappingLeagues = emptyList<League>()
+    @Volatile private var scheduleById = emptyMap<String, League>()
+
+    @Synchronized fun setExtra(list: List<League>) {
+        scheduleById = list.associateBy { it.id }
+        updateExtra()
+    }
+
+    @Synchronized internal fun setMappingLeagues(list: List<League>) {
+        if (mappingLeagues == list) return
+        mappingLeagues = list
+        updateExtra()
+    }
+
+    private fun updateExtra() {
+        val combined = (scheduleById.values + mappingLeagues).distinctBy { it.id }
+        extraById = combined.associateBy { it.id }
+        _extra.value = combined
     }
 
     /** Every league, built in and from the data. */

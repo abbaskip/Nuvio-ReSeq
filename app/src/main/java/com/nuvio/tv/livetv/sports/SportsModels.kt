@@ -120,7 +120,7 @@ enum class GameState { PRE, LIVE, POST, OFF }
 /** One line of a race result or leaderboard: "1", "Kyle Larson", "-12" (golf) or null. */
 data class Standing(val pos: String, val name: String, val detail: String?)
 
-enum class EventSource { ESPN, GUIDE, FIXTURES, THESPORTSDB, CRICKET_AUSTRALIA, VERIFIED_SCHEDULE }
+enum class EventSource { ESPN, GUIDE, FIXTURES, THESPORTSDB, CRICKET_AUSTRALIA, VERIFIED_SCHEDULE, MAPPED }
 
 @com.squareup.moshi.JsonClass(generateAdapter = true)
 data class SportsBroadcast(val name: String, val country: String?)
@@ -166,7 +166,8 @@ data class SportsEvent(
     val venue: String? = null,
     val toss: String? = null,
     val caFixtureId: Int? = null,
-    val scheduleUrl: String? = null
+    val scheduleUrl: String? = null,
+    val localRegion: String? = null
 ) {
     // A guide's transmission time does not establish the original match's live status.
     val isReplay: Boolean by lazy {
@@ -206,7 +207,8 @@ data class ChannelMatch(
     val how: String,
     val program: EpgProgram?,
     val quality: String?,
-    val catchup: Boolean
+    val catchup: Boolean,
+    val mapped: Boolean = false
 ) {
     val sure: Boolean get() = score >= 80
 }

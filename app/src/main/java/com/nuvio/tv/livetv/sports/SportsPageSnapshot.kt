@@ -72,6 +72,7 @@ internal object SportsPageSnapshot {
                                 require(count++ < MAX_EVENTS)
                                 val item = requireNotNull(adapter.fromJson(reader))
                                 require(item.matches.size <= MAX_MATCHES && item.event.hits.size <= MAX_MATCHES)
+                                if (item.event.source == EventSource.MAPPED.name) continue
                                 display(item.event.event(), item.observedAt, now)?.let { event ->
                                     val shown = SportsSnapshotEvent.from(event)
                                     items += item.copy(event = shown.copy(league = shown.league ?: item.event.league))
@@ -97,7 +98,7 @@ internal object SportsPageSnapshot {
         val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val start = today.atStartOfDay(zone).toInstant().toEpochMilli()
         val end = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        val selected = events.asSequence().filter { it.startMs < to && (it.endMs ?: it.startMs) >= from }
+        val selected = events.asSequence().filter { it.source != EventSource.MAPPED && it.startMs < to && (it.endMs ?: it.startMs) >= from }
             // First paint should include today's results even with a full week of future fixtures.
             .sortedWith(compareBy<SportsEvent> { it.startMs >= end || (it.endMs ?: it.startMs) < start }
                 .thenBy { !followed(it) }.thenBy { kotlin.math.abs(it.startMs - now) }.thenBy { it.id })
@@ -112,7 +113,7 @@ internal object SportsPageSnapshot {
                     context.ensureActive()
                     if (index > 0) writer.write(",")
                     val item = SportsSnapshotItem(SportsSnapshotEvent.from(event), event.updatedAt ?: savedAt,
-                        matches[event.id].orEmpty().take(MAX_MATCHES).map(SportsSnapshotMatch::from))
+                        matches[event.id].orEmpty().asSequence().filterNot { it.mapped }.take(MAX_MATCHES).map(SportsSnapshotMatch::from).toList())
                     writer.write(adapter.toJson(item))
                     writer.flush()
                     require(temp.length() <= MAX_BYTES)
@@ -196,6 +197,6 @@ internal data class SportsSnapshotEvent(val id: String, val leagueId: String, va
             if (e.awaitingUpdate) "Live score pending" else e.status?.take(200), e.away?.let(SportsSnapshotSide::from),
             e.home?.let(SportsSnapshotSide::from), e.source.name, e.espnId, e.broadcasts.take(16), e.note?.take(200),
             e.word, e.updatedAt, e.awaitingUpdate, e.guideHits.take(SportsPageSnapshot.MAX_MATCHES).map { (key, p) -> SportsSnapshotHit(key, SportsSnapshotProgram.from(p)) },
-            SportsCatalog.league(e.leagueId)?.let(SportsSnapshotLeague::from), e.broadcastCoverage.take(24), e.caCompetitionId, e.venue, e.toss, e.caFixtureId)
+            SportsCatalog.scheduleLeague(e.leagueId)?.let(SportsSnapshotLeague::from), e.broadcastCoverage.take(24), e.caCompetitionId, e.venue, e.toss, e.caFixtureId)
     }
 }

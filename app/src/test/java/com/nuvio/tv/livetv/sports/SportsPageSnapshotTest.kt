@@ -31,6 +31,34 @@ class SportsPageSnapshotTest {
         assertEquals(channel, page.matches(mapOf(channel.key to channel))[future.id]!!.single().channel)
     }
 
+    @Test fun `ordinary page restore excludes imported fixtures and mapped channels`() = runBlocking {
+        val file = temporary.newFile()
+        val regular = ChannelMatch(channel, 95, "Guide", null, "HD", false)
+        val mapped = regular.copy(channel = channel.copy(key = "provider-only"), mapped = true)
+        save(file, listOf(future.copy(localRegion = "NSW"), future.copy(id = "imported", source = EventSource.MAPPED)),
+            matches = mapOf(future.id to listOf(mapped, regular)))
+        val page = requireNotNull(SportsPageSnapshot.read(file, now))
+        assertEquals(future.id, page.events.single().id)
+        assertNull(page.events.single().localRegion)
+        assertEquals(listOf(channel.key), page.items.single().matches.map { it.key })
+    }
+
+    @Test fun `independent fixtures cannot restore a league supplied only by mappings`() = runBlocking {
+        val mappedLeague = League("fixture/local", Sport.CRICKET, "Local cricket", "Local")
+        val file = temporary.newFile()
+        SportsCatalog.setMappingLeagues(listOf(mappedLeague))
+        try {
+            assertEquals(mappedLeague, SportsCatalog.league(mappedLeague.id))
+            save(file, listOf(future.copy(leagueId = mappedLeague.id)))
+        } finally {
+            SportsCatalog.setMappingLeagues(emptyList())
+        }
+        val page = requireNotNull(SportsPageSnapshot.read(file, now))
+        assertEquals(future.id, page.events.single().id)
+        assertNull(page.items.single().event.league)
+        assertNull(SportsCatalog.league(mappedLeague.id))
+    }
+
     @Test fun `scheduled fixture crossing kickoff since save becomes Updating even when saved recently`() {
         val ev = future.copy(startMs = now - 60_000)
         val shown = requireNotNull(SportsPageSnapshot.display(ev, now - 120_000, now))

@@ -17,12 +17,16 @@ class SportsFixtureCache @Inject constructor(@ApplicationContext private val con
     internal fun takeSelected(): SportsEvent? = selected.getAndSet(null)
 
     internal data class Fixtures(val events: List<SportsEvent>, val savedLeagues: Map<String, League> = emptyMap(),
-        val channels: Map<String, List<String>> = emptyMap())
+        val channels: Map<String, List<String>> = emptyMap(), val resolved: Set<String> = emptySet())
 
-    internal suspend fun read(now: Long): Fixtures {
+    internal suspend fun read(now: Long, includeMappings: Boolean): Fixtures {
         known?.value?.takeIf { it.isNotEmpty() }?.let { events ->
-            return Fixtures(events, channels = matches?.value.orEmpty().mapValues { (_, hits) ->
-                hits.filter { it.sure && !it.catchup && (it.program == null || SportsEventListings.liveCompetition(it.program)) }.map { it.channel.key }
+            val published = matches?.value.orEmpty()
+            val visible = if (includeMappings) events else events.filterNot { it.source == EventSource.MAPPED }
+            val resolved = if (includeMappings) published.filterValues { hits -> hits.any { it.mapped } }.keys else emptySet()
+            return Fixtures(visible, resolved = resolved, channels = published.mapValues { (_, hits) ->
+                hits.filter { (includeMappings || !it.mapped) && it.sure && !it.catchup &&
+                    (it.program == null || SportsEventListings.liveCompetition(it.program)) }.map { it.channel.key }
             })
         }
         val page = SportsPageSnapshot.read(File(context.cacheDir, "sports/page-snapshot.json"), now)

@@ -33,6 +33,8 @@ class SportsPageNavigationTest {
         val repository = mockk<SportsRepository>(relaxed = true) {
             every { events } returns eventFeed
             every { known } returns eventFeed
+            every { localLeagues } returns MutableStateFlow(emptyMap())
+            every { hasMappingSource } returns flowOf(false)
             every { settings } returns MutableStateFlow(SportsSettings())
             every { follows } returns MutableStateFlow(SportsFollows())
             every { matches } returns MutableStateFlow(emptyMap())

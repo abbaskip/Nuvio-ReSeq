@@ -1,0 +1,186 @@
+package com.nuvio.tv.livetv.sports
+
+import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.PlaylistSource
+import java.io.ByteArrayOutputStream
+import java.util.zip.GZIPOutputStream
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.*
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okio.Buffer
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class SportsProviderMappingsTest {
+    @get:Rule val temp = TemporaryFolder()
+    private val at = 1796357641L
+    private val baseBody = """{"schema":2,"at":$at,"hosts":{"f":"free.austreams.online","a":"ausmate.online"},"teams":{},"leagues":{"local":{"n":"Local","s":"Local","sp":"CRICKET"}},"events":[
+        {"i":"first","l":"local","lo":"NSW","s":$at,"n":"First game","c":[["f",7,98,1,$at,${at + 7200},"Events"]]},
+        {"i":"next","l":"local","s":${at + 7200},"v":0,"n":"Second game","c":[["f",7,98,1,${at + 7200},${at + 14400},"Events"]]}
+    ]}"""
+    private fun gzip(text: String) = ByteArrayOutputStream().also { out ->
+        GZIPOutputStream(out).use { it.write(text.toByteArray()) }
+    }.toByteArray()
+    private val channel = LiveChannel("source|event", "source", "Mine", "Event channel", null, null, null,
+        "events", "Events", 1, "https://free.austreams.online/live/me/test/7.ts", mapOf("User-Agent" to "my playlist"))
+
+    @Test fun metadataRequestsAreConditionalAndIsolated() = runBlocking {
+        var now = at * 1000
+        MockWebServer().use { server ->
+            val feed = SportsMappingFeed(temp.newFolder(), server.url("/sports/")) { now }
+            fun success(body: String, tag: String) = MockResponse().addHeader("ETag", tag).setBody(Buffer().write(gzip(body)))
+            server.enqueue(success(baseBody, "base-tag"))
+            server.enqueue(success("""{"at":$at,"base":$at,"dn":[7],"ev":{}}""", "live-tag"))
+            assertNotNull(feed.base())
+            assertNotNull(feed.availability())
+            feed.base()
+            feed.availability()
+            assertEquals(2, server.requestCount)
+            now += 11 * 60_000
+            server.enqueue(MockResponse().setResponseCode(304))
+            server.enqueue(MockResponse().setResponseCode(304))
+            assertNotNull(feed.base())
+            assertNotNull(feed.availability())
+            for (i in 0..3) {
+                val request = server.takeRequest()
+                assertEquals(if (i % 2 == 0) "/sports/base.bin" else "/sports/live.bin", request.path)
+                assertEquals(listOf("okhttp/5.3.2"), request.headers.values("User-Agent"))
+                assertEquals(when(i) { 2 -> "base-tag"; 3 -> "live-tag"; else -> null }, request.getHeader("If-None-Match"))
+                assertTrue(request.headers.names().all { it.lowercase() in setOf("user-agent","accept-encoding","if-none-match","host","connection") })
+            }
+            server.enqueue(MockResponse().setBody("ok"))
+            com.nuvio.tv.livetv.player.LiveHttp.consume(server.url("/subscriber").toString(), channel.headers +
+                ("Authorization" to "Bearer fixture")) { check(it.isSuccessful) }
+            val subscriber = server.takeRequest()
+            assertEquals(listOf("my playlist"), subscriber.headers.values("User-Agent"))
+            assertEquals("Bearer fixture", subscriber.getHeader("Authorization"))
+        }
+    }
+
+    @Test fun onlyConfiguredProviderAndAccountCanSupplyTheChannel() {
+        val foreign = PlaylistSource("source", "Ausmate", "https://example.org/get.php?password=Austreams")
+        assertNull(MappingSource.from(foreign))
+        assertNull(MappingSource.from(foreign.copy(url="https://ausmate.online.example.org/list")))
+        val source = foreign.copy(url = "https://FREE.AUSTREAMS.ONLINE/get.php?username=me&password=test")
+        assertNull(MappingSource.from(source.copy(enabled=false)))
+        val account = requireNotNull(MappingSource.from(source))
+        assertEquals(MappingStream(FREE_HOST, 7), MappingInventory.stream(account, channel))
+        assertNull(MappingInventory.stream(account.copy(host="ausmate.online"), channel))
+        assertNull(MappingInventory.stream(account.copy(user="other"), channel))
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test fun refreshOnlySubscribesWithAnEligiblePlaylistAndCancelsOnLastRemoval() = runTest {
+        val unrelated = PlaylistSource("other", "Ausmate", "https://example.org/list?name=austreams")
+        val free = PlaylistSource("free", "Free", "https://free.austreams.online/list")
+        val primary = PlaylistSource("primary", "Primary", "", xtreamServer = "https://ausmate.online",
+            xtreamUsername = "fixture", xtreamPassword = "fixture")
+        val sources = MutableStateFlow(emptyList<PlaylistSource>())
+        val eligible = sources.map { it.any { source -> MappingSource.from(source) != null } }.distinctUntilChanged()
+        val viewing = MutableStateFlow(true)
+        val ticks = MutableStateFlow(0L)
+        var started = 0
+        var cancelled = 0
+        var clears = 0
+        backgroundScope.launch {
+            collectMappingUpdates(eligible, viewing, ticks, clear = { clears++ }) {
+                started++
+                try { awaitCancellation() } finally { cancelled++ }
+            }
+        }
+        runCurrent()
+        sources.value = listOf(unrelated, free.copy(enabled = false), primary.copy(importLive = false, importVod = true))
+        ticks.value++
+        runCurrent()
+        assertEquals(0, ticks.subscriptionCount.value)
+        assertEquals(0, started)
+        sources.value = listOf(free)
+        runCurrent()
+        sources.value = listOf(free, primary)
+        runCurrent()
+        sources.value = listOf(primary)
+        runCurrent()
+        assertEquals(1, started)
+        assertEquals(0, cancelled)
+        sources.value = listOf(unrelated)
+        runCurrent()
+        assertEquals(1, cancelled)
+        assertEquals(2, clears)
+        ticks.value++
+        runCurrent()
+        assertEquals(0, ticks.subscriptionCount.value)
+        assertEquals(1, started)
+        sources.value = listOf(primary)
+        runCurrent()
+        assertEquals(2, started)
+    }
+
+    @Test fun savedLocalFiltersFallBackEvenIfTheLastPageHadLocalSports() {
+        for (follows in listOf(SportsFollows(), SportsFollows(leagues = setOf("basketball/nba")))) {
+            val fallback = if (follows.isEmpty) CHIP_ALL else CHIP_MINE
+            val filters = SportsPageFilters(SportsSettings(), follows, emptySet(), emptyList(), listOf(Sport.CRICKET))
+            for (saved in listOf(CHIP_LOCALS, CHIP_LOCAL_SPORT + Sport.CRICKET.name)) {
+                assertEquals(fallback, null.displayChip(saved, follows))
+                assertFalse(filters.showLocals(saved))
+                assertEquals(fallback, filters.chip(saved))
+                val eligible = filters.copy(localSports = emptyList(), hasMappingSource = true)
+                assertTrue(eligible.showLocals(saved))
+                assertEquals(saved, eligible.chip(saved))
+            }
+            assertEquals(CHIP_TV_NOW, filters.chip(CHIP_TV_NOW))
+        }
+    }
+
+    @Test fun alternativesKeepLocalAccountsAndHonorAnEventSpecificBlock() {
+        val base = parseMappingBase(Json.parseToJsonElement(baseBody).jsonObject)
+        val record = base.records.getValue("next")
+        val second = channel.copy(key = "second|event", sourceId = "second", url = "https://free.austreams.online/live/other/user/7.ts")
+        val sources = mapOf("source" to MappingSource(FREE_HOST, "me", "test"), "second" to MappingSource(FREE_HOST, "other", "user"))
+        val index = MappingChannelIndex()
+        val inventory = MappingInventory(index.build(sources, listOf(channel,second)), emptyMap(), emptyMap(), SportsSettings())
+        assertEquals(setOf(channel,second), record.resolve(record.event, inventory, base, null, at * 1000).map { it.channel }.toSet())
+        val blocked = inventory.copy(settings = SportsSettings(blocked = setOf("next|" + channel.key)))
+        assertSame(second, record.resolve(record.event, blocked, base, null, at * 1000).single().channel)
+        assertEquals(listOf(second), index.build(sources - "source", listOf(channel,second)).values.single())
+    }
+
+    @Test fun localFilterUsesTheSelectedSportAndKeepsTheOriginalFixture() {
+        val event = parseMappingBase(Json.parseToJsonElement(baseBody).jsonObject).records.getValue("first").event
+            .copy(leagueId = "basketball/nba")
+        val fixtures = listOf(event, event.copy(id = "unclassified",localRegion = null))
+        val feed = SportsDisplayFeed(fixtures, fixtures, at * 1000)
+        val filters = SportsPageFilters(SportsSettings(),SportsFollows(), setOf(event.leagueId), emptyList(), listOf(Sport.BASKETBALL), hasMappingSource = true)
+        fun list(chip: String) = SportsPageLists.build(SportsPageRequest(0,chip,null),filters,feed,emptyMap(),
+            at*1000-1000, at*1000+86400000, false,true,null).shown
+        assertSame(event,list(CHIP_LOCALS).single())
+        assertSame(event,list(CHIP_LOCAL_SPORT + Sport.BASKETBALL.name).single())
+        assertTrue(list(CHIP_LOCAL_SPORT + Sport.CRICKET.name).isEmpty())
+    }
+
+    @Test fun independentBroadcastWindowsAndFreeHostAvailability() {
+        val base = parseMappingBase(Json.parseToJsonElement(baseBody).jsonObject)
+        val first = base.records.getValue("first")
+        val next = base.records.getValue("next")
+        assertEquals(listOf("first"), base.merge(emptyList()).map { it.id })
+        assertEquals("NSW", first.event.localRegion)
+        val inventory = MappingInventory(mapOf(MappingStream(FREE_HOST,7) to listOf(channel)), emptyMap(), emptyMap(), SportsSettings())
+        val now = at * 1000
+        val up = MappingAvailability(now, base.at, emptySet())
+        assertSame(channel, first.resolve(first.event, inventory, base, up, now).single().channel)
+        assertSame(channel, next.resolve(next.event, inventory, base, null, now).single().channel)
+        assertTrue(first.resolve(first.event, inventory, base, up.copy(down=setOf(7)), now).isEmpty())
+        assertTrue(first.resolve(first.event, inventory, base, up.copy(base=0), now).isEmpty())
+        assertTrue(first.resolve(first.event, inventory, base, up, now + 7200_000).isEmpty())
+        assertTrue(first.resolve(first.event, MappingInventory(emptyMap(),emptyMap(),emptyMap(), SportsSettings()), base, up, now).isEmpty())
+    }
+}

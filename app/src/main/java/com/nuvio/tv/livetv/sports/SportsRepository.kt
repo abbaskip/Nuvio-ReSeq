@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -135,6 +137,66 @@ class SportsRepository @Inject constructor(
     private val pageRestored = MutableStateFlow(false)
     private var pageSnapshotAt = 0L
 
+    private val mappingFeed by lazy { SportsMappingFeed(File(dir, "provider-metadata")) }
+    private val mappingSources = prefs.playlists.map { playlists ->
+        playlists.mapNotNull { source -> MappingSource.from(source)?.let { source.id to it } }.toMap()
+    }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
+    internal val hasMappingSource = mappingSources.map { it.isNotEmpty() }.distinctUntilChanged()
+    private val guideTick = MutableStateFlow(0L)
+    private val mappingBase = MutableStateFlow<MappingBase?>(null)
+    internal val localLeagues = MutableStateFlow<Map<String, Sport>>(emptyMap())
+    private val mappingAvailability = MutableStateFlow<MappingAvailability?>(null)
+    private val mappingBoundary = MutableStateFlow(0L)
+    @Volatile private var nextMappingBoundary = Long.MAX_VALUE
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val mappingInventory = mappingSources.flatMapLatest { sources ->
+        if (sources.isEmpty()) flowOf(null) else {
+            val index = MappingChannelIndex()
+            val inventory = channelStore.displayChannels.map { list -> index.build(sources, list) to list }
+            combine(inventory, prefs.settings, prefs.userState, settings, ParentalControls.unlocked) { inputs, live, user, sports, _ ->
+                val (raw, channels) = inputs
+                val pickedKeys = (sports.networkChannels.values + sports.leagueChannels.values + sports.teamChannels.values +
+                    sports.eventChannels.values.map { it.substringBeforeLast('|') }).toHashSet()
+                val chosen = if (pickedKeys.isEmpty()) emptyMap() else
+                    visibleSportsChannels(live, user, sports, channels.filter { it.key in pickedKeys }).associateBy { it.key }
+                val allowed = visibleSportsChannels(live, user, sports, raw.values.flatten()).mapTo(HashSet()) { it.key }
+                val mapped = raw.mapValues { (_, alternatives) -> alternatives.filter { it.key in allowed } }.filterValues { it.isNotEmpty() }
+                MappingInventory(mapped, chosen, user.channelQuality, sports)
+            }
+        }
+    }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    private fun applyMappingBase(base: MappingBase?) {
+        if (mappingBase.value === base) return
+        val locals = base?.records?.values.orEmpty().groupBy { it.event.leagueId }
+        val leagues = base?.leagues?.values.orEmpty().filter { it.id in locals }.map { league ->
+            val regions = locals.getValue(league.id).map { it.event.localRegion }
+            if (regions.all { it != null }) league.copy(regions = regions.mapTo(HashSet()) {
+                if (it in setOf("AU","ACT","NSW","NT","QLD","SA","TAS","VIC","WA","NZ")) "AU" else "OTHER"
+            }) else league
+        }
+        localLeagues.value = leagues.filter { league -> locals[league.id].orEmpty().any { it.event.localRegion != null && it.visible } }.associate { it.id to it.sport }
+        SportsCatalog.setMappingLeagues(leagues)
+        mappingBase.value = base
+    }
+
+    private suspend fun refreshMappingFeed() {
+        if (mappingSources.value.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val attempts = mappingFeed.requests.get()
+        if (mappingBase.value == null) applyMappingBase(mappingFeed.cachedBase()?.takeIf { it.fresh(now) })
+        val base = mappingFeed.base()?.takeIf { it.fresh(System.currentTimeMillis()) }
+        if (mappingSources.value.isEmpty()) return
+        applyMappingBase(base)
+        val inventory = mappingInventory.value
+        if (base != null && inventory != null && base.needsAvailability(inventory, now))
+            mappingAvailability.value = mappingFeed.availability()
+        if (mappingFeed.requests.get() != attempts) Log.i(TAG, "Sports feed: sources=${mappingSources.value.size}, mapped streams=${inventory?.channels?.size ?: 0}, records=${base?.records?.size ?: 0}, requests=${mappingFeed.requests.get()}, decodes=${mappingFeed.decodes.get()}")
+        if (now >= nextMappingBoundary) mappingBoundary.value = now
+    }
+
     /** Every game and event on the page's days (yesterday to a week ahead). */
     val events: StateFlow<List<SportsEvent>> = combine(leagueData, weekData, fixtureData, guideData, tsdbData) { l, w, f, g, t ->
         val guide = mergeWrestlingAirings(g.values.flatten())
@@ -175,6 +237,17 @@ class SportsRepository @Inject constructor(
         if (saved.isEmpty()) list else (list + saved).groupBy { it.id }.values.map { versions ->
             versions.maxBy { it.updatedAt ?: 0L }
         }
+    }
+    .combine(combine(mappingBase, settings, follows) { base, sp, mine ->
+        base?.let { catalog ->
+            val active = activeLeagues(sp, mine).mapTo(HashSet()) { it.id }
+            catalog to catalog.records.values.asSequence().filter { record ->
+                record.visible && record.event.leagueId !in sp.hiddenLeagues &&
+                    (record.event.leagueId in active || com.nuvio.tv.livetv.sports.isMine(record.event, mine))
+            }.map { it.event.id }.toHashSet()
+        }
+    }.distinctUntilChanged()) { list, selection ->
+        if (selection == null) list else selection.first.merge(list) { it.event.id in selection.second }
     }
     .combine(settings) { list, s ->
         list.filter { SportsTaxonomy.acceptsEvent(SportsCatalog.league(it.leagueId), it.title, it.subtitle, s.excludedSportsNodes) }
@@ -240,6 +313,50 @@ class SportsRepository @Inject constructor(
 
     private fun dedupeKey(ev: SportsEvent): String = ev.espnId?.let { "e:$it" } ?: ev.id
 
+    private var lastMappedIds: Set<String> = emptySet()
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val mappedChannels = mappingBase.flatMapLatest { base ->
+        if (base == null) flowOf(emptyMap()) else {
+            val fixtures = known.distinctUntilChanged { previous, current ->
+                previous.size == current.size && previous.indices.all { i -> previous[i].sameMappingInputs(current[i]) }
+            }
+            combine(fixtures, mappingInventory, mappingAvailability, mappingBoundary) { events, inventory, live, _ ->
+                if (inventory == null) return@combine emptyMap()
+                val now = System.currentTimeMillis()
+                var boundary = base.at + 2 * HOUR + 1
+                fun expire(at: Long) { if (at > now) boundary = minOf(boundary, at) }
+                expire(base.at + 30 * MINUTE + 1)
+                live?.let { expire(it.at + 10 * MINUTE + 1) }
+                val found = buildMap {
+                    for (event in events) {
+                        if (event.source == EventSource.GUIDE) continue
+                        val record = base.record(event) ?: continue
+                        expire(event.startMs)
+                        for (link in record.links) {
+                            expire(link.start)
+                            expire(record.end(link, base))
+                        }
+                        val matches = record.resolve(event, inventory, base, live, now)
+                        if (matches.isNotEmpty()) put(event.id, matches)
+                    }
+                }
+                nextMappingBoundary = boundary
+                if (found.keys != lastMappedIds) {
+                    lastMappedIds = found.keys.toSet()
+                    Log.i(TAG, "Sports feed resolved ${found.size} fixtures from ${inventory.channels.size} local stream IDs")
+                }
+                found
+            }
+        }
+    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
+    private fun SportsEvent.sameMappingInputs(other: SportsEvent) = this === other ||
+        (id == other.id && leagueId == other.leagueId && source == other.source && startMs == other.startMs &&
+            endMs == other.endMs && hasTime == other.hasTime && title == other.title && state == other.state &&
+            home?.team?.key == other.home?.team?.key && away?.team?.key == other.away?.team?.key &&
+            home?.team?.fullName == other.home?.team?.fullName && away?.team?.fullName == other.away?.team?.fullName &&
+            broadcasts == other.broadcasts)
+
     private val _matches = MutableStateFlow<Map<String, List<ChannelMatch>>>(emptyMap())
     /** Event id -> the channels showing it, best first. */
     val matches: StateFlow<Map<String, List<ChannelMatch>>> = combine(_matches, known.map { list ->
@@ -255,7 +372,7 @@ class SportsRepository @Inject constructor(
                 .filterNot { ev.id + "|" + it.channel.key in sp.blocked }, sp.bestChannelFirst, SportsMatcher.preferenceRank(sp))
         }
         local + additions
-    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    }.combine(mappedChannels) { ordinary, resolved -> if (resolved.isEmpty()) ordinary else ordinary + resolved }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     private val _loading = MutableStateFlow(true)
     val loading: StateFlow<Boolean> = _loading.asStateFlow()
@@ -304,6 +421,15 @@ class SportsRepository @Inject constructor(
     fun start() {
         if (started) return
         started = true
+        scope.launch {
+            collectMappingUpdates(hasMappingSource, channelLookupAllowed, guideTick,
+                clear = {
+                    applyMappingBase(null)
+                    mappingAvailability.value = null
+                    nextMappingBoundary = Long.MAX_VALUE
+                }, refresh = ::refreshMappingFeed)
+        }
+        scope.launch { matches.collect { rebuildLiveScores() } }
         scope.launch { discoverGuideFixtures() }
         // One bounded, user-visible restore survives a brief visit. No Sports disk work at app start.
         scope.launch {
@@ -429,12 +555,16 @@ class SportsRepository @Inject constructor(
             channelLookupAllowed.collectLatest { allowed ->
                 if (!allowed) return@collectLatest
                 val ticks = kotlinx.coroutines.flow.flow {
-                    while (true) { emit(Unit); delay(30_000) }
+                    while (true) {
+                        emit(Unit)
+                        delay(30_000)
+                        if (mappingSources.value.isNotEmpty()) guideTick.value++
+                    }
                 }
                 val changes = combine(channelStore.displayChannels, settings, follows, liveRepo.guideGeneration) { _, _, _, _ -> Unit }
                 var first = true
                 try {
-                    combine(changes, events.map { it.isEmpty() to SportsCurrentGuide.fixtureKeys(it) }.distinctUntilChanged(), ticks) { _, _, _ -> Unit }
+                    combine(changes, combine(events, mappedChannels.map { it.keys }.distinctUntilChanged()) { list, resolved -> list.isEmpty() to SportsCurrentGuide.fixtureKeys(if (resolved.isEmpty()) list else list.filterNot { it.id in resolved }) }.distinctUntilChanged(), ticks) { _, _, _ -> Unit }
                         .conflate().collect {
                             readingFirstGuide.value = first
                             sportsCatching { refreshTvNow() }.onFailure { Log.w(TAG, "Current TV sports discovery failed", it) }
@@ -484,7 +614,10 @@ class SportsRepository @Inject constructor(
 
     internal fun takeCalendarEvent(id: String): SportsEvent? {
         val event = fixtureCache.get().takeSelected()?.takeIf { it.id == id } ?: return null
-        lookedUp.update { it + ("calendar" to LeagueData(listOf(event), System.currentTimeMillis(), null)) }
+        // Imported fixtures belong to the eligible feed. The independent lookup cache outlives it.
+        if (event.source == EventSource.MAPPED) return event.takeIf { mappingSources.value.isNotEmpty() }
+        val independent = if (event.localRegion == null) event else event.copy(localRegion = null)
+        lookedUp.update { it + ("calendar" to LeagueData(listOf(independent), System.currentTimeMillis(), null)) }
         return event
     }
 
@@ -504,7 +637,7 @@ class SportsRepository @Inject constructor(
                 p, user.channelQuality[ch.key] ?: SportsMatcher.nameQuality(ch.name), false)
         }
         SportsMatcher.sortMatches(matches, sports.bestChannelFirst, SportsMatcher.preferenceRank(sports))
-    }.distinctUntilChanged().flowOn(Dispatchers.Default)
+    }.combine(mappedChannels) { guide, resolved -> resolved[event.id] ?: guide }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     /** The Sports page (or a game) is on screen: keep scores fresh. */
     fun setViewing(on: Boolean) {
@@ -1149,6 +1282,7 @@ class SportsRepository @Inject constructor(
     }
 
     suspend fun loadBroadcasts(event: SportsEvent) = withContext(Dispatchers.IO) {
+        if (hasCurrentMapping(event)) return@withContext
         var candidate = event
         if (event.source != EventSource.THESPORTSDB) {
             if (event.sides.size != 2 || !event.hasTime) return@withContext
@@ -1350,7 +1484,7 @@ class SportsRepository @Inject constructor(
         trigger.collectLatest {
             firstMatchingComplete.value = false
             // A busy scoreboard must not repeatedly cancel the guide discovery at the end of a pass.
-            combine(fixtures, matchKick.onEach { trace.observe("matchKick", it) }) { f, k -> f to k }
+            combine(fixtures, matchKick.onEach { trace.observe("matchKick", it) }, mappedChannels.map { it.keys }.distinctUntilChanged()) { f, k, _ -> f to k }
                 .debounce { if (_matches.value.isEmpty()) 0L else 1_500L }.conflate().collect {
                 if (!foreground.value && viewers.value == 0) return@collect
                 if (viewers.value == 0 && playback.state.value.channelKey == null && followedLeagueIds().isEmpty() && follows.value.reminders.isEmpty()) return@collect
@@ -1435,7 +1569,16 @@ class SportsRepository @Inject constructor(
                         val airings = guideData.value.values.asSequence().flatten().filter { it.leagueId in active &&
                             SportsTaxonomy.acceptsEvent(SportsCatalog.league(it.leagueId), it.title, it.subtitle, sp.excludedSportsNodes) }
                         if (!_loading.value) {
-                            val candidates = SportsGuideFixtures.candidates(airings, fixtures, channels, coveredHits,
+                            val resolved = mappedChannels.value
+                            val mappedByChannel = if (resolved.isEmpty()) emptyMap() else fixtures.flatMap { game ->
+                                resolved[game.id].orEmpty().map { it.channel.key to game }
+                            }.groupBy({ it.first }, { it.second })
+                            val unknownAirings = if (mappedByChannel.isEmpty()) airings else airings.filterNot { air ->
+                                air.guideHits.any { (key, _) -> mappedByChannel[key].orEmpty().any { game ->
+                                    SportsCatalog.league(game.leagueId)?.let { SportsEventIdentity.guideCoversFixture(air, game, it) } == true
+                                } }
+                            }
+                            val candidates = SportsGuideFixtures.candidates(unknownAirings, fixtures, channels, coveredHits,
                                 scheduleObservations.value.keys, now, focusedEvent.value, follows.value)
                             val results = sportsCatching { client.discover(candidates, session) }.getOrNull().orEmpty()
                             currentCoroutineContext().ensureActive()
@@ -1459,13 +1602,16 @@ class SportsRepository @Inject constructor(
                     val client = gemini.get()
                     val session = client.session()
                     if (session.second == null) return@whileAllowed
-                    val candidates = _matches.value.entries.sortedBy { if (it.key == focusedEvent.value) 0 else 1 }
+                    val resolved = mappedChannels.value
+                    val entries = _matches.value.entries
+                    val candidates = (if (resolved.isEmpty()) entries else entries.filterNot { it.key in resolved }).sortedBy { if (it.key == focusedEvent.value) 0 else 1 }
                         .flatMap { (id, matches) ->
                             val event = known.value.firstOrNull { it.id == id } ?: return@flatMap emptyList()
                             matches.filter { it.score in 40..79 && it.program != null }.map { event to it }
                         }.distinctBy { (event, match) -> GeminiGuideInput.key(GeminiGuideInput.data(event, match.program!!)) }.take(3)
                     for ((event, match) in candidates) {
                         if (!foreground.value || viewers.value == 0 || !settings.value.backgroundGeminiMatching || client.session() != session) break
+                        if (event.id in mappedChannels.value) continue
                         val programme = match.program ?: continue
                         val key = GeminiGuideInput.key(GeminiGuideInput.data(event, programme))
                         val decision = sportsCatching { client.verifyProgramme(event, programme, session) }.getOrNull() ?: continue
@@ -1505,7 +1651,8 @@ class SportsRepository @Inject constructor(
         val shift = live.epgOffsetMinutes * MINUTE
         val protectedIds = s.eventChannels.keys + s.blocked.map { it.substringBefore('|') } +
             f.reminders.map { it.eventId } + listOfNotNull(focusedEvent.value)
-        val fixtures = SportsCurrentGuide.fixtures(events.value)
+        val scheduled = SportsCurrentGuide.fixtures(events.value)
+        val fixtures = if (mappingSources.value.isEmpty()) scheduled else scheduled.filterNot { it.id in mappedChannels.value || hasCurrentMapping(it) }
         if (fixtures.isEmpty() && events.value.isEmpty() && !cacheLoaded.value) return@withContext
         var publishedFirst = false
         fun publishCandidates(visible: List<Pair<String, com.nuvio.tv.livetv.model.EpgProgram>>) {
@@ -1557,7 +1704,24 @@ class SportsRepository @Inject constructor(
     private fun guideReady(): Boolean = !com.nuvio.tv.livetv.data.BackgroundWork.guideBuilding.value || guideDb.fingerprint() != null
 
     /** Publish inexpensive local suggestions before accessing the guide or any remote service. */
-    suspend fun loadEventChannels(event: SportsEvent) = withContext(Dispatchers.Default) {
+    private fun hasCurrentMapping(event: SportsEvent): Boolean {
+        if (mappingSources.value.isEmpty()) return false
+        val inventory = mappingInventory.value ?: return false
+        val base = mappingBase.value ?: return false
+        val record = base.record(event) ?: return false
+        return record.resolve(event, inventory, base, mappingAvailability.value, System.currentTimeMillis()).isNotEmpty()
+    }
+
+    private data class OpenedResult(val inputs: List<Any?>, val until: Long)
+    private val openedResults = com.nuvio.tv.livetv.data.boundedCache<String, OpenedResult>(64)
+    private val openedGates = Array(8) { kotlinx.coroutines.sync.Mutex() }
+
+    suspend fun loadEventChannels(event: SportsEvent) = openedGates[(event.id.hashCode() and Int.MAX_VALUE) % openedGates.size].withLock {
+        searchOpenedEvent(event)
+    }
+
+    private suspend fun searchOpenedEvent(event: SportsEvent) = withContext(Dispatchers.Default) {
+        if (!sportsReplayLookup(event, System.currentTimeMillis()) && hasCurrentMapping(event)) return@withContext
         val live = prefs.settings.first()
         val user = prefs.userState.first()
         val sp = settings.value
@@ -1567,12 +1731,26 @@ class SportsRepository @Inject constructor(
         combine(channelStore.displayChannels, liveRepo.status) { channels, status ->
             channels.isNotEmpty() || status.loadedOnce
         }.first { it }
-        val channels = visibleSportsChannels(live, user, sp)
+        if (event.id in mappedChannels.value && !sportsReplayLookup(event, System.currentTimeMillis())) return@withContext
+        val now = System.currentTimeMillis()
+        val inventory = channelStore.displayChannels.value
+        val guideRevision = liveRepo.guideGeneration.value
+        val replay = sportsReplayLookup(event, now)
+        val signature = listOf(event.id, event.startMs, event.endMs, event.state, event.title, event.home?.team?.key,
+            event.away?.team?.key, event.guideHits, enriched.broadcasts, enriched.broadcastCoverage, replay, guideRevision,
+            System.identityHashCode(inventory), live.epgOffsetMinutes, live.lockAdultContent, user.hiddenChannels,
+            user.hiddenGroups, user.lockedGroups, user.channelQuality, user.epgOverrides, ParentalControls.unlocked.value,
+            sp.eventChannels[event.id], sp.blocked, sp.teamChannels, sp.leagueChannels, sp.networkChannels, sp.preferredGroups, sp.bestChannelFirst, sp.region)
+        openedResults[event.id]?.let { if (it.inputs == signature && now < it.until) return@withContext }
+        val channels = visibleSportsChannels(live, user, sp, inventory)
         fun input(guide: Boolean) = SportsMatcher.Input(listOf(enriched), channels, user.channelQuality,
             live.epgOffsetMinutes * MINUTE, sp, System.currentTimeMillis(),
             replay = sportsReplayLookup(event, System.currentTimeMillis()),
             guideAssignments = liveRepo.autoMatches.value + user.epgOverrides, includeGuide = guide)
+        fun valid() = event.id !in mappedChannels.value && channelStore.displayChannels.value === inventory &&
+            sp == settings.value && liveRepo.guideGeneration.value == guideRevision
         fun publish(result: SportsMatcher.Result, quick: Boolean = false) {
+            if (!valid()) return
             _matches.update { previous ->
                 val matches = when {
                     quick -> SportsMatcher.keepGuideMatches(previous, result.matches, setOf(event.id), input(false))
@@ -1594,15 +1772,22 @@ class SportsRepository @Inject constructor(
         // Save the quick suggestions without making the opened game wait behind a full cache write.
         val savingQuick = launch { saveMatches() }
         // The database retains its committed guide while a replacement is imported.
+        if (event.id in mappedChannels.value) return@withContext
         val detailed = withContext(com.nuvio.tv.livetv.data.BackgroundWork.reads) {
             matcher.matchOpened(input(true), checkpoint) { first ->
+                if (!valid()) return@matchOpened
                 _matches.update { previous ->
                     SportsCurrentGuide.mergeMatches(previous, emptyMap(), first.matches, sp)
                 }
                 Log.d(TAG, "Opened event: first confirmed guide batch after ${android.os.SystemClock.elapsedRealtime() - started} ms")
             }
         }
+        if (!valid()) return@withContext
         publish(detailed)
+        val completed = detailed.matches[event.id].orEmpty()
+        val retryAt = now + (if (event.startMs <= now + HOUR) 5 else 30) * MINUTE
+        val boundary = completed.mapNotNull { it.program?.stopMs?.takeIf { stop -> stop > now } }.minOrNull() ?: retryAt
+        if (guideReady() && (completed.isEmpty() || _matches.value[event.id].orEmpty().isNotEmpty())) openedResults[event.id] = OpenedResult(signature, minOf(boundary, retryAt))
         Log.d(TAG, "Opened event: channel matching complete after ${android.os.SystemClock.elapsedRealtime() - started} ms")
         savingQuick.join()
         saveMatches()
@@ -1630,7 +1815,8 @@ class SportsRepository @Inject constructor(
         val f = follows.value
         val keys = channels.associateBy { it.key }
         fun input(list: List<SportsEvent>, guide: Boolean) = SportsMatcher.Input(list, channels,
-            user.channelQuality, shift, s, now, includeGuide = guide)
+            user.channelQuality, shift, s, now, includeGuide = guide,
+            resolvedSinceStart = if (mappingSources.value.isEmpty()) null else { id -> id in mappedChannels.value })
         fun keepCurrent(matches: Map<String, List<ChannelMatch>>): Map<String, List<ChannelMatch>> {
             // A slow all-fixture pass must not overwrite newer current-programme discoveries.
             val publishAt = System.currentTimeMillis()
@@ -1650,7 +1836,8 @@ class SportsRepository @Inject constructor(
         }
         // Guide-sourced events already have a dedicated direct-airing pass below. Matching
         // them here as well retained multiple full copies of every confirmed channel list.
-        val current = events.value.filter { it.source != EventSource.GUIDE }
+        val current = events.value.filter { it.source != EventSource.GUIDE && it.id !in mappedChannels.value }
+        if (mappingBase.value != null) Log.i(TAG, "Sports mapping: resolved=${mappedChannels.value.size}, fallback=${current.size}, requests=${mappingFeed.requests.get()}, decodes=${mappingFeed.decodes.get()}")
         _matching.value = !firstMatchingComplete.value
         try {
             val quickStarted = System.currentTimeMillis()
@@ -1703,7 +1890,9 @@ class SportsRepository @Inject constructor(
                 }
                 val matchStarted = System.currentTimeMillis()
                 Log.d(TAG, "Matching ${current.size} events against ${channels.size} channels")
-                val result = matcher.matchProgressively(input(current, true), focusedEvent.value, { priority ->
+                val resolved = mappedChannels.value
+                val remaining = if (resolved.isEmpty()) current else current.filterNot { it.id in resolved }
+                val result = matcher.matchProgressively(input(remaining, true), focusedEvent.value, { priority ->
                     _matches.update { previous ->
                         keepCurrent(SportsCurrentGuide.mergeMatches(previous, emptyMap(), priority.matches, s))
                     }
@@ -1730,7 +1919,7 @@ class SportsRepository @Inject constructor(
         val evs = events.value.associateBy { it.id }
         val out = HashMap<String, SportsEvent>()
         val cards = HashMap<String, SportsEvent>()
-        for ((id, list) in _matches.value) {
+        for ((id, list) in matches.value) {
             val ev = evs[id] ?: continue
             if (ev.state != GameState.LIVE) continue
             list.filter { it.sure }.forEach { m ->

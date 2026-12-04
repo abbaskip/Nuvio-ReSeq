@@ -81,9 +81,11 @@ class SportsViewModel @Inject constructor(
         }
     }
 
-    private val pageFilters = kotlinx.coroutines.flow.combine(settings, follows) { settings, follows ->
-        SportsPageFilters(settings, follows, repo.activeLeagues(settings, follows).mapTo(mutableSetOf()) { it.id } + SportsMatcher.OTHER_ID,
-            SportsRows.followedSports(follows, SportsCatalog.sportsOrder(settings)))
+    private val pageFilters = combine(settings, follows, SportsCatalog.extraFlow, repo.localLeagues, repo.hasMappingSource) { settings, follows, _, local, eligible ->
+        val active = repo.activeLeagues(settings, follows).mapTo(mutableSetOf()) { it.id } + SportsMatcher.OTHER_ID
+        SportsPageFilters(settings, follows, active, SportsRows.followedSports(follows, SportsCatalog.sportsOrder(settings)),
+            if (eligible) local.filterKeys { it in active && it !in settings.hiddenLeagues }.values.distinct().sortedBy { it.ordinal } else emptyList(),
+            hasMappingSource = eligible)
     }
 
     /** One complete page per publication. Collection is tied to the visible Sports screen. */

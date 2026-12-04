@@ -46,6 +46,7 @@ class SportsPageRestoreTest {
         SportsPageSnapshot.write(File(cache, "sports/page-snapshot.json"), listOf(event), mapOf(event.id to listOf(match)),
             now, now - 86_400_000, now + 86_400_000) { true }
         val prefs = mockk<LiveTvPreferences>(relaxed = true) {
+            every { playlists } returns MutableStateFlow(emptyList())
             every { sportsSettingsJson } returns MutableStateFlow("{}")
             every { sportsMineJson } returns MutableStateFlow("{}")
             every { settings } returns MutableStateFlow(LiveTvSettings())

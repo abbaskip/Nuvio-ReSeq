@@ -6,6 +6,7 @@ import com.nuvio.tv.livetv.data.LiveTvChannelStore
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.sports.*
@@ -49,7 +50,9 @@ class CalendarSportsTest {
     private val raw = MutableStateFlow<String?>(null)
     private val context = RuntimeEnvironment.getApplication()
     private val cache = SportsFixtureCache(context)
+    private val configured = MutableStateFlow(emptyList<PlaylistSource>())
     private val prefs = mockk<LiveTvPreferences> {
+        every { playlists } returns configured
         every { sportsMineJson(7) } returns raw
         every { sportsSettingsJson } returns flowOf(null)
     }
@@ -90,6 +93,28 @@ class CalendarSportsTest {
         assertTrue(rows().all { it.followedTeam == null })
         raw.value = SportsFollows().toJson()
         assertTrue(rows().isEmpty())
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test fun removingLastEligiblePlaylistInvalidatesCalendarEvenWithTheOldHubSnapshot() = runTest {
+        val league = "basketball/nba"
+        val normal = fixture("regular", league, 0)
+        val imported = fixture("local", league, 3_600_000).copy(source = EventSource.MAPPED)
+        raw.value = SportsFollows(leagues = setOf(league)).toJson()
+        cache.known = MutableStateFlow(listOf(normal, imported))
+        configured.value = listOf(PlaylistSource("p", "Live", "https://ausmate.online/list"))
+        val day = today.toEpochDay()
+        val displays = mutableListOf<CalendarDisplay>()
+        backgroundScope.launch {
+            local.sports(7, zone, CalendarWindow(day, day), MutableStateFlow(day), false).toList(displays)
+        }
+        runCurrent()
+        assertEquals(setOf(normal.id, imported.id), displays.last().items.map { it.contentId }.toSet())
+        displays.clear()
+        configured.value = emptyList()
+        runCurrent()
+        assertEquals(listOf(normal.id), displays.last().items.map { it.contentId })
+        assertTrue(displays.none { page -> page.items.any { it.contentId == imported.id } })
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)

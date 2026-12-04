@@ -62,7 +62,8 @@ internal class CalendarLocalListings @Inject constructor(
     @Volatile private var lastVisibility: ChannelVisibility? = null
     private data class GuideInputs(val visible: Map<String, LiveChannel>, val shift: Int, val revision: String?)
     private data class SportsPageKey(val profile: Int, val generation: Long, val zone: ZoneId, val window: CalendarWindow,
-        val overview: Boolean, val allSports: Boolean, val follows: SportsFollows, val settings: SportsSettings, val guide: GuideInputs)
+        val overview: Boolean, val allSports: Boolean, val follows: SportsFollows, val settings: SportsSettings,
+        val guide: GuideInputs, val hasMappingSource: Boolean)
     private data class SportsPage(val key: SportsPageKey, val day: Long, val rows: List<CalendarItem>, val checkedAt: Long?)
     private val recentPages = ArrayDeque<SportsPage>()
 
@@ -100,10 +101,11 @@ internal class CalendarLocalListings @Inject constructor(
         }.distinctUntilChanged().flatMapLatest { (follows, settings) ->
             if (!allSports && follows.isEmpty && follows.reminders.isEmpty())
                 return@flatMapLatest flowOf(CalendarDisplay(status = CalendarStatus.READY))
-            guideInputs().flatMapLatest { guide ->
-                val key = SportsPageKey(profile, CalendarPageCache.generation(profile), zone, window, overview, allSports, follows, settings, guide)
-                sportsPage(key, day, force)
-            }
+            val eligible = prefs.get().playlists.map { sources -> sources.any { MappingSource.from(it) != null } }.distinctUntilChanged()
+            combine(guideInputs(), eligible) { guide, hasMappingSource ->
+                SportsPageKey(profile, CalendarPageCache.generation(profile), zone, window, overview, allSports,
+                    follows, settings, guide, hasMappingSource)
+            }.flatMapLatest { key -> sportsPage(key, day, force) }
         }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -123,7 +125,7 @@ internal class CalendarLocalListings @Inject constructor(
             if (fresh) day.first { it != initialDay }
         } else emit(CalendarDisplay())
         val now = System.currentTimeMillis()
-        val saved = fixtures.get().read(now)
+        val saved = fixtures.get().read(now, key.hasMappingSource)
         val leagues = requestedLeagues(follows, saved.savedLeagues + localLeagueMetadata(follows), settings)
         val guideLeagues = if (context.getDatabasePath(DatabaseVersions.guide.fileName).isFile)
             (SportsCatalog.all + leagues).distinctBy { it.id }.filter { SportsTaxonomy.accepts(it, settings.excludedSportsNodes) }
@@ -146,7 +148,7 @@ internal class CalendarLocalListings @Inject constructor(
             allSports || isMine(it, follows, byId[it.leagueId])
         } else tv
         emitAll(combine(provider, daily, listings) { games, dated, guide ->
-            val rows = sportRows(games.events + dated.events + guide.events + saved.events, byId, follows, settings, saved.channels, guide.names, window, zone, allSports)
+            val rows = sportRows(games.events + dated.events + guide.events + saved.events, byId, follows, settings, saved.channels, guide.names, window, zone, allSports, saved.resolved)
             val status = when {
                 games.loading || dated.loading || guide.loading -> CalendarStatus.UPDATING
                 games.failed || dated.failed || guide.failed -> CalendarStatus.RETRY
@@ -319,7 +321,7 @@ internal class CalendarLocalListings @Inject constructor(
         }
 
         internal fun sportRows(events: List<SportsEvent>, leagues: Map<String, League>, follows: SportsFollows, settings: SportsSettings,
-            matches: Map<String, List<String>>, names: Map<String, String>, window: CalendarWindow, zone: ZoneId, allSports: Boolean = false): List<CalendarItem> {
+            matches: Map<String, List<String>>, names: Map<String, String>, window: CalendarWindow, zone: ZoneId, allSports: Boolean = false, mapped: Set<String> = emptySet()): List<CalendarItem> {
             val membership = mutableMapOf<String, Boolean>()
             fun league(event: SportsEvent) = leagues[event.leagueId] ?: SportsCatalog.league(event.leagueId)
             val byId = CalendarFixtureBroadcasts.withoutRaceDuplicates(events.distinctBy { it.id }, ::league)
@@ -352,7 +354,7 @@ internal class CalendarLocalListings @Inject constructor(
             val canonical = preferred.map(tests::canonical).distinctBy { it.id }
             val primary = canonical.filter { wanted(it) || (allSports && matches[it.id].orEmpty().any(names::containsKey)) }
             val primaryIds = primary.mapTo(HashSet()) { it.id }
-            val fixtureGuide = CalendarFixtureBroadcasts(canonical, ::league, byId)
+            val fixtureGuide = CalendarFixtureBroadcasts(canonical.filterNot { it.id in mapped }, ::league, byId)
             val broadcasts = mutableMapOf<String, MutableMap<Long, MutableList<Pair<String, EpgProgram>>>>()
             val extra = mutableListOf<SportsEvent>()
             val liveAirings = usable.filter { it.source == EventSource.GUIDE }.mapNotNull { air ->
@@ -403,12 +405,12 @@ internal class CalendarLocalListings @Inject constructor(
                 eventDays += coverage.keys.filter { it in window }
                 for (d in eventDays) {
                     val hits = coverage[d].orEmpty().ifEmpty { event.guideHits }
-                    val channel = hits.firstNotNullOfOrNull { names[it.first] } ?: regionalChannel
+                    val channel = if (event.id in mapped) regionalChannel else hits.firstNotNullOfOrNull { names[it.first] } ?: regionalChannel
                     val title = card?.teams?.takeIf { it.isNotEmpty() }?.joinToString(" v ") ?: event.title
                     val fixture = if (title == event.title && (hits === event.guideHits || hits.isEmpty())) event
                         else event.copy(title = title, guideHits = hits.distinctBy { it.first to it.second.startMs })
                     result += CalendarItem("sport/" + event.id + "/" + d, "sports", title.take(240), d, CalendarKind.SPORT,
-                        detail = channel.orEmpty(), channelCount = hits.distinctBy { it.first }.size,
+                        detail = channel.orEmpty(), channelCount = if (event.id in mapped) matches[event.id].orEmpty().count(names::containsKey) else hits.distinctBy { it.first }.size,
                         matchDay = (d - days.first + 1).takeIf { days.first != days.last || d > days.first },
                         time = event.startMs.takeIf { event.hasTime && d == days.first }
                             ?: coverage[d]?.minOfOrNull { it.second.startMs },

@@ -48,7 +48,7 @@ internal fun MobileSports(onWatch: (LiveChannel) -> Unit, vm: SportsViewModel = 
         .collectAsStateWithLifecycle(null).value?.takeIf { it.request == request }
     val follows by vm.follows.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val active = page?.filters?.chip(chip) ?: chip ?: if (follows.isEmpty) CHIP_ALL else CHIP_MINE
+    val active = page?.filters.displayChip(chip, follows)
     val allowed by vm.repo.channelLookupAllowed.collectAsStateWithLifecycle()
     LifecycleStartEffect(vm) {
         vm.repo.setViewing(true)
@@ -75,6 +75,14 @@ internal fun MobileSports(onWatch: (LiveChannel) -> Unit, vm: SportsViewModel = 
                 items(listOf(CHIP_MINE to "My Sports", CHIP_ALL to "All events", CHIP_TV_NOW to "On TV now")) { (id, name) ->
                     SportFilter(name, selected = active == id) { chip = id }
                 }
+                if (page?.filters?.showLocals(active) == true) {
+                    item { SportFilter("Locals", selected = active == CHIP_LOCALS) { chip = CHIP_LOCALS } }
+                    val choices = page?.localSports.orEmpty().filter { active.startsWith(CHIP_LOCALS) || active == CHIP_SPORT + it.name }
+                    items(choices, key = { CHIP_LOCAL_SPORT + it.name }) { sport ->
+                        val key = CHIP_LOCAL_SPORT + sport.name
+                        SportFilter(sport.label + " Locals", selected = active == key) { chip = key }
+                    }
+                }
                 items(page?.filters?.followedSports.orEmpty()) { sport ->
                     SportFilter(sport.icon, selected = active == CHIP_SPORT + sport.name, description = stringResource(sport.labelRes)) { chip = CHIP_SPORT + sport.name }
                 }
@@ -83,7 +91,7 @@ internal fun MobileSports(onWatch: (LiveChannel) -> Unit, vm: SportsViewModel = 
                 item { MediaIconAction("Tables", Icons.Default.Leaderboard) { tool = "Tables" } }
                 item { MediaIconAction("Alerts", Icons.Default.Notifications) { tool = "Alerts" } }
             }
-            if (active == CHIP_ALL) {
+            if (active == CHIP_ALL || active.startsWith(CHIP_LOCALS)) {
                 val dates = rememberLazyListState(initialFirstVisibleItemIndex = SportsRepository.DAYS_BACK + day)
                 LazyRow(state = dates, contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(((-SportsRepository.DAYS_BACK)..SportsRepository.DAYS_AHEAD).toList()) { i ->

@@ -39,6 +39,21 @@ class LiveTvGroupPreferencesTest {
             every { context.filesDir } returns files
         }
     }
+    @Test fun `the overlay channel list closes by default and remembers the choice when overlay mode is toggled`() = runBlocking {
+        val profiles = mockk<ProfileManager>()
+        every { profiles.activeProfileId } returns MutableStateFlow(1)
+        val prefs = LiveTvPreferences(context(), profiles)
+        assertFalse(prefs.settings.first().keepChannelListOpen)
+
+        prefs.updateSettings { it.copy(keepChannelListOpen = true) }
+        prefs.updateSettings { it.copy(overlayMode = false) }
+        prefs.updateSettings { it.copy(overlayMode = true) }
+        assertTrue(prefs.settings.first().keepChannelListOpen)
+
+        prefs.updateSettings { it.copy(keepChannelListOpen = false) }
+        assertFalse(prefs.settings.first().keepChannelListOpen)
+    }
+
     @Test fun `storage import policy and favourite group channel orders survive one backup restore`() = runBlocking {
         val context = context()
         val active = MutableStateFlow(1)

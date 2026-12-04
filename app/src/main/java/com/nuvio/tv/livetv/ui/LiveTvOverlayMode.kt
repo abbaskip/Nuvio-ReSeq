@@ -138,7 +138,18 @@ private fun OverlayModeContent(
     // Widths of the whole overlay and of its panels, for sizing the show card beside them.
     var overlayWidthPx by remember { mutableStateOf(0) }
     var panelsWidthPx by remember { mutableStateOf(0) }
-    var chIndex by remember { mutableIntStateOf(channels.indexOfFirst { it.key == playback.channelKey }.coerceAtLeast(0)) }
+    // Tuning can move a Recent channel to the first row. Follow the highlighted channel by key.
+    var cursorKey by remember(ui.selectedGroupId) { mutableStateOf(playback.channelKey) }
+    var cursorIndex by remember { mutableIntStateOf(0) }
+    val chIndex = remember(channels, cursorKey, cursorIndex) {
+        if (channels.getOrNull(cursorIndex)?.key == cursorKey) cursorIndex
+        else channels.indexOfFirst { it.key == cursorKey }.takeIf { it >= 0 }
+            ?: cursorIndex.coerceIn(0, channels.lastIndex.coerceAtLeast(0))
+    }
+    fun highlightChannel(index: Int) {
+        cursorIndex = index
+        cursorKey = channels.getOrNull(index)?.key
+    }
     var groupIndex by remember { mutableIntStateOf(groups.indexOfFirst { it.id == ui.selectedGroupId }.coerceAtLeast(0)) }
     // Group by Playlist (more than one playlist): playlist headings in the group list, which
     // OK folds and unfolds like in the guide. [headingAt] is the heading highlighted, if any.
@@ -149,14 +160,10 @@ private fun OverlayModeContent(
     var rowIndex by remember { mutableIntStateOf(0) }
     var dateIndex by remember { mutableIntStateOf(0) }
     var activity by remember { mutableIntStateOf(0) }
+    var closeOnOkUp by remember { mutableStateOf(false) }
     var futurePrompt by remember { mutableStateOf<Pair<LiveChannel, EpgProgram>?>(null) }
     val focus = remember { FocusRequester() }
 
-    // After changing group, keep the cursor on the playing channel if it's in the new list.
-    LaunchedEffect(ui.selectedGroupId, channels.size) {
-        val playing = channels.indexOfFirst { it.key == playback.channelKey }
-        chIndex = if (playing >= 0) playing else chIndex.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
-    }
     LaunchedEffect(Unit) { delay(60); runCatching { focus.requestFocus() } }
     // Closes itself after a while without a key press.
     LaunchedEffect(activity) {
@@ -265,18 +272,22 @@ private fun OverlayModeContent(
             .fillMaxSize()
             .focusRequester(focus)
             .onPreviewKeyEvent { e ->
+                val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 if (e.type != KeyEventType.KeyDown) {
-                    val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+                    // Consume the release here so the player doesn't open its info panel.
+                    if (isOk && closeOnOkUp) {
+                        closeOnOkUp = false
+                        onClose()
+                    }
                     return@onPreviewKeyEvent isOk || e.key == Key.Back
                 }
                 activity++
-                val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 when (level) {
                     OverlayLevel.CHANNELS -> when {
-                        e.key == Key.DirectionUp -> chIndex = (chIndex - 1).let { if (it < 0) channels.lastIndex else it }.coerceAtLeast(0)
-                        e.key == Key.DirectionDown -> chIndex = (chIndex + 1).let { if (it > channels.lastIndex) 0 else it }
-                        e.key == Key.PageUp || e.key == Key.ChannelUp -> chIndex = (chIndex - 8).coerceAtLeast(0)
-                        e.key == Key.PageDown || e.key == Key.ChannelDown -> chIndex = (chIndex + 8).coerceAtMost((channels.size - 1).coerceAtLeast(0))
+                        e.key == Key.DirectionUp -> highlightChannel((chIndex - 1).let { if (it < 0) channels.lastIndex else it }.coerceAtLeast(0))
+                        e.key == Key.DirectionDown -> highlightChannel(if (chIndex < channels.lastIndex) chIndex + 1 else 0)
+                        e.key == Key.PageUp || e.key == Key.ChannelUp -> highlightChannel((chIndex - 8).coerceAtLeast(0))
+                        e.key == Key.PageDown || e.key == Key.ChannelDown -> highlightChannel((chIndex + 8).coerceAtMost(channels.lastIndex.coerceAtLeast(0)))
                         e.key == Key.DirectionLeft -> {
                             groupIndex = groups.indexOfFirst { it.id == ui.selectedGroupId }.coerceAtLeast(0)
                             headingAt = null
@@ -287,9 +298,10 @@ private fun OverlayModeContent(
                             level = OverlayLevel.GROUPS
                         }
                         e.key == Key.DirectionRight -> focusedChannel?.let { openSchedule(it) }
-                        isOk -> focusedChannel?.let { ch ->
-                            if (ch.key != playback.channelKey) viewModel.preview(ch)
-                            onClose()
+                        isOk && e.nativeKeyEvent.repeatCount == 0 -> focusedChannel?.let { ch ->
+                            val switching = ch.key != playback.channelKey
+                            if (switching) viewModel.preview(ch)
+                            closeOnOkUp = !switching || !settings.keepChannelListOpen
                         }
                         e.key == Key.Back -> onClose()
                     }

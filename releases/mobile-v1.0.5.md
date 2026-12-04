@@ -3,6 +3,7 @@
 ## Changes
 
 - Advanced Discover finds titles more reliably when you combine title terms with keywords. Straight and curly apostrophes now match the same titles.
+- New Simkl connections and reconnections use V2. Existing accounts linked with a legacy PIN can keep syncing.
 - You can hide an IPTV group from the guide and keep its channels available for Sports Hub matching.
 
 ## Copyright and content sources

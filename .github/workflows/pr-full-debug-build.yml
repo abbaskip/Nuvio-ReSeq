@@ -21,7 +21,6 @@ jobs:
       matrix:
         include:
           - flavor: full
-            assemble: assembleFullRelease
             unit: testFullDebugUnitTest
             package: io.github.abbaskip.nuvioreseq
             abi: armeabi-v7a
@@ -30,7 +29,6 @@ jobs:
             reference: Nuvio-ReSeq-v1.0.0-rc.6.1-armeabi-v7a.apk
             digest: 429a9dd2f6d7b696ea7a5f437f1d37865ddc9b8222e1dd68ff9334dcdf52da8e
           - flavor: mobile
-            assemble: assembleMobileRelease
             unit: testMobileDebugUnitTest
             package: io.github.abbaskip.nuvioreseq.mobile
             abi: arm64-v8a
@@ -62,19 +60,9 @@ jobs:
           CI_USE_DEBUG_SIGNING: 'true'
         run: |
           python3 scripts/ci_app_config.py --output local.properties
-          python3 - <<'PY'
-          import os, subprocess, sys
-          from pathlib import Path
-          sys.path.insert(0, "scripts")
-          from verify_apk_services import approved_registrations
-          reference = next(Path("build/reference").glob("*.apk"))
-          clients = approved_registrations(reference)
-          env = os.environ | {"RESEQ_" + name: value for name, value in clients.items()}
-          subprocess.run(["./gradlew", ":app:${{ matrix.assemble }}", "--init-script", "scripts/ci.gradle",
-                          "-PuseLocalFfmpegDecoder=false", "--no-parallel", "--max-workers=1", "--no-daemon",
-                          "-Dorg.gradle.jvmargs=-Xmx7168m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8",
-                          "-Pkotlin.compiler.execution.strategy=in-process", "--console=plain"], env=env, check=True)
-          PY
+          python3 scripts/release_build_inputs.py build '${{ matrix.flavor }}' --reference-apk build/reference/*.apk \
+            --init-script scripts/ci.gradle --no-parallel --max-workers=1 --no-daemon \
+            '-Dorg.gradle.jvmargs=-Xmx7168m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8'
           python3 scripts/verify_apk_services.py --signed-registrations --properties local.properties --apk-dir app/build/outputs/apk/${{ matrix.flavor }}/release
       - name: Sign and verify in-place updates against the published app
         env:

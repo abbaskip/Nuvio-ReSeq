@@ -1,10 +1,12 @@
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 import zipfile
 
 from verify_apk_services import REQUIRED, verify, verify_backend
+from release_build_inputs import build
 
 
 def fixture_dex(strings):
@@ -26,6 +28,19 @@ def fixture_dex(strings):
 
 
 class ApkServicesTest(unittest.TestCase):
+    def test_release_build_overrides_stale_simkl_registrations_before_starting_gradle(self):
+        clients = {"SIMKL_CLIENT_ID": "issued-legacy", "SIMKL_V2_CLIENT_ID": "issued-device"}
+        with patch.dict("os.environ", {"RESEQ_SIMKL_CLIENT_ID": "swapped", "RESEQ_SIMKL_V2_CLIENT_ID": "swapped"}), \
+                patch("release_build_inputs.approved_registrations", return_value=clients), \
+                patch("release_build_inputs.subprocess.run") as gradle:
+            for flavor in ("full", "mobile"):
+                build(flavor, Path("published.apk"), [])
+                command = gradle.call_args.args[0]
+                environment = gradle.call_args.kwargs["env"]
+                self.assertIn(f":app:assemble{flavor.capitalize()}Release", command)
+                self.assertEqual(clients["SIMKL_CLIENT_ID"], environment["RESEQ_SIMKL_CLIENT_ID"])
+                self.assertEqual(clients["SIMKL_V2_CLIENT_ID"], environment["RESEQ_SIMKL_V2_CLIENT_ID"])
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

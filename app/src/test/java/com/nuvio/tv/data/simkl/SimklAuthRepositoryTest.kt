@@ -246,7 +246,7 @@ class SimklAuthRepositoryTest {
         val harness = Harness(
             response(
                 200,
-                """{"result":"OK","device_code":"DEVICE_CODE","user_code":"A1B2C","verification_uri":"https://simkl.com/pin","expires_in":900,"interval":5}"""
+                """{"device_code":"DEVICE_CODE","user_code":"A1B2C","verification_uri":"https://simkl.com/pin","expires_in":900,"interval":5}"""
             )
         )
 
@@ -262,8 +262,8 @@ class SimklAuthRepositoryTest {
 
     @Test
     fun `pending poll keeps the original pin session`() = runTest {
-        val harness = Harness(response(200, """{"result":"KO","message":"Authorization pending"}"""))
-        harness.storage.savePinSession(session())
+        val harness = Harness(response(400, """{"error":"authorization_pending"}"""))
+        harness.storage.saveDeviceChallenge(session().copy(usesDeviceGrant = true), "private-code", harness.storage.currentScope())
 
         assertEquals(SimklPinPollResult.Pending, harness.repository.pollPin())
         assertEquals("ABCDE", harness.storage.state.value.pinSession?.userCode)
@@ -273,10 +273,10 @@ class SimklAuthRepositoryTest {
     @Test
     fun `approved pin stores token clears code and loads identity`() = runTest {
         val harness = Harness(
-            response(200, """{"result":"OK","access_token":"secret-token"}"""),
+            response(200, deviceTokens("secret-token")),
             response(200, """{"user":{"name":"viewer"},"account":{"id":42}}""")
         )
-        harness.storage.savePinSession(session())
+        harness.storage.saveDeviceChallenge(session().copy(usesDeviceGrant = true), "private-code", harness.storage.currentScope())
 
         assertEquals(SimklPinPollResult.Authorized, harness.repository.pollPin())
 
@@ -291,10 +291,10 @@ class SimklAuthRepositoryTest {
     @Test
     fun `approved pin remains connected when identity fetch fails`() = runTest {
         val harness = Harness(
-            response(200, """{"result":"OK","access_token":"secret-token"}"""),
+            response(200, deviceTokens("secret-token")),
             response(400, """{"error":"settings_unavailable"}""")
         )
-        harness.storage.savePinSession(session())
+        harness.storage.saveDeviceChallenge(session().copy(usesDeviceGrant = true), "private-code", harness.storage.currentScope())
 
         assertEquals(SimklPinPollResult.Authorized, harness.repository.pollPin())
         assertTrue(harness.storage.state.value.isAuthenticated)
@@ -316,16 +316,12 @@ class SimklAuthRepositoryTest {
     }
 
     @Test
-    fun `fresh init response while polling invalidates original code`() = runTest {
-        val harness = Harness(
-            response(
-                200,
-                """{"result":"OK","device_code":"DEVICE_CODE","user_code":"ZZZZZ","verification_uri":"https://simkl.com/pin","expires_in":900,"interval":5}"""
-            )
-        )
+    fun `a pending V1 code from an older installation cannot create a new V1 grant`() = runTest {
+        val harness = Harness()
         harness.storage.savePinSession(session())
 
         assertEquals(SimklPinPollResult.Invalidated, harness.repository.pollPin())
+        assertTrue(harness.engine.requests.isEmpty())
         assertNull(harness.storage.state.value.pinSession)
         assertEquals(SimklAuthError.PIN_INVALIDATED, harness.storage.state.value.error)
     }
@@ -342,8 +338,8 @@ class SimklAuthRepositoryTest {
     }
 
     @Test
-    fun `missing client id fails before network access`() {
-        val harness = Harness(configuration = SimklApiConfiguration("", "nuvio", "1.0"))
+    fun `a legacy registration alone cannot start a new login`() {
+        val harness = Harness(configuration = SimklApiConfiguration("legacy-only", "nuvio", "1.0"))
 
         val error = assertThrows(SimklAuthException::class.java) {
             kotlinx.coroutines.runBlocking { harness.repository.startPinAuth() }
@@ -368,8 +364,8 @@ class SimklAuthRepositoryTest {
 
     @Test
     fun `approved pin is discarded when the active profile changes during polling`() = runTest {
-        val harness = Harness(response(200, """{"result":"OK","access_token":"profile-one-token"}"""))
-        harness.storage.savePinSession(session())
+        val harness = Harness(response(200, deviceTokens("profile-one-token")))
+        harness.storage.saveDeviceChallenge(session().copy(usesDeviceGrant = true), "private-code", harness.storage.currentScope())
         harness.engine.beforeResponse = { harness.storage.switchProfile(2) }
 
         assertEquals(SimklPinPollResult.Invalidated, harness.repository.pollPin())
@@ -401,7 +397,7 @@ class SimklAuthRepositoryTest {
 
     private class Harness(
         vararg responses: SimklRawHttpResponse,
-        configuration: SimklApiConfiguration = SimklApiConfiguration("client-id", "nuvio", "1.0")
+        configuration: SimklApiConfiguration = SimklApiConfiguration("client-id", "nuvio", "1.0", v2ClientId = "public-v2")
     ) {
         var now = 0L
         val engine = RecordingEngine(*responses)
@@ -465,7 +461,7 @@ class SimklAuthRepositoryTest {
         override fun deviceCode(session: SimklPinSession, scope: SimklAuthScope) =
             currentProfile().privateCode.takeIf { isCurrent(scope) && state.value.pinSession == session }
 
-        override fun savePinSession(session: SimklPinSession, scope: SimklAuthScope): Boolean =
+        fun savePinSession(session: SimklPinSession, scope: SimklAuthScope = currentScope()): Boolean =
             mutate(scope) { profile ->
                 profile.state = profile.state.copy(pinSession = session, error = null)
             }
@@ -475,7 +471,7 @@ class SimklAuthRepositoryTest {
                 profile.state = profile.state.copy(pinSession = null, error = error)
             }
 
-        override fun completePinAuthorization(token: String, scope: SimklAuthScope): Boolean =
+        fun completePinAuthorization(token: String, scope: SimklAuthScope): Boolean =
             mutate(scope) { profile ->
                 profile.token = token
                 profile.state = profile.state.copy(

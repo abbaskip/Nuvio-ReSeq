@@ -9,6 +9,17 @@ import org.junit.Test
 
 class SimklApiClientTest {
     @Test
+    fun `missing V2 registration cannot send a public request through the legacy client`() {
+        val engine = RecordingEngine()
+        val client = Harness(engine, v2ClientId = "").client
+        val error = assertThrows(SimklAuthException::class.java) {
+            runBlocking { client.execute(SimklApiRequest(SimklHttpMethod.GET, "/search", requiresAuthentication = false)) }
+        }
+        assertEquals(SimklAuthError.MISSING_CLIENT_ID, error.error)
+        assertTrue(engine.requests.isEmpty())
+    }
+
+    @Test
     fun `public requests use the dedicated registration while existing logins keep their issuer`() = runBlocking {
         val engine = RecordingEngine(response(200), response(200))
         val client = Harness(engine, v2ClientId = "fixture-v2").client
@@ -262,7 +273,7 @@ class SimklApiClientTest {
     private class Harness(
         engine: RecordingEngine,
         responseDurationMs: Long = 0L,
-        v2ClientId: String = ""
+        v2ClientId: String = "fixture-v2"
     ) {
         var now = 0L
         val sleeps = mutableListOf<Long>()

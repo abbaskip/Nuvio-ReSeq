@@ -99,13 +99,6 @@ class AndroidSimklAuthStorage @Inject constructor(
         else loadEncrypted(DEVICE_CODE_KEY, scope.profileId)
     }
 
-    override fun savePinSession(session: SimklPinSession, scope: SimklAuthScope): Boolean =
-        mutate(scope) { current ->
-            val metadata = metadata().copy(pinSession = session)
-            saveMetadata(metadata, current.profileId)
-            publish(metadata = metadata)
-        }
-
     override fun clearPinSession(error: SimklAuthError?, scope: SimklAuthScope): Boolean =
         mutate(scope) { current ->
             saveEncrypted(DEVICE_CODE_KEY, null, current.profileId)
@@ -113,19 +106,6 @@ class AndroidSimklAuthStorage @Inject constructor(
             saveMetadata(metadata, current.profileId)
             publish(metadata = metadata, error = error)
         }
-
-    override fun completePinAuthorization(token: String, scope: SimklAuthScope): Boolean {
-        val normalized = token.trim().takeIf(String::isNotBlank) ?: return false
-        return mutate(scope) { current ->
-            val metadata = metadata().copy(pinSession = null)
-            activeCredentials = current.copy(accessToken = normalized, deviceTokens = null)
-            saveEncrypted(DEVICE_TOKENS_KEY, null, current.profileId)
-            saveEncrypted(DEVICE_CODE_KEY, null, current.profileId)
-            saveEncrypted(TOKEN_KEY, normalized, current.profileId)
-            saveMetadata(metadata, current.profileId)
-            publish(metadata = metadata)
-        }
-    }
 
     override fun saveIdentity(
         username: String?,

@@ -121,8 +121,8 @@ def verify_backend(apks: list[Path], values: dict[str, str], forbidden: list[str
 def approved_registrations(universal):
     approved = json.loads((Path(__file__).resolve().parents[1] /
                            "automation/release-tracker-fingerprints.json").read_text())
-    if set(approved) != {"TRAKT_CLIENT_ID", "SIMKL_V2_CLIENT_ID", "MDBLIST_CLIENT_ID"}:
-        raise ValueError("Expected all three approved tracker fingerprints")
+    if set(approved) != {"TRAKT_CLIENT_ID", "SIMKL_CLIENT_ID", "SIMKL_V2_CLIENT_ID", "MDBLIST_CLIENT_ID"} or len(set(approved.values())) != len(approved):
+        raise ValueError("Expected distinct approved fingerprints for every tracker registration")
     with zipfile.ZipFile(universal) as archive:
         required = {digest: name for name, digest in approved.items()}
         found = {}
@@ -157,6 +157,8 @@ if __name__ == "__main__":
         values["MDBLIST_CLIENT_ID"] = os.environ["RESEQ_MDBLIST_CLIENT_ID"]
     if os.environ.get("RESEQ_SIMKL_V2_CLIENT_ID"):
         values["SIMKL_V2_CLIENT_ID"] = os.environ["RESEQ_SIMKL_V2_CLIENT_ID"]
+    if os.environ.get("RESEQ_SIMKL_CLIENT_ID"):
+        values["SIMKL_CLIENT_ID"] = os.environ["RESEQ_SIMKL_CLIENT_ID"]
     if args.signed_registrations:
         universal, = [apk for apk in apks if "universal" in apk.name]
         values.update(approved_registrations(universal))

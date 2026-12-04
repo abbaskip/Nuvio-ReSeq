@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -36,6 +37,17 @@ def digest(path):
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             checksum.update(chunk)
         return checksum.hexdigest()
+
+
+def build(flavor, reference_apk, gradle_args):
+    # Recover the registered IDs by fingerprint, including the client for pre-V2 tokens.
+    # Override stale local.properties and local.dev.properties for this process only.
+    clients = approved_registrations(reference_apk)
+    env = os.environ | {"RESEQ_" + name: value for name, value in clients.items()}
+    gradle = str(Path("gradlew.bat" if os.name == "nt" else "gradlew").resolve())
+    subprocess.run([gradle, f":app:assemble{flavor.capitalize()}Release",
+                    "-PuseLocalFfmpegDecoder=false", "-Pkotlin.compiler.execution.strategy=in-process",
+                    "--console=plain", *gradle_args], env=env, check=True)
 
 
 def transfer(action, flavor):
@@ -85,7 +97,15 @@ def transfer(action, flavor):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["stage", "restore"])
+    parser.add_argument("action", choices=["build", "stage", "restore"])
     parser.add_argument("flavor", choices=["full", "mobile"])
-    args = parser.parse_args()
-    transfer(args.action, args.flavor)
+    parser.add_argument("--reference-apk", type=Path, help="Previously signed ReSeq APK with the approved tracker registrations")
+    args, gradle_args = parser.parse_known_args()
+    if args.action == "build":
+        if not args.reference_apk:
+            parser.error("build requires --reference-apk")
+        build(args.flavor, args.reference_apk, gradle_args)
+    else:
+        if gradle_args or args.reference_apk:
+            parser.error("Unexpected arguments for " + args.action)
+        transfer(args.action, args.flavor)

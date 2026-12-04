@@ -13,6 +13,7 @@ import com.android.build.gradle.internal.tasks.CompileArtProfileTask
 import com.android.build.gradle.internal.tasks.L8DexDesugarLibTask
 import java.io.File
 import java.util.Properties
+import groovy.json.JsonSlurper
 import java.net.URI
 import java.security.MessageDigest
 import java.nio.file.Files
@@ -152,6 +153,26 @@ val releaseKeyPasswordValue = env("NUVIO_RELEASE_KEY_PASSWORD")
     ?: localProperties.getProperty("NUVIO_RELEASE_KEY_PASSWORD")
 val releaseStorePasswordValue = env("NUVIO_RELEASE_STORE_PASSWORD")
     ?: localProperties.getProperty("NUVIO_RELEASE_STORE_PASSWORD")
+val legacySimklClient = env("RESEQ_SIMKL_CLIENT_ID") ?: resolveProperty(devProperties, localProperties, "SIMKL_CLIENT_ID")
+val deviceSimklClient = env("RESEQ_SIMKL_V2_CLIENT_ID").orEmpty()
+
+// Keep only fingerprints in task inputs and diagnostics. Each client has a separate role.
+val approvedSimkl = JsonSlurper().parseText(providers.fileContents(
+    rootProject.layout.projectDirectory.file("automation/release-tracker-fingerprints.json")
+).asText.get()) as Map<*, *>
+fun registrationFingerprint(value: String) = MessageDigest.getInstance("SHA-256")
+    .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+val releaseSimklInputs = listOf("SIMKL_CLIENT_ID" to legacySimklClient, "SIMKL_V2_CLIENT_ID" to deviceSimklClient)
+    .associate { (name, value) -> name to (registrationFingerprint(value) == approvedSimkl[name]) }
+val checkSimklRelease = tasks.register("checkSimklReleaseRegistrations") {
+    inputs.properties(releaseSimklInputs)
+    doLast {
+        val missing = inputs.properties.filterValues { it != true }.keys
+        check(missing.isEmpty()) {
+            "Incorrect release registration for ${missing.joinToString()}. Build with scripts/release_build_inputs.py build and --reference-apk."
+        }
+    }
+}
 
 android {
     namespace = "com.nuvio.tv"
@@ -179,8 +200,8 @@ android {
         buildConfigField("String", "TRAKT_CLIENT_ID", buildConfigString(if (stabilityFixtures) "stability-fixture" else providers.environmentVariable("RESEQ_TRAKT_CLIENT_ID").orNull.orEmpty()))
         buildConfigField("String", "TRAKT_API_URL", "\"${localProperties.getProperty("TRAKT_API_URL", "https://api.trakt.tv/")}\"")
         buildConfigField("String", "TRAKT_REDIRECT_URI", "\"${localProperties.getProperty("TRAKT_REDIRECT_URI", "urn:ietf:wg:oauth:2.0:oob")}\"")
-        buildConfigField("String", "SIMKL_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_CLIENT_ID")))
-        buildConfigField("String", "SIMKL_V2_CLIENT_ID", buildConfigString(if (stabilityFixtures) "" else providers.environmentVariable("RESEQ_SIMKL_V2_CLIENT_ID").orNull.orEmpty()))
+        buildConfigField("String", "SIMKL_CLIENT_ID", buildConfigString(legacySimklClient))
+        buildConfigField("String", "SIMKL_V2_CLIENT_ID", buildConfigString(if (stabilityFixtures) "" else deviceSimklClient))
         buildConfigField("String", "SIMKL_APP_NAME", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_APP_NAME", "nuvio")))
         buildConfigField("String", "MDBLIST_CLIENT_ID", buildConfigString(if (stabilityFixtures) "" else providers.environmentVariable("RESEQ_MDBLIST_CLIENT_ID").orNull.orEmpty()))
         buildConfigField("String", "TMDB_API_KEY", "\"${localProperties.getProperty("TMDB_API_KEY", "")}\"")
@@ -423,6 +444,8 @@ android {
 
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
+        val preBuild = "pre${variant.name.replaceFirstChar { it.uppercase() }}Build"
+        tasks.matching { it.name == preBuild }.configureEach { dependsOn(checkSimklRelease) }
         val head = providers.exec {
             workingDir(rootProject.projectDir)
             commandLine("git", "rev-parse", "--verify", "HEAD")

@@ -124,9 +124,9 @@ class SimklApiClient(
             // Stored legacy tokens remain bound to the client that issued them.
             val requestConfiguration = when {
                 v2Client != null -> configuration.forDeviceClient(v2Client)
-                activeAuthorization == null && configuration.v2ClientId.isNotBlank() ->
-                    configuration.forDeviceClient(configuration.v2ClientId)
-                else -> configuration
+                activeAuthorization != null -> configuration
+                configuration.v2ClientId.isNotBlank() -> configuration.forDeviceClient(configuration.v2ClientId)
+                else -> throw SimklAuthException(SimklAuthError.MISSING_CLIENT_ID)
             }
             val maxAttempts = if (request.retryPolicy == SimklRetryPolicy.NEVER) 1 else MAX_ATTEMPTS
             var syncWriteLockRetried = false

@@ -1,6 +1,5 @@
 package com.nuvio.tv.data.simkl
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 enum class SimklConnectionMode {
@@ -83,19 +82,6 @@ internal fun simklSettingsRefreshAction(
     }
     else -> SimklSettingsRefreshAction.FETCH
 }
-
-@Serializable
-internal data class SimklPinResponse(
-    val result: String? = null,
-    val message: String? = null,
-    @SerialName("device_code") val deviceCode: String? = null,
-    @SerialName("user_code") val userCode: String? = null,
-    @SerialName("verification_uri") val verificationUri: String? = null,
-    @SerialName("verification_url") val verificationUrl: String? = null,
-    @SerialName("expires_in") val expiresIn: Long? = null,
-    val interval: Int? = null,
-    @SerialName("access_token") val accessToken: String? = null
-)
 
 @Serializable
 internal data class SimklUserSettingsResponse(

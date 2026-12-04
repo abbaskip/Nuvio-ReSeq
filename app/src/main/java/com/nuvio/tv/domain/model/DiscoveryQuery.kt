@@ -38,7 +38,7 @@ data class DiscoveryQuery(
 
     // TMDB Search uses its own ordering and accepts none of the extra Discover filters.
     fun offersTitleRelevance(parameters: Map<String, String>): Boolean =
-        titleTerms.isNotEmpty() && keywordTerms.isEmpty() && parameters.keys == setOf("include_adult", "sort_by")
+        titleTerms.isNotEmpty() && parameters.keys == setOf("include_adult", "sort_by")
 
     fun validationError(): DiscoveryValidationError? {
         fun validDate(value: String): Boolean = value.isBlank() ||

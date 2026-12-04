@@ -45,7 +45,10 @@ def build(flavor, reference_apk, gradle_args):
     clients = approved_registrations(reference_apk)
     env = os.environ | {"RESEQ_" + name: value for name, value in clients.items()}
     gradle = str(Path("gradlew.bat" if os.name == "nt" else "gradlew").resolve())
-    subprocess.run([gradle, f":app:assemble{flavor.capitalize()}Release",
+    variant = f"{flavor.capitalize()}Release"
+    # Local signing prepares the inputs. The release workflow owns lint and tests.
+    local_signing_args = [] if env.get("GITHUB_ACTIONS") == "true" else ["-x", f":app:lintVital{variant}"]
+    subprocess.run([gradle, f":app:assemble{variant}", *local_signing_args,
                     "-PuseLocalFfmpegDecoder=false", "-Pkotlin.compiler.execution.strategy=in-process",
                     "--console=plain", *gradle_args], env=env, check=True)
 

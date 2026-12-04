@@ -75,7 +75,7 @@ internal class SportsPageLists(
             val coverage = feed.cricket.resolve(rawMatches, settings)
             val matches = coverage.channels
             val fixtures = feed.scheduledBetween(start, end)
-                .filter { it.leagueId in active || mine(it) }
+                .filter { (chip != CHIP_ALL || it.localRegion == null) && (it.leagueId in active || mine(it)) }
             val dayEvents = SportsEventListings.onMyChannels(fixtures, matches, settings.onlyOnMyChannels && hasChannels, matched, now, mine)
             val shown = if (chip.startsWith(CHIP_LOCALS)) dayEvents.filter { ev ->
                 ev.leagueId !in settings.hiddenLeagues && ev.localRegion != null && (chip == CHIP_LOCALS || chip == CHIP_LOCAL_SPORT + (SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER).name)
@@ -93,7 +93,8 @@ internal class SportsPageLists(
                 .filter { event -> matches[event.id]?.any { it.channel.key == playingKey } == true }
                 .minByOrNull { if (it.state == GameState.LIVE) 0 else if (it.state == GameState.PRE) 1 else 2 }
             return SportsPageLists(request, filters, events, known, matches, dayEvents, shown,
-                dayEvents.count { it.state == GameState.LIVE }, SportsEventListings.entryIndex(shown, now), teams, opened, playing, playingKey)
+                dayEvents.count { it.state == GameState.LIVE && it.localRegion == null },
+                SportsEventListings.entryIndex(shown, now), teams, opened, playing, playingKey)
         }
     }
 }

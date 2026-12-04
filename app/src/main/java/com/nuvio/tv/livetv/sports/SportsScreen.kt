@@ -1057,7 +1057,12 @@ private fun GameList(
         }
         if (shown.isNotEmpty()) {
             item(key = "timeline_label") {
-                SectionHeader(if (emptyChip == CHIP_TV_NOW) "SPORT ON TV NOW" else "ALL EVENTS", count = shown.size)
+                val title = when {
+                    emptyChip == CHIP_TV_NOW -> "SPORT ON TV NOW"
+                    emptyChip.startsWith(CHIP_LOCALS) -> "LOCALS"
+                    else -> "ALL EVENTS"
+                }
+                SectionHeader(title, count = shown.size)
             }
             cardRows("event_", shown)
         }

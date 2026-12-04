@@ -154,17 +154,24 @@ class SportsProviderMappingsTest {
         assertEquals(listOf(second), index.build(sources - "source", listOf(channel,second)).values.single())
     }
 
-    @Test fun localFilterUsesTheSelectedSportAndKeepsTheOriginalFixture() {
+    @Test fun allEventsAndLocalFiltersKeepSeparateFixturesAndLiveCounts() {
         val event = parseMappingBase(Json.parseToJsonElement(baseBody).jsonObject).records.getValue("first").event
-            .copy(leagueId = "basketball/nba")
-        val fixtures = listOf(event, event.copy(id = "unclassified",localRegion = null))
+            .copy(leagueId = "basketball/nba", state = GameState.LIVE)
+        val mainstream = event.copy(id = "mainstream", localRegion = null)
+        val fixtures = listOf(event, mainstream)
         val feed = SportsDisplayFeed(fixtures, fixtures, at * 1000)
-        val filters = SportsPageFilters(SportsSettings(),SportsFollows(), setOf(event.leagueId), emptyList(), listOf(Sport.BASKETBALL), hasMappingSource = true)
-        fun list(chip: String) = SportsPageLists.build(SportsPageRequest(0,chip,null),filters,feed,emptyMap(),
-            at*1000-1000, at*1000+86400000, false,true,null).shown
-        assertSame(event,list(CHIP_LOCALS).single())
-        assertSame(event,list(CHIP_LOCAL_SPORT + Sport.BASKETBALL.name).single())
-        assertTrue(list(CHIP_LOCAL_SPORT + Sport.CRICKET.name).isEmpty())
+        val filters = SportsPageFilters(SportsSettings(), SportsFollows(leagues = setOf(event.leagueId)),
+            setOf(event.leagueId), emptyList(), listOf(Sport.BASKETBALL), hasMappingSource = true)
+        fun page(chip: String) = SportsPageLists.build(SportsPageRequest(0, chip, null), filters, feed, emptyMap(),
+            at * 1000 - 1000, at * 1000 + 86400000, false, true, null)
+        val all = page(CHIP_ALL)
+        assertSame(mainstream, all.shown.single())
+        assertEquals(1, all.liveCount)
+        val locals = page(CHIP_LOCALS)
+        assertSame(event, locals.shown.single())
+        assertEquals(1, locals.liveCount) // The All Events badge stays visible when Locals is selected.
+        assertSame(event, page(CHIP_LOCAL_SPORT + Sport.BASKETBALL.name).shown.single())
+        assertTrue(page(CHIP_LOCAL_SPORT + Sport.CRICKET.name).shown.isEmpty())
     }
 
     @Test fun independentBroadcastWindowsAndFreeHostAvailability() {

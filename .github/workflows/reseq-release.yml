@@ -207,7 +207,8 @@ jobs:
         if: inputs.artifacts_only
         run: |
           python3 scripts/release_build_inputs.py build full --reference-apk build/previous-release/*universal.apk \
-            --init-script scripts/ci.gradle --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8'
+            --init-script scripts/ci.gradle --no-parallel --max-workers=1 --no-daemon \
+            '-Dorg.gradle.jvmargs=-Xmx7168m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8'
       - name: Verify signing, upgrade identity and native libraries
         env:
           VERSION: ${{ needs.preflight.outputs.name }}

@@ -286,6 +286,7 @@ internal fun LiveTvSettingsContent(
     val epgs by viewModel.epgSources.collectAsStateWithLifecycle()
     val s by viewModel.settings.collectAsStateWithLifecycle()
     val user by viewModel.userState.collectAsStateWithLifecycle()
+    val hiddenChannelEntries by viewModel.hiddenChannelEntries.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<LiveDialog?>(null) }
@@ -472,8 +473,8 @@ internal fun LiveTvSettingsContent(
                         )
                     }
                     SubHeading("Hidden & Your Groups")
-                    SettingsActionRow("Hidden Channels", "Channels you hid. Select one to show it again.", "${user.hiddenChannels.size}", leadingIcon = Icons.Default.VisibilityOff, onClick = { dialog = LiveDialog.HiddenChannels })
-                    SettingsActionRow("Hidden Groups", "Groups you hid. Select one to show it again.", "${user.hiddenGroups.size}", leadingIcon = Icons.Default.VisibilityOff, onClick = { dialog = LiveDialog.HiddenGroups })
+                    SettingsActionRow("Hidden Channels", "Includes channels in Sports Hub only groups. Select one to show it in the guide.", "${hiddenChannelEntries.size}", leadingIcon = Icons.Default.VisibilityOff, onClick = { dialog = LiveDialog.HiddenChannels })
+                    SettingsActionRow("Hidden Groups", "Groups hidden from the guide. Select one to show it again.", "${user.groupsHiddenFromGuide.size}", leadingIcon = Icons.Default.VisibilityOff, onClick = { dialog = LiveDialog.HiddenGroups })
                     SettingsActionRow("My Groups", "Groups you created. Select one to delete it.", "${user.customGroups.size}", onClick = { dialog = LiveDialog.CustomGroups })
                     SubHeading("Clear & Reset")
                     SettingsActionRow("Clear Favorites", "Removes every channel from Favorites", "${user.favorites.size}", onClick = {
@@ -1804,14 +1805,17 @@ internal fun LiveTvSettingsContent(
         )
         LiveDialog.HiddenChannels -> UnhideDialog(
             title = "Hidden channels",
-            entries = user.hiddenChannels.sorted().map { it to viewModel.channelLabel(it) },
-            onUnhide = { viewModel.unhideChannel(it) },
-            onUnhideAll = { viewModel.unhideAllChannels(); close() },
+            entries = hiddenChannelEntries,
+            onUnhide = { viewModel.unhideChannels(setOf(it)) },
+            onUnhideAll = { viewModel.unhideChannels(hiddenChannelEntries.mapTo(HashSet()) { it.first }); close() },
             onDismiss = close
         )
         LiveDialog.HiddenGroups -> UnhideDialog(
             title = "Hidden groups",
-            entries = user.hiddenGroups.sorted().map { it to viewModel.groupLabel(it) },
+            entries = user.groupsHiddenFromGuide.sorted().map { id ->
+                val label = viewModel.groupLabel(id)
+                id to if (id in user.sportsOnlyGroups) "$label (Sports Hub only)" else label
+            },
             onUnhide = { viewModel.unhideGroup(it) },
             onUnhideAll = { viewModel.unhideAllGroups(); close() },
             onDismiss = close

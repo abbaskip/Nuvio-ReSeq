@@ -479,8 +479,18 @@ data class LiveUserState(
     val vodGroupOrder: List<String> = emptyList(),
     val vodGroupNames: Map<String, String> = emptyMap(),
     /** On Demand: the sort you picked for a category (category uid -> VodSort name). */
-    val vodSorts: Map<String, String> = emptyMap()
-)
+    val vodSorts: Map<String, String> = emptyMap(),
+    /** Playlist groups hidden from the guide whose channels and EPG are still used by Sports Hub. */
+    val sportsOnlyGroups: Set<String> = emptySet(),
+    /** Individual channels restored to the guide while their group stays Sports Hub only. */
+    val shownSportsChannels: Map<String, String> = emptyMap()
+) {
+    val groupsHiddenFromGuide = if (sportsOnlyGroups.isEmpty()) hiddenGroups else hiddenGroups + sportsOnlyGroups
+
+    fun isHiddenFromGuide(channel: LiveChannel) = isHiddenFromSports(channel) ||
+        (channel.groupId in sportsOnlyGroups && shownSportsChannels[channel.key] != channel.groupId)
+    fun isHiddenFromSports(channel: LiveChannel) = channel.key in hiddenChannels || channel.groupId in hiddenGroups
+}
 
 /** "Remind me" on an upcoming show. */
 data class Reminder(

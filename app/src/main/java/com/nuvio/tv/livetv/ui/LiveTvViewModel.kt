@@ -336,7 +336,7 @@ class LiveTvViewModel @Inject constructor(
 
     /** Every channel in the current group, hidden ones included, for Manage visibility. */
     fun channelsWithHidden(): List<LiveChannel> {
-        val user = userState.value.copy(hiddenChannels = emptySet())
+        val user = userState.value.copy(hiddenChannels = emptySet(), sportsOnlyGroups = emptySet())
         return repository.buildUi(
             displayChannels.value, user, settings.value,
             session.currentGroupId.value ?: uiState.value.selectedGroupId, "", true
@@ -345,24 +345,30 @@ class LiveTvViewModel @Inject constructor(
 
     /** Every group you can hide (not Favorites, Recently watched or All), hidden ones included. */
     fun groupsWithHidden(): List<ChannelGroup> {
-        val user = userState.value.copy(hiddenGroups = emptySet())
+        val user = userState.value.copy(hiddenChannels = emptySet(), hiddenGroups = emptySet(), sportsOnlyGroups = emptySet())
         return repository.buildUi(displayChannels.value, user, settings.value, uiState.value.selectedGroupId, "", true)
             .groups.filter { !it.special }
     }
 
-    fun saveGroupVisibility(inList: List<ChannelGroup>, hidden: Set<String>) = viewModelScope.launch {
-        val ids = inList.filter { !it.special }.map { it.id }.toSet()
-        prefs.updateHiddenGroups(show = ids - hidden, hide = hidden intersect ids)
+    fun saveGroupVisibility(inList: List<ChannelGroup>, hidden: Set<String>, sportsOnly: Set<String>) = viewModelScope.launch {
+        val ids = inList.filterNot { it.special }.map { it.id }.toSet()
+        val user = userState.value
+        prefs.updateGroupVisibility(
+            show = (ids - hidden) intersect user.groupsHiddenFromGuide,
+            hide = (ids intersect hidden) - sportsOnly - user.hiddenGroups,
+            sportsOnly = (ids intersect sportsOnly) - user.sportsOnlyGroups
+        )
     }
 
     fun showAllGroups() = viewModelScope.launch {
         prefs.clearHiddenGroups()
     }
 
-    /** Saves Manage visibility: [hidden] is the full set of hidden keys among [inList]. */
-    fun saveVisibility(inList: List<LiveChannel>, hidden: Set<String>) = viewModelScope.launch {
-        val keys = inList.map { it.key }.toSet()
-        prefs.updateHiddenChannels(show = keys - hidden, hide = hidden intersect keys)
+    fun saveVisibility(inList: List<LiveChannel>, before: Set<String>, after: Set<String>) = viewModelScope.launch {
+        val show = before - after
+        val hide = after - before
+        val changed = inList.asSequence().filter { it.key in show || it.key in hide }
+        prefs.updateHiddenChannels(show, hide, changed.associate { it.key to it.groupId })
     }
 
     fun updateSettings(transform: (LiveTvSettings) -> LiveTvSettings) {
@@ -580,14 +586,16 @@ class LiveTvViewModel @Inject constructor(
     fun toggleFavorite(channel: LiveChannel) = viewModelScope.launch { prefs.toggleFavorite(channel.key) }
     fun moveFavorite(channel: LiveChannel, delta: Int) = viewModelScope.launch { prefs.moveFavorite(channel.key, delta) }
     fun hideChannel(channel: LiveChannel) = viewModelScope.launch { prefs.setChannelHidden(channel.key, true) }
-    fun hideGroup(groupId: String) = viewModelScope.launch {
+    fun hideGroup(groupId: String, keepForSports: Boolean = false) = viewModelScope.launch {
         // Favorites, Recently watched and All channels are switched off in the settings rather
         // than hidden like a playlist group (hiding them that way did nothing).
         when (groupId) {
             ChannelGroup.FAVORITES -> prefs.updateSettings { it.copy(showFavoritesGroup = false) }
             ChannelGroup.RECENT -> prefs.updateSettings { it.copy(showRecentGroup = false) }
             ChannelGroup.ALL -> prefs.updateSettings { it.copy(showAllChannelsGroup = false) }
-            else -> prefs.setGroupHidden(groupId, true)
+            else -> if (keepForSports) {
+                prefs.updateGroupVisibility(sportsOnly = setOf(groupId))
+            } else prefs.setGroupHidden(groupId, true)
         }
         if (session.currentGroupId.value == groupId) selectGroup(uiState.value.defaultGroupId)
     }

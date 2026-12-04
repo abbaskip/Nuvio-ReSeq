@@ -66,6 +66,7 @@ internal fun MobilePlaylistEditor(source: PlaylistSource, vm: LiveTvSettingsView
 internal fun MobileGuideSettings(vm: LiveTvSettingsViewModel, close: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val user by vm.userState.collectAsStateWithLifecycle()
+    val hiddenChannels by vm.hiddenChannelEntries.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val drives by produceState(emptyList<RecordingStorage.Choice>()) { value = withContext(Dispatchers.IO) { RecordingStorage.choices(context) } }
     val storage by vm.storage.collectAsStateWithLifecycle()
@@ -94,8 +95,8 @@ internal fun MobileGuideSettings(vm: LiveTvSettingsViewModel, close: () -> Unit)
             } }
             item { ChoiceRow("Start early (minutes)", s.recordPreMinutes, listOf(0, 2, 5, 10, 15, 30)) { v -> vm.update { it.copy(recordPreMinutes = v) } } }
             item { ChoiceRow("Finish late (minutes)", s.recordPostMinutes, listOf(0, 2, 5, 10, 15, 30, 60)) { v -> vm.update { it.copy(recordPostMinutes = v) } } }
-            items(user.hiddenChannels.toList()) { id -> Action("Unhide channel · " + vm.channelLabel(id)) { vm.unhideChannel(id) } }
-            items(user.hiddenGroups.toList()) { id -> Action("Unhide group · " + vm.groupLabel(id)) { vm.unhideGroup(id) } }
+            items(hiddenChannels) { (id, label) -> Action("Unhide channel · $label") { vm.unhideChannels(setOf(id)) } }
+            items(user.groupsHiddenFromGuide.toList()) { id -> Action("Unhide group · " + vm.groupLabel(id)) { vm.unhideGroup(id) } }
             item { SectionTitle("IPTV storage"); Action(if (busy) "Measuring…" else "Measure storage") { if (!busy) vm.measureStorage() } }
             storage?.let { item { Label(it.readable()) } }
             message?.let { item { Label(it) } }

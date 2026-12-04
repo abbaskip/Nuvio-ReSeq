@@ -107,7 +107,7 @@ object LiveTvLauncherRows {
         fun nowOn(ch: LiveChannel): String? =
             programs[ch.key]?.firstOrNull { it.isLive(now - shift) }?.title
 
-        fun visible(ch: LiveChannel) = ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups
+        fun visible(ch: LiveChannel) = !user.isHiddenFromGuide(ch)
 
         fun channelItem(ch: LiveChannel): Item = Item(
             title = ch.name,

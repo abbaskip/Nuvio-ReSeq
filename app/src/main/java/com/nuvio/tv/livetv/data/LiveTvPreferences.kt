@@ -197,6 +197,8 @@ class LiveTvPreferences @Inject constructor(
 
         val hiddenChannels = stringSetPreferencesKey("hidden_channels")
         val hiddenGroups = stringSetPreferencesKey("hidden_groups")
+        val sportsOnlyGroups = stringSetPreferencesKey("sports_only_groups")
+        val shownSportsChannels = stringPreferencesKey("shown_sports_channels")
         val favorites = stringPreferencesKey("favorites")
         val recent = stringPreferencesKey("recent")
         val lastChannel = stringPreferencesKey("last_channel")
@@ -229,10 +231,10 @@ class LiveTvPreferences @Inject constructor(
     private val personalStringKeys: List<Preferences.Key<String>> = listOf(
         Keys.favorites, Keys.recent, Keys.lastChannel, Keys.previousChannel, Keys.lastGroup,
         Keys.groupOrder, Keys.customGroups, Keys.channelOrder, Keys.channelCopies, Keys.reminders,
-        Keys.vodGroupOrder, Keys.vodSorts, Keys.sportsMine
+        Keys.vodGroupOrder, Keys.vodSorts, Keys.sportsMine, Keys.shownSportsChannels
     )
     private val personalSetKeys: List<Preferences.Key<Set<String>>> = listOf(
-        Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups
+        Keys.hiddenChannels, Keys.hiddenGroups, Keys.sportsOnlyGroups, Keys.vodHiddenCategories, Keys.favoriteGroups
     )
 
     @JvmName("myString")
@@ -439,12 +441,13 @@ class LiveTvPreferences @Inject constructor(
         HiddenEverywhere(ids.distinct().map { id ->
             val v = profileView(p, id)
             val hiddenGroups = v[Keys.hiddenGroups] ?: emptySet()
+            val guideHiddenGroups = hiddenGroups + v[Keys.sportsOnlyGroups].orEmpty()
             // Channels this profile still shows somewhere else: in Favorites, in a group of its
             // own, or copied into another group. Their own group being hidden doesn't hide them.
             val kept = HashSet<String>()
             kept += decodeStringList(v[Keys.favorites])
-            decodeCustomGroups(v[Keys.customGroups]).forEach { g -> if (g.id !in hiddenGroups) kept += g.channelKeys }
-            decodeListMap(v[Keys.channelCopies]).forEach { (groupId, keys) -> if (groupId !in hiddenGroups) kept += keys }
+            decodeCustomGroups(v[Keys.customGroups]).forEach { g -> if (g.id !in guideHiddenGroups) kept += g.channelKeys }
+            decodeListMap(v[Keys.channelCopies]).forEach { (groupId, keys) -> if (groupId !in guideHiddenGroups) kept += keys }
             HiddenView(v[Keys.hiddenChannels] ?: emptySet(), hiddenGroups, kept)
         })
     }.distinctUntilChanged()
@@ -456,6 +459,8 @@ class LiveTvPreferences @Inject constructor(
         LiveUserState(
             hiddenChannels = p[Keys.hiddenChannels] ?: emptySet(),
             hiddenGroups = p[Keys.hiddenGroups] ?: emptySet(),
+            sportsOnlyGroups = p[Keys.sportsOnlyGroups] ?: emptySet(),
+            shownSportsChannels = decodeStringMap(p[Keys.shownSportsChannels]),
             favorites = decodeStringList(p[Keys.favorites]),
             recent = decodeStringList(p[Keys.recent]),
             lastChannelKey = p[Keys.lastChannel],
@@ -1018,34 +1023,52 @@ class LiveTvPreferences @Inject constructor(
     }
 
     /** Applies a batch of group show/hide changes at once (Manage visibility for groups). */
-    suspend fun updateHiddenGroups(show: Set<String>, hide: Set<String>) {
+    suspend fun updateGroupVisibility(show: Set<String> = emptySet(), hide: Set<String> = emptySet(), sportsOnly: Set<String> = emptySet()) {
+        val profile = currentProfile
         store.edit { p ->
-            val cur = p[my(Keys.hiddenGroups)] ?: emptySet()
-            p[my(Keys.hiddenGroups)] = (cur - show) + hide
+            val hiddenKey = my(Keys.hiddenGroups, profile)
+            val sportsKey = my(Keys.sportsOnlyGroups, profile)
+            p[hiddenKey] = (p[hiddenKey].orEmpty() - show - sportsOnly) + hide
+            p[sportsKey] = (p[sportsKey].orEmpty() - show - hide) + sportsOnly
+            val shownKey = my(Keys.shownSportsChannels, profile)
+            p[shownKey]?.let { raw ->
+                val shown = decodeStringMap(raw).filterValues { it !in show && it !in hide && it !in sportsOnly }
+                p[shownKey] = encodeStringMap(shown)
+            }
         }
     }
 
     /** Applies a batch of show/hide changes at once (Manage visibility). */
-    suspend fun updateHiddenChannels(show: Set<String>, hide: Set<String>) {
+    suspend fun updateHiddenChannels(show: Set<String>, hide: Set<String>, groupByChannel: Map<String, String>) {
+        if (show.isEmpty() && hide.isEmpty()) return
+        val profile = currentProfile
         store.edit { p ->
-            val cur = p[my(Keys.hiddenChannels)] ?: emptySet()
-            p[my(Keys.hiddenChannels)] = (cur - show) + hide
+            val sportsOnly = p[my(Keys.sportsOnlyGroups, profile)].orEmpty()
+            val hiddenKey = my(Keys.hiddenChannels, profile)
+            p[hiddenKey] = (p[hiddenKey].orEmpty() - show) + hide.filter { groupByChannel[it] !in sportsOnly }
+            val shownKey = my(Keys.shownSportsChannels, profile)
+            val shown = decodeStringMap(p[shownKey]).toMutableMap()
+            hide.forEach(shown::remove)
+            show.forEach { key ->
+                val group = groupByChannel[key]
+                if (group != null && group in sportsOnly) shown[key] = group
+            }
+            p[shownKey] = encodeStringMap(shown)
         }
-    }
-
-    suspend fun clearHiddenChannels() {
-        store.edit { it[my(Keys.hiddenChannels)] = emptySet() }
     }
 
     suspend fun setGroupHidden(groupId: String, hidden: Boolean) {
-        store.edit { p ->
-            val cur = p[my(Keys.hiddenGroups)] ?: emptySet()
-            p[my(Keys.hiddenGroups)] = if (hidden) cur + groupId else cur - groupId
-        }
+        val group = setOf(groupId)
+        if (hidden) updateGroupVisibility(hide = group) else updateGroupVisibility(show = group)
     }
 
     suspend fun clearHiddenGroups() {
-        store.edit { it[my(Keys.hiddenGroups)] = emptySet() }
+        val profile = currentProfile
+        store.edit {
+            it[my(Keys.hiddenGroups, profile)] = emptySet()
+            it[my(Keys.sportsOnlyGroups, profile)] = emptySet()
+            it.remove(my(Keys.shownSportsChannels, profile))
+        }
     }
 
     suspend fun toggleFavorite(key: String) {

@@ -2,6 +2,9 @@ package com.nuvio.tv.mobile
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -43,13 +46,26 @@ internal fun MobileGuideGroups(vm: LiveTvViewModel, close: () -> Unit) {
                     Action("Create group") { if (create.isNotBlank()) { vm.createGroupWith(create.trim(), null); create = "" } }
                 }
                 items(all.filter { it.title.contains(query, true) }, key = { it.id }) { g ->
-                    Action(g.title + if (g.id in user.hiddenGroups) " · Hidden" else "", Modifier.fillMaxWidth()) { groupId = g.id; title = g.title }
+                    val suffix = when (g.id) {
+                        in user.sportsOnlyGroups -> " · Sports Hub only"
+                        in user.hiddenGroups -> " · Hidden"
+                        else -> ""
+                    }
+                    Action(g.title + suffix, Modifier.fillMaxWidth()) { groupId = g.id; title = g.title }
                 }
             } else item {
                 MobileTextInput("Group name", title) { title = it }
                 Action("Save name") { vm.renameGroup(group.id, title.trim().ifEmpty { null }) }
-                TogglePreference("Visible in guide", group.id !in user.hiddenGroups) { show ->
-                    vm.saveGroupVisibility(listOf(group), if (show) emptySet() else setOf(group.id))
+                TogglePreference("Visible in guide", group.id !in user.groupsHiddenFromGuide) { show ->
+                    vm.saveGroupVisibility(listOf(group), if (show) emptySet() else setOf(group.id), emptySet())
+                }
+                if (group.sourceId != null && group.id in user.groupsHiddenFromGuide) {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Icon(Icons.Default.VisibilityOff, contentDescription = null)
+                        TogglePreference("Sports Hub only", group.id in user.sportsOnlyGroups) { keep ->
+                            vm.saveGroupVisibility(listOf(group), setOf(group.id), if (keep) setOf(group.id) else emptySet())
+                        }
+                    }
                 }
                 TogglePreference("Favourite group", group.favorite) { vm.toggleFavoriteGroup(group.id) }
                 if (ParentalControls.enabled(settings)) TogglePreference("Require parental PIN", vm.isGroupLockSet(group.id)) {

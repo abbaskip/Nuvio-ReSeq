@@ -11,6 +11,7 @@ import com.nuvio.tv.livetv.model.LiveTvSettings
 internal fun sameForLists(a: LiveUserState, b: LiveUserState): Boolean =
     a.favorites == b.favorites && a.favoriteGroups == b.favoriteGroups && a.recent == b.recent &&
         a.hiddenChannels == b.hiddenChannels && a.hiddenGroups == b.hiddenGroups &&
+        a.sportsOnlyGroups == b.sportsOnlyGroups && a.shownSportsChannels == b.shownSportsChannels &&
         a.lockedGroups == b.lockedGroups && a.customGroups == b.customGroups &&
         a.channelOrder == b.channelOrder && a.groupOrder == b.groupOrder &&
         a.channelCopies == b.channelCopies
@@ -32,7 +33,7 @@ internal fun LiveTvRepository.buildUi(
 ): LiveTvUiState {
     if (exactGroup && (groupIdRaw == ChannelGroup.FAVORITES && user.favorites.isEmpty() ||
             groupIdRaw == ChannelGroup.RECENT && user.recent.isEmpty())) return LiveTvUiState()
-    val shown = channels.filter { it.key !in user.hiddenChannels && it.groupId !in user.hiddenGroups }
+    val shown = channels.filterNot(user::isHiddenFromGuide)
     // Parental controls: channels in locked groups stay out of every list until unlocked.
     val lockedIds = HashSet<String>()
     shown.distinctBy { it.groupId }.forEach { c ->
@@ -104,7 +105,7 @@ internal fun LiveTvRepository.buildUi(
     // Your own groups first, then the playlist's groups, then the saved order on top.
     val regular = mutableListOf<ChannelGroup>()
     val custom = user.customGroups
-        .filter { it.id !in user.hiddenGroups }
+        .filter { it.id !in user.groupsHiddenFromGuide }
         .map { g -> ChannelGroup(g.id, g.name, g.channelKeys.count { it in byKey }, locked = g.id in lockedIds) }
     regular += custom
     val playlistGroups = LinkedHashMap<String, Pair<String, Int>>()

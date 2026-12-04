@@ -29,12 +29,14 @@ class MultiviewChannelPolicyTest {
             channel("a", "sports", "Sports", "Alpha", 20),
             channel("hidden-channel", "sports", "Sports"),
             channel("hidden-group", "hidden", "Hidden"),
+            channel("event-hidden", "events", "Events"),
             channel("locked", "locked", "Locked"),
             channel("adult", "adult", "Adults 18+"),
             channel("custom-lock", "custom:shared-id", "Plain playlist group"),
         )
         val user = LiveUserState(
             hiddenChannels = setOf("hidden-channel"), hiddenGroups = setOf("hidden"),
+            sportsOnlyGroups = setOf("events"),
             lockedGroups = setOf("locked"),
             customGroups = listOf(CustomGroup("custom:shared-id", "Adults custom", listOf("z"))),
             channelCopies = mapOf("sports" to listOf("locked", "hidden-group")),
@@ -46,6 +48,24 @@ class MultiviewChannelPolicyTest {
             assertEquals(expected, actual.map { it.key })
             assertEquals(buildMultiviewGuide(channels, user, settings, ChannelGroup.ALL, "", true).allVisibleChannels, actual)
         }
+    }
+
+    @Test
+    fun `restoring one sports-only channel updates the guide and picker`() = runTest {
+        val a = channel("event-1", "events", "Events")
+        val b = channel("event-2", "events", "Events")
+        val channels = MutableStateFlow(listOf(a, b))
+        val user = MutableStateFlow(LiveUserState(sportsOnlyGroups = setOf("events")))
+        val settings = MutableStateFlow(LiveTvSettings())
+        var latest = channels.value
+        backgroundScope.launch { allowedLiveTvChannelsFlow(channels, user, settings).collect { latest = it } }
+        runCurrent()
+        assertTrue(latest.isEmpty())
+        user.value = user.value.copy(shownSportsChannels = mapOf(a.key to a.groupId))
+        runCurrent()
+        assertEquals(listOf(a), latest)
+        val guide = buildMultiviewGuide(channels.value, user.value, settings.value, ChannelGroup.ALL, "", true)
+        assertEquals(latest, guide.allVisibleChannels)
     }
 
     @Test

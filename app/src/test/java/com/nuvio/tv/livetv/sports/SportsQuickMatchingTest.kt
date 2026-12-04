@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.sports
 import com.nuvio.tv.livetv.data.EpgDatabase
 import com.nuvio.tv.livetv.model.CatchupInfo
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveUserState
 import io.mockk.mockk
 import io.mockk.every
 import io.mockk.verify
@@ -98,6 +99,17 @@ class SportsQuickMatchingTest {
         side("CLE", "Cleveland Cavaliers", false), side("ATL", "Atlanta Hawks", true), broadcasts = listOf("NBA TV"))
     private fun channel(id: String, name: String) = LiveChannel(id, "playlist", "Test", name, null, null, null,
         "sports", "NBA Basketball", 1, "https://example.invalid/live")
+    @Test fun `event channel hidden from guide can still match a fixture by name`() {
+        val candidate = channel("event", "NBA CLE vs ATL HD")
+        val channels = listOf(candidate, candidate.copy(key = "hidden"), candidate.copy(key = "other", groupId = "excluded"))
+        val user = LiveUserState(sportsOnlyGroups = setOf(candidate.groupId),
+            hiddenGroups = setOf("excluded"), hiddenChannels = setOf("hidden"))
+        assertTrue(channels.filterNot(user::isHiddenFromGuide).isEmpty())
+        val input = SportsMatcher.Input(listOf(event), channels.filterNot(user::isHiddenFromSports),
+            emptyMap(), 0, SportsSettings(), now, includeGuide = false)
+        assertEquals(listOf(candidate), SportsMatcher(mockk()).match(input).matches[event.id].orEmpty().map { it.channel })
+    }
+
     @Test fun `names broadcasters and saved choices appear without accessing an importing guide`() {
         val db = mockk<EpgDatabase>()
         val channels = listOf(channel("event", "NBA CLE vs ATL HD"), channel("network", "US: NBA TV HD"), channel("manual", "My channel"))

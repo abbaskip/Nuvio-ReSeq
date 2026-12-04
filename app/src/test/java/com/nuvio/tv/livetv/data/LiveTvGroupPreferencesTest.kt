@@ -2,6 +2,9 @@ package com.nuvio.tv.livetv.data
 
 import android.content.Context
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.livetv.ui.hiddenGuideChannelEntries
 import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.livetv.sync.driveBackupData
 import io.mockk.every
@@ -81,6 +84,71 @@ class LiveTvGroupPreferencesTest {
         prefs.toggleFavoriteGroup("playlist-a:sport")
         assertTrue(prefs.userState.first().favoriteGroups.isEmpty())
     }
+    @Test fun `event group visibility keeps sports matching and guide imports independent of the guide list`() = runBlocking {
+        val profiles = mockk<ProfileManager>()
+        every { profiles.activeProfileId } returns MutableStateFlow(1)
+        val prefs = LiveTvPreferences(context(), profiles)
+        val channel = LiveChannel("event-1", "provider", "Provider", "Event 1", null, null, null,
+            "provider::Events", "Events", 1, "https://example.invalid/event")
+        val group = setOf(channel.groupId)
+
+        // A group hidden with the original action is excluded from both matching and EPG storage.
+        prefs.setGroupHidden(channel.groupId, true)
+        assertTrue(prefs.userState.first().isHiddenFromSports(channel))
+        assertTrue(prefs.currentHiddenEverywhere().hides(channel.key, channel.groupId))
+
+        prefs.updateGroupVisibility(sportsOnly = group)
+        val backup = prefs.exportForSync()
+        prefs.clearHiddenGroups()
+        assertFalse(prefs.userState.first().isHiddenFromGuide(channel))
+        prefs.importFromSync(backup)
+        val restored = prefs.userState.first()
+        assertTrue(restored.isHiddenFromGuide(channel))
+        assertFalse(restored.isHiddenFromSports(channel))
+        assertFalse(prefs.currentHiddenEverywhere().hides(channel.key, channel.groupId))
+
+        prefs.setChannelHidden(channel.key, true)
+        assertTrue(prefs.userState.first().isHiddenFromSports(channel))
+        assertTrue(prefs.currentHiddenEverywhere().hides(channel.key, channel.groupId))
+        prefs.setChannelHidden(channel.key, false)
+        prefs.setGroupHidden(channel.groupId, false)
+        assertFalse(prefs.userState.first().isHiddenFromGuide(channel))
+        assertTrue(prefs.userState.first().sportsOnlyGroups.isEmpty())
+    }
+
+    @Test fun `visibility editor lists sports only channels and restores just the selected channel`() = runBlocking {
+        val profiles = mockk<ProfileManager>()
+        every { profiles.activeProfileId } returns MutableStateFlow(1)
+        val prefs = LiveTvPreferences(context(), profiles)
+        val a = LiveChannel("a", "p", "Playlist", "Event 1", null, null, null, "events", "Events", 1, "")
+        val b = a.copy(key = "b", name = "Event 2")
+        val c = a.copy(key = "c", groupId = "news")
+        val channels = listOf(a, b, c)
+        val groups = channels.associate { it.key to it.groupId }
+        prefs.updateGroupVisibility(sportsOnly = setOf(a.groupId))
+        prefs.setChannelHidden(c.key, true)
+        suspend fun listed() = hiddenGuideChannelEntries(channels, prefs.userState.first(), LiveTvSettings()).toMap()
+        assertEquals(setOf("a", "b", "c"), listed().keys)
+        assertTrue(listed().getValue("a").contains("Sports Hub only"))
+        prefs.updateHiddenChannels(setOf("a"), emptySet(), groups)
+        val backup = prefs.exportForSync()
+        prefs.clearHiddenGroups()
+        prefs.importFromSync(backup)
+        assertEquals(setOf("b", "c"), listed().keys)
+        val restored = prefs.userState.first()
+        assertFalse(restored.isHiddenFromGuide(a))
+        assertTrue(restored.isHiddenFromGuide(b))
+        assertFalse(restored.isHiddenFromSports(b))
+        prefs.updateHiddenChannels(emptySet(), setOf("a"), groups)
+        assertTrue(prefs.userState.first().isHiddenFromGuide(a))
+        assertFalse(prefs.userState.first().isHiddenFromSports(a))
+        prefs.updateHiddenChannels(listed().keys, emptySet(), groups)
+        assertTrue(listed().isEmpty())
+        prefs.setGroupHidden(a.groupId, false)
+        prefs.updateGroupVisibility(sportsOnly = setOf(a.groupId))
+        assertEquals(setOf("a", "b"), listed().keys)
+    }
+
     @Test fun `saving group order retains unavailable groups and removes duplicates`() = runBlocking {
         val context = context()
         val profiles = mockk<ProfileManager>()

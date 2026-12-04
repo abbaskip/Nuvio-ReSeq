@@ -22,7 +22,7 @@ internal fun buildMultiviewGuide(
         exactGroup: Boolean = false,
         providerRanks: Map<String, Int> = emptyMap()
     ): LiveTvUiState {
-        val shown = channels.filter { it.key !in user.hiddenChannels && it.groupId !in user.hiddenGroups }
+        val shown = channels.filterNot(user::isHiddenFromGuide)
         // Parental controls: channels in locked groups stay out of every list until unlocked.
         val lockedIds = HashSet<String>()
         shown.distinctBy { it.groupId }.forEach { c ->
@@ -69,7 +69,7 @@ internal fun buildMultiviewGuide(
         // Your own groups first, then the playlist's groups, then the saved order on top.
         val regular = mutableListOf<ChannelGroup>()
         val custom = user.customGroups
-            .filter { it.id !in user.hiddenGroups }
+            .filter { it.id !in user.groupsHiddenFromGuide }
             .map { g -> ChannelGroup(g.id, g.name, g.channelKeys.count { it in byKey }, locked = g.id in lockedIds) }
         regular += custom
         val playlistGroups = LinkedHashMap<String, Pair<String, Int>>()

@@ -84,6 +84,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.SolidColor
@@ -349,6 +350,13 @@ fun LiveTvGuideScreen(
     // Manage visibility for groups: every group (hidden ones too) and which ones are hidden.
     var groupVisibilityList by remember { mutableStateOf<List<ChannelGroup>?>(null) }
     var groupHiddenPending by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var sportsOnlyPending by remember { mutableStateOf<Set<String>>(emptySet()) }
+    fun manageGroupVisibility(groups: List<ChannelGroup>) {
+        val ids = groups.mapTo(HashSet()) { it.id }
+        groupHiddenPending = user.groupsHiddenFromGuide intersect ids
+        sportsOnlyPending = user.sportsOnlyGroups intersect ids
+        groupVisibilityList = groups
+    }
     // Parental controls: the group waiting for its PIN (and whether that removes the lock).
     var pinGroup by remember { mutableStateOf<ChannelGroup?>(null) }
     var pinWrong by remember { mutableStateOf(false) }
@@ -361,6 +369,7 @@ fun LiveTvGuideScreen(
     var savedMovedKey by remember { mutableStateOf<String?>(null) }
     var visibilityChannels by remember { mutableStateOf<List<LiveChannel>>(emptyList()) }
     var pendingHidden by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var originallyHidden by remember { mutableStateOf<Set<String>>(emptySet()) }
     // A channel to move the cursor to once it's in the list (after a group switch, etc).
     var highlightKey by remember { mutableStateOf<String?>(null) }
     val groupsListState = rememberLazyListState()
@@ -1137,12 +1146,14 @@ fun LiveTvGuideScreen(
                         else -> guideGroups
                     },
                     hiddenPending = if (groupVisibilityList != null) groupHiddenPending else null,
+                    sportsOnlyPending = sportsOnlyPending,
                     onToggleGroupVisible = { id ->
                         groupHiddenPending = if (id in groupHiddenPending) groupHiddenPending - id else groupHiddenPending + id
+                        sportsOnlyPending = sportsOnlyPending - id
                     },
                     onVisibilityDone = {
                         val list = groupVisibilityList.orEmpty().filter { !it.special }
-                        viewModel.saveGroupVisibility(list, groupHiddenPending)
+                        viewModel.saveGroupVisibility(list, groupHiddenPending, sportsOnlyPending)
                         // If the group on screen was just hidden, move to the main group.
                         if (ui.selectedGroupId in groupHiddenPending) viewModel.selectGroup(ui.defaultGroupId)
                         groupVisibilityList = null
@@ -1300,7 +1311,7 @@ fun LiveTvGuideScreen(
                                                 ?: all.take(row).lastOrNull { it.key !in pendingHidden }
                                             val slot = (row - listState.firstVisibleItemIndex).coerceAtLeast(0)
                                             val slotOffset = listState.firstVisibleItemScrollOffset
-                                            viewModel.saveVisibility(all, pendingHidden)
+                                            viewModel.saveVisibility(all, originallyHidden, pendingHidden)
                                             // Shown straight away, until the group reloads the same way.
                                             savedOrder = shown
                                             savedMovedKey = keep?.key
@@ -1479,7 +1490,7 @@ fun LiveTvGuideScreen(
                             )
                             channels.isEmpty() -> EmptyGuideMessage(
                                 title = "No channels in this group",
-                                body = if (user.hiddenGroups.isNotEmpty())
+                                body = if (user.groupsHiddenFromGuide.isNotEmpty())
                                     "Open the guide gear menu and choose Show all groups to restore hidden groups."
                                 else "Press left to pick another group.",
                                 action = null
@@ -1623,7 +1634,7 @@ fun LiveTvGuideScreen(
                 LiveText("Manage group visibility", size = 15.sp, weight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
                 LiveText("OK: show or hide group", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Hold OK: Hide all / Show all", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText("Hold OK for Sports Hub and bulk options", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
                 LiveText("Back: save and return", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
             }
         }
@@ -1803,7 +1814,8 @@ fun LiveTvGuideScreen(
                     val slot = (oldIdx - listState.firstVisibleItemIndex).coerceAtLeast(0)
                     val slotOffset = listState.firstVisibleItemScrollOffset
                     visibilityChannels = list
-                    pendingHidden = user.hiddenChannels intersect list.map { it.key }.toSet()
+                    originallyHidden = list.asSequence().filter(user::isHiddenFromGuide).map { it.key }.toSet()
+                    pendingHidden = originallyHidden
                     visibilityMode = true
                     row = list.indexOfFirst { it.key == target.channel.key }.coerceAtLeast(0)
                     scope.launch {
@@ -1813,8 +1825,8 @@ fun LiveTvGuideScreen(
                         runCatching { gridFocus.requestFocus() }
                     }
                 },
-                onHideGroup = {
-                    viewModel.hideGroup(target.channel.groupId)
+                onHideGroup = { keepForSports ->
+                    viewModel.hideGroup(target.channel.groupId, keepForSports)
                     menuTarget = null
                 },
                 onProgramInfo = { menuTarget = null; infoTarget = target },
@@ -1834,9 +1846,7 @@ fun LiveTvGuideScreen(
                 onManageGroups = {
                     guideGearOpen = false
                     groupsOpen = true
-                    val all = viewModel.groupsWithHidden()
-                    groupVisibilityList = all
-                    groupHiddenPending = user.hiddenGroups intersect all.map { it.id }.toSet()
+                    manageGroupVisibility(viewModel.groupsWithHidden())
                     scope.launch { delay(80); runCatching { groupsFocus.requestFocus() } }
                 },
                 onShowAllGroups = {
@@ -1946,13 +1956,28 @@ fun LiveTvGuideScreen(
             if (groupVisibilityList != null) {
                 ActionMenuDialog(
                     title = "Manage group visibility",
-                    actions = listOf(
-                        "Hide all" to {
+                    actions = buildList {
+                        if (g.sourceId != null) {
+                            if (g.id in sportsOnlyPending) add(GuideMenuAction("Hide from guide and Sports Hub") {
+                                sportsOnlyPending = sportsOnlyPending - g.id
+                                groupMenu = null
+                            }) else add(GuideMenuAction("Sports Hub only", Icons.Default.VisibilityOff) {
+                                groupHiddenPending = groupHiddenPending + g.id
+                                sportsOnlyPending = sportsOnlyPending + g.id
+                                groupMenu = null
+                            })
+                        }
+                        add(GuideMenuAction("Hide all") {
                             groupHiddenPending = groupVisibilityList.orEmpty().filter { !it.special }.map { it.id }.toSet()
+                            sportsOnlyPending = emptySet()
                             groupMenu = null
-                        },
-                        "Show all" to { groupHiddenPending = emptySet(); groupMenu = null }
-                    ),
+                        })
+                        add(GuideMenuAction("Show all") {
+                            groupHiddenPending = emptySet()
+                            sportsOnlyPending = emptySet()
+                            groupMenu = null
+                        })
+                    },
                     onDismiss = { groupMenu = null }
                 )
             } else {
@@ -1983,7 +2008,7 @@ fun LiveTvGuideScreen(
                     title = g.title,
                     actions = buildList {
                         if (!g.special) {
-                            add("Rename group" to {
+                            add(GuideMenuAction("Rename group") {
                                 groupMenu = null
                                 textPrompt = TextPrompt(
                                     title = "Rename group",
@@ -1993,43 +2018,46 @@ fun LiveTvGuideScreen(
                                 )
                             })
                             if (viewModel.parentalEnabled()) {
-                                if (viewModel.isGroupLockSet(g.id)) add("Remove parental lock" to {
+                                if (viewModel.isGroupLockSet(g.id)) add(GuideMenuAction("Remove parental lock") {
                                     groupMenu = null
                                     pinRemovesLock = true
                                     pinWrong = false
                                     pinGroup = g
-                                }) else add("Lock with PIN" to {
+                                }) else add(GuideMenuAction("Lock with PIN") {
                                     groupMenu = null
                                     viewModel.setGroupLocked(g.id, true)
                                     if (ui.selectedGroupId == g.id) viewModel.selectGroup(ui.defaultGroupId)
                                 })
                             }
                         }
-                        add("Manage visibility" to {
+                        add(GuideMenuAction("Manage visibility") {
                             groupMenu = null
                             val all = ui.groups.filter { it.special && it.id != ChannelGroup.SEARCH } + viewModel.groupsWithHidden()
-                            groupVisibilityList = all
-                            groupHiddenPending = user.hiddenGroups intersect all.map { it.id }.toSet()
+                            manageGroupVisibility(all)
                             scope.launch { delay(80); runCatching { groupsFocus.requestFocus() } }
                         })
                         if (!g.special) {
-                            add((if (user.isFavoriteGroup(g)) "Remove from favourite groups" else "Add to favourite groups") to {
+                            add(GuideMenuAction((if (user.isFavoriteGroup(g)) "Remove from favourite groups" else "Add to favourite groups")) {
                                 viewModel.toggleFavoriteGroup(g.id); groupMenu = null
                             })
-                            add("Manage group order" to { startGroupOrder() })
-                            add("Move to top of playlist" to { startGroupOrder(OrderMove.TOP) })
-                            add("Move to bottom of playlist" to { startGroupOrder(OrderMove.BOTTOM) })
-                            add("Move up" to { startGroupOrder(OrderMove.UP) })
-                            add("Move down" to { startGroupOrder(OrderMove.DOWN) })
-                            add("New group" to {
+                            add(GuideMenuAction("Manage group order") { startGroupOrder() })
+                            add(GuideMenuAction("Move to top of playlist") { startGroupOrder(OrderMove.TOP) })
+                            add(GuideMenuAction("Move to bottom of playlist") { startGroupOrder(OrderMove.BOTTOM) })
+                            add(GuideMenuAction("Move up") { startGroupOrder(OrderMove.UP) })
+                            add(GuideMenuAction("Move down") { startGroupOrder(OrderMove.DOWN) })
+                            add(GuideMenuAction("New group") {
                                 groupMenu = null
                                 textPrompt = TextPrompt(
                                     title = "New group", initial = "", hint = "Group name",
                                     onConfirm = { name -> viewModel.createGroupWith(name, null) }
                                 )
                             })
-                            add("Hide group" to { viewModel.hideGroup(g.id); groupMenu = null })
-                            if (isCustom) add("Delete group" to { viewModel.deleteGroup(g.id); groupMenu = null })
+                            add(GuideMenuAction("Hide group") { viewModel.hideGroup(g.id); groupMenu = null })
+                            if (g.sourceId != null) add(GuideMenuAction("Sports Hub only", Icons.Default.VisibilityOff) {
+                                viewModel.hideGroup(g.id, keepForSports = true)
+                                groupMenu = null
+                            })
+                            if (isCustom) add(GuideMenuAction("Delete group") { viewModel.deleteGroup(g.id); groupMenu = null })
                         }
                     },
                     onDismiss = { groupMenu = null }
@@ -2805,6 +2833,7 @@ private fun GroupColumn(
     onToggleCollapse: (String) -> Unit = {},
     /** Non-null while managing group visibility: the groups set to hidden. */
     hiddenPending: Set<String>? = null,
+    sportsOnlyPending: Set<String> = emptySet(),
     /** With several playlists, show each playlist's groups under its own heading (setting). */
     showPlaylistHeadings: Boolean = false,
     onToggleGroupVisible: (String) -> Unit = {},
@@ -2877,6 +2906,7 @@ private fun GroupColumn(
                         selected = selected,
                         showCount = showCounts,
                         visible = if (g.special) null else hiddenPending?.let { g.id !in it },
+                        sportsOnly = hiddenPending != null && g.id in sportsOnlyPending,
                         modifier = if (requester) Modifier.focusRequester(focusRequester) else Modifier,
                         onFocused = {
                             if (focusedGroupId != g.id) focusedSince = android.os.SystemClock.uptimeMillis()
@@ -3020,6 +3050,7 @@ private fun GroupItem(
     showCount: Boolean,
     moving: Boolean = false,
     visible: Boolean? = null,
+    sportsOnly: Boolean = false,
     modifier: Modifier,
     onFocused: () -> Unit,
     onClick: () -> Unit,
@@ -3070,7 +3101,11 @@ private fun GroupItem(
             weight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             marquee = focused
         )
-        if (visible != null) {
+        if (sportsOnly) {
+            Icon(Icons.Default.VisibilityOff, contentDescription = "Hidden from guide", tint = colors.text, modifier = Modifier.size(gdp(16f)))
+            Spacer(Modifier.width(gdp(4f)))
+            LiveText("Sports Hub", color = colors.text, size = gsp(11f))
+        } else if (visible != null) {
             Icon(
                 imageVector = if (visible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                 contentDescription = if (visible) "Shown" else "Hidden",
@@ -3117,7 +3152,7 @@ private fun ChannelContextMenu(
     isCopyHere: Boolean,
     onRemoveCopy: () -> Unit,
     onManageVisibility: () -> Unit,
-    onHideGroup: () -> Unit,
+    onHideGroup: (keepForSports: Boolean) -> Unit,
     onProgramInfo: () -> Unit,
     streamProgram: EpgProgram?,
     onFindInNuvio: (EpgProgram) -> Unit,
@@ -3186,7 +3221,8 @@ private fun ChannelContextMenu(
             item { MenuItem("Assign EPG", onClick = onChangeEpg) }
             item { MenuHeader("Hide & arrange") }
             item { MenuItem("Hide channel", onClick = onHide) }
-            item { MenuItem("Hide group \"${ch.group}\"", onClick = onHideGroup) }
+            item { MenuItem("Hide group \"${ch.group}\"") { onHideGroup(false) } }
+            item { MenuItem("Sports Hub only (group)", Icons.Default.VisibilityOff) { onHideGroup(true) } }
             item { MenuItem("Manage visibility", onClick = onManageVisibility) }
             if (canReorder) {
                 item { MenuItem("Manage channel order", onClick = onReorder) }
@@ -3543,10 +3579,10 @@ private fun EpgSidePanel(
     if (filterOpen) {
         ActionMenuDialog(
             title = "Show channels from",
-            actions = buildList<Pair<String, () -> Unit>> {
-                add(("All guides" + if (sourceFilter == null) "  ✓" else "") to { sourceFilter = null; filterOpen = false })
+            actions = buildList {
+                add(GuideMenuAction(("All guides" + if (sourceFilter == null) "  ✓" else "")) { sourceFilter = null; filterOpen = false })
                 sources.forEach { src ->
-                    add(("${src.name} · ${src.label} (${src.channels.size})" + if (sourceFilter == src.sourceId) "  ✓" else "") to {
+                    add(GuideMenuAction(("${src.name} · ${src.label} (${src.channels.size})" + if (sourceFilter == src.sourceId) "  ✓" else "")) {
                         sourceFilter = src.sourceId
                         filterOpen = false
                     })
@@ -3786,15 +3822,17 @@ internal fun GroupPickerDialog(
     LaunchedEffect(Unit) { delay(60); runCatching { first.requestFocus() } }
 }
 
+private data class GuideMenuAction(val label: String, val icon: ImageVector? = null, val onClick: () -> Unit)
+
 @Composable
-private fun ActionMenuDialog(title: String, actions: List<Pair<String, () -> Unit>>, onDismiss: () -> Unit) {
+private fun ActionMenuDialog(title: String, actions: List<GuideMenuAction>, onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss, width = 420.dp) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
         LazyColumn(modifier = Modifier.heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            itemsIndexed(actions) { i, (label, action) ->
-                MenuItem(label, if (i == 0) Modifier.focusRequester(first) else Modifier, action)
+            itemsIndexed(actions) { i, action ->
+                MenuItem(action.label, action.icon, if (i == 0) Modifier.focusRequester(first) else Modifier, action.onClick)
             }
         }
     }
@@ -3827,7 +3865,13 @@ internal fun MenuHeader(title: String, first: Boolean = false) {
 
 @Composable
 internal fun MenuItem(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    MenuItem(label, null, modifier, onClick)
+}
+
+@Composable
+private fun MenuItem(label: String, icon: ImageVector?, modifier: Modifier = Modifier, onClick: () -> Unit) {
     LiveFocusRow(modifier = modifier.fillMaxWidth(), onClick = onClick) { f ->
+        if (icon != null) Icon(icon, contentDescription = null, tint = focusedTextColor(f), modifier = Modifier.size(18.dp))
         LiveText(label, color = focusedTextColor(f), size = 16.sp)
     }
 }

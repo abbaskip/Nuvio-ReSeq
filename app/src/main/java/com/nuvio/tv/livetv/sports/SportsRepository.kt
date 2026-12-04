@@ -1328,7 +1328,9 @@ class SportsRepository @Inject constructor(
             settings.map { listOf(it.networkChannels, it.eventChannels, it.teamChannels, it.leagueChannels, it.blocked, it.bestChannelFirst, it.hiddenLeagues, it.excludedSportsNodes, it.region, it.preferredGroups, it.backgroundGeminiMatching) }.distinctUntilChanged().onEach { trace.observe("settings", it) },
             follows.onEach { trace.observe("follows", it) },
             liveRepo.guideGeneration.onEach { trace.observe("guideGeneration", it) }
-        ) { _, _, _, _ -> Unit }
+        ) { _, _, _, _ -> Unit }.combine(
+            prefs.userState.map { it.hiddenChannels to it.hiddenGroups }.distinctUntilChanged()
+        ) { _, _ -> Unit }
         var lastRun = 0L
         launch {
             // …and every 15 minutes (shows move on; new guide listings).
@@ -1400,7 +1402,7 @@ class SportsRepository @Inject constructor(
             addAll(sp.networkChannels.values); addAll(sp.teamChannels.values); addAll(sp.leagueChannels.values)
         }
         return channels.filter { ch ->
-            (ch.key in picked || (ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups)) &&
+            (ch.key in picked || !user.isHiddenFromSports(ch)) &&
                 !ParentalControls.isLocked(ch.groupId, ch.group, live, user.lockedGroups) &&
                 !(ParentalControls.enabled(live) && live.lockAdultContent && ParentalControls.isAdult(ch.name))
         }

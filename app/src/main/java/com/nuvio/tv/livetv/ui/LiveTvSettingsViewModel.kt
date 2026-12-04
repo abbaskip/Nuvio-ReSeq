@@ -6,12 +6,17 @@ import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.data.LiveTvStatus
 import com.nuvio.tv.livetv.model.EpgSource
+import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.model.PlaylistSource
+import com.nuvio.tv.livetv.parental.ParentalControls
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -66,6 +71,12 @@ class LiveTvSettingsViewModel @Inject constructor(
         prefs.settings.stateIn(viewModelScope, SharingStarted.Eagerly, LiveTvSettings())
     val userState: StateFlow<LiveUserState> =
         prefs.userState.stateIn(viewModelScope, SharingStarted.Eagerly, LiveUserState())
+    val hiddenChannelEntries = combine(repository.channels, userState.distinctUntilChanged { a, b ->
+        a.hiddenChannels == b.hiddenChannels && a.sportsOnlyGroups == b.sportsOnlyGroups &&
+            a.shownSportsChannels == b.shownSportsChannels && a.lockedGroups == b.lockedGroups
+    }, settings, ParentalControls.unlocked) { channels, user, live, _ ->
+        hiddenGuideChannelEntries(channels, user, live)
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val status: StateFlow<LiveTvStatus> = repository.status
     /** Expiry and connections per playlist, when the provider gives them. */
     val accounts: StateFlow<Map<String, com.nuvio.tv.livetv.model.PlaylistAccount>> =
@@ -152,8 +163,10 @@ class LiveTvSettingsViewModel @Inject constructor(
 
     fun refreshAll() = repository.refreshAll(force = true)
 
-    fun unhideChannel(key: String) = viewModelScope.launch { prefs.setChannelHidden(key, false) }
-    fun unhideAllChannels() = viewModelScope.launch { prefs.clearHiddenChannels() }
+    fun unhideChannels(keys: Set<String>) = viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+        val groups = repository.channels.value.asSequence().filter { it.key in keys }.associate { it.key to it.groupId }
+        prefs.updateHiddenChannels(show = keys, hide = emptySet(), groupByChannel = groups)
+    }
     fun unhideGroup(id: String) = viewModelScope.launch { prefs.setGroupHidden(id, false) }
     fun unhideAllGroups() = viewModelScope.launch { prefs.clearHiddenGroups() }
     fun clearFavorites() = viewModelScope.launch { prefs.clearFavorites() }
@@ -184,16 +197,30 @@ class LiveTvSettingsViewModel @Inject constructor(
     }
     fun deleteCustomGroup(id: String) = viewModelScope.launch { prefs.deleteCustomGroup(id) }
 
-    /** Readable name for a hidden channel key, even if its playlist is currently disabled. */
-    fun channelLabel(key: String): String {
-        repository.channels.value.firstOrNull { it.key == key }?.let { return "${it.number}  ${it.name}" }
-        return key.substringAfterLast('|').substringBefore('#')
-    }
-
     fun groupLabel(id: String): String {
         userState.value.customGroups.firstOrNull { it.id == id }?.let { return it.name }
         userState.value.groupNames[id]?.let { return it }
         repository.channels.value.firstOrNull { it.groupId == id }?.let { return it.group }
         return id.substringAfter("::")
     }
+}
+
+internal fun hiddenGuideChannelEntries(
+    channels: List<LiveChannel>, user: LiveUserState, live: LiveTvSettings
+): List<Pair<String, String>> {
+    if (user.hiddenChannels.isEmpty() && user.sportsOnlyGroups.isEmpty()) return emptyList()
+    val missing = user.hiddenChannels.toMutableSet()
+    return buildList<Pair<String, String>> {
+        for (channel in channels) {
+            val explicitlyHidden = missing.remove(channel.key)
+            val sportsOnly = channel.groupId in user.sportsOnlyGroups
+            if (!explicitlyHidden && !(sportsOnly && user.isHiddenFromGuide(channel))) continue
+            if (ParentalControls.isLocked(channel.groupId, channel.group, live, user.lockedGroups) ||
+                (ParentalControls.enabled(live) && live.lockAdultContent && ParentalControls.isAdult(channel.name))) continue
+            val label = "${channel.number}  ${channel.name}"
+            add(channel.key to if (sportsOnly && !explicitlyHidden) "$label (Sports Hub only)" else label)
+        }
+        // Explicit hides also survive a disabled playlist.
+        missing.forEach { add(it to it.substringAfterLast('|').substringBefore('#')) }
+    }.sortedBy { it.first }
 }

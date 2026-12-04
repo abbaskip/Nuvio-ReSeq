@@ -129,13 +129,13 @@ class DiscoveryRepository internal constructor(
         mutex.withLock {
             activate(auth)
             val keywords = KeywordQuery(query.keywordTerms, query.matchAllKeywords)
-            val filter = keywordFilter(auth, keywords)
+            val titles = query.titleTerms
+            val useTitleSearch = query.sort == "popularity.desc" && query.offersTitleRelevance(parameters)
+            val filter = if (useTitleSearch) DiscoveryKeywordFilter() else keywordFilter(auth, keywords)
             if (filter.empty) return@withLock DiscoveryPage(emptyList(), false, 0)
             val filters = if (filter.parameter == null) parameters else parameters + ("with_keywords" to filter.parameter)
-            val titles = query.titleTerms
-            val searches = if (query.sort == "popularity.desc" && query.offersTitleRelevance(parameters)) {
-                if (query.matchAllTitles) listOf(titles.maxBy { it.text.length }.text)
-                else titles.map { it.text }.distinct()
+            val searches = if (useTitleSearch) {
+                titles.map { it.titleSearchText }.distinctBy { it.lowercase() }
             } else listOf(null)
             val sources = searches.map { term ->
                 providerPage(Key(filters, query.mediaType, language, page, term, keywords.takeIf { filter.checkItemTags }, anyOfGenres),
@@ -149,9 +149,13 @@ class DiscoveryRepository internal constructor(
                 DiscoveryPage(items, sources.any { it.hasMore }, items.size, sources.maxOf { it.totalPages },
                     sources.sumOf { it.pageCapacity })
             }
-            if (titles.isEmpty()) combined else combined.copy(items = combined.items.filter { item ->
+            val titleMatches = if (titles.isEmpty()) combined else combined.copy(items = combined.items.filter { item ->
                 titles.matchTerms(query.matchAllTitles) { it.matchesTitle(item.name) }
             })
+            // Search can find the titles directly. Verify their tags after deduplicating and matching names.
+            if (useTitleSearch && keywords.terms.isNotEmpty()) {
+                titleMatches.copy(items = filterByKeywords(titleMatches.items, query.mediaType, keywords, auth))
+            } else titleMatches
         }
     }
 
@@ -188,17 +192,18 @@ class DiscoveryRepository internal constructor(
             if (key.anyOfGenres.isNotEmpty() && result.genreIds.orEmpty().none { it in key.anyOfGenres }) return@mapNotNull null
             preview(result, television)
         }.distinctBy { it.id }
-        val matches = key.checkKeywords?.let { filter ->
-            coroutineScope {
-                items.chunked(4).flatMap { batch ->
-                    batch.map { item -> async {
-                        item.takeIf { matchesKeywords(key.type, item.id.removePrefix("tmdb:").toInt(), filter, auth) }
-                    } }.awaitAll().filterNotNull()
-                }
-            }
-        } ?: items
+        val matches = key.checkKeywords?.let { filterByKeywords(items, key.type, it, auth) } ?: items
         val totalPages = (body.totalPages ?: 1).coerceIn(1, 500)
         return cachePage(key, now, DiscoveryPage(matches, key.page < totalPages, body.totalResults ?: items.size, totalPages))
+    }
+
+    private suspend fun filterByKeywords(items: List<MetaPreview>, type: String, filter: KeywordQuery,
+        auth: TmdbCredentialAccess): List<MetaPreview> = coroutineScope {
+        items.chunked(4).flatMap { batch ->
+            batch.map { item -> async {
+                item.takeIf { matchesKeywords(type, item.id.removePrefix("tmdb:").toInt(), filter, auth) }
+            } }.awaitAll().filterNotNull()
+        }
     }
 
     private fun preview(result: com.nuvio.tv.data.remote.api.TmdbDiscoverResult, television: Boolean): MetaPreview? {

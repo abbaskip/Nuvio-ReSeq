@@ -151,6 +151,83 @@ class DiscoveryRepositoryTest {
         coVerify(exactly = 0) { api.searchTitles("movie", any(), "en", 2, "Clause", false) }
     }
 
+    @Test fun allTitleTermsCanFindJamieSpecialsFromEitherSearchPage() = runTest {
+        val easy = TmdbDiscoverResult(id = 1, name = "Jamie’s Easy Christmas")
+        val family = TmdbDiscoverResult(id = 2, name = "Jamie's Family Christmas")
+        val jamieOnly = TmdbDiscoverResult(id = 3, name = "Jamie's Kitchen")
+        val christmasOnly = TmdbDiscoverResult(id = 4, name = "White Christmas")
+        coEvery { api.searchTitles("tv", any(), "en", 1, "Jamie's", false) } returns
+            Response.success(TmdbDiscoverResponse(results = listOf(easy, jamieOnly), totalPages = 1))
+        coEvery { api.searchTitles("tv", any(), "en", 1, "Christmas", false) } returns
+            Response.success(TmdbDiscoverResponse(results = listOf(christmasOnly), totalPages = 2))
+        coEvery { api.searchTitles("tv", any(), "en", 2, "Christmas", false) } returns
+            Response.success(TmdbDiscoverResponse(results = listOf(family), totalPages = 2))
+
+        val repo = DiscoveryRepository(api, "test")
+        val query = DiscoveryQuery(television = true, titleContains = "Jamie’s, Christmas", matchAllTitles = true)
+        val first = repo.discover(query, "en", 1)
+        assertEquals(listOf(easy.name), first.items.map { it.name })
+        assertTrue(first.hasMore)
+        val second = repo.discover(query, "en", 2)
+        assertEquals(listOf(family.name), second.items.map { it.name })
+        assertFalse(second.hasMore)
+        coVerify(exactly = 0) { api.searchTitles("tv", any(), "en", 2, "Jamie's", false) }
+    }
+
+    @Test fun quotedTitlePhrasesAreWholeAndTheTitleModifierControlsHowTheyCombine() = runTest {
+        val family = TmdbDiscoverResult(id = 1, name = "Jamie’s Family Christmas")
+        val jamieOnly = TmdbDiscoverResult(id = 2, name = "Jamie’s Family Christmases")
+        val phraseOnly = TmdbDiscoverResult(id = 3, name = "A Family Christmas")
+        coEvery { api.searchTitles("tv", any(), "en", 1, "Jamie's", false) } returns
+            Response.success(TmdbDiscoverResponse(results = listOf(family, jamieOnly)))
+        coEvery { api.searchTitles("tv", any(), "en", 1, "Family Christmas", false) } returns
+            Response.success(TmdbDiscoverResponse(results = listOf(phraseOnly, family)))
+
+        val repo = DiscoveryRepository(api, "test")
+        val query = DiscoveryQuery(television = true, titleContains = "\"Jamie's\", \"Family Christmas\"")
+        assertEquals(listOf(family.name, phraseOnly.name, jamieOnly.name), repo.discover(query, "en", 1).items.map { it.name })
+        assertEquals(listOf(family.name), repo.discover(query.copy(matchAllTitles = true), "en", 1).items.map { it.name })
+    }
+
+    @Test fun tvTitleSearchChecksChristmasTagsOnMatchingShows() = runTest {
+        MockWebServer().use { server ->
+            val retrofit = Retrofit.Builder().baseUrl(server.url("/3/"))
+                .addConverterFactory(MoshiConverterFactory.create(Moshi.Builder().build())).build().create(TmdbApi::class.java)
+            val repo = DiscoveryRepository(retrofit, "test")
+            server.enqueue(MockResponse().setBody("""{"total_pages":2,"results":[{"id":1,"name":"Jamie's Easy Christmas"},{"id":3,"name":"Christmas Special"}]}"""))
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":10,"name":"christmas"}]}"""))
+            server.enqueue(MockResponse().setBody("""{"total_pages":2,"results":[{"id":2,"name":"Jamie's Family Christmas"}]}"""))
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":11,"name":"christmas special"}]}"""))
+
+            val query = DiscoveryQuery(television = true, titleContains = "Jamie", keywords = "Christmas")
+            val expected = listOf("Jamie's Easy Christmas", "Jamie's Family Christmas")
+            for ((index, name) in expected.withIndex()) {
+                val page = index + 1
+                val result = repo.discover(query, "en", page)
+                assertEquals(listOf(name), result.items.map { it.name })
+                assertEquals(page == 1, result.hasMore)
+                val url = server.takeRequest(2, TimeUnit.SECONDS)!!.requestUrl!!
+                assertEquals("/3/search/tv", url.encodedPath)
+                assertEquals("Jamie", url.queryParameter("query"))
+                assertEquals(page.toString(), url.queryParameter("page"))
+                assertEquals("/3/tv/$page/keywords", server.takeRequest(2, TimeUnit.SECONDS)!!.requestUrl!!.encodedPath)
+            }
+            server.enqueue(MockResponse().setBody("""{"results":[{"id":11,"name":"christmas special"}]}"""))
+            assertTrue(repo.discover(query.copy(keywords = "\"Christmas\""), "en", 2).items.isEmpty())
+            assertEquals("/3/tv/2/keywords", server.takeRequest(2, TimeUnit.SECONDS)!!.requestUrl!!.encodedPath)
+
+            val twoTags = query.copy(keywords = "\"Christmas\", \"Cooking\"", matchAllTitles = true)
+            repeat(2) {
+                server.enqueue(MockResponse().setBody("""{"results":[{"id":10,"name":"christmas"}]}"""))
+            }
+            assertEquals(listOf(expected.first()), repo.discover(twoTags, "en", 1).items.map { it.name })
+            assertTrue(repo.discover(twoTags.copy(matchAllKeywords = true), "en", 1).items.isEmpty())
+            repeat(2) {
+                assertEquals("/3/tv/1/keywords", server.takeRequest(2, TimeUnit.SECONDS)!!.requestUrl!!.encodedPath)
+            }
+        }
+    }
+
     @Test fun keywordSearchResolvesPaginatedPartialNamesAndExactTagsIntoDiscoverFilters() = runTest {
         MockWebServer().use { server ->
             val retrofit = Retrofit.Builder().baseUrl(server.url("/3/"))

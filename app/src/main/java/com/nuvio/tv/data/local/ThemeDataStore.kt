@@ -31,6 +31,7 @@ class ThemeDataStore @Inject constructor(
     private val themeKey = stringPreferencesKey("selected_theme")
     private val customThemeColorsKey = stringPreferencesKey("custom_theme_colors")
     private val fontKey = stringPreferencesKey("selected_font")
+    private val animatedCollectionCoversKey = booleanPreferencesKey("mobile_animated_collection_covers")
     private val amoledModeKey = booleanPreferencesKey("amoled_mode")
     private val amoledSurfacesModeKey = booleanPreferencesKey("amoled_surfaces_mode")
     private val settingsUiStyleKey = stringPreferencesKey("settings_ui_style")
@@ -53,6 +54,14 @@ class ThemeDataStore @Inject constructor(
                 AppFont.INTER
             }
         }
+    }
+
+    val animatedCollectionCovers: Flow<Boolean> = profileManager.activeProfileId.flatMapLatest { pid ->
+        store(pid).data.map { it[animatedCollectionCoversKey] ?: false }
+    }
+
+    suspend fun setAnimatedCollectionCovers(enabled: Boolean) {
+        store().edit { it[animatedCollectionCoversKey] = enabled }
     }
 
     val amoledMode: Flow<Boolean> = profileManager.activeProfileId.flatMapLatest { pid ->

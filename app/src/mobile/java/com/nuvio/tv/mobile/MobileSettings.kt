@@ -454,6 +454,9 @@ private fun AppearanceSettings(store: ThemeDataStore) {
     SectionTitle("Display")
     val amoled by store.amoledMode.collectAsStateWithLifecycle(false)
     val darkSurfaces by store.amoledSurfacesMode.collectAsStateWithLifecycle(false)
+    TogglePreference("Animated collection covers", LocalAnimatedCollectionCovers.current) {
+        scope.launch { store.setAnimatedCollectionCovers(it) }
+    }
     TogglePreference("AMOLED background", amoled) { scope.launch { store.setAmoledMode(it) } }
     TogglePreference("AMOLED panels", darkSurfaces) { scope.launch { store.setAmoledSurfacesMode(it) } }
     var edit by rememberSaveable { mutableStateOf(false) }

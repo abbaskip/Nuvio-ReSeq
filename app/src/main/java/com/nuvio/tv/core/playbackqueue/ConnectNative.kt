@@ -108,7 +108,10 @@ internal class NativeReceiver private constructor(
     private val enrollment: ConnectEnrollment, private val appContext: Context,
 ) : Closeable {
     val address: String get() = lan.displayAddress(socket.localPort)
-    fun available() = !closed.get() && lan.network == ConnectLan.current(appContext)?.network
+    fun available(): Boolean {
+        val current = ConnectLan.current(appContext)
+        return !closed.get() && current?.network == lan.network && current.address == lan.address
+    }
     private val observers = ConcurrentHashMap<String, () -> Unit>()
     fun publish() { observers.values.forEach { it() } }
     private val peers = ConcurrentHashMap.newKeySet<SSLSocket>()
@@ -117,9 +120,10 @@ internal class NativeReceiver private constructor(
     private val notifications = Executors.newFixedThreadPool(4)
     private val closed = AtomicBoolean()
     private val registered = AtomicBoolean()
+    private val registrationFailed = AtomicBoolean()
     private val advert = object : NsdManager.RegistrationListener {
         // The displayed LAN address remains usable when multicast registration fails.
-        override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) = Unit
+        override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) { registrationFailed.set(true) }
         override fun onServiceRegistered(info: NsdServiceInfo) {
             registered.set(true)
             if (closed.get()) unregister()
@@ -128,7 +132,11 @@ internal class NativeReceiver private constructor(
         override fun onServiceUnregistered(info: NsdServiceInfo) = Unit
     }
 
-    private fun listen(name: String) {
+    fun retryAdvertisement(name: String) {
+        if (!closed.get() && registrationFailed.compareAndSet(true, false)) advertise(name)
+    }
+
+    private fun advertise(name: String) {
         nsd.registerService(NsdServiceInfo().apply {
             serviceName = connectServiceName(name)
             serviceType = SERVICE
@@ -136,6 +144,10 @@ internal class NativeReceiver private constructor(
             setAttribute("v", CONNECT_MAJOR.toString())
             setAttribute("endpoint", lan.displayAddress(socket.localPort))
         }, NsdManager.PROTOCOL_DNS_SD, advert)
+    }
+
+    private fun listen(name: String) {
+        advertise(name)
         workers.execute {
             try {
                 while (!closed.get()) {

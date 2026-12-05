@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.mediarouter.app.MediaRouteChooserDialogFragment
 import androidx.mediarouter.app.MediaRouteControllerDialogFragment
@@ -34,7 +35,22 @@ import com.google.android.gms.cast.MediaTrack
         TouchSheet({ remote = false }) { MobileTvRemote(attached, native) }
     }
     if (!picker) return
-    DisposableEffect(native) { native?.discover(); onDispose { native?.stopDiscovery() } }
+    if (native != null) {
+        val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        LaunchedEffect(native, owner) {
+            owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                try {
+                    native.discover()
+                    while (true) {
+                        kotlinx.coroutines.delay(15_000)
+                        native.refreshEmptyDiscovery()
+                    }
+                } finally {
+                    native.stopDiscovery()
+                }
+            }
+        }
+    }
     TouchSheet({ picker = false; native?.cancelPairing() }) {
         SectionTitle("Select a device")
         val eligible = native?.enrollment?.eligibility?.collectAsStateWithLifecycle()?.value

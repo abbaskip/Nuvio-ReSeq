@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Theaters
 import androidx.compose.material3.*
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,6 +93,8 @@ internal fun Poster(item: MetaPreview, modifier: Modifier, open: () -> Unit, mor
     }
 }
 
+internal val LocalAnimatedCollectionCovers = compositionLocalOf { false }
+
 @Composable
 internal fun MobileCollectionFolderCard(
     folder: CollectionFolder,
@@ -118,6 +121,13 @@ internal fun MobileCollectionFolderCard(
                 AsyncImage(model = cover, contentDescription = null, modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.FillBounds, onSuccess = { coverLoaded = true },
                     onError = { coverLoaded = false })
+            }
+            if (LocalAnimatedCollectionCovers.current && folder.focusGifEnabled) {
+                val url = folder.focusGifUrl?.trim()?.takeIf { it.isNotEmpty() }
+                if (url != null) {
+                    AsyncImage(model = rememberCollectionFolderCover(url), contentDescription = null,
+                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                }
             }
         }
         if (!folder.hideTitle) Label(folder.title, Modifier.padding(top = 4.dp), lines = 2)

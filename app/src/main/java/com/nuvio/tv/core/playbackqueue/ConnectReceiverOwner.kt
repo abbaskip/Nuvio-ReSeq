@@ -62,6 +62,7 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
                 while (isActive) {
                     delay(3_000)
                     check(server.available() && enrollment.current() != null)
+                    server.retryAdvertisement(name)
                 }
             }
         } finally { server.close(); address.compareAndSet(endpoint, null) }

@@ -63,10 +63,20 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
         if (request?.isActive != true) status.value = null
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(serviceType: String) = Unit
-            override fun onDiscoveryStopped(serviceType: String) = Unit
+            override fun onDiscoveryStopped(serviceType: String) {
+                synchronized(this@ConnectController) {
+                    if (discovery === this) {
+                        discovery = null
+                        visible.value = emptyList()
+                    }
+                }
+            }
             override fun onStartDiscoveryFailed(serviceType: String, code: Int) {
-                synchronized(this@ConnectController) { if (discovery === this) discovery = null }
-                status.value = "Nearby devices could not be discovered."
+                synchronized(this@ConnectController) {
+                    if (discovery !== this) return
+                    discovery = null
+                    status.value = "Nearby devices could not be discovered."
+                }
             }
             override fun onStopDiscoveryFailed(serviceType: String, code: Int) = Unit
             override fun onServiceFound(info: NsdServiceInfo) {
@@ -77,13 +87,23 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                 }
             }
             override fun onServiceLost(info: NsdServiceInfo) {
-                synchronized(this@ConnectController) { visible.value = visible.value.filterNot { it.service.serviceName == info.serviceName } }
+                synchronized(this@ConnectController) {
+                    if (discovery !== this) return
+                    visible.value = visible.value.filterNot { it.service.serviceName == info.serviceName }
+                }
             }
         }
         discovery = listener
         runCatching { nsd.discoverServices(NativeReceiver.SERVICE, NsdManager.PROTOCOL_DNS_SD, listener) }
             .onFailure { discovery = null; status.value = "Nearby device permission or network access is unavailable." }
     }
+    @Synchronized internal fun refreshEmptyDiscovery() {
+        if (visible.value.isEmpty()) {
+            stopDiscovery()
+            discover()
+        }
+    }
+
     @Synchronized internal fun stopDiscovery() {
         val listener = discovery ?: return
         discovery = null

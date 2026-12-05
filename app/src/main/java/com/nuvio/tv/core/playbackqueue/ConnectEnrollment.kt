@@ -29,8 +29,10 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
     private val proof = MutableStateFlow<ConnectIdentity?>(null)
     private val pending = MutableStateFlow<PairPrompt?>(null)
     internal val approvalRequest = pending.asStateFlow()
-    private val changes = combine(queues.state.map { it?.owner }.distinctUntilChanged(), pinStates, surface, unlocked, backgroundOwner) { _, _, _, _, _ -> eligibleOwner() }
-    internal val eligibility = changes.stateIn(io, SharingStarted.Eagerly, null)
+    private val accountChanges = combine(queues.state.map { it?.owner }.distinctUntilChanged(), auth.authState) { _, _ -> Unit }
+    internal val eligibility = combine(accountChanges, pinStates, surface, unlocked, backgroundOwner) { _, _, _, _, _ ->
+        eligibleOwner()
+    }.stateIn(io, SharingStarted.Eagerly, null)
 
     // The UI registers only after its ordinary profile selection and unlock gates have passed.
     internal fun enter(profile: Int) { surface.value = profile; backgroundOwner.value = null }

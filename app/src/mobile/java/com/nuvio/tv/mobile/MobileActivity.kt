@@ -124,6 +124,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
         PluginRuntimeHooks.onActivityCreate(this)
         setContent {
             val selection by themes.themeSelection.collectAsStateWithLifecycle(ThemeSelection())
+            val animatedCovers by themes.animatedCollectionCovers.collectAsStateWithLifecycle(false)
             val amoled by themes.amoledMode.collectAsStateWithLifecycle(false)
             val surfaces by themes.amoledSurfacesMode.collectAsStateWithLifecycle(false)
             NuvioTheme(appTheme = selection.theme ?: AppTheme.WHITE, customThemeColors = selection.customColors,
@@ -138,6 +139,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
                             locks == null -> CircularProgressIndicator()
                             locked && unlockedProfile != active -> ProfileUnlock(active, unlocked = { unlockedProfile = active })
                             else -> CompositionLocalProvider(LocalSelectedProfile provides { id -> unlockedProfile = id },
+                                LocalAnimatedCollectionCovers provides animatedCovers,
                                 LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                                 ProvidePlaybackServices {
                                     MobileShell(active, sports.get(), sync::requestNavigationSync)

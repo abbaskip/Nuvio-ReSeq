@@ -533,7 +533,9 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
                 ShelfHeading(entry.collection.title, gutter)
                 LazyRow(contentPadding = insets, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(entry.collection.folders) { folder ->
-                        Action(folder.title) { navigate(Screen.FolderDetail.createRoute(entry.collection.id, folder.id)) }
+                        MobileCollectionFolderCard(folder, posterWidth, corners) {
+                            navigate(Screen.FolderDetail.createRoute(entry.collection.id, folder.id))
+                        }
                     }
                 }
                 return@items

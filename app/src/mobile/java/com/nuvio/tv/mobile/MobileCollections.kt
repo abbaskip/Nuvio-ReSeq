@@ -52,7 +52,11 @@ internal fun MobileCollections(back: () -> Unit, edit: (String?) -> Unit, folder
         if (!state.isLoading && state.collections.isEmpty()) item { Label("Create a collection to group catalogues in folders on Home.") }
         itemsIndexed(state.collections, key = { _, c -> c.id }) { index, collection ->
             SectionTitle(collection.title)
-            LazyRow { items(collection.folders) { f -> Action(f.title) { folder(collection.id, f.id) } } }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(collection.folders) { item ->
+                    MobileCollectionFolderCard(item) { folder(collection.id, item.id) }
+                }
+            }
             LazyRow {
                 item { Action("Edit") { edit(collection.id) } }
                 if (index > 0) item { Action("Move up") { vm.enterCollectionMoveMode(collection.id); vm.moveCollectionDuringDrag(collection.id, -1); vm.confirmCollectionMove() } }

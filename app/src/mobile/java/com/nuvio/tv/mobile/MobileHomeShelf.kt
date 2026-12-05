@@ -15,7 +15,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Theaters
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +39,10 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.nuvio.tv.core.image.CustomPosterFallbackInterceptor
+import com.nuvio.tv.domain.model.CollectionFolder
 import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.ui.components.collectionFolderCardImageUrl
+import com.nuvio.tv.ui.components.rememberCollectionFolderCover
 import com.nuvio.tv.ui.screens.home.isTvMix
 import com.nuvio.tv.ui.screens.tvmix.TvMixArtwork
 
@@ -82,6 +89,38 @@ internal fun Poster(item: MetaPreview, modifier: Modifier, open: () -> Unit, mor
             if (years != null) Text(years, color = colors.onSurfaceVariant, fontFamily = condensed,
                 fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.sp)
         }
+    }
+}
+
+@Composable
+internal fun MobileCollectionFolderCard(
+    folder: CollectionFolder,
+    posterWidth: Dp = 104.dp,
+    corners: RoundedCornerShape = posterCorners,
+    onClick: () -> Unit
+) {
+    val aspectRatio = folder.tileShape.aspectRatio()
+    val cover = rememberCollectionFolderCover(collectionFolderCardImageUrl(folder, isFocused = false))
+    var coverLoaded by remember(cover) { mutableStateOf(false) }
+    Column(Modifier.width(posterWidth * aspectRatio.coerceAtLeast(1f))
+        .clickable(role = Role.Button, onClick = onClick)) {
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(aspectRatio).clip(corners)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clearAndSetSemantics { if (folder.hideTitle) contentDescription = folder.title },
+            contentAlignment = Alignment.Center
+        ) {
+            if (!coverLoaded) {
+                Text(folder.coverEmoji?.takeIf { it.isNotBlank() } ?: folder.title.take(2).uppercase(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 30.sp)
+            }
+            if (cover != null) {
+                AsyncImage(model = cover, contentDescription = null, modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.FillBounds, onSuccess = { coverLoaded = true },
+                    onError = { coverLoaded = false })
+            }
+        }
+        if (!folder.hideTitle) Label(folder.title, Modifier.padding(top = 4.dp), lines = 2)
     }
 }
 

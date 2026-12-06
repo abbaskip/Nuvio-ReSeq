@@ -410,3 +410,7 @@ until additional work is ready for the coordinated combined release later in the
 week. A date/scheduled run alone does not clear it. Future preparation must merge
 then-current development, assign the combined version and revalidate all changes.
 See the durable 2026-11-23 report and recovery ZIP for evidence; lock released.
+
+## Resuming an interrupted scheduled turn
+
+Each begin saves a run-specific inventory checkpoint in shared reports. An inventory checkpoint is never a finished morning report. Read coordinator status after a restart or context switch and resume the named worktree. Commit each coherent integration and preserve clean checkpoints. Finish with the real report, then run `receipt --run ID`. Its exit code verifies the recorded finish, report, and release of that owner's lock for published, held, failed and no-update outcomes. Treat a missing receipt as unfinished and continue the run.

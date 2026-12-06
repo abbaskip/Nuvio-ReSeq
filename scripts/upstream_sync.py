@@ -264,6 +264,7 @@ def begin(args, root, state):
                "compatibility": None, "device": None, "publication": None,
                "pending_parent": pending, "review_scope": git("rev-list", f"{base}..{upstream}", cwd=root).splitlines()}
         save(state / "runs" / f"{run_id}.json", run)
+        write_start_checkpoint(state, run)
         print(json.dumps({"run": run_id, "worktree": str(worktree), "base": base, "dev": dev,
                           "latest_tag": latest["tag_name"], "upstream": upstream,
                           "pending_parent": pending, "merge_current_base_before_validation": not ancestor(base, start, cwd=root),
@@ -275,6 +276,50 @@ def begin(args, root, state):
         if not (state / "runs" / f"{run_id}.json").exists():
             lock.unlink()
         raise
+
+
+def active_status(state):
+    lock = state / "lock.json"
+    if not lock.exists():
+        return "No active run"
+    owner = json.loads(lock.read_text())
+    if not (state / "runs" / (owner["run"] + ".json")).exists():
+        return json.dumps({**owner, "phase": "preflight; manifest not saved"})
+    run = load_run(state, owner["run"])
+    worktree = Path(run["worktree"])
+    ledger = json.loads((worktree / LEDGER).read_text())["commits"]
+    remaining = [row["sha"] for row in run["commits"]
+                 if ledger.get(row["sha"], {}).get("run") != run["id"]]
+    return json.dumps({**owner, "worktree": str(worktree),
+                       "head": git("rev-parse", "HEAD", cwd=worktree),
+                       "inventory": len(run["commits"]), "remaining_this_inventory": len(remaining),
+                       "next_review": remaining[:1], "validation": (run["validation"] or {}).get("result"),
+                       "checkpoint": str(state / "reports" / (run["id"] + "-in-progress.md"))})
+
+
+def write_start_checkpoint(state, run):
+    # Separate filename for each owner, including catch-up runs on the same date.
+    report = state / "reports" / (run["id"] + "-in-progress.md")
+    report.parent.mkdir(parents=True, exist_ok=True)
+    with report.open("x", encoding="utf-8") as stream:
+        stream.write(f"# Upstream sync {run['id']} - inventory saved\n\n"
+                     f"Fetched upstream `{run['upstream']}` against ReSeq `{run['base']}`. "
+                     f"{len(run['commits'])} inventory entries. This is a start checkpoint.\n\n"
+                     f"Read coordinator status and the run manifest to resume the existing owner. "
+                     f"Use `receipt --run {run['id']}` to verify closeout.\n")
+
+
+def completion_receipt(state, run_id):
+    if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{6}", run_id):
+        raise RuntimeError("Invalid run id")
+    run = json.loads((state / "runs" / (run_id + ".json")).read_text())
+    lock = state / "lock.json"
+    if lock.exists() and json.loads(lock.read_text())["run"] == run_id:
+        raise RuntimeError("Run still owns the lock; resume its work before reporting completion")
+    if (not run.get("finished_utc") or not run.get("finished_head")
+            or not run.get("report") or not Path(run["report"]).is_file()):
+        raise RuntimeError("No completed coordinator finish and report for this run")
+    return {key: run[key] for key in ("id", "finished_utc", "finished_head", "report")}
 
 
 def load_run(state, run_id):
@@ -694,6 +739,7 @@ def main():
     p.add_argument("--setup-worktree", action="store_true", help="Rehearse in this already isolated clean setup worktree")
     p.add_argument("--prepared-base", help="Reviewed merge preserving both current dev and latest release ancestry")
     sub.add_parser("status")
+    sub.add_parser("receipt").add_argument("--run", required=True)
     for name in ("ci-failure", "refresh-dev-docs", "refresh-inventory", "review", "configure", "git", "preserve", "probe-device", "validate", "attest", "gate", "publish", "finish", "enable"):
         p = sub.add_parser(name); p.add_argument("--run", required=True)
         if name == "ci-failure":
@@ -717,7 +763,10 @@ def main():
     root = root_dir(); state = root / ".upstream-sync"
     if args.action == "begin": return begin(args, root, state)
     if args.action == "status":
-        print((state / "lock.json").read_text() if (state / "lock.json").exists() else "No active run")
+        print(active_status(state))
+        return
+    if args.action == "receipt":
+        print(json.dumps(completion_receipt(state, args.run)))
         return
     run = load_run(state, args.run)
     if args.action == "ci-failure":

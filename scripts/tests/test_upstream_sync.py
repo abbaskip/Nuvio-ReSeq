@@ -9,6 +9,28 @@ import upstream_sync as sync
 
 
 class UpstreamSyncSafetyTest(unittest.TestCase):
+    def test_inventory_checkpoint_is_not_a_completion_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            state = Path(folder)
+            owner = "20261206T150457Z-8bc7b2"
+            run = dict(id=owner, upstream="up", base="dev", commits=[{}])
+            sync.save(state / "runs" / (owner + ".json"), run)
+            sync.save(state / "lock.json", {"run": owner})
+            sync.write_start_checkpoint(state, run)
+            with self.assertRaises(FileExistsError):
+                sync.write_start_checkpoint(state, run)
+            with self.assertRaisesRegex(RuntimeError, "still owns"):
+                sync.completion_receipt(state, owner)
+            (state / "lock.json").unlink()
+            with self.assertRaisesRegex(RuntimeError, "No completed"):
+                sync.completion_receipt(state, owner)
+            report = state / "reports" / "morning.md"
+            report.write_text("Held; build failed")
+            run.update(finished_head="candidate", finished_utc="now", report=str(report))
+            sync.save(state / "runs" / (owner + ".json"), run)
+            sync.save(state / "lock.json", {"run": "a-later-run"})
+            self.assertEqual("candidate", sync.completion_receipt(state, owner)["finished_head"])
+
     def test_infrastructure_budget_deduplicates_polls_and_survives_redispatch(self):
         run = {}
         job = dict(id=1, run_id=10, status="completed", conclusion="failure", html_url="first", name="android")

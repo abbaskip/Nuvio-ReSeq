@@ -52,7 +52,7 @@ internal object GeminiFixtureBatch {
         val payload = buildJsonObject {
             put("contents", buildJsonArray { add(buildJsonObject { put("parts", buildJsonArray { add(buildJsonObject { put("text", prompt) }) }) }) })
             put("tools", buildJsonArray { add(buildJsonObject { put("google_search", buildJsonObject {}) }) })
-            put("generationConfig", buildJsonObject { put("temperature", 0); put("maxOutputTokens", pending.size * 512) })
+            put("generationConfig", buildJsonObject { put("maxOutputTokens", pending.size * 512) })
         }
         val raw = try { request(payload) } catch (_: IOException) {
             cache.pause()

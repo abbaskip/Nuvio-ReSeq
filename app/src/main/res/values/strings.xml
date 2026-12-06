@@ -471,7 +471,7 @@
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Used as an Android playback engine. Licensed under the Apache License, Version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
-    <string name="licenses_attributions_libmpv_body">Used as an Android playback engine. The libmpv-android wrapper is licensed under the MIT license; mpv/libmpv and bundled native components retain their upstream license terms.</string>
+    <string name="licenses_attributions_libmpv_body">ReSeq uses Abdallah Mehiz’s MIT-licensed Android wrapper and the FongMi mpv and FFmpeg builds packaged by mpvlibAndroid. The native components retain their upstream licenses.</string>
 
     <!-- SettingsScreen categories -->
     <string name="settings_experience">Experience</string>
@@ -909,6 +909,8 @@
     <string name="dv7_libdovi_mode_4_sub" translatable="false">Convert to static profile 8.4.</string>
     <string name="audio_mpv_hi10p_gnext_sw_title">Hi10P G-NEXT SW fallback (MPV-only)</string>
     <string name="audio_mpv_hi10p_gnext_sw_subtitle">Use G-NEXT software decoding when stream details identify H.264 Hi10P. Off by default; enable only if Hi10P playback freezes or fails.</string>
+    <string name="mpv_native_dolby_vision">Native Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Prefer direct hardware decoding and send Dolby Vision video to a compatible TV. Takes effect when opening a video.</string>
     <string name="audio_mpv_hwdec_title">Hardware Decoding (MPV-only)</string>
     <string name="audio_mpv_hwdec_dialog_subtitle">Select how libmpv should use hardware decoders.</string>
     <string name="audio_mpv_hwdec_legacy_direct_copy">Legacy (direct -&gt; copy)</string>

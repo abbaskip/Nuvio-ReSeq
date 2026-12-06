@@ -92,7 +92,7 @@ class SportsGemini @Inject constructor(
         val payload = buildJsonObject {
             put("contents", buildJsonArray { add(buildJsonObject { put("parts", buildJsonArray { add(buildJsonObject { put("text", prompt) }) }) }) })
             put("generationConfig", buildJsonObject {
-                put("maxOutputTokens", 100); put("temperature", 0); put("responseMimeType", "application/json")
+                put("maxOutputTokens", 100); put("responseMimeType", "application/json")
                 put("responseSchema", buildJsonObject {
                     put("type", "OBJECT"); put("properties", buildJsonObject {
                         put("decision", buildJsonObject { put("type", "STRING"); put("enum", JsonArray(listOf("match", "different", "uncertain").map(::JsonPrimitive))) })
@@ -130,7 +130,7 @@ class SportsGemini @Inject constructor(
         val payload = buildJsonObject {
             put("contents", buildJsonArray { add(buildJsonObject { put("parts", buildJsonArray { add(buildJsonObject { put("text", prompt) }) }) }) })
             put("tools", buildJsonArray { add(buildJsonObject { put("google_search", buildJsonObject {}) }) })
-            put("generationConfig", buildJsonObject { put("maxOutputTokens", 1600); put("temperature", 0) })
+            put("generationConfig", buildJsonObject { put("maxOutputTokens", 1600) })
         }
         if (!guideCache.reserve()) throw IOException("Gemini request allowance is paused or at its limit. Try again later.")
         val raw = request(payload, key)

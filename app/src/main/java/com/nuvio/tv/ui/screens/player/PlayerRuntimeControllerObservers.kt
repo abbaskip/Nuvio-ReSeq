@@ -462,6 +462,7 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
                 mediaSourceFactory.vodCacheSizeMb = settings.vodCacheSizeMb
             }
 
+            mpvNativeDolbyVisionSetting = settings.mpvNativeDolbyVision
             val previousMpvHardwareDecodeMode = mpvHardwareDecodeModeSetting
             mpvHardwareDecodeModeSetting = settings.mpvHardwareDecodeMode
             if (isUsingMpvEngine() && previousMpvHardwareDecodeMode != mpvHardwareDecodeModeSetting) {

@@ -106,7 +106,12 @@ internal fun MobilePlaybackPreferences(state: PlayerSettings, vm: PlaybackSettin
                     }
                     "Audio and decoder" -> {
                         TogglePreference("Switch player engine on playback errors", state.autoSwitchInternalPlayerOnError) { scope.launch { vm.setAutoSwitchInternalPlayerOnError(it) } }
-                        OptionPreference("MPV hardware decoding", state.mpvHardwareDecodeMode, MpvHardwareDecodeMode.entries) { scope.launch { vm.setMpvHardwareDecodeMode(it) } }
+                        TogglePreference("Native Dolby Vision (libmpv)", state.mpvNativeDolbyVision) {
+                            scope.launch { vm.setMpvNativeDolbyVision(it) }
+                        }
+                        if (!state.mpvNativeDolbyVision) {
+                            OptionPreference("MPV hardware decoding", state.mpvHardwareDecodeMode, MpvHardwareDecodeMode.entries) { scope.launch { vm.setMpvHardwareDecodeMode(it) } }
+                        }
                         OptionPreference("Audio output layout", state.audioOutputChannels, AudioOutputChannels.entries) { scope.launch { vm.setAudioOutputChannels(it) } }
                         TogglePreference("Downmix audio", state.downmixEnabled) { scope.launch { vm.setDownmixEnabled(it) } }
                         TogglePreference("Preserve original channel count when possible", state.maintainOriginalAudioOnDownmix) { scope.launch { vm.setMaintainOriginalAudioOnDownmix(it) } }

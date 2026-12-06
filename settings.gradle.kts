@@ -20,6 +20,16 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven("https://jitpack.io")
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    url = uri("https://github.com/Riteshp2001/mpvlibAndroid/releases/download")
+                    patternLayout { artifact("v[revision]/[artifact]-[revision].[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("app.gyrolet.mpvlib", "mpvlib-fongmi") }
+        }
     }
 }
 

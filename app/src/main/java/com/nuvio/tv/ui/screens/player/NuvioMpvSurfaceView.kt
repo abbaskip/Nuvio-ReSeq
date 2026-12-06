@@ -1,10 +1,13 @@
 package com.nuvio.tv.ui.screens.player
 
 import android.content.Context
+import android.graphics.PixelFormat
 import android.util.AttributeSet
 import android.util.Log
 import android.util.TypedValue
 import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.widget.FrameLayout
 import com.nuvio.tv.data.local.MpvHardwareDecodeMode
 import com.nuvio.tv.data.local.SubtitleStyleSettings
 import `is`.xyz.mpv.Utils
@@ -37,6 +40,52 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     private var requestedMediaUrl: String? = null
     private var pathAtMediaRequest: String? = null
     private var hardwareDecodeMode: MpvHardwareDecodeMode = MpvHardwareDecodeMode.AUTO_SAFE
+    private var nativeDolbyVision = false
+    private var subtitleSurface: SurfaceView? = null
+    private var osdSurfaceQueued = false
+
+    internal fun createVideoLayout(): FrameLayout = FrameLayout(context).also { layout ->
+        layout.addView(this)
+        val overlay = SurfaceView(context).apply {
+            setZOrderMediaOverlay(true)
+            holder.setFormat(PixelFormat.TRANSLUCENT)
+            visibility = if (nativeDolbyVision) VISIBLE else GONE
+            isFocusable = false
+        }
+        subtitleSurface = overlay
+        overlay.holder.addCallback(object : SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: SurfaceHolder) {
+                if (!nativeDolbyVision) return
+                mpvInstance?.let {
+                    it.setOsdSurface(holder.surface)
+                    osdSurfaceQueued = true
+                }
+                if (deferredLoadUntilSurface) ensureSurfaceAttachedIfAlreadyAvailable()
+            }
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+                mpvInstance?.setOptionString("android-osd-surface-size", "${width}x$height")
+            }
+            override fun surfaceDestroyed(holder: SurfaceHolder) {
+                osdSurfaceQueued = false
+                mpvInstance?.setOsdSurface(null)
+            }
+        })
+        layout.addView(overlay)
+    }
+
+    fun applyNativeDolbyVision(enabled: Boolean) {
+        if (nativeDolbyVision == enabled) return
+        nativeDolbyVision = enabled
+        subtitleSurface?.visibility = if (enabled) VISIBLE else GONE
+        if (initialized) {
+            mpv.setOptionString("android-dolby-vision-output", if (enabled) "direct" else "configured")
+            mpv.setPropertyString("hwdec", effectiveHwdec())
+        }
+    }
+
+    private fun playbackSurfacesReady() = holder.surface?.isValid == true &&
+        (!nativeDolbyVision || (osdSurfaceQueued && subtitleSurface?.holder?.surface?.isValid == true))
+
     private var hi10pGnextSoftwareFallbackActive = false
     private var appliedHi10pGnextSoftwareFallback: Boolean? = null
     private val reportPosted = AtomicBoolean(false)
@@ -90,7 +139,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
                     if (hi10pGnextSoftwareFallbackActive) add("hr-seek=no")
                 }.joinToString(",")
             }
-        if (startOption != null && holder.surface?.isValid == true) {
+        if (startOption != null && playbackSurfacesReady()) {
             ensureSurfaceAttachedIfAlreadyAvailable()
             loadFileWithOptions(url, startOption)
             hasQueuedInitialMedia = true
@@ -105,7 +154,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         } else if (hasQueuedInitialMedia) {
             pendingInitialMediaUrl = null
             pendingInitialStartOption = null
-            if (holder.surface?.isValid == true) {
+            if (playbackSurfacesReady()) {
                 ensureSurfaceAttachedIfAlreadyAvailable()
                 mpv.command("loadfile", url, "replace")
                 deferredLoadUntilSurface = false
@@ -118,7 +167,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
             pendingInitialStartOption = null
             playFile(url)
             ensureSurfaceAttachedIfAlreadyAvailable()
-            deferredLoadUntilSurface = holder.surface?.isValid != true
+            deferredLoadUntilSurface = !playbackSurfacesReady()
             hasQueuedInitialMedia = true
         }
         lastMediaRequestKey = requestKey
@@ -127,6 +176,10 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
+        if (!playbackSurfacesReady()) {
+            deferredLoadUntilSurface = true
+            return
+        }
         super.surfaceCreated(holder)
         deferredLoadUntilSurface = false
         val url = pendingInitialMediaUrl ?: return
@@ -156,7 +209,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         markMediaRequested(url)
         pendingInitialMediaUrl = null
         pendingInitialStartOption = null
-        if (holder.surface?.isValid == true) {
+        if (playbackSurfacesReady()) {
             ensureSurfaceAttachedIfAlreadyAvailable()
             mpv.command("loadfile", url, "replace")
             deferredLoadUntilSurface = false
@@ -174,7 +227,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         if (!initialized) return
         val currentHolder = holder
         val currentSurface = currentHolder.surface ?: return
-        if (!currentSurface.isValid) return
+        if (!currentSurface.isValid || !playbackSurfacesReady()) return
         runCatching {
             // Some fallback transitions initialize mpv after the Surface is already alive.
             // In that path, SurfaceHolder callback may not fire again, so force attach.
@@ -355,7 +408,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         hardwareDecodeMode = mode
         if (!initialized || hi10pGnextSoftwareFallbackActive) return
         runCatching {
-            mpv.setPropertyString("hwdec", mode.toMpvHwdecValue())
+            mpv.setPropertyString("hwdec", effectiveHwdec())
         }.onFailure {
             Log.w(TAG, "Failed to apply mpv hardware decode mode ($mode): ${it.message}")
         }
@@ -366,7 +419,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         if (!initialized || appliedHi10pGnextSoftwareFallback == active) return
         runCatching {
             val videoOutput = if (active) MPV_VIDEO_OUTPUT_GPU_NEXT else MPV_VIDEO_OUTPUT_GPU
-            val hardwareDecoder = if (active) MPV_HWDEC_DISABLED else hardwareDecodeMode.toMpvHwdecValue()
+            val hardwareDecoder = effectiveHwdec()
             setVo(videoOutput)
             mpv.setPropertyString("vo", videoOutput)
             mpv.setPropertyString("hwdec", hardwareDecoder)
@@ -790,6 +843,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         runCatching { destroy() }
             .onFailure { Log.w(TAG, "Failed to destroy libmpv view cleanly: ${it.message}") }
         initialized = false
+        osdSurfaceQueued = false
         hasQueuedInitialMedia = false
         lastMediaRequestKey = null
         pendingInitialMediaUrl = null
@@ -820,10 +874,13 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         mpv.setOptionString("sub-font", "Roboto")
         mpv.setOptionString("sub-use-margins", "yes")
         mpv.setOptionString("sub-ass-force-margins", "yes")
-        mpv.setOptionString(
-            "hwdec",
-            if (hi10pGnextSoftwareFallbackActive) MPV_HWDEC_DISABLED else hardwareDecodeMode.toMpvHwdecValue()
-        )
+        mpv.setOptionString("hwdec", effectiveHwdec())
+        mpv.setOptionString("android-dolby-vision-output", if (nativeDolbyVision) "direct" else "configured")
+        if (nativeDolbyVision) subtitleSurface?.holder?.takeIf { it.surface?.isValid == true }?.let {
+            mpv.setOsdSurface(it.surface)
+            osdSurfaceQueued = true
+            mpv.setOptionString("android-osd-surface-size", "${it.surfaceFrame.width()}x${it.surfaceFrame.height()}")
+        }
         appliedHi10pGnextSoftwareFallback = hi10pGnextSoftwareFallbackActive
         mpv.setOptionString("hwdec-codecs", "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1")
         mpv.setOptionString("ao", "audiotrack,opensles")
@@ -880,6 +937,12 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
             .sortedWith(compareBy({ it.key.lowercase(Locale.ROOT) }, { it.value }))
             .joinToString(separator = "|") { "${it.key.trim()}:${it.value.trim()}" }
         return "$url#$normalizedHeaders"
+    }
+
+    private fun effectiveHwdec(): String = when {
+        hi10pGnextSoftwareFallbackActive -> MPV_HWDEC_DISABLED
+        nativeDolbyVision -> "mediacodec,mediacodec-copy"
+        else -> hardwareDecodeMode.toMpvHwdecValue()
     }
 
     private fun MpvHardwareDecodeMode.toMpvHwdecValue(): String {
@@ -951,6 +1014,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         fun value(key: String) = media?.string(key) ?: "not reported"
         com.nuvio.tv.core.report.PlaybackReports.update(this, mapOf(
             "stream type" to value("file-format"), "container" to value("file-format"),
+            "video output" to value("current-vo"), "native Dolby Vision requested" to nativeDolbyVision.toString(),
             "video codec" to value("video-codec"), "codec profile/level" to "not exposed by MPV",
             "coded size" to "${value("video-params/w")}x${value("video-params/h")}",
             "display size" to "${value("video-out-params/dw")}x${value("video-out-params/dh")}",

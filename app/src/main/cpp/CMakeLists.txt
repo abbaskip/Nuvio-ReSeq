@@ -10,6 +10,9 @@ option(NUVIO_BUILD_DOVI "Build the Dolby Vision bridge (dovi_bridge)" ON)
 
 find_library(log-lib log)
 
+add_library(nuviompvsurface SHARED mpv_android_surface.cpp)
+target_link_libraries(nuviompvsurface dl)
+
 if (NUVIO_BUILD_DOVI)
 
 add_library(

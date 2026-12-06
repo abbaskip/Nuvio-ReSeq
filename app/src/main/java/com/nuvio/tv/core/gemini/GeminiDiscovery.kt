@@ -132,7 +132,6 @@ internal class GeminiDiscovery @Inject constructor(
             put("contents", buildJsonArray { add(parts(input)) })
             put("generationConfig", buildJsonObject {
                 put("responseMimeType", "application/json")
-                put("temperature", 0)
                 put("maxOutputTokens", outputTokens)
             })
         }

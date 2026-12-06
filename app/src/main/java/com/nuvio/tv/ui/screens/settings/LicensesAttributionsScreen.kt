@@ -78,7 +78,7 @@ private const val ImdbDatasetsUrl = "https://developer.imdb.com/non-commercial-d
 private const val ApacheLicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0"
 private const val SherpaOnnxUrl = "https://github.com/k2-fsa/sherpa-onnx"
 private const val HazeLicenseUrl = "https://github.com/chrisbanes/haze/blob/1.7.2/LICENSE"
-private const val LibMpvAndroidUrl = "https://github.com/jarnedemeulemeester/libmpv-android"
+private const val LibMpvAndroidUrl = "https://github.com/Riteshp2001/mpvlibAndroid/releases/tag/v1.1.9"
 
 private sealed interface LicenseLogo {
     data class Drawable(@param:DrawableRes val resId: Int) : LicenseLogo

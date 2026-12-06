@@ -231,6 +231,10 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setResolutionMatchingEnabled(false)
     }
 
+    suspend fun setMpvNativeDolbyVision(enabled: Boolean) {
+        playerSettingsDataStore.setMpvNativeDolbyVision(enabled)
+    }
+
     suspend fun setMpvHardwareDecodeMode(mode: MpvHardwareDecodeMode) {
         playerSettingsDataStore.setMpvHardwareDecodeMode(mode)
     }

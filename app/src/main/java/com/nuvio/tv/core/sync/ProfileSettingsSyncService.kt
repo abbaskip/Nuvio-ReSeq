@@ -107,6 +107,7 @@ private val localOnlyPlayerProfileSettingsKeys = setOf(
     "mpv_chapters_enabled",
     "chapter_title_enabled",
     "mpv_hardware_decode_mode",
+    "mpv_native_dolby_vision",
     "frame_rate_matching",
     "frame_rate_matching_mode",
     "resolution_matching_enabled",

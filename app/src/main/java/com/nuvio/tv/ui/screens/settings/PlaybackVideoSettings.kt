@@ -148,11 +148,20 @@ internal fun PlaybackVideoSection(
 
     if (settings.usesMpvEngine) {
         SettingsSectionLabel(text = stringResource(R.string.playback_mpv_decoding_label))
+        SettingsToggleRow(
+            title = stringResource(R.string.mpv_native_dolby_vision),
+            subtitle = stringResource(R.string.mpv_native_dolby_vision_sub),
+            checked = settings.mpvNativeDolbyVision,
+            onToggle = { onUpdate { setMpvNativeDolbyVision(!settings.mpvNativeDolbyVision) } },
+            enabled = enabled
+        )
         SettingsActionRow(
             title = stringResource(R.string.audio_mpv_hwdec_title),
             subtitle = null,
-            value = mpvHardwareDecodeModeLabel(settings.mpvHardwareDecodeMode),
-            enabled = enabled,
+            value = mpvHardwareDecodeModeLabel(
+                if (settings.mpvNativeDolbyVision) MpvHardwareDecodeMode.LEGACY_DIRECT_COPY else settings.mpvHardwareDecodeMode
+            ),
+            enabled = enabled && !settings.mpvNativeDolbyVision,
             onClick = { onOpenDialog(PlaybackDialog.MPV_HARDWARE_DECODE_MODE) }
         )
         SettingsToggleRow(

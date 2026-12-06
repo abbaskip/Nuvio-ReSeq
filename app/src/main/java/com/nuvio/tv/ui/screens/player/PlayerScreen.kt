@@ -2281,7 +2281,7 @@ internal fun MpvPlayerSurface(
     }
 
     AndroidView(
-        factory = { mpvView },
+        factory = { mpvView.createVideoLayout() },
         modifier = modifier.focusProperties { canFocus = false }
     )
 

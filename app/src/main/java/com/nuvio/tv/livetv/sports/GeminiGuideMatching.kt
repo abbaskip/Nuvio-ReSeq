@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.core.gemini.GEMINI_MODEL
 import com.nuvio.tv.livetv.model.EpgProgram
 import kotlinx.serialization.json.*
 import java.io.File
@@ -149,7 +150,7 @@ internal object GeminiGuideInput {
         put("programmeStartUtcMs", programme.startMs); put("programmeEndUtcMs", programme.stopMs)
     }
     fun key(data: JsonObject) = MessageDigest.getInstance("SHA-256")
-        .digest(("gemini-2.5-flash-lite-guide-v1:" + data).toByteArray()).joinToString("") { "%02x".format(it) }
+        .digest(("$GEMINI_MODEL-guide-v1:" + data).toByteArray()).joinToString("") { "%02x".format(it) }
     fun decision(raw: String): GuideMatchDecision {
         val root = Json.parseToJsonElement(raw).jsonObject
         val candidate = root["candidates"]!!.jsonArray.first().jsonObject

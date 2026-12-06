@@ -185,8 +185,8 @@ android {
         minSdk = 24
         targetSdk = 36
         buildConfigField("boolean", "STABILITY_FIXTURES", stabilityFixtures.toString())
-        versionCode = 10079
-        versionName = "1.1.1" + (localBetaNumber?.let { ".local.$it" } ?: "")
+        versionCode = 10080
+        versionName = "1.1.2" + (localBetaNumber?.let { ".local.$it" } ?: "")
 
         buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
         buildConfigField("String", "INTRODB_API_URL", "\"${localProperties.getProperty("INTRODB_API_URL", "")}\"")
@@ -253,8 +253,8 @@ android {
         create("mobile") {
             initWith(full)
             applicationId = "io.github.abbaskip.nuvioreseq.mobile"
-            versionCode = 31
-            versionName = "1.1.1"
+            versionCode = 32
+            versionName = "1.1.2"
             buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "true")
         }
     }
@@ -575,6 +575,8 @@ extra["usenetSdkDirectory"] = android.sdkDirectory.absolutePath
 extra["usenetNdkVersion"] = android.ndkVersion
 apply(from = rootProject.file("native/usenet/android.gradle.kts"))
 
+apply(from = rootProject.file("gradle/mpv-native.gradle"))
+
 dependencies {
     add("mobileImplementation", "com.google.android.gms:play-services-cast-framework:22.3.1")
     add("mobileImplementation", "androidx.media3:media3-transformer:1.8.0")
@@ -686,7 +688,8 @@ dependencies {
     // Local nextlib-mediainfo fork (static FFmpeg; no libav*.so in final AAR)
     implementation(files("libs/nextlib-mediainfo-local.aar"))
     implementation("tv.seekr:seekr-core:0.2.0")
-    implementation("io.github.abdallahmehiz:mpv-android-lib:0.2.2")
+    // Runtime dependency of the multi-instance wrapper packaged by mpv-native.gradle.
+    implementation("org.jetbrains.kotlinx:atomicfu:0.27.0")
     implementation("dev.chrisbanes.haze:haze-android:1.7.2") {
         exclude(group = "org.jetbrains.compose.ui")
         exclude(group = "org.jetbrains.compose.foundation")

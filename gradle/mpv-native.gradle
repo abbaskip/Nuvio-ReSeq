@@ -1,0 +1,58 @@
+import java.security.MessageDigest
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+// Keep the existing multi-instance JNI API and split FFmpeg used by seek thumbnails.
+// The FongMi core uses its own matching, separately named libffmpeg.so.
+abstract class AssembleMpvLibrary extends DefaultTask {
+    @InputFile @PathSensitive(PathSensitivity.NONE) abstract RegularFileProperty getWrapper()
+    @InputFile @PathSensitive(PathSensitivity.NONE) abstract RegularFileProperty getCore()
+    @OutputFile abstract RegularFileProperty getArchive()
+
+    @TaskAction void assemble() {
+        def digest = MessageDigest.getInstance('SHA-256')
+        core.get().asFile.withInputStream { input ->
+            new java.security.DigestInputStream(input, digest).transferTo(OutputStream.nullOutputStream())
+        }
+        if (digest.digest().encodeHex().toString() != '53d7a08481576b9796f9b99bbd98da157eed2b8d31aedce80b14ac24113302f2') {
+            throw new GradleException('Unexpected mpvlib-fongmi 1.1.9 archive checksum')
+        }
+        def destination = archive.get().asFile
+        destination.parentFile.mkdirs()
+        new ZipFile(wrapper.get().asFile).withCloseable { base ->
+            new ZipFile(core.get().asFile).withCloseable { nativeCore ->
+                new ZipOutputStream(destination.newOutputStream()).withCloseable { output ->
+                    output.setLevel(0) // This intermediate AAR is unpacked by Android Gradle Plugin.
+                    def copy = { zip, name ->
+                        def entry = zip.getEntry(name)
+                        if (entry == null) throw new GradleException("Missing native dependency " + name)
+                        output.putNextEntry(new ZipEntry(name).tap { time = 0L })
+                        zip.getInputStream(entry).withCloseable { it.transferTo(output) }
+                        output.closeEntry()
+                    }
+                    base.entries().each { entry ->
+                        if (entry.directory) return
+                        if (entry.name.endsWith('/libmpv.so')) {
+                            copy(nativeCore, entry.name)
+                            copy(nativeCore, entry.name.replace('libmpv.so', 'libffmpeg.so'))
+                        } else if (entry.name.endsWith('/libc++_shared.so')) {
+                            copy(nativeCore, entry.name)
+                        } else {
+                            copy(base, entry.name)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+def wrapperAar = configurations.detachedConfiguration(dependencies.create('io.github.abdallahmehiz:mpv-android-lib-android:0.2.2@aar'))
+def coreAar = configurations.detachedConfiguration(dependencies.create('app.gyrolet.mpvlib:mpvlib-fongmi:1.1.9@aar'))
+def mpv = tasks.register('assembleMpvLibrary', AssembleMpvLibrary) {
+    wrapper.set(layout.file(wrapperAar.elements.map { it.first().asFile }))
+    core.set(layout.file(coreAar.elements.map { it.first().asFile }))
+    archive.set(layout.buildDirectory.file('generated/mpv/reseq-mpv.aar'))
+}
+dependencies.add('implementation', files(mpv.flatMap { it.archive }))

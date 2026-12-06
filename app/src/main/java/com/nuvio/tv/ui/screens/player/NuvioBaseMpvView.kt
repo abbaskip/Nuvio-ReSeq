@@ -14,9 +14,13 @@ abstract class NuvioBaseMpvView(context: Context, attrs: AttributeSet?) : Surfac
         private set
 
     internal val mpv: MpvClient
-        get() = mpvInstance ?: MpvClient(MPV(context.applicationContext), ::onMpvFormatChanged).also { mpvInstance = it }
+        get() = mpvInstance ?: run {
+            MpvAndroidSurface.initialize(context)
+            MpvClient(MPV(context.applicationContext), ::onMpvFormatChanged).also { mpvInstance = it }
+        }
 
     private var filePath: String? = null
+    private var videoSurfaceAttached = false
 
     private var voInUse: String = "gpu"
 
@@ -35,6 +39,7 @@ abstract class NuvioBaseMpvView(context: Context, attrs: AttributeSet?) : Surfac
     fun destroy() {
         holder.removeCallback(this)
         filePath = null
+        videoSurfaceAttached = false
         mpvInstance?.close()
         mpvInstance = null
     }
@@ -60,19 +65,24 @@ abstract class NuvioBaseMpvView(context: Context, attrs: AttributeSet?) : Surfac
         Log.w(TAG, "attaching surface")
         val client = mpvInstance ?: return
         val surface = holder.surface
-        client.submit { if (surface.isValid) attachSurface(surface) }
-        mpv.setOptionString("force-window", "yes")
+        val needsAttach = !videoSurfaceAttached
+        if (needsAttach) {
+            videoSurfaceAttached = true
+            client.submit { if (surface.isValid) attachSurface(surface) }
+            mpv.setOptionString("force-window", "yes")
+        }
 
         val pendingFile = filePath
         if (pendingFile != null) {
             mpv.command("loadfile", pendingFile)
             filePath = null
-        } else {
+        } else if (needsAttach) {
             mpv.setPropertyString("vo", voInUse)
         }
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
+        videoSurfaceAttached = false
         Log.w(TAG, "detaching surface")
         mpvInstance?.submit {
             setPropertyString("vo", "null")

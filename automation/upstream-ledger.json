@@ -2049,35 +2049,45 @@
     },
     "aeb3ed62937bfb0d2c28a3b3b8ac5948834b1534": {
       "outcome": "declined",
-      "reason": "Deleting the Brazilian Portuguese resources removes ReSeq translations, including the RC6 tracker notice. Retain the locale and its existing translated settings.",
-      "run": "20261130T215141Z-be5d39",
-      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reason": "Deleting Brazilian Portuguese resources would remove existing ReSeq translations.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Deleting the Brazilian Portuguese locale removes working ReSeq translations. Subsequent upstream corrections were compared per key and compatible additions retained.",
+        "reason": "Deleting the Brazilian Portuguese resources removes ReSeq translations, including the RC6 tracker notice. Retain the locale and its existing translated settings.",
         "run": "20261130T215141Z-be5d39",
         "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "previous_review": {
-          "outcome": "irrelevant",
-          "reason": "Temporary deletion superseded by subsequent full resource replacement",
-          "run": "20261104T105340Z-9770b7",
-          "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
-          "backlog_review": {
-            "classification": "unnecessary",
-            "branch": "codex/backlog-functional-nov4",
-            "evidence": "Transient file deletion superseded by b4b6cb2b7; deleting the complete fork resource would lose ReSeq customizations.",
-            "status": "closed without a separate patch"
-          }
+          "outcome": "declined",
+          "reason": "Deleting the Brazilian Portuguese locale removes working ReSeq translations. Subsequent upstream corrections were compared per key and compatible additions retained.",
+          "run": "20261130T215141Z-be5d39",
+          "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+          "previous_review": {
+            "outcome": "irrelevant",
+            "reason": "Temporary deletion superseded by subsequent full resource replacement",
+            "run": "20261104T105340Z-9770b7",
+            "base": "f2b84c31ad033b88a98edc74add99c59fa149476",
+            "backlog_review": {
+              "classification": "unnecessary",
+              "branch": "codex/backlog-functional-nov4",
+              "evidence": "Transient file deletion superseded by b4b6cb2b7; deleting the complete fork resource would lose ReSeq customizations.",
+              "status": "closed without a separate patch"
+            }
+          },
+          "reviewed_files": {
+            "app/src/main/res/values-pt-rBR/strings.xml": "100644 blob 2822873493bb90073ecb301250948dbea3adab09"
+          },
+          "reviewed_head": "95ed1db6678e3a36ed4e3d5d0ebfe1e0575b40fb"
         },
         "reviewed_files": {
-          "app/src/main/res/values-pt-rBR/strings.xml": "100644 blob 2822873493bb90073ecb301250948dbea3adab09"
+          "app/src/main/res/values-pt-rBR/strings.xml": "100644 blob 64201978c880e569988df5dd04b7995c86e0dd67"
         },
-        "reviewed_head": "95ed1db6678e3a36ed4e3d5d0ebfe1e0575b40fb"
+        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
       },
       "reviewed_files": {
-        "app/src/main/res/values-pt-rBR/strings.xml": "100644 blob 64201978c880e569988df5dd04b7995c86e0dd67"
+        "app/src/main/res/values-pt-rBR/strings.xml": "100644 blob d84ba45e5d850579dec54132de36edb1edd72ea8"
       },
-      "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "b4b6cb2b71c1384ba22bf0f2bf3d06ae0e0ef520": {
       "outcome": "integrated",
@@ -2131,49 +2141,59 @@
     },
     "99fbd65d8c16928d1fe11bf3f9812c4b5aaaca8f": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "outcome": "irrelevant",
-              "reason": "Upstream application version bump only; ReSeq maintains its own versionCode and beta release sequence.",
-              "run": "20261104T071715Z-378778",
-              "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "outcome": "irrelevant",
+                "reason": "Upstream application version bump only; ReSeq maintains its own versionCode and beta release sequence.",
+                "run": "20261104T071715Z-378778",
+                "base": "289a93d49ba2c23e33e8b1279543dc7f34696a85"
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "a605df2812adc36a1a0c2d0f5c8dc250e8f23e36": {
       "outcome": "equivalent",
@@ -3342,69 +3362,86 @@
     },
     "ca8bdce45b956ccd8ae35ece45e1e3c9d1873265": {
       "outcome": "declined",
-      "partial_reuse": "The Details episode badge reads WatchProgress.STARTED_THRESHOLD. ReSeq keeps its existing started and completion rules.",
-      "reason": "WatchProgress keeps the 2% started threshold for ordinary progress while CwMembershipReducer already admits positively identified native provider pauses. Removing the global threshold would populate Home with accidental starts.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "ReSeq WatchProgress and the episode badge deliberately share the 2% started threshold; tracker-specific membership handles positively identified pauses.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "requires_decision": false,
       "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Removing the ReSeq 2% started threshold can insert accidental opens in Continue Watching. Existing provider-position exemptions and provider-specific completion thresholds remain in WatchProgress. RC6 still uses STARTED_THRESHOLD = 0.02f in WatchProgress.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "partial_reuse": "The Details episode badge reads WatchProgress.STARTED_THRESHOLD. ReSeq keeps its existing started and completion rules.",
+        "reason": "WatchProgress keeps the 2% started threshold for ordinary progress while CwMembershipReducer already admits positively identified native provider pauses. Removing the global threshold would populate Home with accidental starts.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "requires_decision": false,
         "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
         "previous_review": {
           "outcome": "declined",
-          "reason": "Removing the ReSeq 2% started threshold can insert accidental opens in Continue Watching. Existing provider-position exemptions and provider-specific completion thresholds remain in WatchProgress.",
+          "reason": "Removing the ReSeq 2% started threshold can insert accidental opens in Continue Watching. Existing provider-position exemptions and provider-specific completion thresholds remain in WatchProgress. RC6 still uses STARTED_THRESHOLD = 0.02f in WatchProgress.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "requires_decision": false,
           "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
           "previous_review": {
-            "run": "20261108T221656Z-e8f1f6",
-            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-            "outcome": "irrelevant",
-            "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
+            "outcome": "declined",
+            "reason": "Removing the ReSeq 2% started threshold can insert accidental opens in Continue Watching. Existing provider-position exemptions and provider-specific completion thresholds remain in WatchProgress.",
+            "run": "20261130T215141Z-be5d39",
+            "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "requires_decision": false,
             "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
-            "historical_review_before_maintainer_disposition": {
+            "previous_review": {
               "run": "20261108T221656Z-e8f1f6",
               "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-              "outcome": "held",
-              "reason": "Showing every positive position changes the existing 2% Continue Watching threshold and tracker projections. Preserve the existing threshold pending a product decision.",
-              "requires_decision": true,
-              "decision_context": "Showing every positive position changes the existing 2% Continue Watching threshold and tracker projections. Preserve the existing threshold pending a product decision."
-            }
+              "outcome": "irrelevant",
+              "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
+              "requires_decision": false,
+              "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
+              "historical_review_before_maintainer_disposition": {
+                "run": "20261108T221656Z-e8f1f6",
+                "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+                "outcome": "held",
+                "reason": "Showing every positive position changes the existing 2% Continue Watching threshold and tracker projections. Preserve the existing threshold pending a product decision.",
+                "requires_decision": true,
+                "decision_context": "Showing every positive position changes the existing 2% Continue Watching threshold and tracker projections. Preserve the existing threshold pending a product decision."
+              }
+            },
+            "reviewed_files": {
+              "app/src/main/java/com/nuvio/tv/domain/model/WatchProgress.kt": "100644 blob 5aeb00a2620864ac1a3ddaaf290c1c99c97937ad",
+              "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 065f14911595b92e10f8c42f5b4bf25a92989517",
+              "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 1543f886153f660f235e0522c7963de5e449d7b8",
+              "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob aad140672b2fb3cedd769cdd7d2881e61cf72ee8",
+              "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListProgressProjectionTest.kt": "100644 blob bacd8cdfe3cb523b86f0f8ed2873fc0b3fbcf79b"
+            },
+            "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
           },
           "reviewed_files": {
             "app/src/main/java/com/nuvio/tv/domain/model/WatchProgress.kt": "100644 blob 5aeb00a2620864ac1a3ddaaf290c1c99c97937ad",
-            "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 065f14911595b92e10f8c42f5b4bf25a92989517",
+            "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 5cae21c8932db54e48eb02118290fe434f5c5178",
             "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 1543f886153f660f235e0522c7963de5e449d7b8",
-            "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob aad140672b2fb3cedd769cdd7d2881e61cf72ee8",
+            "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 32bf35629c4f54d6d2005253b6a981f390fd397b",
             "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListProgressProjectionTest.kt": "100644 blob bacd8cdfe3cb523b86f0f8ed2873fc0b3fbcf79b"
           },
-          "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
+          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
         },
         "reviewed_files": {
-          "app/src/main/java/com/nuvio/tv/domain/model/WatchProgress.kt": "100644 blob 5aeb00a2620864ac1a3ddaaf290c1c99c97937ad",
-          "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 5cae21c8932db54e48eb02118290fe434f5c5178",
-          "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob 1543f886153f660f235e0522c7963de5e449d7b8",
-          "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 32bf35629c4f54d6d2005253b6a981f390fd397b",
-          "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListProgressProjectionTest.kt": "100644 blob bacd8cdfe3cb523b86f0f8ed2873fc0b3fbcf79b"
+          "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5d155a4c7e33876fcf5a754dbe50283b8c1de5f4",
+          "app/src/main/java/com/nuvio/tv/domain/model/WatchProgress.kt": "100644 blob 1aca0d807c072499966e3d1babb0e4f798589f3d",
+          "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 7e0ff24c87962caf91a7aaaa4e65cae8e64c32d0",
+          "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a453303d331b6c14fdf16030083b7fb028116a86",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob a4b45e128d274c898da9cedab001a9d7523f70b8",
+          "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListProgressProjectionTest.kt": "100644 blob be56a2400c2e58069e1046b210c2d3f653088732"
         },
-        "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5d155a4c7e33876fcf5a754dbe50283b8c1de5f4",
-        "app/src/main/java/com/nuvio/tv/domain/model/WatchProgress.kt": "100644 blob 1aca0d807c072499966e3d1babb0e4f798589f3d",
-        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 7e0ff24c87962caf91a7aaaa4e65cae8e64c32d0",
+        "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5b38b385f13de34c7bb10d5a71529ed4d2dc40b0",
+        "app/src/main/java/com/nuvio/tv/domain/model/WatchProgress.kt": "100644 blob 883d9c2bd406ae773f5cc25ff1b5a6bddc9f548a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob cee4254b9034197d4f9784ea1c4caadf44ac5e0a",
         "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a453303d331b6c14fdf16030083b7fb028116a86",
-        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob a4b45e128d274c898da9cedab001a9d7523f70b8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 1049f3296f3b839e716a1111d40a9444dc2b1153",
         "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListProgressProjectionTest.kt": "100644 blob be56a2400c2e58069e1046b210c2d3f653088732"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "a6a826687e9fcdcd80271154a4d899e43d84bd16": {
       "outcome": "equivalent",
@@ -3477,49 +3514,59 @@
     },
     "1206736fd4322e1e8d4bd962188cf7e91ec9c1d5": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "run": "20261108T221656Z-e8f1f6",
-              "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-              "outcome": "irrelevant",
-              "reason": "Upstream version metadata only. ReSeq maintains its separate beta version and update channel."
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "run": "20261108T221656Z-e8f1f6",
+                "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+                "outcome": "irrelevant",
+                "reason": "Upstream version metadata only. ReSeq maintains its separate beta version and update channel."
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "eb3ee01d9a72dba56eebdc01e6abfdf374ba07fc": {
       "outcome": "integrated",
@@ -3657,33 +3704,49 @@
     },
     "105490c2d9d8bd8cc51cb062024b0f4e39b92e04": {
       "outcome": "declined",
-      "reason": "The maintainer declined forced completion. Synthesizing a player end when the video renderer stalls would count incomplete playback in ReSeq tracking, Continue Watching and mix advancement.",
-      "run": "20261130T215141Z-be5d39",
-      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reason": "Forced Exo completion is explicitly declined; it would mark playback complete with a stalled renderer.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "requires_decision": false,
       "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "irrelevant",
-        "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
-        "historical_review_before_maintainer_disposition": {
+        "outcome": "declined",
+        "reason": "The maintainer declined forced completion. Synthesizing a player end when the video renderer stalls would count incomplete playback in ReSeq tracking, Continue Watching and mix advancement.",
+        "run": "20261130T215141Z-be5d39",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "requires_decision": false,
+        "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
+        "previous_review": {
           "run": "20261108T221656Z-e8f1f6",
           "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "held",
-          "reason": "Forced natural end triggers tracking and next episode while audio is ended and reported duration has elapsed. Validate a long video tail, inaccurate durations and NNTP seeks before adopting it."
+          "outcome": "irrelevant",
+          "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
+          "historical_review_before_maintainer_disposition": {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "held",
+            "reason": "Forced natural end triggers tracking and next episode while audio is ended and reported duration has elapsed. Validate a long video tail, inaccurate durations and NNTP seeks before adopting it."
+          },
+          "requires_decision": false,
+          "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026."
         },
-        "requires_decision": false,
-        "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026."
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob e70a6d8cd75390b5777c303ab936f525224b953d",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048"
+        },
+        "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob e70a6d8cd75390b5777c303ab936f525224b953d",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048"
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob f8156baa5380574218087d054e9c9d82be241222",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob a06946f86dab6afbf758ca23b3b6e90eae5fe834",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob 377579750b390552446bc5ae341e3e48e06620c8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob a3e9865d8c8421032b388111996d35845f39d222",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob b579eb1921ddc0bce0582cee106812908924d365"
       },
-      "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "fe8dd2e444ae44a93e36c7adfc550e7ace12a487": {
       "outcome": "equivalent",
@@ -4023,49 +4086,59 @@
     },
     "fe5c314bdca956696155f2b649de7070c2d03ba4": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "run": "20261108T221656Z-e8f1f6",
-              "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-              "outcome": "irrelevant",
-              "reason": "Upstream version metadata only. ReSeq maintains its separate beta version and update channel."
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "run": "20261108T221656Z-e8f1f6",
+                "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+                "outcome": "irrelevant",
+                "reason": "Upstream version metadata only. ReSeq maintains its separate beta version and update channel."
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "1c0fada0f336ad898f49bca4d45e3d117d96e276": {
       "outcome": "equivalent",
@@ -4661,49 +4734,59 @@
     },
     "3eeb8b3d02025897a0a26915ff00bb0cd9ec7878": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "run": "20261108T221656Z-e8f1f6",
-              "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-              "outcome": "irrelevant",
-              "reason": "Upstream version metadata only. ReSeq maintains its separate beta version and update channel."
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "run": "20261108T221656Z-e8f1f6",
+                "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+                "outcome": "irrelevant",
+                "reason": "Upstream version metadata only. ReSeq maintains its separate beta version and update channel."
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "a935bcf479ba65e57ac1caaa484bcb7f9d1e6e9b": {
       "outcome": "equivalent",
@@ -4799,49 +4882,59 @@
     },
     "12d96bced9821bdf4bc233039ffb1ccd1795e55b": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "run": "20261108T221656Z-e8f1f6",
-              "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-              "outcome": "irrelevant",
-              "reason": "Upstream version metadata only. ReSeq maintains its separate beta version and update channel."
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "run": "20261108T221656Z-e8f1f6",
+                "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+                "outcome": "irrelevant",
+                "reason": "Upstream version metadata only. ReSeq maintains its separate beta version and update channel."
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "9a8468e0f63be1668ab52b6eb6fd9d3ed7528300": {
       "outcome": "integrated",
@@ -7037,49 +7130,59 @@
     },
     "9dfc70be49cddd746e7a3c69439341d5d14cca09": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "outcome": "irrelevant",
-              "reason": "Upstream version bookkeeping; retain independent ReSeq version codes and release channel.",
-              "run": "20261115T150400Z-d7c158",
-              "base": "03437926667ba94094233a515570604a465994de"
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "outcome": "irrelevant",
+                "reason": "Upstream version bookkeeping; retain independent ReSeq version codes and release channel.",
+                "run": "20261115T150400Z-d7c158",
+                "base": "03437926667ba94094233a515570604a465994de"
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "eea656fd19d16c829f0fc2cb5e23a3c3c73bd269": {
       "outcome": "integrated",
@@ -8508,49 +8611,59 @@
     },
     "2c853c1786743822c5ec7932e855529e0c731221": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "outcome": "irrelevant",
-              "reason": "Upstream version-only change; preserve independent ReSeq beta versions, codes and update channel.",
-              "run": "20261118T145602Z-197fcf",
-              "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "outcome": "irrelevant",
+                "reason": "Upstream version-only change; preserve independent ReSeq beta versions, codes and update channel.",
+                "run": "20261118T145602Z-197fcf",
+                "base": "782a96e0b5759ef3864530b68101bbaa3915bc12"
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "d2315ba93a4d8295ca6a48794df2c1314fff68cf": {
       "outcome": "integrated",
@@ -11586,49 +11699,59 @@
     },
     "552cacf5697948e4f7722019d185957a28af2bd4": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "outcome": "irrelevant",
-              "reason": "Upstream version bookkeeping/merge resolution only. Preserve released ReSeq 1.0.0 RC family, independent versionCode and update channel.",
-              "run": "20261122T150304Z-295620",
-              "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "outcome": "irrelevant",
+                "reason": "Upstream version bookkeeping/merge resolution only. Preserve released ReSeq 1.0.0 RC family, independent versionCode and update channel.",
+                "run": "20261122T150304Z-295620",
+                "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "44549e9a0dbe2cf872c4eda3df942e2edda1b8f0": {
       "outcome": "integrated",
@@ -11817,49 +11940,59 @@
     },
     "92edd7f4683f4a70c79eabeb789e7ff36c5e546a": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "outcome": "irrelevant",
-              "reason": "Upstream version bookkeeping/merge resolution only. Preserve released ReSeq 1.0.0 RC family, independent versionCode and update channel.",
-              "run": "20261122T150304Z-295620",
-              "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "outcome": "irrelevant",
+                "reason": "Upstream version bookkeeping/merge resolution only. Preserve released ReSeq 1.0.0 RC family, independent versionCode and update channel.",
+                "run": "20261122T150304Z-295620",
+                "base": "ba3a28278328c6eef937a78dd3b326c5b54dc39c"
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "4cb3e3492a1e17a911702e74926bedecd593edea": {
       "outcome": "equivalent",
@@ -14603,49 +14736,59 @@
     },
     "17f7a3b7920853ac768339fe02568d6ea61c8e4c": {
       "outcome": "declined",
-      "reason": "Adopting another fork package ID would break in-place upgrades and tracker and backup continuity for existing ReSeq users.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "ReSeq has separate published TV and mobile package IDs; switching IDs prevents installed apps from upgrading in place.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "The foreign fork application ID would prevent upgrading existing ReSeq TV installs and accessing their app data. ReSeq retains its installed TV package identity.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "Adopting another fork package ID would break in-place upgrades and tracker and backup continuity for existing ReSeq users.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The only change replaces the full release application ID with the contributor fork's ID. ReSeq already has distinct signed TV and mobile package identities and upgrades preserve logins. Adopting this ID would install a second app. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "The foreign fork application ID would prevent upgrading existing ReSeq TV installs and accessing their app data. ReSeq retains its installed TV package identity.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The only change replaces the full release application ID with the contributor fork's ID. ReSeq already has distinct signed TV and mobile package identities and upgrades preserve logins. Adopting this ID would install a second app.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The only change replaces the full release application ID with the contributor fork's ID. ReSeq already has distinct signed TV and mobile package identities and upgrades preserve logins. Adopting this ID would install a second app. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "outcome": "held",
-              "reason": "Retained for individual adaptation and acceptance: feat(build): give the fork release its own app id so it installs next to the official app. Diff and impacted paths recorded in the scheduled review inventory.",
-              "run": "20261125T150415Z-e29f9d",
-              "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+              "outcome": "declined",
+              "reason": "The only change replaces the full release application ID with the contributor fork's ID. ReSeq already has distinct signed TV and mobile package identities and upgrades preserve logins. Adopting this ID would install a second app.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "outcome": "held",
+                "reason": "Retained for individual adaptation and acceptance: feat(build): give the fork release its own app id so it installs next to the official app. Diff and impacted paths recorded in the scheduled review inventory.",
+                "run": "20261125T150415Z-e29f9d",
+                "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "a7c8e0aa096fabd4fa8ea9317e3832b96fe85084"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "90ee0b33d12944108027457f3253444251b3b656": {
       "outcome": "integrated",
@@ -18533,49 +18676,59 @@
     },
     "77cc0bb5f42f55c5e3877fc4d57a7df510c3f42b": {
       "outcome": "declined",
-      "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "previous_review": {
         "outcome": "declined",
-        "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
-        "run": "20261130T215141Z-be5d39",
-        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+        "reason": "ReSeq TV and mobile have independent package versions and update channels. Upstream-only version bumps offer no application feature.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
         "previous_review": {
           "outcome": "declined",
-          "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+          "reason": "Upstream changes only upstream version names and codes. ReSeq TV RC6 and mobile beta 3.4 retain their independently increasing upgrade versions.",
           "run": "20261130T215141Z-be5d39",
           "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
-            "run": "20261130T123337Z-210455",
+            "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately. The current TV and mobile application IDs and version sequences in app/build.gradle.kts were checked at RC6 / mobile beta 3.4.",
+            "run": "20261130T215141Z-be5d39",
             "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
             "previous_review": {
-              "outcome": "held",
-              "reason": "Retained for individual adaptation and acceptance: bump version. Diff and impacted paths recorded in the scheduled review inventory.",
-              "run": "20261125T150415Z-e29f9d",
-              "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+              "outcome": "declined",
+              "reason": "The entire upstream patch changes only upstream versionCode and versionName literals. ReSeq TV and mobile have independent package upgrade sequences and update channels. Copying these numbers would break upgrade ordering and adds no user feature; the underlying feature commits are considered separately.",
+              "run": "20261130T123337Z-210455",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "previous_review": {
+                "outcome": "held",
+                "reason": "Retained for individual adaptation and acceptance: bump version. Diff and impacted paths recorded in the scheduled review inventory.",
+                "run": "20261125T150415Z-e29f9d",
+                "base": "26b8384217bfb97ef1149ee3a8a95e08e44b7ca9"
+              },
+              "reviewed_files": {
+                "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              },
+              "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
             },
             "reviewed_files": {
-              "app/build.gradle.kts": "100644 blob 968aa4541a9e68b39d2cf3fc0aade5c4cd4437b1"
+              "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
             },
-            "reviewed_head": "9dead9f1fa4f9bd7a64d8174cabff7f445321b54"
+            "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
           },
           "reviewed_files": {
-            "app/build.gradle.kts": "100644 blob 58f8a41d58d28c747224e0069e87582fa3f7e7c4"
+            "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
           },
-          "reviewed_head": "6dc43ef4870b6ee20a64af8a4da5bbf3c4e02e64"
+          "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
         },
         "reviewed_files": {
-          "app/build.gradle.kts": "100644 blob 9e906fb17e9a27777bd53da4bc5de867130622db"
+          "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
         },
-        "reviewed_head": "56ea5d47a449eba8fce9b9b2f1140704fac2e5bb"
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
       "reviewed_files": {
-        "app/build.gradle.kts": "100644 blob 68da052ac6450573e8514142dd08fcfbadd818a5"
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "75e79d4d5a3fcadaa56c718a9c74fefe66b612cd": {
       "outcome": "integrated",
@@ -21618,42 +21771,80 @@
     },
     "70f3522c89801e96d7cc49a45dfeb9b9d1746c8e": {
       "outcome": "declined",
-      "reason": "The stale-pause fix is present in the shared ReSeq CW reducer. Upstream also lets a later-numbered stale pause survive a newer completion in furthest mode. Importing raw season/episode comparisons conflicts with TVDB alternate orders, split mappings and rewatch recency. Keep actual watch activity authoritative and use the selected order for next-up.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Continue Watching uses TVDB identity and shared stale-pause reconciliation; the maintainer declined numeric ordering fallback. Finishing a paused episode and switching next-up mode already have regression coverage.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "previous_review": {
+        "outcome": "declined",
+        "reason": "The stale-pause fix is present in the shared ReSeq CW reducer. Upstream also lets a later-numbered stale pause survive a newer completion in furthest mode. Importing raw season/episode comparisons conflicts with TVDB alternate orders, split mappings and rewatch recency. Keep actual watch activity authoritative and use the selected order for next-up.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5d155a4c7e33876fcf5a754dbe50283b8c1de5f4",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliation.kt": "100644 blob c1824f0f0c204beca5e30bdbd0e078d16ed611f2",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob a4b45e128d274c898da9cedab001a9d7523f70b8",
+          "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliationTest.kt": "100644 blob 2ecab5f7c8e2dcdb2dea8197a69a5a98826ff47d"
+        },
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5d155a4c7e33876fcf5a754dbe50283b8c1de5f4",
+        "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5b38b385f13de34c7bb10d5a71529ed4d2dc40b0",
         "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliation.kt": "100644 blob c1824f0f0c204beca5e30bdbd0e078d16ed611f2",
-        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob a4b45e128d274c898da9cedab001a9d7523f70b8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 1049f3296f3b839e716a1111d40a9444dc2b1153",
         "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliationTest.kt": "100644 blob 2ecab5f7c8e2dcdb2dea8197a69a5a98826ff47d"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "199c12b920b5998f362c6a503f47ea2765cce815": {
       "outcome": "declined",
-      "partial_reuse": "Ported regression scenarios for finishing a paused episode and switching next-up modes to the ReSeq repository and resolver tests. Episode selection and TVDB ordering are unchanged.",
-      "reason": "The stale-pause fix is present in the shared ReSeq CW reducer. Upstream also lets a later-numbered stale pause survive a newer completion in furthest mode. Importing raw season/episode comparisons conflicts with TVDB alternate orders, split mappings and rewatch recency. Keep actual watch activity authoritative and use the selected order for next-up.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "Continue Watching uses TVDB identity and shared stale-pause reconciliation; the maintainer declined numeric ordering fallback. Finishing a paused episode and switching next-up mode already have regression coverage.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "previous_review": {
+        "outcome": "declined",
+        "partial_reuse": "Ported regression scenarios for finishing a paused episode and switching next-up modes to the ReSeq repository and resolver tests. Episode selection and TVDB ordering are unchanged.",
+        "reason": "The stale-pause fix is present in the shared ReSeq CW reducer. Upstream also lets a later-numbered stale pause survive a newer completion in furthest mode. Importing raw season/episode comparisons conflicts with TVDB alternate orders, split mappings and rewatch recency. Keep actual watch activity authoritative and use the selected order for next-up.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5d155a4c7e33876fcf5a754dbe50283b8c1de5f4",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliation.kt": "100644 blob c1824f0f0c204beca5e30bdbd0e078d16ed611f2",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob 3db2285e8ab4f433e42e3c8eebd35876ee8291a4",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob a4b45e128d274c898da9cedab001a9d7523f70b8",
+          "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliationTest.kt": "100644 blob 2ecab5f7c8e2dcdb2dea8197a69a5a98826ff47d"
+        },
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5d155a4c7e33876fcf5a754dbe50283b8c1de5f4",
+        "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5b38b385f13de34c7bb10d5a71529ed4d2dc40b0",
         "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliation.kt": "100644 blob c1824f0f0c204beca5e30bdbd0e078d16ed611f2",
         "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob 3db2285e8ab4f433e42e3c8eebd35876ee8291a4",
-        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob a4b45e128d274c898da9cedab001a9d7523f70b8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 1049f3296f3b839e716a1111d40a9444dc2b1153",
         "app/src/test/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliationTest.kt": "100644 blob 2ecab5f7c8e2dcdb2dea8197a69a5a98826ff47d"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "9d88be5502f0a94837727000894cf2d0fef77301": {
       "outcome": "declined",
-      "reason": "The stale-pause fix is present in the shared ReSeq CW reducer. Upstream also lets a later-numbered stale pause survive a newer completion in furthest mode. Importing raw season/episode comparisons conflicts with TVDB alternate orders, split mappings and rewatch recency. Keep actual watch activity authoritative and use the selected order for next-up.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
-      "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5d155a4c7e33876fcf5a754dbe50283b8c1de5f4",
-        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob a4b45e128d274c898da9cedab001a9d7523f70b8"
+      "reason": "Continue Watching uses TVDB identity and shared stale-pause reconciliation; the maintainer declined numeric ordering fallback. Finishing a paused episode and switching next-up mode already have regression coverage.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "previous_review": {
+        "outcome": "declined",
+        "reason": "The stale-pause fix is present in the shared ReSeq CW reducer. Upstream also lets a later-numbered stale pause survive a newer completion in furthest mode. Importing raw season/episode comparisons conflicts with TVDB alternate orders, split mappings and rewatch recency. Keep actual watch activity authoritative and use the selected order for next-up.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5d155a4c7e33876fcf5a754dbe50283b8c1de5f4",
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob a4b45e128d274c898da9cedab001a9d7523f70b8"
+        },
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/cw/CwMembershipReducer.kt": "100644 blob 5b38b385f13de34c7bb10d5a71529ed4d2dc40b0",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 1049f3296f3b839e716a1111d40a9444dc2b1153"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     },
     "64bd09ada674c0b080e3d85d3121f097d15221f5": {
       "outcome": "integrated",
@@ -21813,6 +22004,195 @@
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob 034d14f036879ffa3c28049e0085ced491dc1669"
       },
       "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+    },
+    "871cb1c07ab65a2acf3778a1f769d1fc30d336fa": {
+      "outcome": "integrated",
+      "reason": "BuiltInUsenetService and NewznabProtocol compare episode titles and air dates for bare namesakes and retain late reposts; scoped to indexer discovery. Original playback selection stays intact.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/BuiltInUsenetService.kt": "100644 blob 7fa4b960d6ab690c54dcf9df17bf62685c5043c8",
+        "app/src/main/java/com/nuvio/tv/core/usenet/NewznabProtocol.kt": "100644 blob 517355a225043276f15355025c9e2b3c9dc5b680",
+        "app/src/test/java/com/nuvio/tv/core/usenet/BuiltInUsenetServiceTest.kt": "100644 blob bf243385e27076e3becfe932877233dc14d538c3",
+        "app/src/test/java/com/nuvio/tv/core/usenet/NewznabProtocolTest.kt": "100644 blob 076e3d516337c74d74c37b9aa78e0bb2d283ff46"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "a6f23c6dc1414907ff42ef4d59fc5dbda6cdf74f": {
+      "outcome": "integrated",
+      "reason": "BuiltInUsenetService and NewznabProtocol compare episode titles and air dates for bare namesakes and retain late reposts; scoped to indexer discovery. Original playback selection stays intact.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/NewznabProtocol.kt": "100644 blob 517355a225043276f15355025c9e2b3c9dc5b680",
+        "app/src/test/java/com/nuvio/tv/core/usenet/NewznabProtocolTest.kt": "100644 blob 076e3d516337c74d74c37b9aa78e0bb2d283ff46"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "3ac90716c6f448a4a0cd6de747cfd3415333aece": {
+      "outcome": "integrated",
+      "reason": "BuiltInUsenetService and NewznabProtocol compare episode titles and air dates for bare namesakes and retain late reposts; scoped to indexer discovery. Original playback selection stays intact.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "1793da2f6f44e96c5bbe15d3e7e347dd8f2ad222": {
+      "outcome": "integrated",
+      "reason": "StreamBadgeMatcher also reads bounded add-on bingeGroup text while retaining existing filename and metadata matches.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/streams/StreamBadgeRules.kt": "100644 blob 512f3fe8a7146b3372573c92e8852b2767abbc5e",
+        "app/src/test/java/com/nuvio/tv/core/debrid/StreamBadgeRulesTest.kt": "100644 blob fbee73511cb57e86be98115041ec33d7afb8509b"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "93a011ad376d5e5d63ae65803f469b948ef73a92": {
+      "outcome": "integrated",
+      "reason": "StreamBadgeMatcher also reads bounded add-on bingeGroup text while retaining existing filename and metadata matches.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "d3e3349b57f085803326e73a1932acc926d0e343": {
+      "outcome": "integrated",
+      "reason": "Continue Watching leaves series artwork unblurred when an add-on repeats the backdrop or poster as an episode thumbnail.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob 7320402ea1a785dae9c0b876d75de4892b0445c0",
+        "app/src/test/java/com/nuvio/tv/ui/components/ContinueWatchingImageModelTest.kt": "100644 blob 2d4e2bb9be2e69af405409f85e48d7318d086079"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "fe46fd85c13ca55ed945b694334ca7942e99ad54": {
+      "outcome": "integrated",
+      "reason": "Percentage-only MDBList, Simkl and Trakt resumes scale to actual stream duration on Exo and MPV. Explicit positions and ReSeq episode identity remain on their existing paths.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklMediaProjections.kt": "100644 blob 67050229e18b935d902192d405316d6a408dbe98",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerPercentResume.kt": "100644 blob bcd77b92f3cea811869170dc5b909a0ad242f3dd",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob 377579750b390552446bc5ae341e3e48e06620c8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob 6cc7447fcb808dcf1c4b050275a0209e73cc783d",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklEpisodeRuntimeTest.kt": "100644 blob 337d2ddf6841d7c031684237451f3cc830676939",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerPercentResumeTest.kt": "100644 blob 594b43430a4a650fd947b69a372e3d3bfb73448a"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "3cfcb154fdb281a1b04b9ec46d68ff84e029a6de": {
+      "outcome": "integrated",
+      "reason": "Percentage-only MDBList, Simkl and Trakt resumes scale to actual stream duration on Exo and MPV. Explicit positions and ReSeq episode identity remain on their existing paths.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "76a74baeff007969486ee4f59ac23ad7cece1d83": {
+      "outcome": "integrated",
+      "reason": "Percentage-only MDBList, Simkl and Trakt resumes scale to actual stream duration on Exo and MPV. Explicit positions and ReSeq episode identity remain on their existing paths.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerPercentResume.kt": "100644 blob bcd77b92f3cea811869170dc5b909a0ad242f3dd",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerPercentResumeTest.kt": "100644 blob 594b43430a4a650fd947b69a372e3d3bfb73448a"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "68ef2905ce55449e23babecb5d5dc6c6368e9d8e": {
+      "outcome": "integrated",
+      "reason": "Percentage-only MDBList, Simkl and Trakt resumes scale to actual stream duration on Exo and MPV. Explicit positions and ReSeq episode identity remain on their existing paths.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "5af009b47975a1aeeed1e9e8baa08e1ed0e84d4c": {
+      "outcome": "integrated",
+      "reason": "Details fetches episode ratings from SeriesGraph directly and retains ReSeq off-main-thread episode alignment, sports feed configuration and build-time tracker client configuration.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2",
+        "app/src/main/java/com/nuvio/tv/core/di/NetworkModule.kt": "100644 blob 8da6858b096b9cf596fcfa8be23acc13682c1f9c",
+        "app/src/main/java/com/nuvio/tv/data/remote/api/SeriesGraphApi.kt": "100644 blob b9b725a3885bc8e0404293aedca1a79905b7fa61",
+        "app/src/main/java/com/nuvio/tv/data/repository/ImdbEpisodeRatingsRepository.kt": "100644 blob 4278fd3112977e6e27d8df94dfc00a5afe2c1128"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "e659a11558f3f5433ab22e6ca2e8b3672b3e7ca8": {
+      "outcome": "integrated",
+      "reason": "Details fetches episode ratings from SeriesGraph directly and retains ReSeq off-main-thread episode alignment, sports feed configuration and build-time tracker client configuration.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "15b444e4db4eae4787282436996b76556de013ad": {
+      "outcome": "integrated",
+      "reason": "Start existing next-episode source preload before the post-credits skip; retain ReSeq source selection.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerNextEpisodeRules.kt": "100644 blob 7706aa4b201a42d758ef067595f21a8b218b96ad",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMetadata.kt": "100644 blob ec910edea58625b18ccad08924319a4ec3c9ce40",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerNextEpisodeRulesTest.kt": "100644 blob c2005d5ed3703b9fb37e33122f72e2c887c9933a"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "446b85050fe9fb032f51e310f8e9d101c93fc660": {
+      "outcome": "integrated",
+      "reason": "Start existing next-episode source preload before the post-credits skip; retain ReSeq source selection.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "39b968bfbffbebcdc3f4c7c3b9418f6cf67a51ba": {
+      "outcome": "integrated",
+      "reason": "The benchmark sets and restores the target package locale around ReSeq journeys.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "baselineprofile/README.md": "100644 blob 007ae5070c682bc8e3209e971f62fdbfc9698343",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/BaselineProfileGenerator.kt": "100644 blob 4264177b662a7c97358d912e421c73ef0be53280",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/NuvioFrameMetricsBenchmark.kt": "100644 blob 8ef02df6e7d40eef6d04d1a2d9f12c0da9af27c7",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/NuvioStartupBenchmark.kt": "100644 blob 772f44d335b860a951de556105f1aa176f4f203b",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/NuvioUi.kt": "100644 blob 84abd559a2642d311dd2f800939ccdf355776a05"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "5ca3bd318d68e06772d2a782ff8d14ba73985b66": {
+      "outcome": "equivalent",
+      "reason": "SearchInputField already initializes and restores TextFieldValue at TextRange(query.length) and also preserves selection across scrolling and pending edits.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchScreen.kt": "100644 blob ded86963181af77b7b67ad370b08b04052d17020"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "fe7dcc03a772be62dabbe929acd0d51e0a96c5f3": {
+      "outcome": "equivalent",
+      "reason": "SearchInputField already initializes and restores TextFieldValue at TextRange(query.length) and also preserves selection across scrolling and pending edits.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "9ba270d600e35585226d672770c7d03aba4baeee": {
+      "outcome": "declined",
+      "reason": "Version-only changes to upstream build.gradle.kts conflict with the independently versioned ReSeq TV and mobile update channels; there is no product delta to adapt.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
+      },
+      "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
     }
   }
 }

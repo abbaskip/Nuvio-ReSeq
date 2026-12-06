@@ -195,6 +195,8 @@ private fun MobileFolder(back: () -> Unit, open: OpenMobileTitle, vm: FolderDeta
 @Composable
 private fun MobileFlickPick(back: () -> Unit, open: OpenMobileTitle, vm: FlickPickViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
+    var tmdbKeyOpen by remember { mutableStateOf(false) }
+    if (tmdbKeyOpen) MobileTmdbKey { tmdbKeyOpen = false }
     val filters = state.filters
     val region = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].country
     LaunchedEffect(region) { vm.configureRatings(region) }
@@ -222,7 +224,8 @@ private fun MobileFlickPick(back: () -> Unit, open: OpenMobileTitle, vm: FlickPi
             if (!state.fromList || state.selectedList != null) item {
                 CompositionLocalProvider(com.nuvio.tv.ui.theme.LocalTouchSettings provides true) {
                     com.nuvio.tv.ui.screens.flickpick.RankedFlickPick(vm, state.fromList,
-                        onDetails = { open(it, it.sourceAddonBaseUrl, VideoAction.Details) }) { ask ->
+                        onDetails = { open(it, it.sourceAddonBaseUrl, VideoAction.Details) },
+                        onConfigureTmdb = { tmdbKeyOpen = true }) { ask ->
                         Action("Pick for my mood", Modifier.fillMaxWidth(), selected = true, onClick = ask)
                     }
                 }

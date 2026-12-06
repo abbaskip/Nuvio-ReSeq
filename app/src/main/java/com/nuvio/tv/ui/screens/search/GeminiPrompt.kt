@@ -32,6 +32,7 @@ internal fun GeminiPrompt(
     title: String, description: String, example: String, onDismiss: () -> Unit,
     service: GeminiDiscovery = hiltViewModel(), panelBrush: Brush? = null,
     accentColor: androidx.compose.ui.graphics.Color? = null, options: @Composable () -> Unit = {},
+    onConfigureTmdb: (() -> Unit)? = null,
     submit: suspend (GeminiDiscovery, String, Int) -> Unit
 ) {
     val touch = LocalTouchSettings.current
@@ -43,6 +44,10 @@ internal fun GeminiPrompt(
     }
     val revision by service.keyChanges.collectAsState()
     val configured = remember(owner, revision) { service.settings.configured() }
+    val missingTmdbKey = if (onConfigureTmdb != null) {
+        val tmdbRevision by service.tmdbKeyChanges.collectAsState()
+        remember(owner, tmdbRevision) { !service.hasTmdbKey(owner) }
+    } else false
     var keyDialog by remember { mutableStateOf(false) }
     var question by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -71,6 +76,12 @@ internal fun GeminiPrompt(
         containerBrush = panelBrush ?: Brush.linearGradient(listOf(colors.TintedPanel, colors.BackgroundElevated)), containerBorderColor = accent.copy(alpha = .55f)) {
         if (!configured) {
             DiscoveryButton("Set Gemini API key", primary = true, onClick = { keyDialog = true })
+        } else if (missingTmdbKey && onConfigureTmdb != null) {
+            Text("Add a TMDB API key for this profile to look up the titles Gemini suggests.", color = colors.TextPrimary)
+            DiscoveryButton("Set TMDB API key", primary = true) {
+                onDismiss()
+                onConfigureTmdb()
+            }
         } else if (busy) {
             Text("Finding a match…")
         } else {

@@ -19,6 +19,8 @@ On Home, hold OK on a poster in a series row and choose **Play as TV Mix**. This
 
 The active TV Mix coordinator holds this collection for one profile and one session. The addon owns its source list. The app writes no generated list to the mix store, Home or backup. Individual selections use the existing playback session, continuation, source-failure handling and episode resolution. A profile change, leaving the mix flow or process death discards the collection. Reopen the source row to start a new mix.
 
-## Gemini key and costs
+## API keys and Gemini costs
+
+Advanced Discovery and catalog mood picks require both a Gemini API key for suggestions and a TMDB API key for title lookups. Save both on the active profile. If the TMDB key is missing, choose **Set TMDB API key** in the prompt. Ranking titles from an existing list only needs the Gemini key for ranking.
 
 Settings > Content Discovery and Sports Hub use the same protected profile credential and its existing backup identity. Catalog mood picks request suggestions once. List picks may use multiple Gemini requests to compare every eligible movie. Browsing, paginating, playing an episode and advancing through already-ranked movies incur no Gemini requests. A missing key opens key setup. A failed request leaves the manual controls available. Existing optional Sports operations retain their own usage and backoff rules.

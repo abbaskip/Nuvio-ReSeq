@@ -1,6 +1,9 @@
 package com.nuvio.tv.core.gemini
 
 import androidx.lifecycle.ViewModel
+import com.nuvio.tv.core.tmdb.TmdbCredentialStore
+import com.nuvio.tv.data.repository.DiscoveryException
+import com.nuvio.tv.data.repository.DiscoveryFailure
 import com.nuvio.tv.domain.model.DiscoveryQuery
 import com.nuvio.tv.domain.model.MetaPreview
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,10 +36,19 @@ internal fun decodeRanking(json: String, candidates: List<MetaPreview>): List<Ra
 @HiltViewModel
 internal class GeminiDiscovery @Inject constructor(
     val settings: GeminiAccount,
-    private val transport: GeminiTransport
+    private val transport: GeminiTransport,
+    private val tmdb: TmdbCredentialStore
 ) : ViewModel() {
     val profile = settings.activeProfile
     val keyChanges = settings.revisions
+
+    val tmdbKeyChanges = tmdb.changes
+
+    fun hasTmdbKey(owner: Int): Boolean = tmdb.access(owner).apiKey.isNotBlank()
+
+    private fun requireTmdbKey(owner: Int) {
+        if (!hasTmdbKey(owner)) throw DiscoveryException(DiscoveryFailure.CONFIGURATION)
+    }
 
     suspend fun rank(question: String, items: List<MetaPreview>, owner: Int, catalogQuery: DiscoveryQuery? = null, closest: Boolean = false): List<RankedTitle> {
         val candidates = items.asSequence().distinctBy { it.apiType to it.id }.take(if (closest) MAX_LIST_CANDIDATES else MAX_CANDIDATES).toList()
@@ -63,6 +75,7 @@ internal class GeminiDiscovery @Inject constructor(
     }
 
     suspend fun suggestTitles(question: String, filters: DiscoveryQuery, owner: Int): List<SuggestedTitle> {
+        requireTmdbKey(owner)
         val instruction = """Suggest distinct, real titles that fit the viewer's request, strongest matches first.
             For a broad request aim for 25 to $MAX_SUGGESTIONS titles. For a narrow request return as many genuine fits
             as you can identify, up to $MAX_SUGGESTIONS. Include well-known examples and relevant sequels using their
@@ -78,6 +91,7 @@ internal class GeminiDiscovery @Inject constructor(
     }
 
     suspend fun recommendTitles(question: String, defaultTelevision: Boolean, owner: Int): TitleRecommendations {
+        requireTmdbKey(owner)
         val instruction = """Recommend real films or TV series that match the viewer's whole request, strongest fits first.
             Today is ${LocalDate.now()}. Interpret descriptions such as blockbuster or bingeworthy as qualities of a show.
             Hollywood can describe the film industry. Treat words as title text only when explicitly requested.

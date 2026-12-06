@@ -26,7 +26,7 @@ import java.io.IOException
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean, onDetails: (MetaPreview) -> Unit,
-    trigger: @Composable ((() -> Unit) -> Unit)? = null) {
+    onConfigureTmdb: () -> Unit, trigger: @Composable ((() -> Unit) -> Unit)? = null) {
     val touch = LocalTouchSettings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val generation = state.moodGeneration
@@ -40,7 +40,8 @@ internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean, o
     if (asking) GeminiPrompt(if (fromList) "Pick from this list" else "Pick from the movie catalog",
         if (fromList) "Find the closest fit among the eligible movies in your list."
         else "Describe a movie night and pick from matching TMDB titles.",
-        "Popular recent Hollywood rom com", { asking = false }, panelBrush = panel, accentColor = MovieGold, options = {
+        "Popular recent Hollywood rom com", { asking = false }, onConfigureTmdb = if (fromList) null else onConfigureTmdb,
+        panelBrush = panel, accentColor = MovieGold, options = {
             if (!fromList) DiscoveryButton("Include watched movies · " + if (includeWatched) "On" else "Off",
                 onClick = { includeWatched = !includeWatched })
         }) { service, question, profile ->

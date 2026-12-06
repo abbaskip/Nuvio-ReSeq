@@ -75,7 +75,7 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
     when (sheet) {
         "voice" -> CompositionLocalProvider(LocalTouchSettings provides true) {
             GeminiPrompt("Describe your discovery", "Get film or series recommendations. Use Filters to narrow the matches.",
-                stringResource(R.string.advanced_discover_example), { sheet = null }) { service, question, owner ->
+                stringResource(R.string.advanced_discover_example), { sheet = null }, onConfigureTmdb = { sheet = "key" }) { service, question, owner ->
                 vm.searchSpoken(service, question, owner)
             }
         }

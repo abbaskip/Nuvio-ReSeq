@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.usenet
 
+import com.nuvio.tv.core.streams.ITUNES_SOURCE_TAG
 import com.nuvio.tv.core.streams.StreamRankingFacts
 import com.nuvio.tv.core.streams.StreamReleaseQuality
 import java.util.Locale
@@ -31,14 +32,14 @@ internal data class UsenetReleaseLabels(
         fun parse(title: String): UsenetReleaseLabels {
             val tags = tags(title.take(2048))
             // Case matters for iTunes: "iT" is its tag, "IT" or "ITA" Italian.
-            val service = ITUNES.find(tags)?.let { "iTunes" }
+            val service = ITUNES_SOURCE_TAG.find(tags)?.let { "iTunes" }
                 ?: SERVICES.firstNotNullOfOrNull { (name, pattern) -> name.takeIf { pattern.containsMatchIn(tags) } }
             val found = CODECS.firstNotNullOfOrNull { (name, pattern) -> pattern.find(tags)?.let { name to it } }
             val channels = found?.second?.let { match -> match.groupValues[1].takeIf { it.isNotEmpty() }?.let { "$it.${match.groupValues[2]}" } }
                 ?: CHANNELS.findAll(tags).map { "${it.groupValues[1]}.${it.groupValues[2]}" }.firstOrNull { it in KNOWN_CHANNELS }
                 ?: CHANNEL_COUNT.find(tags)?.let { SPEAKERS[it.groupValues[1]] }
             return UsenetReleaseLabels(service, listOfNotNull(found?.first, "Atmos".takeIf { ATMOS.containsMatchIn(tags) }), channels,
-                StreamRankingFacts.languagesOf(ITUNES.replace(tags, " ")).map { it.uppercase(Locale.ROOT) },
+                StreamRankingFacts.languagesOf(tags).map { it.uppercase(Locale.ROOT) },
                 group(title.take(2048)))
         }
 

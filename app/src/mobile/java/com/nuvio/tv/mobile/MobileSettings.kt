@@ -1,5 +1,7 @@
 package com.nuvio.tv.mobile
 
+import com.nuvio.tv.domain.model.AppFont
+
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
@@ -450,6 +452,11 @@ private fun AppearanceSettings(store: ThemeDataStore) {
     SectionTitle("Theme")
     com.nuvio.tv.domain.model.AppTheme.entries.filter { it != com.nuvio.tv.domain.model.AppTheme.CUSTOM }.forEach { theme ->
         Action(theme.displayName, selected = selected.theme == theme) { scope.launch { store.setTheme(theme) } }
+    }
+    SectionTitle("Font")
+    val font by store.selectedFont.collectAsStateWithLifecycle(AppFont.Default)
+    AppFont.entries.forEach { option ->
+        Action(option.displayName, selected = font == option) { scope.launch { store.setFont(option) } }
     }
     SectionTitle("Display")
     val amoled by store.amoledMode.collectAsStateWithLifecycle(false)

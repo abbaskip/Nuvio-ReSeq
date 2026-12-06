@@ -146,7 +146,7 @@ internal fun MyTeamsRows(
     val hero = heroes.getOrNull(heroAt)
     val heroReq = requesterFor("hero")
     var focusedOnce by remember { mutableStateOf(false) }
-    val entryRow = page.rows.firstOrNull { it.kind == SportsRow.Kind.UPCOMING && it.events.isNotEmpty() }
+    val entryRow = page.rows.firstOrNull { it.events.isNotEmpty() }
     val entryKey = entryRow?.focusKey(entryRow.startIndex)
     LaunchedEffect(hero != null, page.rows.isNotEmpty(), entryKey) {
         delay(140)
@@ -156,7 +156,7 @@ internal fun MyTeamsRows(
         focusedOnce = true
         val back = if (returning) lastFocus?.let { requesterFor(it) } else null
         if (back == null) {
-            // Fresh entry starts at Live & Upcoming, even if another sport left the shared
+            // Fresh entry starts at the first populated row, even if another sport left the shared
             // column scrolled down. Returning from a game keeps its previous card and position.
             columnState.scrollToItem(0)
             entryRow?.let { rowState(it.key, it.startIndex).scrollToItem(it.startIndex) }
@@ -329,6 +329,7 @@ private fun RowHeader(row: SportsRow, follows: SportsFollows, place: String? = n
     Row(Modifier.fillMaxWidth().height(30.dp).padding(top = 6.dp, bottom = 2.dp, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         when (row.kind) {
             SportsRow.Kind.UPCOMING -> Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(SportsLook.Live))
+            SportsRow.Kind.LOCALS -> LiveText("⌂", color = SportsLook.Dim, size = 14.sp)
             SportsRow.Kind.ON_AIR -> Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(SportsLook.OnAir))
             SportsRow.Kind.TEAM -> row.team?.let { t ->
                 TeamLogo(TeamInfo(t.leagueId, t.teamId, t.name, t.name, t.abbr, null, t.color, null, t.logo), 22.dp)
@@ -344,7 +345,7 @@ private fun RowHeader(row: SportsRow, follows: SportsFollows, place: String? = n
         val ahead = row.events.count { it.state != GameState.POST }
         LiveText(
             when (row.kind) {
-                SportsRow.Kind.UPCOMING -> "Everything you follow, soonest first"
+                SportsRow.Kind.UPCOMING -> "Live and upcoming fixtures"
                 SportsRow.Kind.ON_AIR -> "TV guide listings · may include replays"
                 SportsRow.Kind.LEAGUE -> if (ahead == 1) "1 game ahead" else "$ahead games ahead"
                 else -> if (ahead == 1) "1 game ahead" else "$ahead games ahead"

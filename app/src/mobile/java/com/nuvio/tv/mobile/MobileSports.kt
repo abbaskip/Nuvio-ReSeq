@@ -240,12 +240,12 @@ internal fun FixtureChannelRow(label: String, canRecord: Boolean, canReplay: Boo
         if (canRecord) Row(Modifier.size(50.dp).mediaPanel().semantics { contentDescription = "Record on $label" }
             .clickable(role = Role.Button, onClick = onRecord), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)) {
-            Text("REC", fontFamily = condensed, fontSize = 12.sp, maxLines = 1)
+            Text("REC", fontSize = 12.sp, maxLines = 1)
             Icon(Icons.Default.FiberManualRecord, null, Modifier.size(10.dp), tint = Color(0xFFFF565D))
         }
         Box(Modifier.weight(1f).heightIn(min = 50.dp).mediaPanel().clickable(role = Role.Button, onClick = onWatch)
             .padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-            Text(label, Modifier.basicMarquee(), fontFamily = condensed, fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 1)
+            Text(label, Modifier.basicMarquee(), fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 1)
         }
         if (canReplay) MediaIconAction("Replay from start on $label", Icons.Default.Replay, onClick = onReplay)
     }

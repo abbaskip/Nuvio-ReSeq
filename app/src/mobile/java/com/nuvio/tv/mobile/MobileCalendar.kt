@@ -150,7 +150,7 @@ private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: (LiveCh
                                 Box(cell.clip(mediaCorners).background(if (d == day) colors.primary else androidx.compose.ui.graphics.Color.Transparent)
                                     .clickable { chosen = d }.semantics { contentDescription = heading.format(LocalDate.ofEpochDay(d)); selected = d == day },
                                     contentAlignment = Alignment.Center) {
-                                    Text(LocalDate.ofEpochDay(d).dayOfMonth.toString(), fontFamily = condensed,
+                                    Text(LocalDate.ofEpochDay(d).dayOfMonth.toString(),
                                         color = if (d == day) colors.onPrimary else colors.onSurface)
                                     if (hasEvents) Spacer(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).size(4.dp)
                                         .background(if (d == day) colors.onPrimary else colors.primary, androidx.compose.foundation.shape.CircleShape))
@@ -180,7 +180,7 @@ private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: (LiveCh
                         }.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             CalendarEventArt(entry)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                entry.time?.let { Text(time.format(Date(it)), fontFamily = condensed, color = androidx.compose.ui.graphics.lerp(colors.onSurface, colors.primary, .45f)) }
+                                entry.time?.let { Text(time.format(Date(it)), color = androidx.compose.ui.graphics.lerp(colors.onSurface, colors.primary, .45f)) }
                                 Label(entry.title, strong = true, lines = 2)
                                 val notes = listOfNotNull(entry.leagueName, entry.detail.takeIf(String::isNotBlank)).joinToString(" · ")
                                 if (notes.isNotBlank()) Label(notes, small = true, lines = 2)

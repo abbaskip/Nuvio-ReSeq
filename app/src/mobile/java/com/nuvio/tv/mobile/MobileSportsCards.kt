@@ -43,7 +43,7 @@ internal fun SportFilter(text: String, selected: Boolean, description: String? =
             .border(1.dp, if (selected) lerp(c.onSurface, c.primary, .6f) else sportBorderColor(), cardShape)
             .padding(horizontal = 12.dp, vertical = 6.dp)) {
             val glyph = if (description == null) Modifier else Modifier.clearAndSetSemantics { contentDescription = description }
-            Text(text, glyph, color = c.onSurface, fontFamily = condensed, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            Text(text, glyph, color = c.onSurface, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                 fontSize = if (description == null) 14.sp else 20.sp, lineHeight = 18.sp, maxLines = 1)
         }
     }
@@ -72,14 +72,14 @@ internal fun FixtureTile(event: SportsEvent, hideScores: Boolean, use24h: Boolea
             Row(Modifier.fillMaxWidth().background(lerp(fill, c.primary, .085f)).padding(horizontal = 11.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
-                    league?.let { Text(it.name, fontFamily = condensed, fontWeight = FontWeight.Medium, fontSize = 13.sp,
+                    league?.let { Text(it.name, fontWeight = FontWeight.Medium, fontSize = 13.sp,
                         lineHeight = 16.sp, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                    clock?.let { Text(it, fontFamily = condensed, fontSize = 12.sp, lineHeight = 15.sp, color = c.onSurfaceVariant) }
+                    clock?.let { Text(it, fontSize = 12.sp, lineHeight = 15.sp, color = c.onSurfaceVariant) }
                 }
                 status?.let {
                     val live = event.state == GameState.LIVE && !event.awaitingUpdate
                     Text(it, Modifier.widthIn(max = 104.dp).background(if (live) lerp(fill, c.primary, .23f) else fill, cardShape)
-                        .padding(horizontal = 7.dp, vertical = 3.dp), fontFamily = condensed, fontSize = 12.sp,
+                        .padding(horizontal = 7.dp, vertical = 3.dp), fontSize = 12.sp,
                         lineHeight = 15.sp, fontWeight = FontWeight.Medium, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -92,14 +92,14 @@ internal fun FixtureTile(event: SportsEvent, hideScores: Boolean, use24h: Boolea
             }
             FixtureScoreboard(sides, scores)
         } else {
-            Text(event.title, Modifier.fillMaxWidth().padding(12.dp), color = c.onSurface, fontFamily = condensed,
+            Text(event.title, Modifier.fillMaxWidth().padding(12.dp), color = c.onSurface,
                 fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = if (open == null) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
         }
         channel?.let {
             HorizontalDivider(color = edge.copy(alpha = .65f))
             Text(it.sportsChannelLabel, Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 6.dp),
-                fontFamily = condensed, fontSize = 13.sp, lineHeight = 16.sp, color = c.onSurface, maxLines = 2,
+                fontSize = 13.sp, lineHeight = 16.sp, color = c.onSurface, maxLines = 2,
                 overflow = TextOverflow.Ellipsis)
         }
     }
@@ -108,7 +108,7 @@ internal fun FixtureTile(event: SportsEvent, hideScores: Boolean, use24h: Boolea
 @Composable
 private fun FixtureScoreboard(sides: List<Side>, scores: List<FixtureScore?>) {
     val c = MaterialTheme.colorScheme
-    val nameStyle = TextStyle(fontFamily = condensed, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+    val nameStyle = TextStyle(fontFamily = MaterialTheme.typography.bodyLarge.fontFamily, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
     val scoreStyle = nameStyle.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum")
     val oversStyle = nameStyle.copy(fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Normal)
     val measure = rememberTextMeasurer()

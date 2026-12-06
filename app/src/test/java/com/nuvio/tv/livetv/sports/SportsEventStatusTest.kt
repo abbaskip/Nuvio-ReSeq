@@ -69,9 +69,14 @@ class SportsEventStatusTest {
             game.copy(id = "guide:$index", source = EventSource.GUIDE, startMs = now + index * 60000L)
         }
         val follows = SportsFollows(pins = listOf("guide/cricket"))
+        val locals = guide.map { it.copy(id = "local:${it.id}", source = EventSource.MAPPED, localRegion = "NSW") }
         for (sport in listOf(null, Sport.CRICKET)) {
-            val page = SportsRows.build(guide + game, follows, now, sport) { isMine(it, follows) }
+            val page = SportsRows.build(locals + guide + game, follows, now, sport) { isMine(it, follows) }
             assertEquals(listOf(game), page.rows.single { it.key == "l:guide/cricket" }.events)
+            assertEquals(locals.take(60), page.rows.single { it.key == "l:guide/cricket|locals" }.events)
+            assertEquals(locals, page.rows.single { it.key == "locals" }.events)
+            assertEquals(listOf(game), page.rows.single { it.key == "up" }.events)
+            assertEquals(listOf(game), page.heroes)
             assertEquals(guide.take(60), page.rows.single { it.key == "l:guide/cricket|shows" }.events)
         }
     }
@@ -85,6 +90,6 @@ class SportsEventStatusTest {
         assertEquals(2, leagueRows.size)
         assertEquals(listOf(live), leagueRows[0].events)
         assertEquals(listOf(show), leagueRows[1].events)
-        assertTrue(leagueRows[1].title.endsWith("Sports Shows"))
+        assertTrue(leagueRows[1].title.endsWith(" · Shows"))
     }
 }

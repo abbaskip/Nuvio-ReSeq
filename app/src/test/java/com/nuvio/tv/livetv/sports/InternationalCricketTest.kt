@@ -76,7 +76,7 @@ class InternationalCricketTest {
         val page = SportsRows.build(events, follows, 0) { isMine(it, follows) }
         assertEquals(3, page.heroes.size)
         val row = page.rows.single { it.kind == SportsRow.Kind.TEAM }
-        assertEquals("Australia", row.title)
+        assertEquals("Australia · Live", row.title)
         assertEquals(events, row.events)
     }
 }

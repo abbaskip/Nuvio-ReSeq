@@ -57,7 +57,7 @@ val LocalNuvioFocusRingStyle = staticCompositionLocalOf {
 @Composable
 fun NuvioTheme(
     appTheme: AppTheme = AppTheme.WHITE,
-    appFont: AppFont = AppFont.INTER,
+    appFont: AppFont = AppFont.Default,
     amoledMode: Boolean = false,
     amoledSurfacesMode: Boolean = false,
     settingsUiStyle: SettingsUiStyle = SettingsUiStyle.CLASSIC,
@@ -73,7 +73,10 @@ fun NuvioTheme(
         amoledMode = amoledMode,
         amoledSurfacesMode = amoledSurfacesMode
     )
-    val typography = buildNuvioTypography(getFontFamily(appFont))
+    val family = getFontFamily(appFont)
+    val typography = androidx.compose.runtime.remember(family) { buildNuvioTypography(family) }
+    val baseTypography = androidx.compose.material3.MaterialTheme.typography
+    val touchTypography = androidx.compose.runtime.remember(baseTypography, family) { baseTypography.withFontFamily(family) }
     val textStyles = buildNuvioTextStyles(typography)
 
     val materialColorScheme = darkColorScheme(
@@ -109,11 +112,9 @@ fun NuvioTheme(
         LocalSettingsUiStyle provides settingsUiStyle,
         LocalNuvioFocusRingStyle provides focusRingStyle
     ) {
-        MaterialTheme(
-            colorScheme = materialColorScheme,
-            typography = typography,
-            content = content
-        )
+        androidx.compose.material3.MaterialTheme(typography = touchTypography) {
+            MaterialTheme(colorScheme = materialColorScheme, typography = typography, content = content)
+        }
     }
 }
 

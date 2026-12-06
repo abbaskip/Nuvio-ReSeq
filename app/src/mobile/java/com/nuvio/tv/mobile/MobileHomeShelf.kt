@@ -83,11 +83,11 @@ internal fun Poster(item: MetaPreview, modifier: Modifier, open: () -> Unit, mor
             }
         }
         if (showCaption) {
-            Text(item.name, Modifier.padding(top = 5.dp), color = colors.onSurface, fontFamily = condensed,
+            Text(item.name, Modifier.padding(top = 5.dp), color = colors.onSurface,
                 fontSize = 14.sp, lineHeight = 17.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             val years = remember(item.releaseInfo, item.released) { item.posterYears() }
-            if (years != null) Text(years, color = colors.onSurfaceVariant, fontFamily = condensed,
+            if (years != null) Text(years, color = colors.onSurfaceVariant,
                 fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.sp)
         }
     }
@@ -137,7 +137,7 @@ internal fun MobileCollectionFolderCard(
 @Composable
 internal fun ShelfHeading(title: String, gutter: Dp, source: String? = null, seeAll: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
-    val normal = TextStyle(fontFamily = condensed, fontSize = 15.sp, lineHeight = 18.sp,
+    val normal = TextStyle(fontFamily = MaterialTheme.typography.bodyLarge.fontFamily, fontSize = 15.sp, lineHeight = 18.sp,
         fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
     val compact = normal.copy(fontSize = 14.sp, lineHeight = 17.sp)
     val measure = rememberTextMeasurer()
@@ -151,7 +151,7 @@ internal fun ShelfHeading(title: String, gutter: Dp, source: String? = null, see
             val style = if (fits(normal) || !fits(compact)) normal else compact
             Column {
                 Text(title, color = colors.onSurface, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (!source.isNullOrBlank()) Text(source, color = colors.onSurfaceVariant, fontFamily = condensed,
+                if (!source.isNullOrBlank()) Text(source, color = colors.onSurfaceVariant,
                     fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

@@ -19,7 +19,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import android.graphics.Typeface
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -94,7 +93,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
@@ -2161,8 +2159,7 @@ private fun channelColumnWidth(s: LiveTvSettings): Dp {
 
 @Composable
 private fun GuideLayout(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val condensed = remember { FontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL)) }
-    ProvideTextStyle(TextStyle(fontFamily = condensed)) {
+    ProvideTextStyle(TextStyle(fontFamily = NuvioTheme.textStyles.body.fontFamily)) {
         Column(modifier, content = content)
     }
 }

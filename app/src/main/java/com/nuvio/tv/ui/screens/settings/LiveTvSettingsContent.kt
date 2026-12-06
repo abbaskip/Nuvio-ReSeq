@@ -165,11 +165,12 @@ private val LocalLiveFlat = androidx.compose.runtime.compositionLocalOf { false 
 @Composable
 fun LiveTvSettingsScreen(
     onBack: () -> Unit = {},
+    onOpenRecordings: () -> Unit = {},
     onOpenIptvLibrary: () -> Unit = {},
     viewModel: LiveTvSettingsViewModel = hiltViewModel()
 ) {
     SettingsStandaloneScaffold(title = LIVE_TV_TITLE, subtitle = LIVE_TV_SUBTITLE) {
-        LiveTvSettingsContent(viewModel = viewModel, page = LiveTvPage.HUB, onOpenIptvLibrary = onOpenIptvLibrary)
+        LiveTvSettingsContent(viewModel = viewModel, page = LiveTvPage.HUB, onOpenRecordings = onOpenRecordings, onOpenIptvLibrary = onOpenIptvLibrary)
     }
 }
 
@@ -289,6 +290,7 @@ internal fun LiveTvSettingsContent(
     viewModel: LiveTvSettingsViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null,
     page: LiveTvPage = LiveTvPage.ALL,
+    onOpenRecordings: () -> Unit = {},
     onOpenIptvLibrary: () -> Unit = {}
 ) {
     // HUB: one Live TV page with its own row of tabs; the tab picked is the page shown.
@@ -1429,9 +1431,14 @@ internal fun LiveTvSettingsContent(
                     open = "recordings" in open,
                     onToggle = { toggle("recordings") }
                 ) {
+                    SettingsActionRow(
+                        title = "Open Recordings",
+                        subtitle = "Watch saved videos and manage scheduled recordings.",
+                        onClick = onOpenRecordings
+                    )
                     SettingsToggleRow(
                         "Show Recordings in the Side Menu",
-                        "Once anything is recorded or set to record",
+                        "Appears when you have a recording to watch.",
                         s.recordingsInSidebar,
                         { update { it.copy(recordingsInSidebar = !it.recordingsInSidebar) } }
                     )

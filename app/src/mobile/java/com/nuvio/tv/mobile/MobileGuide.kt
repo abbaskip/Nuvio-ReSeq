@@ -87,7 +87,7 @@ internal fun MobileGuide(vm: LiveTvViewModel, onTune: (LiveChannel) -> Unit, onR
                 .heightIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(Icons.Default.FilterList, null, Modifier.size(18.dp), tint = colors.primary)
-                Text("Group: $groupName", Modifier.weight(1f), fontFamily = condensed, color = colors.onSurface,
+                Text("Group: $groupName", Modifier.weight(1f), color = colors.onSurface,
                     fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(Icons.Default.ArrowDropDown, null, Modifier.size(18.dp))
             }
@@ -254,7 +254,7 @@ internal fun ProgrammeActionGrid(actions: List<GuideAction>) {
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                             Icon(action.icon, null, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.height(2.dp))
-                            Text(action.label, fontFamily = condensed, fontSize = 13.sp, lineHeight = 15.sp,
+                            Text(action.label, fontSize = 13.sp, lineHeight = 15.sp,
                                 maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                         }
                     }
@@ -279,7 +279,7 @@ internal fun ChannelIdentity(channel: LiveChannel, modifier: Modifier = Modifier
         verticalArrangement = Arrangement.Center) {
         if (!channel.logo.isNullOrBlank()) ChannelLogo(channel.logo, 19.dp)
         Text(channel.name, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 2,
-            overflow = TextOverflow.Ellipsis, fontFamily = condensed, color = MaterialTheme.colorScheme.onSurface,
+            overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface,
             fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.sp)
     }
 }

@@ -53,6 +53,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.foundation.rememberScrollState
@@ -268,7 +269,7 @@ private data class MainUiPrefs(
     val theme: AppTheme = AppTheme.WHITE,
     val customThemeColors: CustomThemeColors = CustomThemeColors.Default,
     val memberAccess: MemberAccess = MemberAccess.None,
-    val font: AppFont = AppFont.INTER,
+    val font: AppFont = AppFont.Default,
     val amoledMode: Boolean = false,
     val amoledSurfacesMode: Boolean = false,
     val hasChosenLayout: Boolean? = null,
@@ -317,6 +318,9 @@ open class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var liveTvPlaybackController: com.nuvio.tv.livetv.player.LiveTvPlaybackController
+
+    @Inject
+    lateinit var liveTvRecorder: com.nuvio.tv.livetv.record.LiveTvRecorder
 
     @Inject
     lateinit var liveTvPreferences: com.nuvio.tv.livetv.data.LiveTvPreferences
@@ -1188,6 +1192,11 @@ open class MainActivity : ComponentActivity() {
                     val strFlickPick = stringResource(R.string.flick_pick)
                     val strNavSettings = stringResource(R.string.nav_settings)
                     val strNavCalendar = stringResource(R.string.nav_calendar)
+                    val showRecordings by remember {
+                        combine(liveTvPreferences.settings, liveTvRecorder.recordings) { settings, recordings ->
+                            com.nuvio.tv.ui.navigation.showRecordingsInSidebar(settings.recordingsInSidebar, recordings)
+                        }
+                    }.collectAsState(initial = false)
                     val drawerItems = remember(
                         strNavHome,
                         strNavDiscover,
@@ -1196,6 +1205,7 @@ open class MainActivity : ComponentActivity() {
                         strFlickPick,
                         strNavSettings,
                         strNavCalendar,
+                        showRecordings,
                         discoverLocation
                     ) {
                         buildList {
@@ -1219,6 +1229,9 @@ open class MainActivity : ComponentActivity() {
                             add(DrawerItem(Screen.FlickPick.route, strFlickPick, icon = Icons.Default.Movie))
                             add(DrawerItem(Screen.Search.route, strNavSearch, iconRes = R.raw.sidebar_search))
                             add(DrawerItem(Screen.LiveTv.route, "Live TV", icon = Icons.Default.LiveTv, sectionStart = true))
+                            if (showRecordings) {
+                                add(DrawerItem(Screen.Recordings.route, "Recordings", icon = Icons.Default.FiberManualRecord))
+                            }
                             add(DrawerItem(Screen.Sports.route, "Sports Hub", icon = Icons.Default.EmojiEvents))
                             add(DrawerItem(Screen.Calendar.route, strNavCalendar, icon = Icons.Default.DateRange))
                             add(

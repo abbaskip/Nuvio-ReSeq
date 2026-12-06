@@ -1,6 +1,5 @@
 package com.nuvio.tv.mobile
 
-import android.graphics.Typeface
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -27,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,6 +45,7 @@ import com.nuvio.tv.core.player.TrailerPlayerPool
 import com.nuvio.tv.core.storage.DatabaseVersions
 import com.nuvio.tv.core.sync.StartupSyncService
 import com.nuvio.tv.data.local.ThemeDataStore
+import com.nuvio.tv.domain.model.AppFont
 import com.nuvio.tv.domain.model.AppTheme
 import com.nuvio.tv.domain.model.ThemeSelection
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
@@ -127,7 +126,8 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
             val animatedCovers by themes.animatedCollectionCovers.collectAsStateWithLifecycle(false)
             val amoled by themes.amoledMode.collectAsStateWithLifecycle(false)
             val surfaces by themes.amoledSurfacesMode.collectAsStateWithLifecycle(false)
-            NuvioTheme(appTheme = selection.theme ?: AppTheme.WHITE, customThemeColors = selection.customColors,
+            val font by themes.selectedFont.collectAsStateWithLifecycle(AppFont.Default)
+            NuvioTheme(appFont = font, appTheme = selection.theme ?: AppTheme.WHITE, customThemeColors = selection.customColors,
                 amoledMode = amoled, amoledSurfacesMode = surfaces) {
                 MaterialTheme(colorScheme = mobileColorScheme(NuvioTheme.colors)) {
                     val active by profileManager.activeProfileId.collectAsStateWithLifecycle()
@@ -367,17 +367,15 @@ private fun NavItem(item: Tab, selected: Tab, modifier: Modifier, select: (Tab) 
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(item.icon, null, Modifier.size(21.dp), tint = if (active) c.primary else c.onSurfaceVariant)
         Text(item.label, Modifier.padding(top = 2.dp), color = if (active) c.onSurface else c.onSurfaceVariant,
-            fontFamily = condensed, fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.sp,
+            fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.sp,
             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
     }
 }
 
-internal val condensed = FontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL))
-
 @Composable
 internal fun Label(text: String, modifier: Modifier = Modifier, small: Boolean = false, strong: Boolean = false,
     lines: Int = Int.MAX_VALUE) {
-    Text(text, modifier, fontFamily = condensed, color = MaterialTheme.colorScheme.onSurface,
+    Text(text, modifier, color = MaterialTheme.colorScheme.onSurface,
         fontWeight = if (strong) FontWeight.Bold else FontWeight.Normal, maxLines = lines,
         overflow = TextOverflow.Ellipsis, fontSize = if (small) 12.sp else 15.sp,
         lineHeight = if (small) 16.sp else 20.sp, letterSpacing = 0.sp)
@@ -393,7 +391,7 @@ internal fun SectionTitle(text: String) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         Spacer(Modifier.size(3.dp, 14.dp).background(colors.primary))
-        Text(text, Modifier.weight(1f), fontFamily = condensed, color = colors.onSurface, fontWeight = FontWeight.SemiBold,
+        Text(text, Modifier.weight(1f), color = colors.onSurface, fontWeight = FontWeight.SemiBold,
             fontSize = 17.sp, lineHeight = 21.sp, letterSpacing = 0.sp)
     }
 }

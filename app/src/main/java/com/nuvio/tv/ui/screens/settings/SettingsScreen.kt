@@ -186,6 +186,7 @@ fun SettingsScreen(
     onNavigateToSupportersContributors: () -> Unit = {},
     onNavigateToLicensesAttributions: () -> Unit = {},
     onNavigateToWatchParty: () -> Unit = {},
+    onOpenRecordings: () -> Unit = {},
     onOpenIptvLibrary: () -> Unit = {},
     profileViewModel: ProfileSettingsViewModel = hiltViewModel(),
     experienceModeViewModel: ExperienceModeSettingsViewModel = hiltViewModel(),
@@ -679,6 +680,7 @@ fun SettingsScreen(
                                 onNavigateToSupportersContributors = onNavigateToSupportersContributors,
                                 onNavigateToLicensesAttributions = onNavigateToLicensesAttributions,
                                 onNavigateToWatchParty = onNavigateToWatchParty,
+                                onOpenRecordings = onOpenRecordings,
                                 onOpenIptvLibrary = onOpenIptvLibrary
                             )
                         }
@@ -840,6 +842,7 @@ fun SettingsScreen(
                         onNavigateToSupportersContributors = onNavigateToSupportersContributors,
                         onNavigateToLicensesAttributions = onNavigateToLicensesAttributions,
                         onNavigateToWatchParty = onNavigateToWatchParty,
+                        onOpenRecordings = onOpenRecordings,
                         onOpenIptvLibrary = onOpenIptvLibrary
                     )
                 }
@@ -871,6 +874,7 @@ private fun SettingsDetailPane(
     onNavigateToSupportersContributors: () -> Unit,
     onNavigateToLicensesAttributions: () -> Unit,
     onNavigateToWatchParty: () -> Unit,
+    onOpenRecordings: () -> Unit,
     onOpenIptvLibrary: () -> Unit
 ) {
     when (selectedCategory) {
@@ -953,6 +957,7 @@ private fun SettingsDetailPane(
             initialFocusRequester = if (allowDetailAutofocus) contentFocusRequesters[SettingsCategory.BACKUP_SYNC] else null
         )
         SettingsCategory.IPTV -> LiveTvSettingsContent(
+            onOpenRecordings = onOpenRecordings,
             onOpenIptvLibrary = onOpenIptvLibrary,
             page = LiveTvPage.HUB,
             initialFocusRequester = if (allowDetailAutofocus) contentFocusRequesters[SettingsCategory.IPTV] else null

@@ -27,7 +27,7 @@ internal fun SettingsHeading(title: String) {
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 3.dp).semantics { heading() },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(title, fontFamily = condensed, fontWeight = FontWeight.SemiBold, color = colors.onSurface,
+        Text(title, fontWeight = FontWeight.SemiBold, color = colors.onSurface,
             fontSize = 17.sp, lineHeight = 21.sp, letterSpacing = 0.sp)
         HorizontalDivider(Modifier.weight(1f), color = colors.onSurfaceVariant.copy(alpha = .32f))
     }
@@ -51,7 +51,7 @@ internal fun <T> TrackerSourceGroup(title: String, options: List<T>, choice: Mob
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().background(colors.surface).border(1.dp, colors.onSurfaceVariant.copy(alpha = .25f))
         .padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Text(title, Modifier.semantics { heading() }, fontFamily = condensed, fontWeight = FontWeight.SemiBold,
+        Text(title, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold,
             fontSize = 16.sp, lineHeight = 20.sp, letterSpacing = 0.sp, color = colors.onSurface)
         HorizontalDivider(Modifier.padding(top = 6.dp), color = colors.onSurfaceVariant.copy(alpha = .2f))
         FlowRow(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

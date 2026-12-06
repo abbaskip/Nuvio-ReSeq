@@ -54,7 +54,7 @@ internal fun MediaIconAction(label: String, icon: ImageVector, modifier: Modifie
         .sizeIn(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)) {
         Icon(icon, if (showLabel) null else label, Modifier.size(20.dp), tint = if (selected) colors.primary else colors.onSurface)
-        if (showLabel) Text(label, color = colors.onSurface, fontFamily = condensed, fontSize = 12.sp, lineHeight = 16.sp,
+        if (showLabel) Text(label, color = colors.onSurface, fontSize = 12.sp, lineHeight = 16.sp,
             maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
@@ -76,7 +76,7 @@ internal fun StandardRating(label: String, logo: Int, value: Float) {
 internal fun TitleBrand(title: String, logo: String?, modifier: Modifier = Modifier) {
     var loaded by remember(logo) { mutableStateOf(false) }
     Box(modifier, contentAlignment = Alignment.BottomStart) {
-        if (!loaded) Text(title, color = MaterialTheme.colorScheme.onBackground, fontFamily = condensed,
+        if (!loaded) Text(title, color = MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 30.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (!logo.isNullOrBlank()) AsyncImage(logo, title, Modifier.widthIn(max = 255.dp).fillMaxWidth().height(61.dp),
             alignment = Alignment.BottomStart, contentScale = ContentScale.Fit, onSuccess = { loaded = true }, onError = { loaded = false })
@@ -90,7 +90,7 @@ internal fun PrimaryMediaAction(label: String, modifier: Modifier = Modifier, on
         .heightIn(min = 48.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Default.PlayArrow, null, Modifier.size(20.dp), tint = c.onPrimary)
-        Text(label, fontFamily = condensed, fontWeight = FontWeight.Bold, color = c.onPrimary, fontSize = 15.sp, maxLines = 2)
+        Text(label, fontWeight = FontWeight.Bold, color = c.onPrimary, fontSize = 15.sp, maxLines = 2)
     }
 }
 
@@ -112,7 +112,7 @@ internal fun EpisodeTile(episode: Video, watched: Boolean, progress: Float, rati
             if (season != null && number != null) {
                 val badge = "S${season.toString().padStart(2, '0')}E${number.toString().padStart(2, '0')}"
                 Text(badge, Modifier.align(Alignment.TopStart).background(Color.Black).padding(horizontal = 5.dp, vertical = 2.dp),
-                    color = Color.White, fontFamily = condensed, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.SemiBold)
+                    color = Color.White, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             if (watched) Icon(Icons.Default.CheckCircle, "Watched", Modifier.align(Alignment.TopEnd).padding(3.dp).size(19.dp)
                 .background(Color.Black.copy(alpha = .72f), mediaCorners), tint = Color.White)
@@ -152,7 +152,7 @@ internal fun SourceText(stream: Stream, modifier: Modifier = Modifier) {
     val details = listOfNotNull(stream.title, stream.description, remember(stream) { stream.usenetFilenameDescription() }).map(String::trim).filter { it.isNotEmpty() && it != title }.distinct()
     val origin = listOfNotNull(stream.pluginSourceName ?: stream.addonName, stream.quality).filter(String::isNotBlank).distinct().joinToString("  ·  ")
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (origin.isNotBlank() && origin != title) Text(origin, fontFamily = condensed, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (origin.isNotBlank() && origin != title) Text(origin, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Label(title, strong = true)
         details.forEach { Label(it, small = true) }
         stream.behaviorHints?.filename?.takeIf { it.isNotBlank() && it !in title && details.none { detail -> it in detail } }

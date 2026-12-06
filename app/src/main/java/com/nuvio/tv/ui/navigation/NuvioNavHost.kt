@@ -410,6 +410,19 @@ private fun PlaybackNavHost(
                 onFindInNuvio = ::findGuideTitle
             )
         }
+        for (route in listOf(Screen.Recordings.route, Screen.SettingsRecordings.route)) rootComposable(route) {
+            com.nuvio.tv.livetv.record.RecordingsScreen(onPlay = { url, title, poster, recordingId, fromStart ->
+                navController.navigate(Screen.Player.createRoute(
+                    streamUrl = url,
+                    title = title,
+                    contentName = title,
+                    contentType = com.nuvio.tv.livetv.record.RecordingResume.CONTENT_TYPE,
+                    contentId = com.nuvio.tv.livetv.record.RecordingResume.contentIdFor(recordingId),
+                    poster = poster,
+                    startFromBeginning = fromStart
+                ))
+            })
+        }
         rootComposable(Screen.Calendar.route) {
             com.nuvio.tv.livetv.calendar.CalendarScreen(
                 onDetail = { id, type, title, artwork ->
@@ -477,6 +490,7 @@ private fun PlaybackNavHost(
             androidx.activity.compose.BackHandler { navController.popBackStack() }
             com.nuvio.tv.ui.screens.settings.LiveTvSettingsScreen(
                 onBack = { navController.popBackStack() },
+                onOpenRecordings = { navController.navigate(Screen.SettingsRecordings.route) { launchSingleTop = true } },
                 onOpenIptvLibrary = { navController.navigate(Screen.OnDemand.route) { launchSingleTop = true } })
         }
         composable(TV_MIX_ROUTE, arguments = listOf(
@@ -1685,6 +1699,7 @@ private fun PlaybackNavHost(
                     navController.navigate(Screen.LicensesAttributions.route)
                 },
                 onNavigateToWatchParty = { navController.navigate(Screen.WatchParty.createRoute()) },
+                onOpenRecordings = { navController.navigate(Screen.SettingsRecordings.route) { launchSingleTop = true } },
                 onOpenIptvLibrary = { navController.navigate(Screen.OnDemand.route) { launchSingleTop = true } }
             )
         }

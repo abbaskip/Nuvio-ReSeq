@@ -18,7 +18,7 @@ internal class SportsRow(
     /** Where the row opens: the first game that isn't over. */
     val startIndex: Int = 0
 ) {
-    enum class Kind { UPCOMING, ON_AIR, TEAM, LEAGUE, WORD }
+    enum class Kind { UPCOMING, LOCALS, ON_AIR, TEAM, LEAGUE, WORD }
 }
 
 /** [heroes]: the big card's games (on now first, then the next ones); left and right go through them. */
@@ -39,6 +39,16 @@ internal object SportsRows {
     private const val DAY = 24 * HOUR
     /** Results kept at the start of a team's row. */
     private const val RESULTS = 5
+
+    private enum class Category(val label: String, val suffix: String) {
+        LIVE("Live", ""), LOCALS("Locals", "|locals"), SHOWS("Shows", "|shows")
+    }
+
+    private fun category(event: SportsEvent) = when {
+        event.localRegion != null -> Category.LOCALS
+        event.source == EventSource.GUIDE -> Category.SHOWS
+        else -> Category.LIVE
+    }
 
     /** Overnight and weather breaks belong ahead in a cricket timeline until the match ends. */
     private fun ongoingCricket(ev: SportsEvent, now: Long): Boolean = ev.isPausedOngoingCricket(now)
@@ -96,15 +106,17 @@ internal object SportsRows {
             updatingCurrent(ev, now) || ev.state == GameState.LIVE || ongoingCricket(ev, now) ||
                 (ev.state == GameState.PRE && ev.startMs in (now - 3 * HOUR)..(now + 8 * DAY))
         }.sortedWith(compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }.thenBy { it.startMs })
-        val fixtures = soon.filter { it.source != EventSource.GUIDE }
-        val shows = soon.filter { it.source == EventSource.GUIDE }.take(24)
-        if (fixtures.isNotEmpty()) rows += SportsRow("up", "Live & Upcoming Events", SportsRow.Kind.UPCOMING, events = fixtures)
-        if (shows.isNotEmpty()) rows += SportsRow("onair", "On Air & Upcoming Shows", SportsRow.Kind.ON_AIR, events = shows)
+        val upcoming = soon.groupBy(::category)
+        val fixtures = upcoming[Category.LIVE].orEmpty()
+        if (fixtures.isNotEmpty()) rows += SportsRow("up", "Live", SportsRow.Kind.UPCOMING, events = fixtures)
+        upcoming[Category.LOCALS]?.let { rows += SportsRow("locals", "Locals", SportsRow.Kind.LOCALS, events = it) }
+        upcoming[Category.SHOWS]?.let { rows += SportsRow("onair", "Shows", SportsRow.Kind.ON_AIR, events = it.take(24)) }
+        val sections = mutableMapOf<String, List<SportsRow>>()
 
         // ---- a row per team or country
         for (t in follows.teams) {
             val games = known.filter(t::playsIn).asFixtures()
-            rows += timeline("t:${t.key}", t.name, SportsRow.Kind.TEAM, games, now, team = t)
+            sections["t:${t.key}"] = timeline("t:${t.key}", t.name, SportsRow.Kind.TEAM, games, now, team = t)
         }
 
         // ---- a row per top-bar league, then whole leagues and sports you follow
@@ -118,29 +130,23 @@ internal object SportsRows {
             val recent = all.filter { it.startMs >= now - 2 * DAY && (it.state == GameState.POST || it.state == GameState.OFF) && !ongoingCricket(it, now) }
             val ahead = all.filter { updatingCurrent(it, now) || it.state == GameState.LIVE || ongoingCricket(it, now) || ((it.state == GameState.PRE || it.state == GameState.OFF) && it.startMs >= now - 3 * HOUR) }
                 .sortedBy { it.startMs }
-            // Fixtures and guide shows have separate timelines. A busy guide must not spend
-            // the fixture timeline's entire allowance on broadcasts before tomorrow's game.
-            val (guide, fixturesAhead) = ahead.partition { it.source == EventSource.GUIDE }
-            val games = recent + fixturesAhead.take(60) + guide.take(60)
+            val games = recent + ahead.groupBy(::category).values.flatMap { it.take(60) }
             if (games.isEmpty()) continue
-            rows += timeline("l:$id", l.name, SportsRow.Kind.LEAGUE, games.distinctBy { it.id }, now, league = l, results = 8)
+            sections["l:$id"] = timeline("l:$id", l.name, SportsRow.Kind.LEAGUE, games.distinctBy { it.id }, now, league = l, results = 8)
         }
 
         // ---- names you follow
         for (w in follows.words) {
             val games = known.filter { it.word.equals(w, ignoreCase = true) }.asFixtures()
             if (games.isEmpty()) continue
-            rows += timeline("w:$w", "“$w”", SportsRow.Kind.WORD, games, now)
+            sections["w:$w"] = timeline("w:$w", "“$w”", SportsRow.Kind.WORD, games, now)
         }
 
         // The big card: games and events at a set time (not a week-long tournament).
         val heroes = fixtures.filter { it.hasTime && (updatingCurrent(it, now) || it.state == GameState.LIVE || ongoingCricket(it, now) || (it.state == GameState.PRE && it.startMs >= now - HOUR)) }.take(8)
         // Your order (Arrange My Sports); Live & Upcoming always first.
-        val rank = rowKeys(follows).withIndex().associate { (i, k) -> k to i }
-        val summaryKinds = setOf(SportsRow.Kind.UPCOMING, SportsRow.Kind.ON_AIR)
-        val sorted = rows.filter { it.kind in summaryKinds } +
-            rows.filter { it.kind !in summaryKinds }.sortedBy { rank[it.key.removeSuffix("|shows")] ?: Int.MAX_VALUE }
-        return MyTeamsPage(heroes, sorted)
+        rowKeys(follows).forEach { rows += sections[it].orEmpty() }
+        return MyTeamsPage(heroes, rows)
     }
 
     /** Games in date order: the last few results, then what's on and what's next. */
@@ -148,17 +154,16 @@ internal object SportsRows {
         key: String, title: String, kind: SportsRow.Kind, games: List<SportsEvent>, now: Long,
         team: FollowedTeam? = null, league: League? = null, results: Int = RESULTS
     ): List<SportsRow> {
-        val (shows, fixtures) = games.partition { it.source == EventSource.GUIDE }
-        if (shows.isNotEmpty() && fixtures.isNotEmpty()) {
-            return timeline(key, title, kind, fixtures, now, team, league, results) +
-                timeline("$key|shows", title, kind, shows, now, team, league, results)
+        val groups = games.groupBy(::category)
+        if (groups.isEmpty()) return listOf(SportsRow(key, title, kind, team, league, emptyList()))
+        return Category.entries.mapNotNull { category ->
+            val events = groups[category] ?: return@mapNotNull null
+            val (done, ahead) = events.sortedBy { it.startMs }.partition {
+                it.state == GameState.POST || (it.state == GameState.OFF && it.startMs < now && !ongoingCricket(it, now))
+            }
+            val past = done.takeLast(results)
+            val start = if (ahead.isEmpty()) (past.size - 1).coerceAtLeast(0) else past.size
+            SportsRow(key + category.suffix, "$title · ${category.label}", kind, team, league, past + ahead, start)
         }
-        val sorted = games.sortedBy { it.startMs }
-        val done = sorted.filter { it.state == GameState.POST || (it.state == GameState.OFF && it.startMs < now && !ongoingCricket(it, now)) }
-        val doneIds = done.mapTo(HashSet()) { it.id }
-        val ahead = sorted.filter { it.id !in doneIds }
-        val past = done.takeLast(results)
-        val rowTitle = if (shows.isNotEmpty()) "$title · Sports Shows" else title
-        return listOf(SportsRow(key, rowTitle, kind, team, league, past + ahead, startIndex = if (ahead.isEmpty()) (past.size - 1).coerceAtLeast(0) else past.size))
     }
 }

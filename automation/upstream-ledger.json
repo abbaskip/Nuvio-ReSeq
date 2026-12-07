@@ -22977,6 +22977,83 @@
         "app/src/test/java/com/nuvio/tv/ui/screens/calendar/CalendarDaysTest.kt": null
       },
       "reviewed_head": "e7484c5e483726a197bff02990fdd1ee9bd3c388"
+    },
+    "46899452cca2169ad6d4075b5a5ad279db2ee003": {
+      "outcome": "equivalent",
+      "reason": "ReSeq CalendarScreen already paints theme.Background behind the full screen and navigation sidebar.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarScreen.kt": "100644 blob e9e1f1e6c6b1cb897ff70498156bcbff13859c04",
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarScreen.kt": null
+      },
+      "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
+    },
+    "4a352b38012a19c5d09f573ebbd5c8d62a5a6ae0": {
+      "outcome": "equivalent",
+      "reason": "CalendarSources projects watched aliases to the canonical series ID before forming the series/season/episode key; CalendarPolicy.displayed deduplicates those keys. This also avoids conflating namesake anime.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarPage.kt": "100644 blob 56226b30bea51b16cb008f77a8dc7d2eaae6689d",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 66976e22ae39e4b86cd27c4585d6aa5071612345",
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDays.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/calendar/CalendarDaysTest.kt": null
+      },
+      "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
+    },
+    "13b95e9cc7efe5ca7a924f0ec3e6f8aa447aec7a": {
+      "outcome": "awaiting me",
+      "reason": "Upstream makes hardware-direct decoding the fresh-install fallback. It may reduce frame copying, but changes decoder selection across TV chipsets during the parallel Dolby Vision/DD+ qualification. Retain AUTO_SAFE pending that comparison; small default change with hardware-dependent acceptance.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob 885b6fffc5474a3212119d0218f08a92ba5e9a1e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob 141f58047b1c407c2eadeee536fc246786e5a634"
+      },
+      "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
+    },
+    "47ab676ed4bbd1066ddc4eaa02aaa7c1ca26b951": {
+      "outcome": "awaiting me",
+      "reason": "Upstream makes hardware-direct decoding the fresh-install fallback. It may reduce frame copying, but changes decoder selection across TV chipsets during the parallel Dolby Vision/DD+ qualification. Retain AUTO_SAFE pending that comparison; small default change with hardware-dependent acceptance.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob 141f58047b1c407c2eadeee536fc246786e5a634"
+      },
+      "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
+    },
+    "c980194ec719290f9cc4c1ca9889de5b7d288ed9": {
+      "outcome": "awaiting me",
+      "reason": "Upstream removes failed-login diagnostics uploads and support report IDs; merge 9b77e3e6f resolves the queue as deleted. ReSeq still uses those IDs for QR account failure support. Removing uploads reduces network traffic; retaining manual export/opt-in reporting requires adapting the account flow (small to medium). Keep QR diagnostics intact pending a support/privacy decision.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/auth/AuthManager.kt": "100644 blob 2a7b20bab01edb1571fc23aebb10410f391639c9",
+        "app/src/main/java/com/nuvio/tv/core/auth/diagnostics/AuthDiagnostics.kt": "100644 blob 60fbda03f5977ab1a45b2bc77462f0a354fa50d0",
+        "app/src/main/java/com/nuvio/tv/core/di/NetworkModule.kt": "100644 blob 8da6858b096b9cf596fcfa8be23acc13682c1f9c",
+        "app/src/main/java/com/nuvio/tv/data/remote/api/AuthDiagnosticReportApi.kt": "100644 blob 2916a15dcc047e9714341e8dd45dfedb4132295d",
+        "app/src/main/java/com/nuvio/tv/data/remote/dto/AuthDiagnosticReportDto.kt": "100644 blob 900ca1d61cabe442be6e9d06ac727f24b633aa88",
+        "app/src/main/java/com/nuvio/tv/data/repository/AuthDiagnosticReportRepository.kt": "100644 blob bdc96a3cdfb3f04a5f8d946924530163e02da91f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/account/AccountViewModel.kt": "100644 blob afd1561c5c3365256577efde091191d91cb2e8d3"
+      },
+      "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
+    },
+    "9b77e3e6fb988d1e8963a05147d2c90518af9667": {
+      "outcome": "awaiting me",
+      "reason": "Upstream removes failed-login diagnostics uploads and support report IDs; merge 9b77e3e6f resolves the queue as deleted. ReSeq still uses those IDs for QR account failure support. Removing uploads reduces network traffic; retaining manual export/opt-in reporting requires adapting the account flow (small to medium). Keep QR diagnostics intact pending a support/privacy decision.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
+    },
+    "45a006d9a8869928051edb9a31e0d3e1d22c4543": {
+      "outcome": "integrated",
+      "reason": "Merge has no independent resolution. Retained generated MDBList adapters and ported the diagnostic queue optimization; the raw removal of login reporting is separately held under c980194ec/9b77e3e6f.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
     }
   }
 }

@@ -22835,6 +22835,148 @@
       "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "reviewed_files": {},
       "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "6774a62e1e5490125563c1eb0db7b2b3738c68fb": {
+      "outcome": "integrated",
+      "reason": "Added detailed formatter preset and optional shared templates for native Usenet and media servers. Per-source Usenet templates stay saved across switching and regain precedence when edited. Preserved selection, badges, source tiers and proxy headers.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "BUILT_IN_USENET.md": "100644 blob 1f2095ddfb01520566682ae0b13d1d13c5528cee",
+        "app/src/main/java/com/nuvio/tv/core/debrid/DebridStreamFormatter.kt": "100644 blob 8d88dd355d0680d1a5606cca436b40f81d7a6caa",
+        "app/src/main/java/com/nuvio/tv/core/usenet/BuiltInUsenetService.kt": "100644 blob e54c34b5f9dcba42bb92080e2c920e252a688655",
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetResultValues.kt": "100644 blob 8e1cd00f917e55555c635ceea72533731f466355",
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetSources.kt": "100644 blob 474e207195c09fa9d7c27ae3171061da2b115b16",
+        "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob 23f0c609f7d49c6a86d200c7158c8b9de8e367ae",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/DebridSettingsScreen.kt": "100644 blob 04baf31b0f194f4d9d5ec5ce858f5febed5dd604",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/UsenetSourcesCard.kt": "100644 blob 41bbd3e14c2f11f0cb2693b62907e091ed07fc4d",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 783dcb68fb831597e823d98ce78b39fec8cdda59",
+        "app/src/test/java/com/nuvio/tv/core/usenet/BuiltInUsenetServiceTest.kt": "100644 blob b41e860e8b49842a1c3d1057d5fe1098321704b6",
+        "app/src/test/java/com/nuvio/tv/core/usenet/UsenetResultValuesTest.kt": "100644 blob 089da88534335cf0c11fda4f58fc861a1db6d268",
+        "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob f5933dae1333ca9e937c4f8bb68d1d81b3ae1f56"
+      },
+      "reviewed_head": "e7484c5e483726a197bff02990fdd1ee9bd3c388"
+    },
+    "5faa3f23eaf997cbbc779610ce1aed86ee4b824a": {
+      "outcome": "integrated",
+      "reason": "Added detailed formatter preset and optional shared templates for native Usenet and media servers. Per-source Usenet templates stay saved across switching and regain precedence when edited. Preserved selection, badges, source tiers and proxy headers.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/debrid/DebridStreamFormatterDefaults.kt": "100644 blob 2a57f5f5aa17082943ea25fc828866d6c08862a2",
+        "app/src/main/java/com/nuvio/tv/core/server/DebridFormatterConfigServer.kt": "100644 blob 806f915b04aa7165569c3f7d3f1c3fa06fb0d464",
+        "app/src/main/java/com/nuvio/tv/core/server/DebridFormatterWebPage.kt": "100644 blob 5197dd3992ea0a3bff1c16a4860ecb3cc588e8d7",
+        "app/src/main/res/values/strings.xml": "100644 blob 831d65a98860387107ce43fa120a4d70a910890b",
+        "app/src/test/java/com/nuvio/tv/core/usenet/DetailedPresetTest.kt": "100644 blob ec6e2724042e9d513a0683d79205160be1387540"
+      },
+      "reviewed_head": "e7484c5e483726a197bff02990fdd1ee9bd3c388"
+    },
+    "d07346871a6947d2d04a2f7d4d61b162a7e07ffe": {
+      "outcome": "integrated",
+      "reason": "Added detailed formatter preset and optional shared templates for native Usenet and media servers. Per-source Usenet templates stay saved across switching and regain precedence when edited. Preserved selection, badges, source tiers and proxy headers.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetResultValues.kt": "100644 blob 8e1cd00f917e55555c635ceea72533731f466355",
+        "app/src/main/java/com/nuvio/tv/data/local/DebridSettingsDataStore.kt": "100644 blob 2674f0844ed1207441f6470b2c2aa1879cb63658",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerModels.kt": "100644 blob 6ce0475b7f76f32f19010c81c7d7d798297213fe",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerResultValues.kt": "100644 blob c3f20d2d00ef68c96bde98a51f34c42ef3d64a74",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerStreams.kt": "100644 blob 8983be0407f23c6d6bfae916b6ef0b0d0e79ed8c",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/mediabrowser/MediaBrowserMapper.kt": "100644 blob 9455fb5e9d522d2e971c5d59c683a3f8be85f71d",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/mediabrowser/MediaBrowserModels.kt": "100644 blob 123f3c54a5b5005d3b239a1ee4ad929a8c4f82be",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/plex/PlexMapper.kt": "100644 blob db1b57d3ccbba71fb63c07efaf84fa18f9ca88a3",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/plex/PlexModels.kt": "100644 blob aba9f6bb204d3c226249c9d4069c878f6d76efa0",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/silo/SiloMapper.kt": "100644 blob dba4b2f3ce053eadb91715997f8f8f10c5fc4219",
+        "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob 23f0c609f7d49c6a86d200c7158c8b9de8e367ae",
+        "app/src/main/java/com/nuvio/tv/domain/model/DebridSettings.kt": "100644 blob 8c70ded9219846682ca6b732f8b51c33d10f0aa3",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/DebridSettingsScreen.kt": "100644 blob 04baf31b0f194f4d9d5ec5ce858f5febed5dd604",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/DebridSettingsViewModel.kt": "100644 blob a7560050c0e91afe7cf1d4e3a856b2ded27ba7f7",
+        "app/src/main/res/values/strings.xml": "100644 blob 831d65a98860387107ce43fa120a4d70a910890b",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerMatcherTest.kt": "100644 blob 37e8ec95e488c38635c62f3054ab023229696804",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerResultValuesTest.kt": "100644 blob 8934ba1dc0af104151cc075cde3b731eab71a1b0",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/mediabrowser/MediaBrowserMapperTest.kt": "100644 blob 102c3147d4e69ec0cf349bd80a9824c5bd461cb2",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/plex/PlexProviderTest.kt": "100644 blob 65fbaa1cc2a4efbc755fc1e3182c9795ce0b6805",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/silo/SiloProviderTest.kt": "100644 blob 09f78e1927528bf07b673e0f58315cab1047c084",
+        "app/src/test/java/com/nuvio/tv/data/repository/StreamRepositoryPluginIsolationTest.kt": "100644 blob f5933dae1333ca9e937c4f8bb68d1d81b3ae1f56"
+      },
+      "reviewed_head": "e7484c5e483726a197bff02990fdd1ee9bd3c388"
+    },
+    "a5d94c43a82598be83e8e56140eacafd9ab39488": {
+      "outcome": "integrated",
+      "reason": "Added detailed formatter preset and optional shared templates for native Usenet and media servers. Per-source Usenet templates stay saved across switching and regain precedence when edited. Preserved selection, badges, source tiers and proxy headers.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "BUILT_IN_USENET.md": "100644 blob 1f2095ddfb01520566682ae0b13d1d13c5528cee",
+        "app/src/main/java/com/nuvio/tv/core/debrid/DebridStreamFormatterDefaults.kt": "100644 blob 2a57f5f5aa17082943ea25fc828866d6c08862a2",
+        "app/src/main/java/com/nuvio/tv/core/streams/ReleaseNameValues.kt": "100644 blob 2c7ca8ea0386da142585a1de7770b104f93ed52e",
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetReleaseLabels.kt": "100644 blob 8457140d1bfdc9159e1359c4c7987163916bc741",
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetResultValues.kt": "100644 blob 8e1cd00f917e55555c635ceea72533731f466355",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerModels.kt": "100644 blob 6ce0475b7f76f32f19010c81c7d7d798297213fe",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerResultValues.kt": "100644 blob c3f20d2d00ef68c96bde98a51f34c42ef3d64a74",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/mediabrowser/MediaBrowserMapper.kt": "100644 blob 9455fb5e9d522d2e971c5d59c683a3f8be85f71d",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/mediabrowser/MediaBrowserModels.kt": "100644 blob 123f3c54a5b5005d3b239a1ee4ad929a8c4f82be",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/plex/PlexMapper.kt": "100644 blob db1b57d3ccbba71fb63c07efaf84fa18f9ca88a3",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/silo/SiloMapper.kt": "100644 blob dba4b2f3ce053eadb91715997f8f8f10c5fc4219",
+        "app/src/test/java/com/nuvio/tv/core/debrid/DebridStreamFormatterDefaultsTest.kt": "100644 blob 98b9576b867ae11dd9b2a7df3a2236179f5a1f0b",
+        "app/src/test/java/com/nuvio/tv/core/debrid/DebridStreamTemplateEngineTest.kt": "100644 blob bed8cb3814ce195e7b2f189ae0fcce7c9f480f8e",
+        "app/src/test/java/com/nuvio/tv/core/usenet/DetailedPresetTest.kt": "100644 blob ec6e2724042e9d513a0683d79205160be1387540",
+        "app/src/test/java/com/nuvio/tv/core/usenet/UsenetResultValuesTest.kt": "100644 blob 089da88534335cf0c11fda4f58fc861a1db6d268",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerResultValuesTest.kt": "100644 blob 8934ba1dc0af104151cc075cde3b731eab71a1b0",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/mediabrowser/MediaBrowserMapperTest.kt": "100644 blob 102c3147d4e69ec0cf349bd80a9824c5bd461cb2",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/plex/PlexProviderTest.kt": "100644 blob 65fbaa1cc2a4efbc755fc1e3182c9795ce0b6805"
+      },
+      "reviewed_head": "e7484c5e483726a197bff02990fdd1ee9bd3c388"
+    },
+    "399ea11750379a675040afd4317f948e5f97ad84": {
+      "outcome": "integrated",
+      "reason": "Added detailed formatter preset and optional shared templates for native Usenet and media servers. Per-source Usenet templates stay saved across switching and regain precedence when edited. Preserved selection, badges, source tiers and proxy headers.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/server/DebridFormatterWebPage.kt": "100644 blob 5197dd3992ea0a3bff1c16a4860ecb3cc588e8d7",
+        "app/src/main/java/com/nuvio/tv/core/usenet/BuiltInUsenetService.kt": "100644 blob e54c34b5f9dcba42bb92080e2c920e252a688655",
+        "app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt": "100644 blob 23f0c609f7d49c6a86d200c7158c8b9de8e367ae",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/UsenetSourcesCard.kt": "100644 blob 41bbd3e14c2f11f0cb2693b62907e091ed07fc4d",
+        "app/src/main/res/values/strings.xml": "100644 blob 831d65a98860387107ce43fa120a4d70a910890b",
+        "app/src/test/java/com/nuvio/tv/core/usenet/BuiltInUsenetServiceTest.kt": "100644 blob b41e860e8b49842a1c3d1057d5fe1098321704b6"
+      },
+      "reviewed_head": "e7484c5e483726a197bff02990fdd1ee9bd3c388"
+    },
+    "b60dfefd8106e4a6e6ec5b5b8341d07bfb0b2bae": {
+      "outcome": "equivalent",
+      "reason": "CalendarRepository.inputs filters both tracker-dropped IDs and hidden aliases before requesting episode rows.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarTargets.kt": null,
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob cb3644a8a4f2c840944d2253d20e2f42f88d7593",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarTargetsTest.kt": null
+      },
+      "reviewed_head": "e7484c5e483726a197bff02990fdd1ee9bd3c388"
+    },
+    "6f35be29a3ea5657eb145ea07cc8de6e5fff60f7": {
+      "outcome": "equivalent",
+      "reason": "CalendarScreen and CalendarViews already offer a remote-accessible month grid alongside day/week views on ReSeq\u2019s combined episodes, sports and live guide.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
+        "app/src/main/java/com/nuvio/tv/domain/model/CalendarModels.kt": null,
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarViews.kt": "100644 blob f7b2c5a3ff12c5ce1b5a680e6b133d9f7d0a3dd0",
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarAgendaView.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDayPanel.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDays.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarFocus.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarMonthView.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarScreen.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarViewModel.kt": null,
+        "app/src/main/res/values/strings.xml": "100644 blob 831d65a98860387107ce43fa120a4d70a910890b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/calendar/CalendarDaysTest.kt": null
+      },
+      "reviewed_head": "e7484c5e483726a197bff02990fdd1ee9bd3c388"
     }
   }
 }

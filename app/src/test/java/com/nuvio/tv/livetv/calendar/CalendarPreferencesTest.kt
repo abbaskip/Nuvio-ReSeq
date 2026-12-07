@@ -14,20 +14,30 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.ConscryptMode
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE, sdk = [28])
-@ConscryptMode(ConscryptMode.Mode.OFF)
 class CalendarPreferencesTest {
+    @get:Rule val files = TemporaryFolder()
+
     @Test fun aReopenedCalendarKeepsBothChoicesForTheRightProfile() = runBlocking {
         Dispatchers.setMain(Dispatchers.Default.limitedParallelism(1))
-        val stores = ProfileDataStoreFactory(RuntimeEnvironment.getApplication())
+        val job = SupervisorJob()
+        val scope = CoroutineScope(job + Dispatchers.IO)
+        val profileStores = listOf(71, 72).associateWith { id ->
+            PreferenceDataStoreFactory.create(scope = scope) { File(files.root, "calendar_${id}.preferences_pb") }
+        }
+        val stores = mockk<ProfileDataStoreFactory> {
+            every { get(any(), "calendar_display") } answers { profileStores.getValue(firstArg()) }
+        }
         try {
             val preferences = CalendarPreferences(stores)
             val defaults = CalendarSelection(CalendarMode.DAY, CalendarFilter.ALL)
@@ -69,8 +79,7 @@ class CalendarPreferencesTest {
             org.junit.Assert.assertFalse(episode.hiddenFromCalendar(reopened.selection(72).first().hiddenSeries))
 
         } finally {
-            stores.clearProfile(71)
-            stores.clearProfile(72)
+            job.cancelAndJoin()
             Dispatchers.resetMain()
         }
     }

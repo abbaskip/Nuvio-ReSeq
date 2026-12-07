@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "sourceSha256": "0a0d15e0cd92504998f95e72194be534344feab324fe5cc3b694b3cb61068197",
+  "sourceSha256": "416aa9527927f64ac8b08ade26576f28b290b4dbacfe13f7ac5eb459a72512d9",
   "binarySha256": {
-    "arm64-v8a": "d90bde886622ed9b4bf28b209f430f917ca5aad9644c2975d149298f801374e0",
-    "armeabi-v7a": "961e31e8b294619d18df239892eebfb0a81350b8c65b3f05f7d02f8f6ba1e4e6",
-    "x86_64": "5bb0c5d5b956f945130e5625dddbc95d3a9eb5f9dcfdf31817ab7b049a01f48b",
-    "x86": "2693821b4ff0d2aca138f9e20110f038dde470997a64a93724fb8fd14f2d9ab7"
+    "arm64-v8a": "45df09b0c96adaef2c959a5ee63e69a0bfd3849d4bd2599feae9b24b42b8182e",
+    "armeabi-v7a": "b05f80e26ce008c5e6de80f8fb69c314f1643859ebda9cfa88fd90812c52b1ea",
+    "x86_64": "da59ef4a08ee8123ec064b8201ad888fe7eb143ee4fc900a3a988a2659227c46",
+    "x86": "4d599aab2b4b3ea0e03be23d1b89f265f07595ed1d337b83e3899f88fbd40bc0"
   },
   "toolchain": {
     "go": "go version go1.27.2 windows/amd64",

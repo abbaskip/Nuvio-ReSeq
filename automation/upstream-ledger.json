@@ -22658,6 +22658,183 @@
       "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "reviewed_files": {},
       "reviewed_head": "e1dd993ef5fdd8d4f9bdf3e317e9273d87035f24"
+    },
+    "8486a62d68aa7cfcd6cb04a251cdf648c968890b": {
+      "outcome": "integrated",
+      "reason": "Slovenian XML indentation checked independently of translated text; existing ReSeq additions retained.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-sl/strings.xml": "100644 blob 79c93c0173125521a75e5d932c6a7073a15e6429"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "4e807c9d199fcfd909a7db7c86744280169f6b19": {
+      "outcome": "integrated",
+      "reason": "Slovenian XML indentation checked independently of translated text; existing ReSeq additions retained.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "77497ec302c2581fea3ed1c2fb664299ab942bb1": {
+      "outcome": "integrated",
+      "reason": "Recovered applicable Spanish keys against the repaired final upstream XML. Kept existing distinct fork translations and omitted absent upstream-only features.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/strings.xml": "100644 blob 031fd69aedb0888ec80003095a5b7221c0d2561c"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "f64a56c9f3d01944109576e88d42491a99d22368": {
+      "outcome": "integrated",
+      "reason": "Recovered applicable Spanish keys against the repaired final upstream XML. Kept existing distinct fork translations and omitted absent upstream-only features.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/strings.xml": "100644 blob 031fd69aedb0888ec80003095a5b7221c0d2561c"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "1ea07c8bf4a68cb1773b26877f084b222416c226": {
+      "outcome": "integrated",
+      "reason": "Recovered applicable Spanish keys against the repaired final upstream XML. Kept existing distinct fork translations and omitted absent upstream-only features.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "78ce1c8662e47e8f8f029f3861442be5adfb565e": {
+      "outcome": "equivalent",
+      "reason": "ReSeq Latin American Spanish audio sync and ratings resources already cover all keys in these upstream files; preserved independently translated wording.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/audio_sync_strings.xml": "100644 blob b95e7ce88efa0063dbe2af9c695d74492a2b06f9"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "53f6341937349abfcced82264945293fee193b39": {
+      "outcome": "equivalent",
+      "reason": "ReSeq Latin American Spanish audio sync and ratings resources already cover all keys in these upstream files; preserved independently translated wording.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/strings_ratings.xml": "100644 blob c11d538dc62a3fe69d83cd577bf046038a9a956d"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "ff787d2b8749d14888fafd6f97d3e4913651d665": {
+      "outcome": "equivalent",
+      "reason": "Compared per-key final resources. All supported Arabic, Greek, Croatian and Hungarian keys in these changes already have localized ReSeq strings; preserve independent wording. Other additions refer to controls absent from ReSeq.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-ar/strings.xml": "100644 blob 37444b5f8b1364a1ffa9ff19cc0819579813c469"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "28060affb556ac7fd5b07eaa54663d234185e6cf": {
+      "outcome": "equivalent",
+      "reason": "Compared per-key final resources. All supported Arabic, Greek, Croatian and Hungarian keys in these changes already have localized ReSeq strings; preserve independent wording. Other additions refer to controls absent from ReSeq.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "e86185f1bae3b5359374037cd17bb0cf369ee424": {
+      "outcome": "equivalent",
+      "reason": "Compared per-key final resources. All supported Arabic, Greek, Croatian and Hungarian keys in these changes already have localized ReSeq strings; preserve independent wording. Other additions refer to controls absent from ReSeq.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-el/strings.xml": "100644 blob 90a41e154f952efe2c2ae958a45de736c1d77efb",
+        "app/src/main/res/values-el/usenet_sources.xml": "100644 blob 89738055678f359cf5bcce739e8ff9589ab34d32"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "22573b53e1427ddb5bf441ba1ecef8c3c0a410dc": {
+      "outcome": "equivalent",
+      "reason": "Compared per-key final resources. All supported Arabic, Greek, Croatian and Hungarian keys in these changes already have localized ReSeq strings; preserve independent wording. Other additions refer to controls absent from ReSeq.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-hr/strings.xml": "100644 blob 48ae9340850f457fd26c59778696083bcf4eb0bf",
+        "app/src/main/res/values-hr/usenet_sources.xml": "100644 blob 9ae50595112af3c6c71566994c55d87ec8924879"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "dcfc310015aaf2ecb40574848b633df2e46a6475": {
+      "outcome": "equivalent",
+      "reason": "Compared per-key final resources. All supported Arabic, Greek, Croatian and Hungarian keys in these changes already have localized ReSeq strings; preserve independent wording. Other additions refer to controls absent from ReSeq.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "20f4da69b529932d0c9a2750e4f5c46c428585c9": {
+      "outcome": "equivalent",
+      "reason": "Compared per-key final resources. All supported Arabic, Greek, Croatian and Hungarian keys in these changes already have localized ReSeq strings; preserve independent wording. Other additions refer to controls absent from ReSeq.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-hu/strings.xml": "100644 blob 80fc8912d13ee9c6803a3aaad7b707296478e884",
+        "app/src/main/res/values-hu/usenet_sources.xml": "100644 blob 3319425ef833c4dbee7dd7d856c329715849ae26"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "57349431db001dcf826115364c506b5bbf3a8b93": {
+      "outcome": "equivalent",
+      "reason": "Compared per-key final resources. All supported Arabic, Greek, Croatian and Hungarian keys in these changes already have localized ReSeq strings; preserve independent wording. Other additions refer to controls absent from ReSeq.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-hu/strings.xml": "100644 blob 80fc8912d13ee9c6803a3aaad7b707296478e884"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "d50dc8a5f54ae13cdb26b1fab011e85669156c3b": {
+      "outcome": "equivalent",
+      "reason": "Compared per-key final resources. All supported Arabic, Greek, Croatian and Hungarian keys in these changes already have localized ReSeq strings; preserve independent wording. Other additions refer to controls absent from ReSeq.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "6a494c05961fd232a692c618e0a4e99063881ead": {
+      "outcome": "declined",
+      "reason": "The Vietnamese change labels an upstream-only resource absent from ReSeq default resources.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 91f614ffba8733c9d8cb94e28277dad80dc4774d"
+      },
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "5c585e5f322373944aa3289ac133629d592f3d76": {
+      "outcome": "integrated",
+      "reason": "Merge adds no independent product change; applicable Vietnamese and Greek upstream translations were ported in fdd84af47.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "3833cf7734b24d12d97d2096fe029fc2dd7c7648": {
+      "outcome": "integrated",
+      "reason": "Merge adds no independent product change; applicable Vietnamese and Greek upstream translations were ported in fdd84af47.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
+    },
+    "581b361ba1fed216a19143adcca01273d6eccf52": {
+      "outcome": "integrated",
+      "reason": "Benchmark locale fix adopted for the ReSeq benchmark; generated upstream workload profile deliberately retained separately as declined.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "d8fbfb832eb0348e6919fcafedb202fda2452103"
     }
   }
 }

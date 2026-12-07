@@ -31,17 +31,24 @@ internal class CalendarSources @Inject constructor(
     /** Match the week's first airings locally. The request size is independent of the size of watch history. */
     suspend fun scheduledEpisodes(watched: Map<String, String>, week: CalendarWindow, zone: ZoneId): List<CalendarItem> {
         if (watched.isEmpty()) return emptyList()
-        return scheduledEpisodes(episodeSchedule(week, zone), watched, week, zone)
+        return scheduledEpisodes(episodeSchedule(week, zone, images = true), watched, week, zone)
     }
 
     internal suspend fun premiereSchedule(window: CalendarWindow, zone: ZoneId): List<CalendarItem> =
         scheduledEpisodes(episodeSchedule(window, zone), null, window, zone).filter { it.isPremiere }
 
-    private suspend fun episodeSchedule(week: CalendarWindow, zone: ZoneId): JSONArray {
+    private suspend fun episodeSchedule(week: CalendarWindow, zone: ZoneId, images: Boolean = false): JSONArray {
         val start = LocalDate.ofEpochDay(week.first).atStartOfDay(zone).toInstant().atZone(ZoneOffset.UTC).toLocalDate()
         val last = LocalDate.ofEpochDay(week.last + 1).atStartOfDay(zone).toInstant().minusMillis(1).atZone(ZoneOffset.UTC).toLocalDate()
         val days = last.toEpochDay() - start.toEpochDay() + 1
-        return trakt("/calendars/all/shows/$start/$days?status=returning%20series,continuing,in%20production,planned,upcoming,pilot")
+        val path = "/calendars/all/shows/$start/$days?status=returning%20series,continuing,in%20production,planned,upcoming,pilot"
+        // Keep large months usable if the image-enriched version exceeds the existing response budget.
+        if (images) {
+            try {
+                trakt("$path&extended=images")?.let { return it }
+            } catch (_: CalendarResponseTooLarge) { }
+        }
+        return trakt(path)
             ?: throw IOException("Episode calendar unavailable")
     }
 
@@ -79,6 +86,8 @@ internal class CalendarSources @Inject constructor(
             (film.tmdb != null && "tmdb:" + film.tmdb in aliases) || (film.trakt != null && "trakt:" + film.trakt in aliases) }
     }
 
+    private class CalendarResponseTooLarge : IOException("Calendar response too large")
+
     private suspend fun request(url: String, client: OkHttpClient): String? =
         client.newCall(Request.Builder().url(url).build()).consumeCancellableResponse { response ->
             when {
@@ -86,7 +95,7 @@ internal class CalendarSources @Inject constructor(
                 !response.isSuccessful -> throw IOException("Calendar service HTTP " + response.code)
                 else -> {
                     val stream = response.body.source()
-                    if (stream.request(MAX_RESPONSE + 1)) throw IOException("Calendar response too large")
+                    if (stream.request(MAX_RESPONSE + 1)) throw CalendarResponseTooLarge()
                     stream.readUtf8()
                 }
             }
@@ -158,6 +167,8 @@ internal class CalendarSources @Inject constructor(
                 val source = "series/" + id
                 CalendarItem("$source/$season/$number", source, name.take(240), day, CalendarKind.EPISODE,
                     detail = episode.optString("title").take(240), time = time, contentId = id,
+                    episodeStill = episode.optJSONObject("images")?.optJSONArray("screenshot")?.optString(0)
+                        ?.takeIf { it.isNotBlank() }?.let { if (it.startsWith("https://")) it else "https://" + it.removePrefix("//") },
                     seriesAliases = aliases.toSet(), airedTvdbId = episode.optJSONObject("ids")?.optLong("tvdb")?.takeIf { it > 0 },
                     season = season, episode = number, airedDate = LocalDate.ofEpochDay(suppliedDay ?: day).toString())
             }.distinctBy { it.key }.toList()

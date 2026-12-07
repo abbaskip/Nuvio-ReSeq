@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.nuvio.tv.ui.util.dpadRepeatThrottle
 import com.nuvio.tv.livetv.sports.*
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -156,7 +157,7 @@ private fun EntryCard(row: CalendarItem, clock: (Long) -> String, modifier: Modi
                 }
             }
         } else {
-            if (row.artwork != null) AsyncImage(row.artwork, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            if (row.displayStill != null || row.artwork != null) AsyncImage(calendarImageModel(row), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else if (event != null) Box(Modifier.fillMaxSize().background(leagueColor(SportsCatalog.league(event.leagueId))), contentAlignment = Alignment.CenterEnd) {
                 LeagueMark(SportsCatalog.league(event.leagueId), 42.dp)
             }
@@ -186,7 +187,7 @@ private fun kindLabel(kind: CalendarKind) = when (kind) {
 
 @Composable
 internal fun DayCards(rows: List<CalendarItem>, clock: (Long) -> String, onOpen: (CalendarItem) -> Unit, onOptions: (CalendarItem) -> Unit) {
-    LazyVerticalGrid(GridCells.Fixed(4), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+    LazyVerticalGrid(GridCells.Fixed(4), Modifier.fillMaxSize().dpadRepeatThrottle(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
         items(rows, key = { it.key }) { row -> EntryCard(row, clock, Modifier.fillMaxWidth().height(112.dp), onOpen, onOptions) }
     }
@@ -196,7 +197,7 @@ internal fun DayCards(rows: List<CalendarItem>, clock: (Long) -> String, onOpen:
 internal fun WeekView(window: CalendarWindow, selected: Long, grouped: Map<Long, List<CalendarItem>>, locale: Locale,
     focus: Modifier, clock: (Long) -> String, select: (Long) -> Unit, openDay: (Long) -> Unit, onOpen: (CalendarItem) -> Unit, onOptions: (CalendarItem) -> Unit) {
     val formatter = remember(locale) { DateTimeFormatter.ofPattern("EEE d", locale) }
-    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(Modifier.fillMaxSize().dpadRepeatThrottle(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         for (day in window.first..window.last) key(day) {
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Tile(Modifier.fillMaxWidth().height(29.dp).then(if (day == selected) focus else Modifier),
@@ -220,7 +221,7 @@ internal fun MonthView(month: CalendarWindow, selected: Long, today: Long, group
     val first = CalendarWindow.week(LocalDate.ofEpochDay(month.first), locale).first
     val weeks = ((month.last - first) / 7 + 1).toInt()
     val dayName = remember(locale) { DateTimeFormatter.ofPattern("EEE", locale) }
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(Modifier.fillMaxSize().dpadRepeatThrottle(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(91.dp)) {
             val width = (maxWidth - 28.dp) / 5
             LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -243,8 +244,8 @@ internal fun MonthView(month: CalendarWindow, selected: Long, today: Long, group
                         .then(if (day == selected) focus else Modifier), selected = day == today,
                         onFocus = { if (inMonth) select(day) }, onClick = { openDay(day) }) {
                         if (entry?.fixture != null) GameArt(entry, clock, Modifier.fillMaxSize())
-                        else if (entry?.artwork != null) {
-                            AsyncImage(entry.artwork, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        else if (entry != null && (entry.displayStill != null || entry.artwork != null)) {
+                            AsyncImage(calendarImageModel(entry), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .45f)))
                         }
                         LiveText(number, Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 1.dp), size = 11.sp,

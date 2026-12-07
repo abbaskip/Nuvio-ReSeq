@@ -55,7 +55,10 @@ internal fun CalendarEventArt(entry: CalendarItem) {
             CalendarKind.EPISODE, CalendarKind.GUIDE -> Icons.Default.LiveTv
             else -> Icons.Default.Movie
         }
-        MediaArt(entry.artwork ?: sides.firstOrNull()?.team?.logo, icon, Modifier.size(54.dp, 62.dp).clip(mediaCorners),
+        val size = Modifier.size(54.dp, 62.dp).clip(mediaCorners)
+        if (entry.displayStill != null) coil3.compose.AsyncImage(calendarImageModel(entry), null, size,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else MediaArt(entry.artwork ?: sides.firstOrNull()?.team?.logo, icon, size,
             if (entry.fixture != null) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop)
     }
 }

@@ -115,18 +115,16 @@ internal fun LayoutContinueWatchingSection(
             }
         }
 
-        val episodeThumbnailsApply = uiState.continueWatchingCardStyle != ContinueWatchingCardStyle.POSTER
-        if (episodeThumbnailsApply) {
-            SettingsToggleRow(
-                title = stringResource(R.string.layout_use_episode_thumbnails_cw),
+        val calendarLabel = stringResource(R.string.nav_calendar)
+        SettingsToggleRow(
+                title = calendarLabel + " · " + stringResource(R.string.layout_use_episode_thumbnails_cw),
                 subtitle = stringResource(R.string.layout_use_episode_thumbnails_cw_sub),
                 checked = uiState.useEpisodeThumbnailsInCw,
                 onToggle = { onEvent(LayoutSettingsEvent.SetUseEpisodeThumbnailsInCw(!uiState.useEpisodeThumbnailsInCw)) }
             )
-        }
-        if (episodeThumbnailsApply && uiState.useEpisodeThumbnailsInCw) {
+        if (uiState.useEpisodeThumbnailsInCw) {
             SettingsToggleRow(
-                title = stringResource(R.string.layout_blur_cw_next_up),
+                title = calendarLabel + " · " + stringResource(R.string.layout_blur_cw_next_up),
                 subtitle = stringResource(R.string.layout_blur_cw_next_up_sub),
                 checked = uiState.blurContinueWatchingNextUp,
                 onToggle = { onEvent(LayoutSettingsEvent.SetBlurContinueWatchingNextUp(!uiState.blurContinueWatchingNextUp)) }

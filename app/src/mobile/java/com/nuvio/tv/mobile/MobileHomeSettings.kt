@@ -70,8 +70,16 @@ internal fun MobileHomeSettings(vm: LayoutSettingsViewModel = hiltViewModel()) {
         DetailImdbRatingsVisibility.HIDE_EPISODES to "Hidden")) { vm.onEvent(LayoutSettingsEvent.SetDetailImdbRatingsVisibility(it)) }
     SectionTitle("Continue watching")
     TogglePreference("Show Continue watching", settings.continueWatchingEnabled) { vm.onEvent(LayoutSettingsEvent.SetContinueWatchingEnabled(it)) }
+    val calendarLabel = stringResource(R.string.nav_calendar)
+    TogglePreference(calendarLabel + " · " + stringResource(R.string.layout_use_episode_thumbnails_cw), settings.useEpisodeThumbnailsInCw) {
+        vm.onEvent(LayoutSettingsEvent.SetUseEpisodeThumbnailsInCw(it))
+    }
+    if (settings.useEpisodeThumbnailsInCw) {
+        TogglePreference(calendarLabel + " · " + stringResource(R.string.layout_blur_cw_next_up), settings.blurContinueWatchingNextUp) {
+            vm.onEvent(LayoutSettingsEvent.SetBlurContinueWatchingNextUp(it))
+        }
+    }
     if (settings.continueWatchingEnabled) {
-        TogglePreference("Use episode thumbnails", settings.useEpisodeThumbnailsInCw) { vm.onEvent(LayoutSettingsEvent.SetUseEpisodeThumbnailsInCw(it)) }
         TogglePreference("Continue from furthest episode", settings.nextUpFromFurthestEpisode) { vm.onEvent(LayoutSettingsEvent.SetNextUpFromFurthestEpisode(it)) }
         TogglePreference("Show upcoming episodes", settings.showUnairedNextUp) { vm.onEvent(LayoutSettingsEvent.SetShowUnairedNextUp(it)) }
         SectionTitle(stringResource(R.string.layout_cw_click_action))

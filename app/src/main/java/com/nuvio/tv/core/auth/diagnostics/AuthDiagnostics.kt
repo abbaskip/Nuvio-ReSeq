@@ -48,6 +48,9 @@ private val credentialKeyRegex = Regex("(authorization|cookie|token|secret|passw
 private val credentialJsonValueRegex = Regex("(\"[^\"]*(?:authorization|cookie|token|secret|password|apikey|api_key|accesskey|session|refresh|bearer)[^\"]*\"\\s*:\\s*)(\"(?:\\\\.|[^\"])*\"|[^,}\\]]+)", setOf(RegexOption.IGNORE_CASE))
 private val authDiagnosticsJson = Json { ignoreUnknownKeys = true }
 
+internal fun needsSignInSupportReport(flow: String, status: String): Boolean =
+    status == "failed" && (flow == "qr_login" || flow == "password_login" || flow == "signup")
+
 class AuthDiagnosticsSession(
     private val repository: AuthDiagnosticReportRepository,
     private val flowType: String,
@@ -152,6 +155,10 @@ class AuthDiagnosticsSession(
     suspend fun finishTerminal(status: String, reason: String, failingEndpoint: String?, httpStatus: Int? = null, error: Throwable? = null): Result<String> {
         val payload = synchronized(lock) {
             if (finished) return@synchronized null
+            if (serverConfiguration.isCustom || !needsSignInSupportReport(flowType, status)) {
+                finished = true
+                return Result.success("disabled")
+            }
             error?.let {
                 appendLocked(
                     AuthDiagnosticEventDto(
@@ -226,10 +233,6 @@ class AuthDiagnosticsSession(
             )
         }
         if (payload == null) return Result.failure(IllegalStateException("Auth diagnostics session already finished"))
-        if (serverConfiguration.isCustom) {
-            Log.d(TAG, "attempt=$attemptId flow=$flowType upload=disabled")
-            return Result.success("disabled")
-        }
         val result = repository.submit(payload)
         result.fold(
             onSuccess = { reportId -> Log.d(TAG, "attempt=$attemptId flow=$flowType upload=success reportId=$reportId") },

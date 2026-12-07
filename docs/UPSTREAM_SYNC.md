@@ -6,7 +6,7 @@ TV and mobile share Calendar series membership across Trakt, Simkl, MDBList and 
 
 Long-press **Remove from Calendar** on an episode to hide its series in that profile's Calendar only. Preserve the Library, Continue Watching, history, rewatches, TVDB order, sports and film listings. Mark series and season premieres of followed shows. In Continue Watching, offer a premiere only if it is the actual next episode in the user's order or the first episode of an unstarted Library series. Use the existing airing feed. The maintainer declined add-on episode schedules and the extra Calendar/premiere toggles.
 
-Keep MPV's Auto safe default. The finished Dolby Vision and DD+ Atmos work added settings preferences. There is no outstanding decoder qualification for this decision. Keep the sign-in diagnostics and support report ID records undecided.
+Keep MPV's Auto safe default. The finished Dolby Vision and DD+ Atmos work added settings preferences. There is no outstanding decoder qualification for this decision. Retain support report IDs for failed interactive account sign-in and signup only. Successful, cancelled, expired and background sessions do not submit reports. Keep per-profile Calendar image preferences aligned with Continue Watching and preserve existing film and sports places when balancing a crowded Calendar.
 
 ## Standing rule for upstream decisions (30 November 2026)
 

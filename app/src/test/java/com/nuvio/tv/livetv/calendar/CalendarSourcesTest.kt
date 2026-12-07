@@ -36,6 +36,13 @@ class CalendarSourcesTest {
         .put("episode", JSONObject().put("season", 2).put("number", number).put("title", "Final"))
         .put("first_aired", stamp).put("released", "2026-12-31")
 
+    @Test fun scheduleStillBelongsToTheAiredEpisode() {
+        val item = airing("tt222", "continuing", "2026-12-31T20:00:00-05:00")
+        item.getJSONObject("episode").put("images", JSONObject().put("screenshot", JSONArray().put("art.example/frame.jpg")))
+        assertEquals("https://art.example/frame.jpg", CalendarSources.scheduledEpisodes(JSONArray().put(item),
+            mapOf("tt222" to "tt222"), week, zone).single().episodeStill)
+    }
+
     @Test fun fourThousandWatchedIdsUseOneWeeklyRequestAndOnlyActiveWatchedShowsAppear() = runBlocking {
         val requests = mutableListOf<okhttp3.HttpUrl>()
         val body = JSONArray().put(airing("tt222", "continuing", "2026-12-31T20:00:00-05:00"))
@@ -53,6 +60,7 @@ class CalendarSourcesTest {
         val rows = source.scheduledEpisodes(history, week, zone)
         val url = requests.single()
         assertEquals("/calendars/all/shows/2026-12-27/8", url.encodedPath)
+        assertEquals("images", url.queryParameter("extended"))
         assertTrue("ended" !in url.queryParameter("status").orEmpty())
         assertEquals("tt222", rows.single().contentId)
         assertEquals(LocalDate.parse("2027-01-01").toEpochDay(), rows.single().day)

@@ -30,6 +30,9 @@ internal data class CalendarItem(
     val seriesAliases: Set<String> = emptySet(),
     val followedTeam: String? = null,
     val artwork: String? = null,
+    val episodeStill: String? = null,
+    @com.squareup.moshi.Json(ignore = true) val displayStill: String? = null,
+    @com.squareup.moshi.Json(ignore = true) val blurStill: Boolean = false,
     @com.squareup.moshi.Json(ignore = true) val fixture: com.nuvio.tv.livetv.sports.SportsEvent? = null,
     @com.squareup.moshi.Json(ignore = true) val leagueName: String? = null,
     @com.squareup.moshi.Json(ignore = true) val followedSides: List<String> = emptyList(),
@@ -105,7 +108,15 @@ internal object CalendarPolicy {
         }
         visible.sortWith(compareBy<CalendarItem> { kotlin.math.abs(it.day - today) }
             .thenBy { it.day }.thenBy { it.time ?: Long.MAX_VALUE }.thenByDescending { it.followedTeam != null }.thenBy { it.key })
-        return visible.subList(0, MAX_ITEMS).sortedWith(displayOrder)
+        val nearest = visible.take(MAX_ITEMS)
+        val slots = nearest.count { it.kind == CalendarKind.EPISODE }
+        if (slots < 2 || visible.drop(MAX_ITEMS).none { it.kind == CalendarKind.EPISODE }) return nearest.sortedWith(displayOrder)
+        val episodes = visible.filter { it.kind == CalendarKind.EPISODE }
+        val (past, upcoming) = episodes.partition { it.day < today }
+        // Keep the same sports and film rows. Spare episode places roll across either side of today.
+        val pastCount = minOf(past.size, maxOf(slots / 2, slots - upcoming.size))
+        return (nearest.filterNot { it.kind == CalendarKind.EPISODE } + past.take(pastCount) +
+            upcoming.take(slots - pastCount)).sortedWith(displayOrder)
     }
 }
 

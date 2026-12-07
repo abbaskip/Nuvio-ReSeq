@@ -17,6 +17,9 @@ internal data class CalendarDisplay(val items: List<CalendarItem> = emptyList(),
 @HiltViewModel
 internal class CalendarViewModel @Inject constructor(
     private val repository: CalendarRepository, private val labels: dagger.Lazy<CalendarEpisodeLabels>,
+    private val layout: com.nuvio.tv.data.local.LayoutPreferenceDataStore,
+    private val watching: dagger.Lazy<com.nuvio.tv.data.cw.ContinueWatchingRepository>,
+    private val settings: com.nuvio.tv.data.local.TraktSettingsDataStore,
     val preferences: CalendarPreferences
 ) : ViewModel() {
     val profile = repository.profile
@@ -36,7 +39,15 @@ internal class CalendarViewModel @Inject constructor(
         } ?: CalendarDisplay()
 
     fun releases(profile: Int, region: String, zone: ZoneId, window: CalendarWindow) =
-        repository.pages(profile, region, zone, window.first, playing, refresh, window.days).flowOn(BackgroundWork.quiet)
+        combine(repository.pages(profile, region, zone, window.first, playing, refresh, window.days),
+            layout.useEpisodeThumbnailsInCw, layout.blurContinueWatchingNextUp,
+            watching.get().projection, settings.resolvedWatchProgressSource(profile)
+        ) { page, thumbnails, blur, projection, source ->
+            if (!thumbnails) page else {
+                val history = projection?.takeIf { it.profileId == profile && it.source == source.name }
+                page.copy(items = page.items.map { it.withEpisodeArt(history, blur) })
+            }
+        }.flowOn(BackgroundWork.quiet)
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun sports(profile: Int, zone: ZoneId, window: CalendarWindow, selected: StateFlow<Long>, overview: Boolean, allSports: Boolean): Flow<CalendarDisplay> =

@@ -42,6 +42,7 @@ class AuthDiagnosticReportRepository @Inject constructor(
         val remaining = mutableListOf<AuthDiagnosticReportRequestDto>()
         var blocked = false
         queued.forEach { report ->
+            if (!com.nuvio.tv.core.auth.diagnostics.needsSignInSupportReport(report.flow.type, report.terminal.status)) return@forEach
             if (blocked) {
                 remaining += report
             } else {

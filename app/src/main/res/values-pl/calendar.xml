@@ -2,9 +2,9 @@
     <string name="nav_calendar">Kalendarz</string>
     <string name="calendar_previous_week">Poprzedni tydzień</string>
     <string name="calendar_next_week">Następny tydzień</string>
-    <string name="calendar_today">Dzisiaj</string>
+    <string name="calendar_today">Dziś</string>
     <string name="calendar_refresh">Odśwież</string>
-    <string name="calendar_loading">Sprawdzanie terminów…</string>
+    <string name="calendar_loading">Aktualizowanie kalendarza…</string>
     <string name="calendar_loading_details">Wczytywanie szczegółów…</string>
     <string name="calendar_choose_sports">Wybierz sporty</string>
     <string name="calendar_hold_choose_sports">Przytrzymaj OK, aby wybrać sporty</string>

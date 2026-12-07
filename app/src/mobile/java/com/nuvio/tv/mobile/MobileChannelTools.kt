@@ -43,6 +43,7 @@ internal fun MobileChannelEditor(channel: LiveChannel, vm: LiveTvViewModel, clos
                 Action("Save channel") { vm.renameChannel(channel, name.trim().ifEmpty { null }); vm.setChannelNumber(channel, number.toIntOrNull()); close() }
                 Action(if (channel.key in user.favorites) "Remove from favourites" else "Add to favourites") { vm.toggleFavorite(channel) }
                 Action("Hide channel") { vm.hideChannel(channel); close() }
+                Action("Hide from guide · Keep in Sports Hub") { vm.hideChannel(channel, keepForSports = true); close() }
                 val position = ui.channels.indexOfFirst { it.key == channel.key }
                 if (position >= 0 && vm.canReorder(ui.selectedGroupId)) {
                     fun move(step: Int) {

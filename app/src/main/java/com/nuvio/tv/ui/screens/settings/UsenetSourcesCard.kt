@@ -232,6 +232,10 @@ internal fun UsenetSourcesCard(
             SettingsToggleRow(title = stringResource(R.string.usenet_available_first),
                 subtitle = stringResource(R.string.usenet_available_first_description), checked = configuration.availableFirst,
                 onToggle = { update(configuration.copy(availableFirst = !configuration.availableFirst)) })
+            SettingsToggleRow(title = stringResource(R.string.usenet_stream_formatter),
+                subtitle = stringResource(R.string.usenet_stream_formatter_description), checked = configuration.useStreamFormatter,
+                onToggle = { update(configuration.copy(useStreamFormatter = !configuration.useStreamFormatter)) })
+            // The formatter's templates decide whether a result shows its release name.
             SettingsToggleRow(title = stringResource(R.string.usenet_show_release_names),
                 subtitle = stringResource(R.string.usenet_show_release_names_description), checked = configuration.showReleaseNames,
                 onToggle = { update(configuration.copy(showReleaseNames = !configuration.showReleaseNames)) })
@@ -240,7 +244,7 @@ internal fun UsenetSourcesCard(
     when (picker) {
         "streamFormat" -> SourceStreamFormatEditor(
             templates = configuration.streamTemplates,
-            onSave = { update(configuration.copy(streamTemplates = it)); picker = null },
+            onSave = { update(configuration.withSourceTemplates(it)); picker = null },
             onDismiss = { picker = null }
         )
         "rankingLanguage" -> SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_ranking_language), options = languageOptions,

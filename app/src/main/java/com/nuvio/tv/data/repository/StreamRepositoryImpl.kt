@@ -147,7 +147,8 @@ class StreamRepositoryImpl @Inject constructor(
                     serverSources = if (continuePluginOnly) {
                         emptyList()
                     } else {
-                        serverStreams.sources(type, videoId, season, episode, forceRefresh)
+                        serverStreams.sources(type, videoId, season, episode, forceRefresh,
+                            sourceConfiguration.debridSettings)
                     },
                     priorityBingeGroup = priorityBingeGroup,
                     preferredPluginOnly = preferredPluginOnly,
@@ -304,7 +305,7 @@ class StreamRepositoryImpl @Inject constructor(
 
                 if (searchUsenet && builtInUsenet != null && usenet != null) launch {
                     try {
-                        builtInUsenet.search(usenet, type, videoId, season, episode, contentContext?.contentId)
+                        builtInUsenet.search(usenet, type, videoId, season, episode, contentContext?.contentId, debridSettings)
                             .flowOn(Dispatchers.IO).collect { result ->
                                 result.group?.let { resultChannel.send(it) }
                                 result.failure?.let {

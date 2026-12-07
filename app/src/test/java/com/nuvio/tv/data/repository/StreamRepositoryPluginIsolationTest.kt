@@ -378,7 +378,7 @@ class StreamRepositoryPluginIsolationTest {
         val low = release("720p")
         val high = release("2160p")
         val search = mockk<BuiltInUsenetService> {
-            every { search(native, "movie", "tt1341338", null, null, null) } returns flowOf(
+            every { search(native, "movie", "tt1341338", null, null, null, any()) } returns flowOf(
                 BuiltInUsenetResult(group = AddonStreams(BuiltInUsenetService.GROUP_NAME, null, listOf(low))),
                 BuiltInUsenetResult(group = AddonStreams(BuiltInUsenetService.GROUP_NAME, null, listOf(high, low)))
             )
@@ -396,7 +396,7 @@ class StreamRepositoryPluginIsolationTest {
         sources.value = listOf(real, direct.copy(enabled = false))
         assertEquals(listOf(real.displayName), results().map { it.addonName })
         coVerify(exactly = 2) { harness.api.getStreams(any()) }
-        verify(exactly = 1) { search.search(any(), any(), any(), any(), any(), any()) }
+        verify(exactly = 1) { search.search(any(), any(), any(), any(), any(), any(), any()) }
     }
 
     private fun newHarness(enabledScrapers: List<ScraperInfo>,
@@ -464,7 +464,7 @@ class StreamRepositoryPluginIsolationTest {
                 serverStreams = mockk {
                     every { isNativeRequest(any()) } returns false
                     every { revision } returns 0
-                    every { sources(any(), any(), any(), any(), any()) } returns emptyList()
+                    every { sources(any(), any(), any(), any(), any(), any()) } returns emptyList()
                 }
             ),
             api = api,

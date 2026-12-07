@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.sports
 
 import com.nuvio.tv.core.gemini.GEMINI_MODEL
+import com.nuvio.tv.core.gemini.GeminiQuota
 import com.nuvio.tv.livetv.model.EpgProgram
 import kotlinx.serialization.json.*
 import java.io.File
@@ -76,56 +77,67 @@ internal class GeminiGuideCache(private val dir: File, usageDir: File = dir,
     companion object {
         private val budgetLock = Any()
 
-        fun quotaPause(retryAfter: String?, now: Long, errorBody: String = ""): Long {
-            val header = retryAfter?.trim().orEmpty()
-            val seconds = header.toLongOrNull()?.takeIf { it >= 0 }
-            val delay = seconds?.coerceAtMost((Long.MAX_VALUE - now) / 1000)?.times(1000) ?: runCatching {
-                java.time.ZonedDateTime.parse(header, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME)
-                    .toInstant().toEpochMilli() - now
-            }.getOrNull()
-            val details = runCatching { Json.parseToJsonElement(errorBody).jsonObject["error"]
-                ?.jsonObject?.get("details") as? JsonArray }.getOrNull().orEmpty().filterIsInstance<JsonObject>()
-            val retryMs = details.asSequence().mapNotNull { (it["retryDelay"] as? JsonPrimitive)?.content
-                ?.removeSuffix("s")?.toDoubleOrNull()?.takeIf { n -> n.isFinite() && n >= 0 } }
-                .maxOrNull()?.let { kotlin.math.ceil(it * 1000).toLong().coerceAtMost(Long.MAX_VALUE - now) }
-            val daily = details.flatMap { (it["violations"] as? JsonArray).orEmpty() }.filterIsInstance<JsonObject>()
-                .any { (it["quotaId"] as? JsonPrimitive)?.content?.replace("_", "")?.contains("perday", ignoreCase = true) == true }
-            val untilReset = if (daily) {
-                val pacific = java.time.ZoneId.of("America/Los_Angeles")
-                java.time.Instant.ofEpochMilli(now).atZone(pacific).toLocalDate().plusDays(1)
-                    .atStartOfDay(pacific).toInstant().toEpochMilli() - now
-            } else 0L
-            return maxOf(15 * 60_000L, maxOf(delay ?: 0L, retryMs ?: 0L, untilReset)
-                .takeIf { it > 0 } ?: 3_600_000L)
-        }
+        fun quotaPause(quota: GeminiQuota): Long =
+            maxOf(15 * 60_000L, quota.retryAfterMs.takeIf { it > 0 } ?: 3_600_000L)
     }
 
-    fun reserve(discovery: Boolean = false): Boolean = synchronized(budgetLock) {
+    fun reserve(discovery: Boolean = false): Boolean = reserveOrExplain(discovery) == null
+
+    /** Returns the local reason when blocked, or records one attempt and returns null. */
+    fun reserveOrExplain(discovery: Boolean = false): String? = synchronized(budgetLock) {
         val now = clock()
+        val hour = 3_600_000L
+        val day = 24 * hour
         val usage = read(usageFile)
-        if (usage == null && usageFile.exists() && now - usageFile.lastModified() < 24 * 3_600_000L) return@synchronized false
-        if (now < (usage?.get("pausedUntil")?.jsonPrimitive?.longOrNull ?: 0)) return@synchronized false
-        val recorded = (usage?.get("attempts") as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.longOrNull }
-        if (recorded.any { it > now }) return@synchronized false
-        val attempts = recorded.filter { now - it in 0 until 24 * 60 * 60_000L }
-        if (attempts.size >= 40 || attempts.count { now - it < 60 * 60_000L } >= 12 ||
-            attempts.any { now - it < 15_000 }) return@synchronized false
-        val searches = (usage?.get("searches") as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.longOrNull }
-            .filter { now - it in 0 until 24 * 60 * 60_000L }
-        if (discovery && (searches.size >= 8 || searches.count { now - it < 3_600_000 } >= 3)) return@synchronized false
+        fun times(key: String) = (usage?.get(key) as? JsonArray).orEmpty()
+            .mapNotNull { (it as? JsonPrimitive)?.longOrNull }.filter { it > now - day }.sorted()
+        val attempts = times("attempts")
+        val searches = times("searches")
+        var next = now
+        var reason = ""
+        fun blockedUntil(time: Long?, why: String) {
+            if (time != null && time > next) {
+                next = time
+                reason = why
+            }
+        }
+        if (usage == null && usageFile.exists()) {
+            blockedUntil(usageFile.lastModified() + day, "This device could not read its Sports lookup history.")
+        }
+        blockedUntil((usage?.get("pausedUntil") as? JsonPrimitive)?.longOrNull,
+            if ((usage?.get("quotaPause") as? JsonPrimitive)?.booleanOrNull == true) "Sports is paused after Google limited an earlier request."
+            else "Sports lookups are paused on this device after an earlier request.")
+        blockedUntil(attempts.lastOrNull()?.plus(15_000L), "This device spaces Sports lookups 15 seconds apart.")
+        blockedUntil(attempts.getOrNull(attempts.size - 12)?.plus(hour), "This device has used its 12 Sports lookups in the past hour.")
+        blockedUntil(attempts.getOrNull(attempts.size - 40)?.plus(day), "This device has used its 40 Sports lookups in the past 24 hours.")
+        if (discovery) {
+            blockedUntil(searches.getOrNull(searches.size - 3)?.plus(hour), "Sports guide searches have reached the hourly device limit.")
+            blockedUntil(searches.getOrNull(searches.size - 8)?.plus(day), "Sports guide searches have reached the daily device limit.")
+        }
+        if (next > now) {
+            val time = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.MEDIUM)
+                .format(java.util.Date(next))
+            return@synchronized "$reason Try again at $time."
+        }
         usageFile.writeText(buildJsonObject {
             put("attempts", JsonArray((attempts + now).map(::JsonPrimitive)))
             put("searches", JsonArray((if (discovery) searches + now else searches).map(::JsonPrimitive)))
         }.toString())
-        true
+        null
     }
-    fun pause(minimumMs: Long = 15 * 60_000L) = synchronized(budgetLock) {
+
+    fun pause(minimumMs: Long = 15 * 60_000L, quota: Boolean = false) = synchronized(budgetLock) {
         val data = read(usageFile)
         if (data == null && usageFile.exists()) return@synchronized
         val usage = data.orEmpty().toMutableMap()
         val previous = usage["pausedUntil"]?.jsonPrimitive?.longOrNull ?: 0L
-        usage["pausedUntil"] = JsonPrimitive(maxOf(previous, clock() + minimumMs))
-        usageFile.writeText(JsonObject(usage).toString())
+        val now = clock()
+        val until = now + minimumMs.coerceAtMost(Long.MAX_VALUE - now)
+        if (until > previous) {
+            usage["pausedUntil"] = JsonPrimitive(until)
+            usage["quotaPause"] = JsonPrimitive(quota || (previous > now && usage["quotaPause"] == JsonPrimitive(true)))
+            usageFile.writeText(JsonObject(usage).toString())
+        }
     }
 }
 

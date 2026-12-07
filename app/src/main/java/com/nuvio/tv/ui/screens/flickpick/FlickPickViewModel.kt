@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.flickpick
 
-import com.nuvio.tv.core.gemini.MAX_CANDIDATES
+import com.nuvio.tv.core.gemini.RankedTitle
+import com.nuvio.tv.core.gemini.SuggestedTitle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.profile.ProfileManager
@@ -39,8 +40,18 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
-internal data class MoodResults(val owner: Int, val matches: List<com.nuvio.tv.core.gemini.RankedTitle>,
-    val includeWatched: Boolean, val index: Int? = 0)
+internal data class MoodResults(
+    val owner: Int,
+    val matches: List<RankedTitle>,
+    val includeWatched: Boolean,
+    // Draw twice and open the better-ranked movie. Every eligible title can still win.
+    val firstIndex: Int = minOf(matches.indices.random(), matches.indices.random()),
+    val index: Int? = firstIndex
+) {
+    val nextIndex: Int? get() = index?.let { current ->
+        matches.indices.firstOrNull { it != firstIndex && (current == firstIndex || it > current) }
+    }
+}
 
 internal data class FlickPickState(
     val mood: MoodResults? = null,
@@ -257,51 +268,25 @@ internal class FlickPickViewModel @Inject constructor(
         return sample
     }
 
-    internal suspend fun catalogMoodSample(query: DiscoveryQuery, owner: Int, suggested: List<MetaPreview>? = null, includeWatched: Boolean = false): List<MetaPreview> {
+    internal suspend fun suggestedMoodPicks(query: DiscoveryQuery, owner: Int,
+        suggestions: List<SuggestedTitle>, includeWatched: Boolean = false): List<RankedTitle> {
         require(isCurrentProfile(owner) && !state.value.fromList && !query.television)
         val input = state.value
         val limit = input.maximumRating?.let { MovieAgeLimit(requireNotNull(input.ratingSystem), it) }
-        val serverLimit = limit?.takeIf { query.certification.isBlank() || query.certificationCountry == it.system.country }
         val today = LocalDate.now().toString()
         val released = query.copy(dateTo = minOf(query.dateTo.ifBlank { today }, today))
-        if (released.dateFrom > released.dateTo) return emptyList()
-        val language = settings.settings.first().language
         val watched = if (includeWatched) emptySet() else history.observeWatchedMovieIds().first().mapTo(hashSetOf()) { it.removePrefix("imdb:") }
         val checkAliases = watched.any { it.startsWith("tt") }
-        val sample = mutableListOf<MetaPreview>()
-        val seen = hashSetOf<String>()
-        // Search matching catalog pages first. Bound work when much of a profile's catalog is watched.
-        for (number in 1..5) {
-            val page = if (suggested == null) discovery.discover(released, language, number, maximumRating = serverLimit?.let { it.system.country to it.maximum }) else null
-            for (movie in suggested ?: requireNotNull(page).items) {
-                if (!seen.add(movie.id) || movie.id in watched) continue
-                val id = movie.id.removePrefix("tmdb:").toIntOrNull() ?: continue
-                if (limit != null && !discovery.allowsMovie(id, movie.imdbId, limit)) continue
-                val imdb = movie.imdbId ?: if (checkAliases) discovery.resolveImdbId(id, false) else null
-                if (imdb != null && imdb in watched) continue
-                sample += movie.copy(imdbId = imdb)
-                if (suggested == null && sample.size == MAX_CANDIDATES) break
-            }
-            if (page?.hasMore != true || (suggested == null && sample.size == MAX_CANDIDATES)) break
+        val recommendations = discovery.resolveRecommendations(released, settings.settings.first().language, suggestions)
+        val picks = recommendations.mapNotNull { recommendation ->
+            val movie = recommendation.item
+            val id = movie.id.removePrefix("tmdb:").toIntOrNull() ?: return@mapNotNull null
+            if (movie.id in watched || (limit != null && !discovery.allowsMovie(id, movie.imdbId, limit))) return@mapNotNull null
+            val imdb = movie.imdbId ?: if (checkAliases) discovery.resolveImdbId(id, false) else null
+            if (imdb in watched) null else RankedTitle(movie.copy(imdbId = imdb), recommendation.reason)
         }
         require(isCurrentProfile(owner) && !state.value.fromList && state.value.maximumRating == input.maximumRating)
-        return sample
-    }
-
-    internal suspend fun suggestedMoodPicks(query: DiscoveryQuery, owner: Int,
-        suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>, includeWatched: Boolean = false): List<com.nuvio.tv.core.gemini.RankedTitle> {
-        val language = settings.settings.first().language
-        val released = query.copy(dateTo = minOf(query.dateTo.ifBlank { LocalDate.now().toString() }, LocalDate.now().toString()))
-        val found = discovery.resolveSuggestions(released, language, suggestions)
-        val catalog = if (released.matchAllKeywords && released.keywordTerms.size == 2) {
-            discovery.holidaySettingMatches(released, language)
-        } else emptyList()
-        val reasons = found.associate { it.first.id to it.second }
-        val items = found.map { it.first } + catalog
-        val catalogReason = "TMDB matches " + released.keywordTerms.joinToString(" and ") { it.text } + "."
-        return catalogMoodSample(released, owner, items, includeWatched).map {
-            com.nuvio.tv.core.gemini.RankedTitle(it, reasons[it.id] ?: catalogReason)
-        }
+        return picks
     }
 
     internal fun playRanked(movie: MetaPreview, owner: Int, includeWatched: Boolean = false) {

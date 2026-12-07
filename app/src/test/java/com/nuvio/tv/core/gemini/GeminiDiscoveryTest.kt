@@ -29,7 +29,7 @@ class GeminiDiscoveryTest {
         val transport = mockk<GeminiTransport>()
         val service = GeminiDiscovery(account, transport, tmdb)
         val advanced = runCatching { service.recommendTitles("Comedy", false, 2) }.exceptionOrNull()
-        val mood = runCatching { service.suggestTitles("Comedy", com.nuvio.tv.domain.model.DiscoveryQuery(), 2) }.exceptionOrNull()
+        val mood = runCatching { service.suggestTitles("Comedy", 2) }.exceptionOrNull()
         for (error in listOf(advanced, mood)) {
             assertEquals(DiscoveryFailure.CONFIGURATION, (error as? DiscoveryException)?.failure)
         }
@@ -48,7 +48,7 @@ class GeminiDiscoveryTest {
         assertNull(holidayReleaseQuery("90s Christmas movies under 90 minutes"))
     }
 
-    @Test fun broadSuggestionsAcceptFortyDistinctValidFilmsFromOneAnswer() = runTest {
+    @Test fun catalogMoodPicksKeepTwentyFiveValidMoviesInGeminiOrderFromOneResponse() = runTest {
         val account = mockk<GeminiAccount> {
             every { activeProfile } returns MutableStateFlow(1)
             every { revisions } returns MutableStateFlow(0L)
@@ -70,9 +70,9 @@ class GeminiDiscoveryTest {
                 put("content", buildJsonObject { put("parts", buildJsonArray { add(buildJsonObject { put("text", answer) }) }) })
             }) })
         }.toString()
-        val films = GeminiDiscovery(account, transport, tmdb).suggestTitles("Christmas in NYC", com.nuvio.tv.domain.model.DiscoveryQuery(), 1)
-        assertEquals((0 until 40).map { "Film $it" }, films.map { it.name })
-        assertEquals(8192, payload.captured.getValue("generationConfig").jsonObject.getValue("maxOutputTokens").jsonPrimitive.int)
+        val films = GeminiDiscovery(account, transport, tmdb).suggestTitles("Christmas in NYC", 1)
+        assertEquals((0 until 25).map { "Film $it" }, films.map { it.name })
+        assertTrue(payload.captured.toString().contains("10 to 25"))
         coVerify(exactly = 1) { transport.request(any(), any(), any()) }
     }
 
@@ -111,30 +111,39 @@ class GeminiDiscoveryTest {
         }
         val transport = mockk<GeminiTransport>()
         val payload = slot<JsonObject>()
-        val answer = """{"picks":[{"index":0,"reason":"Fits"}]}"""
-        val response = buildJsonObject {
+        fun response(indices: List<Int>) = buildJsonObject {
             put("candidates", buildJsonArray { add(buildJsonObject {
                 put("content", buildJsonObject { put("parts", buildJsonArray {
-                    add(buildJsonObject { put("text", answer) })
+                    val picks = indices.joinToString { """{"index":$it,"reason":"Fits"}""" }
+                    add(buildJsonObject { put("text", """{"picks":[$picks]}""") })
                 }) })
             }) })
         }.toString()
-        coEvery { transport.request(capture(payload), "fixture", any()) } returns response
+        coEvery { transport.request(capture(payload), "fixture", any()) } returns response(listOf(0))
         val service = GeminiDiscovery(account, transport, tmdb)
         val movie = MetaPreview("private:item", ContentType.MOVIE, name = "One", poster = null,
             posterShape = PosterShape.POSTER, background = null, logo = null, description = "A comedy",
             releaseInfo = null, imdbRating = null, genres = emptyList(), sourceAddonBaseUrl = "https://secret.invalid")
-        val sample = (1..50).map { movie.copy(id = "private:$it", name = "Film $it") }
+        val sample = (1..1500).map { movie.copy(id = "private:$it", name = "Film $it") }
         assertEquals(sample.first(), service.rank("Funny", sample, 1).single().item)
         val body = payload.captured.toString()
         assertFalse(body.contains("private:"))
         assertFalse(body.contains("secret.invalid"))
         assertFalse(body.contains("Film 25"))
         coVerify(exactly = 1) { transport.request(any(), any(), any()) }
-        service.rank("Closest movie in this list", sample, 1, closest = true)
-        assertTrue(payload.captured.toString().contains("Film 50"))
+        val rankedIndices = sample.indices.reversed().take(40)
+        coEvery { transport.request(capture(payload), "fixture", any()) } returns response(rankedIndices)
+        val picks = service.pickFromList("Closest movies in this list", sample, 1)
+        assertEquals(rankedIndices.take(25).map(sample::get), picks.map { it.item })
+        assertTrue(payload.captured.toString().contains("10 to 25"))
+        assertTrue(payload.captured.toString().contains("Film 1500"))
+        assertFalse(payload.captured.toString().contains("A comedy"))
+        assertFalse(payload.captured.toString().contains("private:"))
         coVerify(exactly = 2) { transport.request(any(), any(), any()) }
-        coEvery { transport.request(any(), any(), any()) } coAnswers { active.value = 2; response }
+        val oversized = (1..3000).map { movie.copy(id = it.toString(), name = "X".repeat(120)) }
+        assertTrue(runCatching { service.pickFromList("Comedy", oversized, 1) }.exceptionOrNull()?.message.orEmpty().contains("smaller list"))
+        coVerify(exactly = 2) { transport.request(any(), any(), any()) }
+        coEvery { transport.request(any(), any(), any()) } coAnswers { active.value = 2; response(listOf(0)) }
         assertTrue(runCatching { service.rank("Funny", sample, 1) }.isFailure)
     }
 

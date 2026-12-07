@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.Explore
 import com.nuvio.tv.ui.screens.search.DiscoveryButton
 import androidx.tv.material3.Text
-import com.nuvio.tv.core.gemini.MAX_LIST_CANDIDATES
 import com.nuvio.tv.domain.model.DiscoveryQuery
 import com.nuvio.tv.ui.screens.search.DiscoveryMatchCard
 import com.nuvio.tv.ui.components.NuvioDialog
@@ -46,26 +45,11 @@ internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean, o
                 onClick = { includeWatched = !includeWatched })
         }) { service, question, profile ->
         val picks = if (fromList) {
-            val all = viewModel.rankingSample(profile)
-            var pool = all
-            while (pool.size > MAX_LIST_CANDIDATES) {
-                pool = pool.chunked(MAX_LIST_CANDIDATES).flatMap { batch ->
-                    service.rank(question, batch, profile, closest = true).take(3).map { it.item }
-                }
-            }
-            service.rank(question, pool, profile, closest = true)
+            service.pickFromList(question, viewModel.rankingSample(profile), profile)
         } else {
             val filters = com.nuvio.tv.core.gemini.holidayReleaseQuery(question)?.takeUnless { it.television } ?: DiscoveryQuery()
-            var suggestionFailure: IOException? = null
-            val suggestions = try { service.suggestTitles(question, filters, profile) }
-            catch (e: IOException) {
-                if (!filters.matchAllKeywords) throw e
-                suggestionFailure = e
-                emptyList()
-            }
-            val found = viewModel.suggestedMoodPicks(filters, profile, suggestions, includeWatched)
-            if (found.isEmpty()) suggestionFailure?.let { throw it }
-            found.shuffled()
+            val suggestions = service.suggestTitles(question, profile)
+            viewModel.suggestedMoodPicks(filters, profile, suggestions, includeWatched)
         }
         if (picks.isEmpty()) throw IOException("No eligible movie matched. Check your age and watched filters or try another description.")
         viewModel.acceptMood(generation, MoodResults(profile, picks, includeWatched))
@@ -97,10 +81,10 @@ internal fun RankedFlickPick(viewModel: FlickPickViewModel, fromList: Boolean, o
                     viewModel.showMood(null)
                     onDetails(pick.item)
                 })
-                if (position < matches.lastIndex) DiscoveryButton("Another pick", onClick = { viewModel.showMood(position + 1) })
+                mood.nextIndex?.let { next -> DiscoveryButton("Another pick", onClick = { viewModel.showMood(next) }) }
                 DiscoveryButton("Back to list", onClick = { viewModel.showMood(null) })
             }
-            if (!touch) LaunchedEffect(position == matches.lastIndex) { playFocus.requestFocus() }
+            if (!touch) LaunchedEffect(mood.nextIndex == null) { playFocus.requestFocus() }
         }
     }
 }

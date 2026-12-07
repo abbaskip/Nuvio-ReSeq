@@ -85,12 +85,25 @@ class FlickPickViewModelTest {
         val vm = model()
         runCurrent()
         val movie = entry("tmdb:772").toMetaPreview().copy(imdbId = "tt0104431")
+        val suggestions = listOf(com.nuvio.tv.core.gemini.SuggestedTitle("Home Alone 2", 1992, "A match"))
+        coEvery { discovery.resolveRecommendations(any(), "en", suggestions) } returns listOf(DiscoveryTitle(movie, "A match", emptyList(), 0.0))
         watched.value = setOf("imdb:tt0104431")
-        assertTrue(vm.catalogMoodSample(DiscoveryQuery(), 1, listOf(movie)).isEmpty())
-        assertEquals(listOf(movie), vm.catalogMoodSample(DiscoveryQuery(), 1, listOf(movie), includeWatched = true))
+        assertTrue(vm.suggestedMoodPicks(DiscoveryQuery(), 1, suggestions).isEmpty())
+        assertEquals(listOf(movie), vm.suggestedMoodPicks(DiscoveryQuery(), 1, suggestions, includeWatched = true).map { it.item })
         vm.playRanked(movie, 1, includeWatched = true)
         advanceUntilIdle()
         assertEquals(movie.id, vm.takePick()?.first?.id)
+    }
+
+    @Test fun openingOneMoviePreservesTheRankedListAndAnotherPickVisitsTheRestOnce() {
+        val ranked = (0..3).map { com.nuvio.tv.core.gemini.RankedTitle(entry("tmdb:$it").toMetaPreview(), "Fit $it") }
+        for (first in ranked.indices) {
+            val mood = MoodResults(1, ranked, false, firstIndex = first)
+            val visited = generateSequence(mood) { state -> state.nextIndex?.let { state.copy(index = it) } }
+                .take(ranked.size + 1).map { it.index }.toList()
+            assertEquals(listOf(first) + ranked.indices.filter { it != first }, visited)
+            assertEquals(ranked, mood.copy(index = null).matches)
+        }
     }
 
     @Test fun resetDiscardsMoodResultsAndIgnoresAnEarlierRequest() = runTest(dispatcher) {
@@ -129,25 +142,21 @@ class FlickPickViewModelTest {
         assertEquals("tt10", vm.takePick()?.first?.imdbId)
     }
 
-    @Test fun moodSearchWithoutAListQueriesFilteredCatalogPagesAndRechecksThePickAtPlayback() = runTest(dispatcher) {
-        val query = requireNotNull(com.nuvio.tv.core.gemini.holidayReleaseQuery("90s Christmas movies"))
+    @Test fun catalogPicksKeepGeminiOrderAfterExcludingWatchedAndRecheckAtPlayback() = runTest(dispatcher) {
+        val suggestions = listOf(12, 10, 11).map { com.nuvio.tv.core.gemini.SuggestedTitle("Film $it", 1992, "Reason $it") }
+        val resolved = listOf(12, 10, 11).map { DiscoveryTitle(entry("tmdb:$it").toMetaPreview().copy(imdbId = "tt$it"), "Reason $it", emptyList(), 0.0) }
+        coEvery { discovery.resolveRecommendations(any(), "en", suggestions) } returns resolved
         watched.value = setOf("imdb:tt10")
-        coEvery { discovery.discover(query, "en", 1) } returns DiscoveryPage(listOf(entry("tmdb:10").toMetaPreview()), true, 2, 2)
-        coEvery { discovery.discover(query, "en", 2) } returns DiscoveryPage(listOf(entry("tmdb:11").toMetaPreview()), false, 2, 2)
-        coEvery { discovery.resolveImdbId(10, false) } returns "tt10"
-        coEvery { discovery.resolveImdbId(11, false) } returns "tt11"
         val vm = model()
         runCurrent()
-        assertNull(vm.state.value.selectedList)
-        val movie = vm.catalogMoodSample(query, 1).single()
-        assertEquals("tmdb:11", movie.id)
-        vm.playRanked(movie, 1)
-        advanceUntilIdle()
-        assertEquals(movie, vm.takePick()?.first)
-        watched.value += "tt11"
-        vm.playRanked(movie, 1)
+        val picks = vm.suggestedMoodPicks(DiscoveryQuery(), 1, suggestions)
+        assertEquals(listOf("tmdb:12", "tmdb:11"), picks.map { it.item.id })
+        assertEquals(listOf("Reason 12", "Reason 11"), picks.map { it.reason })
+        watched.value += "tt12"
+        vm.playRanked(picks.first().item, 1)
         advanceUntilIdle()
         assertNull(vm.takePick())
+        assertTrue(vm.state.value.empty)
     }
 
     @Test fun rankingOnlySendsEligibleMoviesFromChosenListAndCapsTheSample() = runTest(dispatcher) {

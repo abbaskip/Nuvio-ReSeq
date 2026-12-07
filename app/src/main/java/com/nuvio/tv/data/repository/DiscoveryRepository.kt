@@ -222,28 +222,6 @@ class DiscoveryRepository internal constructor(
         )
     }
 
-    // Some holiday films name the city in the synopsis but lack a TMDB setting keyword.
-    internal suspend fun holidaySettingMatches(query: DiscoveryQuery, language: String): List<MetaPreview> {
-        val (holiday, place) = query.keywordTerms.takeIf { query.matchAllKeywords && it.size == 2 } ?: return emptyList()
-        val names = if (place.text == "new york city") listOf("New York", "NYC", "Manhattan", "Brooklyn", "the Bronx", "Staten Island")
-            else listOf(place.text)
-        val terms = names.map { DiscoveryTerm(it, quoted = true) }
-        val matches = discover(query, language, 1).items.toMutableList()
-        val holidayOnly = query.copy(keywords = holiday.text, matchAllKeywords = false)
-        for (number in 1..3) {
-            val page = discover(holidayOnly, language, number)
-            matches += page.items.filter { movie ->
-                terms.any { it.matchesTitle(movie.name) || it.matchesTitle(movie.description.orEmpty()) }
-            }
-            if (!page.hasMore) break
-        }
-        return matches.distinctBy { it.id }
-    }
-
-    internal suspend fun resolveSuggestions(query: DiscoveryQuery, language: String,
-        suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>): List<Pair<MetaPreview, String>> =
-        resolveRecommendations(query, language, suggestions).map { it.item to it.reason }
-
     internal suspend fun resolveRecommendations(query: DiscoveryQuery, language: String,
         suggestions: List<com.nuvio.tv.core.gemini.SuggestedTitle>): List<DiscoveryTitle> = coroutineScope {
         suggestions.chunked(4).flatMap { group ->

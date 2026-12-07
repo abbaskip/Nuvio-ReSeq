@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.core.gemini.GeminiQuota
 import com.nuvio.tv.livetv.model.EpgProgram
 import org.junit.Assert.*
 import org.junit.Rule
@@ -16,10 +17,10 @@ class GeminiGuideMatchingTest {
         val cache = GeminiGuideCache(dir) { clock }
         repeat(12) {
             assertTrue(cache.reserve())
-            assertFalse(cache.reserve())
+            assertTrue(cache.reserveOrExplain().orEmpty().contains(if (it == 11) "past hour" else "15 seconds"))
             clock += 15_000
         }
-        assertFalse(GeminiGuideCache(dir) { clock }.reserve())
+        assertTrue(GeminiGuideCache(dir) { clock }.reserveOrExplain().orEmpty().contains("past hour"))
         clock = now + 61 * 60_000
         assertTrue(GeminiGuideCache(dir) { clock }.reserve())
     }
@@ -49,23 +50,30 @@ class GeminiGuideMatchingTest {
         val dir = temporary.newFolder()
         var clock = now
         val cache = GeminiGuideCache(dir) { clock }
-        cache.pause(GeminiGuideCache.quotaPause("7200", clock))
+        cache.pause(GeminiGuideCache.quotaPause(GeminiQuota.parse("7200", clock)), quota = true)
         cache.pause()
         clock += 3_600_000
-        assertFalse(GeminiGuideCache(dir) { clock }.reserve(discovery = true))
+        val blocked = GeminiGuideCache(dir) { clock }.reserveOrExplain(discovery = true).orEmpty()
+        assertTrue(blocked.contains("Google limited an earlier request"))
+        assertTrue(blocked.contains("Try again at"))
         clock += 3_600_000
         assertTrue(cache.reserve())
         assertFalse(cache.reserve(discovery = true))
-        assertEquals(3_600_000L, GeminiGuideCache.quotaPause(null, now))
+        assertEquals(3_600_000L, GeminiGuideCache.quotaPause(GeminiQuota.parse(null, now)))
         val until = java.time.Instant.ofEpochMilli(now + 7_200_000L).atZone(java.time.ZoneOffset.UTC)
             .format(java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME)
-        assertEquals(7_200_000L, GeminiGuideCache.quotaPause(until, now))
+        assertEquals(7_200_000L, GeminiGuideCache.quotaPause(GeminiQuota.parse(until, now)))
         val daily = """{"error":{"details":[{"violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel"}]},{"retryDelay":"5s"}]}}"""
+        assertTrue(GeminiQuota.parse(null, now, daily).message.contains("daily"))
+        val perMinute = daily.replace("PerDay", "PerMinute")
+        assertTrue(GeminiQuota.parse(null, now, perMinute).message.contains("per-minute"))
+        assertTrue(GeminiQuota.parse(null, now, """{"error":{"message":"Quota exceeded, limit: 0, model: test"}}""").message.contains("zero quota"))
+        assertTrue(GeminiQuota.parse(null, now, "unstructured response").message.contains("HTTP 429"))
         val pacific = java.time.ZoneId.of("America/Los_Angeles")
         val reset = java.time.Instant.ofEpochMilli(now).atZone(pacific).toLocalDate().plusDays(1).atStartOfDay(pacific)
-        assertEquals(reset.toInstant().toEpochMilli() - now, GeminiGuideCache.quotaPause(null, now, daily))
+        assertEquals(reset.toInstant().toEpochMilli() - now, GeminiGuideCache.quotaPause(GeminiQuota.parse(null, now, daily)))
         val minute = """{"error":{"details":[{"retryDelay":"3600s"}]}}"""
-        assertEquals(3_600_000L, GeminiGuideCache.quotaPause(null, now, minute))
+        assertEquals(3_600_000L, GeminiGuideCache.quotaPause(GeminiQuota.parse(null, now, minute)))
     }
 
     @Test fun `an interrupted ledger write cannot give the app a second daily budget`() {

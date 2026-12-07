@@ -132,14 +132,13 @@ class SportsGemini @Inject constructor(
             put("tools", buildJsonArray { add(buildJsonObject { put("google_search", buildJsonObject {}) }) })
             put("generationConfig", buildJsonObject { put("maxOutputTokens", 1600) })
         }
-        if (!guideCache.reserve()) throw IOException("Gemini request allowance is paused or at its limit. Try again later.")
+        guideCache.reserveOrExplain()?.let { throw IOException(it) }
         val raw = request(payload, key)
         if (profile != profiles.activeProfileId.value || key != credentials.read(profile)) throw IOException("The active profile or key changed.")
         GeminiSportsAnswer.html(raw)
     }
-    private suspend fun request(payload: JsonObject, key: String) = transport.request(payload, key) { response ->
-        val details = response.peekBody(16_384).use { it.string() }
-        guideCache.pause(GeminiGuideCache.quotaPause(response.header("Retry-After"), System.currentTimeMillis(), details))
+    private suspend fun request(payload: JsonObject, key: String) = transport.request(payload, key) { quota ->
+        guideCache.pause(GeminiGuideCache.quotaPause(quota), quota = true)
     }
 
 }

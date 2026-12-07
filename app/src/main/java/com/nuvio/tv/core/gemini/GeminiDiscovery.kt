@@ -16,8 +16,11 @@ import javax.inject.Inject
 
 internal const val MAX_SUGGESTIONS = 40
 internal const val MAX_CANDIDATES = 24
-// Keep the compact list request bounded on the phone, including multilingual synopses.
-internal const val MAX_LIST_CANDIDATES = 1024
+private const val MAX_LIST_INPUT_CHARS = 250_000
+private const val MAX_FLICK_PICKS = 25
+private const val FLICK_PICK_RANKING = "Return a ranked list of 10 to $MAX_FLICK_PICKS distinct matching movies, best match first, " +
+    "so the app can pick one for the viewer. A request for a movie describes what to pick. " +
+    "Return fewer when fewer movies genuinely fit."
 internal data class SuggestedTitle(val name: String, val year: Int, val reason: String)
 internal data class TitleRecommendations(val television: Boolean, val titles: List<SuggestedTitle>)
 internal data class RankedTitle(val item: MetaPreview, val reason: String)
@@ -50,8 +53,8 @@ internal class GeminiDiscovery @Inject constructor(
         if (!hasTmdbKey(owner)) throw DiscoveryException(DiscoveryFailure.CONFIGURATION)
     }
 
-    suspend fun rank(question: String, items: List<MetaPreview>, owner: Int, catalogQuery: DiscoveryQuery? = null, closest: Boolean = false): List<RankedTitle> {
-        val candidates = items.asSequence().distinctBy { it.apiType to it.id }.take(if (closest) MAX_LIST_CANDIDATES else MAX_CANDIDATES).toList()
+    suspend fun rank(question: String, items: List<MetaPreview>, owner: Int, catalogQuery: DiscoveryQuery? = null): List<RankedTitle> {
+        val candidates = items.asSequence().distinctBy { it.apiType to it.id }.take(MAX_CANDIDATES).toList()
         if (candidates.isEmpty()) return emptyList()
         val data = buildJsonObject {
             put("question", question.take(500))
@@ -70,24 +73,36 @@ internal class GeminiDiscovery @Inject constructor(
             Return {"picks":[{"index":0,"reason":"A short sentence explaining the fit."}]}.
             Include only supplied indices, once each. Use the supplied year, synopsis and matched catalog filters
             as evidence. A catalog keyword can match even when the title and synopsis omit it. For alternatives
-            do not assume every tag matched. Give a specific reason for each pick. ${if (closest) "Return up to $MAX_SUGGESTIONS suitable choices when the list and request allow it. Choose at least one best available title even if it only partly fits. Explain that limitation honestly." else "Omit poor fits."} Use the viewer's language."""
-        return decodeRanking(answer(system, data.toString(), owner, outputTokens = if (closest) 8192 else 2400), candidates).take(MAX_SUGGESTIONS)
+            do not assume every tag matched. Give a specific reason for each pick. Omit poor fits. Use the viewer's language."""
+        return decodeRanking(answer(system, data.toString(), owner), candidates).take(MAX_SUGGESTIONS)
     }
 
-    suspend fun suggestTitles(question: String, filters: DiscoveryQuery, owner: Int): List<SuggestedTitle> {
-        requireTmdbKey(owner)
-        val instruction = """Suggest distinct, real titles that fit the viewer's request, strongest matches first.
-            For a broad request aim for 25 to $MAX_SUGGESTIONS titles. For a narrow request return as many genuine fits
-            as you can identify, up to $MAX_SUGGESTIONS. Include well-known examples and relevant sequels using their
-            complete release titles, then less obvious matches. Do not pad the list or relax specific constraints.
-            Return {"titles":[{"name":"original or English release title","year":1992,"reason":"One concrete sentence about the fit."}]}.
-            Use the original release year of the film or first air year of the series. Respect the requested
-            setting, themes and release period. Omit uncertain titles. Use the viewer's language for reasons."""
-        val input = buildJsonObject {
-            put("question", question.take(500))
-            put("filters", Json.encodeToJsonElement(filters))
+    suspend fun pickFromList(question: String, items: List<MetaPreview>, owner: Int): List<RankedTitle> {
+        val movies = items.distinctBy { it.apiType to it.id }
+        if (movies.isEmpty()) return emptyList()
+        val input = buildString {
+            appendLine(JsonPrimitive(question.take(500)))
+            movies.forEachIndexed { index, movie ->
+                appendLine(buildJsonArray {
+                    add(index)
+                    add(movie.name.take(120))
+                    add(movie.releaseInfo.orEmpty().take(4))
+                })
+                if (length > MAX_LIST_INPUT_CHARS) throw IOException("This list is too large for one Gemini request. Choose a smaller list.")
+            }
         }
-        return decodeTitles(Json.parseToJsonElement(answer(instruction, input.toString(), owner, outputTokens = 8192)).jsonObject)
+        val instruction = """The first line is the viewer's request. Each following line is movie data [index,title,year].
+            $FLICK_PICK_RANKING Choose only from this list. If none fully fit, give the closest choice and explain the limitation.
+            Return {"picks":[{"index":0,"reason":"One short sentence in the viewer's language."}]}. Use only supplied indices."""
+        return decodeRanking(answer(instruction, input, owner, outputTokens = 4096), movies).take(MAX_FLICK_PICKS)
+    }
+
+    suspend fun suggestTitles(question: String, owner: Int): List<SuggestedTitle> {
+        requireTmdbKey(owner)
+        val instruction = """Today is ${LocalDate.now()}. $FLICK_PICK_RANKING
+            Choose released movies that fit the requested setting, themes and release period.
+            Return {"titles":[{"name":"Full release title","year":1992,"reason":"One short sentence in the viewer's language."}]}."""
+        return decodeTitles(Json.parseToJsonElement(answer(instruction, question, owner, outputTokens = 4096)).jsonObject, MAX_FLICK_PICKS)
     }
 
     suspend fun recommendTitles(question: String, defaultTelevision: Boolean, owner: Int): TitleRecommendations {
@@ -110,7 +125,7 @@ internal class GeminiDiscovery @Inject constructor(
         return TitleRecommendations(television, decodeTitles(response))
     }
 
-    private fun decodeTitles(response: JsonObject): List<SuggestedTitle> =
+    private fun decodeTitles(response: JsonObject, limit: Int = MAX_SUGGESTIONS): List<SuggestedTitle> =
         response.getValue("titles").jsonArray
             .asSequence().mapNotNull { value ->
                 val row = value as? JsonObject ?: return@mapNotNull null
@@ -118,7 +133,7 @@ internal class GeminiDiscovery @Inject constructor(
                 val year = (row["year"] as? JsonPrimitive)?.intOrNull?.takeIf { it in 1870..2100 } ?: return@mapNotNull null
                 val reason = (row["reason"] as? JsonPrimitive)?.contentOrNull?.trim()?.take(240)?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
                 SuggestedTitle(title, year, reason)
-            }.distinctBy { it.name.lowercase() to it.year }.take(MAX_SUGGESTIONS).toList()
+            }.distinctBy { it.name.lowercase() to it.year }.take(limit).toList()
 
     private suspend fun answer(instruction: String, input: String, owner: Int, outputTokens: Int = 2400): String = withContext(Dispatchers.IO) {
         require(profile.value == owner)

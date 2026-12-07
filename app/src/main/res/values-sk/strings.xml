@@ -3583,11 +3583,11 @@
     <string name="settings_tracking_completion_subtitle">Percento prehratia potrebné na označenie titulu ako pozretého. Ak sú dostupné značky záverečných titulkov, majú prednosť.</string>
     <string name="settings_tracking_completion_value">%1$s %%</string>
     <string name="settings_tracking_rewatch_title">Sledovať opakované pozretia</string>
-    <string name="settings_tracking_rewatch_subtitle">Zaznamenávať opakované pozretia titulov dokončených pred viac ako 2 dňami ako samostatné relácie opakovaného pozretia v Simkl a sledovať aktívne behy v Continue Watching.</string>
+<string name="settings_tracking_rewatch_subtitle">Zaznamenávať opakované pozretia titulov dokončených pred viac ako 2 dňami ako samostatné relácie opakovaného pozretia v Simkl a sledovať aktívne behy v Pokračovať v sledovaní.</string>
     <string name="settings_tracking_rewatch_dialog_title">Sledovať opakované pozretia</string>
     <string name="settings_tracking_rewatch_dialog_subtitle">Relácie opakovaného pozretia vyžadujú Simkl PRO alebo VIP a vytvárajú sa len pre tituly, ktoré ste už dokončili.</string>
     <string name="settings_tracking_rewatch_off">Vypnuté</string>
-    <string name="settings_tracking_rewatch_off_subtitle">Nezaznamenávať opakované pozretia do Simkl ani nezobrazovať aktívne relácie opakovaného pozretia v Continue Watching.</string>
+<string name="settings_tracking_rewatch_off_subtitle">Nezaznamenávať opakované pozretia do Simkl ani nezobrazovať aktívne relácie opakovaného pozretia v Pokračovať v sledovaní.</string>
     <string name="settings_tracking_rewatch_semi">Semi-automaticky</string>
     <string name="settings_tracking_rewatch_semi_subtitle">Opýta sa raz pred začatím novej relácie opakovaného pozretia. Keď je aktívna, zvyšné epizódy v behu sa zaznamenajú automaticky.</string>
     <string name="settings_tracking_rewatch_automatic">Automaticky</string>

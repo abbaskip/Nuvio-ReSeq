@@ -30,7 +30,7 @@ def fixture_dex(strings):
 class ApkServicesTest(unittest.TestCase):
     def test_release_build_overrides_stale_simkl_registrations_before_starting_gradle(self):
         clients = {"SIMKL_CLIENT_ID": "issued-legacy", "SIMKL_V2_CLIENT_ID": "issued-device"}
-        with patch.dict("os.environ", {"RESEQ_SIMKL_CLIENT_ID": "swapped", "RESEQ_SIMKL_V2_CLIENT_ID": "swapped"}), \
+        with patch("release_build_inputs.os.environ", {"RESEQ_SIMKL_CLIENT_ID": "swapped", "RESEQ_SIMKL_V2_CLIENT_ID": "swapped"}), \
                 patch("release_build_inputs.approved_registrations", return_value=clients), \
                 patch("release_build_inputs.subprocess.run") as gradle:
             for flavor in ("full", "mobile"):

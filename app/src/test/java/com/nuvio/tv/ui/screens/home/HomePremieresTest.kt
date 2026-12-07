@@ -5,14 +5,8 @@ import com.nuvio.tv.livetv.calendar.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
+import io.mockk.mockk
 
-@org.robolectric.annotation.ConscryptMode(org.robolectric.annotation.ConscryptMode.Mode.OFF)
-@RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE, sdk = [28])
 class HomePremieresTest {
     private val entry = LibraryEntry("addon:one", "series", "Show", null, background = null, logo = null,
         description = null, releaseInfo = null, imdbRating = null, genres = emptyList(), addonBaseUrl = null, imdbId = "tt123")
@@ -53,7 +47,7 @@ class HomePremieresTest {
 
     @Test fun unstartedLibraryShowUsesActualPlayableVideoIdAndCannotStartAtSeasonTwo() = runBlocking {
         val candidate = CwVideoSummary("provider-specific-id", "Pilot", "2022-01-01", null, 1, 1, null)
-        val context = RuntimeEnvironment.getApplication() as android.content.Context
+        val context = mockk<android.content.Context>(relaxed = true)
         val card = resolvedFirstPremiere(context, entry, airing, meta(listOf(candidate)), 200L)
         assertEquals("provider-specific-id", card?.info?.videoId)
         assertTrue(card!!.info.isPremiere)

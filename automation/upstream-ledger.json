@@ -23003,25 +23003,47 @@
       "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
     },
     "13b95e9cc7efe5ca7a924f0ec3e6f8aa447aec7a": {
-      "outcome": "awaiting me",
-      "reason": "Upstream makes hardware-direct decoding the fresh-install fallback. It may reduce frame copying, but changes decoder selection across TV chipsets during the parallel Dolby Vision/DD+ qualification. Retain AUTO_SAFE pending that comparison; small default change with hardware-dependent acceptance.",
-      "run": "20261206T150457Z-8bc7b2",
-      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
-      "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob 885b6fffc5474a3212119d0218f08a92ba5e9a1e",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob 141f58047b1c407c2eadeee536fc246786e5a634"
+      "outcome": "declined",
+      "reason": "Maintainer decision of 7 December: preserve ReSeq's Auto safe MPV default on TV and mobile. Hardware direct remains selectable. The Dolby Vision and DD+ Atmos work at 2f0d794ca delivered settings preferences and is complete. No qualification is pending.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "previous_review": {
+        "outcome": "awaiting me",
+        "reason": "Upstream makes hardware-direct decoding the fresh-install fallback. It may reduce frame copying, but changes decoder selection across TV chipsets during the parallel Dolby Vision/DD+ qualification. Retain AUTO_SAFE pending that comparison; small default change with hardware-dependent acceptance.",
+        "run": "20261206T150457Z-8bc7b2",
+        "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob 885b6fffc5474a3212119d0218f08a92ba5e9a1e",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob 141f58047b1c407c2eadeee536fc246786e5a634"
+        },
+        "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
       },
-      "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob f3393c7c9946b22139481736cb91411b0c16dfe7",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob 84fc7d105c4d2572909f8dfdf61eb80bfcaa15ba"
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
     },
     "47ab676ed4bbd1066ddc4eaa02aaa7c1ca26b951": {
-      "outcome": "awaiting me",
-      "reason": "Upstream makes hardware-direct decoding the fresh-install fallback. It may reduce frame copying, but changes decoder selection across TV chipsets during the parallel Dolby Vision/DD+ qualification. Retain AUTO_SAFE pending that comparison; small default change with hardware-dependent acceptance.",
-      "run": "20261206T150457Z-8bc7b2",
-      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
-      "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob 141f58047b1c407c2eadeee536fc246786e5a634"
+      "outcome": "declined",
+      "reason": "Maintainer decision of 7 December: preserve ReSeq's Auto safe MPV default on TV and mobile. Hardware direct remains selectable. The Dolby Vision and DD+ Atmos work at 2f0d794ca delivered settings preferences and is complete. No qualification is pending.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "previous_review": {
+        "outcome": "awaiting me",
+        "reason": "Upstream makes hardware-direct decoding the fresh-install fallback. It may reduce frame copying, but changes decoder selection across TV chipsets during the parallel Dolby Vision/DD+ qualification. Retain AUTO_SAFE pending that comparison; small default change with hardware-dependent acceptance.",
+        "run": "20261206T150457Z-8bc7b2",
+        "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob 141f58047b1c407c2eadeee536fc246786e5a634"
+        },
+        "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
       },
-      "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob f3393c7c9946b22139481736cb91411b0c16dfe7",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob 84fc7d105c4d2572909f8dfdf61eb80bfcaa15ba"
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
     },
     "c980194ec719290f9cc4c1ca9889de5b7d288ed9": {
       "outcome": "awaiting me",
@@ -23054,6 +23076,210 @@
       "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "reviewed_files": {},
       "reviewed_head": "4e8f632b7c5d316bb017e5a1a63c9e3d80323c33"
+    },
+    "9056c26e99ec49e372ec790a8ca94f4a2ea3f449": {
+      "outcome": "declined",
+      "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mapper/EpisodeScheduleMapper.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/remote/api/AddonApi.kt": "100644 blob f981a7d71695859b93fbdf847853fc7b2601669e",
+        "app/src/main/java/com/nuvio/tv/data/remote/dto/MetaScheduleResponseDto.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob e3c5de6a160954ad498dd5e747174b4ee258e527",
+        "app/src/main/java/com/nuvio/tv/domain/model/CalendarModels.kt": null,
+        "app/src/main/java/com/nuvio/tv/domain/repository/MetaRepository.kt": "100644 blob a8dc6a882e744646903018f4c32e06f117936e89",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 60d8af4912ba7514e365d8878aa83c6045cdb8c4",
+        "app/src/test/java/com/nuvio/tv/data/remote/dto/MetaScheduleResponseDtoTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "7d92972527736966dccc0db4e93adbd5904c7b4d": {
+      "outcome": "declined",
+      "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob e3c5de6a160954ad498dd5e747174b4ee258e527",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 60d8af4912ba7514e365d8878aa83c6045cdb8c4",
+        "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "bfaeb77e903752f423f473f5588a9437e05a25af": {
+      "outcome": "declined",
+      "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 60d8af4912ba7514e365d8878aa83c6045cdb8c4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/NetworkSettingsScreen.kt": "100644 blob d5812e8ace2b31b814f25802a6395b4cc7f7d581",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 7da74d584e399d3f69765341109bf7160ff2f62c",
+        "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "7907e296474b7c224b0aebc6feb3b792d82d59f1": {
+      "outcome": "integrated",
+      "reason": "Adapted Calendar targeting to the selected Library and a rolling 60-day window of dated episode watches across Trakt, Simkl, MDBList and local/Nuvio Sync. Kept provider aliases and the distinction between a saved title and a read-only discovery list. Calendar-only exclusions do not edit tracker history.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarTargets.kt": null,
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarPreferences.kt": "100644 blob 4732eb3c706e627ab786ae5e754c7dee7b706625",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSeries.kt": "100644 blob efc326c9286341505ab0aa0c1f2aca923e74983f",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarTargetsTest.kt": null
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "09d266946a075d567699173beec38ad388c79cf5": {
+      "outcome": "integrated",
+      "reason": "Adapted Calendar targeting to the selected Library and a rolling 60-day window of dated episode watches across Trakt, Simkl, MDBList and local/Nuvio Sync. Kept provider aliases and the distinction between a saved title and a read-only discovery list. Calendar-only exclusions do not edit tracker history.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarPolicy.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarPremieres.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarSnapshots.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarTargets.kt": null,
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarPreferences.kt": "100644 blob 4732eb3c706e627ab786ae5e754c7dee7b706625",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSeries.kt": "100644 blob efc326c9286341505ab0aa0c1f2aca923e74983f",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarPremieresTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarSnapshotsTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarTargetsTest.kt": null
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "d46ee2c64d2b0499689cc71ed591f003573886a0": {
+      "outcome": "integrated",
+      "reason": "Adapted Calendar targeting to the selected Library and a rolling 60-day window of dated episode watches across Trakt, Simkl, MDBList and local/Nuvio Sync. Kept provider aliases and the distinction between a saved title and a read-only discovery list. Calendar-only exclusions do not edit tracker history.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarTargets.kt": null,
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarPreferences.kt": "100644 blob 4732eb3c706e627ab786ae5e754c7dee7b706625",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSeries.kt": "100644 blob efc326c9286341505ab0aa0c1f2aca923e74983f",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarTargetsTest.kt": null
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "90641c968a17dcbe5dfbf095f81aae5a3cd7223d": {
+      "outcome": "integrated",
+      "reason": "Adapted the premiere badge to both platforms' existing Calendar rows. Only followed series or season openers qualify. Non-episode and special rows keep their prior presentation.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarPage.kt": "100644 blob 2d9588680b9a47f38cea67136db67fec72332565",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarViews.kt": "100644 blob ed66b1f942f88b646c8bf75cc8262c9da1759827",
+        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob c0df2135bcd3b4203c42270e2c449ac8dc0e215e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDays.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/calendar/CalendarDaysTest.kt": null
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "d5291511528dd7eda873b17b776f8be3c479569b": {
+      "outcome": "integrated",
+      "reason": "Adapted the premiere badge to both platforms' existing Calendar rows. Only followed series or season openers qualify. Non-episode and special rows keep their prior presentation.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarPage.kt": "100644 blob 2d9588680b9a47f38cea67136db67fec72332565",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarViews.kt": "100644 blob ed66b1f942f88b646c8bf75cc8262c9da1759827",
+        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob c0df2135bcd3b4203c42270e2c449ac8dc0e215e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDayPanel.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDays.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/calendar/CalendarDaysTest.kt": null
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "6ecf6c65454c9a241883f7a38bdb6216feea8180": {
+      "outcome": "integrated",
+      "reason": "Adapted Home premiere cards to current Continue Watching across TV and mobile, using ReSeq's ordinary episode resolver, selected TVDB identities, existing partials and rewatch positions. Unstarted Library titles must match their actual first episode. The public airing feed provides dates.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarPremieres.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob c0df2135bcd3b4203c42270e2c449ac8dc0e215e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDayPanel.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob 6f14ac83409591790ecdef489874890825bef40a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeLibraryPremieres.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomePremieres.kt": "100644 blob 8cb8b1c56b901768c9c11ab2559791a656a0373c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob 3f7060e5c00eb5ff2bb4cb716408749929f90eb1",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeUiState.kt": "100644 blob 9da8caed4f27e786786897a44868322857fb3884",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob acf07a1e7dfb03fafe18eb65f3a0d7d2d9e763ed",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeModels.kt": "100644 blob 0291c67bff07b49299f722bf3d720e069eecc7cb",
+        "app/src/main/java/com/nuvio/tv/ui/util/AirDateUtils.kt": "100644 blob 4e51fb4fe24e5513d30a8525905db30932346297",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 7da74d584e399d3f69765341109bf7160ff2f62c",
+        "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarPremieresTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeEnrichmentRepositoryBoundaryTest.kt": "100644 blob dac98906dd9a213756d4a4d7c2710fee0c21f8db",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeEnrichmentRetryTest.kt": "100644 blob 3051eb7cd7bd03a4d12306728b726c320df5184e",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeLibraryPremieresTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomePosterWatchedTest.kt": "100644 blob 49c88ee4714340337458acd5c1bfaa8c21bca2cb"
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "21aafa3ecea8d40cce4ae9b94234919f61e1054b": {
+      "outcome": "integrated",
+      "reason": "Adapted Home premiere cards to current Continue Watching across TV and mobile, using ReSeq's ordinary episode resolver, selected TVDB identities, existing partials and rewatch positions. Unstarted Library titles must match their actual first episode. The public airing feed provides dates.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomePremieres.kt": "100644 blob 8cb8b1c56b901768c9c11ab2559791a656a0373c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob acf07a1e7dfb03fafe18eb65f3a0d7d2d9e763ed"
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "32ddc0a4574768424ac7b4b05ecda3c09a97da48": {
+      "outcome": "integrated",
+      "reason": "Borrowed strict alias and episode matching. The maintainer declined the separate Calendar/premiere switches. Existing unaired visibility and TVDB next-up rules apply.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob b79e04312eef3b174b27e1259fa7ae9eef41041c",
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarPremieres.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarTargets.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/local/LayoutPreferenceDataStore.kt": "100644 blob 28f4a5bd03f28973cee1bef2edf1486d80751986",
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSeries.kt": "100644 blob efc326c9286341505ab0aa0c1f2aca923e74983f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeLibraryPremieres.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomePremieres.kt": "100644 blob 8cb8b1c56b901768c9c11ab2559791a656a0373c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 3a2b665f359666bb9ae03de9820ce928d2cc2e5c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt": "100644 blob a17b571ca148830478d47aa88cf7c46e3b343a77",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutSettingsViewModel.kt": "100644 blob 1c947e2b63635f4522c5018a9143ddd58e851473",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 7da74d584e399d3f69765341109bf7160ff2f62c",
+        "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarPremieresTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarTargetsTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeLibraryPremieresTest.kt": null
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+    },
+    "bc698ff661a5a13b75beba3bf7346f8597b39914": {
+      "outcome": "integrated",
+      "reason": "Borrowed strict alias and episode matching. The maintainer declined the separate Calendar/premiere switches. Existing unaired visibility and TVDB next-up rules apply.",
+      "run": "20261207T051223Z-33e9b4",
+      "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSeries.kt": "100644 blob efc326c9286341505ab0aa0c1f2aca923e74983f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomePremieres.kt": "100644 blob 8cb8b1c56b901768c9c11ab2559791a656a0373c"
+      },
+      "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
     }
   }
 }

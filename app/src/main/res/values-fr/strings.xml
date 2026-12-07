@@ -3603,4 +3603,12 @@
     <string name="episodes_partial_watch_sync_pending">La progression de lecture a été effacée sur cet appareil. Synchronisation en attente.</string>
     <string name="sub_show_only_preferred_languages_needs_language">Choisissez d’abord une langue de sous-titres préférée ou secondaire.</string>
     <string name="subtitle_no_subtitles_found">Aucun sous-titre trouvé.</string>
+    <string name="mpv_native_dolby_vision">Dolby Vision natif (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Privilégie le décodage matériel direct et envoie la vidéo Dolby Vision à un téléviseur compatible. Prend effet à l’ouverture d’une vidéo.</string>
+    <string name="debrid_format_server_results">Utiliser pour les serveurs multimédias</string>
+    <string name="debrid_format_server_results_description">Afficher les résultats des serveurs multimédias avec ces modèles à la place des informations habituelles.</string>
+    <string name="web_debrid_preset_detailed">Préréglage détaillé</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Lire automatiquement les bandes-annonces sur les écrans de détail et de fin de lecture. Nécessite une extension de métadonnées qui fournit un flux direct pour les bandes-annonces. Cette version ne prend pas en charge les bandes-annonces YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Lire un aperçu de la bande-annonce pour le contenu sélectionné lorsqu’elle est disponible. Nécessite une extension de métadonnées qui fournit un flux direct pour les bandes-annonces. Cette version ne prend pas en charge les bandes-annonces YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Lire la bande-annonce dans l’arrière-plan étendu lorsqu’elle est disponible. Nécessite une extension de métadonnées qui fournit un flux direct pour les bandes-annonces. Cette version ne prend pas en charge les bandes-annonces YouTube.</string>
 </resources>

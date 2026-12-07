@@ -3692,4 +3692,9 @@
     <string name="rc6_tracker_registration_notice">ReSeq korzysta teraz z własnych połączeń z serwisami Trakt, Simkl i MDBList. Jeśli z nich korzystasz, otwórz ustawienia i zaloguj się ponownie do każdego używanego serwisu, aby nadal synchronizować historię oglądania.</string>
     <string name="episodes_watch_history">Historia oglądania</string>
     <string name="episodes_partial_watch_sync_pending">Postęp oglądania został usunięty z tego urządzenia. Oczekiwanie na synchronizację.</string>
+    <string name="mpv_native_dolby_vision">Natywne Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Preferuj bezpośrednie dekodowanie sprzętowe i przesyłaj obraz Dolby Vision do zgodnego telewizora. Ustawienie zacznie działać przy otwieraniu filmu.</string>
+    <string name="debrid_format_server_results">Używaj dla serwerów multimediów</string>
+    <string name="debrid_format_server_results_description">Wyświetlaj wyniki z serwerów multimediów za pomocą tych szablonów zamiast zwykłych szczegółów.</string>
+    <string name="web_debrid_preset_detailed">Szczegółowe ustawienie wstępne</string>
 </resources>

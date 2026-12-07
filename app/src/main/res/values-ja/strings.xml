@@ -3563,4 +3563,12 @@
     <string name="episodes_partial_watch_sync_pending">このデバイスから途中までの視聴記録を削除しました。同期待ちです。</string>
     <string name="subtitle_no_subtitles_found">字幕が見つかりませんでした</string>
     <string name="sub_show_only_preferred_languages_needs_language">先に字幕の優先言語または第2言語を選んでください</string>
+    <string name="mpv_native_dolby_vision">ネイティブ Dolby Vision（libmpv）</string>
+    <string name="mpv_native_dolby_vision_sub">ダイレクトハードウェアデコードを優先し、対応テレビに Dolby Vision 映像を出力します。動画を開いたときに反映されます。</string>
+    <string name="debrid_format_server_results">メディアサーバーに使用</string>
+    <string name="debrid_format_server_results_description">メディアサーバーの検索結果を、通常の詳細の代わりにこれらのテンプレートで表示します。</string>
+    <string name="web_debrid_preset_detailed">詳細プリセット</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">詳細画面で一定時間操作がない場合に自動で予告編を再生.予告編の直接ストリームを提供するメタデータアドオンが必要です。このバージョンでは YouTube の予告編に対応していません。</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">利用可能な場合、フォーカス中のコンテンツの予告編プレビューを再生.予告編の直接ストリームを提供するメタデータアドオンが必要です。このバージョンでは YouTube の予告編に対応していません。</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">利用可能な場合、拡大バックドロップ内で予告編を再生.予告編の直接ストリームを提供するメタデータアドオンが必要です。このバージョンでは YouTube の予告編に対応していません。</string>
 </resources>

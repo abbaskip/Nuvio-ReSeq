@@ -2310,4 +2310,12 @@
     <string name="episodes_partial_watch_sync_pending">Napredek ogleda je bil odstranjen iz te naprave. Čakanje na sinhronizacijo.</string>
     <string name="subtitle_no_subtitles_found">Ni najdenih podnapisov</string>
     <string name="sub_show_only_preferred_languages_needs_language">Najprej izberite želeni ali drugi jezik podnapisov</string>
+    <string name="mpv_native_dolby_vision">Izvorni Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Prednost ima neposredno strojno dekodiranje, video Dolby Vision pa se pošlje združljivemu televizorju. Velja ob odprtju videa.</string>
+    <string name="debrid_format_server_results">Uporabi za predstavnostne strežnike</string>
+    <string name="debrid_format_server_results_description">Rezultate s predstavnostnih strežnikov prikaži s temi predlogami namesto običajnih podrobnosti.</string>
+    <string name="web_debrid_preset_detailed">Podrobna prednastavitev</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Samodejno predvajaj napovednike na zaslonu s podrobnostmi po določenem času nedejavnosti. Zahteva dodatek za metapodatke, ki zagotavlja neposredne tokove napovednikov. Ta različica ne podpira napovednikov z YouTuba.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Predvajaj predogled napovednika za fokusirano vsebino, ko je na voljo. Zahteva dodatek za metapodatke, ki zagotavlja neposredne tokove napovednikov. Ta različica ne podpira napovednikov z YouTuba.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Predvajaj napovednik znotraj razširjenega ozadja, ko je na voljo. Zahteva dodatek za metapodatke, ki zagotavlja neposredne tokove napovednikov. Ta različica ne podpira napovednikov z YouTuba.</string>
 </resources>

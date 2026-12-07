@@ -3303,4 +3303,12 @@
     <string name="episodes_partial_watch_sync_pending">Napredak gledanja je uklonjen sa ovog uređaja. Sinhronizacija je na čekanju.</string>
     <string name="subtitle_no_subtitles_found">Nema pronađenih titlova</string>
     <string name="sub_show_only_preferred_languages_needs_language">Prvo izaberite željeni ili drugi jezik titlova</string>
+    <string name="mpv_native_dolby_vision">Izvorni Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Daje prednost direktnom hardverskom dekodiranju i šalje Dolby Vision video na kompatibilan televizor. Primenjuje se pri otvaranju videa.</string>
+    <string name="debrid_format_server_results">Koristi za medijske servere</string>
+    <string name="debrid_format_server_results_description">Prikaži rezultate medijskih servera pomoću ovih šablona umesto uobičajenih detalja.</string>
+    <string name="web_debrid_preset_detailed">Detaljno unapred podešavanje</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Automatski pusti trejlere na ekranima sa detaljima i ekranima nakon reprodukcije. Potreban je dodatak za metapodatke koji nudi direktne tokove trejlera. Ova verzija ne podržava trejlere sa YouTube-a.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Pusti pregled trejlera za fokusirani sadržaj kada je dostupan. Potreban je dodatak za metapodatke koji nudi direktne tokove trejlera. Ova verzija ne podržava trejlere sa YouTube-a.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Pusti trejler unutar proširene pozadine kada je dostupan. Potreban je dodatak za metapodatke koji nudi direktne tokove trejlera. Ova verzija ne podržava trejlere sa YouTube-a.</string>
 </resources>

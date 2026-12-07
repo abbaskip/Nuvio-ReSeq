@@ -1132,4 +1132,12 @@
     <string name="episodes_partial_watch_sync_pending">इस डिवाइस से देखने की प्रगति हटा दी गई है। सिंक होना बाकी है।</string>
     <string name="subtitle_no_subtitles_found">कोई सबटाइटल नहीं मिला</string>
     <string name="sub_show_only_preferred_languages_needs_language">पहले सबटाइटल की पसंदीदा या दूसरी भाषा चुनें</string>
+    <string name="mpv_native_dolby_vision">नेटिव Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">सीधे हार्डवेयर डिकोडिंग को प्राथमिकता दें और संगत टीवी पर Dolby Vision वीडियो भेजें। वीडियो खोलते समय लागू होता है।</string>
+    <string name="debrid_format_server_results">मीडिया सर्वर के लिए इस्तेमाल करें</string>
+    <string name="debrid_format_server_results_description">मीडिया सर्वर के नतीजों को उनके सामान्य विवरण की जगह इन टेम्पलेट से दिखाएँ।</string>
+    <string name="web_debrid_preset_detailed">विस्तृत प्रीसेट</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">कुछ समय की निष्क्रियता के बाद डिटेल स्क्रीन पर ट्रेलर अपने आप चलाएँ. इसके लिए ऐसा मेटाडेटा ऐड-ऑन चाहिए जो ट्रेलर की सीधी स्ट्रीम दे। यह संस्करण YouTube ट्रेलर का समर्थन नहीं करता।</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">उपलब्ध होने पर फोकस्ड कंटेंट के लिए ट्रेलर प्रिव्यू चलाएँ। इसके लिए ऐसा मेटाडेटा ऐड-ऑन चाहिए जो ट्रेलर की सीधी स्ट्रीम दे। यह संस्करण YouTube ट्रेलर का समर्थन नहीं करता।</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">उपलब्ध होने पर विस्तारित बैकड्रॉप में ट्रेलर चलाएँ। इसके लिए ऐसा मेटाडेटा ऐड-ऑन चाहिए जो ट्रेलर की सीधी स्ट्रीम दे। यह संस्करण YouTube ट्रेलर का समर्थन नहीं करता।</string>
 </resources>

@@ -3362,4 +3362,12 @@
     <string name="episodes_partial_watch_sync_pending">已从此设备移除未看完的播放进度，等待同步。</string>
     <string name="subtitle_no_subtitles_found">未找到字幕</string>
     <string name="sub_show_only_preferred_languages_needs_language">请先选择首选或备选字幕语言</string>
+    <string name="mpv_native_dolby_vision">原生杜比视界（libmpv）</string>
+    <string name="mpv_native_dolby_vision_sub">优先使用直接硬件解码，并将杜比视界视频输出到兼容的电视。打开视频时生效。</string>
+    <string name="debrid_format_server_results">用于媒体服务器</string>
+    <string name="debrid_format_server_results_description">使用这些模板显示媒体服务器的结果，替代通常的详细信息。</string>
+    <string name="web_debrid_preset_detailed">详细预设</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">在详情和播放后画面自动播放预告片.需要可提供预告片直连流的元数据插件。此版本不支持 YouTube 预告片。</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">在可用时为焦点内容播放预告片预览。需要可提供预告片直连流的元数据插件。此版本不支持 YouTube 预告片。</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">在可用时在展开的背景图中播放预告片。需要可提供预告片直连流的元数据插件。此版本不支持 YouTube 预告片。</string>
 </resources>

@@ -3536,4 +3536,12 @@
     <string name="episodes_partial_watch_sync_pending">A lejátszási pozíció törölve erről az eszközről. A szinkronizálás függőben van.</string>
     <string name="subtitle_no_subtitles_found">Nem találhatók feliratok</string>
     <string name="sub_show_only_preferred_languages_needs_language">Először válassz elsődleges vagy másodlagos feliratnyelvet</string>
+    <string name="mpv_native_dolby_vision">Natív Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">A közvetlen hardveres dekódolást részesíti előnyben, és Dolby Vision videót küld a kompatibilis tévére. Videó megnyitásakor lép életbe.</string>
+    <string name="debrid_format_server_results">Használat médiaszerverekhez</string>
+    <string name="debrid_format_server_results_description">A médiaszerverek találatait a szokásos részletek helyett ezekkel a sablonokkal jeleníti meg.</string>
+    <string name="web_debrid_preset_detailed">Részletes előbeállítás</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Előzetesek automatikus lejátszása az adatlapon és a lejátszás utáni képernyőn. Az előzetesekhez közvetlen adatfolyamot biztosító metaadat-bővítmény szükséges. Ez a verzió nem támogatja a YouTube-előzeteseket.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Előnézeti videó lejátszása a kijelölt tartalomhoz, ha elérhető. Az előzetesekhez közvetlen adatfolyamot biztosító metaadat-bővítmény szükséges. Ez a verzió nem támogatja a YouTube-előzeteseket.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Előzetes lejátszása a kiterjesztett háttérben, ha elérhető. Az előzetesekhez közvetlen adatfolyamot biztosító metaadat-bővítmény szükséges. Ez a verzió nem támogatja a YouTube-előzeteseket.</string>
 </resources>

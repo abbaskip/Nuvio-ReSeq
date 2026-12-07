@@ -3611,4 +3611,12 @@
     <string name="episodes_partial_watch_sync_pending">התקדמות הצפייה הוסרה מהמכשיר הזה. בהמתנה לסנכרון.</string>
     <string name="subtitle_no_subtitles_found">לא נמצאו כתוביות</string>
     <string name="sub_show_only_preferred_languages_needs_language">תחילה יש לבחור שפה מועדפת או משנית לכתוביות</string>
+    <string name="mpv_native_dolby_vision">Dolby Vision מובנה (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">מתן עדיפות לפענוח חומרה ישיר ושליחת וידאו Dolby Vision לטלוויזיה תואמת. השינוי נכנס לתוקף בפתיחת סרטון.</string>
+    <string name="debrid_format_server_results">שימוש עבור שרתי מדיה</string>
+    <string name="debrid_format_server_results_description">הצגת תוצאות משרתי מדיה באמצעות תבניות אלה במקום הפרטים הרגילים שלהן.</string>
+    <string name="web_debrid_preset_detailed">הגדרה מפורטת מראש</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">הפעלת טריילרים אוטומטית במסך הפרטים לאחר תקופת חוסר פעילות. נדרשת הרחבת מטא־נתונים שמספקת זרמים ישירים לקדימונים. גרסה זו אינה תומכת בקדימונים מ־YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">הפעלת תצוגה מקדימה של טריילר לתוכן ממוקד כשזמין. נדרשת הרחבת מטא־נתונים שמספקת זרמים ישירים לקדימונים. גרסה זו אינה תומכת בקדימונים מ־YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">הפעלת טריילר בתוך רקע מורחב כשזמין. נדרשת הרחבת מטא־נתונים שמספקת זרמים ישירים לקדימונים. גרסה זו אינה תומכת בקדימונים מ־YouTube.</string>
 </resources>

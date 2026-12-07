@@ -2834,4 +2834,12 @@
     <string name="subtitle_no_subtitles_found">Ingen undertekster fundet</string>
     <string name="sub_show_only_preferred_languages_needs_language">Vælg først et foretrukket eller sekundært undertekstsprog</string>
     <string name="episodes_partial_watch_sync_pending">Afspilningsforløbet er fjernet fra denne enhed. Afventer synkronisering.</string>
+    <string name="mpv_native_dolby_vision">Indbygget Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Foretræk direkte hardwareafkodning, og send Dolby Vision-video til et kompatibelt tv. Træder i kraft, når en video åbnes.</string>
+    <string name="debrid_format_server_results">Brug til medieservere</string>
+    <string name="debrid_format_server_results_description">Vis resultater fra medieservere med disse skabeloner i stedet for deres sædvanlige detaljer.</string>
+    <string name="web_debrid_preset_detailed">Detaljeret forudindstilling</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Afspil automatisk trailere på detaljesiden efter en periode uden aktivitet. Kræver en metadataudvidelse, der leverer direkte trailerstreams. Denne version understøtter ikke trailere fra YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Afspil trailer-forhåndsvisning for fokuseret indhold når tilgængeligt. Kræver en metadataudvidelse, der leverer direkte trailerstreams. Denne version understøtter ikke trailere fra YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Afspil trailer inde i udvidet baggrundsbillede når tilgængeligt. Kræver en metadataudvidelse, der leverer direkte trailerstreams. Denne version understøtter ikke trailere fra YouTube.</string>
 </resources>

@@ -3557,4 +3557,12 @@
     <string name="subtitle_style_text_color_hdr">Colore del testo (HDR)</string>
     <string name="subtitle_style_text_opacity_hdr">Opacità del testo (HDR)</string>
     <string name="update_installed_automatically">Aggiornata automaticamente mentre il dispositivo era inattivo</string>
+    <string name="mpv_native_dolby_vision">Dolby Vision nativo (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Preferisce la decodifica hardware diretta e invia il video Dolby Vision a un televisore compatibile. Ha effetto all’apertura di un video.</string>
+    <string name="debrid_format_server_results">Usa per i server multimediali</string>
+    <string name="debrid_format_server_results_description">Mostra i risultati dei server multimediali con questi modelli al posto dei dettagli abituali.</string>
+    <string name="web_debrid_preset_detailed">Preimpostazione dettagliata</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Riproduci automaticamente i trailer nella schermata dei dettagli dopo un periodo di inattività. Richiede un componente aggiuntivo per i metadati che fornisca flussi diretti dei trailer. Questa versione non supporta i trailer di YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Riproduci l\'anteprima del trailer per il contenuto a fuoco quando disponibile. Richiede un componente aggiuntivo per i metadati che fornisca flussi diretti dei trailer. Questa versione non supporta i trailer di YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Riproduci il trailer all\'interno dello sfondo espanso quando disponibile. Richiede un componente aggiuntivo per i metadati che fornisca flussi diretti dei trailer. Questa versione non supporta i trailer di YouTube.</string>
 </resources>

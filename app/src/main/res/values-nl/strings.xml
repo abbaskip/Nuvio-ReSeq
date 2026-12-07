@@ -3541,4 +3541,12 @@
     <string name="episodes_partial_watch_sync_pending">De kijkvoortgang is van dit apparaat verwijderd. Wachten op synchronisatie.</string>
     <string name="sub_show_only_preferred_languages_needs_language">Kies eerst een voorkeurstaal of secundaire voorkeurstaal voor ondertitels</string>
     <string name="subtitle_no_subtitles_found">Geen ondertitels gevonden</string>
+    <string name="mpv_native_dolby_vision">Native Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Geef directe hardwaredecodering voorrang en stuur Dolby Vision-video naar een compatibele tv. Wordt toegepast bij het openen van een video.</string>
+    <string name="debrid_format_server_results">Gebruiken voor mediaservers</string>
+    <string name="debrid_format_server_results_description">Toon resultaten van mediaservers met deze sjablonen in plaats van de gebruikelijke details.</string>
+    <string name="web_debrid_preset_detailed">Gedetailleerde voorinstelling</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Speel trailers automatisch af op het detailscherm en na afloop van een film of aflevering. Vereist een metadata-add-on die directe trailerstreams levert. Deze versie ondersteunt geen YouTube-trailers.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Speel een trailerpreview af voor inhoud met focus, indien beschikbaar. Vereist een metadata-add-on die directe trailerstreams levert. Deze versie ondersteunt geen YouTube-trailers.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Speel de trailer af binnen de uitgevouwen achtergrond, indien beschikbaar. Vereist een metadata-add-on die directe trailerstreams levert. Deze versie ondersteunt geen YouTube-trailers.</string>
 </resources>

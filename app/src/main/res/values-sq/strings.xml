@@ -3025,4 +3025,12 @@
     <string name="episodes_partial_watch_sync_pending">Ecuria e shikimit u hoq nga kjo pajisje. Në pritje të sinkronizimit.</string>
     <string name="subtitle_no_subtitles_found">Nuk u gjetën titra</string>
     <string name="sub_show_only_preferred_languages_needs_language">Zgjidh fillimisht gjuhën e preferuar ose dytësore të titrave</string>
+    <string name="mpv_native_dolby_vision">Dolby Vision i integruar (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">I jep përparësi dekodimit të drejtpërdrejtë me harduer dhe dërgon video Dolby Vision te një televizor i përputhshëm. Zbatohet kur hapet një video.</string>
+    <string name="debrid_format_server_results">Përdore për serverët e medias</string>
+    <string name="debrid_format_server_results_description">Shfaq rezultatet nga serverët e medias me këto modele në vend të hollësive të zakonshme.</string>
+    <string name="web_debrid_preset_detailed">Paracaktim i hollësishëm</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Luaj automatikisht trailerat në ekranin e detajeve pas një periudhe pasiviteti. Kërkon një shtesë të metadatave që ofron transmetime të drejtpërdrejta të trajlerëve. Ky version nuk mbështet trajlerët nga YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Luaj pamjen paraprake të trailerit për përmbajtjen e fokusuar kur është e disponueshme. Kërkon një shtesë të metadatave që ofron transmetime të drejtpërdrejta të trajlerëve. Ky version nuk mbështet trajlerët nga YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Luaj trailerin brenda sfondit të zgjeruar kur është i disponueshëm. Kërkon një shtesë të metadatave që ofron transmetime të drejtpërdrejta të trajlerëve. Ky version nuk mbështet trajlerët nga YouTube.</string>
 </resources>

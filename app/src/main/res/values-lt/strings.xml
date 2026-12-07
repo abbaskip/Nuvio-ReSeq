@@ -3467,4 +3467,12 @@
     <string name="episodes_partial_watch_sync_pending">Žiūrėjimo eiga pašalinta iš šio įrenginio. Laukiama sinchronizavimo.</string>
     <string name="subtitle_no_subtitles_found">Subtitrų nerasta</string>
     <string name="sub_show_only_preferred_languages_needs_language">Pirmiausia pasirinkite pageidaujamą arba antrąją subtitrų kalbą</string>
+    <string name="mpv_native_dolby_vision">Savitasis „Dolby Vision“ (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Teikti pirmenybę tiesioginiam aparatiniam dekodavimui ir siųsti „Dolby Vision“ vaizdą į suderinamą televizorių. Taikoma atidarius vaizdo įrašą.</string>
+    <string name="debrid_format_server_results">Naudoti medijos serveriams</string>
+    <string name="debrid_format_server_results_description">Medijos serverių rezultatus rodyti naudojant šiuos šablonus vietoj įprastos informacijos.</string>
+    <string name="web_debrid_preset_detailed">Išsamus išankstinis nustatymas</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Automatiškai leisti anonsus informacijos ir peržiūros pabaigos ekranuose. Reikalingas metaduomenų priedas, teikiantis tiesioginius anonsų srautus. Ši versija nepalaiko „YouTube“ anonsų.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Paleisti anonso peržiūrą fokusuojamam turiniui, kai jis prieinamas. Reikalingas metaduomenų priedas, teikiantis tiesioginius anonsų srautus. Ši versija nepalaiko „YouTube“ anonsų.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Paleisti anonsą išskleistame fone, kai jis prieinamas. Reikalingas metaduomenų priedas, teikiantis tiesioginius anonsų srautus. Ši versija nepalaiko „YouTube“ anonsų.</string>
 </resources>

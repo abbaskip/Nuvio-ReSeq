@@ -3571,4 +3571,12 @@
     <string name="episodes_partial_watch_sync_pending">Progres tontonan telah dihapus dari perangkat ini. Menunggu sinkronisasi.</string>
     <string name="subtitle_no_subtitles_found">Subtitle tidak ditemukan</string>
     <string name="sub_show_only_preferred_languages_needs_language">Pilih bahasa subtitle utama atau kedua terlebih dahulu</string>
+    <string name="mpv_native_dolby_vision">Dolby Vision bawaan (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Utamakan dekode perangkat keras langsung dan kirim video Dolby Vision ke TV yang kompatibel. Berlaku saat video dibuka.</string>
+    <string name="debrid_format_server_results">Gunakan untuk server media</string>
+    <string name="debrid_format_server_results_description">Tampilkan hasil dari server media dengan templat ini sebagai pengganti detail biasanya.</string>
+    <string name="web_debrid_preset_detailed">Prasetel terperinci</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Putar trailer secara otomatis di layar detail setelah periode tidak aktif. Memerlukan pengaya metadata yang menyediakan aliran trailer langsung. Versi ini tidak mendukung trailer YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Putar pratinjau trailer untuk konten terfokus saat tersedia. Memerlukan pengaya metadata yang menyediakan aliran trailer langsung. Versi ini tidak mendukung trailer YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Putar trailer di dalam backdrop yang diperluas saat tersedia. Memerlukan pengaya metadata yang menyediakan aliran trailer langsung. Versi ini tidak mendukung trailer YouTube.</string>
 </resources>

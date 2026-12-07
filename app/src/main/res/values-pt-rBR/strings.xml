@@ -3556,4 +3556,12 @@
     <string name="episodes_partial_watch_sync_pending">O progresso da reprodução foi removido deste dispositivo. Sincronização pendente.</string>
     <string name="subtitle_no_subtitles_found">Nenhuma legenda encontrada</string>
     <string name="sub_show_only_preferred_languages_needs_language">Escolha primeiro o idioma preferido ou secundário das legendas</string>
+    <string name="mpv_native_dolby_vision">Dolby Vision nativo (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Dá preferência à decodificação direta por hardware e envia vídeo Dolby Vision para uma TV compatível. Entra em vigor ao abrir um vídeo.</string>
+    <string name="debrid_format_server_results">Usar para servidores de mídia</string>
+    <string name="debrid_format_server_results_description">Exibe os resultados dos servidores de mídia com estes modelos em vez dos detalhes habituais.</string>
+    <string name="web_debrid_preset_detailed">Predefinição detalhada</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Reproduzir automaticamente trailers nas telas de detalhes e após reprodução. Requer um complemento de metadados que forneça transmissões diretas de trailers. Esta versão não oferece suporte a trailers do YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Reproduza o trailer ao focar no título. Requer um complemento de metadados que forneça transmissões diretas de trailers. Esta versão não oferece suporte a trailers do YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Reproduza o trailer no fundo expandido quando disponível. Requer um complemento de metadados que forneça transmissões diretas de trailers. Esta versão não oferece suporte a trailers do YouTube.</string>
 </resources>

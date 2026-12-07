@@ -4062,4 +4062,12 @@
     <string name="web_tmdb_company_fallback">TMDB-bolag %1$d</string>
     <string name="youtube_resolution_failed">Det gick inte att läsa in den här YouTube-videon.</string>
     <string name="youtube_resolving_stream">Läser in YouTube-videon</string>
+    <string name="mpv_native_dolby_vision">Inbyggt Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Prioritera direkt hårdvaruavkodning och skicka Dolby Vision-video till en kompatibel tv. Gäller när en video öppnas.</string>
+    <string name="debrid_format_server_results">Använd för medieservrar</string>
+    <string name="debrid_format_server_results_description">Visa resultaten från medieservrar med dessa mallar i stället för deras vanliga detaljer.</string>
+    <string name="web_debrid_preset_detailed">Detaljerad förinställning</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Spela upp trailrar automatiskt på titelsidan och på skärmen som visas efter uppspelning. Kräver ett metadatatillägg som tillhandahåller direkta trailerströmmar. Den här versionen stöder inte trailrar från YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Spela upp en förhandsvisning av trailern för den markerade titeln när en trailer finns. Kräver ett metadatatillägg som tillhandahåller direkta trailerströmmar. Den här versionen stöder inte trailrar från YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Spela upp trailern i den förstorade bakgrunden när en trailer finns. Kräver ett metadatatillägg som tillhandahåller direkta trailerströmmar. Den här versionen stöder inte trailrar från YouTube.</string>
 </resources>

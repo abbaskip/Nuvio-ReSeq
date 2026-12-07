@@ -3445,4 +3445,12 @@
     <string name="episodes_partial_watch_sync_pending">Progresul vizionării a fost șters de pe acest dispozitiv. Sincronizarea este în așteptare.</string>
     <string name="subtitle_no_subtitles_found">Nu s-au găsit subtitrări</string>
     <string name="sub_show_only_preferred_languages_needs_language">Alege mai întâi limba preferată sau secundară pentru subtitrări</string>
+    <string name="mpv_native_dolby_vision">Dolby Vision nativ (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Preferă decodarea hardware directă și trimite conținut video Dolby Vision la un televizor compatibil. Se aplică la deschiderea unui videoclip.</string>
+    <string name="debrid_format_server_results">Folosește pentru serverele media</string>
+    <string name="debrid_format_server_results_description">Afișează rezultatele de pe serverele media folosind aceste șabloane în locul detaliilor obișnuite.</string>
+    <string name="web_debrid_preset_detailed">Presetare detaliată</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Redă automat trailerele pe ecranele de detalii și după redare. Necesită o extensie de metadate care oferă fluxuri directe pentru trailere. Această versiune nu acceptă trailere YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Redă previzualizarea trailerului pentru conținutul selectat, când este disponibilă. Necesită o extensie de metadate care oferă fluxuri directe pentru trailere. Această versiune nu acceptă trailere YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Redă trailerul în interiorul fundalului extins, când este disponibil. Necesită o extensie de metadate care oferă fluxuri directe pentru trailere. Această versiune nu acceptă trailere YouTube.</string>
 </resources>

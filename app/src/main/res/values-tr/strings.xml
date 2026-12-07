@@ -3581,4 +3581,12 @@
     <string name="episodes_partial_watch_sync_pending">İzleme ilerlemesi bu cihazdan kaldırıldı. Eşitleme bekleniyor.</string>
     <string name="subtitle_no_subtitles_found">Altyazı bulunamadı</string>
     <string name="sub_show_only_preferred_languages_needs_language">Önce tercih edilen veya ikinci altyazı dilini seçin</string>
+    <string name="mpv_native_dolby_vision">Yerel Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Doğrudan donanım kod çözmeyi tercih eder ve Dolby Vision videoyu uyumlu bir TV’ye gönderir. Bir video açıldığında etkili olur.</string>
+    <string name="debrid_format_server_results">Medya sunucuları için kullan</string>
+    <string name="debrid_format_server_results_description">Medya sunucusu sonuçlarını olağan ayrıntıları yerine bu şablonlarla göster.</string>
+    <string name="web_debrid_preset_detailed">Ayrıntılı ön ayar</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Bir süre hareketsiz kalındığında detay ekranında fragmanları otomatik oynat. Doğrudan fragman akışları sağlayan bir meta veri eklentisi gerekir. Bu sürüm YouTube fragmanlarını desteklemez.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Mevcut olduğunda seçilen içerik için fragman önizlemesini oynatın. Doğrudan fragman akışları sağlayan bir meta veri eklentisi gerekir. Bu sürüm YouTube fragmanlarını desteklemez.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Mevcut Olduğunda fragmanı genişletilmiş arka plan içinde oynatın. Doğrudan fragman akışları sağlayan bir meta veri eklentisi gerekir. Bu sürüm YouTube fragmanlarını desteklemez.</string>
 </resources>

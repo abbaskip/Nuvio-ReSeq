@@ -3626,4 +3626,12 @@
     <string name="episodes_partial_watch_sync_pending">Priebeh sledovania bol z tohto zariadenia odstránený. Čaká sa na synchronizáciu.</string>
     <string name="subtitle_no_subtitles_found">Nenašli sa žiadne titulky</string>
     <string name="sub_show_only_preferred_languages_needs_language">Najprv vyberte preferovaný alebo druhý jazyk titulkov</string>
+    <string name="mpv_native_dolby_vision">Natívne Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Uprednostní priame hardvérové dekódovanie a odošle video Dolby Vision do kompatibilného televízora. Prejaví sa pri otvorení videa.</string>
+    <string name="debrid_format_server_results">Použiť pre mediálne servery</string>
+    <string name="debrid_format_server_results_description">Zobraziť výsledky z mediálnych serverov pomocou týchto šablón namiesto bežných podrobností.</string>
+    <string name="web_debrid_preset_detailed">Podrobná predvoľba</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Automaticky prehrať trailery na detailnej obrazovke po čase nečinnosti. Vyžaduje doplnok metadát, ktorý poskytuje priame prúdy upútaviek. Táto verzia nepodporuje upútavky z YouTube.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Prehrať trailer pre zameraný obsah, ak je dostupný. Vyžaduje doplnok metadát, ktorý poskytuje priame prúdy upútaviek. Táto verzia nepodporuje upútavky z YouTube.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Prehrať trailer v rozšírenom pozadí, ak je dostupný. Vyžaduje doplnok metadát, ktorý poskytuje priame prúdy upútaviek. Táto verzia nepodporuje upútavky z YouTube.</string>
 </resources>

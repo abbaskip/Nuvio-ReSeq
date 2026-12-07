@@ -3471,4 +3471,12 @@
     <string name="episodes_partial_watch_sync_pending">Η πρόοδος παρακολούθησης αφαιρέθηκε από αυτή τη συσκευή. Εκκρεμεί ο συγχρονισμός.</string>
     <string name="subtitle_no_subtitles_found">Δεν βρέθηκαν υπότιτλοι</string>
     <string name="sub_show_only_preferred_languages_needs_language">Επιλέξτε πρώτα την προτιμώμενη ή τη δεύτερη γλώσσα υποτίτλων</string>
+    <string name="mpv_native_dolby_vision">Εγγενές Dolby Vision (libmpv)</string>
+    <string name="mpv_native_dolby_vision_sub">Προτιμά την απευθείας αποκωδικοποίηση υλικού και στέλνει βίντεο Dolby Vision σε συμβατή τηλεόραση. Εφαρμόζεται κατά το άνοιγμα ενός βίντεο.</string>
+    <string name="debrid_format_server_results">Χρήση για διακομιστές πολυμέσων</string>
+    <string name="debrid_format_server_results_description">Εμφάνιση αποτελεσμάτων από διακομιστές πολυμέσων με αυτά τα πρότυπα αντί για τις συνήθεις λεπτομέρειες.</string>
+    <string name="web_debrid_preset_detailed">Αναλυτική προρύθμιση</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Αυτόματη αναπαραγωγή τρέιλερ στην οθόνη λεπτομερειών μετά από περίοδο αδράνειας. Απαιτείται πρόσθετο μεταδεδομένων που παρέχει απευθείας ροές τρέιλερ. Τα τρέιλερ του YouTube δεν υποστηρίζονται σε αυτή την έκδοση.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Αναπαραγωγή προεπισκόπησης τρέιλερ για εστιασμένο περιεχόμενο όταν είναι διαθέσιμο. Απαιτείται πρόσθετο μεταδεδομένων που παρέχει απευθείας ροές τρέιλερ. Τα τρέιλερ του YouTube δεν υποστηρίζονται σε αυτή την έκδοση.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Αναπαραγωγή τρέιλερ μέσα στην επεκταμένη backdrop όταν είναι διαθέσιμο. Απαιτείται πρόσθετο μεταδεδομένων που παρέχει απευθείας ροές τρέιλερ. Τα τρέιλερ του YouTube δεν υποστηρίζονται σε αυτή την έκδοση.</string>
 </resources>

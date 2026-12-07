@@ -3618,4 +3618,18 @@
     <string name="episodes_partial_watch_sync_pending">أُزيل تقدّم المشاهدة من هذا الجهاز. المزامنة معلّقة.</string>
     <string name="subtitle_no_subtitles_found">لم يتم العثور على ترجمات</string>
     <string name="sub_show_only_preferred_languages_needs_language">اختر أولاً لغة الترجمة المفضلة أو اللغة الثانوية</string>
+    <plurals name="ambient_mode_timeout_minutes">
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="player_report_loading_issue_prompt">
+        <item quantity="one">ما زال التحميل جاريًا بعد ثانية واحدة</item>
+        <item quantity="two">ما زال التحميل جاريًا بعد ثانيتين</item>
+        <item quantity="few">ما زال التحميل جاريًا بعد %1$d ثوانٍ</item>
+        <item quantity="many">ما زال التحميل جاريًا بعد %1$d ثانية</item>
+        <item quantity="other">ما زال التحميل جاريًا بعد %1$d ثانية</item>
+    </plurals>
 </resources>

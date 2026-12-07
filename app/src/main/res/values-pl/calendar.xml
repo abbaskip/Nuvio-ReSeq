@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Kolarstwo</string>
     <string name="sport_name_horse_racing">Wyścigi konne</string>
     <string name="sport_name_other">Więcej sportów</string>
+    <string name="calendar_premiere">Premiera</string>
+    <string name="calendar_remove_series">Usuń z kalendarza</string>
 </resources>

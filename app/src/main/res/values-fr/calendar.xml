@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Cyclisme</string>
     <string name="sport_name_horse_racing">Courses hippiques</string>
     <string name="sport_name_other">Autres sports</string>
+    <string name="calendar_premiere">Première</string>
+    <string name="calendar_remove_series">Retirer du calendrier</string>
 </resources>

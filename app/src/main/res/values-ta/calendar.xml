@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">சைக்கிள் பந்தயம்</string>
     <string name="sport_name_horse_racing">குதிரைப் பந்தயம்</string>
     <string name="sport_name_other">மற்ற விளையாட்டுகள்</string>
+    <string name="calendar_premiere">முதல் ஒளிபரப்பு</string>
+    <string name="calendar_remove_series">நாட்காட்டியிலிருந்து அகற்று</string>
 </resources>

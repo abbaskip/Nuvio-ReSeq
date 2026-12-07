@@ -60,6 +60,13 @@ class CalendarPreferencesTest {
             assertEquals(defaults, reopened.selection(72).first())
             stores.get(71, "calendar_display").edit { it[stringPreferencesKey("view")] = "UNKNOWN" }
             assertEquals(saved.copy(mode = CalendarMode.DAY), reopened.selection(71).first())
+            val episode = CalendarItem("episode", "series/one", "Series", 1L, CalendarKind.EPISODE,
+                contentId = "one", seriesAliases = setOf("tt123", "tmdb:123"), season = 2, episode = 1)
+            reopened.removeSeries(71, episode)
+            val hidden = withTimeout(5000) { CalendarPreferences(stores).selection(71).first { "one" in it.hiddenSeries } }.hiddenSeries
+            org.junit.Assert.assertTrue(episode.copy(contentId = "other", seriesAliases = setOf("tt123")).hiddenFromCalendar(hidden))
+            org.junit.Assert.assertFalse(episode.copy(kind = CalendarKind.CINEMA).hiddenFromCalendar(hidden))
+            org.junit.Assert.assertFalse(episode.hiddenFromCalendar(reopened.selection(72).first().hiddenSeries))
 
         } finally {
             stores.clearProfile(71)

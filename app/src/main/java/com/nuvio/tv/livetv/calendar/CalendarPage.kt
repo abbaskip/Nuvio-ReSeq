@@ -26,6 +26,8 @@ internal data class CalendarItem(
     val season: Int? = null,
     val episode: Int? = null,
     val airedDate: String? = null,
+    val airedTvdbId: Long? = null,
+    val seriesAliases: Set<String> = emptySet(),
     val followedTeam: String? = null,
     val artwork: String? = null,
     @com.squareup.moshi.Json(ignore = true) val fixture: com.nuvio.tv.livetv.sports.SportsEvent? = null,
@@ -37,6 +39,12 @@ internal data class CalendarItem(
     @com.squareup.moshi.Json(ignore = true) val guideSides: List<com.nuvio.tv.livetv.sports.Side> = emptyList()
 )
 
+internal val CalendarItem.isPremiere: Boolean
+    get() = kind == CalendarKind.EPISODE && (season ?: 0) > 0 && episode == 1
+
+internal fun CalendarItem.hiddenFromCalendar(hidden: Set<String>): Boolean =
+    kind == CalendarKind.EPISODE && (contentId in hidden || seriesAliases.any(hidden::contains))
+
 internal data class CalendarTitle(
     val id: String, val title: String, val movie: Boolean, val imdb: String?, val tmdb: Int?,
     val lastActivity: Long, val trakt: Int? = null
@@ -46,7 +54,7 @@ internal data class CalendarTitle(
 
 @JsonClass(generateAdapter = true)
 internal data class CalendarPage(
-    val version: Int = 3,
+    val version: Int = 4,
     val region: String,
     val zone: String,
     val weekStart: Long = 0,

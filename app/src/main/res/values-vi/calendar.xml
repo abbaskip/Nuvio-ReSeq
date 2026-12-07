@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Đua xe đạp</string>
     <string name="sport_name_horse_racing">Đua ngựa</string>
     <string name="sport_name_other">Các môn khác</string>
+    <string name="calendar_premiere">Công chiếu</string>
+    <string name="calendar_remove_series">Xóa khỏi lịch</string>
 </resources>

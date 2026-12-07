@@ -2414,4 +2414,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">Trailer autmatisch nach Inaktivität auf dem Detailbildschirm abspielen. Erfordert ein Metadaten-Add-on, das direkte Trailer-Streams liefert. YouTube-Trailer werden in dieser Version nicht unterstützt.</string>
     <string name="layout_autoplay_trailer_sub_direct_only">Trailer-Vorschau für fokussierte Inhalte abspielen, sofern verfügbar. Erfordert ein Metadaten-Add-on, das direkte Trailer-Streams liefert. YouTube-Trailer werden in dieser Version nicht unterstützt.</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Trailer in erweitertem Hintergrund abspielen, sofern verfügbar. Erfordert ein Metadaten-Add-on, das direkte Trailer-Streams liefert. YouTube-Trailer werden in dieser Version nicht unterstützt.</string>
+    <string name="audio_prefer_ddp_atmos">DD+ Atmos gegenüber TrueHD bevorzugen</string>
+    <string name="audio_prefer_ddp_atmos_sub">Wird für die Wiedergabe TrueHD ausgewählt, wird eine verfügbare Dolby-Digital-Plus-Atmos-Tonspur in derselben Sprache verwendet.</string>
 </resources>

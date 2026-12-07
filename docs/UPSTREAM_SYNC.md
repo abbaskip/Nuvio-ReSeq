@@ -1,5 +1,13 @@
 # Recurring upstream sync
 
+## Calendar decisions (7 December 2026)
+
+TV and mobile share Calendar series membership across Trakt, Simkl, MDBList and Nuvio Sync. Use series in the selected Library plus series with an actual episode watch in the last 60 days. A partial playback, old Continue Watching card or undated history entry cannot qualify a series by itself. Resolve the Library and progress source independently.
+
+Long-press **Remove from Calendar** on an episode to hide its series in that profile's Calendar only. Preserve the Library, Continue Watching, history, rewatches, TVDB order, sports and film listings. Mark series and season premieres of followed shows. In Continue Watching, offer a premiere only if it is the actual next episode in the user's order or the first episode of an unstarted Library series. Use the existing airing feed. The maintainer declined add-on episode schedules and the extra Calendar/premiere toggles.
+
+Keep MPV's Auto safe default. The finished Dolby Vision and DD+ Atmos work added settings preferences. There is no outstanding decoder qualification for this decision. Keep the sign-in diagnostics and support report ID records undecided.
+
 ## Standing rule for upstream decisions (30 November 2026)
 
 Compare every upstream commit absent from ReSeq with the current implementation, including merge resolutions. Apply this rule to all older records on their first review under this policy, including the 17 decisions of 16 November. The previous decisions remain historical evidence. A decision under this policy must identify the ReSeq files reviewed, including implementations with different paths. Keep integrated, equivalent and replaced records settled. Reopen held, declined or awaiting-me records only when their recorded ReSeq paths change. A legacy hold without recorded paths needs a first comparison. Preserve raw replacement holds and the release ancestry checks.

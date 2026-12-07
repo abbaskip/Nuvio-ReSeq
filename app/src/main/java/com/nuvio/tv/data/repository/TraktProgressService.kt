@@ -650,9 +650,10 @@ class TraktProgressService @Inject constructor(
      */
     fun getShowIdSiblings(): Map<String, Set<String>> = showIdSiblingsMap
 
-    fun cachedWatchedShowIds(profileId: Int): Set<String> {
+    fun cachedWatchedShowIds(profileId: Int, watchedDuring: LongRange?): Set<String> {
         if (confirmedHistoryProfile != profileId || profileManager.activeProfileId.value != profileId) return emptySet()
-        return histories.value.values.filter { it.watched.isNotEmpty() }.flatMapTo(mutableSetOf()) { it.aliases }
+        return histories.value.values.filter { history -> history.watched.isNotEmpty() &&
+            (watchedDuring == null || history.watched.values.any { it in watchedDuring }) }.flatMapTo(mutableSetOf()) { it.aliases }
     }
 
     fun observeEpisodeProgress(contentId: String): Flow<Map<Pair<Int, Int>, WatchProgress>> {

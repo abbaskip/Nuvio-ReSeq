@@ -3370,4 +3370,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">在详情和播放后画面自动播放预告片.需要可提供预告片直连流的元数据插件。此版本不支持 YouTube 预告片。</string>
     <string name="layout_autoplay_trailer_sub_direct_only">在可用时为焦点内容播放预告片预览。需要可提供预告片直连流的元数据插件。此版本不支持 YouTube 预告片。</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">在可用时在展开的背景图中播放预告片。需要可提供预告片直连流的元数据插件。此版本不支持 YouTube 预告片。</string>
+    <string name="audio_prefer_ddp_atmos">优先使用 DD+ Atmos 而非 TrueHD</string>
+    <string name="audio_prefer_ddp_atmos_sub">播放时若选中了 TrueHD，且有相同语言的 Dolby Digital Plus Atmos 音轨，则使用该音轨。</string>
 </resources>

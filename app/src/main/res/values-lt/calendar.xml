@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Dviračių sportas</string>
     <string name="sport_name_horse_racing">Žirgų lenktynės</string>
     <string name="sport_name_other">Kitos sporto šakos</string>
+    <string name="calendar_premiere">Premjera</string>
+    <string name="calendar_remove_series">Pašalinti iš kalendoriaus</string>
 </resources>

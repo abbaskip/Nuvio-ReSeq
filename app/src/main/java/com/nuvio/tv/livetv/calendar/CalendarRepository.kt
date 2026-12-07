@@ -80,18 +80,19 @@ internal class CalendarRepository @Inject constructor(
         val watchedIds = LinkedHashMap<String, String>()
         val artwork = mutableMapOf<String, String>()
         fun add(id: String) {
-            if (id.isNotBlank() && id !in history.hiddenByProvider && !tracker.isDroppedShow(id)) watchedIds[id] = id
+            if (id.isNotBlank()) watchedIds[id] = id
         }
+        val now = System.currentTimeMillis()
+        val watchedDuring = (now - 60L * 24 * 60 * 60 * 1000)..now
         if (source == WatchProgressSource.NUVIO_SYNC) {
             watched.get().observeAllItems(profile).first().forEach { item ->
-                if (item.season != null && item.episode != null) add(item.contentId)
+                if (item.season != null && item.episode != null && item.watchedAt in watchedDuring) add(item.contentId)
             }
-        } else tracker.cachedWatchedShowIds(profile).forEach(::add)
+        } else tracker.cachedWatchedShowIds(profile, watchedDuring).forEach(::add)
         history.completed.forEach { (id, episodes) ->
-            if (episodes.values.any { it.season != null && it.episode != null }) add(id)
+            if (episodes.values.any { it.season != null && it.episode != null && it.at in watchedDuring }) add(id)
         }
         history.members.forEach { (id, member) ->
-            if (member.progress?.season != null || member.inProgress?.season != null || (member.nextUp?.lastWatched ?: 0) > 0) add(id)
             (member.nextUp?.backdrop ?: member.inProgress?.backdrop ?: member.progress?.backdrop ?:
                 member.nextUp?.poster ?: member.inProgress?.poster ?: member.progress?.poster)?.let { artwork[id] = it }
         }
@@ -106,12 +107,9 @@ internal class CalendarRepository @Inject constructor(
                 (entry.background ?: entry.landscapePoster ?: entry.poster)?.let { artwork[entry.id] = it }
                 movies += CalendarTitle(entry.id, entry.name.take(240), true, imdb, tmdb, entry.listedAt,
                     entry.traktId ?: entry.id.takeIf { it.startsWith("trakt:") }?.substringAfter(':')?.toIntOrNull())
-            } else {
-                // Library metadata can connect an already watched title to another provider ID.
-                // A library entry by itself is never episode watch history.
-                val aliases = listOfNotNull(entry.id, imdb, tmdb?.let { "tmdb:" + it }, entry.traktId?.let { "trakt:" + it },
-                    entry.simklId?.let { "simkl:" + it })
-                if (aliases.any(watchedIds::containsKey) && aliases.none { it in history.hiddenByProvider || tracker.isDroppedShow(it) }) {
+            } else if (entry.type.equals("series", true) || entry.type.equals("tv", true)) {
+                val aliases = entry.seriesAliases()
+                if (entry.isSavedCalendarSeries() || aliases.any(watchedIds::containsKey)) {
                     (entry.background ?: entry.landscapePoster ?: entry.poster ?: aliases.firstNotNullOfOrNull(artwork::get))
                         ?.let { artwork[entry.id] = it }
                     aliases.forEach { watchedIds[it] = entry.id }

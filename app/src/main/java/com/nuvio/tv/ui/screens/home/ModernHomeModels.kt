@@ -329,7 +329,8 @@ internal fun buildContinueWatchingItem(
             )
         }
         is ContinueWatchingItem.NextUp -> {
-            if (item.info.isReleaseAlert) {
+            if (item.info.isPremiere) context.getString(R.string.calendar_premiere)
+            else if (item.info.isReleaseAlert) {
                 if (item.info.isNewSeasonRelease) {
                     context.getString(R.string.cw_new_season)
                 } else {

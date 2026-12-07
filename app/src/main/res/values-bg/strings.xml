@@ -3545,4 +3545,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">Автоматично възпроизвеждане на трейлъри на екраните с подробности и след възпроизвеждане. Изисква добавка за метаданни, която предоставя директни потоци за трейлъри. Тази версия не поддържа трейлъри от YouTube.</string>
     <string name="layout_autoplay_trailer_sub_direct_only">Пуснете предварителен преглед на трейлъра за фокусирано съдържание, когато е наличен. Изисква добавка за метаданни, която предоставя директни потоци за трейлъри. Тази версия не поддържа трейлъри от YouTube.</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Пусни трейлъра в разгънат фон, когато е наличен. Изисква добавка за метаданни, която предоставя директни потоци за трейлъри. Тази версия не поддържа трейлъри от YouTube.</string>
+    <string name="audio_prefer_ddp_atmos">Предпочитане на DD+ Atmos пред TrueHD</string>
+    <string name="audio_prefer_ddp_atmos_sub">Когато е избран TrueHD, се използва писта Dolby Digital Plus Atmos на същия език, ако е налична.</string>
 </resources>

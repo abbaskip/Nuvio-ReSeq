@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">自転車競技</string>
     <string name="sport_name_horse_racing">競馬</string>
     <string name="sport_name_other">その他のスポーツ</string>
+    <string name="calendar_premiere">初回放送</string>
+    <string name="calendar_remove_series">カレンダーから削除</string>
 </resources>

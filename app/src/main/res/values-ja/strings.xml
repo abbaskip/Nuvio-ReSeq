@@ -3571,4 +3571,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">詳細画面で一定時間操作がない場合に自動で予告編を再生.予告編の直接ストリームを提供するメタデータアドオンが必要です。このバージョンでは YouTube の予告編に対応していません。</string>
     <string name="layout_autoplay_trailer_sub_direct_only">利用可能な場合、フォーカス中のコンテンツの予告編プレビューを再生.予告編の直接ストリームを提供するメタデータアドオンが必要です。このバージョンでは YouTube の予告編に対応していません。</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">利用可能な場合、拡大バックドロップ内で予告編を再生.予告編の直接ストリームを提供するメタデータアドオンが必要です。このバージョンでは YouTube の予告編に対応していません。</string>
+    <string name="audio_prefer_ddp_atmos">TrueHD より DD+ Atmos を優先</string>
+    <string name="audio_prefer_ddp_atmos_sub">再生時に TrueHD が選択された場合、同じ言語の Dolby Digital Plus Atmos 音声トラックがあれば使用します。</string>
 </resources>

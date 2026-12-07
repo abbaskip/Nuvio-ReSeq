@@ -98,11 +98,14 @@ class SimklTrackingProgressProvider @Inject constructor(
         return syncRepository.projection.value.watchedShowEpisodes
     }
 
-    override suspend fun cachedWatchedShowIds(profileId: Int): Set<String> {
+    override suspend fun cachedWatchedShowIds(profileId: Int, watchedDuring: LongRange?): Set<String> {
         syncRepository.ensureLoaded()
         val state = syncRepository.state.value
         if (state.profileId != profileId) return emptySet()
-        return state.snapshot.entries.asSequence().filter { !it.isMovieEntry() && it.status != SimklListStatus.DROPPED &&
+        return state.snapshot.entries.asSequence().filter { entry ->
+            watchedDuring == null || (parseSimklUtcEpochMs(entry.lastWatchedAt) ?: 0L) in watchedDuring ||
+                entry.seasons.any { season -> season.episodes.any { (parseSimklUtcEpochMs(it.watchedAt) ?: 0L) in watchedDuring } }
+        }.filter { !it.isMovieEntry() &&
             (it.watchedEpisodesCount > 0 || !it.lastWatched.isNullOrBlank() || it.seasons.any { season -> season.episodes.isNotEmpty() }) }
             .mapNotNull { it.media }.flatMap { it.simklTrackingContentIds().asSequence() }.toSet()
     }

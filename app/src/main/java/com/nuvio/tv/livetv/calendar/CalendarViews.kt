@@ -75,8 +75,9 @@ internal fun CalendarPill(label: String, selected: Boolean? = null, modifier: Mo
 }
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 private fun Tile(modifier: Modifier, marked: Boolean = false, selected: Boolean = false, onFocus: () -> Unit = {},
-    onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
+    onLongClick: (() -> Unit)? = null, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(8.dp)
     val theme = NuvioTheme.colors
@@ -88,7 +89,9 @@ private fun Tile(modifier: Modifier, marked: Boolean = false, selected: Boolean 
             else -> Color.Transparent
         }, shape)
         .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
-        .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClick), content = content)
+        .combinedClickable(remember { MutableInteractionSource() }, indication = null,
+            onLongClickLabel = if (onLongClick != null) stringResource(R.string.calendar_remove_series) else null,
+            onLongClick = onLongClick, onClick = onClick), content = content)
 }
 
 @Composable
@@ -116,7 +119,7 @@ private fun GameArt(row: CalendarItem, clock: (Long) -> String, modifier: Modifi
 }
 
 @Composable
-private fun EntryCard(row: CalendarItem, clock: (Long) -> String, modifier: Modifier, onOpen: (CalendarItem) -> Unit) {
+private fun EntryCard(row: CalendarItem, clock: (Long) -> String, modifier: Modifier, onOpen: (CalendarItem) -> Unit, onOptions: (CalendarItem) -> Unit) {
     val event = row.fixture
     val detail = if (row.kind == CalendarKind.SPORT) {
         val channel = when {
@@ -128,7 +131,8 @@ private fun EntryCard(row: CalendarItem, clock: (Long) -> String, modifier: Modi
     } else row.detail
     val sides = row.guideSides.ifEmpty { if (event == null) emptyList() else SportsCatalog.league(event.leagueId)?.let { event.ordered(it.sport) } ?: event.sides }
     val star = row.followedTeam != null
-    Tile(modifier.semantics { contentDescription = row.title }, marked = star, onClick = { onOpen(row) }) {
+    Tile(modifier.semantics { contentDescription = row.title }, marked = star,
+        onLongClick = if (row.kind == CalendarKind.EPISODE) ({ onOptions(row) }) else null, onClick = { onOpen(row) }) {
         if (sides.size == 2) {
             Column(Modifier.fillMaxSize().background(SportsLook.Card)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -157,6 +161,9 @@ private fun EntryCard(row: CalendarItem, clock: (Long) -> String, modifier: Modi
                 LeagueMark(SportsCatalog.league(event.leagueId), 42.dp)
             }
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .87f)))))
+            if (row.isPremiere) Box(Modifier.align(Alignment.TopEnd).padding(5.dp)) {
+                SportsBadge(stringResource(R.string.calendar_premiere), SportsLook.Card, Color.White)
+            }
             row.time?.let { Box(Modifier.align(Alignment.TopStart).padding(5.dp)) { SportsBadge(clock(it), Color.Black.copy(alpha = .8f), Color.White) } }
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(7.dp)) {
                 LiveText((if (star) "★ " else "") + row.title, size = 15.sp, maxLines = 2, color = Color.White, weight = FontWeight.Bold, shadow = true)
@@ -178,16 +185,16 @@ private fun kindLabel(kind: CalendarKind) = when (kind) {
 }
 
 @Composable
-internal fun DayCards(rows: List<CalendarItem>, clock: (Long) -> String, onOpen: (CalendarItem) -> Unit) {
+internal fun DayCards(rows: List<CalendarItem>, clock: (Long) -> String, onOpen: (CalendarItem) -> Unit, onOptions: (CalendarItem) -> Unit) {
     LazyVerticalGrid(GridCells.Fixed(4), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
-        items(rows, key = { it.key }) { row -> EntryCard(row, clock, Modifier.fillMaxWidth().height(112.dp), onOpen) }
+        items(rows, key = { it.key }) { row -> EntryCard(row, clock, Modifier.fillMaxWidth().height(112.dp), onOpen, onOptions) }
     }
 }
 
 @Composable
 internal fun WeekView(window: CalendarWindow, selected: Long, grouped: Map<Long, List<CalendarItem>>, locale: Locale,
-    focus: Modifier, clock: (Long) -> String, select: (Long) -> Unit, openDay: (Long) -> Unit, onOpen: (CalendarItem) -> Unit) {
+    focus: Modifier, clock: (Long) -> String, select: (Long) -> Unit, openDay: (Long) -> Unit, onOpen: (CalendarItem) -> Unit, onOptions: (CalendarItem) -> Unit) {
     val formatter = remember(locale) { DateTimeFormatter.ofPattern("EEE d", locale) }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         for (day in window.first..window.last) key(day) {
@@ -198,7 +205,7 @@ internal fun WeekView(window: CalendarWindow, selected: Long, grouped: Map<Long,
                 }
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     items(grouped[day].orEmpty(), key = { it.key }) { row ->
-                        EntryCard(row, clock, Modifier.fillMaxWidth().height(94.dp), onOpen)
+                        EntryCard(row, clock, Modifier.fillMaxWidth().height(94.dp), onOpen, onOptions)
                     }
                 }
             }
@@ -209,7 +216,7 @@ internal fun WeekView(window: CalendarWindow, selected: Long, grouped: Map<Long,
 @Composable
 internal fun MonthView(month: CalendarWindow, selected: Long, today: Long, grouped: Map<Long, List<CalendarItem>>, selectedRows: List<CalendarItem>,
     locale: Locale, focus: Modifier, clock: (Long) -> String, select: (Long) -> Unit, openDay: (Long) -> Unit,
-    onOpen: (CalendarItem) -> Unit) {
+    onOpen: (CalendarItem) -> Unit, onOptions: (CalendarItem) -> Unit) {
     val first = CalendarWindow.week(LocalDate.ofEpochDay(month.first), locale).first
     val weeks = ((month.last - first) / 7 + 1).toInt()
     val dayName = remember(locale) { DateTimeFormatter.ofPattern("EEE", locale) }
@@ -217,7 +224,7 @@ internal fun MonthView(month: CalendarWindow, selected: Long, today: Long, group
         BoxWithConstraints(Modifier.fillMaxWidth().height(91.dp)) {
             val width = (maxWidth - 28.dp) / 5
             LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                items(selectedRows, key = { it.key }) { row -> EntryCard(row, clock, Modifier.width(width).fillMaxHeight(), onOpen) }
+                items(selectedRows, key = { it.key }) { row -> EntryCard(row, clock, Modifier.width(width).fillMaxHeight(), onOpen, onOptions) }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

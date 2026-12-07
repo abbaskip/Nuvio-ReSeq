@@ -14,6 +14,15 @@ class CalendarPageCacheTest {
     private val page = CalendarPage(region = "AU", zone = "Australia/Sydney", checkedAt = 10,
         items = listOf(CalendarItem("series/1", "series", "Example", 20_000, CalendarKind.EPISODE)))
 
+    @Test fun upgradeDiscardsLegacyHistoryEpisodesButKeepsTheFilmCache() {
+        val cache = CalendarPageCache(temp.newFolder())
+        val movie = page.items.single().copy(key = "movie/1", kind = CalendarKind.CINEMA)
+        cache.write(1, page.copy(version = 3, inputSignature = "legacy", items = page.items + movie))
+        val restored = cache.read(1, page.region, page.zone)!!
+        assertEquals(listOf(movie), restored.items)
+        assertNull(restored.inputSignature)
+    }
+
     private fun pageFor(profile: Int) = page.copy(generation = CalendarPageCache.generation(profile))
 
     @Test fun independentProfilesAndRegionsWithAtomicLastGoodReplacement() {

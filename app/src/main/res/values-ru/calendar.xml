@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Велоспорт</string>
     <string name="sport_name_horse_racing">Скачки</string>
     <string name="sport_name_other">Другие виды спорта</string>
+    <string name="calendar_premiere">Премьера</string>
+    <string name="calendar_remove_series">Убрать из календаря</string>
 </resources>

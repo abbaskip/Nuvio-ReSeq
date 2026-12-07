@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Kolesarstvo</string>
     <string name="sport_name_horse_racing">Konjske dirke</string>
     <string name="sport_name_other">Drugi športi</string>
+    <string name="calendar_premiere">Premiera</string>
+    <string name="calendar_remove_series">Odstrani iz koledarja</string>
 </resources>

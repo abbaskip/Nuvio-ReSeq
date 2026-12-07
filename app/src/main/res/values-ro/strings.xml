@@ -3453,4 +3453,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">Redă automat trailerele pe ecranele de detalii și după redare. Necesită o extensie de metadate care oferă fluxuri directe pentru trailere. Această versiune nu acceptă trailere YouTube.</string>
     <string name="layout_autoplay_trailer_sub_direct_only">Redă previzualizarea trailerului pentru conținutul selectat, când este disponibilă. Necesită o extensie de metadate care oferă fluxuri directe pentru trailere. Această versiune nu acceptă trailere YouTube.</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Redă trailerul în interiorul fundalului extins, când este disponibil. Necesită o extensie de metadate care oferă fluxuri directe pentru trailere. Această versiune nu acceptă trailere YouTube.</string>
+    <string name="audio_prefer_ddp_atmos">Preferă DD+ Atmos în loc de TrueHD</string>
+    <string name="audio_prefer_ddp_atmos_sub">Dacă pentru redare este selectat TrueHD, se folosește o pistă Dolby Digital Plus Atmos în aceeași limbă, dacă este disponibilă.</string>
 </resources>

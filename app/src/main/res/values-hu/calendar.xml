@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Kerékpározás</string>
     <string name="sport_name_horse_racing">Lóverseny</string>
     <string name="sport_name_other">További sportok</string>
+    <string name="calendar_premiere">Premier</string>
+    <string name="calendar_remove_series">Eltávolítás a naptárból</string>
 </resources>

@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">साइकिलिंग</string>
     <string name="sport_name_horse_racing">घुड़दौड़</string>
     <string name="sport_name_other">अन्य खेल</string>
+    <string name="calendar_premiere">प्रीमियर</string>
+    <string name="calendar_remove_series">कैलेंडर से हटाएँ</string>
 </resources>

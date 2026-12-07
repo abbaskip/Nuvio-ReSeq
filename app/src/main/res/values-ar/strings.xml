@@ -3642,4 +3642,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">تشغيل الإعلانات تلقائيًا في شاشتي التفاصيل وما بعد التشغيل. يتطلب ذلك إضافة بيانات وصفية توفر روابط مباشرة للمقاطع الدعائية. لا يدعم هذا الإصدار مقاطع YouTube الدعائية.</string>
     <string name="layout_autoplay_trailer_sub_direct_only">تشغيل الإعلان تلقائيًا للمحتوى المُركَّز عليه عند توفره. يتطلب ذلك إضافة بيانات وصفية توفر روابط مباشرة للمقاطع الدعائية. لا يدعم هذا الإصدار مقاطع YouTube الدعائية.</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">تشغيل الإعلان داخل البطاقة الممتدة عند توفره. يتطلب ذلك إضافة بيانات وصفية توفر روابط مباشرة للمقاطع الدعائية. لا يدعم هذا الإصدار مقاطع YouTube الدعائية.</string>
+    <string name="audio_prefer_ddp_atmos">تفضيل DD+ Atmos على TrueHD</string>
+    <string name="audio_prefer_ddp_atmos_sub">عند اختيار TrueHD للتشغيل، يُستخدم مسار Dolby Digital Plus Atmos باللغة نفسها إذا كان متاحًا.</string>
 </resources>

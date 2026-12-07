@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Cykling</string>
     <string name="sport_name_horse_racing">Hästkapplöpning</string>
     <string name="sport_name_other">Fler sporter</string>
+    <string name="calendar_premiere">Premiär</string>
+    <string name="calendar_remove_series">Ta bort från kalendern</string>
 </resources>

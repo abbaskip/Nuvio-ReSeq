@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Sykling</string>
     <string name="sport_name_horse_racing">Hesteveddeløp</string>
     <string name="sport_name_other">Flere idretter</string>
+    <string name="calendar_premiere">Premiere</string>
+    <string name="calendar_remove_series">Fjern fra kalenderen</string>
 </resources>

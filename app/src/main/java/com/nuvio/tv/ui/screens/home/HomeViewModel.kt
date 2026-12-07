@@ -106,7 +106,8 @@ class HomeViewModel @Inject constructor(
     internal val tvdbOrderStore: com.nuvio.tv.data.tvdb.TvdbOrderStore? = null,
     internal val tvMixStore: com.nuvio.tv.data.local.TvMixStore? = null,
     internal val watchedHistory: com.nuvio.tv.data.local.WatchedItemsPreferences? = null,
-    private val progressRefresh: com.nuvio.tv.core.tracking.TrackingProgressRefreshCoordinator? = null
+    private val progressRefresh: com.nuvio.tv.core.tracking.TrackingProgressRefreshCoordinator? = null,
+    private val premiereFeed: HomePremiereFeed? = null
 ) : ViewModel() {
     companion object {
         internal const val TAG = "HomeViewModel"
@@ -142,7 +143,10 @@ class HomeViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
     internal val shuffleHomeRefresh = MutableStateFlow(HomeShuffleRefresh())
-    val uiState: StateFlow<HomeUiState> by lazy { createShuffleHomeState() }
+    val uiState: StateFlow<HomeUiState> by lazy {
+        val base = createShuffleHomeState()
+        premiereFeed?.let { withPremiereCards(base, it) } ?: base
+    }
 
     fun setHomeContentActive(active: Boolean) {
         if (homeContentActive.compareAndSet(!active, active) && active) {

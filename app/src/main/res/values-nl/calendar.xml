@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Wielrennen</string>
     <string name="sport_name_horse_racing">Paardenrennen</string>
     <string name="sport_name_other">Meer sporten</string>
+    <string name="calendar_premiere">Première</string>
+    <string name="calendar_remove_series">Uit agenda verwijderen</string>
 </resources>

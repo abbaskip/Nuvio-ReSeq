@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Radsport</string>
     <string name="sport_name_horse_racing">Pferderennen</string>
     <string name="sport_name_other">Weitere Sportarten</string>
+    <string name="calendar_premiere">Premiere</string>
+    <string name="calendar_remove_series">Aus dem Kalender entfernen</string>
 </resources>

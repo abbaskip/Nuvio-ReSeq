@@ -3611,4 +3611,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">Tự động phát trailer trên màn hình chi tiết sau một khoảng thời gian không hoạt động. Cần tiện ích siêu dữ liệu cung cấp luồng trailer trực tiếp. Phiên bản này không hỗ trợ trailer YouTube.</string>
     <string name="layout_autoplay_trailer_sub_direct_only">Phát bản xem trước trailer cho nội dung đang chọn khi có sẵn. Cần tiện ích siêu dữ liệu cung cấp luồng trailer trực tiếp. Phiên bản này không hỗ trợ trailer YouTube.</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Phát trailer bên trong phông nền mở rộng khi có sẵn. Cần tiện ích siêu dữ liệu cung cấp luồng trailer trực tiếp. Phiên bản này không hỗ trợ trailer YouTube.</string>
+    <string name="audio_prefer_ddp_atmos">Ưu tiên DD+ Atmos hơn TrueHD</string>
+    <string name="audio_prefer_ddp_atmos_sub">Khi TrueHD được chọn để phát, sử dụng rãnh âm thanh Dolby Digital Plus Atmos cùng ngôn ngữ nếu có.</string>
 </resources>

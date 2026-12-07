@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Balap sepeda</string>
     <string name="sport_name_horse_racing">Pacuan kuda</string>
     <string name="sport_name_other">Olahraga lainnya</string>
+    <string name="calendar_premiere">Penayangan perdana</string>
+    <string name="calendar_remove_series">Hapus dari kalender</string>
 </resources>

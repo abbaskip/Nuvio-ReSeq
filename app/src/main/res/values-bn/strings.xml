@@ -3358,4 +3358,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">ডিটেইল এবং পোস্ট-প্লে স্ক্রিনে স্বয়ংক্রিয়ভাবে ট্রেইলার প্লে করুন. সরাসরি ট্রেলার স্ট্রিম সরবরাহ করে এমন একটি মেটাডেটা অ্যাড-অন প্রয়োজন। এই সংস্করণে YouTube ট্রেলার সমর্থিত নয়।</string>
     <string name="layout_autoplay_trailer_sub_direct_only">ফোকাস করা কন্টেন্টের জন্য ট্রেইলার প্রিভিউ অ্যাভেইলেবল থাকলে প্লে করুন। সরাসরি ট্রেলার স্ট্রিম সরবরাহ করে এমন একটি মেটাডেটা অ্যাড-অন প্রয়োজন। এই সংস্করণে YouTube ট্রেলার সমর্থিত নয়।</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">অ্যাভেইলেবল থাকলে এক্সপ্যান্ডেড ব্যাকড্রপের ভেতরে ট্রেইলার প্লে করুন। সরাসরি ট্রেলার স্ট্রিম সরবরাহ করে এমন একটি মেটাডেটা অ্যাড-অন প্রয়োজন। এই সংস্করণে YouTube ট্রেলার সমর্থিত নয়।</string>
+    <string name="audio_prefer_ddp_atmos">TrueHD-এর চেয়ে DD+ Atmos-কে অগ্রাধিকার দিন</string>
+    <string name="audio_prefer_ddp_atmos_sub">প্লেব্যাকে TrueHD নির্বাচিত হলে একই ভাষায় Dolby Digital Plus Atmos ট্র্যাক পাওয়া গেলে সেটি ব্যবহার করুন।</string>
 </resources>

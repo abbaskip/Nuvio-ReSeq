@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Ciclismo</string>
     <string name="sport_name_horse_racing">Carreras de caballos</string>
     <string name="sport_name_other">Más deportes</string>
+    <string name="calendar_premiere">Estreno</string>
+    <string name="calendar_remove_series">Quitar del calendario</string>
 </resources>

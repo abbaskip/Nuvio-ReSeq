@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Велоспорт</string>
     <string name="sport_name_horse_racing">Кінні перегони</string>
     <string name="sport_name_other">Інші види спорту</string>
+    <string name="calendar_premiere">Прем’єра</string>
+    <string name="calendar_remove_series">Прибрати з календаря</string>
 </resources>

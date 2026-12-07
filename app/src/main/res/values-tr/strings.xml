@@ -3589,4 +3589,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">Bir süre hareketsiz kalındığında detay ekranında fragmanları otomatik oynat. Doğrudan fragman akışları sağlayan bir meta veri eklentisi gerekir. Bu sürüm YouTube fragmanlarını desteklemez.</string>
     <string name="layout_autoplay_trailer_sub_direct_only">Mevcut olduğunda seçilen içerik için fragman önizlemesini oynatın. Doğrudan fragman akışları sağlayan bir meta veri eklentisi gerekir. Bu sürüm YouTube fragmanlarını desteklemez.</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Mevcut Olduğunda fragmanı genişletilmiş arka plan içinde oynatın. Doğrudan fragman akışları sağlayan bir meta veri eklentisi gerekir. Bu sürüm YouTube fragmanlarını desteklemez.</string>
+    <string name="audio_prefer_ddp_atmos">TrueHD yerine DD+ Atmos tercih et</string>
+    <string name="audio_prefer_ddp_atmos_sub">Oynatma için TrueHD seçildiğinde, aynı dilde bir Dolby Digital Plus Atmos ses parçası varsa onu kullanır.</string>
 </resources>

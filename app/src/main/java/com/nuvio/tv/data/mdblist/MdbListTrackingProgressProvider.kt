@@ -122,9 +122,15 @@ class MdbListTrackingProgressProvider @Inject constructor(
         return currentProjection().showIdSiblings
     }
 
-    override suspend fun cachedWatchedShowIds(profileId: Int): Set<String> {
+    override suspend fun cachedWatchedShowIds(profileId: Int, watchedDuring: LongRange?): Set<String> {
         sync.ensureLoaded()
-        return if (auth.state.value.scope.profileId == profileId) currentProjection().watchedShowEpisodes.keys else emptySet()
+        if (auth.state.value.scope.profileId != profileId) return emptySet()
+        val snapshot = currentProjection()
+        if (watchedDuring == null) return snapshot.watchedShowEpisodes.keys
+        return snapshot.watchedItems.asSequence()
+            .filter { it.season != null && it.episode != null && it.watchedAt in watchedDuring }
+            .flatMap { (snapshot.showIdSiblings[it.contentId].orEmpty() + it.contentId).asSequence() }
+            .toSet()
     }
 
     override fun isWatchedByVideoId(videoId: String, episode: Int): Boolean? {

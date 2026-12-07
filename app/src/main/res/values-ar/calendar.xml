@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">ركوب الدراجات</string>
     <string name="sport_name_horse_racing">سباق الخيل</string>
     <string name="sport_name_other">رياضات أخرى</string>
+    <string name="calendar_premiere">عرض أول</string>
+    <string name="calendar_remove_series">إزالة من التقويم</string>
 </resources>

@@ -21,11 +21,13 @@ internal class CalendarPageCache(private val directory: File) {
         if (file.length() !in 1..MAX_BYTES) return null
         return try {
             file.source().buffer().use { input ->
-                adapter.fromJson(input)?.takeIf { it.version in 2..3 && it.weekStart == weekStart && it.days == days &&
+                adapter.fromJson(input)?.takeIf { it.version in 2..4 && it.weekStart == weekStart && it.days == days &&
                     it.region == region && it.zone == zone && it.items.size <= CalendarPolicy.MAX_ITEMS &&
                     it.checked.size <= CalendarPolicy.MAX_CHECKS }?.let { page ->
-                    page.copy(version = 3, generation = generation, items = page.items.filterNot { it.kind == CalendarKind.GUIDE },
-                        inputSignature = page.inputSignature.takeIf { page.version == 3 })
+                    page.copy(version = 4, generation = generation, items = page.items.filterNot {
+                        it.kind == CalendarKind.GUIDE || (page.version < 4 && it.kind == CalendarKind.EPISODE)
+                    },
+                        inputSignature = page.inputSignature.takeIf { page.version == 4 })
                 }
             }
         } catch (_: IOException) { null }

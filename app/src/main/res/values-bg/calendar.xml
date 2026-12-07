@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Колоездене</string>
     <string name="sport_name_horse_racing">Конни надбягвания</string>
     <string name="sport_name_other">Още спортове</string>
+    <string name="calendar_premiere">Премиера</string>
+    <string name="calendar_remove_series">Премахване от календара</string>
 </resources>

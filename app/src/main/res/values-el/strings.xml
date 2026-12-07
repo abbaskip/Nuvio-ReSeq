@@ -3479,4 +3479,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">Αυτόματη αναπαραγωγή τρέιλερ στην οθόνη λεπτομερειών μετά από περίοδο αδράνειας. Απαιτείται πρόσθετο μεταδεδομένων που παρέχει απευθείας ροές τρέιλερ. Τα τρέιλερ του YouTube δεν υποστηρίζονται σε αυτή την έκδοση.</string>
     <string name="layout_autoplay_trailer_sub_direct_only">Αναπαραγωγή προεπισκόπησης τρέιλερ για εστιασμένο περιεχόμενο όταν είναι διαθέσιμο. Απαιτείται πρόσθετο μεταδεδομένων που παρέχει απευθείας ροές τρέιλερ. Τα τρέιλερ του YouTube δεν υποστηρίζονται σε αυτή την έκδοση.</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Αναπαραγωγή τρέιλερ μέσα στην επεκταμένη backdrop όταν είναι διαθέσιμο. Απαιτείται πρόσθετο μεταδεδομένων που παρέχει απευθείας ροές τρέιλερ. Τα τρέιλερ του YouTube δεν υποστηρίζονται σε αυτή την έκδοση.</string>
+    <string name="audio_prefer_ddp_atmos">Προτίμηση του DD+ Atmos αντί του TrueHD</string>
+    <string name="audio_prefer_ddp_atmos_sub">Όταν επιλεγεί TrueHD για αναπαραγωγή, χρησιμοποιείται κομμάτι ήχου Dolby Digital Plus Atmos στην ίδια γλώσσα, εφόσον υπάρχει.</string>
 </resources>

@@ -97,8 +97,9 @@ internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit,
             }
             key(flow) { flow.collectAsStateWithLifecycle(initialValue = CalendarDisplay(), minActiveState = Lifecycle.State.RESUMED).value }
         } else CalendarDisplay(status = CalendarStatus.READY)
-        val grouped = remember(releases.items, sports.items, window, filter, quickSport, today) {
-            CalendarPolicy.displayed((releases.items + sports.items).filter { filter.includes(it.kind) }, window, today.toEpochDay(), quickSport).groupBy { it.day }
+        var seriesOptions by remember(active) { mutableStateOf<CalendarItem?>(null) }
+        val grouped = remember(releases.items, selection.hiddenSeries, sports.items, window, filter, quickSport, today) {
+            CalendarPolicy.displayed((releases.items + sports.items).filter { filter.includes(it.kind) && !it.hiddenFromCalendar(selection.hiddenSeries) }, window, today.toEpochDay(), quickSport).groupBy { it.day }
         }
         val rawDay = grouped[selected].orEmpty()
         val rows = key(rawDay) { produceState(rawDay) { value = viewModel.labelDay(active, rawDay) }.value }
@@ -251,9 +252,20 @@ internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit,
                     size = 12.sp, color = theme.TextSecondary)
             }
             when (mode) {
-                CalendarMode.DAY -> DayCards(rows, clock, open)
-                CalendarMode.WEEK -> WeekView(week, selected, grouped, locale, selectedFocus, clock, changeDay, openDay, open)
-                CalendarMode.MONTH -> MonthView(window, selected, today.toEpochDay(), grouped, rows, locale, selectedFocus, clock, changeDay, openDay, open)
+                CalendarMode.DAY -> DayCards(rows, clock, open) { seriesOptions = it }
+                CalendarMode.WEEK -> WeekView(week, selected, grouped, locale, selectedFocus, clock, changeDay, openDay, open) { seriesOptions = it }
+                CalendarMode.MONTH -> MonthView(window, selected, today.toEpochDay(), grouped, rows, locale, selectedFocus, clock, changeDay, openDay, open) { seriesOptions = it }
+            }
+        }
+        seriesOptions?.let { row ->
+            val action = remember { FocusRequester() }
+            com.nuvio.tv.livetv.ui.LiveDialog(onDismiss = { seriesOptions = null }, width = 420.dp) {
+                LiveText(row.title, size = 20.sp)
+                CalendarPill(stringResource(R.string.calendar_remove_series), modifier = Modifier.focusRequester(action)) {
+                    viewModel.preferences.removeSeries(active, row)
+                    seriesOptions = null
+                }
+                LaunchedEffect(action) { action.requestFocus() }
             }
         }
         if (choosingSports) ChooseSportsDialog(viewModel = hiltViewModel(),

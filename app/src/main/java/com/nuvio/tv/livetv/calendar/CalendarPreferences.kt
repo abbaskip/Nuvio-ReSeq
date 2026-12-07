@@ -21,10 +21,12 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-internal data class CalendarSelection(val mode: CalendarMode, val filter: CalendarFilter, val allSports: Boolean = false, val quickSport: Sport? = null)
+internal data class CalendarSelection(val mode: CalendarMode, val filter: CalendarFilter, val allSports: Boolean = false, val quickSport: Sport? = null,
+    val hiddenSeries: Set<String> = emptySet())
 
 @Singleton
 internal class CalendarPreferences @Inject constructor(private val stores: ProfileDataStoreFactory) {
+    private val hiddenKey = androidx.datastore.preferences.core.stringSetPreferencesKey("hidden_series")
     private val modeKey = stringPreferencesKey("view")
     private val sportKey = stringPreferencesKey("quick_sport")
     private val filterKey = stringPreferencesKey("filter")
@@ -42,9 +44,14 @@ internal class CalendarPreferences @Inject constructor(private val stores: Profi
             CalendarMode.entries.firstOrNull { it.name == prefs[modeKey] } ?: CalendarMode.DAY,
             CalendarFilter.entries.firstOrNull { it.name == prefs[filterKey] } ?: CalendarFilter.ALL,
             prefs[allSportsKey] ?: false,
-            Sport.entries.firstOrNull { it.name == prefs[sportKey] }
+            Sport.entries.firstOrNull { it.name == prefs[sportKey] }, prefs[hiddenKey].orEmpty()
         )
     }.distinctUntilChanged().flowOn(Dispatchers.IO)
+
+    fun removeSeries(profile: Int, row: CalendarItem) {
+        if (row.kind != CalendarKind.EPISODE || row.contentId == null) return
+        write(profile) { it[hiddenKey] = it[hiddenKey].orEmpty() + row.seriesAliases + row.contentId }
+    }
 
     fun setMode(profile: Int, mode: CalendarMode) = write(profile) { it[modeKey] = mode.name }
     fun setFilter(profile: Int, filter: CalendarFilter) = write(profile) {

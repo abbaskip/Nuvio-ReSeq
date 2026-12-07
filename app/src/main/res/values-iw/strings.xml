@@ -3619,4 +3619,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">הפעלת טריילרים אוטומטית במסך הפרטים לאחר תקופת חוסר פעילות. נדרשת הרחבת מטא־נתונים שמספקת זרמים ישירים לקדימונים. גרסה זו אינה תומכת בקדימונים מ־YouTube.</string>
     <string name="layout_autoplay_trailer_sub_direct_only">הפעלת תצוגה מקדימה של טריילר לתוכן ממוקד כשזמין. נדרשת הרחבת מטא־נתונים שמספקת זרמים ישירים לקדימונים. גרסה זו אינה תומכת בקדימונים מ־YouTube.</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">הפעלת טריילר בתוך רקע מורחב כשזמין. נדרשת הרחבת מטא־נתונים שמספקת זרמים ישירים לקדימונים. גרסה זו אינה תומכת בקדימונים מ־YouTube.</string>
+    <string name="audio_prefer_ddp_atmos">העדפת DD+ Atmos על פני TrueHD</string>
+    <string name="audio_prefer_ddp_atmos_sub">כאשר נבחר TrueHD להפעלה, ייעשה שימוש ברצועת Dolby Digital Plus Atmos באותה שפה אם היא זמינה.</string>
 </resources>

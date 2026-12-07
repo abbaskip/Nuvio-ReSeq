@@ -31,12 +31,18 @@ internal class CalendarSources @Inject constructor(
     /** Match the week's first airings locally. The request size is independent of the size of watch history. */
     suspend fun scheduledEpisodes(watched: Map<String, String>, week: CalendarWindow, zone: ZoneId): List<CalendarItem> {
         if (watched.isEmpty()) return emptyList()
+        return scheduledEpisodes(episodeSchedule(week, zone), watched, week, zone)
+    }
+
+    internal suspend fun premiereSchedule(window: CalendarWindow, zone: ZoneId): List<CalendarItem> =
+        scheduledEpisodes(episodeSchedule(window, zone), null, window, zone).filter { it.isPremiere }
+
+    private suspend fun episodeSchedule(week: CalendarWindow, zone: ZoneId): JSONArray {
         val start = LocalDate.ofEpochDay(week.first).atStartOfDay(zone).toInstant().atZone(ZoneOffset.UTC).toLocalDate()
         val last = LocalDate.ofEpochDay(week.last + 1).atStartOfDay(zone).toInstant().minusMillis(1).atZone(ZoneOffset.UTC).toLocalDate()
         val days = last.toEpochDay() - start.toEpochDay() + 1
-        val rows = trakt("/calendars/all/shows/$start/$days?status=returning%20series,continuing,in%20production,planned,upcoming,pilot")
+        return trakt("/calendars/all/shows/$start/$days?status=returning%20series,continuing,in%20production,planned,upcoming,pilot")
             ?: throw IOException("Episode calendar unavailable")
-        return scheduledEpisodes(rows, watched, week, zone)
     }
 
     /** For larger movie libraries, discover releases by week before checking the matched films' regional dates. */
@@ -130,12 +136,14 @@ internal class CalendarSources @Inject constructor(
             }
         }
 
-        internal fun scheduledEpisodes(rows: JSONArray, watched: Map<String, String>, week: CalendarWindow, zone: ZoneId): List<CalendarItem> =
+        internal fun scheduledEpisodes(rows: JSONArray, watched: Map<String, String>?, week: CalendarWindow, zone: ZoneId): List<CalendarItem> =
             rows.objects().mapNotNull { row ->
                 val show = row.optJSONObject("show") ?: return@mapNotNull null
                 if (show.optString("status").lowercase(Locale.ROOT) in setOf("ended", "canceled", "cancelled")) return@mapNotNull null
                 val ids = show.optJSONObject("ids") ?: return@mapNotNull null
-                val id = mediaIds(ids).firstNotNullOfOrNull(watched::get) ?: return@mapNotNull null
+                val aliases = mediaIds(ids)
+                val id = (if (watched == null) aliases.firstOrNull() else aliases.firstNotNullOfOrNull(watched::get))
+                    ?: return@mapNotNull null
                 val episode = row.optJSONObject("episode") ?: return@mapNotNull null
                 val season = episode.optInt("season", -1)
                 val number = episode.optInt("number", 0)
@@ -150,6 +158,7 @@ internal class CalendarSources @Inject constructor(
                 val source = "series/" + id
                 CalendarItem("$source/$season/$number", source, name.take(240), day, CalendarKind.EPISODE,
                     detail = episode.optString("title").take(240), time = time, contentId = id,
+                    seriesAliases = aliases.toSet(), airedTvdbId = episode.optJSONObject("ids")?.optLong("tvdb")?.takeIf { it > 0 },
                     season = season, episode = number, airedDate = LocalDate.ofEpochDay(suppliedDay ?: day).toString())
             }.distinctBy { it.key }.toList()
 

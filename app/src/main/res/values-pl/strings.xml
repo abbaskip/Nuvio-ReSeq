@@ -3697,4 +3697,6 @@
     <string name="debrid_format_server_results">Używaj dla serwerów multimediów</string>
     <string name="debrid_format_server_results_description">Wyświetlaj wyniki z serwerów multimediów za pomocą tych szablonów zamiast zwykłych szczegółów.</string>
     <string name="web_debrid_preset_detailed">Szczegółowe ustawienie wstępne</string>
+    <string name="audio_prefer_ddp_atmos">Preferuj DD+ Atmos zamiast TrueHD</string>
+    <string name="audio_prefer_ddp_atmos_sub">Jeśli do odtwarzania wybrano TrueHD, użyj ścieżki Dolby Digital Plus Atmos w tym samym języku, o ile jest dostępna.</string>
 </resources>

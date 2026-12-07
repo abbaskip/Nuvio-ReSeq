@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Ποδηλασία</string>
     <string name="sport_name_horse_racing">Ιπποδρομίες</string>
     <string name="sport_name_other">Άλλα αθλήματα</string>
+    <string name="calendar_premiere">Πρεμιέρα</string>
+    <string name="calendar_remove_series">Αφαίρεση από το ημερολόγιο</string>
 </resources>

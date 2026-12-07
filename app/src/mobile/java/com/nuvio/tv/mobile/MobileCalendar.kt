@@ -67,6 +67,7 @@ internal fun MobileCalendar(onWatch: (LiveChannel) -> Unit, onTitle: (String, St
 }
 
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: (LiveChannel) -> Unit, onTitle: (String, String, String) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val region = locale.country.ifBlank { CalendarRepository.region() }
@@ -97,14 +98,15 @@ private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: (LiveCh
             remember { vm.sports(profile, zone, window, cursor, pref.mode != CalendarMode.DAY, pref.allSports) }
                 .collectAsStateWithLifecycle(CalendarDisplay()).value
         } else CalendarDisplay(status = CalendarStatus.READY)
-    val grouped = remember(releases.items, games.items, window, filter, sport, today) {
-        CalendarPolicy.displayed((releases.items + games.items).filter { filter.includes(it.kind) },
+    val grouped = remember(releases.items, pref.hiddenSeries, games.items, window, filter, sport, today) {
+        CalendarPolicy.displayed((releases.items + games.items).filter { filter.includes(it.kind) && !it.hiddenFromCalendar(pref.hiddenSeries) },
             window, today.toEpochDay(), sport).groupBy { it.day }
     }
     val raw = grouped[day].orEmpty()
     val rows = key(raw) { produceState(raw) { value = vm.labelDay(profile, raw) }.value }
     val heading = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
     val time = android.text.format.DateFormat.getTimeFormat(LocalContext.current)
+    var seriesOptions by remember { mutableStateOf<CalendarItem?>(null) }
     var detail by remember { mutableStateOf<CalendarItem?>(null) }
     var teams by rememberSaveable { mutableStateOf(false) }
     val status = listOf(releases.status, games.status)
@@ -174,13 +176,17 @@ private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: (LiveCh
                     if (CalendarStatus.OPENING in status || CalendarStatus.UPDATING in status) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     else if (rows.isEmpty()) item { Label(stringResource(R.string.calendar_empty), Modifier.fillMaxWidth().mediaPanel().padding(16.dp)) }
                     items(rows, key = { it.key }) { entry ->
-                        Row(Modifier.fillMaxWidth().mediaPanel().clickable {
+                        Row(Modifier.fillMaxWidth().mediaPanel().combinedClickable(
+                            onLongClickLabel = if (entry.kind == CalendarKind.EPISODE) stringResource(R.string.calendar_remove_series) else null,
+                            onLongClick = if (entry.kind == CalendarKind.EPISODE) ({ seriesOptions = entry }) else null
+                        ) {
                             if (entry.fixture != null) vm.selectFixture(entry)
                             detail = entry
                         }.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             CalendarEventArt(entry)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 entry.time?.let { Text(time.format(Date(it)), color = androidx.compose.ui.graphics.lerp(colors.onSurface, colors.primary, .45f)) }
+                                if (entry.isPremiere) Label(stringResource(R.string.calendar_premiere), small = true, strong = true)
                                 Label(entry.title, strong = true, lines = 2)
                                 val notes = listOfNotNull(entry.leagueName, entry.detail.takeIf(String::isNotBlank)).joinToString(" · ")
                                 if (notes.isNotBlank()) Label(notes, small = true, lines = 2)
@@ -192,6 +198,15 @@ private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: (LiveCh
         }
     }
     CalendarPanes(controls, agenda)
+    seriesOptions?.let { row ->
+        TouchSheet({ seriesOptions = null }) {
+            SectionTitle(row.title)
+            Action(stringResource(R.string.calendar_remove_series)) {
+                vm.preferences.removeSeries(profile, row)
+                seriesOptions = null
+            }
+        }
+    }
     if (options) TouchSheet({ options = false }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             BrowseHeading("Calendar filters") { options = false }

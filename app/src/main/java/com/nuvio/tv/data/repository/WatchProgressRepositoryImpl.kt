@@ -949,8 +949,8 @@ class WatchProgressRepositoryImpl @Inject constructor(
         return activeProgressProvider()?.showIdSiblings().orEmpty()
     }
 
-    override suspend fun cachedWatchedShowIds(profileId: Int): Set<String> =
-        profileProgressProviderFlow(profileId).first()?.cachedWatchedShowIds(profileId).orEmpty()
+    override suspend fun cachedWatchedShowIds(profileId: Int, watchedDuring: LongRange?): Set<String> =
+        profileProgressProviderFlow(profileId).first()?.cachedWatchedShowIds(profileId, watchedDuring).orEmpty()
 
     override fun isWatchedByVideoId(videoId: String, episode: Int): Boolean? {
         val providerId = activeProgressProviderId ?: return null

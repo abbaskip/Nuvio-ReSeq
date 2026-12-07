@@ -62,4 +62,6 @@
     <string name="sport_name_cycling">Çiklizëm</string>
     <string name="sport_name_horse_racing">Gara me kuaj</string>
     <string name="sport_name_other">Sporte të tjera</string>
+    <string name="calendar_premiere">Premierë</string>
+    <string name="calendar_remove_series">Hiqe nga kalendari</string>
 </resources>

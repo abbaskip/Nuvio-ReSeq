@@ -1140,4 +1140,6 @@
     <string name="audio_autoplay_trailers_sub_direct_only">कुछ समय की निष्क्रियता के बाद डिटेल स्क्रीन पर ट्रेलर अपने आप चलाएँ. इसके लिए ऐसा मेटाडेटा ऐड-ऑन चाहिए जो ट्रेलर की सीधी स्ट्रीम दे। यह संस्करण YouTube ट्रेलर का समर्थन नहीं करता।</string>
     <string name="layout_autoplay_trailer_sub_direct_only">उपलब्ध होने पर फोकस्ड कंटेंट के लिए ट्रेलर प्रिव्यू चलाएँ। इसके लिए ऐसा मेटाडेटा ऐड-ऑन चाहिए जो ट्रेलर की सीधी स्ट्रीम दे। यह संस्करण YouTube ट्रेलर का समर्थन नहीं करता।</string>
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">उपलब्ध होने पर विस्तारित बैकड्रॉप में ट्रेलर चलाएँ। इसके लिए ऐसा मेटाडेटा ऐड-ऑन चाहिए जो ट्रेलर की सीधी स्ट्रीम दे। यह संस्करण YouTube ट्रेलर का समर्थन नहीं करता।</string>
+    <string name="audio_prefer_ddp_atmos">TrueHD की जगह DD+ Atmos को प्राथमिकता दें</string>
+    <string name="audio_prefer_ddp_atmos_sub">प्लेबैक में TrueHD चुने जाने पर उसी भाषा का Dolby Digital Plus Atmos ट्रैक उपलब्ध हो तो उसका इस्तेमाल करें।</string>
 </resources>

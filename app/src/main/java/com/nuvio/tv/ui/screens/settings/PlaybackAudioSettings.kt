@@ -39,6 +39,14 @@ internal fun PlaybackAudioSection(
         onClick = { onOpenDialog(PlaybackDialog.SECONDARY_AUDIO_LANGUAGE) }
     )
 
+    SettingsToggleRow(
+        title = stringResource(R.string.audio_prefer_ddp_atmos),
+        subtitle = stringResource(R.string.audio_prefer_ddp_atmos_sub),
+        checked = settings.preferDdpAtmosOverTrueHd,
+        onToggle = { onUpdate { setPreferDdpAtmosOverTrueHd(!settings.preferDdpAtmosOverTrueHd) } },
+        enabled = enabled
+    )
+
     if (isExoEngine) {
         SettingsToggleRow(
             title = stringResource(R.string.audio_skip_silence),

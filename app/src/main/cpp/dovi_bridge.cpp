@@ -155,6 +155,25 @@ static inline uint8_t map_conversion_mode(jint mode) {
 }
 #endif
 
+// Reparse the self-test output to verify the linked library actually produced Profile 8.
+extern "C" JNIEXPORT jint JNICALL
+Java_com_nuvio_tv_core_player_DoviBridge_nativeRpuProfile(JNIEnv* env, jclass, jbyteArray payload) {
+#if DOVI_REAL_LINKED
+    const jsize len = env->GetArrayLength(payload);
+    std::vector<uint8_t> bytes(static_cast<size_t>(len));
+    env->GetByteArrayRegion(payload, 0, len, reinterpret_cast<jbyte*>(bytes.data()));
+    DoviRpuOpaque* rpu = dovi_parse_any_rpu(bytes, nullptr);
+    if (rpu == nullptr) return 0;
+    const DoviRpuDataHeader* header = dovi_rpu_get_header(rpu);
+    const jint profile = header ? header->guessed_profile : 0;
+    if (header) dovi_rpu_free_header(header);
+    dovi_rpu_free(rpu);
+    return profile;
+#else
+    return 0;
+#endif
+}
+
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_nuvio_tv_core_player_DoviBridge_nativeGetBridgeVersion(JNIEnv* env, jclass /* clazz */) {
 #if DOVI_REAL_LINKED

@@ -86,6 +86,7 @@ internal fun PlayerRuntimeController.selectAudioTrack(trackIndex: Int) {
 }
 
 internal fun PlayerRuntimeController.rememberAudioSelection(trackIndex: Int) {
+    preferDdpAtmosOnStart = false
     val selectedTrack = _uiState.value.audioTracks.getOrNull(trackIndex) ?: return
     logSwitchTrace(
         stage = "user-remember-audio",

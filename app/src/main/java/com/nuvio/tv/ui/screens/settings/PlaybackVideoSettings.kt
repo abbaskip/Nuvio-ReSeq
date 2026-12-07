@@ -38,6 +38,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.core.player.DoviBridge
 import com.nuvio.tv.core.player.DisplayCapabilities
 import com.nuvio.tv.data.local.Dv7HandlingMode
 import com.nuvio.tv.data.local.FrameRateMatchingMode
@@ -109,20 +110,22 @@ internal fun PlaybackVideoSection(
             enabled = enabled,
             onClick = { onOpenDialog(PlaybackDialog.DV7_HANDLING_MODE) }
         )
-        SettingsToggleRow(
-            title = stringResource(R.string.audio_dv7_preserve_mapping_title),
-            subtitle = stringResource(R.string.audio_dv7_preserve_mapping_sub),
-            checked = settings.dv7ToDv81PreserveMappingEnabled && dv81Conversion,
-            onToggle = { onUpdate { setDv7ToDv81PreserveMappingEnabled(!settings.dv7ToDv81PreserveMappingEnabled) } },
-            enabled = enabled && dv81Conversion
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.audio_dv5_to_dv81_title),
-            subtitle = stringResource(R.string.audio_dv5_to_dv81_sub),
-            checked = settings.dv5ToDv81Enabled && dv81Conversion,
-            onToggle = { onUpdate { setDv5ToDv81Enabled(!settings.dv5ToDv81Enabled) } },
-            enabled = enabled && dv81Conversion
-        )
+        if (DoviBridge.conversionSupported) {
+            SettingsToggleRow(
+                title = stringResource(R.string.audio_dv7_preserve_mapping_title),
+                subtitle = stringResource(R.string.audio_dv7_preserve_mapping_sub),
+                checked = settings.dv7ToDv81PreserveMappingEnabled && dv81Conversion,
+                onToggle = { onUpdate { setDv7ToDv81PreserveMappingEnabled(!settings.dv7ToDv81PreserveMappingEnabled) } },
+                enabled = enabled && dv81Conversion
+            )
+            SettingsToggleRow(
+                title = stringResource(R.string.audio_dv5_to_dv81_title),
+                subtitle = stringResource(R.string.audio_dv5_to_dv81_sub),
+                checked = settings.dv5ToDv81Enabled && dv81Conversion,
+                onToggle = { onUpdate { setDv5ToDv81Enabled(!settings.dv5ToDv81Enabled) } },
+                enabled = enabled && dv81Conversion
+            )
+        }
         SettingsToggleRow(
             title = stringResource(R.string.audio_zero_dovi_l5_title),
             subtitle = stringResource(R.string.audio_zero_dovi_l5_sub),
@@ -410,7 +413,7 @@ private fun Dv7HandlingModeDialog(
     SettingsSingleChoiceDialog(
         title = stringResource(R.string.dv7_handling_title),
         subtitle = stringResource(R.string.dv7_handling_dialog_subtitle),
-        options = options,
+        options = options.filter { it.value != Dv7HandlingMode.DV81_LIBDOVI || DoviBridge.conversionSupported },
         selectedValue = selectedMode,
         onOptionSelected = onModeSelected,
         onDismiss = onDismiss,

@@ -2553,6 +2553,8 @@
     <string name="profile_edit_title_id">Edit Profile %1$d</string>
 
     <!-- PlaybackAudioSettings -->
+    <string name="audio_prefer_ddp_atmos">Prefer DD+ Atmos over TrueHD</string>
+    <string name="audio_prefer_ddp_atmos_sub">When playback selects TrueHD, use a Dolby Digital Plus Atmos track in the same language if available.</string>
     <string name="audio_passthrough_info">Audio passthrough (TrueHD, DTS, AC-3, etc.) is automatic. When connected to a compatible AV receiver or soundbar via HDMI, lossless audio is sent as-is without decoding.</string>
     <string name="audio_dv_title">DV7 - HEVC Fallback</string>
     <string name="audio_dv_sub">Map Dolby Vision Profile 7 to standard HEVC for devices without hardware DV support</string>

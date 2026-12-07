@@ -79,7 +79,7 @@ if (DOVI_ENABLE_LIBDOVI
 else()
     target_compile_definitions(dovi_bridge PRIVATE DOVI_REAL_LINKED=0)
     if (DOVI_ENABLE_LIBDOVI)
-        message(WARNING "libdovi requested but no static library resolved for ABI=${ANDROID_ABI}. Using stub mode.")
+        message(FATAL_ERROR "Missing requested libdovi archive for ABI=${ANDROID_ABI}")
     endif()
     target_link_libraries(dovi_bridge ${log-lib})
 endif()

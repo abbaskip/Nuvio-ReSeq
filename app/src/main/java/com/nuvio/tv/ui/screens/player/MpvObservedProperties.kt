@@ -43,12 +43,14 @@ internal class MpvObservedProperties(private val formatChanged: () -> Unit) : MP
         private val reportProperties = setOf("file-format", "video-codec", "video-params/w", "video-params/h",
             "video-out-params/dw", "video-out-params/dh", "video-params/crop-x", "video-params/crop-y",
             "video-params/crop-w", "video-params/crop-h", "video-params/par", "video-params/rotate",
+            "current-vo", "video-params/primaries", "video-params/gamma", "current-tracks/video/dolby-vision-profile",
+            "video-target-params/primaries", "video-target-params/gamma",
             "container-fps", "hwdec-current", "audio-codec-name", "audio-params/channel-count", "audio-out-params/format")
         private val strings = reportProperties + setOf("path", "vid", "aid", MPV_SID_PROPERTY, MPV_SUB_TEXT_PROPERTY,
             "sub-text/ass", "current-tracks/sub/codec", "current-tracks/audio/id", "current-tracks/sub/id",
             "current-tracks/video/codec", "current-tracks/audio/codec", "current-tracks/audio/codec-profile",
-            "width", "height", "audio-params/samplerate", "current-vo", "vo", "video-format",
-            "current-tracks/video/decoder-desc", "audio-codec", "hwdec", "current-tracks/video/dolby-vision-profile", "video-params/gamma", "video-params/pixelformat")
+            "width", "height", "audio-params/samplerate", "vo", "video-format",
+            "current-tracks/video/decoder-desc", "audio-codec", "hwdec", "video-params/pixelformat")
         private val lists = setOf(MPV_TRACK_LIST_PROPERTY, "chapter-list")
     }
 }

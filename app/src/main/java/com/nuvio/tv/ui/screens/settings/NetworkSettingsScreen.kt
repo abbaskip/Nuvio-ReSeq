@@ -3,6 +3,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.core.player.DoviBridge
 import com.nuvio.tv.core.network.NetworkConnectionKind
 import com.nuvio.tv.core.network.NetworkTransport
 import com.nuvio.tv.core.network.networkConnectionKind
@@ -797,6 +798,7 @@ fun AdvancedSettingsContent(
         if (dvPlayerSettings.internalPlayerEngine == InternalPlayerEngine.EXOPLAYER ||
             dvPlayerSettings.internalPlayerEngine == InternalPlayerEngine.AUTO) {
             item(key = "dv_conversion_mode") {
+                if (!DoviBridge.conversionSupported) return@item
                 val overrideEnabled = dvPlayerSettings.dv7HandlingMode == Dv7HandlingMode.DV81_LIBDOVI
                 var showModeDialog by remember { mutableStateOf(false) }
                 val modeOptions = listOf(

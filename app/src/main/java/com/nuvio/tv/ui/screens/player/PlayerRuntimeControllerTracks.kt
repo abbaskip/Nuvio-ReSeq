@@ -126,7 +126,9 @@ internal fun PlayerRuntimeController.updateAvailableTracks(tracks: Tracks) {
                             codec = codecName,
                             channelCount = format.channelCount.takeIf { it > 0 },
                             isSelected = isSelected,
-                            sampleRate = format.sampleRate.takeIf { it > 0 }
+                            sampleRate = format.sampleRate.takeIf { it > 0 },
+                            isDdpAtmos = trackGroup.isTrackSupported(i) &&
+                                isDdpAtmosTrack(codecName, listOfNotNull(format.label, format.codecs).joinToString(" "))
                         )
                     )
                 }
@@ -999,6 +1001,12 @@ internal fun PlayerRuntimeController.applyPersistedTrackPreference(
     }
     val usingSwitchPending = switchPending != null
     val pendingCandidate = switchPending?.preference ?: persistedTrackPreference
+    if (preferDdpAtmosOnStart && pendingCandidate?.audio == null && pendingAudioSelectionAfterSubtitleRefresh == null) {
+        preferredDdpAtmosTrack(audioTracks)?.let { target ->
+            preferDdpAtmosOnStart = false
+            selectAudioTrack(target.index)
+        }
+    }
     logSwitchTrace(
         stage = "restore-enter",
         message = "usingSwitchPending=$usingSwitchPending switchPending=${switchPending != null} persisted=${persistedTrackPreference != null} " +
@@ -1029,6 +1037,7 @@ internal fun PlayerRuntimeController.applyPersistedTrackPreference(
         } else {
             val index = findMatchingTrackIndex(audioTracks, audioSelection)
             if (index >= 0) {
+                preferDdpAtmosOnStart = false
                 val alreadySelected = audioTracks.getOrNull(index)?.isSelected == true
                 logSwitchTrace(
                     stage = "restore-audio",
@@ -1433,6 +1442,20 @@ private fun subtitleTrackMatchesLanguage(track: TrackInfo, target: String): Bool
         trackId = track.trackId,
         target = target
     )
+}
+
+internal fun isDdpAtmosTrack(codec: String?, label: String): Boolean {
+    val normalized = codec.orEmpty().lowercase(Locale.ROOT).replace("-", "")
+    return normalized == "eac3joc" ||
+        ((normalized == "eac3" || normalized == "dd+" || normalized == "ddp") &&
+            (label.contains("Atmos", ignoreCase = true) || label.contains("JOC", ignoreCase = true)))
+}
+
+internal fun preferredDdpAtmosTrack(tracks: List<TrackInfo>): TrackInfo? {
+    val selected = tracks.firstOrNull { it.isSelected } ?: return null
+    if (!selected.codec.equals("truehd", ignoreCase = true)) return null
+    val language = selected.language?.takeUnless { it.isBlank() || it.equals("und", true) } ?: return null
+    return tracks.firstOrNull { it.isDdpAtmos && PlayerSubtitleUtils.matchesLanguageCode(it.language, language) }
 }
 
 private fun audioTrackMatchesLanguage(track: TrackInfo, target: String): Boolean {

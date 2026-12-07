@@ -170,6 +170,8 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setNightMode(mode)
     }
 
+    suspend fun setPreferDdpAtmosOverTrueHd(enabled: Boolean) = playerSettingsDataStore.setPreferDdpAtmosOverTrueHd(enabled)
+
     suspend fun setRememberAudioDelayPerDevice(enabled: Boolean) {
         playerSettingsDataStore.setRememberAudioDelayPerDevice(enabled)
     }

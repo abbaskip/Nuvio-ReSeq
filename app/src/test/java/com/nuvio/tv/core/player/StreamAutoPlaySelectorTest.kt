@@ -7,6 +7,7 @@ import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.pluginBingeGroup
 import com.nuvio.tv.domain.model.StreamBehaviorHints
+import com.nuvio.tv.domain.model.StreamClientResolve
 import com.nuvio.tv.domain.model.StreamDebridCacheState
 import com.nuvio.tv.domain.model.StreamDebridCacheStatus
 import org.junit.Assert.assertEquals
@@ -14,6 +15,19 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class StreamAutoPlaySelectorTest {
+
+    @Test fun `a cached debrid link from an installed addon keeps that addon's saved position`() {
+        val resolve = com.google.gson.Gson().fromJson(
+            """{"type":"debrid","service":"realdebrid","isCached":true}""", StreamClientResolve::class.java
+        )
+        val cached = stream(addonName = "Second").copy(clientResolve = resolve)
+        org.junit.Assert.assertTrue(cached.isDirectDebrid())
+        val first = addonStreams("First")
+        val second = addonStreams("Second", cached)
+        val direct = addonStreams("Direct", cached.copy(addonName = "Direct"))
+        assertEquals(listOf(direct, first, second), StreamAutoPlaySelector.orderAddonStreams(
+            listOf(second, direct, first), listOf("First", "Second")))
+    }
 
     @Test
     fun `orderAddonStreams follows installed addon order and leaves plugins last`() {

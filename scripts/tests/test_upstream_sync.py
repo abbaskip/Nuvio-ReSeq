@@ -9,6 +9,25 @@ import upstream_sync as sync
 
 
 class UpstreamSyncSafetyTest(unittest.TestCase):
+    def test_tracker_reference_is_required_before_build_and_scoped_to_child_environment(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            env = {"OTHER": "fixture"}
+            self.assertIs(env, sync.tracker_build_environment(root, root, env))
+            fixtures = {k: "test-" + k for k in ("TRAKT_CLIENT_ID", "SIMKL_CLIENT_ID", "SIMKL_V2_CLIENT_ID", "MDBLIST_CLIENT_ID")}
+            sync.save(root / "automation/release-tracker-fingerprints.json",
+                      {k: sync.hashlib.sha256(v.encode()).hexdigest() for k, v in fixtures.items()})
+            with self.assertRaisesRegex(RuntimeError, "tracker-reference.apk"):
+                sync.tracker_build_environment(root, root, env)
+            reference = root / "release-inputs/tracker-reference.apk"
+            reference.parent.mkdir()
+            reference.touch()
+            with patch.object(sync.runpy, "run_path", return_value={"approved_registrations": lambda path: fixtures if path == reference else {}}):
+                child = sync.tracker_build_environment(root, root, env)
+            self.assertEqual({"OTHER": "fixture"}, env)
+            self.assertEqual(env | {"RESEQ_" + k: v for k, v in fixtures.items()}, child)
+            self.assertIs(child, sync.tracker_build_environment(root, root, child))
+
     def test_inventory_checkpoint_is_not_a_completion_receipt(self):
         with tempfile.TemporaryDirectory() as folder:
             state = Path(folder)

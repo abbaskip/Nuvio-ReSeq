@@ -45,7 +45,7 @@ object StreamAutoPlaySelector {
         }
 
         val (directDebridEntries, remainingEntries) = streams.partition {
-            it.streams.any { stream -> stream.isDirectDebrid() }
+            it.addonName !in addonRankByName && it.streams.any { stream -> stream.isDirectDebrid() }
         }
         if (installedOrder.isEmpty()) return directDebridEntries + remainingEntries
         val (addonEntries, pluginEntries) = remainingEntries.partition { it.addonName in addonRankByName }

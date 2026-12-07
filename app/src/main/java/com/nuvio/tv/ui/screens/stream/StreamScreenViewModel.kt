@@ -680,12 +680,14 @@ class StreamScreenViewModel @Inject constructor(
             val isNativeServerRequest = serverStreams.isNativeRequest(videoId)
             val serverSourceNames = serverStreams.sources(contentType, videoId, season, episode).map { it.name }
             val preferredServerNames = serverStreams.preferredSourceNames(contentType, videoId)
-            val installedAddons = if (isNativeServerRequest) {
-                emptyList()
+            val addonSources = if (isNativeServerRequest) {
+                kotlinx.coroutines.flow.flowOf(emptyList())
             } else {
-                (iptvSources?.sources() ?: addonRepository.getInstalledAddons()).first().enabledAddons()
+                iptvSources?.sources() ?: addonRepository.getInstalledAddons()
             }
+            val installedAddons = addonSources.first().enabledAddons()
             val installedAddonOrder = installedAddons.map { it.displayName }
+            var pickerOrder = installedAddonOrder
             autoPlayInstalledAddonNames = installedAddonOrder.toSet()
             val directDebridSourceNames = emptyList<String>()
             val directDebridAvailable = false
@@ -719,17 +721,18 @@ class StreamScreenViewModel @Inject constructor(
                 val preselectRegex = isAllLoaded && !useTieredAutoPlay && !autoPlayHandledForSession &&
                     !resolvedAutoPlayTarget && playerSettings.streamAutoPlayMode == StreamAutoPlayMode.REGEX_MATCH
                 val previous = _uiState.value.allStreams
-                fun prepare(previousStreams: List<Stream>) = prepareStreamEmission(
-                    addonStreamGroups, installedAddonOrder, preferredServerNames, previousStreams,
+                val initialOrder = pickerOrder
+                fun prepare(previousStreams: List<Stream>, order: List<String>) = prepareStreamEmission(
+                    addonStreamGroups, order, preferredServerNames, previousStreams,
                     if (preselectRegex) ::selectFinalStream else null
                 )
                 val prepared = if (addonStreamGroups.sumOf { it.streams.size } > STREAM_FILTER_PAGE_SIZE) {
-                    val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { prepare(previous) }
+                    val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { prepare(previous, initialOrder) }
                     if (streamLoadScope !== newScope) return
-                    // A badge or debrid update can finish while this coroutine is suspended.
-                    // Use that result when merging badges before publishing on the UI thread.
-                    if (_uiState.value.allStreams === previous) result else prepare(_uiState.value.allStreams)
-                } else prepare(previous)
+                    // Badges, debrid status or the synced source order can change while suspended.
+                    if (_uiState.value.allStreams === previous && pickerOrder == initialOrder) result
+                    else prepare(_uiState.value.allStreams, pickerOrder)
+                } else prepare(previous, initialOrder)
                 val mergedAddonStreams = prepared.groups
                 val allStreams = prepared.streams
                 val availableAddons = mergedAddonStreams.map { it.addonName }
@@ -940,6 +943,23 @@ class StreamScreenViewModel @Inject constructor(
                 includePlugins = !isNativeServerRequest,
                 alreadySucceededNames = alreadySucceededNames
             )
+
+            // A foreground account sync can update Add-ons after the picker is already open.
+            val manualPicker = manualSelection || playerSettings.streamAutoPlayMode == StreamAutoPlayMode.MANUAL
+            if (manualPicker && !isNativeServerRequest) {
+                newScope.launch {
+                    addonSources.map { sources -> sources.enabledAddons().map { it.displayName } }
+                        .distinctUntilChanged().collect { order ->
+                            if (order == pickerOrder) return@collect
+                            pickerOrder = order
+                            updateUiStateIfChanged { state ->
+                                state.withManualSourceOrder(order, preferredServerNames) { filtered ->
+                                    streamFilterFullList = filtered
+                                }
+                            }
+                        }
+                }
+            }
 
             var lastSuccessData: List<AddonStreams>? = null
             var finalResponseSucceeded = false
@@ -2467,6 +2487,32 @@ class StreamScreenViewModel @Inject constructor(
 }
 
 internal data class PreparedStreamEmission(val groups: List<AddonStreams>, val streams: List<Stream>, val selection: Stream?)
+
+internal fun StreamScreenUiState.withManualSourceOrder(
+    order: List<String>,
+    preferred: Set<String>,
+    saveFullFilter: (List<Stream>) -> Unit
+): StreamScreenUiState {
+    val groups = StreamAutoPlaySelector.orderAddonStreams(addonStreams, order, preferred)
+    val chipsByName = sourceChips.associateBy { it.name }
+    val orderedChips = order.distinct().mapNotNull(chipsByName::get)
+    val rankedNames = orderedChips.mapTo(hashSetOf()) { it.name }
+    val ranked = orderedChips.iterator()
+    val chips = chipsByName.values.map { if (it.name in rankedNames) ranked.next() else it }
+    if (groups == addonStreams) return copy(sourceChips = chips)
+    val streams = groups.flatMap { it.streams }
+    val filtered = groupStreamsByProvider(
+        selectedAddonFilter?.let { name -> streams.filter { it.addonName == name } } ?: streams
+    )
+    saveFullFilter(filtered)
+    return copy(
+        addonStreams = groups,
+        availableAddons = groups.map { it.addonName },
+        sourceChips = chips,
+        allStreams = streams,
+        filteredStreams = filtered.subList(0, filteredStreams.size.coerceAtMost(filtered.size))
+    )
+}
 
 internal fun prepareStreamEmission(
     incoming: List<AddonStreams>, installedOrder: List<String>, preferredNames: Set<String>,

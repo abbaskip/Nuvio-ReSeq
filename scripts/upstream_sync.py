@@ -309,6 +309,16 @@ def write_start_checkpoint(state, run):
                      f"Use `receipt --run {run['id']}` to verify closeout.\n")
 
 
+def terminal_report_status(report):
+    if not report.is_file():
+        raise RuntimeError("Morning report is required")
+    match = re.search(r"^\s*(?:\*\*)?Status:(?:\*\*)?[ \t]+(Published|Changes held|No relevant updates|Failed)(?=[.\s*]|$)",
+                      report.read_text(encoding="utf-8-sig"), re.MULTILINE | re.IGNORECASE)
+    if not match:
+        raise RuntimeError("Morning report must include its terminal Status before finish")
+    return match.group(1)
+
+
 def completion_receipt(state, run_id):
     if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{6}", run_id):
         raise RuntimeError("Invalid run id")
@@ -816,7 +826,7 @@ def main():
         save(state / "publication-enabled.json", {"dry_run": run["id"], "report": str(Path(args.report).resolve())})
     elif args.action == "finish":
         report = Path(args.report).resolve()
-        if not report.is_file(): raise RuntimeError("Morning report is required")
+        run["report_status"] = terminal_report_status(report)
         if run["publication"] and active_releases(head=run["publication"]["head"]):
             raise RuntimeError("Release still active; retain the lock and resume monitoring")
         ledger = Path(run["worktree"]) / LEDGER

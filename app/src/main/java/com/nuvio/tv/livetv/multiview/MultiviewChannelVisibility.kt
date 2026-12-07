@@ -23,7 +23,7 @@ internal fun liveTvChannelVisibility(
     settings: LiveTvSettings,
 ): LiveTvChannelVisibility {
     // A hidden playlist group can still supply custom groups, but never the all-channels picker.
-    val notHidden = channels.filter { it.key !in user.hiddenChannels }
+    val notHidden = channels.filter { it.key !in user.hiddenChannels && it.key !in user.sportsOnlyChannels }
     val shown = notHidden.filterNot(user::isHiddenFromGuide)
     val lockedIds = HashSet<String>()
     notHidden.distinctBy { it.groupId }.forEach { channel ->
@@ -59,6 +59,7 @@ internal fun allowedLiveTvChannelsFlow(
     channels,
     user.distinctUntilChanged { previous, next ->
         previous.hiddenChannels == next.hiddenChannels && previous.hiddenGroups == next.hiddenGroups &&
+            previous.sportsOnlyChannels == next.sportsOnlyChannels &&
             previous.sportsOnlyGroups == next.sportsOnlyGroups && previous.shownSportsChannels == next.shownSportsChannels &&
             previous.lockedGroups == next.lockedGroups && previous.customGroups == next.customGroups
     },

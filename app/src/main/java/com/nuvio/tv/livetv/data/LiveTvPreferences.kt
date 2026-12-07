@@ -198,6 +198,7 @@ class LiveTvPreferences @Inject constructor(
 
         val hiddenChannels = stringSetPreferencesKey("hidden_channels")
         val hiddenGroups = stringSetPreferencesKey("hidden_groups")
+        val sportsOnlyChannels = stringSetPreferencesKey("sports_only_channels")
         val sportsOnlyGroups = stringSetPreferencesKey("sports_only_groups")
         val shownSportsChannels = stringPreferencesKey("shown_sports_channels")
         val favorites = stringPreferencesKey("favorites")
@@ -235,7 +236,7 @@ class LiveTvPreferences @Inject constructor(
         Keys.vodGroupOrder, Keys.vodSorts, Keys.sportsMine, Keys.shownSportsChannels
     )
     private val personalSetKeys: List<Preferences.Key<Set<String>>> = listOf(
-        Keys.hiddenChannels, Keys.hiddenGroups, Keys.sportsOnlyGroups, Keys.vodHiddenCategories, Keys.favoriteGroups
+        Keys.hiddenChannels, Keys.sportsOnlyChannels, Keys.hiddenGroups, Keys.sportsOnlyGroups, Keys.vodHiddenCategories, Keys.favoriteGroups
     )
 
     @JvmName("myString")
@@ -461,6 +462,7 @@ class LiveTvPreferences @Inject constructor(
         LiveUserState(
             hiddenChannels = p[Keys.hiddenChannels] ?: emptySet(),
             hiddenGroups = p[Keys.hiddenGroups] ?: emptySet(),
+            sportsOnlyChannels = p[Keys.sportsOnlyChannels].orEmpty(),
             sportsOnlyGroups = p[Keys.sportsOnlyGroups] ?: emptySet(),
             shownSportsChannels = decodeStringMap(p[Keys.shownSportsChannels]),
             favorites = decodeStringList(p[Keys.favorites]),
@@ -1019,10 +1021,7 @@ class LiveTvPreferences @Inject constructor(
     // ---------- per-channel state ----------
 
     suspend fun setChannelHidden(key: String, hidden: Boolean) {
-        store.edit { p ->
-            val cur = p[my(Keys.hiddenChannels)] ?: emptySet()
-            p[my(Keys.hiddenChannels)] = if (hidden) cur + key else cur - key
-        }
+        if (hidden) updateHiddenChannels(hide = setOf(key)) else updateHiddenChannels(show = setOf(key))
     }
 
     /** Applies a batch of group show/hide changes at once (Manage visibility for groups). */
@@ -1042,19 +1041,27 @@ class LiveTvPreferences @Inject constructor(
     }
 
     /** Applies a batch of show/hide changes at once (Manage visibility). */
-    suspend fun updateHiddenChannels(show: Set<String>, hide: Set<String>, groupByChannel: Map<String, String>) {
-        if (show.isEmpty() && hide.isEmpty()) return
+    suspend fun updateHiddenChannels(
+        show: Set<String> = emptySet(),
+        hide: Set<String> = emptySet(),
+        groupByChannel: Map<String, String> = emptyMap(),
+        sportsOnly: Set<String> = emptySet()
+    ) {
+        if (show.isEmpty() && hide.isEmpty() && sportsOnly.isEmpty()) return
         val profile = currentProfile
         store.edit { p ->
-            val sportsOnly = p[my(Keys.sportsOnlyGroups, profile)].orEmpty()
+            val sportsGroups = p[my(Keys.sportsOnlyGroups, profile)].orEmpty()
             val hiddenKey = my(Keys.hiddenChannels, profile)
-            p[hiddenKey] = (p[hiddenKey].orEmpty() - show) + hide.filter { groupByChannel[it] !in sportsOnly }
+            p[hiddenKey] = (p[hiddenKey].orEmpty() - show - sportsOnly) + hide
+            val sportsKey = my(Keys.sportsOnlyChannels, profile)
+            p[sportsKey] = (p[sportsKey].orEmpty() - show - hide) + sportsOnly
             val shownKey = my(Keys.shownSportsChannels, profile)
             val shown = decodeStringMap(p[shownKey]).toMutableMap()
             hide.forEach(shown::remove)
+            sportsOnly.forEach(shown::remove)
             show.forEach { key ->
                 val group = groupByChannel[key]
-                if (group != null && group in sportsOnly) shown[key] = group
+                if (group != null && group in sportsGroups) shown[key] = group else shown.remove(key)
             }
             p[shownKey] = encodeStringMap(shown)
         }

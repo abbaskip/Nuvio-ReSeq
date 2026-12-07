@@ -8,6 +8,7 @@ import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.data.LiveTvStatus
 import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.ChannelSort
+import com.nuvio.tv.livetv.model.ChannelVisibility
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
@@ -336,16 +337,16 @@ class LiveTvViewModel @Inject constructor(
 
     /** Every channel in the current group, hidden ones included, for Manage visibility. */
     fun channelsWithHidden(): List<LiveChannel> {
-        val user = userState.value.copy(hiddenChannels = emptySet(), sportsOnlyGroups = emptySet())
+        val user = userState.value.copy(hiddenChannels = emptySet(), sportsOnlyChannels = emptySet(), sportsOnlyGroups = emptySet())
         return repository.buildUi(
             displayChannels.value, user, settings.value,
-            session.currentGroupId.value ?: uiState.value.selectedGroupId, "", true
+            uiState.value.selectedGroupId, searchQuery.value, true
         ).channels
     }
 
     /** Every group you can hide (not Favorites, Recently watched or All), hidden ones included. */
     fun groupsWithHidden(): List<ChannelGroup> {
-        val user = userState.value.copy(hiddenChannels = emptySet(), hiddenGroups = emptySet(), sportsOnlyGroups = emptySet())
+        val user = userState.value.copy(hiddenChannels = emptySet(), sportsOnlyChannels = emptySet(), hiddenGroups = emptySet(), sportsOnlyGroups = emptySet())
         return repository.buildUi(displayChannels.value, user, settings.value, uiState.value.selectedGroupId, "", true)
             .groups.filter { !it.special }
     }
@@ -364,11 +365,16 @@ class LiveTvViewModel @Inject constructor(
         prefs.clearHiddenGroups()
     }
 
-    fun saveVisibility(inList: List<LiveChannel>, before: Set<String>, after: Set<String>) = viewModelScope.launch {
-        val show = before - after
-        val hide = after - before
-        val changed = inList.asSequence().filter { it.key in show || it.key in hide }
-        prefs.updateHiddenChannels(show, hide, changed.associate { it.key to it.groupId })
+    fun saveVisibility(
+        channels: List<LiveChannel>, before: Map<String, ChannelVisibility>, after: Map<String, ChannelVisibility>
+    ) = viewModelScope.launch {
+        val changed = after.filter { (key, visibility) -> visibility != before[key] }
+        prefs.updateHiddenChannels(
+            show = changed.filterValues { it == ChannelVisibility.SHOWN }.keys,
+            hide = changed.filterValues { it == ChannelVisibility.HIDDEN }.keys,
+            sportsOnly = changed.filterValues { it == ChannelVisibility.SPORTS_ONLY }.keys,
+            groupByChannel = channels.asSequence().filter { it.key in changed }.associate { it.key to it.groupId }
+        )
     }
 
     fun updateSettings(transform: (LiveTvSettings) -> LiveTvSettings) {
@@ -585,7 +591,10 @@ class LiveTvViewModel @Inject constructor(
 
     fun toggleFavorite(channel: LiveChannel) = viewModelScope.launch { prefs.toggleFavorite(channel.key) }
     fun moveFavorite(channel: LiveChannel, delta: Int) = viewModelScope.launch { prefs.moveFavorite(channel.key, delta) }
-    fun hideChannel(channel: LiveChannel) = viewModelScope.launch { prefs.setChannelHidden(channel.key, true) }
+    fun hideChannel(channel: LiveChannel, keepForSports: Boolean = false) = viewModelScope.launch {
+        if (keepForSports) prefs.updateHiddenChannels(sportsOnly = setOf(channel.key))
+        else prefs.setChannelHidden(channel.key, true)
+    }
     fun hideGroup(groupId: String, keepForSports: Boolean = false) = viewModelScope.launch {
         // Favorites, Recently watched and All channels are switched off in the settings rather
         // than hidden like a playlist group (hiding them that way did nothing).

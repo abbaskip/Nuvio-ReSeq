@@ -72,7 +72,8 @@ class LiveTvSettingsViewModel @Inject constructor(
     val userState: StateFlow<LiveUserState> =
         prefs.userState.stateIn(viewModelScope, SharingStarted.Eagerly, LiveUserState())
     val hiddenChannelEntries = combine(repository.channels, userState.distinctUntilChanged { a, b ->
-        a.hiddenChannels == b.hiddenChannels && a.sportsOnlyGroups == b.sportsOnlyGroups &&
+        a.hiddenChannels == b.hiddenChannels && a.sportsOnlyChannels == b.sportsOnlyChannels &&
+            a.hiddenGroups == b.hiddenGroups && a.sportsOnlyGroups == b.sportsOnlyGroups &&
             a.shownSportsChannels == b.shownSportsChannels && a.lockedGroups == b.lockedGroups
     }, settings, ParentalControls.unlocked) { channels, user, live, _ ->
         hiddenGuideChannelEntries(channels, user, live)
@@ -208,19 +209,22 @@ class LiveTvSettingsViewModel @Inject constructor(
 internal fun hiddenGuideChannelEntries(
     channels: List<LiveChannel>, user: LiveUserState, live: LiveTvSettings
 ): List<Pair<String, String>> {
-    if (user.hiddenChannels.isEmpty() && user.sportsOnlyGroups.isEmpty()) return emptyList()
-    val missing = user.hiddenChannels.toMutableSet()
+    if (user.hiddenChannels.isEmpty() && user.sportsOnlyChannels.isEmpty() && user.sportsOnlyGroups.isEmpty()) return emptyList()
+    val missing = (user.hiddenChannels + user.sportsOnlyChannels).toMutableSet()
     return buildList<Pair<String, String>> {
         for (channel in channels) {
             val explicitlyHidden = missing.remove(channel.key)
-            val sportsOnly = channel.groupId in user.sportsOnlyGroups
-            if (!explicitlyHidden && !(sportsOnly && user.isHiddenFromGuide(channel))) continue
+            val sportsOnly = !user.isHiddenFromSports(channel) && user.isHiddenFromGuide(channel)
+            if (!explicitlyHidden && !sportsOnly) continue
             if (ParentalControls.isLocked(channel.groupId, channel.group, live, user.lockedGroups) ||
                 (ParentalControls.enabled(live) && live.lockAdultContent && ParentalControls.isAdult(channel.name))) continue
             val label = "${channel.number}  ${channel.name}"
-            add(channel.key to if (sportsOnly && !explicitlyHidden) "$label (Sports Hub only)" else label)
+            add(channel.key to if (sportsOnly) "$label (Sports Hub only)" else label)
         }
         // Explicit hides also survive a disabled playlist.
-        missing.forEach { add(it to it.substringAfterLast('|').substringBefore('#')) }
+        missing.forEach { key ->
+            val label = key.substringAfterLast('|').substringBefore('#')
+            add(key to if (key in user.sportsOnlyChannels) "$label (Sports Hub only)" else label)
+        }
     }.sortedBy { it.first }
 }

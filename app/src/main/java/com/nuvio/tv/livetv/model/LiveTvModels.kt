@@ -209,6 +209,8 @@ data class EpgProgram(
 
 enum class ZapMode { GROUP, ALL }
 
+enum class ChannelVisibility { SHOWN, HIDDEN, SPORTS_ONLY }
+
 enum class ChannelSort { PLAYLIST, NUMBER, NAME }
 
 data class CustomGroup(
@@ -484,12 +486,19 @@ data class LiveUserState(
     /** Playlist groups hidden from the guide whose channels and EPG are still used by Sports Hub. */
     val sportsOnlyGroups: Set<String> = emptySet(),
     /** Individual channels restored to the guide while their group stays Sports Hub only. */
-    val shownSportsChannels: Map<String, String> = emptyMap()
+    val shownSportsChannels: Map<String, String> = emptyMap(),
+    val sportsOnlyChannels: Set<String> = emptySet()
 ) {
     val groupsHiddenFromGuide = if (sportsOnlyGroups.isEmpty()) hiddenGroups else hiddenGroups + sportsOnlyGroups
 
-    fun isHiddenFromGuide(channel: LiveChannel) = isHiddenFromSports(channel) ||
+    fun isHiddenFromGuide(channel: LiveChannel) = isHiddenFromSports(channel) || channel.key in sportsOnlyChannels ||
         (channel.groupId in sportsOnlyGroups && shownSportsChannels[channel.key] != channel.groupId)
+    fun channelVisibility(channel: LiveChannel) = when {
+        isHiddenFromSports(channel) -> ChannelVisibility.HIDDEN
+        isHiddenFromGuide(channel) -> ChannelVisibility.SPORTS_ONLY
+        else -> ChannelVisibility.SHOWN
+    }
+
     fun isHiddenFromSports(channel: LiveChannel) = channel.key in hiddenChannels || channel.groupId in hiddenGroups
 }
 

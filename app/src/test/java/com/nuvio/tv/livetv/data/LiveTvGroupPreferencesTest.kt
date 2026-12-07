@@ -154,7 +154,7 @@ class LiveTvGroupPreferencesTest {
         assertFalse(restored.isHiddenFromGuide(a))
         assertTrue(restored.isHiddenFromGuide(b))
         assertFalse(restored.isHiddenFromSports(b))
-        prefs.updateHiddenChannels(emptySet(), setOf("a"), groups)
+        prefs.updateHiddenChannels(sportsOnly = setOf("a"))
         assertTrue(prefs.userState.first().isHiddenFromGuide(a))
         assertFalse(prefs.userState.first().isHiddenFromSports(a))
         prefs.updateHiddenChannels(listed().keys, emptySet(), groups)
@@ -162,6 +162,40 @@ class LiveTvGroupPreferencesTest {
         prefs.setGroupHidden(a.groupId, false)
         prefs.updateGroupVisibility(sportsOnly = setOf(a.groupId))
         assertEquals(setOf("a", "b"), listed().keys)
+    }
+
+    @Test fun `bulk channel visibility retains sports listings and allows individual restores`() = runBlocking {
+        val profiles = mockk<ProfileManager>()
+        every { profiles.activeProfileId } returns MutableStateFlow(1)
+        val prefs = LiveTvPreferences(context(), profiles)
+        val a = LiveChannel("a", "p", "Playlist", "Event A", null, null, null, "events", "Events", 1, "")
+        val b = a.copy(key = "b", groupId = "news")
+        val sibling = b.copy(key = "sibling")
+        val channels = listOf(a, b, sibling)
+        val groups = channels.associate { it.key to it.groupId }
+
+        prefs.updateGroupVisibility(sportsOnly = setOf(a.groupId))
+        prefs.updateHiddenChannels(show = setOf(a.key), hide = setOf(b.key), groupByChannel = groups)
+        prefs.updateHiddenChannels(sportsOnly = setOf(a.key, b.key))
+        val backup = prefs.exportForSync()
+        prefs.importFromSync(JSONObject())
+        prefs.importFromSync(backup)
+        val restored = prefs.userState.first()
+        assertTrue(restored.shownSportsChannels.isEmpty())
+        assertFalse(restored.isHiddenFromGuide(sibling))
+        for (channel in listOf(a, b)) {
+            assertTrue(restored.isHiddenFromGuide(channel))
+            assertFalse(restored.isHiddenFromSports(channel))
+            assertFalse(prefs.currentHiddenEverywhere().hides(channel.key, channel.groupId))
+        }
+        assertEquals(setOf(a.key, b.key), hiddenGuideChannelEntries(channels, restored, LiveTvSettings()).map { it.first }.toSet())
+
+        prefs.updateHiddenChannels(show = setOf(b.key), hide = setOf(a.key), groupByChannel = groups)
+        val changed = prefs.userState.first()
+        assertTrue(changed.isHiddenFromSports(a))
+        assertTrue(prefs.currentHiddenEverywhere().hides(a.key, a.groupId))
+        assertFalse(changed.isHiddenFromGuide(b))
+        assertTrue(changed.sportsOnlyChannels.isEmpty())
     }
 
     @Test fun `saving group order retains unavailable groups and removes duplicates`() = runBlocking {

@@ -102,12 +102,14 @@ class SportsQuickMatchingTest {
     @Test fun `event channel hidden from guide can still match a fixture by name`() {
         val candidate = channel("event", "NBA CLE vs ATL HD")
         val channels = listOf(candidate, candidate.copy(key = "hidden"), candidate.copy(key = "other", groupId = "excluded"))
-        val user = LiveUserState(sportsOnlyGroups = setOf(candidate.groupId),
-            hiddenGroups = setOf("excluded"), hiddenChannels = setOf("hidden"))
-        assertTrue(channels.filterNot(user::isHiddenFromGuide).isEmpty())
-        val input = SportsMatcher.Input(listOf(event), channels.filterNot(user::isHiddenFromSports),
-            emptyMap(), 0, SportsSettings(), now, includeGuide = false)
-        assertEquals(listOf(candidate), SportsMatcher(mockk()).match(input).matches[event.id].orEmpty().map { it.channel })
+        val user = LiveUserState(hiddenGroups = setOf("excluded"), hiddenChannels = setOf("hidden"))
+        for (visibility in listOf(user.copy(sportsOnlyGroups = setOf(candidate.groupId)),
+                user.copy(sportsOnlyChannels = setOf(candidate.key)))) {
+            assertTrue(channels.filterNot(visibility::isHiddenFromGuide).isEmpty())
+            val input = SportsMatcher.Input(listOf(event), channels.filterNot(visibility::isHiddenFromSports),
+                emptyMap(), 0, SportsSettings(), now, includeGuide = false)
+            assertEquals(listOf(candidate), SportsMatcher(mockk()).match(input).matches[event.id].orEmpty().map { it.channel })
+        }
     }
 
     @Test fun `names broadcasters and saved choices appear without accessing an importing guide`() {

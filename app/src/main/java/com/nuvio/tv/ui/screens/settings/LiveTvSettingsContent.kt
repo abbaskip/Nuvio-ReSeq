@@ -493,7 +493,7 @@ internal fun LiveTvSettingsContent(
                         )
                     }
                     SubHeading("Hidden & Your Groups")
-                    SettingsActionRow("Hidden Channels", "Includes channels in Sports Hub only groups. Select one to show it in the guide.", "${hiddenChannelEntries.size}", leadingIcon = Icons.Default.VisibilityOff, onClick = { dialog = LiveDialog.HiddenChannels })
+                    SettingsActionRow("Hidden Channels", "Includes Sports Hub only channels. Select a channel to show it in the guide.", "${hiddenChannelEntries.size}", leadingIcon = Icons.Default.VisibilityOff, onClick = { dialog = LiveDialog.HiddenChannels })
                     SettingsActionRow("Hidden Groups", "Groups hidden from the guide. Select one to show it again.", "${user.groupsHiddenFromGuide.size}", leadingIcon = Icons.Default.VisibilityOff, onClick = { dialog = LiveDialog.HiddenGroups })
                     SettingsActionRow("My Groups", "Groups you created. Select one to delete it.", "${user.customGroups.size}", onClick = { dialog = LiveDialog.CustomGroups })
                     SubHeading("Clear & Reset")

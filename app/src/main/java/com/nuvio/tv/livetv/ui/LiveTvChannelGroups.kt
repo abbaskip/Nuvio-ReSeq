@@ -11,6 +11,7 @@ import com.nuvio.tv.livetv.model.LiveTvSettings
 internal fun sameForLists(a: LiveUserState, b: LiveUserState): Boolean =
     a.favorites == b.favorites && a.favoriteGroups == b.favoriteGroups && a.recent == b.recent &&
         a.hiddenChannels == b.hiddenChannels && a.hiddenGroups == b.hiddenGroups &&
+        a.sportsOnlyChannels == b.sportsOnlyChannels &&
         a.sportsOnlyGroups == b.sportsOnlyGroups && a.shownSportsChannels == b.shownSportsChannels &&
         a.lockedGroups == b.lockedGroups && a.customGroups == b.customGroups &&
         a.channelOrder == b.channelOrder && a.groupOrder == b.groupOrder &&

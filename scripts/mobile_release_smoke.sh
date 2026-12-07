@@ -10,6 +10,8 @@ for cmd in iptables ip6tables; do
 done
 
 if [[ "$TEST_TRAILERS" == true ]]; then
+  # The Android first-fullscreen tutorial can take focus before the test sends Back.
+  "${device[@]}" shell settings put secure immersive_mode_confirmations confirmed
   "${device[@]}" install -t build/trailer-fixture/app.apk
   "${device[@]}" install -t build/trailer-fixture/test.apk
   "${device[@]}" shell am instrument -w -e class com.nuvio.tv.mobile.MobileFullscreenTrailerTest io.github.abbaskip.nuvioreseq.mobile.debug.test/androidx.test.runner.AndroidJUnitRunner | tee build/trailer-test.log

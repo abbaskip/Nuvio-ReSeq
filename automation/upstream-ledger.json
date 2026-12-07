@@ -22619,6 +22619,45 @@
         "app/src/main/generated/baselineProfiles/startup-prof.txt": "100644 blob 4acf3ae3a46dc55845a70348fb79588184fca28c"
       },
       "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "3c541c33fed0347478a066b426690ee584c583d0": {
+      "outcome": "integrated",
+      "reason": "Filled the two absent Arabic plurals; retained all six CLDR quantities in the four existing ReSeq resource groups.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-ar/strings.xml": "100644 blob 37444b5f8b1364a1ffa9ff19cc0819579813c469"
+      },
+      "reviewed_head": "e1dd993ef5fdd8d4f9bdf3e317e9273d87035f24"
+    },
+    "d23137f8928394b038fbd7fc0d2e12f949d5b7c9": {
+      "outcome": "integrated",
+      "reason": "Filled the two absent Arabic plurals; retained all six CLDR quantities in the four existing ReSeq resource groups.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-ar/strings.xml": "100644 blob 37444b5f8b1364a1ffa9ff19cc0819579813c469"
+      },
+      "reviewed_head": "e1dd993ef5fdd8d4f9bdf3e317e9273d87035f24"
+    },
+    "76797668059a21e804ab1cb1acf7e73768cfe82a": {
+      "outcome": "integrated",
+      "reason": "Applied ReSeq selection and first-BODY stats patch to b1029921, retained reader fixtures and rebuilt all four sidecars with pinned Go/NDK; individual source and APK-input digests verified. Acceptance is tracked separately.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "native/usenet/engine-source.json": "100644 blob 57a77af22049b6d4fb7162d6d357a210688d53c8",
+        "native/usenet/prebuilt/manifest.json": "100644 blob bfc90713ee3631bfb6e7c8fca1fec9a315e36564"
+      },
+      "reviewed_head": "e1dd993ef5fdd8d4f9bdf3e317e9273d87035f24"
+    },
+    "a12156da43d14b4ba1c408624607567644893556": {
+      "outcome": "integrated",
+      "reason": "Applied ReSeq selection and first-BODY stats patch to b1029921, retained reader fixtures and rebuilt all four sidecars with pinned Go/NDK; individual source and APK-input digests verified. Acceptance is tracked separately.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "e1dd993ef5fdd8d4f9bdf3e317e9273d87035f24"
     }
   }
 }

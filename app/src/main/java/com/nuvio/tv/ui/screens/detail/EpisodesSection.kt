@@ -196,6 +196,8 @@ fun SeasonTabs(
             lastFocusedSeason = season
             if (!isSelected) {
                 pendingSeason = season
+            } else if (pendingSeason != null) {
+                pendingSeason = null
             }
         }
     }
@@ -203,7 +205,7 @@ fun SeasonTabs(
         val target = pendingSeason ?: return@LaunchedEffect
         delay(150)
         if (pendingSeason != target) return@LaunchedEffect
-        onSeasonSelected(target)
+        currentOnSeasonSelected(target)
         if (pendingSeason == target) pendingSeason = null
     }
 
@@ -560,8 +562,10 @@ fun EpisodesRow(
     )
     var lastHorizontalKeyRepeatTime by remember { mutableStateOf(0L) }
     val episodeIds = remember(dedupedEpisodes) { dedupedEpisodes.mapTo(mutableSetOf()) { it.episodeListKey } }
-    LaunchedEffect(episodeIds, episodeFocusRequesters) {
-        episodeFocusRequesters.keys.retainAll(episodeIds)
+    LaunchedEffect(episodeIds, episodeFocusRequesters, isInteractive) {
+        if (isInteractive) {
+            episodeFocusRequesters.keys.retainAll(episodeIds)
+        }
     }
 
     LaunchedEffect(restoreFocusToken, restoreEpisodeId, dedupedEpisodes) {
@@ -588,6 +592,7 @@ fun EpisodesRow(
             }
             withFrameNanos { }
         }
+        onRestoreFocusHandled()
     }
 
     LaunchedEffect(scrollToEpisodeId, dedupedEpisodes) {

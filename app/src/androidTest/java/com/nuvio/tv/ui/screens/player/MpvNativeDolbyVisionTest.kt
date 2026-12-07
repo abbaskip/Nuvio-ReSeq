@@ -28,6 +28,57 @@ class MpvNativeDolbyVisionTest {
         }
     }
 
+    @Test fun wideSdrUsesTheSurfaceColorSpaceWithEitherDolbyVisionSetting() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        fun fixture(name: String): File {
+            val file = File.createTempFile("mpv-color-", ".mkv", instrumentation.targetContext.cacheDir)
+            instrumentation.context.assets.open(name).use { input -> file.outputStream().use(input::copyTo) }
+            return file
+        }
+        val wide = fixture("mpv-bt2020-sdr.mkv")
+        val ordinary = fixture("mpv-startup-hevc-dts.mkv")
+        try {
+            for (nativeDv in listOf(false, true)) {
+                ActivityScenario.launch(TvHiltTestActivity::class.java).use { scenario ->
+                    lateinit var player: NuvioMpvSurfaceView
+                    try {
+                        scenario.onActivity {
+                            player = NuvioMpvSurfaceView(it)
+                            it.setContentView(player.createVideoLayout())
+                            player.applyNativeDolbyVision(nativeDv)
+                            player.setMedia(wide.path, emptyMap())
+                            player.setPaused(false)
+                        }
+                        fun awaitTarget(file: File, primaries: String, transfer: String) {
+                            val deadline = SystemClock.elapsedRealtime() + 20_000
+                            var observed = ""
+                            while (SystemClock.elapsedRealtime() < deadline) {
+                                val ready = kotlinx.coroutines.runBlocking {
+                                    player.mpv.result {
+                                        observed = "${getPropertyString("target-prim")}/${getPropertyString("target-trc")}"
+                                        getPropertyString("path") == file.path && observed == "$primaries/$transfer" &&
+                                            getPropertyString("current-vo") == "gpu"
+                                    }
+                                }
+                                if (ready == true) return
+                                Thread.sleep(50)
+                            }
+                            fail("Expected $primaries/$transfer with native DV=$nativeDv, observed $observed")
+                        }
+                        awaitTarget(wide, "bt.709", "srgb")
+                        scenario.onActivity { player.setMedia(ordinary.path, emptyMap()) }
+                        awaitTarget(ordinary, "auto", "auto")
+                    } finally {
+                        scenario.onActivity { player.releasePlayer() }
+                    }
+                }
+            }
+        } finally {
+            wide.delete()
+            ordinary.delete()
+        }
+    }
+
     /** Supply -e dv5Clip PATH to a Profile 5 clip readable by the debug app on a DV-capable TV. */
     @Test fun profile5UsesTheDirectSurface() {
         val path = InstrumentationRegistry.getArguments().getString("dv5Clip")

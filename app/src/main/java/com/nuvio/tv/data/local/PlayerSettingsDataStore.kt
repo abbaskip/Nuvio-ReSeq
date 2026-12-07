@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.local
 
+import com.nuvio.tv.core.player.DoviBridge
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonArray
@@ -354,6 +355,7 @@ data class PlayerSettings(
     val centerMixLevelDb: Int = 0,
     val persistAudioAmplification: Boolean = false,
     val rememberAudioDelayPerDevice: Boolean = true,
+    val preferDdpAtmosOverTrueHd: Boolean = false,
     val preferredAudioLanguage: String = AudioLanguageOption.DEVICE,
     val secondaryPreferredAudioLanguage: String? = null,
     val loadingOverlayEnabled: Boolean = true,
@@ -728,6 +730,7 @@ class PlayerSettingsDataStore @Inject constructor(
     private val centerMixLevelDbKey = intPreferencesKey("center_mix_level_db")
     private val persistAudioAmplificationKey = booleanPreferencesKey("persist_audio_amplification")
     private val rememberAudioDelayPerDeviceKey = booleanPreferencesKey("remember_audio_delay_per_device")
+    private val preferDdpAtmosKey = booleanPreferencesKey("prefer_ddp_atmos_over_truehd")
     private val preferredAudioLanguageKey = stringPreferencesKey("preferred_audio_language")
     private val secondaryPreferredAudioLanguageKey = stringPreferencesKey("secondary_preferred_audio_language")
     private val loadingOverlayEnabledKey = booleanPreferencesKey("loading_overlay_enabled")
@@ -1157,6 +1160,7 @@ class PlayerSettingsDataStore @Inject constructor(
                 ),
                 persistAudioAmplification = prefs[persistAudioAmplificationKey] ?: false,
                 rememberAudioDelayPerDevice = prefs[rememberAudioDelayPerDeviceKey] ?: true,
+                preferDdpAtmosOverTrueHd = prefs[preferDdpAtmosKey] ?: false,
                 preferredAudioLanguage = normalizeSelectableLanguageCode(
                     prefs[preferredAudioLanguageKey] ?: AudioLanguageOption.DEVICE
                 ),
@@ -1177,7 +1181,11 @@ class PlayerSettingsDataStore @Inject constructor(
                 dv7ToDv81PreserveMappingEnabled = prefs[dv7ToDv81PreserveMappingEnabledKey] ?: false,
                 dv7HandlingMode = when {
                     prefs[dv7HandlingModeKey] != null ->
-                        Dv7HandlingMode.fromStoredString(prefs[dv7HandlingModeKey])
+                        Dv7HandlingMode.fromStoredString(prefs[dv7HandlingModeKey]).let { mode ->
+                            if (mode == Dv7HandlingMode.DV81_LIBDOVI && !DoviBridge.conversionSupported) {
+                                Dv7HandlingMode.AUTO
+                            } else mode
+                        }
                     prefs[legacyMapDv7ToHevcKey] == true -> Dv7HandlingMode.HDR10_BASE_LAYER
                     else -> Dv7HandlingMode.AUTO
                 },
@@ -1500,6 +1508,10 @@ class PlayerSettingsDataStore @Inject constructor(
                 )
             }
         }
+    }
+
+    suspend fun setPreferDdpAtmosOverTrueHd(enabled: Boolean) {
+        store().edit { it[preferDdpAtmosKey] = enabled }
     }
 
     suspend fun setRememberAudioDelayPerDevice(enabled: Boolean) {

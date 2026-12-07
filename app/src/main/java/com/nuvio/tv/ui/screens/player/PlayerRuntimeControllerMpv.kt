@@ -440,6 +440,7 @@ private fun PlayerRuntimeController.applyMpvTrackSnapshot(snapshot: MpvTrackSnap
                 trackId = track.id.toString(),
                 codec = track.codec,
                 channelCount = track.channelCount,
+                isDdpAtmos = isDdpAtmosTrack(track.codec, track.name),
                 isSelected = track.isSelected
             )
         }

@@ -88,9 +88,16 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
 
     private var hi10pGnextSoftwareFallbackActive = false
     private var appliedHi10pGnextSoftwareFallback: Boolean? = null
+    private var wideSdrTargetActive = false
     private val reportPosted = AtomicBoolean(false)
     private val reportUpdate = Runnable {
         reportPosted.set(false)
+        if (initialized) {
+            setWideSdrTarget(isPositionFromRequestedMedia() && needsWideSdrTarget(
+                properties.string("current-vo"), properties.string("video-params/primaries"),
+                properties.string("video-params/gamma"), properties.string("current-tracks/video/dolby-vision-profile")
+            ))
+        }
         captureReport()
     }
     private val properties get() = mpv.properties
@@ -279,6 +286,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         val path = if (initialized) properties.string("path") else null
         pathAtMediaRequest = mpvPathBaselineForRequest(url, requestedMediaUrl, pathAtMediaRequest, path)
         requestedMediaUrl = url
+        if (!isPositionFromRequestedMedia()) setWideSdrTarget(false)
     }
 
     val hasPendingInitialMedia: Boolean
@@ -843,6 +851,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         runCatching { destroy() }
             .onFailure { Log.w(TAG, "Failed to destroy libmpv view cleanly: ${it.message}") }
         initialized = false
+        wideSdrTargetActive = false
         osdSurfaceQueued = false
         hasQueuedInitialMedia = false
         lastMediaRequestKey = null
@@ -897,6 +906,16 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
 
     override fun postInitOptions() {
         mpv.setOptionString("save-position-on-quit", "no")
+    }
+
+    private fun setWideSdrTarget(active: Boolean) {
+        if (wideSdrTargetActive == active) return
+        wideSdrTargetActive = active
+        // The Android GPU Surface is sRGB. Convert the source pixels to its gamut and transfer.
+        mpv.submit {
+            setPropertyString("target-prim", if (active) "bt.709" else "auto")
+            setPropertyString("target-trc", if (active) "srgb" else "auto")
+        }
     }
 
     override fun onMpvFormatChanged() {
@@ -1015,6 +1034,8 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         com.nuvio.tv.core.report.PlaybackReports.update(this, mapOf(
             "stream type" to value("file-format"), "container" to value("file-format"),
             "video output" to value("current-vo"), "native Dolby Vision requested" to nativeDolbyVision.toString(),
+            "source primaries" to value("video-params/primaries"), "source transfer" to value("video-params/gamma"),
+            "output primaries" to value("video-target-params/primaries"), "output transfer" to value("video-target-params/gamma"),
             "video codec" to value("video-codec"), "codec profile/level" to "not exposed by MPV",
             "coded size" to "${value("video-params/w")}x${value("video-params/h")}",
             "display size" to "${value("video-out-params/dw")}x${value("video-out-params/dh")}",
@@ -1147,3 +1168,11 @@ internal fun extractMpvUserAgentAndHeaders(
     }
     return (userAgent ?: PlayerMediaSourceFactory.DEFAULT_USER_AGENT) to otherHeaders
 }
+
+/** An explicit SDR target belongs only to wide-gamut SDR frames rendered to the Android GPU surface. */
+internal fun needsWideSdrTarget(vo: String?, primaries: String?, transfer: String?, dolbyVisionProfile: String?): Boolean =
+    (vo == "gpu" || vo == "gpu-next") && primaries == "bt.2020" && dolbyVisionProfile.isNullOrBlank() &&
+        when (transfer) {
+            "bt.1886", "bt.709", "srgb", "gamma1.8", "gamma2.0", "gamma2.2", "gamma2.4", "gamma2.6", "gamma2.8" -> true
+            else -> false
+        }

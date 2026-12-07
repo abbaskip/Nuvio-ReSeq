@@ -37,6 +37,8 @@ object DoviBridge {
     val isLibraryLoaded: Boolean
         get() = nativeLoaded
 
+    val conversionSupported: Boolean by lazy { probeRealtimeConversionSupport("").supported }
+
     fun isAvailable(): Boolean = isNativeEnabledInBuild && nativeLoaded
 
     fun getBridgeVersionOrNull(): String? {
@@ -134,41 +136,29 @@ object DoviBridge {
             )
         }
 
-        val payload = byteArrayOf(
-            0x7c, 0x01, 0x20, 0x40,
-            0x21, 0x33, 0x55, 0x77, 0x11, 0x02, 0x06, 0x10
+        // Single-frame Profile 7 FEL RPU from quietvoid/dovi_tool, assets/tests/fel_orig.bin.
+        // The vector has an Annex B start code. The bridge accepts the HEVC NAL header instead.
+        val vector = android.util.Base64.decode(
+            "AAAAARkICQhAYTZQriAAIAgCAIAgCAIAf4Af/AD/wAH/+gAAAwEAAAMA0AAA" +
+                "CAAABoAAAEAAADQAAAMCAAADAaAAABAAAA0AAAMAgAAAaAAABAAAAwNAAAAg" +
+                "AAAKhtnmey+GPvwYnmAp6YwGuMVmp81fjf/LbYw544qZgbhspnkPQF9DTLfY" +
+                "Dp4Ew0n9O7d+ws1d46FH1EwKLoBiFkoCm11ZUA7Tj1jEbE7BOhRYLP8wI1Nt" +
+                "V7u25BFIO5KWZBNpj85rwxvWIPrdQFu+9GQxYLHwG/Lu+/Kl4vPMtKvzzDmD" +
+                "d551aDEbAEgAAEAEAEAAAEASAAAQAQAQAAAQBIAABABABAAAByVmAAA16iVm" +
+                "+fzrHCVmRMoAAAMBAAADAAgAAAMACAAAAwAcNiJDAYYKXjCOBRQAAAMBpj5a" +
+                "//8AAAMAAAMAAAMAAGAgD4DhUYAwCABZyhIAwCghjfglgAgAYUAAAgIqUSCI" +
+                "BQAAAwACKBFQEgwH0AACDWABXrjynYKA",
+            android.util.Base64.DEFAULT
         )
-        val output = runCatching { nativeConvertDv7RpuToDv81(payload, 2, false) }
-            .onFailure { Log.w(TAG, "Self-test conversion failed: ${it.message}") }
-            .getOrNull()
-        val result = if (output != null && output.isNotEmpty()) {
-            SelfTestResult(
-                passed = true,
-                reason = if (output.contentEquals(payload)) {
-                    "bridge-path-ok-passthrough"
-                } else {
-                    "bridge-path-ok-transformed"
-                },
-                inputBytes = payload.size,
-                outputBytes = output.size
-            )
-        } else if (runCatching { nativeIsConversionPathReady() }.getOrDefault(false)) {
-            // The synthetic payload is not guaranteed to be a valid single-frame RPU.
-            // If the native bridge reports ready, do not hard-disable runtime probing here.
-            SelfTestResult(
-                passed = true,
-                reason = "bridge-ready-selftest-unverifiable",
-                inputBytes = payload.size,
-                outputBytes = output?.size ?: 0
-            )
-        } else {
-            SelfTestResult(
-                passed = false,
-                reason = "null-or-empty-output",
-                inputBytes = payload.size,
-                outputBytes = output?.size ?: 0
-            )
-        }
+        val payload = byteArrayOf(0x7c, 0x01) + vector.copyOfRange(4, vector.size)
+        val output = runCatching { nativeConvertDv7RpuToDv81(payload, 2, false) }.getOrNull()
+        val passed = output != null && runCatching { nativeRpuProfile(output) == 8 }.getOrDefault(false)
+        val result = SelfTestResult(
+            passed = passed,
+            reason = if (passed) "verified-profile-8.1" else "unexpected-conversion-output",
+            inputBytes = payload.size,
+            outputBytes = output?.size ?: 0
+        )
 
         cachedSelfTestResult = result
         Log.i(
@@ -361,6 +351,9 @@ object DoviBridge {
     private fun String.safeHost(): String {
         return runCatching { android.net.Uri.parse(this).host ?: "unknown" }.getOrDefault("unknown")
     }
+
+    @JvmStatic
+    private external fun nativeRpuProfile(payload: ByteArray): Int
 
     @JvmStatic
     private external fun nativeGetBridgeVersion(): String

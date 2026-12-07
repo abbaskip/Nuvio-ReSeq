@@ -149,6 +149,13 @@ class UpstreamSyncSafetyTest(unittest.TestCase):
         sync.require_release_version_advance("1.0.0-rc.3.10", "1.0.0-rc.3.9")
         sync.require_release_version_advance("0.1.0-beta.10.2", "0.1.0-beta.10.1")
 
+    def test_published_stable_line_allows_patch_and_minor_updates(self):
+        for version in ("1.1.3", "1.2.0", "1.10.0"):
+            sync.require_release_version_advance(version, "1.1.2")
+        for version in ("1.1.2", "1.0.9", "1.02.0", "2.0.0", "1.2.0-rc.1"):
+            with self.subTest(version=version), self.assertRaises(RuntimeError):
+                sync.require_release_version_advance(version, "1.1.2")
+
     def test_schedule_cannot_change_release_family_or_channel(self):
         for current in ("1.0.0-beta.4", "1.1.0-rc.4", "2.0.0-rc.4", "1.0.0"):
             with self.subTest(current=current), self.assertRaises(RuntimeError):

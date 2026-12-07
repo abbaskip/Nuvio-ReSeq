@@ -620,6 +620,13 @@ def release_version_parts(version):
 
 
 def require_release_version_advance(version, previous):
+    stable = r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+    old = re.fullmatch(stable, previous)
+    if old:
+        new = re.fullmatch(stable, version)
+        if new is None or new[1] != old[1] or tuple(map(int, new.groups())) <= tuple(map(int, old.groups())):
+            raise RuntimeError("Stable updates must advance the published version within its major release line")
+        return
     current = release_version_parts(version)
     prior = release_version_parts(previous)
     if current is None or prior is None:

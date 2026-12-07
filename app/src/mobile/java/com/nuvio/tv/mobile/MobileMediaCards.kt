@@ -207,7 +207,7 @@ internal fun TrailerRail(meta: Meta, select: (MetaTrailer) -> Unit) {
             Column(Modifier.width(146.dp).mediaPanel().clickable { select(trailer) }) {
                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                     val thumbnail = trailer.ytId?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{11}")) }?.let { "https://i.ytimg.com/vi/$it/mqdefault.jpg" }
-                    MediaArt(thumbnail ?: meta.backdropUrl, Icons.Default.Movie, Modifier.fillMaxSize())
+                    MediaArt(trailer.thumbnail ?: thumbnail ?: meta.backdropUrl, Icons.Default.Movie, Modifier.fillMaxSize())
                     Icon(Icons.Default.PlayCircleFilled, null, Modifier.align(Alignment.Center).size(28.dp), tint = Color.White)
                 }
                 Label(trailer.name ?: "Trailer ${index + 1}", Modifier.padding(7.dp), small = true, strong = true, lines = 2)

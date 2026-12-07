@@ -343,9 +343,10 @@ class BuiltInUsenetServiceTest {
         assertEquals("2160p DV HDR10", formatted.name)
         assertEquals("DD+ 5.1 • GRP", formatted.description)
         // Off, or a template that renders nothing: the usual text.
-        assertEquals("4K WEB-DL • DV HDR", result(config, templates).name)
+        val originalName = result(config, templates).name
+        assertEquals("4K | Web-dl\n5.1 | DD+", originalName)
         val blank = result(config.copy(useStreamFormatter = true), templates.copy(streamNameTemplate = "{stream.network}"))
-        assertEquals("4K WEB-DL • DV HDR", blank.name)
+        assertEquals(originalName, blank.name)
         assertEquals("DD+ 5.1 • GRP", blank.description)
     }
 

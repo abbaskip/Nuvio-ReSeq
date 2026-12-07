@@ -192,7 +192,7 @@
     <string name="episodes_mark_previous_watched">Označi prejšnje v tej sezoni kot ogledane</string>
 	<string name="episodes_mark_previous_seasons_watched">Označi prejšnje sezone kot ogledane</string>
     <string name="episodes_play">Predvajaj</string>
-    <string name="episodes_open_comments">Odpri komentarje epizode</string>					
+    <string name="episodes_open_comments">Odpri komentarje epizode</string>
 	<string name="play_manually">Ročna izbira vira</string>															  
     <string name="episodes_season_actions">Upravljanje sezone</string>
 	<!-- MetaDetailsViewModel -->																
@@ -209,7 +209,7 @@
 	<string name="detail_all_previous_seasons_watched">Vse prejšnje sezone so že ogledane</string>																								
     <string name="detail_marked_episodes_watched">Epizode, označene kot ogledane: %1$d</string>
     <string name="detail_marked_episodes_unwatched">Epizode, označene kot neogledane: %1$d</string>
-    <string name="detail_marked_previous_watched">Prejšnje epizode, označene kot ogledane: %1$d</string>																		
+    <string name="detail_marked_previous_watched">Prejšnje epizode, označene kot ogledane: %1$d</string>
 	<!-- MetaDetailsScreen -->
     <string name="detail_btn_play">Predvajaj</string>
     <string name="detail_btn_resume">Nadaljuj</string>
@@ -238,7 +238,7 @@
     <string name="detail_comments_empty">Na voljo še ni nobenih ocen s Trakta.</string>
     <string name="detail_comments_error">Trenutno ni bilo mogoče naložiti ocen s Trakta.</string>
     <string name="detail_trailer_loading">Nalaganje napovednika...</string>
-    <string name="detail_trailer_error">Trenutno ni bilo mogoče naložiti napovednika.</string>							  
+    <string name="detail_trailer_error">Trenutno ni bilo mogoče naložiti napovednika.</string>
     <string name="detail_comments_spoiler_hidden">Ocena vsebuje kvarnik. Pritisnite OK za prikaz.</string>
     <string name="detail_comments_reveal_spoiler">Prikaži kvarnik</string>
     <string name="detail_comments_reveal_spoiler_hint">Pritisnite OK za prikaz kvarnika.</string>
@@ -262,7 +262,7 @@
     <string name="tmdb_error_missing_collection_id">Manjka ID zbirke TMDB</string>
     <string name="tmdb_error_missing_person_id">Manjka ID osebe TMDB</string>
     <string name="tmdb_error_person_credits_not_found">Zasluge osebe TMDB niso najdene</string>
-    <string name="tmdb_error_discover_no_data">Odkrivanje TMDB ni vrnilo podatkov</string>																		 
+    <string name="tmdb_error_discover_no_data">Odkrivanje TMDB ni vrnilo podatkov</string>
 	<string name="tmdb_entity_empty_title">Ni najdenih naslovov</string>
     <string name="tmdb_entity_empty_subtitle">TMDB trenutno nima naslovov za brskanje za to izbiro.</string>
     <string name="episodes_unavailable">Ni na voljo</string>
@@ -285,7 +285,7 @@
     <string name="movie_status_planned">Načrtovano</string>
     <string name="movie_status_rumored">Nepotrjeno</string>
     <string name="movie_status_in_production">V produkciji</string>
-    <string name="movie_status_post_production">V postprodukciji</string>												
+    <string name="movie_status_post_production">V postprodukciji</string>
 	<string name="detail_lists_fallback">Seznami</string>
     <string name="detail_lists_subtitle">Izberite, na katere sezname naj bo vključen ta naslov.</string>
     <string name="action_save">Shrani</string>
@@ -300,7 +300,7 @@
 	<!-- Font -->												
     <string name="appearance_font">Pisava aplikacije</string>
     <string name="appearance_font_subtitle">Izberite želeno pisavo</string>
-    <string name="appearance_font_dialog_title">Izberite pisavo</string>																			   
+    <string name="appearance_font_dialog_title">Izberite pisavo</string>
     <!-- ThemeSettingsScreen -->
     <string name="appearance_title">Videz</string>
     <string name="appearance_subtitle">Izberite barvno temo in jezik</string>
@@ -318,7 +318,7 @@
     <string name="appearance_amoled_surfaces_mode">Čisto črne površine</string>
     <string name="appearance_amoled_surfaces_mode_subtitle">Naredi tudi kartice, plošče in vsebnike čisto črne</string>
     <string name="appearance_font_and_language">Pisava in jezik</string>
-    <string name="appearance_font_and_language_subtitle">Izberite pisavo in področne nastavitve, ki se uporabljajo v celotni aplikaciji</string>														  
+    <string name="appearance_font_and_language_subtitle">Izberite pisavo in področne nastavitve, ki se uporabljajo v celotni aplikaciji</string>
 	<string name="cd_selected">Izbrano</string>
     <!-- AboutScreen -->
     <string name="about_title">O aplikaciji</string>
@@ -330,7 +330,7 @@
     <string name="about_privacy_policy">Politika zasebnosti</string>
     <string name="about_privacy_policy_subtitle">Oglejte si našo politiko zasebnosti</string>
 	<string name="about_supporters_contributors">Podporniki &amp; soustvarjalci</string>
-    <string name="about_supporters_contributors_subtitle">Javne zahvale in zasluge pri projektu</string>																				   
+    <string name="about_supporters_contributors_subtitle">Javne zahvale in zasluge pri projektu</string>
 	<string name="about_licenses_attributions">Licence in avtorstvo</string>
     <string name="about_licenses_attributions_subtitle">Viri podatkov, zahvale in licence za Android</string>
     <string name="licenses_attributions_title">Licence in avtorstvo</string>
@@ -353,7 +353,7 @@
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Uporablja se kot mehanizem za predvajanje v sistemu Android. Licencirano pod licenco Apache, različica 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
-    <string name="licenses_attributions_libmpv_body">Uporablja se kot mehanizem za predvajanje v sistemu Android. Ovoj libmpv-android je licenciran pod licenco MIT; mpv/libmpv in priložene izvorne komponente ohranjajo svoje izvirne licenčne pogoje.</string>																			  
+    <string name="licenses_attributions_libmpv_body">Uporablja se kot mehanizem za predvajanje v sistemu Android. Ovoj libmpv-android je licenciran pod licenco MIT; mpv/libmpv in priložene izvorne komponente ohranjajo svoje izvirne licenčne pogoje.</string>
 	<!-- SettingsScreen categories -->
     <string name="settings_experience">Uporabniška izkušnja</string>
 	<string name="settings_account">Račun</string>
@@ -461,14 +461,14 @@
     <string name="advanced_clear_cw_cache_done">Predpomnilnik je počiščen</string>
     <string name="advanced_remember_last_profile">Zapomni si zadnji profil</string>
     <string name="advanced_remember_last_profile_subtitle">Zapomni si nazadnje izbrani profil ob zagonu</string>
-    <string name="settings_debug">Odpravljanje napak</string>	
+    <string name="settings_debug">Odpravljanje napak</string>
     <string name="settings_plugins_section_subtitle">Upravljanje repozitorijev, ponudnikov in stanj vtičnikov.</string>
     <string name="settings_account_section_subtitle">Stanje računa in sinhronizacije.</string>
 	<string name="account_stat_addons">dodatki</string>
     <string name="account_stat_plugins">vtičniki</string>
     <string name="account_stat_library">knjižnica</string>
     <string name="account_stat_progress">napredek</string>
-    <string name="account_stat_watched">ogledano</string>													
+    <string name="account_stat_watched">ogledano</string>
 	<string name="settings_integrations_section">Integracije</string>
     <string name="settings_integrations_section_subtitle">Izberite nastavitve za TMDB ali MDBList</string>
     <string name="settings_tmdb_subtitle">Kontrole za obogatitev metapodatkov</string>
@@ -507,7 +507,7 @@
     <string name="sponsors_error_title">Sponzorjev ni bilo mogoče naložiti</string>
     <string name="sponsors_detail_copy">Sponzorji pomagajo pri napredku Nuvia s podporo pri različnih delih razvoja.</string>
     <string name="sponsors_channel_unavailable">Sponzorski kanal ni na voljo.</string>
-    <string name="sponsors_open_channel">Odpri sponzorski kanal</string>															
+    <string name="sponsors_open_channel">Odpri sponzorski kanal</string>
 	<string name="contributors_loading">Nalaganje GitHub soustvarjalcev…</string>
     <string name="contributors_empty">Ni še najdenih soustvarjalcev.</string>
     <string name="contributors_error_title">Ni bilo mogoče naložiti soustvarjalcev</string>
@@ -515,7 +515,7 @@
     <string name="contributors_open_github">Odpri GitHub profil</string>
     <string name="contributors_show_kofi_qr">Prikaži Ko-fi QR</string>
     <string name="contributors_hide_kofi_qr">Skrij Ko-fi QR</string>
-    <string name="contributors_profile_unavailable">Povezava do GitHub profila ni na voljo.</string>																				   
+    <string name="contributors_profile_unavailable">Povezava do GitHub profila ni na voljo.</string>
     <!-- PlaybackSettingsSections -->
     <string name="playback_loading_overlay">Prekrivanje ob nalaganju</string>
     <string name="playback_loading_overlay_sub">Prikaži zaslon za nalaganje, dokler se ne prikaže prvi video okvir.</string>
@@ -532,7 +532,7 @@
     <string name="auto_skip_recap">Povzetek</string>
     <string name="auto_skip_recap_sub">Samodejno preskoči segmente s povzetki.</string>
     <string name="auto_skip_outro">Odjava / Odjavna špica</string>
-    <string name="auto_skip_outro_sub">Samodejno preskoči odjave in anime odjavne špice.</string>																	  
+    <string name="auto_skip_outro_sub">Samodejno preskoči odjave in anime odjavne špice.</string>
 	<string name="playback_auto_frame_rate">Samodejna hitrost sličic (AFR)</string>
     <string name="playback_player_internal">Notranji</string>
     <string name="playback_player_external">Zunanji</string>
@@ -541,7 +541,7 @@
     <string name="playback_engine_exoplayer">ExoPlayer</string>
     <string name="playback_engine_mvplayer">Libmpv (Beta)</string>
     <string name="playback_auto_switch_internal_player_on_error">Samodejno preklopi predvajalnik ob napaki pri zagonu</string>
-    <string name="playback_auto_switch_internal_player_on_error_sub">Če zagon vira ne uspe, samodejno preklopi med ExoPlayer in libmpv.</string>																	   
+    <string name="playback_auto_switch_internal_player_on_error_sub">Če zagon vira ne uspe, samodejno preklopi med ExoPlayer in libmpv.</string>
     <string name="playback_section_subtitles">Podnapisi</string>
     <string name="playback_section_subtitles_desc">Jezik, slog in način izrisa.</string>
     <string name="playback_afr_off">Izklopljeno</string>
@@ -575,7 +575,7 @@
     <string name="audio_lang_default">Privzeto (medijska datoteka)</string>
     <string name="audio_lang_device">Jezik naprave</string>
 	<string name="audio_lang_original">Izvirni jezik</string>
-    <string name="audio_lang_original_hint">Zahteva omogočeno obogatitev s TMDB</string>															 
+    <string name="audio_lang_original_hint">Zahteva omogočeno obogatitev s TMDB</string>
 	<string name="audio_preferred_lang">Prednostni jezik zvoka</string>
     <string name="audio_skip_silence">Preskoči tišino</string>
     <string name="audio_skip_silence_sub">Preskoči tihe dele zvoka med predvajanjem</string>
@@ -615,7 +615,7 @@
 	<string name="sub_use_forced_subtitles">Uporabi vsiljene podnapise</string>
     <string name="sub_use_forced_subtitles_desc">Raje uporabi vsiljene podnapise, ko se zvok ujema z jezikom podnapisov; če niso na voljo, ne izberi ničesar</string>
     <string name="sub_show_only_preferred_languages">Prikaži samo prednostne jezike</string>
-    <string name="sub_show_only_preferred_languages_desc">Skrij vse druge jezike podnapisov s seznama za izbiro</string>																				 
+    <string name="sub_show_only_preferred_languages_desc">Skrij vse druge jezike podnapisov s seznama za izbiro</string>
     <string name="sub_organization">Organizacija podnapisov</string>
     <string name="sub_size">Velikost</string>
     <string name="sub_vertical_offset">Vertikalni zamik</string>
@@ -644,7 +644,7 @@
     <string name="cache_duration_hour_other">%1$d ur</string>
     <string name="cache_duration_day_one">%1$d dan</string>
     <string name="cache_duration_day_other">%1$d dni</string>
-    <string name="cache_duration_days_hours">%1$dd %2$dh</string> 
+    <string name="cache_duration_days_hours">%1$dd %2$dh</string>
     <string name="autoplay_mode_manual">Ročno (izberi prenos)</string>
     <string name="autoplay_mode_first">Samodejno predvajaj prvi vir</string>
     <string name="autoplay_mode_regex">Samodejno predvajaj po ujemanju z regularnim izrazom (regex)</string>
@@ -652,7 +652,7 @@
     <string name="autoplay_next_episode">Samodejno predvajaj naslednjo epizodo</string>
     <string name="autoplay_next_episode_sub">Samodejno zaženi naslednjo epizodo, ko se prikaže obvestilo.</string>
 	<string name="autoplay_prefer_binge_group">Preferiraj Binge skupino (Naslednja epizoda)</string>
-    <string name="autoplay_prefer_binge_group_sub">Najprej poskusi z istim profilom vira (isti dodatek/skupina kakovosti) pred običajnimi pravili samodejnega predvajanja.</string>																					 																																				   
+    <string name="autoplay_prefer_binge_group_sub">Najprej poskusi z istim profilom vira (isti dodatek/skupina kakovosti) pred običajnimi pravili samodejnega predvajanja.</string>
     <string name="autoplay_threshold_pct">Odstotek</string>
     <string name="autoplay_threshold_min">Minute pred koncem</string>
     <string name="autoplay_threshold_mode">Način praga naslednje epizode</string>
@@ -667,7 +667,7 @@
 	<string name="autoplay_timeout_title">Časovna omejitev izbire vira</string>
     <string name="autoplay_timeout_sub">Čas čakanja na dodatke pred izbiro.</string>
     <string name="autoplay_timeout_instant">Takoj</string>
-    <string name="autoplay_timeout_unlimited">Neomejeno</string>																	   
+    <string name="autoplay_timeout_unlimited">Neomejeno</string>
 	<string name="autoplay_allowed_addons">Dovoljeni dodatki</string>
     <string name="autoplay_all_addons">Vsi nameščeni dodatki</string>
     <string name="autoplay_allowed_plugins">Dovoljeni vtičniki</string>
@@ -754,11 +754,11 @@
     <string name="layout_cw_sort_streaming">Slog pretočnega predvajanja</string>
     <string name="layout_cw_sort_streaming_desc">Najprej izdani elementi, prihajajoči na koncu</string>
     <string name="layout_trailer_button">Prikaži gumb za napovednik</string>
-    <string name="layout_trailer_button_sub">Prikaži gumb za napovednik na strani s podrobnostmi (samo, ko je napovednik na voljo).</string>															  
+    <string name="layout_trailer_button_sub">Prikaži gumb za napovednik na strani s podrobnostmi (samo, ko je napovednik na voljo).</string>
     <string name="layout_prefer_external_meta">Prednost metapodatkom iz zunanjega dodatka</string>
     <string name="layout_prefer_external_meta_sub">Uporabi metapodatke iz zunanjega dodatka namesto dodatka za katalog.</string>
     <string name="layout_show_full_release_date">Prikaži celoten datum izida</string>
-    <string name="layout_show_full_release_date_sub">Pri filmih prikaži celoten datum izida namesto samo leta.</string>																  
+    <string name="layout_show_full_release_date_sub">Pri filmih prikaži celoten datum izida namesto samo leta.</string>
     <string name="layout_section_focused">Fokusiran plakat</string>
     <string name="layout_section_focused_desc">Napredno obnašanje za fokusirane kartice plakatov.</string>
     <string name="layout_expand_poster">Razširi fokusiran plakat v ozadje</string>
@@ -832,7 +832,7 @@
     <string name="animeskip_dialog_title">Anime Skip ID odjemalca</string>
     <string name="animeskip_dialog_subtitle">Ustvarite svoj ID odjemalca na anime-skip.com/account/settings</string>
     <string name="animeskip_dialog_placeholder">Vnesite ID odjemalca</string>
-    <string name="animeskip_invalid_client_id">Neveljaven ID odjemalca</string>												  
+    <string name="animeskip_invalid_client_id">Neveljaven ID odjemalca</string>
     <string name="action_clear">Počisti</string>
 	<!-- TmdbSettingsScreen -->
     <string name="tmdb_title">Obogatitev s TMDB</string>
@@ -842,7 +842,7 @@
     <string name="tmdb_modern_home_title">Omogoči na modernem začetnem zaslonu</string>
     <string name="tmdb_modern_home_subtitle">Uporabi obogatitev s TMDB tudi za glavni prikaz in izpostavljene kartice na modernem začetnem zaslonu</string>
     <string name="tmdb_enrich_continue_watching_title">Obogati Nadaljuj z gledanjem</string>
-    <string name="tmdb_enrich_continue_watching_subtitle">Uporabi obogatitev s TMDB za elemente v Nadaljuj z gledanjem</string>																	   
+    <string name="tmdb_enrich_continue_watching_subtitle">Uporabi obogatitev s TMDB za elemente v Nadaljuj z gledanjem</string>
     <string name="tmdb_language_title">Jezik</string>
     <string name="tmdb_language_subtitle">Jezik metapodatkov TMDB za naslov, logotip in omogočena polja</string>
     <string name="tmdb_artwork_title">Naslovnice</string>
@@ -881,7 +881,7 @@
     <string name="qr_login_start_failed">Zagon prijave s kodo QR ni uspel</string>
     <string name="qr_login_signing_in">Prijavljanje…</string>
     <string name="qr_login_success">Prijava je bila uspešna</string>
-    <string name="qr_login_exchange_failed">Prijave s kodo QR ni bilo mogoče dokončati</string>			  
+    <string name="qr_login_exchange_failed">Prijave s kodo QR ni bilo mogoče dokončati</string>
     <string name="trakt_code_expires">Koda poteče čez %1$s</string>
     <string name="trakt_token_refreshes">Žeton za dostop do Trakt se osveži čez %1$s</string>
     <string name="trakt_login_instruction">Pritisnite Prijava, da začnete preverjanje pristnosti naprave Trakt. Tukaj se bo prikazala QR koda.</string>
@@ -969,14 +969,14 @@
     <string name="debug_generate_library_subtitle">Dodaj naključne filme/serije v knjižnico za testiranje</string>
     <string name="debug_generate_library_placeholder">Število elementov</string>
     <string name="debug_generate_library_button">Ustvari</string>
-    <string name="debug_generating_library">Ustvarjanje\u2026</string>													 
+    <string name="debug_generating_library">Ustvarjanje\u2026</string>
 	<!-- ProfileSettingsContent -->
     <string name="profile_title">Profili</string>
     <string name="profile_subtitle">Upravljajte uporabniške profile za ta račun.</string>
 	<string name="profile_manage_button">Upravljanje profilov</string>
     <string name="profile_manage_title">Upravljanje profilov</string>
     <string name="profile_manage_subtitle">Izberite profil za urejanje, preklop ali ustvarjanje novega</string>
-    <string name="profile_manage_hint">Izberite profil za upravljanje</string>															 																	  
+    <string name="profile_manage_hint">Izberite profil za upravljanje</string>
     <string name="profile_primary_label">Glavni</string>
     <string name="profile_shares_primary">Si deli %1$s z glavnim profilom</string>
     <string name="profile_edit_label">Uredi</string>
@@ -1037,7 +1037,7 @@
     <string name="profile_pin_overlay_set_support">Ta koda PIN bo zahtevana pred odpiranjem tega profila.</string>
     <string name="profile_pin_overlay_mismatch">Kodi PIN se nista ujemali. Ponovno vnesite novo kodo PIN.</string>
     <string name="profile_pin_overlay_forgot_hint">Ste pozabili kodo PIN? Ponastavite jo v svojem računu Nuvio ReSeq na spletni strani Nuvio ReSeq.</string>
-    <string name="profile_pin_overlay_back_hint">Pritisnite nazaj za preklic</string>															
+    <string name="profile_pin_overlay_back_hint">Pritisnite nazaj za preklic</string>
 	<!-- Essential addon setup wizard -->									 
 	<string name="essential_addon_setup_title">Nastavitev dodatkov</string>
     <string name="essential_addon_setup_subtitle">Za začetek pretočnega predvajanja namestite en dodatek. Pozneje lahko dodate več v razdelku Dodatki.</string>
@@ -1045,7 +1045,7 @@
     <!-- Collection editor fallbacks -->
     <string name="collection_editor_no_trakt_lists_found">Ni najdenih seznamov Trakt</string>
     <string name="collection_editor_untitled_folder">Brez naslova</string>
-    <string name="collection_editor_untitled_collection">Zbirka brez naslova</string>									 
+    <string name="collection_editor_untitled_collection">Zbirka brez naslova</string>
 	<!-- AddonManagerScreen -->
     <string name="addon_title">Dodatki</string>
     <string name="addon_readonly_notice">Uporaba dodatkov glavnega profila in se jih ne da spremeniti</string>
@@ -1055,7 +1055,7 @@
     <string name="addon_install_btn">Namesti</string>
 	<string name="addon_install_success">Nameščen %1$s</string>
     <string name="addon_error_invalid_url">Vnesite veljaven URL dodatka</string>
-    <string name="addon_error_invalid_scheme">URL dodatka se mora začeti s http ali https</string>															
+    <string name="addon_error_invalid_scheme">URL dodatka se mora začeti s http ali https</string>
 	<string name="addon_installed_section">Nameščeno</string>
     <string name="addon_empty">Ni nameščenih dodatkov. Dodajte enega za začetek.</string>
     <string name="addon_remove">Odstrani</string>
@@ -1108,7 +1108,7 @@
     <string name="settings_p2p_hide_stats_title">Skrij statistiko torrentov</string>
     <string name="settings_p2p_hide_stats_subtitle">Skrij medpomnilnik, sejalce (seeds), vrstnike (peers) in hitrost prenosa med nalaganjem in predvajanjem</string>
     <string name="p2p_download_title">Prenašanje P2P pogona</string>
-    <string name="p2p_download_subtitle">To je enkraten prenos, potreben za P2P pretakanje.</string>													   
+    <string name="p2p_download_subtitle">To je enkraten prenos, potreben za P2P pretakanje.</string>
 	<string name="stream_type_external">Zunanje</string>
     <string name="stream_player_picker_title">Kateri predvajalnik naj se uporabi?</string>
     <string name="stream_player_internal">Notranji</string>
@@ -1131,7 +1131,7 @@
     <string name="player_engine_switching_message">Zagon ni uspel. Preklapljanje na %1$s…</string>
     <string name="player_engine_switching_manual_message">Preklapljanje na %1$s...</string>
     <string name="playback_show_loading_status">Prikaži stanje nalaganja</string>
-    <string name="playback_show_loading_status_sub">Prikaži napredek po korakih med inicializacijo predvajalnika.</string>																	
+    <string name="playback_show_loading_status_sub">Prikaži napredek po korakih med inicializacijo predvajalnika.</string>
 	<string name="player_sync_line">Uskladi vrstico</string>
     <string name="subtitle_timing_press_sync">Pritisnite »Uskladi«, ko zaslišite izgovorjeno vrstico.</string>
     <string name="subtitle_timing_sync_button">Uskladi</string>
@@ -1181,7 +1181,7 @@
     <string name="stream_info_name">Ime</string>
     <string name="stream_info_source">Vir</string>
     <string name="stream_info_subtitle_source_addon">Dodatek</string>
-    <string name="stream_info_subtitle_source_embedded">Vdelano</string>						  
+    <string name="stream_info_subtitle_source_embedded">Vdelano</string>
 	<string name="stream_info_player_engine">Pogon predvajalnika</string>															   
 	<!-- StreamSourcesSidePanel -->
     <string name="sources_title">Viri</string>
@@ -1218,7 +1218,7 @@
     <string name="audio_mix_persist_off">Ohrani med sejami: IZKLOPLJENO</string>
     <string name="audio_mix_range">Razpon: od %1$d dB do %2$d dB</string>
     <string name="audio_mix_range_saved">Razpon: od %1$d dB do %2$d dB (shranjeno)</string>
-    <string name="audio_mix_unavailable">Ojačitev na tej napravi ni na voljo</string>													 
+    <string name="audio_mix_unavailable">Ojačitev na tej napravi ni na voljo</string>
 	<!-- SubtitleDialog / SubtitleStyleSidePanel -->
     <string name="subtitle_dialog_title">Podnapisi</string>
     <string name="subtitle_no_builtin">Vgrajeni podnapisi niso na voljo</string>
@@ -1294,7 +1294,7 @@
     <string name="search_voice_no_speech">Govor ni bil zaznan. Poskusite znova.</string>
     <string name="search_voice_mic_permission">Za glasovno iskanje je potrebno dovoljenje za mikrofon.</string>
     <string name="search_voice_failed">Prepoznavanje glasu ni uspelo. Poskusite znova.</string>
-    <string name="search_voice_unavailable">Glasovno iskanje v tej napravi ni na voljo.</string>													  
+    <string name="search_voice_unavailable">Glasovno iskanje v tej napravi ni na voljo.</string>
 	<!-- LibraryScreen -->
     <string name="library_syncing">Sinhronizacija knjižnice Trakt\u2026</string>
     <string name="library_title">Knjižnica</string>
@@ -1457,7 +1457,7 @@
     <string name="cast_detail_error">Nekaj je šlo narobe</string>
 	<string name="cast_detail_retry">Poskusi znova</string>
     <string name="cast_detail_filmography">Filmografija</string>
-    <string name="cast_detail_born">Rojen/a: %1$s</string>											   
+    <string name="cast_detail_born">Rojen/a: %1$s</string>
 	<string name="cast_detail_born_died">Rojen/a: %1$s — †%2$s</string>
     <string name="cast_detail_age">starost %1$d</string>
     <!-- CatalogSeeAllScreen -->
@@ -1536,7 +1536,7 @@
     <string name="update_install">Namesti</string>
     <string name="update_ignore">Prezri</string>
     <string name="watchlist_added">Dodano na seznam za ogled</string>
-    <string name="watchlist_removed">Odstranjeno s seznama za ogled</string>															   
+    <string name="watchlist_removed">Odstranjeno s seznama za ogled</string>
 	<!-- Profile PIN errors -->																			   
 	<string name="profile_pin_save_error">Kode PIN ni bilo mogoče shraniti. Poskusite znova.</string>
     <string name="profile_pin_locked">Profil je zaklenjen. Poskusite znova čez %1$ds.</string>
@@ -1552,21 +1552,21 @@
     <string name="account_enter_sync_desc">Povežite to napravo z drugo napravo z uporabo kode za sinhronizacijo.</string>
     <string name="account_signed_in_as">Prijavljeni kot</string>
     <string name="account_generate_sync_signed_in_desc">Ustvarite kodo, da se lahko druge naprave sinhronizirajo s tem računom.</string>
-    <string name="account_unknown_device">Neznana naprava</string>																			
+    <string name="account_unknown_device">Neznana naprava</string>
 	<!-- Sync screens -->																												
 	<string name="sync_claim_linking">Povezovanje\u2026</string>
     <string name="sync_generate_generating">Ustvarjanje\u2026</string>
-    <string name="sync_generate_code_btn">Ustvari kodo</string>																									 
+    <string name="sync_generate_code_btn">Ustvari kodo</string>
 	<!-- Search -->																													   
 	<string name="search_no_results_title">Ni rezultatov</string>
     <string name="search_no_results_subtitle">Poskusite iskati z drugimi ključnimi besedami</string>
     <string name="discover_disabled_title">Odkrivanje je onemogočeno</string>
-    <string name="discover_disabled_subtitle">V nastavitvah omogočite odkrivanje</string>															 
+    <string name="discover_disabled_subtitle">V nastavitvah omogočite odkrivanje</string>
 	<!-- Library -->					 
 	<string name="library_list_create_dialog_title">Ustvari seznam</string>
     <string name="library_list_edit_dialog_title">Uredi seznam</string>
     <string name="library_sync_btn">Sinhroniziraj</string>
-    <string name="library_syncing_btn">Sinhroniziranje\u2026</string>														
+    <string name="library_syncing_btn">Sinhroniziranje\u2026</string>
 	<!-- Error messages (shared) -->								
 	<string name="error_network_required">Za uporabo te funkcije se povežite v omrežje Wi-Fi ali Ethernet</string>
     <string name="error_server_ports_unavailable">Strežnika ni bilo mogoče zagnati. Vsa vrata so v uporabi.</string>																							   
@@ -1579,7 +1579,7 @@
     <string name="plugin_test_found_streams">Najdenih virov: %1$d</string>																		 
 	<string name="plugin_repo_added_with_providers">Dodan %1$s z %2$d ponudniki</string>
     <string name="plugin_repo_removed">Repozitorij odstranjen</string>
-    <string name="plugin_repo_refreshed">Repozitorij osvežen</string>											  
+    <string name="plugin_repo_refreshed">Repozitorij osvežen</string>
 	<!-- Trakt errors -->					 
 	<string name="trakt_error_code_expired">Koda naprave je potekla. Začnite znova.</string>
     <string name="trakt_error_code_used">Koda naprave je že uporabljena. Začnite znova.</string>
@@ -1955,7 +1955,7 @@
     <string name="collections_editor_emoji_category_objects">Predmeti</string>
     <string name="collections_editor_emoji_category_flags">Zastave</string>
     <string name="collections_editor_emoji_category_symbols">Simboli</string>
-    <!-- Collection editor: TMDB picker placeholders + genres -->    
+    <!-- Collection editor: TMDB picker placeholders + genres -->   
     <string name="collections_editor_tmdb_network_placeholder_example">213 za Netflix, 49 za HBO, 2739 za Disney+</string>
     <string name="collections_editor_tmdb_collection_placeholder_example">10 za Star Wars Collection</string>
     <string name="collections_editor_tmdb_company_placeholder_example">Marvel Studios, 420 ali URL podjetja</string>
@@ -1968,7 +1968,7 @@
     <string name="collections_editor_tmdb_genre_drama">Drama</string>
     <string name="collections_editor_tmdb_genre_crime">Kriminalka</string>
     <string name="collections_editor_tmdb_genre_reality">Resničnostni šov</string>
-    <!-- Auto-play regex presets -->    
+    <!-- Auto-play regex presets -->   
     <string name="autoplay_regex_preset_any_1080p_plus">Katerikoli 1080p+</string>
     <string name="autoplay_regex_preset_4k_remux">4K / Remux</string>
     <string name="autoplay_regex_preset_1080p_standard">1080p Standard</string>
@@ -1986,7 +1986,7 @@
     <!-- Playback settings sections -->
     <string name="playback_player_internal_desc">Uporabi vgrajeni predvajalnik Nuvio ReSeq</string>
 
-    <!-- Player runtime: torrent overlay + tracks -->    
+    <!-- Player runtime: torrent overlay + tracks -->   
     <string name="player_torrent_peer_info">%1$d sejalcev · %2$d vrstnikov</string>
     <string name="player_torrent_buffered_status">%1$s predpomnjeno · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
@@ -2009,13 +2009,13 @@
     <string name="player_error_mpv_playback_failed">Predvajanja libmpv ni bilo mogoče zagnati</string>
     <string name="player_error_torrent">Napaka torrenta: %1$s</string>
     <string name="player_error_playback_fallback">Napaka pri predvajanju</string>
-    <!-- Subtitle timing recovery -->    
+    <!-- Subtitle timing recovery -->   
     <string name="subtitle_timing_file_no_lines">V tej datoteki ni bilo najdenih vrstic s podnapisi.</string>
     <string name="subtitle_timing_load_lines_failed">Vrstic s podnapisi ni bilo mogoče naložiti.</string>
     <string name="subtitle_download_failed_http">Prenos podnapisov ni uspel (HTTP %1$d)</string>
     <string name="subtitle_download_empty_content">Prenos podnapisov je vrnil prazno vsebino.</string>
 
-    <!-- Collection import errors -->    
+    <!-- Collection import errors -->   
     <string name="collections_import_error_empty_input">Prazen vnos</string>
     <string name="collections_import_error_expected_array">Neveljaven format: pričakovan je bil seznam</string>
     <string name="collections_import_error_empty_array">Prazen seznam: ni najdenih zbirk</string>
@@ -2033,7 +2033,7 @@
     <string name="collections_import_error_missing_trakt_list_id">Zbirka \"%1$s\", mapa \"%2$s\", vir %3$d: manjka ID Trakt seznama</string>
     <string name="collections_import_error_json_parse">Napaka pri razčlenjevanju JSON: %1$s</string>
 
-    <!-- Library messages -->    
+    <!-- Library messages -->   
     <string name="library_synced">Knjižnica je sinhronizirana</string>
     <string name="library_error_refresh_failed">Osveževanje knjižnice ni uspelo</string>
     <string name="library_list_created">Seznam je ustvarjen</string>
@@ -2045,13 +2045,13 @@
     <string name="library_list_order_updated">Vrstni red seznamov je posodobljen</string>
     <string name="library_error_reorder_lists_failed">Vrstnega reda seznamov ni bilo mogoče spremeniti</string>
     <string name="library_list_fallback_title">Seznam</string>
-    <!-- Library privacy display labels (mapped from API value, not used as a key) -->    
+    <!-- Library privacy display labels (mapped from API value, not used as a key) -->   
     <string name="library_privacy_private">Zasebno</string>
     <string name="library_privacy_link">Povezava</string>
     <string name="library_privacy_friends">Prijatelji</string>
     <string name="library_privacy_public">Javno</string>
 
-    <!-- Trakt errors -->    
+    <!-- Trakt errors -->   
     <string name="trakt_error_auth_required">Potrebno je preverjanje pristnosti Trakt</string>
     <string name="trakt_library_error_request_failed">Zahteva Trakt ni uspela</string>
     <string name="trakt_library_error_create_list_failed">Ustvarjanje seznama ni uspelo</string>
@@ -2073,7 +2073,7 @@
     <string name="trakt_error_request_failed">Zahteva Trakt ni uspela</string>
     <string name="trakt_error_mark_watched_failed">Označevanje kot ogledano na Traktu ni uspelo (%1$d)</string>
 
-    <!-- Detail / poster options errors -->    
+    <!-- Detail / poster options errors -->   
     <string name="detail_error_update_library_failed">Posodobitev knjižnice ni uspela</string>
     <string name="detail_error_load_lists_failed">Nalaganje seznamov ni uspelo</string>
     <string name="detail_error_update_lists_failed">Posodobitev seznamov ni uspela</string>
@@ -2082,11 +2082,11 @@
     <string name="poster_options_error_load_lists_failed">Nalaganje seznamov ni uspelo</string>
     <string name="poster_options_error_update_lists_failed">Posodobitev seznamov ni uspela</string>
 
-    <!-- Search errors -->    
+    <!-- Search errors -->   
     <string name="search_error_load_addons_failed">Nalaganje dodatkov ni uspelo</string>
     <string name="search_error_failed">Iskanje ni uspelo</string>
 
-    <!-- Stream / TMDB / addons fallbacks -->    
+    <!-- Stream / TMDB / addons fallbacks -->   
     <string name="stream_unknown">Neznan vir</string>
     <string name="stream_embedded_group">Vdelani viri</string>
     <string name="stream_embedded_fallback_name">Vdelan vir</string>
@@ -2097,10 +2097,10 @@
     <string name="web_tmdb_collection_fallback">Zbirka TMDB %1$d</string>
     <string name="web_error_invalid_request_body">Neveljavno telo zahteve</string>
 
-    <!-- Subtitle preferred language fallback -->    
+    <!-- Subtitle preferred language fallback -->   
     <string name="language_english">Angleščina</string>
 
-    <!-- Supporters / contributors / sponsors errors -->    
+    <!-- Supporters / contributors / sponsors errors -->   
     <string name="supporters_error_load">Podpornikov ni bilo mogoče naložiti.</string>
     <string name="contributors_error_load">Sodelavcev ni bilo mogoče naložiti.</string>
     <string name="sponsors_error_load">Sponzorjev ni bilo mogoče naložiti.</string>
@@ -2109,21 +2109,21 @@
     <string name="supporters_error_api_http">Napaka API-ja za donacije: %1$d</string>
     <string name="sponsors_error_api_http">Napaka API-ja za sponzorje: %1$d</string>
 
-    <!-- Contributor role badges -->    
+    <!-- Contributor role badges -->   
     <string name="contributor_role_translator">Prevajalec</string>
     <string name="contributor_role_maintainer">Vzdrževalec</string>
 
-    <!-- Network / safe API errors -->    
+    <!-- Network / safe API errors -->   
     <string name="network_error_empty_response_body">Prazno telo odgovora</string>
     <string name="network_error_unknown">Prišlo je do neznane napake</string>
 
-    <!-- Network settings: fast.com errors -->    
+    <!-- Network settings: fast.com errors -->   
     <string name="network_fast_error_script_path_missing">fast.com: pot skripta ni najdena</string>
     <string name="network_fast_error_token_missing">fast.com: žeton ni najden v paketu</string>
 
-    <!-- Torrent service / TorrServer binary errors -->    
+    <!-- Torrent service / TorrServer binary errors -->   
          
-    <!-- Player runtime: stream / external link errors -->    
+    <!-- Player runtime: stream / external link errors -->   
     <string name="player_torrent_starting_engine">Zagon mehanizma P2P…</string>
     <string name="player_torrent_rebuffer_status">%1$s predpomnjeno</string>
     <string name="player_stream_error_invalid_external_url">Neveljaven zunanji URL</string>
@@ -2131,7 +2131,7 @@
     <string name="player_stream_error_invalid_url">Neveljaven URL vira za pretakanje</string>
     <string name="player_stream_error_missing_content_type">Manjka vrsta vsebine</string>
 
-    <!-- Meta repository: addon detail error fragments -->    
+    <!-- Meta repository: addon detail error fragments -->   
     <string name="meta_error_detail_no_metadata_for_id">ni vrnil metapodatkov za ta ID</string>
     <string name="meta_error_detail_addon_unreachable">ni bilo mogoče vzpostaviti povezave s strežnikom dodatka</string>
     <string name="meta_error_detail_addon_connection_failed">povezava z dodatkom ni uspela</string>
@@ -2139,7 +2139,7 @@
     <string name="meta_error_detail_addon_cleartext_blocked">dodatek uporablja nezavarovano povezavo HTTP, ki jo Android blokira</string>
     <string name="meta_error_detail_addon_request_failed">zahteva za dodatek ni uspela</string>
 
-    <!-- Stream repository: addon detail error fragments + fetch -->    
+    <!-- Stream repository: addon detail error fragments + fetch -->   
     <string name="stream_error_detail_no_streams_for_id">ni vrnil virov za ta ID</string>
     <string name="stream_error_detail_addon_unreachable">ni bilo mogoče vzpostaviti povezave s strežnikom dodatka</string>
     <string name="stream_error_detail_addon_connection_failed">povezava z dodatkom ni uspela</string>
@@ -2148,18 +2148,18 @@
     <string name="stream_error_detail_addon_request_failed">zahteva za dodatek ni uspela</string>
     <string name="stream_error_fetch_failed">Pridobivanje virov ni uspelo</string>
 
-    <!-- Trakt: paginated fetch + comments -->    
+    <!-- Trakt: paginated fetch + comments -->   
     <string name="trakt_library_error_paginated_fetch_failed">Oštevilčeno pridobivanje s Trakt ni uspelo (%1$d)</string>
 
-    <!-- Home: poster long-press list picker errors -->    
+    <!-- Home: poster long-press list picker errors -->   
     <string name="home_poster_lists_error_load_failed">Nalaganje seznamov ni uspelo</string>
     <string name="home_poster_lists_error_update_failed">Posodobitev seznamov ni uspela</string>
 
-    <!-- Profile selection: PIN overlay messages -->    
+    <!-- Profile selection: PIN overlay messages -->   
     <string name="profile_pin_saved_for_profile">PIN shranjen za %1$s.</string>
     <string name="profile_pin_lock_removed_for_profile">Zaklepanje s PIN-om odstranjeno za %1$s.</string>
 
-    <!-- Trakt: Related / comments / list items error fallbacks -->    
+    <!-- Trakt: Related / comments / list items error fallbacks -->   
     <string name="trakt_related_error_request_failed">Zahteva za povezane vsebine Trakt ni uspela</string>
     <string name="trakt_comments_error_request_failed">Zahteva za komentarje Trakt ni uspela</string>
     <string name="trakt_library_error_fetch_list_items">Pridobivanje elementov seznama ni uspelo</string>

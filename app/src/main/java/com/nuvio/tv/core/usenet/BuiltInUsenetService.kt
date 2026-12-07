@@ -840,11 +840,13 @@ class BuiltInUsenetService @Inject constructor(
             usenet = UsenetSource(nzbUrl, config.servers(), emptyList(), searched?.first, searched?.second,
                 publishedAt.takeIf { it > 0 }, playbackSettings?.settings?.value?.allowPrivateNetwork ?: false),
             quality = resolution.takeIf { it > 0 }?.let { "${it}p" }, qualityValue = resolution)
-        if (formatted != null || !config.streamTemplates.enabled) return stream
+        val sharedName = formatted?.first?.takeIf { it.isNotBlank() }
+        val sharedDescription = formatted?.second?.takeIf { it.isNotBlank() }
+        if (!config.streamTemplates.enabled || (sharedName != null && sharedDescription != null)) return stream
         val (displayTitle, year) = UsenetReleaseLabels.titleAndYear(title)
         val showFilename = config.showReleaseNames ||
             config.streamTemplates.description != SourceStreamTemplates.DEFAULT.description
-        return config.streamTemplates.apply(stream, "usenet", mapOf(
+        val local = config.streamTemplates.apply(stream, "usenet", mapOf(
             "stream.title" to displayTitle,
             "stream.year" to year,
             "stream.filename" to title.takeIf { showFilename },
@@ -864,6 +866,10 @@ class BuiltInUsenetService @Inject constructor(
             "metadata.runtime" to minutes.takeUnless { series },
             "metadata.episodeRuntime" to minutes.takeIf { series }
         ))
+        return if (formatted == null) local else local.copy(
+            name = sharedName ?: local.name,
+            description = sharedDescription ?: local.description
+        )
     }
 
     /**

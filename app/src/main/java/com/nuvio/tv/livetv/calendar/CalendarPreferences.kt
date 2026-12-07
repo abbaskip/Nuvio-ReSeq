@@ -48,9 +48,9 @@ internal class CalendarPreferences @Inject constructor(private val stores: Profi
         )
     }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
-    fun removeSeries(profile: Int, row: CalendarItem) {
-        if (row.kind != CalendarKind.EPISODE || row.contentId == null) return
-        write(profile) { it[hiddenKey] = it[hiddenKey].orEmpty() + row.seriesAliases + row.contentId }
+    fun removeSeries(profile: Int, row: CalendarItem): kotlinx.coroutines.Job? {
+        if (row.kind != CalendarKind.EPISODE || row.contentId == null) return null
+        return write(profile) { it[hiddenKey] = it[hiddenKey].orEmpty() + row.seriesAliases + row.contentId }
     }
 
     fun setMode(profile: Int, mode: CalendarMode) = write(profile) { it[modeKey] = mode.name }
@@ -69,13 +69,11 @@ internal class CalendarPreferences @Inject constructor(private val stores: Profi
         if (it[sportKey] == sport.name) it.remove(sportKey)
     }
 
-    private fun write(profile: Int, change: (MutablePreferences) -> Unit) {
-        writes.launch {
-            try {
-                stores.get(profile, "calendar_display").edit { change(it) }
-            } catch (error: IOException) {
-                Log.w("Calendar", "Could not save Calendar display preference", error)
-            }
+    private fun write(profile: Int, change: (MutablePreferences) -> Unit) = writes.launch {
+        try {
+            stores.get(profile, "calendar_display").edit { change(it) }
+        } catch (error: IOException) {
+            Log.w("Calendar", "Could not save Calendar display preference", error)
         }
     }
 }

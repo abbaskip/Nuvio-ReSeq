@@ -38,15 +38,23 @@ internal class CalendarViewModel @Inject constructor(
             CalendarDisplay(it.items, if (it.retryAt > 0) CalendarStatus.RETRY else CalendarStatus.READY)
         } ?: CalendarDisplay()
 
+    private fun episodeHistory(profile: Int) = combine(watching.get().projection,
+        watching.get().settledProgress.filter { it.lease.profileId == profile }
+            .map<com.nuvio.tv.data.cw.ContinueWatchingRepository.SettledProgress, Pair<String, CalendarWatchedEpisodes>?> {
+                it.lease.source to CalendarWatchedEpisodes(it.watched)
+            }.onStart { emit(null) },
+        settings.resolvedWatchProgressSource(profile)
+    ) { projection, watched, source ->
+        projection?.takeIf { it.profileId == profile && it.source == source.name } to
+            watched?.takeIf { it.first == source.name }?.second
+    }
+
     fun releases(profile: Int, region: String, zone: ZoneId, window: CalendarWindow) =
         combine(repository.pages(profile, region, zone, window.first, playing, refresh, window.days),
             layout.useEpisodeThumbnailsInCw, layout.blurContinueWatchingNextUp,
-            watching.get().projection, settings.resolvedWatchProgressSource(profile)
-        ) { page, thumbnails, blur, projection, source ->
-            if (!thumbnails) page else {
-                val history = projection?.takeIf { it.profileId == profile && it.source == source.name }
-                page.copy(items = page.items.map { it.withEpisodeArt(history, blur) })
-            }
+            episodeHistory(profile)
+        ) { page, thumbnails, blur, history ->
+            if (!thumbnails) page else page.copy(items = page.items.map { it.withEpisodeArt(history.first, blur, history.second) })
         }.flowOn(BackgroundWork.quiet)
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)

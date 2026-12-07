@@ -6,9 +6,29 @@ import androidx.compose.ui.platform.LocalContext
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import com.nuvio.tv.data.cw.CwProjection
+import com.nuvio.tv.domain.model.WatchedItem
 import com.nuvio.tv.ui.util.BlurTransformation
 
-internal fun CalendarItem.withEpisodeArt(history: CwProjection?, blurUnwatched: Boolean): CalendarItem {
+internal class CalendarWatchedEpisodes(items: List<WatchedItem>) {
+    private val bySeriesId = mutableMapOf<String, MutableSet<Long>>()
+    private val bySeriesNumber = mutableMapOf<String, MutableSet<Pair<Int, Int>>>()
+
+    init {
+        for (item in items) {
+            val season = item.season ?: continue
+            val episode = item.episode ?: continue
+            val ids = item.tvdbEpisodeIds.orEmpty().ifEmpty { listOfNotNull(item.tvdbEpisodeId) }
+            if (ids.isEmpty()) bySeriesNumber.getOrPut(item.contentId) { mutableSetOf() }.add(season to episode)
+            else bySeriesId.getOrPut(item.contentId) { mutableSetOf() }.addAll(ids)
+        }
+    }
+
+    fun watched(id: String, row: CalendarItem): Boolean =
+        row.airedTvdbId in bySeriesId[id].orEmpty() || (row.season to row.episode) in bySeriesNumber[id].orEmpty()
+}
+
+internal fun CalendarItem.withEpisodeArt(history: CwProjection?, blurUnwatched: Boolean,
+    trackerWatches: CalendarWatchedEpisodes? = null): CalendarItem {
     if (kind != CalendarKind.EPISODE || contentId == null) return this
     val ids = seriesAliases + contentId
     var still = episodeStill
@@ -21,7 +41,7 @@ internal fun CalendarItem.withEpisodeArt(history: CwProjection?, blurUnwatched: 
         val paused = member?.inProgress
         if (still == null && paused != null && matchesAiring(paused.season, paused.episode,
                 paused.tvdbContext?.episodeIds.orEmpty())) still = paused.episodeThumbnail
-        if (history?.completed?.get(id)?.values?.any { done ->
+        if (trackerWatches?.watched(id, this) == true || history?.completed?.get(id)?.values?.any { done ->
                 if (done.contentIds.isNotEmpty()) airedTvdbId in done.watchedIds
                 else matchesAiring(done.season, done.episode, emptyList())
             } == true) watched = true

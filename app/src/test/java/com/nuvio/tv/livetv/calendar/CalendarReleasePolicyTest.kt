@@ -21,6 +21,15 @@ class CalendarReleasePolicyTest {
         assertNull(episode.copy(kind = CalendarKind.CINEMA).withEpisodeArt(null, true).displayStill)
     }
 
+    @Test fun remoteWatchedEpisodesWithoutAContinueWatchingCardUseTheSameSpoilerRule() {
+        val mark = com.nuvio.tv.domain.model.WatchedItem("tt123", "series", "Show", 2, 1, 1)
+        fun art(vararg marks: com.nuvio.tv.domain.model.WatchedItem) =
+            episode.withEpisodeArt(null, true, CalendarWatchedEpisodes(marks.toList()))
+        assertFalse(art(mark).blurStill)
+        assertTrue(art(mark.copy(tvdbEpisodeId = 73)).blurStill)
+        assertFalse(art(mark.copy(season = 5, episode = 8, tvdbEpisodeIds = listOf(73, 74))).blurStill)
+    }
+
     @Test fun crowdedMonthKeepsPastAndFutureEpisodePlacesWithoutDisplacingMoviesOrSports() {
         val size = CalendarPolicy.MAX_ITEMS
         val movies = listOf(episode.copy(key = "film", kind = CalendarKind.DIGITAL), episode.copy(key = "game", kind = CalendarKind.SPORT))

@@ -89,6 +89,9 @@ class ProfileDataStoreFactory @Inject constructor(
         "torrent_settings",
         "tv_channel_prefs"
     )
+    private val localOnlyNonSyncedFeatureNames = setOf(
+        PlayerSettingsDataStore.DIAGNOSTICS_FEATURE
+    )
 
     /** Set of DataStore file names that were reset due to corruption during this session. */
     val corruptedFileNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -149,6 +152,11 @@ class ProfileDataStoreFactory @Inject constructor(
         return dataStoreName !in retainedStandaloneDataStoreNames
     }
 
+    private fun isLocalOnlyNonSyncedDataStore(fileName: String): Boolean =
+        localOnlyNonSyncedFeatureNames.any { feature ->
+            fileName == feature || fileName.startsWith("${feature}_p")
+        }
+
     private fun createAndCache(fileName: String): ScopedDataStore {
         val job = SupervisorJob()
         val scope = CoroutineScope(Dispatchers.IO + job)
@@ -185,7 +193,9 @@ class ProfileDataStoreFactory @Inject constructor(
                     recovered
                 } else {
                     Log.e("ProfileDataStoreFactory", "DataStore shadow copy unavailable ($fileName) — resetting to empty preferences")
-                    corruptedFileNames.add(fileName)
+                    if (!isLocalOnlyNonSyncedDataStore(fileName)) {
+                        corruptedFileNames.add(fileName)
+                    }
                     emptyPreferences()
                 }
             },

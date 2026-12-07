@@ -283,15 +283,16 @@ class CalendarGuideTest {
     @Test fun olderCachedTVRowsDisappearBeforeTheFirstPaintAndMonthPagesStaySeparate() {
         val cache = CalendarPageCache(temp.root)
         val item = CalendarItem("episode", "series", "Show", day, CalendarKind.EPISODE)
+        val film = item.copy(key = "movie/1", kind = CalendarKind.DIGITAL)
         val old = CalendarPage(version = 2, region = "AU", zone = zone.id, weekStart = day, inputSignature = "old",
-            items = listOf(item, item.copy(key = "rerun", kind = CalendarKind.GUIDE)))
+            items = listOf(film, item, item.copy(key = "rerun", kind = CalendarKind.GUIDE)))
         cache.write(53, old)
         val restored = cache.read(53, "AU", zone.id, day)!!
-        assertEquals(listOf(item), restored.items)
+        assertEquals(listOf(film), restored.items)
         assertNull(restored.inputSignature)
-        assertEquals(3, restored.version)
+        assertEquals(4, restored.version)
         cache.write(53, restored.copy(days = 30, items = emptyList()))
-        assertEquals(listOf(item), cache.read(53, "AU", zone.id, day)!!.items)
+        assertEquals(listOf(film), cache.read(53, "AU", zone.id, day)!!.items)
         assertTrue(cache.read(53, "AU", zone.id, day, 30)!!.items.isEmpty())
         assertEquals(29, CalendarWindow.month(LocalDate.of(2028, 2, 15)).days)
     }

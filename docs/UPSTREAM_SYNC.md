@@ -1,14 +1,12 @@
 # Recurring upstream sync
 
-## Calendar and Continue Watching backlog (7 December 2026)
+## Calendar decisions (7 December 2026)
 
-Apply the open Calendar, library-premiere and series-follow work to Trakt, Simkl, MDBList and ReSeq's local/Nuvio Sync mode on both TV and mobile. Resolve the profile's progress source and library source independently. For example, a profile can use Trakt for progress and a local library for its watchlist.
+TV and mobile share Calendar series membership across Trakt, Simkl, MDBList and Nuvio Sync. Use series in the selected Library plus series with an actual episode watch in the last 60 days. A partial playback, old Continue Watching card or undated history entry cannot qualify a series by itself. Resolve the Library and progress source independently.
 
-Use each source's own evidence of an intentionally saved series, watch history and hidden, paused or dropped status. Treat read-only discovery lists as suggestions. Apply add-on episode-schedule fallback and the selected TVDB order across progress sources. Keep library premieres in Calendar independently configurable from their appearance in Home's Continue Watching row.
+Long-press **Remove from Calendar** on an episode to hide its series in that profile's Calendar only. Preserve the Library, Continue Watching, history, rewatches, TVDB order, sports and film listings. Mark series and season premieres of followed shows. In Continue Watching, offer a premiere only if it is the actual next episode in the user's order or the first episode of an unstarted Library series. Use the existing airing feed. The maintainer declined add-on episode schedules and the extra Calendar/premiere toggles.
 
-For the proposed **Stop following this show** and **Follow again** controls, keep a reversible per-profile choice that also works without a connected tracker. A series hidden this way stays out of both Calendar and Continue Watching across refreshes and aliases. Preserve watched history, resume positions, rewatches and library membership. Respect existing tracker-side exclusions upon following again.
-
-Cover each progress source with host fixtures, including mixed progress/library sources, a watched series, an intentionally saved premiere, a stopped show after refresh, and following again. Keep the combined film, sports and guide views. The 20 outstanding records are engineering work until there is implementation and test evidence.
+Keep MPV's Auto safe default. The finished Dolby Vision and DD+ Atmos work added settings preferences. There is no outstanding decoder qualification for this decision. Keep the sign-in diagnostics and support report ID records undecided.
 
 ## Standing rule for upstream decisions (30 November 2026)
 

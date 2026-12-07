@@ -1738,7 +1738,7 @@
     <string name="addon_installed_section">Instalados</string>
     <string name="addon_empty">No hay addons instalados. Agrega uno para empezar.</string>
     <string name="addon_remove">Eliminar</string>
-    <string name="addon_delete_confirm_title">¿Eliminar complemento?</string>
+    <string name="addon_delete_confirm_title">¿Eliminar addon?</string>
     <string name="addon_delete_confirm_message">¿Estás seguro de que quieres eliminarlo?</string>
     <string name="addon_delete_no">No</string>
     <string name="addon_delete_yes">Sí</string>
@@ -2680,7 +2680,7 @@
     <string name="collections_editor_shape_poster">Póster</string>
     <string name="collections_editor_shape_wide">Panorámico</string>
     <string name="collections_editor_shape_square">Cuadrado</string>
-    <string name="collections_editor_addon_missing">Complemento no instalado: %1$s</string>
+    <string name="collections_editor_addon_missing">Addon no instalado: %1$s</string>
     <string name="collections_editor_catalog_missing">Catálogo no disponible</string>
     <string name="collections_editor_add_tmdb_source">Agregar fuente de TMDB</string>
     <string name="collections_editor_add_trakt_source">Agregar lista de Trakt</string>

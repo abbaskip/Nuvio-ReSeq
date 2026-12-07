@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -406,6 +407,25 @@ def probe_device(run):
     raise RuntimeError("Physical device access is disabled for upstream sync. Use host tests or isolated emulators.")
 
 
+def tracker_build_environment(worktree, state, env):
+    fingerprints = worktree / "automation/release-tracker-fingerprints.json"
+    if not fingerprints.is_file():
+        return env
+    approved = json.loads(fingerprints.read_text(encoding="utf-8"))
+    required = {"TRAKT_CLIENT_ID", "SIMKL_CLIENT_ID", "SIMKL_V2_CLIENT_ID", "MDBLIST_CLIENT_ID"}
+    if set(approved) != required or len(set(approved.values())) != len(required):
+        raise RuntimeError("Invalid approved tracker registration fingerprints")
+    if all(hashlib.sha256(env.get("RESEQ_" + key, "").encode()).hexdigest() == value
+           for key, value in approved.items()):
+        return env
+    reference = state / "release-inputs" / "tracker-reference.apk"
+    if not reference.is_file():
+        raise RuntimeError("Missing private tracker-reference.apk; verify a published release APK before starting builds")
+    # Use the same fingerprint reader as signed release builds. Values live only in child process environments.
+    reader = runpy.run_path(str(worktree / "scripts/verify_apk_services.py"))["approved_registrations"]
+    return env | {"RESEQ_" + name: value for name, value in reader(reference).items()}
+
+
 def validation(run):
     worktree = Path(run["worktree"])
     if not ancestor(run["base"], "HEAD", cwd=worktree):
@@ -441,10 +461,12 @@ def validation(run):
                  "--baseline", "automation/lint-baseline.json", "--previous-ref", run["base"],
                  "--released-report", str(released_lint)]]
     env = dict(os.environ, PYTHONPATH="scripts")
+    build_env = tracker_build_environment(worktree, root_dir() / ".upstream-sync", env)
     for index, argv in enumerate(commands):
         log = output / f"validation-{index}.log"
         with log.open("w", encoding="utf-8") as stream:
-            result = subprocess.run(argv, cwd=worktree, env=env, stdout=stream, stderr=subprocess.STDOUT)
+            command_env = build_env if argv[0] == gradle or argv[1] == "scripts/verify_apk_services.py" else env
+            result = subprocess.run(argv, cwd=worktree, env=command_env, stdout=stream, stderr=subprocess.STDOUT)
         if result.returncode:
             raise RuntimeError(f"Validation failed; inspect {log}; no publication allowed")
     git("diff", "--check", cwd=worktree)

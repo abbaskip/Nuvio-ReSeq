@@ -25,7 +25,10 @@ class UpstreamSyncSafetyTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "No completed"):
                 sync.completion_receipt(state, owner)
             report = state / "reports" / "morning.md"
-            report.write_text("Held; build failed")
+            with self.assertRaisesRegex(RuntimeError, "terminal Status"):
+                sync.terminal_report_status(state / "reports" / (owner + "-in-progress.md"))
+            report.write_text("Status: Changes held\n\nPartial validation complete.")
+            self.assertEqual("Changes held", sync.terminal_report_status(report))
             run.update(finished_head="candidate", finished_utc="now", report=str(report))
             sync.save(state / "runs" / (owner + ".json"), run)
             sync.save(state / "lock.json", {"run": "a-later-run"})

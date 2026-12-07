@@ -1,5 +1,15 @@
 # Recurring upstream sync
 
+## Calendar and Continue Watching backlog (7 December 2026)
+
+Apply the open Calendar, library-premiere and series-follow work to Trakt, Simkl, MDBList and ReSeq's local/Nuvio Sync mode on both TV and mobile. Resolve the profile's progress source and library source independently. For example, a profile can use Trakt for progress and a local library for its watchlist.
+
+Use each source's own evidence of an intentionally saved series, watch history and hidden, paused or dropped status. Treat read-only discovery lists as suggestions. Apply add-on episode-schedule fallback and the selected TVDB order across progress sources. Keep library premieres in Calendar independently configurable from their appearance in Home's Continue Watching row.
+
+For the proposed **Stop following this show** and **Follow again** controls, keep a reversible per-profile choice that also works without a connected tracker. A series hidden this way stays out of both Calendar and Continue Watching across refreshes and aliases. Preserve watched history, resume positions, rewatches and library membership. Respect existing tracker-side exclusions upon following again.
+
+Cover each progress source with host fixtures, including mixed progress/library sources, a watched series, an intentionally saved premiere, a stopped show after refresh, and following again. Keep the combined film, sports and guide views. The 20 outstanding records are engineering work until there is implementation and test evidence.
+
 ## Standing rule for upstream decisions (30 November 2026)
 
 Compare every upstream commit absent from ReSeq with the current implementation, including merge resolutions. Apply this rule to all older records on their first review under this policy, including the 17 decisions of 16 November. The previous decisions remain historical evidence. A decision under this policy must identify the ReSeq files reviewed, including implementations with different paths. Keep integrated, equivalent and replaced records settled. Reopen held, declined or awaiting-me records only when their recorded ReSeq paths change. A legacy hold without recorded paths needs a first comparison. Preserve raw replacement holds and the release ancestry checks.

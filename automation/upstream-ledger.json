@@ -4839,32 +4839,45 @@
     },
     "7bc69ea4249d44c46f91b5b48cdf8fd72c03ed57": {
       "outcome": "declined",
-      "reason": "Changes fresh-install defaults for forced subtitle selection and audio synchronization. ReSeq keeps both controls user-selectable; changing preselection provides no new playback capability.",
-      "run": "20261130T215141Z-be5d39",
-      "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+      "reason": "ReSeq keeps forced subtitles and autosync optional. A fresh-install default change affects subtitle behaviour and supplies no independent implementation improvement.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
       "requires_decision": false,
       "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
       "previous_review": {
-        "run": "20261108T221656Z-e8f1f6",
-        "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-        "outcome": "irrelevant",
-        "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
+        "outcome": "declined",
+        "reason": "Changes fresh-install defaults for forced subtitle selection and audio synchronization. ReSeq keeps both controls user-selectable; changing preselection provides no new playback capability.",
+        "run": "20261130T215141Z-be5d39",
+        "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
         "requires_decision": false,
         "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
-        "historical_review_before_maintainer_disposition": {
+        "previous_review": {
           "run": "20261108T221656Z-e8f1f6",
           "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-          "outcome": "held",
-          "reason": "Forced subtitles and AutoSync become enabled for profiles without saved values. Existing controls already support opt-in; retain ReSeq defaults pending a product decision.",
-          "requires_decision": true,
-          "decision_context": "Forced subtitles and AutoSync become enabled for profiles without saved values. Existing controls already support opt-in; retain ReSeq defaults pending a product decision."
-        }
+          "outcome": "irrelevant",
+          "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
+          "requires_decision": false,
+          "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
+          "historical_review_before_maintainer_disposition": {
+            "run": "20261108T221656Z-e8f1f6",
+            "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+            "outcome": "held",
+            "reason": "Forced subtitles and AutoSync become enabled for profiles without saved values. Existing controls already support opt-in; retain ReSeq defaults pending a product decision.",
+            "requires_decision": true,
+            "decision_context": "Forced subtitles and AutoSync become enabled for profiles without saved values. Existing controls already support opt-in; retain ReSeq defaults pending a product decision."
+          }
+        },
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob acf645f387c8ec0e2dd84c9f6f63a65273228a63",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659"
+        },
+        "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob acf645f387c8ec0e2dd84c9f6f63a65273228a63",
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob 885b6fffc5474a3212119d0218f08a92ba5e9a1e",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659"
       },
-      "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
     },
     "9b778ac4741d0efad4f826c3bae7eeaf8307794b": {
       "outcome": "equivalent",
@@ -21358,22 +21371,40 @@
     },
     "39609959148300cc75e5d9c61256be17fb6b9dde": {
       "outcome": "declined",
-      "partial_reuse": "Reused viewport-relative D-pad scrolling for release notes and large-text layout for the existing unknown-sources explanation. ReSeq keeps its installer and confirmation flow.",
-      "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
-      "run": "20261202T150130Z-79f90a",
-      "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+      "reason": "ReSeq already handles updates with the system installer and an APK-only fallback. Upstream changes foreground/manual installer behaviour without a separate needed fix.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "previous_review": {
+        "outcome": "declined",
+        "partial_reuse": "Reused viewport-relative D-pad scrolling for release notes and large-text layout for the existing unknown-sources explanation. ReSeq keeps its installer and confirmation flow.",
+        "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
+        "run": "20261202T150130Z-79f90a",
+        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
+          "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017",
+          "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
+          "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob 52b64836233f786dd840e9f55663392f97459859",
+          "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 02bc92587456346323b4e5de2d0e9512c5593fa9",
+          "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 449d480ef2c6ca942a03a0fdefc3b39c35b26189",
+          "app/src/main/res/values/strings.xml": "100644 blob b15077299843334a3a168e286def3fa3b4c9a15f",
+          "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
+          "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
+        },
+        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
         "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017",
         "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
-        "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob 52b64836233f786dd840e9f55663392f97459859",
-        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 02bc92587456346323b4e5de2d0e9512c5593fa9",
-        "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 449d480ef2c6ca942a03a0fdefc3b39c35b26189",
-        "app/src/main/res/values/strings.xml": "100644 blob b15077299843334a3a168e286def3fa3b4c9a15f",
+        "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob b79e04312eef3b174b27e1259fa7ae9eef41041c",
+        "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob d974e377cb767c15ebb5d9f8ce4c1a16e14bd75d",
+        "app/src/main/res/values/strings.xml": "100644 blob 8e8dad7c9892fb5cc6d8f30e264bbf43596a0949",
         "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
         "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
       },
-      "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
     },
     "a64f5d130bb9cc649b955ae6246af36f8bf1f160": {
       "outcome": "declined",
@@ -22193,6 +22224,401 @@
         "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2"
       },
       "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+    },
+    "152a4ee1cbaf6ac24523824b3545109725ab886d": {
+      "outcome": "integrated",
+      "reason": "BDAV-only non-IDR keyframes and single DTS-HD format emission retain core sample timing; progressive transport streams keep previous flags.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BdavDtsHdReader.kt": "100644 blob cf4547a1903cf95be1c2efcf9ff3e8bd9c389f41",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob ae41533e0379addf438c6671bdf084edcf46f6ff",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob a06946f86dab6afbf758ca23b3b6e90eae5fe834",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/BdavDtsHdReaderTest.kt": "100644 blob 13f0050d79e677cef2d47a0316f139cb9a127915"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "1b1239e1e71082023f5e4218aa3cd7d32f810e21": {
+      "outcome": "integrated",
+      "reason": "BDAV-only non-IDR keyframes and single DTS-HD format emission retain core sample timing; progressive transport streams keep previous flags.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/BdavDtsHdReader.kt": "100644 blob cf4547a1903cf95be1c2efcf9ff3e8bd9c389f41",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob a06946f86dab6afbf758ca23b3b6e90eae5fe834",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/BdavDtsHdReaderTest.kt": "100644 blob 13f0050d79e677cef2d47a0316f139cb9a127915"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "2f79218342d06bc72e6ce469e992675879f7a05b": {
+      "outcome": "integrated",
+      "reason": "BDAV-only non-IDR keyframes and single DTS-HD format emission retain core sample timing; progressive transport streams keep previous flags.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "fd86b3142d22b1cb59390cf2904fcfe1a3087ea8": {
+      "outcome": "integrated",
+      "reason": "Same Media3 extractor predecessor in ReSeq: consume upstream AAR fixing empty tx3g cues.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/libs/lib-extractor-release.aar": "100644 blob 53624328ac40902deea53ac647223f53d3e7c036"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "689610dc45c96de373d3f9e66bfa29a0ae8bb4bf": {
+      "outcome": "integrated",
+      "reason": "Same Media3 extractor predecessor in ReSeq: consume upstream AAR fixing empty tx3g cues.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "f6f315c520f5ad95d0ad75fb0720878c15827cb2": {
+      "outcome": "integrated",
+      "reason": "Direct http(s) trailer stream objects, deduplication, names, thumbnails and ordering integrated on TV and mobile, retaining fullscreen playback and mobile network policy. Play Store-only flavour files omitted because ReSeq ships full and mobile.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mapper/CatalogMapper.kt": "100644 blob 08cf96367a18c1f4dd875c12ea84605f15cfd207",
+        "app/src/main/java/com/nuvio/tv/data/mapper/MetaMapper.kt": "100644 blob c8ccc45e2cf3dda7033a4bb507e9203ca51067ff",
+        "app/src/main/java/com/nuvio/tv/data/mapper/MetadataFieldMappers.kt": "100644 blob 5054f8e009874fdcb0bb7265588da5aa1b129a64",
+        "app/src/main/java/com/nuvio/tv/data/remote/dto/MetaResponseDto.kt": "100644 blob 94817614e7307fb4cef112d15c253e31aa1a1dd3",
+        "app/src/main/java/com/nuvio/tv/domain/model/Meta.kt": "100644 blob e94136d1236ff99f8f3728f449cf2bcc25a01cd3",
+        "app/src/main/java/com/nuvio/tv/domain/model/MetaPreview.kt": "100644 blob 2a680356652629f547a5bafa742563563affae3d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 1a3aaf88efef4a59383c28727dfe4c1fd796d612",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob c1493840c4974a83cdd68ac56fbb3d1076ad5b13",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/TrailerSection.kt": "100644 blob 19518ab6208c517f7b2c7bf991f5802280b7ab24",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 63d3b2bffa3ff0e8ec350c156d88db44ca306df4",
+        "app/src/test/java/com/nuvio/tv/data/mapper/MetaMapperTest.kt": "100644 blob de15bcd69443915769c3d58bc2bcd7bfec25ae2b"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "1cfaf29ec6508309de9d2d01fb6552f99c4e6cbd": {
+      "outcome": "integrated",
+      "reason": "Direct http(s) trailer stream objects, deduplication, names, thumbnails and ordering integrated on TV and mobile, retaining fullscreen playback and mobile network policy. Play Store-only flavour files omitted because ReSeq ships full and mobile.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/full/java/com/nuvio/tv/core/build/AppFeaturePolicy.kt": "100644 blob be9ff506c2b8bfb7a8c9ed0cd02f1bc59b8ba703",
+        "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 5647530e5adaface717795109e4e27a4208c88f7",
+        "app/src/main/java/com/nuvio/tv/core/streams/YouTubeStreamResolver.kt": "100644 blob abc39c994f0e338a7a438abc993febcae63e2958",
+        "app/src/main/java/com/nuvio/tv/data/trailer/TrailerService.kt": "100644 blob adbc8f592bf21f0cb68c2b4ea1ffa711b57e0dc4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob c1493840c4974a83cdd68ac56fbb3d1076ad5b13",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationController.kt": "100644 blob 1910ba29c58650c516a8c11478a365d159bb892b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationOverlay.kt": "100644 blob 4ab2195169fbae2697a342f0f2252a13ee273fc8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutDetailSettings.kt": "100644 blob fc7fec8249fb3eea15e0bff96c5e0ce4a931b957",
+        "app/src/playstore/java/com/nuvio/tv/core/build/AppFeaturePolicy.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 1740140cb8f23a55b896fc56a691224d1db146e3"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "3044356ea56f497fd33a12a9546f29d947c80cd8": {
+      "outcome": "integrated",
+      "reason": "Direct http(s) trailer stream objects, deduplication, names, thumbnails and ordering integrated on TV and mobile, retaining fullscreen playback and mobile network policy. Play Store-only flavour files omitted because ReSeq ships full and mobile.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mapper/MetadataFieldMappers.kt": "100644 blob 5054f8e009874fdcb0bb7265588da5aa1b129a64",
+        "app/src/main/java/com/nuvio/tv/data/remote/dto/MetaResponseDto.kt": "100644 blob 94817614e7307fb4cef112d15c253e31aa1a1dd3",
+        "app/src/test/java/com/nuvio/tv/data/mapper/MetaMapperTest.kt": "100644 blob de15bcd69443915769c3d58bc2bcd7bfec25ae2b"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "3b8e9900e7c623dc6600f04b2779332c24f50797": {
+      "outcome": "integrated",
+      "reason": "Direct http(s) trailer stream objects, deduplication, names, thumbnails and ordering integrated on TV and mobile, retaining fullscreen playback and mobile network policy. Play Store-only flavour files omitted because ReSeq ships full and mobile.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/TrailerSection.kt": "100644 blob 19518ab6208c517f7b2c7bf991f5802280b7ab24"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "22252cdfbe5897a1c8ae0f92280cf37667b05f4f": {
+      "outcome": "integrated",
+      "reason": "Direct http(s) trailer stream objects, deduplication, names, thumbnails and ordering integrated on TV and mobile, retaining fullscreen playback and mobile network policy. Play Store-only flavour files omitted because ReSeq ships full and mobile.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mapper/MetadataFieldMappers.kt": "100644 blob 5054f8e009874fdcb0bb7265588da5aa1b129a64",
+        "app/src/test/java/com/nuvio/tv/data/mapper/MetaMapperTest.kt": "100644 blob de15bcd69443915769c3d58bc2bcd7bfec25ae2b"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "9b5bbb0d013752e2b6d0c5ca12ace07ef40ef33e": {
+      "outcome": "integrated",
+      "reason": "Direct http(s) trailer stream objects, deduplication, names, thumbnails and ordering integrated on TV and mobile, retaining fullscreen playback and mobile network policy. Play Store-only flavour files omitted because ReSeq ships full and mobile.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mapper/MetadataFieldMappers.kt": "100644 blob 5054f8e009874fdcb0bb7265588da5aa1b129a64",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob c1493840c4974a83cdd68ac56fbb3d1076ad5b13",
+        "app/src/test/java/com/nuvio/tv/data/mapper/MetaMapperTest.kt": "100644 blob de15bcd69443915769c3d58bc2bcd7bfec25ae2b"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "0cfccb2013c5c4c2ca4a2c68cbaee1c7d1abcea6": {
+      "outcome": "integrated",
+      "reason": "Direct http(s) trailer stream objects, deduplication, names, thumbnails and ordering integrated on TV and mobile, retaining fullscreen playback and mobile network policy. Play Store-only flavour files omitted because ReSeq ships full and mobile.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 3a2b665f359666bb9ae03de9820ce928d2cc2e5c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutDetailSettings.kt": "100644 blob fc7fec8249fb3eea15e0bff96c5e0ce4a931b957",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 2ca699a59a41079c1f03c5e46dbe594e63b47f2c",
+        "app/src/main/res/values/strings.xml": "100644 blob 8e8dad7c9892fb5cc6d8f30e264bbf43596a0949"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "94ed4ce8750953ec0f14190cb1b46d1a7f6e7b4c": {
+      "outcome": "integrated",
+      "reason": "Direct http(s) trailer stream objects, deduplication, names, thumbnails and ordering integrated on TV and mobile, retaining fullscreen playback and mobile network policy. Play Store-only flavour files omitted because ReSeq ships full and mobile.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob 5647530e5adaface717795109e4e27a4208c88f7",
+        "app/src/main/java/com/nuvio/tv/data/mapper/MetaMapper.kt": "100644 blob c8ccc45e2cf3dda7033a4bb507e9203ca51067ff",
+        "app/src/main/java/com/nuvio/tv/domain/model/Meta.kt": "100644 blob e94136d1236ff99f8f3728f449cf2bcc25a01cd3",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 1a3aaf88efef4a59383c28727dfe4c1fd796d612",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob c1493840c4974a83cdd68ac56fbb3d1076ad5b13",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 63d3b2bffa3ff0e8ec350c156d88db44ca306df4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationOverlay.kt": "100644 blob 4ab2195169fbae2697a342f0f2252a13ee273fc8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutCardSettings.kt": "100644 blob 3a2b665f359666bb9ae03de9820ce928d2cc2e5c",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob 2ca699a59a41079c1f03c5e46dbe594e63b47f2c",
+        "app/src/main/res/values/strings.xml": "100644 blob 8e8dad7c9892fb5cc6d8f30e264bbf43596a0949",
+        "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob 1740140cb8f23a55b896fc56a691224d1db146e3"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "b031a34d41edbc35b07fa811b5c465f85fedcd36": {
+      "outcome": "integrated",
+      "reason": "Retained generated MDBList Moshi adapters already in ReSeq; borrowed write-only-on-change behaviour for the existing diagnostic queue.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/remote/dto/mdblist/MDBListRatingDtos.kt": "100644 blob 3c0132a836faf072aed7e21b78afe0f8e43e65c2",
+        "app/src/main/java/com/nuvio/tv/data/repository/AuthDiagnosticReportRepository.kt": "100644 blob bdc96a3cdfb3f04a5f8d946924530163e02da91f"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "b06ca718aa31dce72a76fd9b506bd1784276055b": {
+      "outcome": "integrated",
+      "reason": "Ported Italian strings for shared settings, player and Usenet features. Kept ReSeq-specific wording and separate calendar.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-it/audio_sync_strings.xml": "100644 blob 58907df56ef3cbb6ee04bd1369bec12ca7774c0d",
+        "app/src/main/res/values-it/strings.xml": "100644 blob 8b2019dd0dc563774d29d3e07676f7151a2b0bab",
+        "app/src/main/res/values-it/strings_party.xml": "100644 blob 6900ffcc06d96c145372ce2e6301f81da3d2df0d",
+        "app/src/main/res/values-it/strings_ratings.xml": "100644 blob 979f8ba8c746ce2924060557eaed9f5b6907fbc0",
+        "app/src/main/res/values-it/strings_servers.xml": "100644 blob 0f6904abb63f08eab06151999b020d990a29491d"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "7168db182fb555b97c199d39b9162aea7d57a6d3": {
+      "outcome": "integrated",
+      "reason": "Ported Italian strings for shared settings, player and Usenet features. Kept ReSeq-specific wording and separate calendar.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "9e2526e4eaff967ad9fb03ff97d6825f7c2c87c5": {
+      "outcome": "integrated",
+      "reason": "Ported Italian strings for shared settings, player and Usenet features. Kept ReSeq-specific wording and separate calendar.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-it/strings.xml": "100644 blob 8b2019dd0dc563774d29d3e07676f7151a2b0bab",
+        "app/src/main/res/values-it/usenet.xml": "100644 blob 5020d8bccfd6a8eec26ce6bbdf93e9f28d16b083",
+        "app/src/main/res/values-it/usenet_ranking.xml": "100644 blob 157928d23356ba1f3603bff10b05f2c2099d6916",
+        "app/src/main/res/values-it/usenet_sources.xml": "100644 blob 7919a9d29808dbff45d81267f8b87b325ffc887a"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "b67905bdfdbc0804718338df3d3a31b243fc94d2": {
+      "outcome": "integrated",
+      "reason": "Ported Italian strings for shared settings, player and Usenet features. Kept ReSeq-specific wording and separate calendar.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "6dc35d719f48b4059e3cac480f80a966533b4e0f": {
+      "outcome": "integrated",
+      "reason": "Ported compatible Latin American Spanish Usenet ranking, sources and playback strings, preserving fork-specific wording.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/usenet_ranking.xml": "100644 blob b417376e11f8003d7ab3a41ae6013f21e0f674cb"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "a5a489262245915d1c18d30bc33044d3d3beda19": {
+      "outcome": "integrated",
+      "reason": "Ported compatible Latin American Spanish Usenet ranking, sources and playback strings, preserving fork-specific wording.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/usenet_sources.xml": "100644 blob dbd72dddb05aa932004f6547fefc1ac2e7572ad4"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "5601eab1dde34d04527ebf487ef12cb40fb4a18d": {
+      "outcome": "integrated",
+      "reason": "Ported compatible Latin American Spanish Usenet ranking, sources and playback strings, preserving fork-specific wording.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-b+es+419/usenet.xml": "100644 blob e35280760f33899a3551ec0da2e729c3774bcdb6"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "38cf78e333f19753ac13884cccec0e2e51162106": {
+      "outcome": "integrated",
+      "reason": "Ported matching French punctuation and preserved divergent ReSeq terminology.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 40bc7ee0311fec38696b52cb99733155f2e3a5e0",
+        "app/src/main/res/values-fr/strings_party.xml": "100644 blob b807f2278a06ae178efcebafdc50e068df5393a4",
+        "app/src/main/res/values-fr/strings_ratings.xml": "100644 blob c5a9886ef97120363fee227774258cff4432b8cd",
+        "app/src/main/res/values-fr/strings_servers.xml": "100644 blob 0a616b942c0fc563938dfc920e37abe9ac92abd0",
+        "app/src/main/res/values-fr/usenet.xml": "100644 blob 11d63b96037fd923577d724f221118bbfd448e2a",
+        "app/src/main/res/values-fr/usenet_sources.xml": "100644 blob 7a3edd7173b2cbd8298a958fa0aaa842c3202b36"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "f6817dbbbf240f651705f87c5b133a3d81055274": {
+      "outcome": "integrated",
+      "reason": "Ported matching French punctuation and preserved divergent ReSeq terminology.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "633a132d606bcf88690cfb5ef0f25ee85b1b0892": {
+      "outcome": "integrated",
+      "reason": "Merged Swedish additions and corrections where the English resource and existing translation histories matched.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-sv/strings.xml": "100644 blob 2362d6050234585b09575aa42d5e27faceea67aa"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "5f18d879b1f826522ed933d49311ea6bbbc3f86a": {
+      "outcome": "integrated",
+      "reason": "Merged Swedish additions and corrections where the English resource and existing translation histories matched.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "f7dcb27cc0afcc7efbee27ec0151e3eb2b8bde46": {
+      "outcome": "integrated",
+      "reason": "Filled or updated matching Vietnamese strings for current ReSeq features.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 91f614ffba8733c9d8cb94e28277dad80dc4774d"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "9b5eb598fa63d4933201d8b1f8eaad1b3e1729c2": {
+      "outcome": "integrated",
+      "reason": "Filled or updated matching Vietnamese strings for current ReSeq features.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-vi/usenet_sources.xml": "100644 blob 311ca4d81f61ec42f162c54bc283403cb1421e57"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "350735a709f0a2e7d463fbaf6a49d0280ac75220": {
+      "outcome": "integrated",
+      "reason": "Ported applicable Slovak and Greek wording using three-way resource comparison; unrelated release resources retained.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 1de55234dcb216734ab5526289cd074c406cdfbd"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "88387a7c9a8f5429eec4745c8bd645575c17c131": {
+      "outcome": "integrated",
+      "reason": "Ported applicable Slovak and Greek wording using three-way resource comparison; unrelated release resources retained.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "b77c47a265cea6cbb6f2f91a70c74db0dc87f5ef": {
+      "outcome": "integrated",
+      "reason": "Ported applicable Slovak and Greek wording using three-way resource comparison; unrelated release resources retained.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/res/values-el/strings.xml": "100644 blob 90a41e154f952efe2c2ae958a45de736c1d77efb",
+        "app/src/main/res/values-el/usenet_ranking.xml": "100644 blob 1b898b0b3725261f0c78d2c6c8a0afc243ae3f10",
+        "app/src/main/res/values-el/usenet_sources.xml": "100644 blob 89738055678f359cf5bcce739e8ff9589ab34d32"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "dea3059281908a4c4263573e4d14ecf3c50637de": {
+      "outcome": "equivalent",
+      "reason": "ReSeq already uses the mpv-android-lib-android:0.2.2 wrapper under gradle/mpv-native.gradle with ReSeq native libraries and corresponding seek-thumbnail headers.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob a3f3f0386ee11e590ea1a21cf0757006206386f2",
+        "gradle/mpv-native.gradle": "100644 blob f88b046d2f19205f7f02e3808b7ab55063873808"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "feb23fefc9b1e5eea08446869bc66aa7865157ad": {
+      "outcome": "equivalent",
+      "reason": "ReSeq already uses the mpv-android-lib-android:0.2.2 wrapper under gradle/mpv-native.gradle with ReSeq native libraries and corresponding seek-thumbnail headers.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "gradle/mpv-native.gradle": "100644 blob f88b046d2f19205f7f02e3808b7ab55063873808"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "b12c9ce18bc200548fbf9cd1f9ecae638192a21f": {
+      "outcome": "declined",
+      "reason": "Upstream PR template enforces physical two-SoC qualification even for general playback changes. ReSeq authorizes host, CI and emulator validation without compulsory home-device access.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        ".github/PULL_REQUEST_TEMPLATE.md": "100644 blob c3e87e78dcb2dbaf852351d97b20506d6ec2edef",
+        ".github/workflows/pr-template-check.yml": "100644 blob 619911520b58e53155f55bced79fcafd1dfcb585",
+        "CONTRIBUTING.md": "100644 blob bde9652bcd91610717d709de1ba64cfed570f40a"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "c78036174c60c16cd2dd172bd8a2d5df2401dbdf": {
+      "outcome": "declined",
+      "reason": "Upstream PR template enforces physical two-SoC qualification even for general playback changes. ReSeq authorizes host, CI and emulator validation without compulsory home-device access.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {},
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+    },
+    "0d829dc03bb5f2ddbdbefa715ef4b70852aba63a": {
+      "outcome": "declined",
+      "reason": "Upstream regenerated compiled profiles describe its package and its workloads. ReSeq has its own startup and baseline profiles; mixing upstream profile data would not measure ReSeq journeys.",
+      "run": "20261206T150457Z-8bc7b2",
+      "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+      "reviewed_files": {
+        "app/src/main/generated/baselineProfiles/baseline-prof.txt": "100644 blob 3c52e70c9e18ad07551644bf81a54e491b4a2bcb",
+        "app/src/main/generated/baselineProfiles/startup-prof.txt": "100644 blob 4acf3ae3a46dc55845a70348fb79588184fca28c"
+      },
+      "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
     }
   }
 }

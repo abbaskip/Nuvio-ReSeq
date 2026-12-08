@@ -119,6 +119,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val continueWatchingEnabledKey = booleanPreferencesKey("continue_watching_enabled")
     private val continueWatchingCardStyleKey = stringPreferencesKey("continue_watching_card_style")
     private val showUnairedNextUpKey = booleanPreferencesKey("show_unaired_next_up")
+    private val showLibraryBadgeKey = booleanPreferencesKey("show_library_badge")
     private val nextUpFromFurthestEpisodeKey = booleanPreferencesKey("next_up_from_furthest_episode")
     private val blurContinueWatchingNextUpKey = booleanPreferencesKey("blur_continue_watching_next_up")
     private val continueWatchingSortModeKey = stringPreferencesKey("continue_watching_sort_mode")
@@ -402,6 +403,10 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     val showUnairedNextUp: Flow<Boolean> = profileFlow { prefs ->
         prefs[showUnairedNextUpKey] ?: true
+    }
+
+    val showLibraryBadge: Flow<Boolean> = profileFlow { prefs ->
+        prefs[showLibraryBadgeKey] ?: true
     }
 
     val nextUpFromFurthestEpisode: StateFlow<Boolean> = profileFlow { prefs ->
@@ -853,6 +858,12 @@ class LayoutPreferenceDataStore @Inject constructor(
     suspend fun setShowUnairedNextUp(enabled: Boolean) {
         store().edit { prefs ->
             prefs[showUnairedNextUpKey] = enabled
+        }
+    }
+
+    suspend fun setShowLibraryBadge(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[showLibraryBadgeKey] = enabled
         }
     }
 

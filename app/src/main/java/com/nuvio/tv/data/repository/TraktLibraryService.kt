@@ -2,6 +2,7 @@ package com.nuvio.tv.data.repository
 
 import android.content.Context
 import com.nuvio.tv.R
+import com.nuvio.tv.core.tracking.LibraryMembershipLookup
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.trakt.traktBestBackdropUrl
 import com.nuvio.tv.core.trakt.traktBestLogoUrl
@@ -94,6 +95,15 @@ class TraktLibraryService @Inject constructor(
 
     internal fun cachedItems(profileId: Int): List<LibraryEntry>? = snapshotState.value
         .takeIf { it.profileId == profileId && it.updatedAtMs > 0 }?.allEntries
+    fun observeMembershipLookup(): Flow<LibraryMembershipLookup> {
+        return snapshotState
+            .map { snapshot ->
+                LibraryMembershipLookup { itemId, itemType ->
+                    snapshot.membershipByContent[contentKey(itemId = itemId, itemType = itemType)].orEmpty().isNotEmpty()
+                }
+            }
+            .onStart { ensureFreshAsync() }
+    }
 
     fun observeMembership(itemId: String, itemType: String): Flow<Set<String>> {
         val key = contentKey(itemId = itemId, itemType = itemType)

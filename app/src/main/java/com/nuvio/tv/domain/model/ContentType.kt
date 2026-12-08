@@ -33,10 +33,12 @@ enum class ContentType {
  * Whether items of this add-on type are shows with episodes. Items of any other type, such as
  * "movie" or an add-on's "youtube", are one video and are marked watched as a whole.
  */
-fun isSeriesLikeType(apiType: String?): Boolean = when (apiType?.trim()?.lowercase()) {
-    "series", "tv", "anime" -> true
-    else -> false
-}
+fun isSeriesLikeType(apiType: String?, includeAnime: Boolean = true): Boolean =
+    when (apiType?.trim()?.lowercase()) {
+        "series", "tv", "show", "tvshow" -> true
+        "anime" -> includeAnime
+        else -> false
+    }
 
 /** Live channels and TV Mix are destinations, not single videos with a watched state. */
 fun canMarkSingleVideoType(apiType: String?): Boolean = when (val type = apiType?.trim()?.lowercase()) {

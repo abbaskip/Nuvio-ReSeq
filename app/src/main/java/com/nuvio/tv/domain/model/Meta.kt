@@ -83,6 +83,9 @@ internal fun Meta.supportsSeriesWatchAction(episodes: List<Video>): Boolean {
             coordinates.add(season to number)
     }
 }
+fun Meta.isSeriesWithWatchableEpisodes(): Boolean =
+    isSeriesLikeType(apiType) &&
+        watchableEpisodes().isNotEmpty()
 
 fun List<Video>.watchableEpisodes(): List<Video> {
     // Android clones timezone rules when creating a default clock. Reuse one snapshot

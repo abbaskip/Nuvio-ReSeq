@@ -11,6 +11,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -45,7 +52,7 @@ internal fun MobileSports(onWatch: (LiveChannel) -> Unit, vm: SportsViewModel = 
     val use24h by vm.use24h.collectAsStateWithLifecycle()
     val request by rememberUpdatedState(SportsPageRequest(day, chip, eventId))
     val page = remember(vm) { vm.page(snapshotFlow { request }) }
-        .collectAsStateWithLifecycle(null).value?.takeIf { it.request == request }
+        .collectAsStateWithLifecycle(null).value?.takeIf { it.request.day == day && it.request.chip == chip }
     val follows by vm.follows.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val active = page?.filters.displayChip(chip, follows)
@@ -60,7 +67,6 @@ internal fun MobileSports(onWatch: (LiveChannel) -> Unit, vm: SportsViewModel = 
     }
     val fmt = DateTimeFormatter.ofPattern("EEE d", LocalConfiguration.current.locales[0])
     val open: (SportsEvent) -> Unit = { eventId = it.id }
-    val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val tileWidth = if (maxWidth < 520.dp) (maxWidth - 44.dp).coerceAtLeast(160.dp)
             else ((maxWidth - 44.dp) / 2).coerceIn(236.dp, 340.dp)
@@ -100,38 +106,77 @@ internal fun MobileSports(onWatch: (LiveChannel) -> Unit, vm: SportsViewModel = 
                 }
             }
             HorizontalDivider(color = sportBorderColor())
-            LazyColumn(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                (dayError ?: problem)?.let { item { Label(it) } }
-                val teams = page?.teams
-                if (teams != null) {
-                    items(teams.rows, key = { it.key }) { row ->
-                        Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.size(3.dp, 15.dp).background(colors.primary))
-                            Label(row.title, strong = true, lines = 2)
-                            HorizontalDivider(Modifier.weight(1f), color = sportBorderColor())
-                        }
-                        LazyRow(state = rememberLazyListState(initialFirstVisibleItemIndex = row.startIndex.coerceAtLeast(0)),
-                            horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            items(row.events, key = { it.id }) { ev ->
-                                FixtureTile(ev, settings.hideScores, use24h, Modifier.width(tileWidth), page?.matches?.get(ev.id)?.firstOrNull()?.channel, open)
-                            }
-                        }
-                    }
-                    if (teams.rows.isEmpty()) item { Label("Follow a team from an event to see its games here.") }
-                } else {
-                    items(page?.shown.orEmpty(), key = { it.id }) { ev ->
-                        FixtureTile(ev, settings.hideScores, use24h, Modifier.fillMaxWidth(), page?.matches?.get(ev.id)?.firstOrNull()?.channel, open)
-                    }
-                    if (page?.shown.isNullOrEmpty()) item { Label(if (loading || page == null) "Loading fixtures…" else "No fixtures for this selection.") }
-                }
-            }
+            MobileSportsEventList(page, day, active, dayError ?: problem, loading, use24h, settings.hideScores, tileWidth, open)
         }
     }
     val event = page?.opened?.takeIf { it.id == eventId }
     tool?.let { if (it == "Options") MobileSportsPreferences(vm) { tool = null } else MobileSportsTools(it, { tool = null }, vm = vm) }
     if (event != null) {
         FixtureSheet(event, page.matches[event.id].orEmpty(), onWatch, { eventId = null }, vm)
+    }
+}
+
+@Composable
+internal fun MobileSportsEventList(
+    page: SportsPageLists?, day: Int, active: String, problem: String?, loading: Boolean,
+    use24h: Boolean, hideScores: Boolean, tileWidth: androidx.compose.ui.unit.Dp, open: (SportsEvent) -> Unit
+) {
+    val timeline = active == CHIP_ALL || active.startsWith(CHIP_LOCALS)
+    val listState = key(day, active) { rememberLazyListState() }
+    var entryComplete by rememberSaveable(day, active) { mutableStateOf(false) }
+    val entry = page?.shown?.getOrNull(page.entryIndex)
+    val hasMessage = problem != null
+    val userScroll = remember(day, active) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y != 0f && source == NestedScrollSource.UserInput) entryComplete = true
+                return Offset.Zero
+            }
+        }
+    }
+    LaunchedEffect(day, active, entry?.id, page?.entryIndex, page?.entrySettled, hasMessage) {
+        if (timeline && !entryComplete && entry != null && page != null) {
+            listState.scrollToItem(page.entryIndex + if (hasMessage) 1 else 0)
+            entryComplete = page.entrySettled
+        }
+    }
+    LazyColumn(state = listState, modifier = Modifier.nestedScroll(userScroll).onPreviewKeyEvent {
+        if (it.type == KeyEventType.KeyDown) entryComplete = true
+        false
+    },
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        problem?.let { item { Label(it) } }
+        val teams = page?.teams
+        if (teams != null) {
+            items(teams.rows, key = { it.key }) { row ->
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(3.dp, 15.dp).background(MaterialTheme.colorScheme.primary))
+                    Label(row.title, strong = true, lines = 2)
+                    HorizontalDivider(Modifier.weight(1f), color = sportBorderColor())
+                }
+                LazyRow(state = rememberLazyListState(initialFirstVisibleItemIndex = row.startIndex.coerceAtLeast(0)),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    items(row.events, key = { it.id }) { ev ->
+                        FixtureTile(ev, hideScores, use24h, Modifier.width(tileWidth), page?.matches?.get(ev.id)?.firstOrNull()?.channel, open)
+                    }
+                }
+            }
+            if (teams.rows.isEmpty()) item { Label("Follow a team from an event to see its games here.") }
+        } else {
+            val fixtures = page?.shown.orEmpty()
+            itemsIndexed(fixtures, key = { _, event -> event.id }) { index, ev ->
+                // Let even the last kickoff sit at the top of today's viewport.
+                val slot = if (timeline && day == 0 && index == fixtures.lastIndex) Modifier.fillParentMaxHeight() else Modifier
+                Box(slot) {
+                    FixtureTile(ev, hideScores, use24h, Modifier.fillMaxWidth(), page?.matches?.get(ev.id)?.firstOrNull()?.channel) {
+                        entryComplete = true
+                        open(it)
+                    }
+                }
+            }
+            if (page?.shown.isNullOrEmpty()) item { Label(if (loading || page == null) "Loading fixtures…" else "No fixtures for this selection.") }
+        }
     }
 }
 
@@ -160,6 +205,7 @@ private fun FixtureSheet(event: SportsEvent, channels: List<ChannelMatch>, onWat
         onDispose { vm.repo.focusEvent(null) }
     }
     LaunchedEffect(event.id, allowed) { if (allowed) vm.repo.loadEventChannels(event) }
+    val addonMatches = rememberSportsAddonMatches(event, vm)
     val extras = rememberGameExtras(event, vm)
     val replay = LocalMobileReplay.current
     var table by rememberSaveable(event.id) { mutableStateOf(false) }
@@ -181,7 +227,9 @@ private fun FixtureSheet(event: SportsEvent, channels: List<ChannelMatch>, onWat
                 val team = side.team
                 Action((if (follows.followsTeam(team)) "Unfollow " else "Follow ") + team.name) { vm.repo.toggleTeam(team) }
             }
-            if (channels.isEmpty()) Label("No matching channels", Modifier.padding(8.dp))
+            if (channels.isEmpty() && addonMatches.isNullOrEmpty()) {
+                Label(if (addonMatches == null) "Checking sports add-ons…" else "No matching channels", Modifier.padding(8.dp))
+            }
             Action("Match channels") { tool = "channels" }
             event.scheduleUrl?.let { url ->
                 val uri = androidx.compose.ui.platform.LocalUriHandler.current
@@ -199,6 +247,12 @@ private fun FixtureSheet(event: SportsEvent, channels: List<ChannelMatch>, onWat
                         val request = if (vm.watchFromStart(event, match)) SportsLaunch.takeCatchup() else null
                         if (request != null && replay(request)) onClose() else message = "Replay is unavailable on this channel."
                     })
+            }
+            if (!addonMatches.isNullOrEmpty()) {
+                SectionTitle(if (event.state == GameState.POST) "Replays and highlights" else "Sports add-ons")
+                addonMatches.forEach { match ->
+                    Action(match.channel.sportsChannelLabel) { onClose(); onWatch(match.channel) }
+                }
             }
             if (message.isNotBlank()) Label(message)
             if (SportsCatalog.league(event.leagueId)?.let(vm.repo::mayHaveTable) == true) Action("League table") { table = true }

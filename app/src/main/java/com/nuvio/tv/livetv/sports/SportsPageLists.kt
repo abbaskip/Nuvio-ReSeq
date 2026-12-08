@@ -55,17 +55,22 @@ internal class SportsPageLists(
     val shown: List<SportsEvent>,
     val liveCount: Int,
     val entryIndex: Int,
+    val timelineReady: Boolean,
     val teams: MyTeamsPage?,
     val opened: SportsEvent?,
     val playing: SportsEvent?,
     val playingKey: String?
 ) {
     val localSports get() = filters.localSports
+    // A live score can arrive after playlist matching. An untouched list can still follow it.
+    val entrySettled get() = timelineReady && (request.day != 0 || shown.getOrNull(entryIndex)?.let {
+        it.state == GameState.LIVE && !it.awaitingUpdate
+    } == true)
 
     companion object {
         fun build(request: SportsPageRequest, filters: SportsPageFilters,
             feed: SportsDisplayFeed, rawMatches: Map<String, List<ChannelMatch>>,
-            start: Long, end: Long, hasChannels: Boolean, matched: Boolean, playingKey: String?): SportsPageLists {
+            start: Long, end: Long, hasChannels: Boolean, matched: Boolean, playingKey: String?, scheduleLoaded: Boolean = true): SportsPageLists {
             val events = feed.events
             val known = feed.known
             val now = feed.now
@@ -92,9 +97,10 @@ internal class SportsPageLists(
             val playing = if (playingKey == null) null else events.asSequence()
                 .filter { event -> matches[event.id]?.any { it.channel.key == playingKey } == true }
                 .minByOrNull { if (it.state == GameState.LIVE) 0 else if (it.state == GameState.PRE) 1 else 2 }
+            val ready = scheduleLoaded && (!hasChannels || matched)
             return SportsPageLists(request, filters, events, known, matches, dayEvents, shown,
                 dayEvents.count { it.state == GameState.LIVE && it.localRegion == null },
-                SportsEventListings.entryIndex(shown, now), teams, opened, playing, playingKey)
+                SportsEventListings.entryIndex(shown, now, ready, today = request.day == 0), ready, teams, opened, playing, playingKey)
         }
     }
 }

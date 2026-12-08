@@ -27,6 +27,7 @@ import javax.inject.Inject
 class SportsViewModel @Inject constructor(
     val repo: SportsRepository,
     val gemini: SportsGemini,
+    val addonSource: SportsAddonSource,
     val playback: LiveTvPlaybackController,
     private val livePrefs: LiveTvPreferences,
     liveRepo: LiveTvRepository,
@@ -91,10 +92,11 @@ class SportsViewModel @Inject constructor(
     /** One complete page per publication. Collection is tied to the visible Sports screen. */
     internal fun page(requests: Flow<SportsPageRequest>): Flow<SportsPageLists> {
         val feed = combine(events, known, now, ::SportsDisplayFeed)
-        val channels = combine(hasChannels, repo.channelsMatched, playingKey) { has, matched, key -> Triple(has, matched, key) }
-        return combine(feed, pageFilters, matches, channels, requests) { display, filters, matches, (has, matched, key), request ->
+        val channels = combine(hasChannels, repo.channelsMatched, repo.scheduleLoaded) { has, matched, loaded -> Triple(has, matched, loaded) }
+        val selection = combine(requests, playingKey) { request, key -> request to key }
+        return combine(feed, pageFilters, matches, channels, selection) { display, filters, matches, (has, matched, loaded), (request, key) ->
             SportsPageLists.build(request, filters, display, matches, repo.dayStart(request.day),
-                repo.dayStart(request.day + 1), has, matched, key)
+                repo.dayStart(request.day + 1), has, matched, key, loaded)
         }.flowOn(Dispatchers.Default).buffer(kotlinx.coroutines.channels.Channel.CONFLATED)
     }
 

@@ -843,7 +843,7 @@ internal fun SportsChannelRow(
     eventStartMs: Long? = null,
     use24h: Boolean = false,
     paused: Boolean = false,
-    onLongClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -882,6 +882,7 @@ internal fun SportsChannelRow(
                     }
                 }
                 val line = when {
+                    m.channel.sourceId == SportsAddonSource.SOURCE_ID -> m.how
                     focused && !m.sure -> "Guess: ${m.how}"
                     finished -> if (m.catchup) "Replay from the start" else "No replay on this channel"
                     else -> m.program?.title?.takeIf { it != m.channel.name } ?: m.channel.group
@@ -897,6 +898,7 @@ internal fun SportsChannelRow(
             Spacer(Modifier.width(8.dp))
             when {
                 playing -> SportsBadge("▶ PLAYING", accent, NuvioTheme.colors.OnSecondary)
+                m.channel.groupId == SportsAddonSource.REPLAY_GROUP -> SportsBadge("REPLAY", accent, NuvioTheme.colors.OnSecondary)
                 paused && m.program?.startMs?.let { it > now } == true -> SportsBadge("UPCOMING", accent, NuvioTheme.colors.OnSecondary)
                 m.sure -> SportsBadge("SHOWING IT", accent, NuvioTheme.colors.OnSecondary)
                 else -> LiveText(

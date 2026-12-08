@@ -39,6 +39,7 @@ class SportsPageNavigationTest {
             every { follows } returns MutableStateFlow(SportsFollows())
             every { matches } returns MutableStateFlow(emptyMap())
             every { channelsMatched } returns MutableStateFlow(true)
+            every { scheduleLoaded } returns MutableStateFlow(true)
             every { activeLeagues(any(), any()) } returns listOf(requireNotNull(SportsCatalog.league(league)))
             every { dayStart(any()) } answers { now - 1000L + firstArg<Int>() * 86_400_000L }
         }
@@ -51,7 +52,7 @@ class SportsPageNavigationTest {
         val recordings = mockk<LiveTvRecordingScheduler> { every { schedules } returns MutableStateFlow(emptyList()) }
         Dispatchers.setMain(Dispatchers.Unconfined)
         try {
-            val model = SportsViewModel(repository, mockk(), playback, preferences, live, recordings)
+            val model = SportsViewModel(repository, mockk(), mockk(), playback, preferences, live, recordings)
             try {
                 val requests = MutableStateFlow(SportsPageRequest(0, CHIP_ALL, null))
                 val pages = model.page(requests).produceIn(this)

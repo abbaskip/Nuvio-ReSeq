@@ -61,13 +61,20 @@ internal object SportsEventListings {
             isMine(it) || matches[it.id]?.isNotEmpty() == true }
     }
 
-    /** Clock time stays useful even when cached games are still waiting for their final status. */
-    fun entryIndex(events: List<SportsEvent>, now: Long): Int {
+    /** Cached fixtures can position the list by kickoff before scores and channel matches arrive. */
+    fun entryIndex(events: List<SportsEvent>, now: Long, ready: Boolean = false, today: Boolean = true): Int {
+        if (!today) return 0
+        val live = events.indexOfFirst { it.state == GameState.LIVE && !it.awaitingUpdate }
+        if (ready && live >= 0) return live
         val next = events.indices.filter { i ->
             val event = events[i]
             event.state == GameState.PRE && event.hasTime && event.startMs >= now
         }.minByOrNull { events[it].startMs }
-        return next ?: events.indexOfFirst { it.state == GameState.LIVE && !it.awaitingUpdate }.coerceAtLeast(0)
+        if (next != null) return next
+        if (live >= 0) return live
+        // After the last game, open at the most recent timed fixture.
+        return events.indices.filter { events[it].hasTime && events[it].startMs <= now && events[it].state != GameState.OFF }
+            .maxByOrNull { events[it].startMs } ?: 0
     }
 
     fun allEvents(events: List<SportsEvent>, dayStart: Long, dayEnd: Long, now: Long): List<SportsEvent> =

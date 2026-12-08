@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,6 +63,13 @@ import java.util.Locale
  * starts; team stats, top performers (or line-ups) and win probability once it's on. A panel only
  * shows when ESPN has something for it.
  */
+
+@Composable
+internal fun rememberSportsAddonMatches(event: SportsEvent, model: SportsViewModel): List<ChannelMatch>? =
+    key(model, event.id, event.leagueId, event.title, event.home?.team, event.away?.team, event.startMs, event.hasTime, event.state == GameState.POST) {
+        val flow = remember { model.addonSource.sources(event) }
+        flow.collectAsStateWithLifecycle(initialValue = null).value
+    }
 
 /** Rapid remote movement cancels the preview before it starts a summary request. */
 @Composable

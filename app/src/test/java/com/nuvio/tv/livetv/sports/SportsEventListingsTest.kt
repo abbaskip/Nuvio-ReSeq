@@ -60,6 +60,9 @@ class SportsEventListingsTest {
             event("upcoming", now + hour, GameState.PRE))
         val timeline = SportsEventListings.allEvents(fixtures.reversed(), day, day + 24 * hour, now)
         assertEquals(4, SportsEventListings.entryIndex(timeline, now))
+        assertEquals(2, SportsEventListings.entryIndex(timeline, now, ready = true))
+        assertEquals(0, SportsEventListings.entryIndex(timeline, now, ready = true, today = false))
+        assertEquals(1, SportsEventListings.entryIndex(listOf(fixtures[0], fixtures[0].copy(startMs = now - hour)), now, ready = true))
         assertEquals(listOf(fixtures[0], fixtures[1], fixtures[2], fixtures[3], fixtures[4]), timeline)
     }
 

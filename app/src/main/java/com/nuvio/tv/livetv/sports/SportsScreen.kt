@@ -287,6 +287,11 @@ fun SportsScreen(
             return
         }
         SportsLaunch.openedFromSports(ev.id)
+        if (m.channel.sourceId == SportsAddonSource.SOURCE_ID) {
+            viewModel.playback.playSportsAddon(m.channel)
+            onOpenLive()
+            return
+        }
         if (ev.state == GameState.POST) {
             if (viewModel.watchFromStart(ev, m)) onOpenLive()
             else LiveTvNotice.show("${ev.title} has finished, and ${m.channel.name} can't replay it")
@@ -314,7 +319,7 @@ fun SportsScreen(
     fun quickWatch(ev: SportsEvent) {
         val m = matches[ev.id]?.firstOrNull()
         when {
-            m == null -> LiveTvNotice.show("No channel found for ${ev.title}. Open it and use Fix Channel to pick one.")
+            m == null -> openId = ev.id
             videoOn && ev.state != GameState.POST -> viewModel.playHere(m)
             else -> watch(ev, m)
         }
@@ -425,7 +430,6 @@ fun SportsScreen(
                     onClose = onCloseInitialEvent ?: { returnTo = opened.id; rowsReturning = true; openId = null }
                 )
                 else -> SportsHub(
-                    events = events,
                     page = page,
                     pageFilters = projection?.filters,
                     rowsState = rowsState,
@@ -569,7 +573,6 @@ private fun VideoLayer(slot: Rect?, root: Rect?, player: androidx.media3.common.
 
 @Composable
 private fun SportsHub(
-    events: List<SportsEvent>,
     page: SportsPageLists?,
     pageFilters: SportsPageFilters?,
     rowsState: androidx.compose.foundation.lazy.LazyListState,
@@ -668,50 +671,31 @@ private fun SportsHub(
         ?: shown.getOrNull(page?.entryIndex ?: 0) else null
     val centreFocus = remember { FocusRequester() }
 
-    val firstContent = remember { FocusRequester() }
     var focusedOnce by remember { mutableStateOf(false) }
     val hasContent = shown.isNotEmpty()
-    suspend fun enterTimeline() {
+    var entryComplete by remember(day, effectiveChip, contentJump) { mutableStateOf(false) }
+    val entryIndex = if (allEvents) page?.entryIndex ?: 0 else 0
+    val entryId = shown.getOrNull(entryIndex)?.id
+    LaunchedEffect(day, effectiveChip, contentJump, entryId, entryIndex, page?.entrySettled, hasChannels) {
+        if (page == null || rowsPage || effectiveChip == CHIP_TABLES || entryComplete) return@LaunchedEffect
         if (!hasContent) {
-            runCatching { firstChip.requestFocus() }
-            return
+            if (!focusedOnce) runCatching { firstChip.requestFocus() }
+            return@LaunchedEffect
         }
-        val index = if (effectiveChip == CHIP_ALL) page?.entryIndex ?: 0 else 0
-        // Each lazy item is a row of one or two cards, after the heading and optional hint.
+        val previous = returnTo
+        val index = previous?.let { id -> shown.indexOfFirst { it.id == id }.takeIf { it >= 0 } } ?: entryIndex
+        // One heading and an optional playlist hint precede the rows of fixtures.
         listState.scrollToItem(1 + (if (hasChannels) 0 else 1) + index / columns)
-        delay(160)
+        androidx.compose.runtime.withFrameNanos { }
+        if (entryComplete) return@LaunchedEffect
         runCatching { requesterFor(shown[index].id).requestFocus() }
-            .onFailure { runCatching { firstChip.requestFocus() } }
-    }
-    LaunchedEffect(hasContent, day, effectiveChip, page != null, loading, contentJump) {
-        if (page == null) return@LaunchedEffect
-        delay(120)
-        // My Teams' rows put the highlight where it belongs themselves.
-        if (contentJump > 0 || rowsPage || effectiveChip == CHIP_TABLES || (loading && events.isEmpty())) return@LaunchedEffect
-        if (!focusedOnce) {
-            val back = returnTo?.let { requesterFor(it) }
-            onReturned()
-            if (back != null) {
-                runCatching { back.requestFocus() }
-                    .onFailure { runCatching { if (hasContent) firstContent.requestFocus() else firstChip.requestFocus() }.onFailure { runCatching { firstChip.requestFocus() } } }
-            } else enterTimeline()
-            focusedOnce = hasContent || back != null
-        }
+        focusedOnce = true
+        entryComplete = previous != null || !allEvents || page.entrySettled
+        if (previous != null) onReturned()
     }
 
     // Only a problem is worth a line (scores update quietly in the background), and it sits in
     // the bottom corner so nothing on the page moves when it comes and goes.
-    // A filter picked: enter the timeline without removing earlier events.
-    var handledContentJump by remember { mutableIntStateOf(0) }
-    LaunchedEffect(contentJump, hasContent, page != null, loading) {
-        if (page == null) return@LaunchedEffect
-        if (contentJump == handledContentJump || rowsPage || effectiveChip == CHIP_TABLES || (loading && events.isEmpty())) return@LaunchedEffect
-        enterTimeline()
-        if (hasContent) {
-            handledContentJump = contentJump
-            focusedOnce = true
-        }
-    }
     val status: String? = dayProblem ?: problem
     val statusLine: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
         // Top corner: a spinner while your channels are being searched for games; gone when done.
@@ -762,7 +746,7 @@ private fun SportsHub(
                             1 -> "Tomorrow"
                             else -> dayFmt.format(Date(viewModel.repo.dayStart(offset) + 12 * 3_600_000L))
                         }
-                        DayTab(label, selected = day == offset, modifier = Modifier.focusRequester(dayTabReq(offset)), onClick = { onDay(offset); focusedOnce = true })
+                        DayTab(label, selected = day == offset, modifier = Modifier.focusRequester(dayTabReq(offset)), onClick = { onDay(offset); contentJump++ })
                     }
                 }
             }
@@ -819,16 +803,16 @@ private fun SportsHub(
             modifier = m,
             shown = shown,
             columns = columns,
+            todayTimeline = allEvents && day == 0,
             matches = matches,
             follows = follows,
             settings = settings,
             now = now,
             use24h = use24h,
-            loading = page == null || (loading && events.isEmpty()) || (dayLoading && shown.isEmpty()),
+            loading = page == null || (shown.isEmpty() && (loading || dayLoading)),
             hasChannels = hasChannels,
             playingKey = playingKey,
             listState = listState,
-            firstContent = firstContent,
             requesterFor = requesterFor,
             previewFocus = if (highlighted != null) centreFocus else previewFocus,
             onFocusEvent = { focusedEventId = it },
@@ -926,7 +910,10 @@ private fun SportsHub(
         return
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().onPreviewKeyEvent { key ->
+        if (key.type == KeyEventType.KeyDown) entryComplete = true
+        false
+    }) {
     if (videoOn || allEvents) {
         // Stops above the hint line at the bottom, so no game sits behind it.
         Row(Modifier.fillMaxSize().padding(start = 56.dp, end = 28.dp, top = 20.dp, bottom = 26.dp)) {
@@ -981,6 +968,7 @@ private fun GameList(
     modifier: Modifier,
     shown: List<SportsEvent>,
     columns: Int,
+    todayTimeline: Boolean,
     matches: Map<String, List<ChannelMatch>>,
     follows: SportsFollows,
     settings: SportsSettings,
@@ -990,7 +978,6 @@ private fun GameList(
     hasChannels: Boolean,
     playingKey: String?,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    firstContent: FocusRequester,
     requesterFor: (String) -> FocusRequester,
     previewFocus: FocusRequester?,
     onFocusEvent: (String) -> Unit,
@@ -1013,7 +1000,7 @@ private fun GameList(
     ) {
         if (!hasChannels) item(key = "nochannels") {
             LiveText(
-                "Add a playlist in Live TV settings to watch games from here. Scores and times still show.",
+                "Open a game for sports add-on streams, or add a playlist in Live TV settings.",
                 color = SportsLook.Dim, size = 12.sp, modifier = Modifier.padding(vertical = 4.dp)
             )
         }
@@ -1026,8 +1013,8 @@ private fun GameList(
             items((list.size + columns - 1) / columns, key = { prefix + list[it * columns].id }) { ri ->
                 val start = ri * columns
                 val rowSize = minOf(columns, list.size - start)
-                val rowFirst = if (ri == 0) Modifier.focusRequester(firstContent) else Modifier
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val slot = if (todayTimeline && start + rowSize == list.size) Modifier.fillParentMaxHeight() else Modifier
+                Row(slot, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     repeat(rowSize) { i ->
                         val ev = list[start + i]
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1044,7 +1031,7 @@ private fun GameList(
                                 use24h = use24h,
                                 hideScores = settings.hideScores,
                                 playing = playing(ev),
-                                modifier = Modifier.then(if (i == 0) rowFirst else Modifier).focusRequester(requesterFor(ev.id))
+                                modifier = Modifier.focusRequester(requesterFor(ev.id))
                                     .onFocusChanged { if (it.isFocused) onFocusEvent(ev.id) },
                                 onClick = { onOpen(ev) },
                                 onLongClick = { onQuickWatch(ev) }
@@ -1278,6 +1265,8 @@ private fun GamePage(
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
     val first = remember(ev.id) { FocusRequester() }
+    val addonMatches = rememberSportsAddonMatches(ev, viewModel)
+    val watchChoices = remember(matches, addonMatches) { matches + addonMatches.orEmpty() }
     val channelList = rememberLazyListState()
     var menuChannel by remember(ev.id) { mutableStateOf<LiveChannel?>(null) }
     var returnChannelKey by rememberSaveable(ev.id) { mutableStateOf<String?>(null) }
@@ -1308,9 +1297,9 @@ private fun GamePage(
     LaunchedEffect(ev.id) {
         if (returnChannelKey != null) return@LaunchedEffect
         delay(120)
-        runCatching { if (matches.isNotEmpty()) first.requestFocus() else firstAction.requestFocus() }
+        runCatching { if (watchChoices.isNotEmpty()) first.requestFocus() else firstAction.requestFocus() }
     }
-    val returnIndex = returnChannelKey?.let { key -> matches.indexOfFirst { it.channel.key == key } } ?: -1
+    val returnIndex = returnChannelKey?.let { key -> watchChoices.indexOfFirst { it.channel.key == key } } ?: -1
     LaunchedEffect(returnChannelKey, returnIndex) {
         if (returnChannelKey == null) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
@@ -1347,16 +1336,16 @@ private fun GamePage(
             preGame = preGame, extras = extras.takeIf { !settings.hideScores })
     }
     val channels: @Composable () -> Unit = {
-        SectionHeader("WATCH ON YOUR CHANNELS")
+        SectionHeader(if (addonMatches.isNullOrEmpty()) "WATCH ON YOUR CHANNELS" else "WATCH SOURCES")
         when {
-            matches.isNotEmpty() -> LazyColumn(
+            watchChoices.isNotEmpty() -> LazyColumn(
                 // Two channels showing (the rest scroll), so the panels underneath stay on screen.
                 Modifier.heightIn(max = 126.dp).keepFocusWhileHeld(horizontal = false),
                 state = channelList,
                 verticalArrangement = Arrangement.spacedBy(7.dp),
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
             ) {
-                itemsIndexed(matches, key = { _, m -> m.channel.key }) { i, m ->
+                itemsIndexed(watchChoices, key = { _, m -> m.channel.key }) { i, m ->
                     SportsChannelRow(
                         m = m,
                         finished = ev.state == GameState.POST,
@@ -1373,13 +1362,14 @@ private fun GamePage(
                                     if (i == 0) up = preview
                                 }
                             },
-                        onLongClick = { menuChannel = m.channel },
+                        onLongClick = if (m.channel.sourceId == SportsAddonSource.SOURCE_ID) null else ({ menuChannel = m.channel }),
                         onClick = { onChoose(m) }
                     )
                 }
             }
+            addonMatches == null -> LiveText("Checking sports add-ons…", color = SportsLook.Dim, size = 12.sp)
             matching -> LiveText("Looking through your channels…", color = SportsLook.Dim, size = 12.sp)
-            !hasChannels -> LiveText("Add a playlist in Live TV settings to watch from here.", color = SportsLook.Dim, size = 12.sp)
+            !hasChannels -> LiveText("No matching stream yet. Add a sports add-on or IPTV playlist to watch from here.", color = SportsLook.Dim, size = 12.sp)
             // Too far off to have been looked for yet: say when it will be.
             ev.startMs - System.currentTimeMillis() > SportsMatcher.AHEAD_MS -> LiveText(
                 "Your channels are checked for this game from " +

@@ -415,6 +415,7 @@ class SportsRepository @Inject constructor(
     ).stateIn(scope, SharingStarted.Eagerly, false)
 
     private val cacheLoaded = MutableStateFlow(false)
+    internal val scheduleLoaded = cacheLoaded.asStateFlow()
     @Volatile private var started = false
 
     /** Starts the background updates (once). Called by the app as it starts. */
@@ -1808,7 +1809,10 @@ class SportsRepository @Inject constructor(
         val live = prefs.settings.first()
         val user = prefs.userState.first()
         val channels = visibleSportsChannels(live, user, settings.value)
-        if (channels.isEmpty()) return@withContext
+        if (channels.isEmpty()) {
+            firstMatchingComplete.value = true
+            return@withContext
+        }
         val now = System.currentTimeMillis()
         val shift = live.epgOffsetMinutes * MINUTE
         val s = settings.value

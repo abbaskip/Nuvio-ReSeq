@@ -12,6 +12,28 @@ class SportsPageListsTest {
     private fun event(id: String, start: Long, state: GameState, source: EventSource = EventSource.ESPN) =
         SportsEvent(id, nba, start, true, state, id, null, null, null, null, source = source)
 
+    @Test fun cachedScheduleOpensAtNextKickoffThenMovesToConfirmedLiveGame() {
+        val live = event("live", now - hour, GameState.LIVE)
+        val next = event("next", now + hour, GameState.PRE)
+        val results = List(8) { event("result-$it", now - (it + 2) * hour, GameState.POST) }
+        val filters = SportsPageFilters(SportsSettings(), SportsFollows(), setOf(nba), emptyList())
+        fun page(loaded: Boolean, matched: Boolean, channels: Boolean = true, current: SportsEvent = live): SportsPageLists {
+            val fixtures = results + current + next
+            return SportsPageLists.build(SportsPageRequest(0, CHIP_ALL, null), filters, SportsDisplayFeed(fixtures, fixtures, now),
+                emptyMap(), day, day + 24 * hour, channels, matched, null, loaded)
+        }
+        for (partial in listOf(page(false, false), page(false, true), page(true, false),
+            page(true, true, current = live.copy(state = GameState.PRE, awaitingUpdate = true)))) {
+            assertEquals("next", partial.shown[partial.entryIndex].id)
+            assertFalse(partial.entrySettled)
+        }
+        for (ready in listOf(page(true, true), page(true, false, channels = false))) {
+            assertEquals("live", ready.shown[ready.entryIndex].id)
+            assertTrue(ready.entrySettled)
+            assertTrue(ready.shown.take(ready.entryIndex).containsAll(results))
+        }
+    }
+
     @Test fun matchProgressReusesDisplayedEventsAndGuideOrClockChangesRefreshThem() {
         val fixture = event("scheduled", now, GameState.PRE, EventSource.VERIFIED_SCHEDULE).copy(endMs = now + hour)
         val source = listOf(fixture)
@@ -85,7 +107,7 @@ class SportsPageListsTest {
                         SportsEventListings.tvNow(display, now), SportsCurrentGuide.fixtures(display), matches, now)
                         else expected
                     assertEquals(shown, page.shown)
-                    assertEquals(SportsEventListings.entryIndex(shown, now), page.entryIndex)
+                    assertEquals(SportsEventListings.entryIndex(shown, now, ready, offset == 0), page.entryIndex)
                     assertEquals("result", page.opened?.id)
                     if (chip == CHIP_MINE) {
                         val rows = SportsRows.build(knownDisplay, follows, now) { isMine(it, follows) }

@@ -1,6 +1,8 @@
 package com.nuvio.tv.mobile
 
 import android.os.Bundle
+import com.nuvio.tv.livetv.sports.SportsAddonSource
+import com.nuvio.tv.livetv.sports.playSportsAddon
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -258,6 +260,12 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
     var playing by remember { mutableStateOf(false) }
     var multiview by rememberSaveable { mutableStateOf(false) }
     val exitPlayer = { live.playback.stop(); playing = false }
+    val watchFixture: (com.nuvio.tv.livetv.model.LiveChannel) -> Unit = { channel ->
+        if (channel.sourceId == SportsAddonSource.SOURCE_ID) {
+            live.playback.playSportsAddon(channel)
+            playing = true
+        } else routing.live(channel) { live.preview(channel); playing = true }
+    }
     BackHandler(playing || multiview || tab != Tab.HOME) {
         if (multiview) multiview = false else if (playing) exitPlayer() else tab = if (tab.isLiveSection) returnTab else Tab.HOME
     }
@@ -282,8 +290,8 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
                                 MobileGuide(live, onTune = { routing.live(it) { live.preview(it); playing = true } }, onReplay = { playing = true },
                                     onSetup = { liveSetup = true; tab = Tab.SOURCES }, onFind = find)
                             })
-                            Tab.SPORTS -> MobileSports(onWatch = { routing.live(it) { live.preview(it); playing = true } })
-                            else -> MobileCatalog(tab, { inVodPlayer = it }, onWatch = { routing.live(it) { live.preview(it); playing = true } })
+                            Tab.SPORTS -> MobileSports(onWatch = watchFixture)
+                            else -> MobileCatalog(tab, { inVodPlayer = it }, onWatch = watchFixture)
                         }
                     }
                     Tab.SOURCES -> MobileSettings(liveSetup, { liveSetup = false })

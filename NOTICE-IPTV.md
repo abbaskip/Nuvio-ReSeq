@@ -9,3 +9,5 @@ ReSeq modifications (2026) include navigation and theme integration, playlist se
 Nuvio ReSeq is independent and is not endorsed by either project. Nuvio + IPTV is credited as incorporated code, not merely inspiration.
 
 The on-device seek thumbnail reader, cache, settings and preview controls are adapted from Nuvio + IPTV release 1.2.0-beta.3.1. ReSeq adapts extraction scheduling to its playback engines and builds the native reader against its bundled FFmpeg version. The FFmpeg public headers retain their LGPL notices under app/src/main/cpp/seekthumb/ffmpeg.
+
+Sports add-on catalogue matching and its regression tests are adapted from [NuvioPlusIPTV revision 5bee0348](https://github.com/homelessbrian/NuvioPlusIPTV/tree/5bee0348fafd32b00153348ff2c7d5039b1f0ee6).

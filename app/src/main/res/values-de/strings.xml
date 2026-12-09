@@ -2422,4 +2422,10 @@
     <string name="about_update_auto_needs_permission">Updates werden automatisch heruntergeladen. Erlaube ReSeq, sie zu installieren, wenn der Fernseher nicht verwendet wird.</string>
     <string name="about_update_allow_install">ReSeq die Installation von Updates erlauben</string>
     <string name="about_update_allow_install_subtitle">Öffne die Android-Einstellungen und erlaube Installationen aus dieser Quelle, damit sich ReSeq aktualisieren kann, wenn der Fernseher nicht verwendet wird.</string>
+    <string name="cd_in_library">In der Bibliothek</string>
+    <string name="layout_show_library_badge">Bibliothekssymbol anzeigen</string>
+    <string name="layout_show_library_badge_sub">Plakate von Titeln in deiner Bibliothek mit einem Lesezeichen markieren.</string>
+    <string name="player_play_without_audio">Ohne Ton abspielen</string>
+    <string name="player_audio_unavailable_hint">Der DRM-Schlüssel zum Entschlüsseln der Tonspur fehlt. Du kannst das Video ohne Ton ansehen.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

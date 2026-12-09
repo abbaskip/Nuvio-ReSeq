@@ -3619,4 +3619,10 @@
     <string name="about_update_auto_needs_permission">Các bản cập nhật sẽ được tự động tải xuống. Hãy cho phép ReSeq cài đặt khi TV không được sử dụng.</string>
     <string name="about_update_allow_install">Cho phép ReSeq cài đặt bản cập nhật</string>
     <string name="about_update_allow_install_subtitle">Mở phần cài đặt Android và cho phép cài đặt từ nguồn này để ReSeq có thể cập nhật khi TV không được sử dụng.</string>
+    <string name="cd_in_library">Trong thư viện</string>
+    <string name="layout_show_library_badge">Hiện huy hiệu thư viện</string>
+    <string name="layout_show_library_badge_sub">Đánh dấu áp phích của các phim trong thư viện bằng biểu tượng dấu trang.</string>
+    <string name="player_play_without_audio">Phát không có âm thanh</string>
+    <string name="player_audio_unavailable_hint">Thiếu khóa DRM để giải mã bản âm thanh. Bạn vẫn có thể xem video không có âm thanh.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

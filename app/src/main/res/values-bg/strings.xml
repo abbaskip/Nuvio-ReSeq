@@ -3553,4 +3553,10 @@
     <string name="about_update_auto_needs_permission">Актуализациите ще се изтеглят автоматично. Разрешете на ReSeq да ги инсталира, когато телевизорът не се използва.</string>
     <string name="about_update_allow_install">Разрешаване на ReSeq да инсталира актуализации</string>
     <string name="about_update_allow_install_subtitle">Отворете настройките на Android и разрешете инсталирането от този източник, за да може ReSeq да се актуализира, когато телевизорът не се използва.</string>
+    <string name="cd_in_library">В библиотеката</string>
+    <string name="layout_show_library_badge">Показване на значка за библиотеката</string>
+    <string name="layout_show_library_badge_sub">Отбелязва с отметка плакатите на заглавията в библиотеката ви.</string>
+    <string name="player_play_without_audio">Пускане без звук</string>
+    <string name="player_audio_unavailable_hint">Липсва DRM ключът за декодиране на звука. Можете да гледате видеото без звук.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

@@ -3627,4 +3627,10 @@
     <string name="about_update_auto_needs_permission">העדכונים ירדו אוטומטית. אפשר לתת ל־ReSeq הרשאה להתקין אותם כשהטלוויזיה אינה בשימוש.</string>
     <string name="about_update_allow_install">לאפשר ל־ReSeq להתקין עדכונים</string>
     <string name="about_update_allow_install_subtitle">יש לפתוח את הגדרות Android ולאפשר התקנה ממקור זה כדי ש־ReSeq יוכל להתעדכן כשהטלוויזיה אינה בשימוש.</string>
+    <string name="cd_in_library">בספרייה</string>
+    <string name="layout_show_library_badge">הצגת תג הספרייה</string>
+    <string name="layout_show_library_badge_sub">סימון הכרזות של כותרים בספרייה באמצעות סימנייה.</string>
+    <string name="player_play_without_audio">הפעלה ללא שמע</string>
+    <string name="player_audio_unavailable_hint">חסר מפתח DRM לפענוח רצועת השמע. אפשר לצפות בסרטון ללא שמע.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

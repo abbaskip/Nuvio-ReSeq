@@ -3557,4 +3557,10 @@
     <string name="about_update_auto_needs_permission">Updates worden automatisch gedownload. Geef ReSeq toestemming om ze te installeren wanneer de tv niet wordt gebruikt.</string>
     <string name="about_update_allow_install">ReSeq toestaan updates te installeren</string>
     <string name="about_update_allow_install_subtitle">Open de Android-instellingen en sta installaties vanuit deze bron toe, zodat ReSeq kan worden bijgewerkt wanneer de tv niet wordt gebruikt.</string>
+    <string name="cd_in_library">In bibliotheek</string>
+    <string name="layout_show_library_badge">Bibliotheekbadge tonen</string>
+    <string name="layout_show_library_badge_sub">Markeer posters van titels in je bibliotheek met een bladwijzer.</string>
+    <string name="player_play_without_audio">Afspelen zonder geluid</string>
+    <string name="player_audio_unavailable_hint">De DRM-sleutel om het audiospoor te ontsleutelen ontbreekt. Je kunt de video zonder geluid bekijken.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

@@ -3041,4 +3041,10 @@
     <string name="about_update_auto_needs_permission">Përditësimet do të shkarkohen automatikisht. Lejojeni ReSeq t’i instalojë kur televizori nuk përdoret.</string>
     <string name="about_update_allow_install">Lejo ReSeq të instalojë përditësime</string>
     <string name="about_update_allow_install_subtitle">Hapni cilësimet e Android dhe lejoni instalimin nga ky burim që ReSeq të mund të përditësohet kur televizori nuk përdoret.</string>
+    <string name="cd_in_library">Në bibliotekë</string>
+    <string name="layout_show_library_badge">Shfaq shenjën e bibliotekës</string>
+    <string name="layout_show_library_badge_sub">Shëno me një faqeshënues posterat e titujve në bibliotekën tënde.</string>
+    <string name="player_play_without_audio">Luaj pa zë</string>
+    <string name="player_audio_unavailable_hint">Mungon çelësi DRM për deshifrimin e audios. Videon mund ta shikosh pa zë.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

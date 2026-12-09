@@ -3366,4 +3366,10 @@
     <string name="about_update_auto_needs_permission">আপডেট স্বয়ংক্রিয়ভাবে ডাউনলোড হবে। টিভি ব্যবহার না করার সময় সেগুলি ইনস্টল করতে ReSeq-কে অনুমতি দিন।</string>
     <string name="about_update_allow_install">ReSeq-কে আপডেট ইনস্টল করার অনুমতি দিন</string>
     <string name="about_update_allow_install_subtitle">Android সেটিংস খুলে এই উৎস থেকে ইনস্টল করার অনুমতি দিন, যাতে টিভি ব্যবহার না করার সময় ReSeq আপডেট হতে পারে।</string>
+    <string name="cd_in_library">লাইব্রেরিতে আছে</string>
+    <string name="layout_show_library_badge">লাইব্রেরির ব্যাজ দেখান</string>
+    <string name="layout_show_library_badge_sub">আপনার লাইব্রেরির শিরোনামগুলির পোস্টারে বুকমার্ক দেখান।</string>
+    <string name="player_play_without_audio">শব্দ ছাড়াই চালান</string>
+    <string name="player_audio_unavailable_hint">DRM কী না থাকায় অডিও ট্র্যাকটি ডিক্রিপ্ট করা যাচ্ছে না। আপনি শব্দ ছাড়াই ভিডিওটি দেখতে পারেন।</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

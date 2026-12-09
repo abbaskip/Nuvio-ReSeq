@@ -1148,4 +1148,10 @@
     <string name="about_update_auto_needs_permission">अपडेट अपने आप डाउनलोड होंगे। जब टीवी का उपयोग न हो, तब ReSeq को उन्हें इंस्टॉल करने की अनुमति दें।</string>
     <string name="about_update_allow_install">ReSeq को अपडेट इंस्टॉल करने की अनुमति दें</string>
     <string name="about_update_allow_install_subtitle">Android की सेटिंग खोलें और इस स्रोत से इंस्टॉल करने की अनुमति दें ताकि टीवी का उपयोग न होने पर ReSeq अपडेट हो सके।</string>
+    <string name="cd_in_library">लाइब्रेरी में</string>
+    <string name="layout_show_library_badge">लाइब्रेरी बैज दिखाएँ</string>
+    <string name="layout_show_library_badge_sub">आपकी लाइब्रेरी के शीर्षकों के पोस्टर पर बुकमार्क दिखाएँ।</string>
+    <string name="player_play_without_audio">बिना आवाज़ के चलाएँ</string>
+    <string name="player_audio_unavailable_hint">DRM कुंजी न होने से ऑडियो ट्रैक को डिक्रिप्ट नहीं किया जा सकता। आप वीडियो बिना आवाज़ के देख सकते हैं।</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

@@ -3483,4 +3483,10 @@
     <string name="about_update_auto_needs_permission">Naujinimai bus atsisiunčiami automatiškai. Leiskite „ReSeq“ juos įdiegti, kai televizorius nenaudojamas.</string>
     <string name="about_update_allow_install">Leisti „ReSeq“ įdiegti naujinimus</string>
     <string name="about_update_allow_install_subtitle">Atverkite „Android“ nustatymus ir leiskite diegti iš šio šaltinio, kad „ReSeq“ galėtų atsinaujinti, kai televizorius nenaudojamas.</string>
+    <string name="cd_in_library">Bibliotekoje</string>
+    <string name="layout_show_library_badge">Rodyti bibliotekos ženklelį</string>
+    <string name="layout_show_library_badge_sub">Pažymėti bibliotekoje esančių kūrinių plakatus žymės simboliu.</string>
+    <string name="player_play_without_audio">Leisti be garso</string>
+    <string name="player_audio_unavailable_hint">Trūksta DRM rakto garso takeliui iššifruoti. Vaizdo įrašą galite žiūrėti be garso.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

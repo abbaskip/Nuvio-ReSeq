@@ -3487,4 +3487,10 @@
     <string name="about_update_auto_needs_permission">Οι ενημερώσεις θα λαμβάνονται αυτόματα. Επιτρέψτε στο ReSeq να τις εγκαθιστά όταν η τηλεόραση είναι σε αδράνεια.</string>
     <string name="about_update_allow_install">Να επιτρέπεται στο ReSeq η εγκατάσταση ενημερώσεων</string>
     <string name="about_update_allow_install_subtitle">Ανοίξτε τις ρυθμίσεις Android και επιτρέψτε τις εγκαταστάσεις από αυτήν την πηγή, ώστε το ReSeq να ενημερώνεται όταν η τηλεόραση είναι σε αδράνεια.</string>
+    <string name="cd_in_library">Στη βιβλιοθήκη</string>
+    <string name="layout_show_library_badge">Εμφάνιση σήματος βιβλιοθήκης</string>
+    <string name="layout_show_library_badge_sub">Σημείωση των αφισών των τίτλων της βιβλιοθήκης σας με σελιδοδείκτη.</string>
+    <string name="player_play_without_audio">Αναπαραγωγή χωρίς ήχο</string>
+    <string name="player_audio_unavailable_hint">Λείπει το κλειδί DRM για την αποκρυπτογράφηση του ήχου. Μπορείτε να δείτε το βίντεο χωρίς ήχο.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

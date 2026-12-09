@@ -2409,4 +2409,10 @@
     <string name="about_update_auto_needs_permission">புதுப்பிப்புகள் தானாகப் பதிவிறக்கப்படும். டிவி பயன்பாட்டில் இல்லாதபோது அவற்றை நிறுவ ReSeq-ஐ அனுமதிக்கவும்.</string>
     <string name="about_update_allow_install">புதுப்பிப்புகளை நிறுவ ReSeq-ஐ அனுமதி</string>
     <string name="about_update_allow_install_subtitle">Android அமைப்புகளைத் திறந்து இந்த மூலத்திலிருந்து நிறுவ அனுமதிக்கவும். இதனால் டிவி பயன்பாட்டில் இல்லாதபோது ReSeq புதுப்பிக்கப்படும்.</string>
+    <string name="cd_in_library">நூலகத்தில் உள்ளது</string>
+    <string name="layout_show_library_badge">நூலகக் குறியைக் காட்டு</string>
+    <string name="layout_show_library_badge_sub">உங்கள் நூலகத்தில் உள்ள தலைப்புகளின் சுவரொட்டிகளில் புத்தகக்குறியைக் காட்டு.</string>
+    <string name="player_play_without_audio">ஒலியின்றி இயக்கு</string>
+    <string name="player_audio_unavailable_hint">ஒலித் தடத்தை மறைவிலக்கத் தேவையான DRM விசை இல்லை. காணொளியை ஒலியின்றிப் பார்க்கலாம்.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

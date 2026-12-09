@@ -3576,4 +3576,6 @@
     <string name="autosync_label_synced">Automatski sinhronizovano</string>
     <string name="stream_resume_from_time">Nastavi od %1$s</string>
     <string name="stream_resume_from_percent">Nastavi od %1$d%%</string>
+    <string name="player_play_without_audio">Pusti bez zvuka</string>
+    <string name="player_audio_unavailable_hint">Nedostaje DRM ključ za dešifrovanje zvučnog zapisa. Video možete gledati bez zvuka.</string>
 </resources>

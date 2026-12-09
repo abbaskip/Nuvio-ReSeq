@@ -3597,4 +3597,10 @@
     <string name="about_update_auto_needs_permission">Güncellemeler otomatik olarak indirilecek. TV kullanılmıyorken ReSeq’in bunları yüklemesine izin verin.</string>
     <string name="about_update_allow_install">ReSeq’in güncellemeleri yüklemesine izin ver</string>
     <string name="about_update_allow_install_subtitle">TV kullanılmıyorken ReSeq’in güncellenebilmesi için Android ayarlarını açın ve bu kaynaktan yüklemeye izin verin.</string>
+    <string name="cd_in_library">Kitaplıkta</string>
+    <string name="layout_show_library_badge">Kitaplık rozetini göster</string>
+    <string name="layout_show_library_badge_sub">Kitaplığındaki yapımların afişlerine yer imi ekle.</string>
+    <string name="player_play_without_audio">Sessiz oynat</string>
+    <string name="player_audio_unavailable_hint">Ses parçasının şifresini çözmek için gereken DRM anahtarı eksik. Videoyu sessiz izleyebilirsiniz.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

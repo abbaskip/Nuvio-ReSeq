@@ -3580,4 +3580,10 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="about_update_auto_needs_permission">Las actualizaciones se descargarán automáticamente. Permite que ReSeq las instale cuando el televisor esté inactivo.</string>
     <string name="about_update_allow_install">Permitir que ReSeq instale actualizaciones</string>
     <string name="about_update_allow_install_subtitle">Abre los ajustes de Android y permite la instalación desde esta fuente para que ReSeq pueda actualizarse cuando el televisor esté inactivo.</string>
+    <string name="cd_in_library">En la biblioteca</string>
+    <string name="layout_show_library_badge">Mostrar la insignia de la biblioteca</string>
+    <string name="layout_show_library_badge_sub">Marca con un marcador los pósteres de los títulos de tu biblioteca.</string>
+    <string name="player_play_without_audio">Reproducir sin audio</string>
+    <string name="player_audio_unavailable_hint">Falta la clave DRM para descifrar la pista de audio. Puedes ver el vídeo sin sonido.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

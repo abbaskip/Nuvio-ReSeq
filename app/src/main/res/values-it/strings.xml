@@ -3575,4 +3575,8 @@
     <string name="about_update_auto_needs_permission">Gli aggiornamenti verranno scaricati automaticamente. Consenti a ReSeq di installarli quando il televisore è inattivo.</string>
     <string name="about_update_allow_install">Consenti a ReSeq di installare gli aggiornamenti</string>
     <string name="about_update_allow_install_subtitle">Apri le impostazioni di Android e consenti le installazioni da questa fonte per aggiornare ReSeq quando il televisore è inattivo.</string>
+    <string name="cd_in_library">Nella libreria</string>
+    <string name="layout_show_library_badge">Mostra il badge della libreria</string>
+    <string name="layout_show_library_badge_sub">Contrassegna con un segnalibro le locandine dei titoli nella tua libreria.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

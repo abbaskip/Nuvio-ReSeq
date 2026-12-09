@@ -3579,4 +3579,10 @@
     <string name="about_update_auto_needs_permission">アップデートは自動でダウンロードされます。テレビを使用していないときに ReSeq がインストールできるように許可してください。</string>
     <string name="about_update_allow_install">ReSeq にアップデートのインストールを許可</string>
     <string name="about_update_allow_install_subtitle">Android の設定でこの提供元からのインストールを許可すると、テレビを使用していないときに ReSeq を更新できます。</string>
+    <string name="cd_in_library">ライブラリに登録済み</string>
+    <string name="layout_show_library_badge">ライブラリのバッジを表示</string>
+    <string name="layout_show_library_badge_sub">ライブラリにある作品のポスターにブックマークを表示します。</string>
+    <string name="player_play_without_audio">音声なしで再生</string>
+    <string name="player_audio_unavailable_hint">DRM キーがないため音声トラックを復号できません。映像は音声なしで視聴できます。</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

@@ -93,4 +93,10 @@
     <string name="about_update_auto_needs_permission">As atualizações serão transferidas automaticamente. Permita que o ReSeq as instale quando o televisor estiver inativo.</string>
     <string name="about_update_allow_install">Permitir que o ReSeq instale atualizações</string>
     <string name="about_update_allow_install_subtitle">Abra as definições do Android e permita a instalação a partir desta origem para que o ReSeq se possa atualizar quando o televisor estiver inativo.</string>
+    <string name="cd_in_library">Na biblioteca</string>
+    <string name="layout_show_library_badge">Mostrar selo da biblioteca</string>
+    <string name="layout_show_library_badge_sub">Assinalar com um marcador os cartazes dos títulos da biblioteca.</string>
+    <string name="player_play_without_audio">Reproduzir sem áudio</string>
+    <string name="player_audio_unavailable_hint">Falta a chave DRM para decifrar a faixa de áudio. Pode ver o vídeo sem som.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

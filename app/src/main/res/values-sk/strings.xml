@@ -3642,4 +3642,10 @@
     <string name="about_update_auto_needs_permission">Aktualizácie sa budú sťahovať automaticky. Povoľte aplikácii ReSeq ich inštaláciu, keď sa televízor nepoužíva.</string>
     <string name="about_update_allow_install">Povoliť aplikácii ReSeq inštalovať aktualizácie</string>
     <string name="about_update_allow_install_subtitle">Otvorte nastavenia Androidu a povoľte inštaláciu z tohto zdroja, aby sa ReSeq mohol aktualizovať, keď sa televízor nepoužíva.</string>
+    <string name="cd_in_library">V knižnici</string>
+    <string name="layout_show_library_badge">Zobraziť odznak knižnice</string>
+    <string name="layout_show_library_badge_sub">Označiť plagáty titulov v knižnici záložkou.</string>
+    <string name="player_play_without_audio">Prehrať bez zvuku</string>
+    <string name="player_audio_unavailable_hint">Chýba kľúč DRM na dešifrovanie zvukovej stopy. Video môžete sledovať bez zvuku.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

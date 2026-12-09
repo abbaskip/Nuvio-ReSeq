@@ -3587,4 +3587,10 @@
     <string name="about_update_auto_needs_permission">Pembaruan akan diunduh secara otomatis. Izinkan ReSeq menginstalnya saat TV tidak digunakan.</string>
     <string name="about_update_allow_install">Izinkan ReSeq menginstal pembaruan</string>
     <string name="about_update_allow_install_subtitle">Buka setelan Android dan izinkan penginstalan dari sumber ini agar ReSeq dapat diperbarui saat TV tidak digunakan.</string>
+    <string name="cd_in_library">Di pustaka</string>
+    <string name="layout_show_library_badge">Tampilkan lencana pustaka</string>
+    <string name="layout_show_library_badge_sub">Tandai poster judul dalam pustaka Anda dengan markah buku.</string>
+    <string name="player_play_without_audio">Putar tanpa suara</string>
+    <string name="player_audio_unavailable_hint">Kunci DRM untuk mendekripsi trek audio tidak tersedia. Anda tetap dapat menonton video tanpa suara.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

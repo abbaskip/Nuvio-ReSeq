@@ -3461,4 +3461,10 @@
     <string name="about_update_auto_needs_permission">Actualizările se vor descărca automat. Permite aplicației ReSeq să le instaleze când televizorul nu este utilizat.</string>
     <string name="about_update_allow_install">Permite aplicației ReSeq să instaleze actualizări</string>
     <string name="about_update_allow_install_subtitle">Deschide setările Android și permite instalarea din această sursă pentru ca ReSeq să se poată actualiza când televizorul nu este utilizat.</string>
+    <string name="cd_in_library">În bibliotecă</string>
+    <string name="layout_show_library_badge">Afișează insigna bibliotecii</string>
+    <string name="layout_show_library_badge_sub">Marchează cu un semn de carte afișele titlurilor din bibliotecă.</string>
+    <string name="player_play_without_audio">Redă fără sunet</string>
+    <string name="player_audio_unavailable_hint">Lipsește cheia DRM pentru decriptarea pistei audio. Poți viziona videoclipul fără sunet.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

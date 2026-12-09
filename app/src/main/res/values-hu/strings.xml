@@ -3556,4 +3556,6 @@
     <string name="layout_show_library_badge">„A könyvtárban” jelvény megjelenítése</string>
     <string name="layout_show_library_badge_sub">A könyvtáradban lévő címek posztereinek megjelölése könyvjelző-jelvénnyel.</string>
     <string name="stream_info_dolby_vision">Dolby Vision</string>
+    <string name="player_play_without_audio">Lejátszás hang nélkül</string>
+    <string name="player_audio_unavailable_hint">Hiányzik a hangsáv visszafejtéséhez szükséges DRM-kulcs. A videót hang nélkül is megnézheted.</string>
 </resources>

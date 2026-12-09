@@ -1273,4 +1273,10 @@
     <string name="about_update_auto_needs_permission">Oppdateringer lastes ned automatisk. La ReSeq installere dem når TV-en ikke er i bruk.</string>
     <string name="about_update_allow_install">Tillat at ReSeq installerer oppdateringer</string>
     <string name="about_update_allow_install_subtitle">Åpne Android-innstillingene og tillat installasjon fra denne kilden, slik at ReSeq kan oppdateres når TV-en ikke er i bruk.</string>
+    <string name="cd_in_library">I biblioteket</string>
+    <string name="layout_show_library_badge">Vis bibliotekmerke</string>
+    <string name="layout_show_library_badge_sub">Merk plakatene til titler i biblioteket ditt med et bokmerke.</string>
+    <string name="player_play_without_audio">Spill av uten lyd</string>
+    <string name="player_audio_unavailable_hint">DRM-nøkkelen som trengs for å dekryptere lydsporet mangler. Du kan se videoen uten lyd.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

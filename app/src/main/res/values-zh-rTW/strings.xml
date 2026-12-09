@@ -3378,4 +3378,10 @@
     <string name="about_update_auto_needs_permission">更新會自動下載。請允許 ReSeq 在電視閒置時安裝更新。</string>
     <string name="about_update_allow_install">允許 ReSeq 安裝更新</string>
     <string name="about_update_allow_install_subtitle">開啟 Android 設定並允許安裝這個來源的應用程式，以便 ReSeq 在電視閒置時更新。</string>
+    <string name="cd_in_library">已加入媒體庫</string>
+    <string name="layout_show_library_badge">顯示媒體庫徽章</string>
+    <string name="layout_show_library_badge_sub">在已加入媒體庫的影片海報上顯示書籤。</string>
+    <string name="player_play_without_audio">無聲播放</string>
+    <string name="player_audio_unavailable_hint">缺少用來解密音軌的 DRM 金鑰。你仍可在沒有聲音的情況下觀看影片。</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

@@ -3623,4 +3623,6 @@
     <string name="cd_in_library">Dans la bibliothèque</string>
     <string name="layout_show_library_badge">Afficher le badge «&#160;Dans la bibliothèque&#160;»</string>
     <string name="layout_show_library_badge_sub">Marquer les affiches des titres de votre bibliothèque d’un badge en forme de marque-page.</string>
+    <string name="player_play_without_audio">Lire sans le son</string>
+    <string name="player_audio_unavailable_hint">La clé DRM nécessaire au déchiffrement de la piste audio est absente. Vous pouvez regarder la vidéo sans le son.</string>
 </resources>

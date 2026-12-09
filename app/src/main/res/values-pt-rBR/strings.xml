@@ -3572,4 +3572,10 @@
     <string name="about_update_auto_needs_permission">As atualizações serão baixadas automaticamente. Permita que o ReSeq as instale quando a TV estiver ociosa.</string>
     <string name="about_update_allow_install">Permitir que o ReSeq instale atualizações</string>
     <string name="about_update_allow_install_subtitle">Abra as configurações do Android e permita a instalação a partir desta fonte para que o ReSeq possa ser atualizado quando a TV estiver ociosa.</string>
+    <string name="cd_in_library">Na biblioteca</string>
+    <string name="layout_show_library_badge">Mostrar selo da biblioteca</string>
+    <string name="layout_show_library_badge_sub">Marque com um indicador os pôsteres dos títulos da sua biblioteca.</string>
+    <string name="player_play_without_audio">Reproduzir sem áudio</string>
+    <string name="player_audio_unavailable_hint">A chave DRM necessária para descriptografar a faixa de áudio está ausente. Você pode assistir ao vídeo sem som.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

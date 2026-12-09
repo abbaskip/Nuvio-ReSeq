@@ -3650,4 +3650,10 @@
     <string name="about_update_auto_needs_permission">ستُنزّل التحديثات تلقائيًا. اسمح لتطبيق ReSeq بتثبيتها عندما يكون التلفزيون خاملًا.</string>
     <string name="about_update_allow_install">السماح لتطبيق ReSeq بتثبيت التحديثات</string>
     <string name="about_update_allow_install_subtitle">افتح إعدادات Android واسمح بالتثبيت من هذا المصدر حتى يتمكن ReSeq من التحديث عندما يكون التلفزيون خاملًا.</string>
+    <string name="cd_in_library">في المكتبة</string>
+    <string name="layout_show_library_badge">إظهار شارة المكتبة</string>
+    <string name="layout_show_library_badge_sub">تمييز ملصقات العناوين الموجودة في مكتبتك بعلامة مرجعية.</string>
+    <string name="player_play_without_audio">تشغيل بدون صوت</string>
+    <string name="player_audio_unavailable_hint">تعذّر فك تشفير مسار الصوت لغياب مفتاح DRM. يمكنك مشاهدة الفيديو بدون صوت.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

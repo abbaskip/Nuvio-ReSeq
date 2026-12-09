@@ -1643,4 +1643,10 @@
     <string name="about_update_auto_needs_permission">Ažuriranja će se automatski preuzimati. Dozvolite aplikaciji ReSeq da ih instalira kada se televizor ne koristi.</string>
     <string name="about_update_allow_install">Dozvoli aplikaciji ReSeq da instalira ažuriranja</string>
     <string name="about_update_allow_install_subtitle">Otvorite postavke Androida i dozvolite instalaciju iz ovog izvora kako bi se ReSeq mogao ažurirati kada se televizor ne koristi.</string>
+    <string name="cd_in_library">U biblioteci</string>
+    <string name="layout_show_library_badge">Prikaži oznaku biblioteke</string>
+    <string name="layout_show_library_badge_sub">Označi postere naslova iz biblioteke oznakom za knjigu.</string>
+    <string name="player_play_without_audio">Pusti bez zvuka</string>
+    <string name="player_audio_unavailable_hint">Nedostaje DRM ključ za dešifriranje zvuka. Video možete gledati bez zvuka.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

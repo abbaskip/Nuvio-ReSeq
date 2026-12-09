@@ -3708,4 +3708,7 @@
     <string name="about_update_auto_needs_permission">Aktualizacje będą pobierane automatycznie. Zezwól aplikacji ReSeq na ich instalowanie, gdy telewizor nie jest używany.</string>
     <string name="about_update_allow_install">Zezwól aplikacji ReSeq na instalowanie aktualizacji</string>
     <string name="about_update_allow_install_subtitle">Otwórz ustawienia Androida i zezwól na instalowanie z tego źródła, aby aplikacja ReSeq mogła się aktualizować, gdy telewizor nie jest używany.</string>
+    <string name="player_play_without_audio">Odtwórz bez dźwięku</string>
+    <string name="player_audio_unavailable_hint">Brakuje klucza DRM potrzebnego do odszyfrowania ścieżki dźwiękowej. Możesz obejrzeć film bez dźwięku.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
 </resources>

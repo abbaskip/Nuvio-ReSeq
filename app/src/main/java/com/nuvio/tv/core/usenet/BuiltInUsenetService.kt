@@ -106,7 +106,7 @@ class NewznabClient internal constructor(
     /** Caps cost an API hit on most indexers and rarely change; [live] skips the cache and any cooldown. */
     suspend fun capabilities(indexer: UsenetIndexer, live: Boolean = false): NewznabCapabilities {
         val cached = states.get(indexer)?.takeIf { it.caps != null }
-        if (!live && cached != null && now() - cached.capsFetchedAt < CAPS_TTL_MS) return cached.caps!!
+        if (!live && cached?.caps?.server != null && now() - cached.capsFetchedAt < CAPS_TTL_MS) return cached.caps!!
         val caps = try {
             request(indexer, NewznabProtocol.apiUrl(indexer, "caps").build(), live, parse = NewznabProtocol::capabilities)
         } catch (e: CancellationException) { throw e }
@@ -204,7 +204,7 @@ class NewznabClient internal constructor(
                 .newBuilder().setQueryParameter("limit", pageSize.toString()).build()
             val answer = try {
                 request(indexer, next, kind = kind) { xml ->
-                    NewznabProtocol.releases(xml, indexer) to
+                    NewznabProtocol.releases(xml, indexer, caps) to
                         MessageDigest.getInstance("SHA-256").digest(xml.toByteArray()).toList()
                 }
             } catch (e: CancellationException) { throw e }
@@ -903,7 +903,7 @@ class BuiltInUsenetService @Inject constructor(
         val (displayTitle, year) = UsenetReleaseLabels.titleAndYear(title)
         val showFilename = config.showReleaseNames ||
             config.streamTemplates.description != SourceStreamTemplates.DEFAULT.description
-        val local = config.streamTemplates.apply(stream, "usenet", mapOf(
+        val local = config.streamTemplates.apply(stream, "usenet", UsenetResultValues.indexerFields(this) + mapOf(
             "stream.title" to displayTitle,
             "stream.year" to year,
             "stream.filename" to title.takeIf { showFilename },

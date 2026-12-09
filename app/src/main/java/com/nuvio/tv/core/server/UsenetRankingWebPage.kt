@@ -1,5 +1,7 @@
 package com.nuvio.tv.core.server
 
+import com.nuvio.tv.core.usenet.UsenetResultValues
+
 import android.content.Context
 import com.nuvio.tv.R
 import com.nuvio.tv.core.streams.SourceStreamTemplates
@@ -50,7 +52,7 @@ internal object UsenetRankingWebPage {
           </form>
           <details class="ranking-section">
             <summary>${s(R.string.source_stream_format_title)}</summary>
-            <p class="ranking-note">${s(R.string.source_stream_format_hint)}</p>
+            <p class="ranking-note">${s(R.string.source_stream_format_hint)}<br><code>${UsenetResultValues.INDEXER_TOKENS}</code></p>
             <form id="sourceStreamFormatForm" class="open">
               <label for="sourceNameTemplate">${s(R.string.web_debrid_name_template)}</label>
               <textarea id="sourceNameTemplate" maxlength="${SourceStreamTemplates.MAX_LENGTH}" spellcheck="false"></textarea>

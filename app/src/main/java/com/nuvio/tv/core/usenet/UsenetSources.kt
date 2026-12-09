@@ -259,3 +259,12 @@ internal fun <T> List<T>.replaceOrAdd(value: T, id: (T) -> String): List<T> =
 val USENET_PRIORITIES = 1..5
 
 private fun encode(value: String) = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+
+@Serializable
+data class UsenetIndexerMetadata(
+    val name: String? = null,
+    val aggregator: String? = null,
+    val host: String? = null,
+    val url: String? = null,
+    val tagline: String? = null
+)

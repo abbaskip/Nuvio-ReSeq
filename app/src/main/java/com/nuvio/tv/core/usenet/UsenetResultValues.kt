@@ -9,6 +9,19 @@ import com.nuvio.tv.core.streams.ReleaseNameValues
  * only its name, which [ReleaseNameValues] reads.
  */
 internal object UsenetResultValues {
+    const val INDEXER_TOKENS = "{indexer.name} {indexer.customName} {indexer.aggregator} {indexer.host} {indexer.url} {indexer.tagline}"
+
+    fun indexerFields(release: UsenetRelease): Map<String, String?> = with(release.indexerMetadata) {
+        mapOf(
+            "indexer.customName" to release.indexerName,
+            "indexer.name" to (name ?: release.indexerName),
+            "indexer.aggregator" to aggregator,
+            "indexer.host" to host,
+            "indexer.url" to url,
+            "indexer.tagline" to tagline
+        )
+    }
+
     /**
      * [episodeSize] is an episode's share of a season pack, null for any other release. [bitrate] and
      * [tier] are the result's, as its own text shows them ("72 Mbps", "T1"); null when unknown.
@@ -17,7 +30,7 @@ internal object UsenetResultValues {
         now: Long = System.currentTimeMillis(), bitrate: String? = null, tier: String? = null): Map<String, Any?> {
         val size = episodeSize ?: release.size
         return ReleaseNameValues.of(release.title, languageEmoji, packSeasons = release.packSeasons,
-            facts = release.rankingFacts) + linkedMapOf(
+            facts = release.rankingFacts) + indexerFields(release) + linkedMapOf(
             "stream.size" to size.takeIf { it > 0 }?.let(::DebridTemplateBytes),
             "stream.folderSize" to release.size.takeIf { episodeSize != null && it > 0 }?.let(::DebridTemplateBytes),
             "stream.indexer" to release.indexerName.takeIf { it.isNotBlank() },

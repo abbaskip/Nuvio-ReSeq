@@ -291,6 +291,33 @@ class NewznabProtocolTest {
             NewznabProtocol.withoutDuplicates(listOf(preferred.copy(passworded = true), repeat, other), config))
     }
 
+    @Test fun `direct indexer variables use advertised metadata and strip credentials from the website`() {
+        val caps = NewznabProtocol.capabilities("""
+            <caps><server title="altHUB" url="https://user:password@althub.example/site?apikey=secret#account"
+                strapline="Usenet search"/></caps>
+        """.trimIndent())
+        val rss = """
+            <rss><channel><title>RSS feed</title><link>https://feed.example</link>
+            <item><title>Movie.2020.1080p</title><link>/get</link></item>
+            </channel></rss>
+        """.trimIndent()
+        val release = NewznabProtocol.releases(rss, indexer, caps).releases.single()
+        val metadata = release.indexerMetadata
+        assertEquals("altHUB", metadata.name)
+        assertEquals("althub.example", metadata.host)
+        assertEquals("https://althub.example/site", metadata.url)
+        assertEquals("Usenet search", metadata.tagline)
+        assertNull(metadata.aggregator)
+        assertEquals("Indexer", UsenetResultValues.indexerFields(release)["indexer.customName"])
+        assertEquals("altHUB", UsenetResultValues.indexerFields(release)["indexer.name"])
+
+        val feedOnly = NewznabProtocol.releases(rss, indexer).releases.single().indexerMetadata
+        assertEquals("RSS feed", feedOnly.name)
+        assertEquals("https://feed.example/", feedOnly.url)
+        assertNull(feedOnly.tagline)
+        assertEquals("Indexer", UsenetResultValues.indexerFields(release.copy(indexerMetadata = UsenetIndexerMetadata()))["indexer.name"])
+    }
+
     @Test fun `sort filters duplicates and is stable regardless of response order`() {
         val now = 1800000000000L
         val gb = 1L shl 30

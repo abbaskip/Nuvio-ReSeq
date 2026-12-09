@@ -449,3 +449,5 @@ Protocol references (implementation is native Kotlin):
 
 - [Newznab Web API](https://newznab.readthedocs.io/en/latest/misc/api.html)
 - [AIOStreams Newznab source](https://github.com/Viren070/AIOStreams/blob/main/packages/core/src/builtins/newznab/addon.ts)
+
+The TV, mobile and phone source-template editors accept reported indexer fields in the result name or description: `{indexer.name}`, `{indexer.customName}`, `{indexer.aggregator}`, `{indexer.host}`, `{indexer.url}` and `{indexer.tagline}`. For example, `{indexer.name} ({indexer.customName})` can show the indexer behind NZBHydra2 alongside your configured name. Labels share the same Direct Usenet source position and autoplay rules.

@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.core.usenet.UsenetResultValues
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -638,7 +640,7 @@ private fun SourceStreamFormatEditor(
         draft.description.length <= SourceStreamTemplates.MAX_LENGTH
     NuvioDialog(
         title = stringResource(R.string.source_stream_format_title),
-        subtitle = stringResource(R.string.source_stream_format_hint),
+        subtitle = stringResource(R.string.source_stream_format_hint) + "\n" + UsenetResultValues.INDEXER_TOKENS,
         onDismiss = onDismiss,
         width = 700.dp
     ) {

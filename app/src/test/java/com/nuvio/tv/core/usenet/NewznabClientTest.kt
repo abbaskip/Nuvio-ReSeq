@@ -107,7 +107,7 @@ class NewznabClientTest {
                 indexers = listOf(server.indexer().copy(searchMode = UsenetSearchMode.FORCED_QUERY)))
             val service = BuiltInUsenetService(NewznabClient(MemoryStorage()), tmdb, mockk(), metas = metas)
             val streams = service.search(config, "movie", "tt1160419", null, null).toList()
-                .single().groups!!.single().streams
+                .single().group!!.streams
             assertEquals(listOf("Dune.2021.1080p"), streams.map { it.title })
             assertEquals(listOf("caps", "search"), asked.map { it.queryParameter("t") })
             val query = asked.last()
@@ -374,8 +374,14 @@ class NewznabClientTest {
     @Test fun `caps survive a restart, refetch for an edited key and fall back when expired and unreachable`() = runBlocking {
         MockWebServer().use { server ->
             val storage = MemoryStorage()
+            // Builds before the formatter did not store server metadata in the capabilities cache.
+            val now = System.currentTimeMillis()
+            NewznabIndexerStates(storage) { now }.update(server.indexer()) {
+                it.copy(caps = NewznabCapabilities(), capsFetchedAt = now)
+            }
             server.enqueue(MockResponse().setBody(capsXml))
             val caps = NewznabClient(storage).capabilities(server.indexer())
+            assertNotNull(caps.server)
             assertFalse(storage.value!!.contains("secret"))
             // A new client stands in for an app restart.
             assertEquals(caps, NewznabClient(storage).capabilities(server.indexer()))
@@ -390,6 +396,39 @@ class NewznabClientTest {
             server.enqueue(MockResponse().setResponseCode(503))
             assertEquals(caps, NewznabClient(storage).capabilities(server.indexer()))
             assertEquals(3, server.requestCount)
+        }
+    }
+
+    @Test fun `Hydra results use the upstream indexer name and the Hydra endpoint metadata`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""
+                <caps><server title="NZBHydra 2" url="https://hydra.example/site" strapline="Combined search"/>
+                <searching><movie-search available="yes" supportedParams="imdbid"/></searching></caps>
+            """.trimIndent()))
+            server.enqueue(MockResponse().setBody("""
+                <rss xmlns:newznab="http://www.newznab.com/DTD/2010/feeds/attributes/">
+                <channel><title>NZBHydra 2</title><generator>NZBHydra2</generator>
+                <item><title>Movie.1080p</title><link>/get?id=1</link>
+                <newznab:attr name="hydraIndexerName" value="altHUB"/>
+                <newznab:attr name="hydraIndexerHost" value="althub.example"/></item>
+                <item><title>Movie.720p</title><link>/get?id=2</link>
+                <newznab:attr name="hydraIndexerName" value="Another Indexer"/></item>
+                </channel></rss>
+            """.trimIndent()))
+            val indexer = server.indexer().copy(name = "My Hydra")
+            val config = UsenetSourceConfiguration(
+                enabled = true,
+                providers = listOf(UsenetProvider(name = "News", host = "news.test")),
+                indexers = listOf(indexer),
+                streamTemplates = com.nuvio.tv.core.streams.SourceStreamTemplates(name = "{indexer.name} via {indexer.aggregator} ({indexer.customName}) {indexer.host} {indexer.url} {indexer.tagline}")
+            )
+            val service = BuiltInUsenetService(NewznabClient(MemoryStorage()), mockk<TmdbService>(), mockk<TmdbApi>())
+            val group = service.search(config, "movie", "tt1", null, null).toList().single().group!!
+            val endpointHost = server.url("/").host
+            val suffix = "via NZBHydra2 (My Hydra) $endpointHost https://hydra.example/site Combined search"
+            assertEquals(listOf("altHUB $suffix", "Another Indexer $suffix"), group.streams.map { it.name })
+            assertTrue(group.streams.all { it.addonName == BuiltInUsenetService.GROUP_NAME })
+            assertEquals(2, server.requestCount)
         }
     }
 

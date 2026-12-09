@@ -562,10 +562,8 @@ fun EpisodesRow(
     )
     var lastHorizontalKeyRepeatTime by remember { mutableStateOf(0L) }
     val episodeIds = remember(dedupedEpisodes) { dedupedEpisodes.mapTo(mutableSetOf()) { it.episodeListKey } }
-    LaunchedEffect(episodeIds, episodeFocusRequesters, isInteractive) {
-        if (isInteractive) {
-            episodeFocusRequesters.keys.retainAll(episodeIds)
-        }
+    LaunchedEffect(episodeIds, episodeFocusRequesters) {
+        episodeFocusRequesters.keys.retainAll(episodeIds)
     }
 
     LaunchedEffect(restoreFocusToken, restoreEpisodeId, dedupedEpisodes) {

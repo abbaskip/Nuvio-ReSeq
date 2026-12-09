@@ -27,6 +27,7 @@ import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.livetv.ondemand.StalkerVod
 import com.nuvio.tv.ui.components.SourceChipItem
 import com.nuvio.tv.ui.components.SourceChipStatus
+import com.nuvio.tv.ui.components.orderedSourceChips
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
@@ -281,9 +282,10 @@ internal fun PlayerRuntimeController.loadSourceStreams(forceRefresh: Boolean) {
                         it.withSourceStreams(badgePreserved, resetPage = true).copy(
                             isLoadingSourceStreams = true,
                             sourceAvailableAddons = mergedAvailableAddons,
-                            sourceChips = mergeSourceChipStatuses(
+                            sourceChips = orderedSourceChips(
                                 existing = it.sourceChips,
-                                succeededNames = addonStreams.map { group -> group.addonName }
+                                succeededNames = availableAddons,
+                                sourceOrder = installedAddonOrder
                             ),
                             sourceStreamsError = null
                         )
@@ -445,27 +447,6 @@ private suspend fun PlayerRuntimeController.updateSourceChipsForFetchStart(
             sourceChips = ordered.map { name -> SourceChipItem(name, SourceChipStatus.LOADING) }
         )
     }
-}
-
-private fun PlayerRuntimeController.mergeSourceChipStatuses(
-    existing: List<SourceChipItem>,
-    succeededNames: List<String>
-): List<SourceChipItem> {
-    if (succeededNames.isEmpty()) return existing
-    if (existing.isEmpty()) {
-        return succeededNames.distinct().map { SourceChipItem(it, SourceChipStatus.SUCCESS) }
-    }
-
-    val successSet = succeededNames.toSet()
-    val updated = existing.map { chip ->
-        if (chip.name in successSet) chip.copy(status = SourceChipStatus.SUCCESS) else chip
-    }.toMutableList()
-
-    val known = updated.map { it.name }.toSet()
-    succeededNames.forEach { name ->
-        if (name !in known) updated += SourceChipItem(name, SourceChipStatus.SUCCESS)
-    }
-    return updated
 }
 
 private fun PlayerRuntimeController.markRemainingSourceChipsAsError() {
@@ -1453,9 +1434,10 @@ internal fun PlayerRuntimeController.loadStreamsForEpisode(
                             episodeAllStreams = allStreams,
                             episodeFilteredStreams = filteredStreams,
                             episodeAvailableAddons = availableAddons,
-                            episodeSourceChips = mergeSourceChipStatuses(
+                            episodeSourceChips = orderedSourceChips(
                                 existing = it.episodeSourceChips,
-                                succeededNames = addonStreams.map { group -> group.addonName }
+                                succeededNames = availableAddons,
+                                sourceOrder = installedAddonOrder
                             ),
                             episodeStreamsError = null
                         )

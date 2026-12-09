@@ -439,7 +439,12 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                     val eofNow = view.isEofReached()
                     if (!eofNow) mpvEofSeenClear = true
                     val mpvEofReached = mpvEofSeenClear && eofNow
-                    val naturalEnded = !view.isLiveStreamNow() && (nearEnd || mpvEofReached) && shouldTreatAsNaturalPlaybackCompletion(
+                    // keep-open can report EOF after curl exhausts a failed range retry.
+                    val failedStreamRead = mpvEofReached && !view.isLiveStreamNow() &&
+                        view.isPositionFromRequestedMedia() && effectiveDuration - pos > 5_000L &&
+                        mpvLastErrorLogLine.orEmpty().startsWith("[curl]") &&
+                        (mpvHttpStatusCodeFromLog() ?: 0) in 400..599
+                    val naturalEnded = !failedStreamRead && !view.isLiveStreamNow() && (nearEnd || mpvEofReached) && shouldTreatAsNaturalPlaybackCompletion(
                         hasRenderedFirstFrame = firstFrameReady,
                         hasFatalError = !_uiState.value.error.isNullOrBlank(),
                         durationMs = effectiveDuration
@@ -470,7 +475,9 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                             durationMs = playerDuration
                         )
                     }
-                    if (naturalEnded && !wasEnded) {
+                    if (failedStreamRead) {
+                        handleMpvPlaybackError(source = "http_error_at_eof")
+                    } else if (naturalEnded && !wasEnded) {
                         // Short placeholders never set naturalEnded, so they cannot mark
                         // watched or auto-advance (see #2819).
                         handleNaturalPlaybackEnded()

@@ -492,7 +492,7 @@ internal fun PlayerRuntimeController.scheduleMpvStableProgressReset() {
     }
 }
 
-private fun PlayerRuntimeController.mpvHttpStatusCodeFromLog(): Int? {
+internal fun PlayerRuntimeController.mpvHttpStatusCodeFromLog(): Int? {
     return mpvLastErrorLogLine
         ?.let { MPV_HTTP_ERROR_REGEX.find(it) }
         ?.groupValues

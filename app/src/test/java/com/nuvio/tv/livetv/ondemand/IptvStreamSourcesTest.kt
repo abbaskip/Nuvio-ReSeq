@@ -1,11 +1,13 @@
 package com.nuvio.tv.livetv.ondemand
 
 import com.nuvio.tv.domain.model.*
+import com.nuvio.tv.core.streams.streamSourceKey
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.data.local.validateStreamSourceSelections
 import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.data.local.AddonPreferences
 import com.nuvio.tv.domain.repository.AddonRepository
+import com.nuvio.tv.ui.screens.stream.prepareStreamEmission
 import io.mockk.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -41,15 +43,38 @@ class IptvStreamSourcesTest {
         assertEquals(2, sources.map { it.displayName }.distinct().size)
         assertEquals(2, sources.map { it.baseUrl }.distinct().size)
     }
+    @Test fun `settings and manual picker keep two AIOStreams instances above Usenet and IPTV after refresh`() {
+        val first = addon("AIOStreams").copy(baseUrl = "https://aio.example.test/first", displayName = "AIO 1")
+        val second = first.copy(baseUrl = "https://aio.example.test/second", displayName = "AIO 2")
+        val direct = addon(BuiltInUsenetService.GROUP_NAME).copy(baseUrl = BuiltInUsenetService.SOURCE_KEY)
+        val lower = first.copy(baseUrl = "https://aio.example.test/third", displayName = "AIO 3")
+        val new = addon("new")
+        val playlists = listOf(playlist("p1"), playlist("p2"))
+        val saved = listOf(first.baseUrl, second.baseUrl, "iptv-playlist:p1", direct.baseUrl,
+            lower.baseUrl, "iptv-playlist:p2").map(::streamSourceKey)
+
+        fun reload(vararg installed: Addon) = IptvStreamSources.mixedSources(
+            installed.toList(), playlists, saved, emptySet(), direct = direct
+        ).map { it.displayName }
+
+        val expected = listOf("AIO 1", "AIO 2", "IPTV · p1", "Direct Usenet", "AIO 3", "IPTV · p2")
+        assertEquals(expected, reload(lower, first, second))
+        assertEquals(expected - "AIO 2" + "new", reload(new, lower, first))
+        val refreshed = reload(new, lower, first, second)
+        assertEquals(expected + "new", refreshed)
+        val results = expected.reversed().map { AddonStreams(it, null, emptyList()) }
+        val manual = prepareStreamEmission(results, refreshed, emptySet(), emptyList(), null)
+        assertEquals(expected, manual.groups.map { it.addonName })
+    }
     @Test fun `source disable does not remove a playlist or another provider`() {
         val sources = IptvStreamSources.mixedSources(emptyList(), listOf(playlist("p1"), playlist("p2")), emptyList(), setOf("iptv-playlist:p1"))
         assertFalse(sources.first().enabled); assertTrue(sources.last().enabled)
     }
-    @Test fun `cloud addon reorder preserves playlist anchors and every source`() {
+    @Test fun `cloud can reorder addons on the same side of a saved playlist`() {
         val a = addon("one"); val b = addon("two"); val c = addon("new")
         val sources = IptvStreamSources.mixedSources(listOf(b, a, c), listOf(playlist("p1"), playlist("p2")),
-            listOf(a.baseUrl, "iptv-playlist:p1", b.baseUrl, "iptv-playlist:p2"), emptySet())
-        assertEquals(listOf(b.baseUrl, "iptv-playlist:p1", a.baseUrl, "iptv-playlist:p2", c.baseUrl), sources.map { it.baseUrl })
+            listOf(a.baseUrl, b.baseUrl, "iptv-playlist:p1", "iptv-playlist:p2"), emptySet())
+        assertEquals(listOf(b.baseUrl, a.baseUrl, "iptv-playlist:p1", "iptv-playlist:p2", c.baseUrl), sources.map { it.baseUrl })
     }
     @Test fun `temporarily missing playlists do not duplicate or drop real addons`() {
         val a = addon("one"); val b = addon("two")

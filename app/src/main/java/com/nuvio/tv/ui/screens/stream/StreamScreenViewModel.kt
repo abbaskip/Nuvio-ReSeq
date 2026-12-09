@@ -56,6 +56,7 @@ import com.nuvio.tv.domain.repository.StreamRepository
 import com.nuvio.tv.domain.repository.WatchProgressRepository
 import com.nuvio.tv.ui.components.SourceChipItem
 import com.nuvio.tv.ui.components.SourceChipStatus
+import com.nuvio.tv.ui.components.orderedSourceChips
 import com.nuvio.tv.ui.screens.player.AutoPlayResolveAttempt
 import com.nuvio.tv.ui.screens.player.SourceFallbackHandoff
 import com.nuvio.tv.ui.screens.player.StreamSidecarSubtitles
@@ -838,9 +839,10 @@ class StreamScreenViewModel @Inject constructor(
                         allStreams = allStreams,
                         filteredStreams = paginatedStreams,
                         availableAddons = availableAddons,
-                        sourceChips = mergeSourceChipStatuses(
-                            existing = _uiState.value.sourceChips,
-                            succeededNames = mergedAddonStreams.map { it.addonName }
+                        sourceChips = orderedSourceChips(
+                            existing = it.sourceChips,
+                            succeededNames = mergedAddonStreams.map { it.addonName },
+                            sourceOrder = pickerOrder
                         ),
                         // Preserve an already-resolved stream: the post-collect
                         // "isAllLoaded=true" pass re-runs the selector with
@@ -1365,31 +1367,6 @@ class StreamScreenViewModel @Inject constructor(
             }
             state.copy(sourceChips = chips)
         }
-    }
-
-    private fun mergeSourceChipStatuses(
-        existing: List<SourceChipItem>,
-        succeededNames: List<String>
-    ): List<SourceChipItem> {
-        if (succeededNames.isEmpty()) return existing
-        if (existing.isEmpty()) {
-            return succeededNames.distinct().map { name ->
-                SourceChipItem(name = name, status = SourceChipStatus.SUCCESS)
-            }
-        }
-
-        val successSet = succeededNames.toSet()
-        val updated = existing.map { chip ->
-            if (chip.name in successSet) chip.copy(status = SourceChipStatus.SUCCESS) else chip
-        }.toMutableList()
-
-        val knownNames = updated.map { it.name }.toSet()
-        succeededNames.forEach { name ->
-            if (name !in knownNames) {
-                updated += SourceChipItem(name = name, status = SourceChipStatus.SUCCESS)
-            }
-        }
-        return updated
     }
 
     private fun markRemainingSourceChipsAsError() {
@@ -2494,11 +2471,7 @@ internal fun StreamScreenUiState.withManualSourceOrder(
     saveFullFilter: (List<Stream>) -> Unit
 ): StreamScreenUiState {
     val groups = StreamAutoPlaySelector.orderAddonStreams(addonStreams, order, preferred)
-    val chipsByName = sourceChips.associateBy { it.name }
-    val orderedChips = order.distinct().mapNotNull(chipsByName::get)
-    val rankedNames = orderedChips.mapTo(hashSetOf()) { it.name }
-    val ranked = orderedChips.iterator()
-    val chips = chipsByName.values.map { if (it.name in rankedNames) ranked.next() else it }
+    val chips = orderedSourceChips(sourceChips, order)
     if (groups == addonStreams) return copy(sourceChips = chips)
     val streams = groups.flatMap { it.streams }
     val filtered = groupStreamsByProvider(

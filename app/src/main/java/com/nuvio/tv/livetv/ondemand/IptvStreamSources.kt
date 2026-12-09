@@ -116,14 +116,19 @@ class IptvStreamSources @Inject constructor(
                 }
             }
             val byKey = all.associateBy { streamSourceKey(it.baseUrl) }
-            // Keep IPTV anchors while accepting a changed real-addon order from Nuvio cloud.
-            val real = installed.iterator()
-            val seen = mutableSetOf<String>()
-            val ordered = saved.map(::streamSourceKey).mapNotNull { key ->
-                val source = if (isVirtual(key)) byKey[key] else if (key in byKey && real.hasNext()) real.next() else null
-                source?.takeIf { seen.add(it.baseUrl) }
+            // Cloud sync orders real add-ons only. A saved playlist or Direct Usenet
+            // separates groups of add-ons that can follow the cloud order together.
+            val rankByKey = mutableMapOf<String, Int>()
+            var addonRank = 0
+            for (key in saved.mapTo(linkedSetOf(), ::streamSourceKey)) {
+                if (isVirtual(key)) {
+                    rankByKey[key] = addonRank + 1
+                    addonRank += 2
+                } else {
+                    rankByKey[key] = addonRank
+                }
             }
-            return ordered + all.filter { seen.add(it.baseUrl) }
+            return byKey.entries.sortedBy { rankByKey[it.key] ?: Int.MAX_VALUE }.map { it.value }
         }
     }
 }

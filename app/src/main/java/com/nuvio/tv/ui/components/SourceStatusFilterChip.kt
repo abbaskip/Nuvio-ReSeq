@@ -36,6 +36,19 @@ data class SourceChipItem(
     val status: SourceChipStatus
 )
 
+internal fun orderedSourceChips(
+    existing: List<SourceChipItem>,
+    sourceOrder: List<String>,
+    succeededNames: List<String> = emptyList()
+): List<SourceChipItem> {
+    val byName = existing.associateByTo(linkedMapOf()) { it.name }
+    succeededNames.forEach { name -> byName[name] = SourceChipItem(name, SourceChipStatus.SUCCESS) }
+    val ranked = sourceOrder.distinct().mapNotNull(byName::get)
+    val rankedNames = ranked.mapTo(hashSetOf()) { it.name }
+    val sorted = ranked.iterator()
+    return byName.values.map { if (it.name in rankedNames) sorted.next() else it }
+}
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun SourceStatusFilterChip(

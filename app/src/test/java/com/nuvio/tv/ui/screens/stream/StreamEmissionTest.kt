@@ -5,10 +5,22 @@ import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBadge
 import com.nuvio.tv.ui.components.SourceChipItem
 import com.nuvio.tv.ui.components.SourceChipStatus
+import com.nuvio.tv.ui.components.orderedSourceChips
 import org.junit.Assert.*
 import org.junit.Test
 
 class StreamEmissionTest {
+    @Test fun lateAioResultsTakeTheirSavedPositionsInTheSourceRow() {
+        val order = listOf("AIO 1", "AIO 2", "Direct Usenet", "IPTV")
+        val initial = listOf("Server", "Direct Usenet", "IPTV").map { SourceChipItem(it, SourceChipStatus.LOADING) }
+        val partial = orderedSourceChips(initial, order, listOf("Direct Usenet", "AIO 2"))
+        assertEquals(listOf("Server", "AIO 2", "Direct Usenet", "IPTV"), partial.map { it.name })
+        val complete = orderedSourceChips(partial, order, listOf("AIO 1", "IPTV"))
+        assertEquals(listOf("Server") + order, complete.map { it.name })
+        assertEquals(SourceChipStatus.LOADING, complete.first().status)
+        assertTrue(complete.drop(1).all { it.status == SourceChipStatus.SUCCESS })
+    }
+
     @Test fun syncedOrderReordersVisibleManualResultsAndPreservesSelectionAndPagination() {
         val first = Stream("First result", null, null, "https://example.test/1", null, null,
             null, null, null, "First", null)

@@ -46,10 +46,11 @@ class HomePremieresTest {
     }
 
     @Test fun unstartedLibraryShowUsesActualPlayableVideoIdAndCannotStartAtSeasonTwo() = runBlocking {
-        val candidate = CwVideoSummary("provider-specific-id", "Pilot", "2022-01-01", null, 1, 1, null)
+        val candidate = CwVideoSummary("provider-specific-id", "Pilot", "2022-01-01", null, 1, 1, "Pilot overview")
         val context = mockk<android.content.Context>(relaxed = true)
         val card = resolvedFirstPremiere(context, entry, airing, meta(listOf(candidate)), 200L)
         assertEquals("provider-specific-id", card?.info?.videoId)
+        assertEquals("Pilot overview", card?.info?.episodeDescription)
         assertTrue(card!!.info.isPremiere)
         assertEquals(listOf(card), applyPremieres(emptyList<ContinueWatchingItem>() to emptyList(),
             PremiereOffers(1, "NUVIO_SYNC", emptyMap(), listOf(airing to card)), ContinueWatchingSortMode.DEFAULT).first)

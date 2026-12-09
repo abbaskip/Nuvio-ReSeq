@@ -23590,13 +23590,32 @@
       "previous_review": {
         "outcome": "declined",
         "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
-        "run": "20261207T070310Z-0abd6a",
-        "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+        "run": "20261209T150101Z-c89f7e",
+        "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
         "previous_review": {
           "outcome": "declined",
           "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
-          "run": "20261207T051223Z-33e9b4",
+          "run": "20261207T070310Z-0abd6a",
           "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+          "previous_review": {
+            "outcome": "declined",
+            "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
+            "run": "20261207T051223Z-33e9b4",
+            "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+            "reviewed_files": {
+              "app/src/main/java/com/nuvio/tv/data/mapper/EpisodeScheduleMapper.kt": null,
+              "app/src/main/java/com/nuvio/tv/data/remote/api/AddonApi.kt": "100644 blob f981a7d71695859b93fbdf847853fc7b2601669e",
+              "app/src/main/java/com/nuvio/tv/data/remote/dto/MetaScheduleResponseDto.kt": null,
+              "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob e3c5de6a160954ad498dd5e747174b4ee258e527",
+              "app/src/main/java/com/nuvio/tv/domain/model/CalendarModels.kt": null,
+              "app/src/main/java/com/nuvio/tv/domain/repository/MetaRepository.kt": "100644 blob a8dc6a882e744646903018f4c32e06f117936e89",
+              "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
+              "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 60d8af4912ba7514e365d8878aa83c6045cdb8c4",
+              "app/src/test/java/com/nuvio/tv/data/remote/dto/MetaScheduleResponseDtoTest.kt": null,
+              "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
+            },
+            "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+          },
           "reviewed_files": {
             "app/src/main/java/com/nuvio/tv/data/mapper/EpisodeScheduleMapper.kt": null,
             "app/src/main/java/com/nuvio/tv/data/remote/api/AddonApi.kt": "100644 blob f981a7d71695859b93fbdf847853fc7b2601669e",
@@ -23605,17 +23624,17 @@
             "app/src/main/java/com/nuvio/tv/domain/model/CalendarModels.kt": null,
             "app/src/main/java/com/nuvio/tv/domain/repository/MetaRepository.kt": "100644 blob a8dc6a882e744646903018f4c32e06f117936e89",
             "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
-            "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 60d8af4912ba7514e365d8878aa83c6045cdb8c4",
+            "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 1c3762f0247a1c777a7c22c5adacd9083f1f0f32",
             "app/src/test/java/com/nuvio/tv/data/remote/dto/MetaScheduleResponseDtoTest.kt": null,
             "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
           },
-          "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+          "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
         },
         "reviewed_files": {
           "app/src/main/java/com/nuvio/tv/data/mapper/EpisodeScheduleMapper.kt": null,
           "app/src/main/java/com/nuvio/tv/data/remote/api/AddonApi.kt": "100644 blob f981a7d71695859b93fbdf847853fc7b2601669e",
           "app/src/main/java/com/nuvio/tv/data/remote/dto/MetaScheduleResponseDto.kt": null,
-          "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob e3c5de6a160954ad498dd5e747174b4ee258e527",
+          "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob 5eb0d2075fcf13a7beefa64fd0740d46a0580797",
           "app/src/main/java/com/nuvio/tv/domain/model/CalendarModels.kt": null,
           "app/src/main/java/com/nuvio/tv/domain/repository/MetaRepository.kt": "100644 blob a8dc6a882e744646903018f4c32e06f117936e89",
           "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
@@ -23623,13 +23642,13 @@
           "app/src/test/java/com/nuvio/tv/data/remote/dto/MetaScheduleResponseDtoTest.kt": null,
           "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
         },
-        "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
+        "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/data/mapper/EpisodeScheduleMapper.kt": null,
         "app/src/main/java/com/nuvio/tv/data/remote/api/AddonApi.kt": "100644 blob f981a7d71695859b93fbdf847853fc7b2601669e",
         "app/src/main/java/com/nuvio/tv/data/remote/dto/MetaScheduleResponseDto.kt": null,
-        "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob 5eb0d2075fcf13a7beefa64fd0740d46a0580797",
+        "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob 3a88aeacc687044fcf7fd197fa505b212829388b",
         "app/src/main/java/com/nuvio/tv/domain/model/CalendarModels.kt": null,
         "app/src/main/java/com/nuvio/tv/domain/repository/MetaRepository.kt": "100644 blob a8dc6a882e744646903018f4c32e06f117936e89",
         "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
@@ -23637,7 +23656,7 @@
         "app/src/test/java/com/nuvio/tv/data/remote/dto/MetaScheduleResponseDtoTest.kt": null,
         "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
       },
-      "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
+      "reviewed_head": "c071fa3c313308c7be9794a30f6df4ea2b72bfe2"
     },
     "7d92972527736966dccc0db4e93adbd5904c7b4d": {
       "outcome": "declined",
@@ -23647,36 +23666,49 @@
       "previous_review": {
         "outcome": "declined",
         "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
-        "run": "20261207T070310Z-0abd6a",
-        "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+        "run": "20261209T150101Z-c89f7e",
+        "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
         "previous_review": {
           "outcome": "declined",
           "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
-          "run": "20261207T051223Z-33e9b4",
+          "run": "20261207T070310Z-0abd6a",
           "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+          "previous_review": {
+            "outcome": "declined",
+            "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
+            "run": "20261207T051223Z-33e9b4",
+            "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+            "reviewed_files": {
+              "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob e3c5de6a160954ad498dd5e747174b4ee258e527",
+              "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
+              "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 60d8af4912ba7514e365d8878aa83c6045cdb8c4",
+              "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
+            },
+            "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+          },
           "reviewed_files": {
             "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob e3c5de6a160954ad498dd5e747174b4ee258e527",
             "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
-            "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 60d8af4912ba7514e365d8878aa83c6045cdb8c4",
+            "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 1c3762f0247a1c777a7c22c5adacd9083f1f0f32",
             "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
           },
-          "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+          "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
         },
         "reviewed_files": {
-          "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob e3c5de6a160954ad498dd5e747174b4ee258e527",
+          "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob 5eb0d2075fcf13a7beefa64fd0740d46a0580797",
           "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
           "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 1c3762f0247a1c777a7c22c5adacd9083f1f0f32",
           "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
         },
-        "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
+        "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob 5eb0d2075fcf13a7beefa64fd0740d46a0580797",
+        "app/src/main/java/com/nuvio/tv/data/repository/MetaRepositoryImpl.kt": "100644 blob 3a88aeacc687044fcf7fd197fa505b212829388b",
         "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
         "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 1c3762f0247a1c777a7c22c5adacd9083f1f0f32",
         "app/src/test/java/com/nuvio/tv/data/repository/MetaRepositoryEpisodeScheduleTest.kt": null
       },
-      "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
+      "reviewed_head": "c071fa3c313308c7be9794a30f6df4ea2b72bfe2"
     },
     "bfaeb77e903752f423f473f5588a9437e05a25af": {
       "outcome": "declined",

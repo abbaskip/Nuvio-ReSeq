@@ -1126,7 +1126,7 @@
     <string name="layout_show_full_release_date">Afficher la date de sortie complète</string>
     <string name="layout_show_full_release_date_sub">Pour les films, afficher la date de sortie complète plutôt que l’année seule.</string>
     <string name="layout_section_focused">Affiche sélectionnée</string>
-    <string name="layout_section_focused_desc">Comportement avancé des cartes d’affiches sélectionnées</string>
+    <string name="layout_section_focused_desc">Comportement avancé des cartes d’affiche sélectionnées</string>
     <string name="layout_expand_poster">Étendre l’affiche sélectionnée en arrière-plan</string>
     <string name="layout_expand_poster_sub">Étendre l’affiche sélectionnée après un délai d’inactivité.</string>
     <string name="layout_expand_delay">Délai d’extension de l’arrière-plan</string>
@@ -3619,4 +3619,8 @@
     <string name="about_update_auto_needs_permission">Les mises à jour seront téléchargées automatiquement. Autorisez ReSeq à les installer lorsque le téléviseur est inutilisé.</string>
     <string name="about_update_allow_install">Autoriser ReSeq à installer les mises à jour</string>
     <string name="about_update_allow_install_subtitle">Ouvrez les paramètres Android et autorisez les installations depuis cette source pour que ReSeq puisse se mettre à jour lorsque le téléviseur est inutilisé.</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
+    <string name="cd_in_library">Dans la bibliothèque</string>
+    <string name="layout_show_library_badge">Afficher le badge «&#160;Dans la bibliothèque&#160;»</string>
+    <string name="layout_show_library_badge_sub">Marquer les affiches des titres de votre bibliothèque d’un badge en forme de marque-page.</string>
 </resources>

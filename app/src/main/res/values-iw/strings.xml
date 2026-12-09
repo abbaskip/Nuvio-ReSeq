@@ -12,7 +12,7 @@
     <string name="web_manage_addons_title">ניהול תוספים</string>
     <string name="web_manage_addons_subtitle">ניהול תוספים, קטלוגים ואוספים</string>
     <string name="web_manage_addons_only_subtitle">התקנת או הסרת תוספים</string>
-    <string name="web_add_addon_url">URL הוספת תוסף לפי כתובת</string>
+    <string name="web_add_addon_url">הוספת תוסף לפי כתובת URL</string>
     <string name="web_placeholder_url">https://example.com/manifest.json</string>
     <string name="web_btn_add">הוספה</string>
     <string name="web_installed_addons">תוספים מותקנים</string>
@@ -28,27 +28,27 @@
     <string name="web_btn_disable">השבתה</string>
     <string name="web_error_addon_exists">תוסף זה כבר נמצא ברשימה</string>
     <string name="web_status_waiting_tv">ממתין לטלוויזיה</string>
-    <string name="web_status_msg_waiting_tv">.אישור השינויים בטלוויזיה יחיל אותם</string>
+    <string name="web_status_msg_waiting_tv">אישור השינויים בטלוויזיה יחיל אותם.</string>
     <string name="web_status_changes_applied">השינויים הוחלו</string>
-    <string name="web_status_msg_addon_updated">.הגדרות התוסף עודכנו בטלוויזיה</string>
-    <string name="web_status_msg_repo_updated">.הגדרות המאגר עודכנו בטלוויזיה</string>
+    <string name="web_status_msg_addon_updated">הגדרות התוסף עודכנו בטלוויזיה.</string>
+    <string name="web_status_msg_repo_updated">הגדרות המאגר עודכנו בטלוויזיה.</string>
     <string name="web_status_changes_rejected">השינויים נדחו</string>
-    <string name="web_status_msg_changes_rejected">.השינויים נדחו בטלוויזיה. הרשימה שלך שוחזרה למצב הקודם</string>
+    <string name="web_status_msg_changes_rejected">השינויים נדחו בטלוויזיה. הרשימה שלך שוחזרה למצב הקודם.</string>
     <string name="web_status_error">משהו השתבש</string>
     <string name="web_error_failed_save">השמירה נכשלה. יש לבדוק את החיבור לטלוויזיה.</string>
     <string name="web_btn_dismiss">ביטול</string>
     <string name="web_status_timeout">תם הזמן</string>
-    <string name="web_status_msg_timeout">.אין תגובה מהטלוויזיה. כדאי לנסות שוב</string>
-    <string name="web_status_msg_connection_lost">אין אפשרות להתחבר לשרת הטלוויזיה. ייתכן שהשינויים בכל זאת הוחלו</string>
+    <string name="web_status_msg_timeout">אין תגובה מהטלוויזיה. כדאי לנסות שוב.</string>
+    <string name="web_status_msg_connection_lost">אין אפשרות להתחבר לשרת הטלוויזיה. ייתכן שהשינויים בכל זאת הוחלו.</string>
     <string name="web_manage_repos_title">ניהול מאגרים</string>
     <string name="web_manage_repos_subtitle">ניהול המאגרים שלך</string>
-    <string name="web_add_repo_url">URL הוספת מאגר לפי כתובת</string>
+    <string name="web_add_repo_url">הוספת מאגר לפי כתובת URL</string>
     <string name="web_installed">מותקן</string>
     <string name="web_no_repos">אין מאגרים מותקנים</string>
     <string name="web_error_repo_exists">מאגר זה כבר ברשימה</string>
     <string name="web_manage_collections_title">ניהול אוספים</string>
     <string name="web_manage_collections_subtitle">יצירת וניהול אוספים</string>
-    <string name="web_status_msg_collections_updated">.האוספים שלך עודכנו בטלוויזיה</string>
+    <string name="web_status_msg_collections_updated">האוספים שלך עודכנו בטלוויזיה.</string>
     <string name="web_tab_addons">תוספים</string>
     <string name="web_tab_home_layout">פריסת דף הבית</string>
     <string name="web_tab_collections">אוספים</string>
@@ -64,9 +64,9 @@
     <string name="web_import_collections_title">ייבוא אוספים</string>
     <string name="web_import_tab_paste">הדבקה</string>
     <string name="web_import_tab_file">קובץ</string>
-    <string name="web_import_tab_url">URL כתובת</string>
+    <string name="web_import_tab_url">כתובת URL</string>
     <string name="web_import_paste_placeholder">יש להדביק כאן קובץ JSON של אוספים…</string>
-    <string name="web_import_file_select">.json הקשה לבחירת קובץ</string>
+    <string name="web_import_file_select">הקשה לבחירת קובץ ‎.json</string>
     <string name="web_order_send_to_top">שליחה לראש הרשימה</string>
     <string name="web_order_send_to_bottom">שליחה לתחתית הרשימה</string>
     <string name="web_title_show">הצגה</string>
@@ -78,9 +78,9 @@
     <string name="web_source_added">התווסף</string>
     <string name="web_no_sources_added">לא נוספו עדיין מקורות</string>
     <string name="web_import_select_file_first">תחילה יש לבחור קובץ</string>
-    <string name="web_import_enter_url">URL הזנת כתובת</string>
+    <string name="web_import_enter_url">הזנת כתובת URL</string>
     <string name="web_import_failed_fetch_url">משיכת הכתובת נכשלה</string>
-    <string name="web_import_no_json">JSON לא סופק</string>
+    <string name="web_import_no_json">לא סופק JSON</string>
     <string name="web_import_expected_array">צפוי מערך JSON של אוספים</string>
     <string name="web_import_empty_array">מערך ריק: לא נמצאו אוספים</string>
     <string name="web_import_error_collection_invalid_id">אוסף {index}: חסר או שגוי השדה \"id\"</string>
@@ -95,7 +95,7 @@
     <string name="web_import_error_source_missing_addon_fields">אוסף \"{collection}\", תיקייה \"{folder}\", מקור {index}: חסרים שדות חובה (addonId, type, catalogId)</string>
     <string name="web_import_error_source_missing_tmdb_type">אוסף \"{collection}\", תיקייה \"{folder}\", מקור {index}: חסר סוג מקור TMDB</string>
     <string name="web_import_error_source_missing_trakt_id">אוסף \"{collection}\", תיקייה \"{folder}\", מקור {index}: חסר מזהה רשימת Trakt</string>
-    <string name="web_import_success">יובאו {count} .אוספים. יש לסקור אותם וללחוץ על \"שמירת השינויים\" כדי להחיל</string>
+    <string name="web_import_success">יובאו {count} אוספים. יש לסקור אותם וללחוץ על \"שמירת השינויים\" כדי להחיל.</string>
     <string name="web_import_invalid_json">לא תקין JSON</string>
 
     <string name="home_no_addons">אין עדיין תוספים מותקנים. יש להוסיף תוסף כדי להתחיל לצפות.</string>
@@ -3236,12 +3236,12 @@
 
     <!-- Web config page: stream badge import status -->
     <string name="web_stream_badge_importing">מייבא…</string>
-    <string name="web_stream_badge_imported">.כתובת URL של התג יובאה</string>
-    <string name="web_stream_badge_import_error">.ייבוא התג נכשל</string>
-    <string name="web_stream_badge_deleted">.כתובת URL של התג נמחקה</string>
+    <string name="web_stream_badge_imported">כתובת URL של התג יובאה.</string>
+    <string name="web_stream_badge_import_error">ייבוא התג נכשל.</string>
+    <string name="web_stream_badge_deleted">כתובת URL של התג נמחקה.</string>
     <string name="web_stream_badge_load_error">לא ניתן היה לטעון את הגדרות תגי המקורות</string>
-    <string name="web_stream_badge_error_url_required">.יש להזין כתובת URL של JSON לתג</string>
-    <string name="web_stream_badge_error_url_scheme">".כתובת ה-URL של התג חייבת להתחיל ב-http:// או https://</string>
+    <string name="web_stream_badge_error_url_required">יש להזין כתובת URL של JSON לתג.</string>
+    <string name="web_stream_badge_error_url_scheme">כתובת ה-URL של התג חייבת להתחיל ב-http:// או ב-https://.</string>
     <string name="web_stream_badge_error_import_limit">ניתן לייבא עד %1$d כתובות URL של תגים.</string>
 
     <!-- Playback — Buffer & Network settings -->
@@ -3479,11 +3479,11 @@
     <string name="sub_shadow_size">גודל הצל</string>
     <string name="sub_reset_appearance">איפוס מראה</string>
     <string name="web_subtitle_font_title">גופני כתוביות</string>
-    <string name="web_subtitle_font_subtitle">.יש לבחור קובץ TTF או OTF לשימוש ככתוביות בטלוויזיה</string>
+    <string name="web_subtitle_font_subtitle">יש לבחור קובץ TTF או OTF לשימוש ככתוביות בטלוויזיה.</string>
     <string name="web_subtitle_font_choose">בחירת קובץ גופן</string>
-    <string name="web_subtitle_font_uploading">…מעלה</string>
+    <string name="web_subtitle_font_uploading">מעלה…</string>
     <string name="web_subtitle_font_added">נוסף לטלוויזיה שלך</string>
-    <string name="web_subtitle_font_error">.לא ניתן היה לייבא את הגופן הזה. יש לבחור קובץ TTF או OTF תקין בגודל של עד 10 MB</string>
+    <string name="web_subtitle_font_error">לא ניתן היה לייבא את הגופן הזה. יש לבחור קובץ TTF או OTF תקין בגודל של עד 10 MB.</string>
     <string name="web_subtitle_font_connection_error">שגיאת חיבור</string>
     <string name="database_compatibility_title">נדרשת גרסה חדשה יותר</string>
     <string name="episodes_remove_last_watch">הסרת הצפייה האחרונה · %1$s</string>

@@ -206,4 +206,6 @@
     <string name="usenet_user_agent_default">%1$s (implicit)</string>
     <string name="usenet_user_agent_invalid">Folosește text simplu pe o singură linie, de cel mult 256 de caractere.</string>
     <string name="usenet_user_agent_reset">Resetează la implicit</string>
+    <string name="usenet_stream_formatter">Folosește formatarea Debrid</string>
+    <string name="usenet_stream_formatter_description">Afișează fiecare rezultat cu șabloanele din Servicii conectate → Formatare, la fel ca sursele Debrid, în locul detaliilor obișnuite.</string>
 </resources>

@@ -564,7 +564,8 @@ class BuiltInUsenetServiceTest {
     @Test fun `forced indexers share the catalog show lookup when TMDB is offline and the cache is cold`() = runTest {
         val first = UsenetIndexer(name = "First", apiUrl = "https://one.test/api", searchMode = UsenetSearchMode.FORCED_QUERY)
         val second = first.copy(id = "second", name = "Second", apiUrl = "https://two.test/api")
-        val config = UsenetSourceConfiguration(enabled = true, providers = listOf(provider), indexers = listOf(first, second))
+        val config = UsenetSourceConfiguration(enabled = true, providers = listOf(provider), indexers = listOf(first, second),
+            streamTemplates = SourceStreamTemplates(description = "{indexer.name}"))
         val client = mockk<NewznabClient>()
         val tmdb = mockk<TmdbService>()
         coEvery { tmdb.ensureTmdbId("tt123:2:3", "series") } throws java.io.IOException("offline")
@@ -585,8 +586,9 @@ class BuiltInUsenetServiceTest {
             .search(config, "series", "tt123:2:3", null, null).toList()
             .mapNotNull { it.group }.last().streams
         assertEquals(2, streams.size)
+        assertEquals(setOf(first.id, second.id), streams.map { it.queueProviderId }.toSet())
         assertEquals(setOf(BuiltInUsenetService.GROUP_NAME), streams.map { it.addonName }.toSet())
-        assertEquals(setOf("First", "Second"), streams.map { it.description?.lineSequence()?.last() }.toSet())
+        assertEquals(setOf("First", "Second"), streams.map { it.description }.toSet())
         assertTrue(streams.all { it.title == "The.Show.2020.S02E03.1080p" })
         verify(exactly = 1) { metas.getMetaFromAllAddons("series", "tt123") }
     }

@@ -95,7 +95,7 @@ class MetaRepositoryImpl @Inject constructor(
             val allAttemptsMissing: Boolean = false
         ) : MetaLookupResult()
         /** The first viable candidate is the same addon that served the catalog,
-         *  so the item already has its meta â€” no request needed. */
+         *  so the item already has its meta — no request needed. */
         data object SourceSufficient : MetaLookupResult()
     }
 
@@ -389,7 +389,7 @@ class MetaRepositoryImpl @Inject constructor(
             for ((addon, candidateType) in prioritizedCandidates) {
                 if (normalizedAddonKey(addon.baseUrl) in addonsWithoutEpisodes) continue
                 // If this candidate is the same addon that provided the catalog
-                // data for this item, the item already carries its meta â€”
+                // data for this item, the item already carries its meta —
                 // return immediately without making a request and without
                 // trying further addons.
                 if (normalizedSourceUrl != null && metaWithoutEpisodes == null) {
@@ -649,7 +649,7 @@ class MetaRepositoryImpl @Inject constructor(
         if (idPrefixes.isNotEmpty()) {
             return idPrefixes.any { prefix -> id.startsWith(prefix, ignoreCase = true) }
         }
-        // No idPrefixes declared â€” addon accepts all IDs
+        // No idPrefixes declared — addon accepts all IDs
         return true
     }
 

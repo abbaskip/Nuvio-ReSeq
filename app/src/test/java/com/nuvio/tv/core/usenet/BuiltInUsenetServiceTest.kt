@@ -584,7 +584,9 @@ class BuiltInUsenetServiceTest {
         val streams = BuiltInUsenetService(client, tmdb, mockk(), metas = metas)
             .search(config, "series", "tt123:2:3", null, null).toList()
             .mapNotNull { it.group }.last().streams
-        assertEquals(setOf("First", "Second"), streams.map { it.addonName }.toSet())
+        assertEquals(2, streams.size)
+        assertEquals(setOf(BuiltInUsenetService.GROUP_NAME), streams.map { it.addonName }.toSet())
+        assertEquals(setOf("First", "Second"), streams.map { it.description?.lineSequence()?.last() }.toSet())
         assertTrue(streams.all { it.title == "The.Show.2020.S02E03.1080p" })
         verify(exactly = 1) { metas.getMetaFromAllAddons("series", "tt123") }
     }

@@ -153,6 +153,7 @@ internal fun isAudioTrackFailure(errorCode: Int, combinedMessage: String): Boole
  * is missing from the add-on). Video DRM failures are left to the normal error
  * path because disabling audio cannot recover them.
  */
+@androidx.annotation.OptIn(UnstableApi::class)
 internal fun isAudioDrmFailure(errorCode: Int, failingMimeType: String?, details: String): Boolean {
     if (errorCode != PlaybackException.ERROR_CODE_DRM_SYSTEM_ERROR) return false
     if (failingMimeType != null) return MimeTypes.isAudio(failingMimeType)

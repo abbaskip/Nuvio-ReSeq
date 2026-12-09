@@ -43,12 +43,13 @@ internal object PlayerSubtitleRtlFix {
     // 1:1 same-width NFKC cache ("" = no replacement).
     private val presentationFormCache = ConcurrentHashMap<Int, String>(256)
 
-    @VisibleForTesting(otherwise = VisibleForTesting.NONE)
+    @VisibleForTesting
     internal interface ReplaceableAppendable : Appendable, CharSequence {
         fun replaceRange(start: Int, end: Int, replacement: CharSequence)
     }
 
-    @VisibleForTesting(otherwise = VisibleForTesting.NONE)
+    @get:VisibleForTesting
+    @set:VisibleForTesting(otherwise = VisibleForTesting.NONE)
     internal var spannedBuilderFactory: (() -> Appendable)? = null
 
     internal enum class ReorderMode {

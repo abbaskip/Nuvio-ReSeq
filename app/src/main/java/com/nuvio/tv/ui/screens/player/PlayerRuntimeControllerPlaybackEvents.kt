@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import androidx.media3.common.util.UnstableApi
 import com.nuvio.tv.data.repository.AddonPlayerAction
 import com.nuvio.tv.data.repository.AddonPlayerEventTarget
 import com.nuvio.tv.data.repository.TrackingAddonPosition
@@ -2344,6 +2345,7 @@ fun PlayerRuntimeController.onEvent(
     }
 }
 
+@androidx.annotation.OptIn(UnstableApi::class)
 internal fun PlayerRuntimeController.buildStreamInfoData(): StreamInfoData {
     val state = _uiState.value
     val selectedAudio = state.audioTracks.firstOrNull { it.isSelected }

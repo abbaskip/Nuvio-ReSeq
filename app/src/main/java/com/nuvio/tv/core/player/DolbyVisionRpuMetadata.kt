@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.player
 
+import androidx.media3.common.util.UnstableApi
 import android.media.MediaCodecList
 import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
@@ -115,6 +116,7 @@ internal object DolbyVisionMetadataFormatter {
      * - `Profile 8.1 · CMv2.9`
      * - `Profile 5 · CMv2.9`
      */
+    @androidx.annotation.OptIn(UnstableApi::class)
     fun formatStreamInfoLabel(
         rpuMetadata: DolbyVisionRpuMetadata?,
         sourceProfile: Int?,

@@ -423,7 +423,7 @@ class TraktLibraryServiceDiskCacheTest {
             finish.complete(Unit)
         }
         refresh.join()
-        assertTrue(service.observeListTabs().first().any { it.name == "Favorites" })
+        assertTrue(service.observeListTabs().first().any { it.title == "Favorites" })
         assertEquals(listOf("tt0000001"), service.cachedItems(1)?.map { it.id })
         assertNull(service.cachedItems(2))
     }

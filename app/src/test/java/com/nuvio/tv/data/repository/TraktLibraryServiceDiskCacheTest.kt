@@ -392,9 +392,19 @@ class TraktLibraryServiceDiskCacheTest {
     @Test
     fun `confirmed mutations persist to disk while failed mutations roll back memory and keep disk intact`() = runBlocking {
         val store = newStore()
+        val offlineRefresh = AtomicBoolean(false)
+        val refreshStarted = CompletableDeferred<Unit>()
+        val failRefresh = CompletableDeferred<Unit>()
         val service = createService(
             store = store,
-            watchlistShows = { Response.success(listOf(showItem("tt0000001", "Original Show"))) },
+            watchlistShows = {
+                if (offlineRefresh.get()) {
+                    refreshStarted.complete(Unit)
+                    failRefresh.await()
+                    throw IOException("offline")
+                }
+                Response.success(listOf(showItem("tt0000001", "Original Show")))
+            },
             traktApiExtra = { api ->
                 coEvery { api.createUserList(any(), any(), any()) } returns Response.success(
                     TraktListSummaryDto(
@@ -425,6 +435,9 @@ class TraktLibraryServiceDiskCacheTest {
             title = "Added Show",
             imdbId = "tt0000099"
         )
+        offlineRefresh.set(true)
+        val refresh = launch { service.refreshNow() }
+        withTimeout(5_000) { refreshStarted.await() }
         service.applyMembershipChanges(
             item = addedItem,
             changes = ListMembershipChanges(mapOf(TraktLibraryService.WATCHLIST_KEY to true))
@@ -433,6 +446,10 @@ class TraktLibraryServiceDiskCacheTest {
             store.read(1)?.entriesByList?.get(TraktLibraryService.WATCHLIST_KEY).orEmpty()
                 .any { it.id == "tt0000099" }
         )
+
+        failRefresh.complete(Unit)
+        refresh.join()
+        assertTrue(service.cachedItems(1).orEmpty().any { it.id == "tt0000099" })
 
         // Failed removal must roll back in memory and preserve the item on disk.
         val failure = runCatching {

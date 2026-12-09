@@ -787,13 +787,13 @@ object NewznabProtocol {
         val preferences = UsenetResultOrder(config, seasonEpisodes)
         val filtered = releases.filter {
             if (it.passworded) return@filter false
+            if (config.maxBitrateMbps > 0 && it.estimatedAverageMbps(runtimeMinutes, seasonEpisodes)
+                    ?.let { mbps -> mbps > config.maxBitrateMbps } == true) return@filter false
             if (preferences.includes(it)) return@filter true
             if (!preferences.allows(it)) return@filter false
             (!config.excludeLowQuality || !it.lowQuality) && (!config.excludeFullDisc || !it.fullDisc) &&
                 (config.minResolution == 0 || it.resolution >= config.minResolution) &&
                 (config.maxSizeGb == 0 || it.episodeSize(seasonEpisodes) in 1..config.maxSizeGb.toLong() * 1024 * 1024 * 1024) &&
-                (config.maxBitrateMbps == 0 || it.estimatedAverageMbps(runtimeMinutes, seasonEpisodes)
-                    ?.let { mbps -> mbps <= config.maxBitrateMbps } != false) &&
                 (config.maxAgeDays == 0 || it.publishedAt > 0 && now - it.publishedAt <= config.maxAgeDays.toLong() * 86400000)
         }
         config.ranking.profile()?.let { profile ->

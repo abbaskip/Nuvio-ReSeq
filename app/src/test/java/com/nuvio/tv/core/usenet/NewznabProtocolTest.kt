@@ -65,6 +65,9 @@ class NewznabProtocolTest {
         assertEquals(setOf(release, unknown), NewznabProtocol.arrange(listOf(release, unknown), config,
             runtimeMinutes = 60).toSet())
         assertEquals(listOf(unknown), NewznabProtocol.arrange(listOf(release, unknown), config, runtimeMinutes = 30))
+        val included = config.copy(audioLanguageFilters = UsenetFilterRules(included = listOf("en")))
+        val english = release.copy(audioLanguages = setOf("en"))
+        assertTrue(NewznabProtocol.arrange(listOf(english), included, runtimeMinutes = 30).isEmpty())
         assertEquals(listOf(release), NewznabProtocol.arrange(listOf(release), config))
         assertEquals(listOf(release), NewznabProtocol.arrange(listOf(release), config.copy(maxBitrateMbps = 0),
             runtimeMinutes = 30))

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Direct Usenet uses these English defaults in locales without a translation. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="usenet_search_mode">Search mode</string>
+    <string name="usenet_search_auto">Automatic</string>
+    <string name="usenet_search_forced_query">Forced Query</string>
+    <string name="usenet_search_both">Both</string>
+    <string name="usenet_search_mode_hint">Automatic tries an ID first and falls back to the title. Forced Query searches by title. Both combines the two searches and shows each release once for this indexer.</string>
     <string name="usenet_sources_title">Built-in Usenet sources</string>
     <string name="usenet_settings_summary">Search Newznab indexers and stream through your NNTP providers.</string>
     <string name="usenet_drive_backup">Back up Direct Usenet</string>
@@ -23,6 +28,23 @@
     <string name="usenet_move_up">Move up</string>
     <string name="usenet_move_down">Move down</string>
     <string name="usenet_sort_results">Sort results</string>
+    <string name="usenet_audio_languages">Audio languages</string>
+    <string name="usenet_subtitle_languages">Subtitle languages</string>
+    <string name="usenet_languages_required">Required languages</string>
+    <string name="usenet_languages_required_hint">Keep releases matching any selected language.</string>
+    <string name="usenet_languages_excluded">Excluded languages</string>
+    <string name="usenet_languages_excluded_hint">Hide releases when all their languages are excluded.</string>
+    <string name="usenet_languages_included">Included languages</string>
+    <string name="usenet_languages_included_hint">Keep matches through language, quality, size and age filters. Password checks, duplicate handling and the result limit still apply.</string>
+    <string name="usenet_languages_preferred">Preferred languages</string>
+    <string name="usenet_languages_preferred_hint">Move matches higher. The first matching language in your preference order wins.</string>
+    <string name="usenet_language_order">Preference order</string>
+    <string name="usenet_language_sort_enabled">Sort by preferred languages</string>
+    <string name="usenet_language_position">Move %1$s to position</string>
+    <string name="usenet_language_dual">Dual Audio</string>
+    <string name="usenet_language_multi">Multi</string>
+    <string name="usenet_language_dubbed">Dubbed</string>
+    <string name="usenet_language_original">Original</string>
     <string name="usenet_sort_quality">Best resolution first</string>
     <string name="usenet_sort_largest">Largest first</string>
     <string name="usenet_sort_smallest">Smallest first</string>
@@ -84,7 +106,7 @@
     <string name="usenet_show_release_names_description">Show the release name of each result above its details. Hidden, its release group ends the details.</string>
     <string name="usenet_stream_formatter">Use Debrid formatting</string>
     <string name="usenet_stream_formatter_description">Show each result with the templates from Connected Services → Formatting, like Debrid sources, instead of its usual details.</string>
-    <string name="usenet_hide_duplicates_description">Show a release found by several indexers once, from the indexer with the highest priority.</string>
+    <string name="usenet_hide_duplicates_description">Show each release once. Prefer copies with matching languages, then the indexer with the highest priority.</string>
     <string name="usenet_provider_test">Test provider</string>
     <string name="usenet_provider_test_running">Connecting to the provider…</string>
     <string name="usenet_provider_test_success">Connected and signed in.</string>
@@ -218,4 +240,34 @@
     <string name="usenet_stats_first_byte">First byte</string>
     <string name="usenet_stats_sessions">Sessions</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d failed to open)</string>
+    <string name="usenet_filters">Filters</string>
+    <string name="usenet_filters_hint">Choose which releases to keep, hide or prefer.</string>
+    <string name="usenet_sort_priority">Sort priority</string>
+    <string name="usenet_sort_priority_hint">Choose what to compare first when ordering releases.</string>
+    <string name="usenet_filter_required">Required</string>
+    <string name="usenet_filter_required_hint">Keep releases matching any selected value.</string>
+    <string name="usenet_filter_excluded">Excluded</string>
+    <string name="usenet_filter_excluded_hint">Hide releases matching any selected value.</string>
+    <string name="usenet_filter_included">Included</string>
+    <string name="usenet_filter_included_hint">Keep matches through other category, size and age filters. Password checks, profile rules and the result limit still apply.</string>
+    <string name="usenet_filter_preferred">Preferred</string>
+    <string name="usenet_filter_preferred_hint">Choose the values to rank first, then set their preference order.</string>
+    <string name="usenet_filter_resolution">Resolution</string>
+    <string name="usenet_filter_quality">Quality</string>
+    <string name="usenet_filter_encode">Encode</string>
+    <string name="usenet_filter_visual">Visual tags</string>
+    <string name="usenet_filter_audio">Audio tags</string>
+    <string name="usenet_filter_channel">Audio channels</string>
+    <string name="usenet_filter_languages">Language</string>
+    <string name="usenet_filter_indexer">Indexer</string>
+    <string name="usenet_filter_size">Size</string>
+    <string name="usenet_filter_age">Age</string>
+    <string name="usenet_filter_source">Source</string>
+    <string name="usenet_filter_limits">Release limits</string>
+    <string name="usenet_filter_configured">%1$d/4 lists set</string>
+    <string name="usenet_sort_criteria">Select criteria</string>
+    <string name="usenet_sort_criteria_hint">The first criterion wins. Each next criterion breaks ties. Choose preferred values in Filters to add a category here.</string>
+    <string name="usenet_sort_ties">Sort remaining ties</string>
+    <string name="usenet_sort_oldest">Oldest first</string>
+    <string name="usenet_filter_category">Category</string>
 </resources>

@@ -4,9 +4,12 @@ import com.nuvio.tv.core.streams.*
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import com.nuvio.tv.core.streams.SourceStreamTemplates
+import com.nuvio.tv.core.usenet.UsenetCriterion
+import com.nuvio.tv.core.usenet.UsenetFilterRules
 import com.nuvio.tv.core.usenet.ProviderTestResult
 import com.nuvio.tv.core.usenet.UsenetIndexer
 import com.nuvio.tv.core.usenet.UsenetProvider
+import com.nuvio.tv.core.usenet.UsenetSearchMode
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -80,11 +83,13 @@ class UsenetSourcesConfigServerTest {
         val edited = setup.configuration.providers.single()
         assertEquals(provider.copy(name = "Renamed", connections = 30, priority = 2), edited)
 
-        assertEquals(200, call("/api/indexers", """{"id":"i1","name":"Indexer","apiUrl":"https://indexer.example/api","apiKey":" ","priority":3}""").first)
-        assertEquals(indexer.copy(priority = 3), setup.configuration.indexers.single())
+        assertEquals(200, call("/api/indexers", """{"id":"i1","name":"Indexer","apiUrl":"https://indexer.example/api","apiKey":" ","priority":3,"searchMode":"BOTH"}""").first)
+        assertEquals(indexer.copy(priority = 3, searchMode = UsenetSearchMode.BOTH), setup.configuration.indexers.single())
+        assertTrue(call("/api/sources").second.contains(""""searchMode":"BOTH""""))
 
         call("/api/indexers", """{"id":"i1","name":"Indexer","apiUrl":"https://indexer.example/api","apiKey":"new-key"}""")
         assertEquals("new-key", setup.configuration.indexers.single().apiKey)
+        assertEquals(UsenetSearchMode.BOTH, setup.configuration.indexers.single().searchMode)
         assertEquals(listOf("Renamed", "Indexer", "Indexer"), setup.saved)
     }
 
@@ -247,6 +252,24 @@ class UsenetSourcesConfigServerTest {
         assertEquals(settings, setup.configuration.ranking)
         assertEquals(original.providers, setup.configuration.providers)
         assertEquals(original.indexers, setup.configuration.indexers)
+    }
+
+    @Test fun `phone preview and save apply the same category filters and priority order`() {
+        val before = setup.configuration
+        val edit = PhoneFilterSettings(mapOf(UsenetCriterion.RESOLUTION to UsenetFilterRules(
+            required = listOf("720p", "1080p"), preferred = listOf("720p"))),
+            listOf(UsenetCriterion.RESOLUTION, UsenetCriterion.SIZE), smallestFirst = false, oldestFirst = false)
+        val preview = RankingPreviewRequest(StreamRankingSettings(), listOf(RankingPreviewSample("Film.2160p"),
+            RankingPreviewSample("Film.1080p", 2.0), RankingPreviewSample("Film.720p", 1.0)), filters = edit)
+        val (status, body) = call("/api/ranking/preview", Json.encodeToString(preview))
+        assertEquals(200, status)
+        assertEquals(listOf("Film.720p", "Film.1080p"), Json.decodeFromString<RankingPreview>(body).results.map { it.title })
+        assertEquals(before, setup.configuration)
+        assertEquals(200, call("/api/ranking", Json.encodeToString(PhoneFilterEdit(edit))).first)
+        assertEquals(edit.applyTo(before), setup.configuration)
+        val reloaded = Json.decodeFromString<PhoneRanking>(call("/api/ranking").second)
+        assertEquals(edit.priority, reloaded.filters?.priority)
+        assertEquals(edit.categories[UsenetCriterion.RESOLUTION], reloaded.filters?.categories?.get(UsenetCriterion.RESOLUTION))
     }
 
     @Test fun `bad profile regex version and oversized preview are rejected without saving`() {

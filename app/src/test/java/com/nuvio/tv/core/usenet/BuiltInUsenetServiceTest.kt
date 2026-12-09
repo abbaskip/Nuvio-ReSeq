@@ -149,6 +149,24 @@ class BuiltInUsenetServiceTest {
     private fun showSeasons(vararg episodes: Pair<Int, Int>) = TmdbDetailsResponse(id = 42,
         seasons = episodes.map { (season, count) -> com.nuvio.tv.data.remote.api.TmdbSeasonSummary(season, count) })
 
+    @Test fun `original language filters use one shared lookup even for an ID search`() = runTest {
+        val indexer = UsenetIndexer(id = "one", name = "One", apiUrl = "https://one.test/api")
+        val config = UsenetSourceConfiguration(enabled = true, providers = listOf(provider), indexers = listOf(indexer),
+            audioLanguageFilters = UsenetFilterRules(required = listOf("original")))
+        val client = mockk<NewznabClient>()
+        coEvery { client.capabilities(indexer) } returns NewznabCapabilities()
+        coEvery { client.search(indexer, any(), any()) } returns listOf(
+            release(indexer, "Movie.2020.French"), release(indexer, "Movie.2020.English"))
+        val tmdb = mockk<TmdbService>()
+        val api = mockk<TmdbApi>()
+        coEvery { tmdb.ensureTmdbId("tt1", "movie") } returns "10"
+        coEvery { api.getMovieNames(10, any()) } returns Response.success(TmdbMovieNamesResponse(title = "Movie", originalLanguage = "fr"))
+        val found = BuiltInUsenetService(client, tmdb, api).search(config, "movie", "tt1", null, null)
+            .toList().mapNotNull { it.group }.last().streams
+        assertEquals(listOf("Movie.2020.French"), found.map { it.title })
+        coVerify(exactly = 1) { api.getMovieNames(10, any()) }
+    }
+
     @Test fun `every indexer is searched by default and repeated releases are kept unless hidden`() = runTest {
         val first = UsenetIndexer(id = "a", name = "A", apiUrl = "https://a.test/api", priority = 1)
         val backup = UsenetIndexer(id = "c", name = "C", apiUrl = "https://c.test/api", priority = 2)
@@ -583,6 +601,67 @@ class BuiltInUsenetServiceTest {
         coEvery { client.search(indexer, match { it.imdbId == null }, any()) } returns emptyList()
         assertTrue(service.search(config, "movie", "tt1", null, null).toList().none { it.group != null })
         coVerify(exactly = 2) { client.search(indexer, match { it.imdbId == null }, any()) }
+    }
+
+    @Test fun `search modes select the supported requests and merge repeats before the limit`() = runTest {
+        val client = mockk<NewznabClient>()
+        val tmdb = mockk<TmdbService>()
+        val api = mockk<TmdbApi>()
+        coEvery { tmdb.ensureTmdbId("tt1", "movie") } returns "10"
+        coEvery { api.getMovieNames(10, any()) } returns Response.success(TmdbMovieNamesResponse(title = "Movie"))
+        val service = BuiltInUsenetService(client, tmdb, api)
+        val indexer = UsenetIndexer(name = "Index", apiUrl = "https://index.test/api")
+        val idHit = release(indexer, "Movie.2020.2160p")
+        val textHit = release(indexer, "Movie.2020.1080p")
+        val requested = mutableListOf<UsenetSearchRequest>()
+        var caps = NewznabCapabilities(movieParams = setOf("imdbid", "q"))
+        coEvery { client.capabilities(any()) } answers { caps }
+        coEvery { client.search(any(), capture(requested), any()) } answers {
+            val search = secondArg<UsenetSearchRequest>()
+            if (search.imdbId != null) listOf(idHit)
+            else {
+                assertNull(search.tmdbId)
+                assertNull(search.tvdbId)
+                assertEquals("Movie", search.title)
+                listOf(release(indexer, "Movie 2020 2160p"), textHit)
+            }
+        }
+        suspend fun search(mode: UsenetSearchMode): List<String?> {
+            requested.clear()
+            val config = UsenetSourceConfiguration(enabled = true, providers = listOf(provider),
+                indexers = listOf(indexer.copy(searchMode = mode)), maxResults = 2)
+            val group = service.search(config, "movie", "tt1", null, null).toList().mapNotNull { it.group }.single()
+            return group.streams.map { it.title }
+        }
+        assertEquals(listOf(idHit.title), search(UsenetSearchMode.AUTO))
+        assertEquals(listOf("tt1"), requested.map { it.imdbId })
+        assertEquals(listOf("Movie 2020 2160p", textHit.title), search(UsenetSearchMode.FORCED_QUERY))
+        assertEquals(listOf("Movie"), requested.map { it.title })
+        assertEquals(listOf(idHit.title, textHit.title), search(UsenetSearchMode.BOTH))
+        assertEquals(listOf("tt1", null), requested.map { it.imdbId })
+
+        caps = NewznabCapabilities(movieParams = setOf("q"))
+        assertEquals(listOf("Movie 2020 2160p", textHit.title), search(UsenetSearchMode.BOTH))
+        assertEquals(listOf("Movie"), requested.map { it.title })
+    }
+
+    @Test fun `both keeps matches when the other search fails`() = runTest {
+        val indexer = UsenetIndexer(name = "Index", apiUrl = "https://index.test/api", searchMode = UsenetSearchMode.BOTH)
+        val config = UsenetSourceConfiguration(enabled = true, providers = listOf(provider), indexers = listOf(indexer))
+        val client = mockk<NewznabClient>()
+        val tmdb = mockk<TmdbService>()
+        val api = mockk<TmdbApi>()
+        coEvery { client.capabilities(indexer) } returns NewznabCapabilities()
+        coEvery { tmdb.ensureTmdbId("tt1", "movie") } returns "10"
+        coEvery { api.getMovieNames(10, any()) } returns Response.success(TmdbMovieNamesResponse(title = "Movie"))
+        val service = BuiltInUsenetService(client, tmdb, api)
+        suspend fun result() = service.search(config, "movie", "tt1", null, null).toList().single().group!!.streams.single().title
+        coEvery { client.search(indexer, match { it.imdbId != null }, any()) } returns listOf(release(indexer, "Movie.2020.ID.Match"))
+        coEvery { client.search(indexer, match { it.imdbId == null }, any()) } throws IndexerCooldownException(100)
+        assertEquals("Movie.2020.ID.Match", result())
+        coEvery { client.search(indexer, match { it.imdbId != null }, any()) } throws IllegalStateException("ID search unavailable")
+        coEvery { client.search(indexer, match { it.imdbId == null }, any()) } returns listOf(release(indexer, "Movie.2020.Title.Match"))
+        assertEquals("Movie.2020.Title.Match", result())
     }
 
     @Test fun `the original title is searched when the id and the title find nothing`() = runTest {

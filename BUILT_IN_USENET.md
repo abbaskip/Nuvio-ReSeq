@@ -66,8 +66,8 @@ priority.
 - **Indexers are all searched by default**, and their results merged. Their
   priority only matters through two options, both off by default:
   - **Hide repeated releases** shows a release found by several indexers once:
-    the copy from the highest priority (then list order) that passes the
-    filters. Names are compared ignoring case and punctuation.
+    among copies that pass the filters, preferred languages come first, then
+    indexer priority and list order. Names are compared ignoring case and punctuation.
   - **Search lower priorities only as fallback** searches equal priorities
     together and queries lower ones only when the higher ones produced no
     result that passes the filters (including when they failed). This saves
@@ -166,11 +166,18 @@ because each step reaches the 250 MB mark and the ladder climbs further. This
 counts against a block account; the result shows how much. A provider that lacks the
 test articles cannot be measured, and the run says so.
 
-Searches use advertised movie/TV capabilities, preferring IMDb, then TVDB (TV
+Each indexer has a **Search mode** in the TV editor and phone setup.
+**Automatic** (the default) uses an ID when possible and tries the title if
+the ID returns no matches. **Forced Query** always searches by title.
+**Both** combines ID and title matches in the same Built-in Usenet group,
+even when the ID search succeeds. If the indexer has no supported ID, Both
+uses the same title search as Forced Query. Repeated releases from that indexer
+are shown once, before the result limit. **Hide repeated releases** also merges
+copies across indexers.
+
+ID searches use advertised movie/TV capabilities, preferring IMDb, then TVDB (TV
 only, looked up through TMDB) and TMDB IDs.
-Title searches are used when the indexer does not support an available ID, and
-when an ID search finds nothing (some indexers have thin ID coverage); this
-costs one more API hit only in that case. They require TMDB metadata. Titles
+Title searches require TMDB metadata. Titles
 are queried and compared the way release names spell them: without accents
 (umlauts match both `Koenig` and `Konig`), without apostrophes, and with `&`
 equal to `and`. A movie's release year may differ from TMDB's by one year,
@@ -217,6 +224,33 @@ after 5 seconds and fills in from there. **Show results as each indexer answers*
 (off by default, under Search results) updates the list as each indexer finishes
 instead. Each result is named after its resolution and indexer, such as
 `Usenet • 4K • geek`. Sort by resolution, size, age or indexer priority. Native Balanced, Best Quality, Smaller Files and 1080p / SDR profiles add quality tiers, release-group scores and conditional rules. Choose a preset and an optional preferred language on the TV, or edit and preview a custom profile from the phone setup page. Sorting applies only to this built-in Usenet group; addon-supplied NZBs and other sources keep their existing order. See [Native sorting profiles](docs/USENET_SORTING.md).
+
+Open **Search results → Filters** to set rules for resolution, quality, encode, visual tags,
+audio tags, audio channels, audio language, subtitle language or indexer. Each category has four lists.
+
+- **Required** keeps releases matching any selected value.
+- **Excluded** hides a release with any selected tag. For audio and subtitle languages, every
+  reported language for that track type must be excluded. An English and Dutch release stays
+  eligible when you exclude only English.
+- **Included** keeps a match through the other category rules and the size, age and quality
+  limits. Password checks, custom profile rules, duplicate handling and the result limit still apply.
+- **Preferred** sets the order of values within one category. For example, put Dutch above English.
+
+Open **Sort priority** to choose which category wins first. If audio language is first and
+resolution second, a Dutch 720p release can beat an English 2160p release. Put resolution
+first to reverse that choice. Size, age and indexer priority can also break ties. Within each
+playback availability group, your chosen sort or profile resolves the remaining ties.
+
+The TV remote can move an item directly to a position. **Edit sorting from phone** offers the
+same lists, reorder buttons and a preview for sample release titles. Phone changes take effect
+when you save. Existing language choices and the previous sort carry over.
+
+Audio and subtitle languages are read separately from Newznab metadata. Release
+names can also supply audio language hints and tags such as **Dual Audio**, **Multi**
+and **Dubbed**. A multi-subtitle label applies to subtitles. **Original** matches a
+language that agrees with the title’s original language from TMDB. **Unknown** matches
+when Nuvio has no language or tag for that track type.
+
 Filters cover minimum resolution, maximum size, maximum age, CAM/screener
 releases, full Blu-ray/DVD discs (off by default: a Blu-ray disc plays from its feature clip; remuxes always show) and result count. Passworded NZBs are always excluded. Unknown sizes
 or dates are excluded when their corresponding maximum filter is enabled.

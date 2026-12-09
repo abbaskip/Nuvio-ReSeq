@@ -4,6 +4,7 @@ import com.nuvio.tv.core.streams.StreamRankingCandidate
 import com.nuvio.tv.core.streams.StreamRankingEngine
 import com.nuvio.tv.core.streams.StreamRankingEngines
 import com.nuvio.tv.core.streams.StreamRankingFacts
+import com.nuvio.tv.core.streams.StreamRankingResult
 import com.nuvio.tv.core.streams.StreamRankingField
 import java.io.StringReader
 import java.text.Normalizer
@@ -41,7 +42,8 @@ data class UsenetSearchRequest(
     val episodeFacts: UsenetEpisodeFacts? = null,
     val season: Int? = null,
     val episode: Int? = null,
-    val series: Boolean = false
+    val series: Boolean = false,
+    val originalLanguage: String? = null
 )
 
 /**
@@ -70,11 +72,17 @@ data class UsenetRelease(
     val indexerId: String = "",
     val indexerName: String = "",
     val passworded: Boolean = false,
-    val releaseGuid: String? = null
+    val releaseGuid: String? = null,
+    val audioLanguages: Set<String> = emptySet(),
+    val subtitleLanguages: Set<String> = emptySet(),
+    val originalLanguage: String? = null
 ) {
+    internal val audioTags by lazy { NewznabLanguages.releaseTags(this, subtitles = false) }
+    internal val subtitleTags by lazy { NewznabLanguages.releaseTags(this, subtitles = true) }
     // Read from the title once: filtering and sorting read these thousands of times per search.
     val resolution: Int = RESOLUTION.find(title)?.groupValues?.get(1)?.toInt()
         ?: if (FOUR_K.containsMatchIn(title)) 2160 else 0
+    internal val filterTags by lazy(LazyThreadSafetyMode.PUBLICATION) { UsenetReleaseLabels.filterTags(this) }
     val rankingFacts: StreamRankingFacts by lazy(LazyThreadSafetyMode.PUBLICATION) { StreamRankingFacts.parse(title) }
     /** Its result's text, read once: the list is rebuilt as each indexer answers. */
     internal val labels: UsenetReleaseLabels by lazy(LazyThreadSafetyMode.PUBLICATION) { UsenetReleaseLabels.parse(title) }
@@ -107,7 +115,7 @@ data class UsenetRelease(
     }
 
     private companion object {
-        val RESOLUTION = Regex("(?i)(?<!\\d)(2160|1080|720|480|360)p?(?!\\d)")
+        val RESOLUTION = Regex("(?i)(?<!\\d)(2160|1440|1080|720|576|480|360|240|144)p?(?!\\d)")
         val FOUR_K = Regex("(?i)\\b4k\\b")
         val LOW_QUALITY = Regex("(?i)(?:^|[ ._-])(?:cam|hdcam|telesync|telecine|hdts|ts|tc|scr|dvdscr)(?:$|[ ._-])")
         val FULL_DISC = Regex("(?i)(?:^|[ ._(\\[-])(?:complete[ ._-]+(?:uhd[ ._-]+)?(?:blu-?ray|bd|dvd|mpeg)|bd(?:25|50|66|100)|bdmv|dvd[59]|iso)(?:$|[ ._)\\]-])")
@@ -170,7 +178,8 @@ object NewznabProtocol {
             if ("season" in params) builder.setQueryParameter("season", request.season.toString())
             if ("ep" in params && !wholeSeason) builder.setQueryParameter("ep", request.episode.toString())
         }
-        return builder.setQueryParameter("cat", if (request.series) "5000" else "2000")
+        return builder.setQueryParameter("extended", "1")
+            .setQueryParameter("cat", if (request.series) "5000" else "2000")
             .setQueryParameter("limit", caps.limit.coerceIn(1, 100).toString())
             .setQueryParameter("offset", offset.toString()).build()
     }
@@ -203,10 +212,9 @@ object NewznabProtocol {
             val item = items.item(i) as Element
             fun text(tag: String) = item.getElementsByTagName(tag).item(0)?.textContent?.trim().orEmpty()
             val attrs = item.getElementsByTagNameNS("*", "attr")
-            val attributes = (0 until attrs.length).associate { j ->
-                val attr = attrs.item(j) as Element
-                attr.getAttribute("name").lowercase() to attr.getAttribute("value")
-            }
+            val attributes = (0 until attrs.length).map { attrs.item(it) as Element }.groupBy(
+                { it.getAttribute("name").lowercase(Locale.ROOT) }, { it.getAttribute("value") }
+            )
             val enclosures = item.getElementsByTagName("enclosure")
             val enclosure = (0 until enclosures.length).map { enclosures.item(it) as Element }
                 .firstOrNull { it.getAttribute("type").contains("nzb", ignoreCase = true) }
@@ -214,7 +222,7 @@ object NewznabProtocol {
                 ?: text("link").takeIf { it.isNotBlank() && enclosures.length == 0 } ?: return@mapNotNull null
             val url = indexer.endpoint.toHttpUrl().resolve(download) ?: return@mapNotNull null
             val title = text("title").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            val published = listOfNotNull(attributes["usenetdate"], text("pubDate")).firstNotNullOfOrNull { date ->
+            val published = listOfNotNull(attributes["usenetdate"]?.lastOrNull(), text("pubDate")).firstNotNullOfOrNull { date ->
                 runCatching { ZonedDateTime.parse(date, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() }.getOrNull()
                     ?: runCatching { Instant.parse(date).toEpochMilli() }.getOrNull()
                     ?: date.toLongOrNull()?.takeIf { it > 0 && it < Long.MAX_VALUE / 1000 }?.let {
@@ -222,9 +230,12 @@ object NewznabProtocol {
                     }
             } ?: 0
             UsenetRelease(title, url.toString(),
-                (attributes["size"]?.toLongOrNull() ?: enclosure?.getAttribute("length")?.toLongOrNull() ?: 0).coerceAtLeast(0),
-                published, indexer.id, indexer.name, attributes["password"]?.lowercase() in setOf("1", "2", "true", "yes"),
-                text("guid").takeIf { it.matches(Regex("[a-fA-F0-9]{16,64}|[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}")) })
+                (attributes["size"]?.lastOrNull()?.toLongOrNull() ?: enclosure?.getAttribute("length")?.toLongOrNull() ?: 0).coerceAtLeast(0),
+                published, indexer.id, indexer.name,
+                passworded = attributes["password"]?.lastOrNull()?.lowercase() in setOf("1", "2", "true", "yes"),
+                releaseGuid = text("guid").takeIf { it.matches(Regex("[a-fA-F0-9]{16,64}|[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}")) },
+                audioLanguages = NewznabLanguages.parse(attributes["language"].orEmpty()),
+                subtitleLanguages = NewznabLanguages.parse(attributes["subs"].orEmpty()))
         }
         val response = root.getElementsByTagNameNS("*", "response").item(0) as? Element
         return NewznabPage(results, response?.getAttribute("total")?.toIntOrNull(), items.length)
@@ -666,20 +677,23 @@ object NewznabProtocol {
         'ł' to "l", 'þ' to "th", 'ı' to "i")
 
     /**
-     * Keeps one copy of a release found by several indexers: the one from the highest
-     * indexer priority (then list order) that passes the filters. Names are compared
+     * Keeps one copy that passes the filters, preferring language matches, then
+     * indexer priority and list order. Names are compared
      * ignoring case and punctuation, since indexers write separators differently.
      */
     fun withoutDuplicates(releases: List<UsenetRelease>, config: UsenetSourceConfiguration,
         now: Long = System.currentTimeMillis(), seasonEpisodes: Map<Int, Int>? = null,
         series: Boolean = false, runtimeMinutes: Int? = null): List<UsenetRelease> {
         val order = config.indexers.mapIndexed { i, indexer -> indexer.id to i }.toMap()
+        val byIndexer = compareBy<UsenetRelease> { order[it.indexerId] ?: Int.MAX_VALUE }
+        val copyOrder = UsenetResultOrder(config, seasonEpisodes).comparator?.then(byIndexer) ?: byIndexer
         fun name(release: UsenetRelease) =
             release.title.lowercase(Locale.ROOT).replace(NON_WORD, " ").trim()
         return releases.groupBy(::name).values.map { copies ->
+            if (copies.size == 1) return@map copies.first()
             // A preferred copy hidden by a filter (no size, passworded) must not hide the others.
             copies.filter { arrange(listOf(it), config, now, seasonEpisodes, series, runtimeMinutes).isNotEmpty() }.ifEmpty { copies }
-                .minBy { order[it.indexerId] ?: Int.MAX_VALUE }
+                .minWith(copyOrder)
         }
     }
 
@@ -691,11 +705,15 @@ object NewznabProtocol {
     fun arrange(releases: List<UsenetRelease>, config: UsenetSourceConfiguration,
         now: Long = System.currentTimeMillis(), seasonEpisodes: Map<Int, Int>? = null, series: Boolean = false,
         runtimeMinutes: Int? = null,
+        onScored: ((StreamRankingResult<UsenetRelease>) -> Unit)? = null,
         rank: (UsenetRelease) -> Int = { 0 }): List<UsenetRelease> {
         // Indexers of equal priority tie, so their results mix; list order only picks the copy kept by [withoutDuplicates].
         val priority = config.indexers.associate { it.id to it.priority }
         val filtered = releases.filter {
-            !it.passworded && (!config.excludeLowQuality || !it.lowQuality) && (!config.excludeFullDisc || !it.fullDisc) &&
+            if (it.passworded) return@filter false
+            if (preferences.includes(it)) return@filter true
+            if (!preferences.allows(it)) return@filter false
+            (!config.excludeLowQuality || !it.lowQuality) && (!config.excludeFullDisc || !it.fullDisc) &&
                 (config.minResolution == 0 || it.resolution >= config.minResolution) &&
                 (config.maxSizeGb == 0 || it.episodeSize(seasonEpisodes) in 1..config.maxSizeGb.toLong() * 1024 * 1024 * 1024) &&
                 (config.maxBitrateMbps == 0 || it.estimatedAverageMbps(runtimeMinutes, seasonEpisodes)
@@ -710,13 +728,16 @@ object NewznabProtocol {
                 val perEpisodeKnown = release.packSeasons.isEmpty() ||
                     release.packSeasons.all { (seasonEpisodes?.get(it) ?: 0) > 0 }
                 StreamRankingCandidate(release, release.rankingFacts.copy(
-                    knownLanguages = if (useLanguages) release.rankingFacts.languages else null,
+                    knownLanguages = if (useLanguages) release.audioLanguages.ifEmpty { release.rankingFacts.languages } else null,
                     sizeBytes = release.episodeSize(seasonEpisodes).takeIf { it > 0 && perEpisodeKnown },
                     publishedAt = release.publishedAt.takeIf { it > 0 }, indexer = release.indexerName,
                     mediaType = if (series) "series" else "movie"), release.nzbUrl,
                     reliability = rank(release), indexerOrder = priority[release.indexerId] ?: Int.MAX_VALUE)
             }
-            return StreamRankingEngines.get(profile).rank(candidates, now).take(config.resultLimit).map { it.candidate.value }
+            return StreamRankingEngines.get(profile).rank(candidates, now, preferences.comparator).take(config.resultLimit).map {
+                onScored?.invoke(it)
+                it.candidate.value
+            }
         }
         fun shownSize(release: UsenetRelease) = StreamRankingEngine.sizeAsShown(release.episodeSize(seasonEpisodes))
         val primary = when (config.sort) {
@@ -729,7 +750,7 @@ object NewznabProtocol {
             UsenetSort.NEWEST -> compareByDescending<UsenetRelease> { it.publishedAt }
             UsenetSort.INDEXER -> compareBy<UsenetRelease> { priority[it.indexerId] ?: Int.MAX_VALUE }
         }
-        return filtered.sortedWith(compareBy(rank).then(primary).thenBy { priority[it.indexerId] ?: Int.MAX_VALUE }
+        return filtered.sortedWith(compareBy(rank).then(preferences.comparator?.then(primary) ?: primary).thenBy { priority[it.indexerId] ?: Int.MAX_VALUE }
             .thenByDescending { it.resolution }.thenByDescending { it.episodeSize(seasonEpisodes) }.thenBy { it.title }.thenBy { it.nzbUrl })
             .distinctBy { it.nzbUrl }.take(config.resultLimit)
     }

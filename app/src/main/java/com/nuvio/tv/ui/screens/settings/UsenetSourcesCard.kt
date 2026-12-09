@@ -181,36 +181,15 @@ internal fun UsenetSourcesCard(
             }
         }
         UsenetSettingsSection(UsenetSettingsSection.SEARCH, expanded, onToggleSection) {
-            SettingsActionRow(title = stringResource(R.string.usenet_ranking_title),
-                subtitle = if (touch) null else stringResource(configuration.ranking.preset.descriptionRes),
-                value = rankingOptions.first { it.value == configuration.ranking.preset }.title, onClick = { picker = "ranking" })
-            if (configuration.ranking.preset !in listOf(StreamRankingPreset.ORIGINAL, StreamRankingPreset.CUSTOM)) {
-                SettingsActionRow(title = stringResource(R.string.usenet_ranking_language),
-                    subtitle = if (touch) null else stringResource(R.string.usenet_ranking_language_hint),
-                    value = languageOptions.firstOrNull { it.value == configuration.ranking.preferredLanguage }?.title,
-                    onClick = { picker = "rankingLanguage" })
-            }
+            SettingsActionRow(title = stringResource(R.string.usenet_filters),
+                subtitle = stringResource(R.string.usenet_filters_hint), onClick = { picker = "filters" })
+            SettingsActionRow(title = stringResource(R.string.usenet_sort_priority),
+                subtitle = stringResource(R.string.usenet_sort_priority_hint), onClick = { picker = "priority" })
             if (editLocalRanking != null) SettingsActionRow(title = stringResource(R.string.usenet_ranking_edit),
                 subtitle = stringResource(R.string.usenet_ranking_edit_summary), onClick = editLocalRanking)
             else if (setUpFromPhone != null) SettingsActionRow(title = stringResource(R.string.usenet_ranking_phone),
                 subtitle = stringResource(R.string.usenet_ranking_phone_desc),
                 onClick = { phoneEntry = rankingPhoneRow; setUpFromPhone(UsenetSourcesConfigServer.OPEN_RANKING) }, modifier = Modifier.focusRequester(rankingPhoneRow))
-            if (configuration.ranking.preset == StreamRankingPreset.ORIGINAL) {
-                SettingsActionRow(title = stringResource(R.string.usenet_sort_results), subtitle = null,
-                    value = sortOptions.first { it.value == configuration.sort }.title, onClick = { picker = "sort" })
-            }
-            SettingsActionRow(title = stringResource(R.string.usenet_min_resolution), subtitle = null,
-                value = if (configuration.minResolution == 0) unlimited else "${configuration.minResolution}p",
-                onClick = { picker = "resolution" })
-            SettingsActionRow(title = stringResource(R.string.usenet_max_size), subtitle = null,
-                value = if (configuration.maxSizeGb == 0) unlimited else "${configuration.maxSizeGb} GB", onClick = { picker = "size" })
-            SettingsActionRow(title = stringResource(R.string.usenet_max_bitrate),
-                subtitle = stringResource(R.string.usenet_max_bitrate_hint),
-                value = if (configuration.maxBitrateMbps == 0) unlimited else
-                    stringResource(R.string.usenet_mbps_value, configuration.maxBitrateMbps),
-                onClick = { picker = "bitrate" })
-            SettingsActionRow(title = stringResource(R.string.usenet_max_age), subtitle = null,
-                value = if (configuration.maxAgeDays == 0) unlimited else "${configuration.maxAgeDays}d", onClick = { picker = "age" })
             SettingsActionRow(title = stringResource(R.string.usenet_result_limit),
                 subtitle = stringResource(R.string.usenet_result_limit_description),
                 value = if (configuration.maxResults == UsenetSourceConfiguration.UNLIMITED_RESULTS) unlimited
@@ -220,12 +199,6 @@ internal fun UsenetSourcesCard(
                 value = if (configuration.indexerResultsLimit == UsenetSourceConfiguration.AUTO_INDEXER_RESULTS)
                     stringResource(R.string.usenet_indexer_results_auto, configuration.indexerResults)
                     else configuration.indexerResultsLimit.toString(), onClick = { picker = "indexerResults" })
-            SettingsToggleRow(title = stringResource(R.string.usenet_exclude_low_quality), subtitle = null,
-                checked = configuration.excludeLowQuality,
-                onToggle = { update(configuration.copy(excludeLowQuality = !configuration.excludeLowQuality)) })
-            SettingsToggleRow(title = stringResource(R.string.usenet_exclude_full_disc),
-                subtitle = stringResource(R.string.usenet_exclude_full_disc_description), checked = configuration.excludeFullDisc,
-                onToggle = { update(configuration.copy(excludeFullDisc = !configuration.excludeFullDisc)) })
             SettingsToggleRow(title = stringResource(R.string.usenet_progressive_results),
                 subtitle = stringResource(R.string.usenet_progressive_results_description), checked = configuration.progressiveResults,
                 onToggle = { update(configuration.copy(progressiveResults = !configuration.progressiveResults)) })
@@ -250,16 +223,15 @@ internal fun UsenetSourcesCard(
         "rankingLanguage" -> SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_ranking_language), options = languageOptions,
             subtitle = if (touch) stringResource(R.string.usenet_ranking_language_hint) else null,
             selectedValue = configuration.ranking.preferredLanguage,
-            onOptionSelected = { update(configuration.copy(ranking = configuration.ranking.copy(preferredLanguage = it))); picker = null },
-            onDismiss = { picker = null })
-        "ranking" -> SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_ranking_title),
-            options = if (touch) rankingOptions.map { it.copy(description = stringResource(it.value.descriptionRes)) } else rankingOptions,
+            onOptionSelected = { update(configuration.copy(ranking = configuration.ranking.copy(preferredLanguage = it))); picker = "priority" },
+            onDismiss = { picker = "priority" })
+        "ranking" -> SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_ranking_title), options = if (touch) rankingOptions.map { it.copy(description = stringResource(it.value.descriptionRes)) } else rankingOptions,
             selectedValue = configuration.ranking.preset,
-            onOptionSelected = { update(configuration.copy(ranking = configuration.ranking.copy(preset = it))); picker = null },
-            onDismiss = { picker = null })
+            onOptionSelected = { update(configuration.copy(ranking = configuration.ranking.copy(preset = it))); picker = "priority" },
+            onDismiss = { picker = "priority" })
         "sort" -> SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_sort_results), options = sortOptions,
-            selectedValue = configuration.sort, onOptionSelected = { update(configuration.copy(sort = it)); picker = null },
-            onDismiss = { picker = null })
+            selectedValue = configuration.sort, onOptionSelected = { update(configuration.copy(sort = it)); picker = "priority" },
+            onDismiss = { picker = "priority" })
         "indexerResults" -> {
             val auto = stringResource(R.string.usenet_indexer_results_auto,
                 configuration.copy(indexerResultsLimit = UsenetSourceConfiguration.AUTO_INDEXER_RESULTS).indexerResults)
@@ -269,6 +241,40 @@ internal fun UsenetSourcesCard(
                 selectedValue = configuration.indexerResultsLimit,
                 onOptionSelected = { update(configuration.copy(indexerResultsLimit = it)); picker = null },
                 onDismiss = { picker = null })
+        }
+        "filters" -> UsenetFiltersDialog(configuration, update, onDismiss = { picker = null }) {
+            SettingsActionRow(title = stringResource(R.string.usenet_min_resolution), subtitle = null,
+                value = if (configuration.minResolution == 0) unlimited else "${configuration.minResolution}p",
+                onClick = { picker = "resolution" })
+            SettingsActionRow(title = stringResource(R.string.usenet_max_size), subtitle = null,
+                value = if (configuration.maxSizeGb == 0) unlimited else "${configuration.maxSizeGb} GB", onClick = { picker = "size" })
+            SettingsActionRow(title = stringResource(R.string.usenet_max_bitrate),
+                subtitle = stringResource(R.string.usenet_max_bitrate_hint),
+                value = if (configuration.maxBitrateMbps == 0) unlimited else
+                    stringResource(R.string.usenet_mbps_value, configuration.maxBitrateMbps),
+                onClick = { picker = "bitrate" })
+            SettingsActionRow(title = stringResource(R.string.usenet_max_age), subtitle = null,
+                value = if (configuration.maxAgeDays == 0) unlimited else "${configuration.maxAgeDays}d", onClick = { picker = "age" })
+            SettingsToggleRow(title = stringResource(R.string.usenet_exclude_low_quality), subtitle = null,
+                checked = configuration.excludeLowQuality,
+                onToggle = { update(configuration.copy(excludeLowQuality = !configuration.excludeLowQuality)) })
+            SettingsToggleRow(title = stringResource(R.string.usenet_exclude_full_disc),
+                subtitle = stringResource(R.string.usenet_exclude_full_disc_description), checked = configuration.excludeFullDisc,
+                onToggle = { update(configuration.copy(excludeFullDisc = !configuration.excludeFullDisc)) })
+        }
+        "priority" -> UsenetSortPriorityDialog(configuration, update, onDismiss = { picker = null }) {
+            SettingsActionRow(title = stringResource(R.string.usenet_ranking_title), subtitle = stringResource(rankingDescription),
+                value = rankingOptions.first { it.value == configuration.ranking.preset }.title, onClick = { picker = "ranking" })
+            if (configuration.ranking.preset !in listOf(StreamRankingPreset.ORIGINAL, StreamRankingPreset.CUSTOM)) {
+                SettingsActionRow(title = stringResource(R.string.usenet_ranking_language),
+                    subtitle = stringResource(R.string.usenet_ranking_language_hint),
+                    value = languageOptions.firstOrNull { it.value == configuration.ranking.preferredLanguage }?.title,
+                    onClick = { picker = "rankingLanguage" })
+            }
+            if (configuration.ranking.preset == StreamRankingPreset.ORIGINAL) {
+                SettingsActionRow(title = stringResource(R.string.usenet_sort_results), subtitle = null,
+                    value = sortOptions.first { it.value == configuration.sort }.title, onClick = { picker = "sort" })
+            }
         }
         "resolution", "size", "bitrate", "age", "limit" -> {
             val key = picker
@@ -309,8 +315,8 @@ internal fun UsenetSourcesCard(
                         "bitrate" -> configuration.copy(maxBitrateMbps = it)
                         "age" -> configuration.copy(maxAgeDays = it)
                         else -> configuration.copy(maxResults = it)
-                    }); picker = null
-                }, onDismiss = { picker = null })
+                    }); picker = if (key == "limit") null else "filters"
+                }, onDismiss = { picker = if (key == "limit") null else "filters" })
         }
         "provider", "indexer" -> {
             val isProvider = picker == "provider"
@@ -540,13 +546,20 @@ private fun IndexerEditor(item: UsenetIndexer, isNew: Boolean, test: suspend (Us
     var key by remember { mutableStateOf(item.apiKey) }
     var fetchLimit by remember { mutableStateOf(item.fetchResultsLimit) }
     var choosingFetchLimit by remember { mutableStateOf(false) }
+    var searchMode by remember { mutableStateOf(item.searchMode) }
+    var choosingMode by remember { mutableStateOf(false) }
+    val modes = listOf(
+        SettingsPickerOption(UsenetSearchMode.AUTO, stringResource(R.string.usenet_search_auto)),
+        SettingsPickerOption(UsenetSearchMode.FORCED_QUERY, stringResource(R.string.usenet_search_forced_query)),
+        SettingsPickerOption(UsenetSearchMode.BOTH, stringResource(R.string.usenet_search_both))
+    )
     var error by remember { mutableStateOf(false) }
     var testing by remember { mutableStateOf(false) }
     // Keyed by the tested values, so a result that arrives after an edit is not shown for the new values.
     var tested by remember { mutableStateOf<Pair<UsenetIndexer, Boolean>?>(null) }
     val scope = rememberCoroutineScope()
     fun value() = item.copy(name = name.trim(), apiUrl = url.trim(), apiPath = path.trim(), apiKey = key.trim(),
-        fetchResultsLimit = fetchLimit)
+        fetchResultsLimit = fetchLimit, searchMode = searchMode)
     val fetchOptions = listOf(
         SettingsPickerOption(-1, stringResource(R.string.usenet_fetch_default)),
         SettingsPickerOption(0, stringResource(R.string.usenet_fetch_unlimited))
@@ -557,6 +570,12 @@ private fun IndexerEditor(item: UsenetIndexer, isNew: Boolean, test: suspend (Us
             selectedValue = fetchLimit ?: -1,
             onOptionSelected = { fetchLimit = it.takeUnless { value -> value == -1 }; choosingFetchLimit = false },
             onDismiss = { choosingFetchLimit = false })
+        return
+    }
+    if (choosingMode) {
+        SettingsSingleChoiceDialog(title = stringResource(R.string.usenet_search_mode),
+            subtitle = stringResource(R.string.usenet_search_mode_hint), options = modes, selectedValue = searchMode,
+            onOptionSelected = { searchMode = it; choosingMode = false }, onDismiss = { choosingMode = false })
         return
     }
     NuvioDialog(title = stringResource(if (isNew) R.string.usenet_add_indexer else R.string.usenet_edit_indexer), subtitle = stringResource(R.string.usenet_indexer_hint), onDismiss = onDismiss) {
@@ -571,6 +590,8 @@ private fun IndexerEditor(item: UsenetIndexer, isNew: Boolean, test: suspend (Us
                 subtitle = stringResource(R.string.usenet_fetch_limit_description),
                 value = fetchOptions.firstOrNull { it.value == (fetchLimit ?: -1) }?.title ?: fetchLimit.toString(),
                 onClick = { choosingFetchLimit = true })
+            SettingsActionRow(title = stringResource(R.string.usenet_search_mode), subtitle = null,
+                value = modes.first { it.value == searchMode }.title, onClick = { choosingMode = true })
         }
         if (error) Text(stringResource(R.string.usenet_indexer_invalid), color = NuvioTheme.colors.TextSecondary)
         val result = tested?.takeIf { it.first == value() }?.second

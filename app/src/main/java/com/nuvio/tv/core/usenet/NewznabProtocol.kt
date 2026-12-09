@@ -744,6 +744,7 @@ object NewznabProtocol {
         rank: (UsenetRelease) -> Int = { 0 }): List<UsenetRelease> {
         // Indexers of equal priority tie, so their results mix; list order only picks the copy kept by [withoutDuplicates].
         val priority = config.indexers.associate { it.id to it.priority }
+        val preferences = UsenetResultOrder(config, seasonEpisodes)
         val filtered = releases.filter {
             if (it.passworded) return@filter false
             if (preferences.includes(it)) return@filter true

@@ -263,7 +263,7 @@ internal fun UsenetSourcesCard(
                 onToggle = { update(configuration.copy(excludeFullDisc = !configuration.excludeFullDisc)) })
         }
         "priority" -> UsenetSortPriorityDialog(configuration, update, onDismiss = { picker = null }) {
-            SettingsActionRow(title = stringResource(R.string.usenet_ranking_title), subtitle = stringResource(rankingDescription),
+            SettingsActionRow(title = stringResource(R.string.usenet_ranking_title), subtitle = stringResource(configuration.ranking.preset.descriptionRes),
                 value = rankingOptions.first { it.value == configuration.ranking.preset }.title, onClick = { picker = "ranking" })
             if (configuration.ranking.preset !in listOf(StreamRankingPreset.ORIGINAL, StreamRankingPreset.CUSTOM)) {
                 SettingsActionRow(title = stringResource(R.string.usenet_ranking_language),

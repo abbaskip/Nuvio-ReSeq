@@ -3551,4 +3551,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Speel de trailer af binnen de uitgevouwen achtergrond, indien beschikbaar. Vereist een metadata-add-on die directe trailerstreams levert. Deze versie ondersteunt geen YouTube-trailers.</string>
     <string name="audio_prefer_ddp_atmos">DD+ Atmos verkiezen boven TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Als TrueHD wordt geselecteerd voor het afspelen, wordt een beschikbare Dolby Digital Plus Atmos-track in dezelfde taal gebruikt.</string>
+    <string name="about_update_auto_download_title">Updates automatisch downloaden</string>
+    <string name="about_update_auto_download_subtitle">Updates worden op de achtergrond gedownload. Kies Installeren in de updatemelding wanneer je er klaar voor bent.</string>
+    <string name="about_update_auto_checks_disabled">Kies voor het controleren op updates een ander interval dan Nooit om automatische updates in te schakelen.</string>
+    <string name="about_update_auto_needs_permission">Updates worden automatisch gedownload. Geef ReSeq toestemming om ze te installeren wanneer de tv niet wordt gebruikt.</string>
+    <string name="about_update_allow_install">ReSeq toestaan updates te installeren</string>
+    <string name="about_update_allow_install_subtitle">Open de Android-instellingen en sta installaties vanuit deze bron toe, zodat ReSeq kan worden bijgewerkt wanneer de tv niet wordt gebruikt.</string>
 </resources>

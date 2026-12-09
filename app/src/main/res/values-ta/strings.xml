@@ -2403,4 +2403,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">கிடைத்தால் விரிவாக்கப்பட்ட பின்னணிக்குள் டிரெய்லரை இயக்கு. நேரடி முன்னோட்ட ஸ்ட்ரீம்களை வழங்கும் மெட்டாடேட்டா துணைநிரல் தேவை. இந்தப் பதிப்பில் YouTube முன்னோட்டங்கள் ஆதரிக்கப்படவில்லை.</string>
     <string name="audio_prefer_ddp_atmos">TrueHD-ஐ விட DD+ Atmos-க்கு முன்னுரிமை</string>
     <string name="audio_prefer_ddp_atmos_sub">இயக்கத்துக்கு TrueHD தேர்ந்தெடுக்கப்பட்டால், அதே மொழியில் Dolby Digital Plus Atmos ஒலித்தடம் இருந்தால் அதைப் பயன்படுத்தும்.</string>
+    <string name="about_update_auto_download_title">புதுப்பிப்புகளைத் தானாகப் பதிவிறக்கு</string>
+    <string name="about_update_auto_download_subtitle">புதுப்பிப்புகள் பின்னணியில் பதிவிறக்கப்படும். நீங்கள் தயாரானதும் புதுப்பிப்பு அறிவிப்பில் நிறுவு என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="about_update_auto_checks_disabled">தானியங்குப் புதுப்பிப்புகளை இயக்க, புதுப்பிப்புகளைச் சரிபார்க்கும் இடைவெளியில் ‘ஒருபோதும் இல்லை’ தவிர வேறு விருப்பத்தைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="about_update_auto_needs_permission">புதுப்பிப்புகள் தானாகப் பதிவிறக்கப்படும். டிவி பயன்பாட்டில் இல்லாதபோது அவற்றை நிறுவ ReSeq-ஐ அனுமதிக்கவும்.</string>
+    <string name="about_update_allow_install">புதுப்பிப்புகளை நிறுவ ReSeq-ஐ அனுமதி</string>
+    <string name="about_update_allow_install_subtitle">Android அமைப்புகளைத் திறந்து இந்த மூலத்திலிருந்து நிறுவ அனுமதிக்கவும். இதனால் டிவி பயன்பாட்டில் இல்லாதபோது ReSeq புதுப்பிக்கப்படும்.</string>
 </resources>

@@ -3613,4 +3613,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Phát trailer bên trong phông nền mở rộng khi có sẵn. Cần tiện ích siêu dữ liệu cung cấp luồng trailer trực tiếp. Phiên bản này không hỗ trợ trailer YouTube.</string>
     <string name="audio_prefer_ddp_atmos">Ưu tiên DD+ Atmos hơn TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Khi TrueHD được chọn để phát, sử dụng rãnh âm thanh Dolby Digital Plus Atmos cùng ngôn ngữ nếu có.</string>
+    <string name="about_update_auto_download_title">Tự động tải bản cập nhật</string>
+    <string name="about_update_auto_download_subtitle">Các bản cập nhật được tải xuống trong nền. Khi đã sẵn sàng, hãy chọn Cài đặt trong thông báo cập nhật.</string>
+    <string name="about_update_auto_checks_disabled">Để bật cập nhật tự động, hãy chọn tần suất kiểm tra khác với Không bao giờ.</string>
+    <string name="about_update_auto_needs_permission">Các bản cập nhật sẽ được tự động tải xuống. Hãy cho phép ReSeq cài đặt khi TV không được sử dụng.</string>
+    <string name="about_update_allow_install">Cho phép ReSeq cài đặt bản cập nhật</string>
+    <string name="about_update_allow_install_subtitle">Mở phần cài đặt Android và cho phép cài đặt từ nguồn này để ReSeq có thể cập nhật khi TV không được sử dụng.</string>
 </resources>

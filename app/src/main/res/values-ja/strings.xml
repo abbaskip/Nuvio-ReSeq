@@ -3573,4 +3573,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">利用可能な場合、拡大バックドロップ内で予告編を再生.予告編の直接ストリームを提供するメタデータアドオンが必要です。このバージョンでは YouTube の予告編に対応していません。</string>
     <string name="audio_prefer_ddp_atmos">TrueHD より DD+ Atmos を優先</string>
     <string name="audio_prefer_ddp_atmos_sub">再生時に TrueHD が選択された場合、同じ言語の Dolby Digital Plus Atmos 音声トラックがあれば使用します。</string>
+    <string name="about_update_auto_download_title">アップデートを自動でダウンロード</string>
+    <string name="about_update_auto_download_subtitle">アップデートをバックグラウンドでダウンロードします。準備ができたら、更新通知の「インストール」を選んでください。</string>
+    <string name="about_update_auto_checks_disabled">自動更新を有効にするには、更新の確認頻度を「確認しない」以外に設定してください。</string>
+    <string name="about_update_auto_needs_permission">アップデートは自動でダウンロードされます。テレビを使用していないときに ReSeq がインストールできるように許可してください。</string>
+    <string name="about_update_allow_install">ReSeq にアップデートのインストールを許可</string>
+    <string name="about_update_allow_install_subtitle">Android の設定でこの提供元からのインストールを許可すると、テレビを使用していないときに ReSeq を更新できます。</string>
 </resources>

@@ -3566,4 +3566,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Reproduza o trailer no fundo expandido quando disponível. Requer um complemento de metadados que forneça transmissões diretas de trailers. Esta versão não oferece suporte a trailers do YouTube.</string>
     <string name="audio_prefer_ddp_atmos">Preferir DD+ Atmos a TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Quando TrueHD for selecionado para reprodução, use uma faixa Dolby Digital Plus Atmos no mesmo idioma, se disponível.</string>
+    <string name="about_update_auto_download_title">Baixar atualizações automaticamente</string>
+    <string name="about_update_auto_download_subtitle">As atualizações são baixadas em segundo plano. Quando quiser instalá-las, selecione Instalar no aviso de atualização.</string>
+    <string name="about_update_auto_checks_disabled">Para ativar as atualizações automáticas, escolha uma frequência de verificação diferente de Nunca.</string>
+    <string name="about_update_auto_needs_permission">As atualizações serão baixadas automaticamente. Permita que o ReSeq as instale quando a TV estiver ociosa.</string>
+    <string name="about_update_allow_install">Permitir que o ReSeq instale atualizações</string>
+    <string name="about_update_allow_install_subtitle">Abra as configurações do Android e permita a instalação a partir desta fonte para que o ReSeq possa ser atualizado quando a TV estiver ociosa.</string>
 </resources>

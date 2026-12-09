@@ -1142,4 +1142,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">उपलब्ध होने पर विस्तारित बैकड्रॉप में ट्रेलर चलाएँ। इसके लिए ऐसा मेटाडेटा ऐड-ऑन चाहिए जो ट्रेलर की सीधी स्ट्रीम दे। यह संस्करण YouTube ट्रेलर का समर्थन नहीं करता।</string>
     <string name="audio_prefer_ddp_atmos">TrueHD की जगह DD+ Atmos को प्राथमिकता दें</string>
     <string name="audio_prefer_ddp_atmos_sub">प्लेबैक में TrueHD चुने जाने पर उसी भाषा का Dolby Digital Plus Atmos ट्रैक उपलब्ध हो तो उसका इस्तेमाल करें।</string>
+    <string name="about_update_auto_download_title">अपडेट अपने आप डाउनलोड करें</string>
+    <string name="about_update_auto_download_subtitle">अपडेट बैकग्राउंड में डाउनलोड होते हैं। जब आप तैयार हों, तो अपडेट बैनर में इंस्टॉल करें चुनें।</string>
+    <string name="about_update_auto_checks_disabled">अपने आप अपडेट पाने के लिए जाँच की आवृत्ति में ‘कभी नहीं’ के अलावा कोई विकल्प चुनें।</string>
+    <string name="about_update_auto_needs_permission">अपडेट अपने आप डाउनलोड होंगे। जब टीवी का उपयोग न हो, तब ReSeq को उन्हें इंस्टॉल करने की अनुमति दें।</string>
+    <string name="about_update_allow_install">ReSeq को अपडेट इंस्टॉल करने की अनुमति दें</string>
+    <string name="about_update_allow_install_subtitle">Android की सेटिंग खोलें और इस स्रोत से इंस्टॉल करने की अनुमति दें ताकि टीवी का उपयोग न होने पर ReSeq अपडेट हो सके।</string>
 </resources>

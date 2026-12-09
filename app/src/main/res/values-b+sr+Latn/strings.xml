@@ -3313,4 +3313,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Pusti trejler unutar proširene pozadine kada je dostupan. Potreban je dodatak za metapodatke koji nudi direktne tokove trejlera. Ova verzija ne podržava trejlere sa YouTube-a.</string>
     <string name="audio_prefer_ddp_atmos">Daj prednost formatu DD+ Atmos u odnosu na TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Ako je za reprodukciju izabran TrueHD, koristi zvučni zapis Dolby Digital Plus Atmos na istom jeziku ako je dostupan.</string>
+    <string name="about_update_auto_download_title">Automatski preuzimaj ažuriranja</string>
+    <string name="about_update_auto_download_subtitle">Ažuriranja se preuzimaju u pozadini. Kada budeš spreman, izaberi Instaliraj u obaveštenju o ažuriranju.</string>
+    <string name="about_update_auto_checks_disabled">Da uključiš automatska ažuriranja, izaberi učestalost provere koja nije Nikad.</string>
+    <string name="about_update_auto_needs_permission">Ažuriranja će se automatski preuzimati. Dozvoli aplikaciji ReSeq da ih instalira kada se televizor ne koristi.</string>
+    <string name="about_update_allow_install">Dozvoli aplikaciji ReSeq da instalira ažuriranja</string>
+    <string name="about_update_allow_install_subtitle">Otvori podešavanja Androida i dozvoli instalaciju iz ovog izvora da bi se ReSeq ažurirao kada se televizor ne koristi.</string>
 </resources>

@@ -3699,4 +3699,10 @@
     <string name="web_debrid_preset_detailed">Szczegółowe ustawienie wstępne</string>
     <string name="audio_prefer_ddp_atmos">Preferuj DD+ Atmos zamiast TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Jeśli do odtwarzania wybrano TrueHD, użyj ścieżki Dolby Digital Plus Atmos w tym samym języku, o ile jest dostępna.</string>
+    <string name="about_update_auto_download_title">Automatycznie pobieraj aktualizacje</string>
+    <string name="about_update_auto_download_subtitle">Aktualizacje są pobierane w tle. Gdy zechcesz je zainstalować, wybierz Zainstaluj w powiadomieniu o aktualizacji.</string>
+    <string name="about_update_auto_checks_disabled">Aby włączyć automatyczne aktualizacje, wybierz częstotliwość sprawdzania inną niż Nigdy.</string>
+    <string name="about_update_auto_needs_permission">Aktualizacje będą pobierane automatycznie. Zezwól aplikacji ReSeq na ich instalowanie, gdy telewizor nie jest używany.</string>
+    <string name="about_update_allow_install">Zezwól aplikacji ReSeq na instalowanie aktualizacji</string>
+    <string name="about_update_allow_install_subtitle">Otwórz ustawienia Androida i zezwól na instalowanie z tego źródła, aby aplikacja ReSeq mogła się aktualizować, gdy telewizor nie jest używany.</string>
 </resources>

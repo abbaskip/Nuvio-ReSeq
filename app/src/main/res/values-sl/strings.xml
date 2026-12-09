@@ -2320,4 +2320,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Predvajaj napovednik znotraj razširjenega ozadja, ko je na voljo. Zahteva dodatek za metapodatke, ki zagotavlja neposredne tokove napovednikov. Ta različica ne podpira napovednikov z YouTuba.</string>
     <string name="audio_prefer_ddp_atmos">Prednost za DD+ Atmos pred TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Če je za predvajanje izbran TrueHD, se uporabi zvočni posnetek Dolby Digital Plus Atmos v istem jeziku, če je na voljo.</string>
+    <string name="about_update_auto_download_title">Samodejno prenesi posodobitve</string>
+    <string name="about_update_auto_download_subtitle">Posodobitve se prenesejo v ozadju. Ko ste pripravljeni, v obvestilu o posodobitvi izberite Namesti.</string>
+    <string name="about_update_auto_checks_disabled">Če želite vklopiti samodejne posodobitve, izberite drugo pogostost preverjanja kot Nikoli.</string>
+    <string name="about_update_auto_needs_permission">Posodobitve se bodo prenesle samodejno. Dovolite aplikaciji ReSeq, da jih namesti, ko televizor ni v uporabi.</string>
+    <string name="about_update_allow_install">Dovoli aplikaciji ReSeq nameščanje posodobitev</string>
+    <string name="about_update_allow_install_subtitle">Odprite nastavitve Androida in dovolite nameščanje iz tega vira, da se ReSeq lahko posodobi, ko televizor ni v uporabi.</string>
 </resources>

@@ -3613,4 +3613,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Lire la bande-annonce dans l’arrière-plan étendu lorsqu’elle est disponible. Nécessite une extension de métadonnées qui fournit un flux direct pour les bandes-annonces. Cette version ne prend pas en charge les bandes-annonces YouTube.</string>
     <string name="audio_prefer_ddp_atmos">Préférer DD+ Atmos à TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Lorsque TrueHD est sélectionné pour la lecture, utiliser une piste Dolby Digital Plus Atmos dans la même langue si elle est disponible.</string>
+    <string name="about_update_auto_download_title">Télécharger automatiquement les mises à jour</string>
+    <string name="about_update_auto_download_subtitle">Les mises à jour se téléchargent en arrière-plan. Quand vous êtes prêt, sélectionnez Installer dans la bannière de mise à jour.</string>
+    <string name="about_update_auto_checks_disabled">Pour activer les mises à jour automatiques, choisissez une fréquence de vérification autre que Jamais.</string>
+    <string name="about_update_auto_needs_permission">Les mises à jour seront téléchargées automatiquement. Autorisez ReSeq à les installer lorsque le téléviseur est inutilisé.</string>
+    <string name="about_update_allow_install">Autoriser ReSeq à installer les mises à jour</string>
+    <string name="about_update_allow_install_subtitle">Ouvrez les paramètres Android et autorisez les installations depuis cette source pour que ReSeq puisse se mettre à jour lorsque le téléviseur est inutilisé.</string>
 </resources>

@@ -3360,4 +3360,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">অ্যাভেইলেবল থাকলে এক্সপ্যান্ডেড ব্যাকড্রপের ভেতরে ট্রেইলার প্লে করুন। সরাসরি ট্রেলার স্ট্রিম সরবরাহ করে এমন একটি মেটাডেটা অ্যাড-অন প্রয়োজন। এই সংস্করণে YouTube ট্রেলার সমর্থিত নয়।</string>
     <string name="audio_prefer_ddp_atmos">TrueHD-এর চেয়ে DD+ Atmos-কে অগ্রাধিকার দিন</string>
     <string name="audio_prefer_ddp_atmos_sub">প্লেব্যাকে TrueHD নির্বাচিত হলে একই ভাষায় Dolby Digital Plus Atmos ট্র্যাক পাওয়া গেলে সেটি ব্যবহার করুন।</string>
+    <string name="about_update_auto_download_title">স্বয়ংক্রিয়ভাবে আপডেট ডাউনলোড করুন</string>
+    <string name="about_update_auto_download_subtitle">আপডেট পটভূমিতে ডাউনলোড হয়। প্রস্তুত হলে আপডেটের ব্যানারে ইনস্টল নির্বাচন করুন।</string>
+    <string name="about_update_auto_checks_disabled">স্বয়ংক্রিয় আপডেট চালু করতে আপডেট খোঁজার সময়সূচিতে ‘কখনো নয়’ ছাড়া অন্য বিকল্প বেছে নিন।</string>
+    <string name="about_update_auto_needs_permission">আপডেট স্বয়ংক্রিয়ভাবে ডাউনলোড হবে। টিভি ব্যবহার না করার সময় সেগুলি ইনস্টল করতে ReSeq-কে অনুমতি দিন।</string>
+    <string name="about_update_allow_install">ReSeq-কে আপডেট ইনস্টল করার অনুমতি দিন</string>
+    <string name="about_update_allow_install_subtitle">Android সেটিংস খুলে এই উৎস থেকে ইনস্টল করার অনুমতি দিন, যাতে টিভি ব্যবহার না করার সময় ReSeq আপডেট হতে পারে।</string>
 </resources>

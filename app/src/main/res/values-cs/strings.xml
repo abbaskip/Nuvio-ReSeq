@@ -2981,4 +2981,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Přehrát trailer uvnitř rozšířeného pozadí, když je k dispozici. Vyžaduje doplněk metadat poskytující přímé streamy upoutávek. Tato verze nepodporuje upoutávky z YouTube.</string>
     <string name="audio_prefer_ddp_atmos">Upřednostnit DD+ Atmos před TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Při výběru TrueHD se použije zvuková stopa Dolby Digital Plus Atmos ve stejném jazyce, pokud je dostupná.</string>
+    <string name="about_update_auto_download_title">Automaticky stahovat aktualizace</string>
+    <string name="about_update_auto_download_subtitle">Aktualizace se stahují na pozadí. Až budete připraveni, zvolte v oznámení o aktualizaci možnost Instalovat.</string>
+    <string name="about_update_auto_checks_disabled">Pro automatické aktualizace změňte interval kontroly z možnosti Nikdy na jinou hodnotu.</string>
+    <string name="about_update_auto_needs_permission">Aktualizace se budou stahovat automaticky. Povolte aplikaci ReSeq jejich instalaci, když se televizor nepoužívá.</string>
+    <string name="about_update_allow_install">Povolit aplikaci ReSeq instalovat aktualizace</string>
+    <string name="about_update_allow_install_subtitle">Otevřete nastavení Androidu a povolte instalaci z tohoto zdroje, aby se ReSeq mohl aktualizovat, když se televizor nepoužívá.</string>
 </resources>

@@ -3644,4 +3644,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">تشغيل الإعلان داخل البطاقة الممتدة عند توفره. يتطلب ذلك إضافة بيانات وصفية توفر روابط مباشرة للمقاطع الدعائية. لا يدعم هذا الإصدار مقاطع YouTube الدعائية.</string>
     <string name="audio_prefer_ddp_atmos">تفضيل DD+ Atmos على TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">عند اختيار TrueHD للتشغيل، يُستخدم مسار Dolby Digital Plus Atmos باللغة نفسها إذا كان متاحًا.</string>
+    <string name="about_update_auto_download_title">تنزيل التحديثات تلقائيًا</string>
+    <string name="about_update_auto_download_subtitle">تُنزّل التحديثات في الخلفية. اختر «تثبيت» في إشعار التحديث عندما تكون جاهزًا.</string>
+    <string name="about_update_auto_checks_disabled">لتفعيل التحديثات التلقائية، اختر تكرارًا للبحث عن التحديثات غير «أبدًا».</string>
+    <string name="about_update_auto_needs_permission">ستُنزّل التحديثات تلقائيًا. اسمح لتطبيق ReSeq بتثبيتها عندما يكون التلفزيون خاملًا.</string>
+    <string name="about_update_allow_install">السماح لتطبيق ReSeq بتثبيت التحديثات</string>
+    <string name="about_update_allow_install_subtitle">افتح إعدادات Android واسمح بالتثبيت من هذا المصدر حتى يتمكن ReSeq من التحديث عندما يكون التلفزيون خاملًا.</string>
 </resources>

@@ -2878,4 +2878,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Відтворювати трейлер всередині розгорнутого фону, якщо доступно. Потрібне доповнення метаданих, яке надає прямі потоки трейлерів. Ця версія не підтримує трейлери з YouTube.</string>
     <string name="audio_prefer_ddp_atmos">Надавати перевагу DD+ Atmos перед TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Якщо для відтворення вибрано TrueHD, використовувати доріжку Dolby Digital Plus Atmos тією самою мовою, якщо вона доступна.</string>
+    <string name="about_update_auto_download_title">Автоматично завантажувати оновлення</string>
+    <string name="about_update_auto_download_subtitle">Оновлення завантажуються у фоновому режимі. Коли будете готові, виберіть «Установити» у сповіщенні про оновлення.</string>
+    <string name="about_update_auto_checks_disabled">Щоб увімкнути автоматичні оновлення, виберіть частоту перевірки, відмінну від «Ніколи».</string>
+    <string name="about_update_auto_needs_permission">Оновлення завантажуватимуться автоматично. Дозвольте ReSeq установлювати їх, коли телевізор не використовується.</string>
+    <string name="about_update_allow_install">Дозволити ReSeq установлювати оновлення</string>
+    <string name="about_update_allow_install_subtitle">Відкрийте налаштування Android і дозвольте встановлення з цього джерела, щоб ReSeq міг оновлюватися, коли телевізор не використовується.</string>
 </resources>

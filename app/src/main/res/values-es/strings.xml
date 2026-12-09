@@ -3574,4 +3574,10 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Reproduce el tráiler dentro del fondo expandido cuando esté disponible. Requiere un complemento de metadatos que proporcione enlaces directos a los tráileres. Esta versión no admite tráileres de YouTube.</string>
     <string name="audio_prefer_ddp_atmos">Preferir DD+ Atmos a TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Si se selecciona TrueHD para la reproducción, se usará una pista Dolby Digital Plus Atmos en el mismo idioma si está disponible.</string>
+    <string name="about_update_auto_download_title">Descargar actualizaciones automáticamente</string>
+    <string name="about_update_auto_download_subtitle">Las actualizaciones se descargan en segundo plano. Cuando quieras instalarlas, selecciona Instalar en el aviso de actualización.</string>
+    <string name="about_update_auto_checks_disabled">Para activar las actualizaciones automáticas, elige una frecuencia de búsqueda distinta de Nunca.</string>
+    <string name="about_update_auto_needs_permission">Las actualizaciones se descargarán automáticamente. Permite que ReSeq las instale cuando el televisor esté inactivo.</string>
+    <string name="about_update_allow_install">Permitir que ReSeq instale actualizaciones</string>
+    <string name="about_update_allow_install_subtitle">Abre los ajustes de Android y permite la instalación desde esta fuente para que ReSeq pueda actualizarse cuando el televisor esté inactivo.</string>
 </resources>

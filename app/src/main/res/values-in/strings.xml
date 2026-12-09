@@ -3581,4 +3581,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Putar trailer di dalam backdrop yang diperluas saat tersedia. Memerlukan pengaya metadata yang menyediakan aliran trailer langsung. Versi ini tidak mendukung trailer YouTube.</string>
     <string name="audio_prefer_ddp_atmos">Utamakan DD+ Atmos daripada TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Saat TrueHD dipilih untuk pemutaran, gunakan trek Dolby Digital Plus Atmos dalam bahasa yang sama jika tersedia.</string>
+    <string name="about_update_auto_download_title">Unduh pembaruan secara otomatis</string>
+    <string name="about_update_auto_download_subtitle">Pembaruan diunduh di latar belakang. Saat Anda siap, pilih Instal pada banner pembaruan.</string>
+    <string name="about_update_auto_checks_disabled">Untuk mengaktifkan pembaruan otomatis, pilih frekuensi pemeriksaan selain Tidak pernah.</string>
+    <string name="about_update_auto_needs_permission">Pembaruan akan diunduh secara otomatis. Izinkan ReSeq menginstalnya saat TV tidak digunakan.</string>
+    <string name="about_update_allow_install">Izinkan ReSeq menginstal pembaruan</string>
+    <string name="about_update_allow_install_subtitle">Buka setelan Android dan izinkan penginstalan dari sumber ini agar ReSeq dapat diperbarui saat TV tidak digunakan.</string>
 </resources>

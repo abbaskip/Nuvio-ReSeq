@@ -3621,4 +3621,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">הפעלת טריילר בתוך רקע מורחב כשזמין. נדרשת הרחבת מטא־נתונים שמספקת זרמים ישירים לקדימונים. גרסה זו אינה תומכת בקדימונים מ־YouTube.</string>
     <string name="audio_prefer_ddp_atmos">העדפת DD+ Atmos על פני TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">כאשר נבחר TrueHD להפעלה, ייעשה שימוש ברצועת Dolby Digital Plus Atmos באותה שפה אם היא זמינה.</string>
+    <string name="about_update_auto_download_title">הורדת עדכונים אוטומטית</string>
+    <string name="about_update_auto_download_subtitle">העדכונים יורדים ברקע. כשרוצים להתקין אותם, יש לבחור באפשרות התקנה בהודעת העדכון.</string>
+    <string name="about_update_auto_checks_disabled">כדי להפעיל עדכונים אוטומטיים, יש לבחור תדירות בדיקה שונה מהאפשרות ״אף פעם״.</string>
+    <string name="about_update_auto_needs_permission">העדכונים ירדו אוטומטית. אפשר לתת ל־ReSeq הרשאה להתקין אותם כשהטלוויזיה אינה בשימוש.</string>
+    <string name="about_update_allow_install">לאפשר ל־ReSeq להתקין עדכונים</string>
+    <string name="about_update_allow_install_subtitle">יש לפתוח את הגדרות Android ולאפשר התקנה ממקור זה כדי ש־ReSeq יוכל להתעדכן כשהטלוויזיה אינה בשימוש.</string>
 </resources>

@@ -3546,4 +3546,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Előzetes lejátszása a kiterjesztett háttérben, ha elérhető. Az előzetesekhez közvetlen adatfolyamot biztosító metaadat-bővítmény szükséges. Ez a verzió nem támogatja a YouTube-előzeteseket.</string>
     <string name="audio_prefer_ddp_atmos">A DD+ Atmos előnyben részesítése a TrueHD-val szemben</string>
     <string name="audio_prefer_ddp_atmos_sub">Ha lejátszáskor a TrueHD van kiválasztva, azonos nyelvű Dolby Digital Plus Atmos hangsávot használ, ha elérhető.</string>
+    <string name="about_update_auto_download_title">Frissítések automatikus letöltése</string>
+    <string name="about_update_auto_download_subtitle">A frissítések a háttérben töltődnek le. Ha készen áll, válassza a Telepítés lehetőséget a frissítési értesítésben.</string>
+    <string name="about_update_auto_checks_disabled">Az automatikus frissítésekhez válasszon a Soha értéktől eltérő ellenőrzési gyakoriságot.</string>
+    <string name="about_update_auto_needs_permission">A frissítések automatikusan letöltődnek. Engedélyezze, hogy a ReSeq telepítse őket, amikor a tévé használaton kívül van.</string>
+    <string name="about_update_allow_install">A ReSeq telepíthet frissítéseket</string>
+    <string name="about_update_allow_install_subtitle">Nyissa meg az Android beállításait, és engedélyezze a telepítést ebből a forrásból, hogy a ReSeq frissülhessen, amikor a tévé használaton kívül van.</string>
 </resources>

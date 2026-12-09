@@ -3035,4 +3035,10 @@
     <string name="layout_autoplay_trailer_expanded_sub_direct_only">Luaj trailerin brenda sfondit të zgjeruar kur është i disponueshëm. Kërkon një shtesë të metadatave që ofron transmetime të drejtpërdrejta të trajlerëve. Ky version nuk mbështet trajlerët nga YouTube.</string>
     <string name="audio_prefer_ddp_atmos">Jepi përparësi DD+ Atmos ndaj TrueHD</string>
     <string name="audio_prefer_ddp_atmos_sub">Kur për riprodhim zgjidhet TrueHD, përdoret një pistë Dolby Digital Plus Atmos në të njëjtën gjuhë nëse është e disponueshme.</string>
+    <string name="about_update_auto_download_title">Shkarko përditësimet automatikisht</string>
+    <string name="about_update_auto_download_subtitle">Përditësimet shkarkohen në sfond. Kur të jeni gati, zgjidhni Instalo te njoftimi i përditësimit.</string>
+    <string name="about_update_auto_checks_disabled">Për të aktivizuar përditësimet automatike, zgjidhni një shpeshtësi kontrolli të ndryshme nga Kurrë.</string>
+    <string name="about_update_auto_needs_permission">Përditësimet do të shkarkohen automatikisht. Lejojeni ReSeq t’i instalojë kur televizori nuk përdoret.</string>
+    <string name="about_update_allow_install">Lejo ReSeq të instalojë përditësime</string>
+    <string name="about_update_allow_install_subtitle">Hapni cilësimet e Android dhe lejoni instalimin nga ky burim që ReSeq të mund të përditësohet kur televizori nuk përdoret.</string>
 </resources>

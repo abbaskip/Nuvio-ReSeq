@@ -61,7 +61,11 @@ class UpdateViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             updatePreferences.downloadedUpdate.collect { download ->
-                if (download == null) _uiState.update { it.copy(downloadedApkPath = null) }
+                val update = _uiState.value.update
+                val path = if (download != null && update?.tag == download.tag) {
+                    downloadStore.downloadedFileFor(update)?.absolutePath
+                } else null
+                _uiState.update { if (it.update == update) it.copy(downloadedApkPath = path) else it }
             }
         }
         viewModelScope.launch {
@@ -114,9 +118,9 @@ class UpdateViewModel @Inject constructor(
                     val installedUpdate = _uiState.value.installedUpdate?.let { installed ->
                         if (installed.tag == update.tag) update else installed
                     }
-                    if (remoteNewer && downloadedFile == null && update.tag != dismissedTag && !BuildConfig.IS_DEBUG_BUILD &&
-                        _uiState.value.autoInstallEnabled && _uiState.value.checkFrequency != UpdateCheckFrequency.NEVER) {
-                        UpdateJobService.scheduleCheckNow(context)
+                    if (remoteNewer && !BuildConfig.IS_DEBUG_BUILD && updatePreferences.automaticDownloadsActive()) {
+                        if (downloadedFile != null) UpdateJobService.scheduleIdleInstall(context)
+                        else UpdateJobService.scheduleCheckNow(context)
                     }
                     val shouldShow = UpdateBannerPolicy.shouldShow(
                         isRemoteNewer = remoteNewer,
@@ -219,8 +223,10 @@ class UpdateViewModel @Inject constructor(
 
     fun setCheckFrequency(frequency: UpdateCheckFrequency) {
         viewModelScope.launch {
+            val wasPaused = _uiState.value.checkFrequency == UpdateCheckFrequency.NEVER
             updatePreferences.setCheckFrequency(frequency)
             syncBackgroundJobs()
+            if (wasPaused) scheduleAutomaticUpdate()
         }
     }
 
@@ -338,9 +344,14 @@ class UpdateViewModel @Inject constructor(
         viewModelScope.launch {
             updatePreferences.setAutoInstallEnabled(enabled)
             syncBackgroundJobs()
-            if (enabled && downloadStore.pendingInstall() != null) {
-                UpdateJobService.scheduleIdleInstall(context)
-            }
+            if (enabled) scheduleAutomaticUpdate()
+        }
+    }
+
+    fun scheduleAutomaticUpdate() {
+        val state = _uiState.value
+        if (!BuildConfig.IS_DEBUG_BUILD && state.autoInstallEnabled && state.checkFrequency != UpdateCheckFrequency.NEVER) {
+            UpdateJobService.scheduleCheckNow(context)
         }
     }
 
@@ -355,7 +366,7 @@ class UpdateViewModel @Inject constructor(
         } else {
             UpdateJobService.cancelPeriodicCheck(context)
         }
-        if (!state.autoInstallEnabled) UpdateJobService.cancelIdleInstall(context)
+        if (!state.autoInstallEnabled || interval == null) UpdateJobService.cancelAutomaticUpdate(context)
     }
 
     fun openUnknownSourcesSettings() {

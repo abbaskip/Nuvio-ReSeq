@@ -421,6 +421,12 @@
     <string name="about_update_banner_title">Automatic update banner</string>
     <string name="about_update_banner_subtitle">Show a banner when a new version is available</string>
     <string name="about_update_auto_install_title">Install updates automatically</string>
+    <string name="about_update_auto_download_title">Download updates automatically</string>
+    <string name="about_update_auto_download_subtitle">Download updates in the background. Select Install in the update banner when you’re ready.</string>
+    <string name="about_update_auto_checks_disabled">Choose a check frequency other than Never to enable automatic updates.</string>
+    <string name="about_update_auto_needs_permission">Updates will download automatically. Allow ReSeq to install them while the TV is idle.</string>
+    <string name="about_update_allow_install">Allow ReSeq to install updates</string>
+    <string name="about_update_allow_install_subtitle">Open Android settings and allow installs from this source so ReSeq can update while the TV is idle.</string>
     <string name="about_update_auto_install_subtitle">Download new versions in the background and install them while the device is idle</string>
     <string name="about_update_auto_install_notice_title">Notify after automatic updates</string>
     <string name="about_update_auto_install_notice_subtitle">Show a banner on the next launch after the app updates itself</string>

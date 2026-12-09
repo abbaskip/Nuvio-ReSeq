@@ -63,6 +63,29 @@ class UpdateInstallCancellationTest {
         }
     }
 
+    @Test fun idleUpdateKeepsItsTagOnRetryAndLeavesConfirmationForTheBanner() {
+        val context = RuntimeEnvironment.getApplication()
+        val directory = File(context.filesDir, "updates").apply { mkdirs() }
+        val apk = File(directory, "idle.apk").apply { writeText("ready for confirmation") }
+        val tag = "v2.0.0"
+        mockkObject(ApkInstaller)
+        try {
+            every { ApkInstaller.install(context, apk, true, false, tag) } just Runs
+            val intent = callback(apk, PackageInstaller.STATUS_FAILURE_STORAGE, true, true)
+                .putExtra("com.nuvio.tv.updater.AUTO_INSTALL_TAG", tag)
+            UpdateInstallResultReceiver().onReceive(context, intent)
+            verify(exactly = 1) { ApkInstaller.install(context, apk, true, false, tag) }
+
+            intent.putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_PENDING_USER_ACTION)
+            UpdateInstallResultReceiver().onReceive(context, intent)
+            verify(exactly = 1) { ApkInstaller.install(context, apk, true, false, tag) }
+            verify(exactly = 0) { ApkInstaller.launchSystemInstaller(any(), any()) }
+            assertEquals("ready for confirmation", apk.readText())
+        } finally {
+            unmockkObject(ApkInstaller)
+        }
+    }
+
     private fun callback(apk: File, status: Int, background: Boolean, withMetadata: Boolean) =
         Intent().putExtra(PackageInstaller.EXTRA_STATUS, status)
             .putExtra("com.nuvio.tv.updater.APK_PATH", apk.absolutePath)

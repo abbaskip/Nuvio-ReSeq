@@ -10,6 +10,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.nuvio.tv.updater.ApkInstaller
+import com.nuvio.tv.updater.UpdateUiState
 import com.nuvio.tv.updater.UpdateViewModel
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -193,6 +197,9 @@ fun AboutSettingsContent(
                                     onClick = { updater.checkForUpdates(force = true, showNoUpdateFeedback = true) }
                                 )
                                 UpdateCheckFrequencyRow(updateState.checkFrequency, updater::setCheckFrequency)
+                                if (!BuildConfig.IS_DEBUG_BUILD) {
+                                    AutomaticUpdateSettings(updateState, updater)
+                                }
                             }
 
                             if (AppFeaturePolicy.supportNuvioEnabled) {
@@ -216,6 +223,50 @@ fun AboutSettingsContent(
                 SettingsVerticalScrollIndicators(state = aboutScrollState)
             }
         }
+    }
+}
+
+@Composable
+private fun AutomaticUpdateSettings(state: UpdateUiState, updater: UpdateViewModel) {
+    val context = LocalContext.current
+    val checksEnabled = state.checkFrequency != UpdateCheckFrequency.NEVER
+    val enabled = checksEnabled && state.autoInstallEnabled
+    var installPermission by remember { mutableStateOf(ApkInstaller.canRequestPackageInstalls(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        val granted = ApkInstaller.canRequestPackageInstalls(context)
+        if (granted && !installPermission && enabled) updater.scheduleAutomaticUpdate()
+        installPermission = granted
+    }
+
+    SettingsToggleRow(
+        title = stringResource(
+            if (state.autoInstallSupported) R.string.about_update_auto_install_title
+            else R.string.about_update_auto_download_title
+        ),
+        subtitle = stringResource(when {
+            !checksEnabled -> R.string.about_update_auto_checks_disabled
+            !state.autoInstallSupported -> R.string.about_update_auto_download_subtitle
+            enabled && !installPermission -> R.string.about_update_auto_needs_permission
+            else -> R.string.about_update_auto_install_subtitle
+        }),
+        enabled = checksEnabled,
+        checked = enabled,
+        onToggle = { updater.setAutoInstallEnabled(!enabled) }
+    )
+    if (enabled && state.autoInstallSupported) {
+        if (!installPermission) {
+            SettingsActionRow(
+                title = stringResource(R.string.about_update_allow_install),
+                subtitle = stringResource(R.string.about_update_allow_install_subtitle),
+                onClick = updater::openUnknownSourcesSettings
+            )
+        }
+        SettingsToggleRow(
+            title = stringResource(R.string.about_update_auto_install_notice_title),
+            subtitle = stringResource(R.string.about_update_auto_install_notice_subtitle),
+            checked = state.autoInstallNoticeEnabled,
+            onToggle = { updater.setAutoInstallNoticeEnabled(!state.autoInstallNoticeEnabled) }
+        )
     }
 }
 

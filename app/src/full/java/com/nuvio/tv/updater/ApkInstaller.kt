@@ -45,7 +45,8 @@ object ApkInstaller {
         context: Context,
         apkFile: File,
         background: Boolean,
-        withDexMetadata: Boolean = true
+        withDexMetadata: Boolean = true,
+        autoInstallTag: String? = null
     ) {
         UpdateFiles(File(context.filesDir, "updates")).pin(apkFile)
         val packageInstaller = context.packageManager.packageInstaller
@@ -76,7 +77,8 @@ object ApkInstaller {
                         sessionId = sessionId,
                         apkFile = apkFile,
                         background = background,
-                        withDexMetadata = dexMetadata != null
+                        withDexMetadata = dexMetadata != null,
+                        autoInstallTag = autoInstallTag
                     ).intentSender
                 )
             }

@@ -9,6 +9,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.core.util.hasPendingJob
 import com.nuvio.tv.core.util.scheduleSafely
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -17,9 +18,8 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 private const val TAG = "UpdateJobs"
@@ -44,19 +44,19 @@ class UpdateJobService : JobService() {
         fun updateDownloadStore(): UpdateDownloadStore
     }
 
-    private var jobScope: CoroutineScope? = null
+    private val running = mutableMapOf<Int, Job>()
 
     override fun onStartJob(params: JobParameters): Boolean {
         val entryPoint = EntryPointAccessors.fromApplication(applicationContext, UpdateJobEntryPoint::class.java)
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        jobScope = scope
-        scope.launch {
+        running[params.jobId] = CoroutineScope(Dispatchers.Main).launch {
             // A failed check, download or install asks for a retry with backoff instead of waiting for the next run.
             var retry = false
             try {
-                when (params.jobId) {
-                    JOB_ID_CHECK, JOB_ID_CHECK_NOW -> checkAndDownload(entryPoint)
-                    JOB_ID_INSTALL -> installDownloaded(entryPoint)
+                withContext(Dispatchers.IO) {
+                    when (params.jobId) {
+                        JOB_ID_CHECK, JOB_ID_CHECK_NOW -> checkAndDownload(entryPoint)
+                        JOB_ID_INSTALL -> installDownloaded(entryPoint)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -65,43 +65,40 @@ class UpdateJobService : JobService() {
             } catch (e: Exception) {
                 Log.w(TAG, "Update job ${params.jobId} failed", e)
                 retry = true
-            } finally {
-                jobFinished(params, retry)
             }
+            running.remove(params.jobId)
+            jobFinished(params, retry)
         }
         return true
     }
 
     override fun onStopJob(params: JobParameters): Boolean {
-        jobScope?.cancel()
+        running.remove(params.jobId)?.cancel()
         return true // reschedule on stop
     }
 
     private suspend fun checkAndDownload(entryPoint: UpdateJobEntryPoint) {
         val preferences = entryPoint.updatePreferences()
-        val autoInstallEnabled = preferences.autoInstallEnabled.first()
-
         val downloadStore = entryPoint.updateDownloadStore()
         downloadStore.clearIfInstalled()
         val update = entryPoint.updateRepository().getLatestUpdate()?.getOrThrow() ?: return
         if (!VersionUtils.isRemoteNewer(update.tag, BuildConfig.VERSION_NAME)) return
-        if (update.tag == preferences.ignoredTag.first()) return
-
         // Banner-only checks keep no installer on disk. Download when the user chooses Install.
-        if (!autoInstallEnabled) return
+        if (!preferences.automaticDownloadsActive()) return
         downloadStore.download(update).getOrThrow()
         Log.d(TAG, "Downloaded ${update.tag} in the background")
-        if (autoInstallEnabled) scheduleIdleInstall(applicationContext)
+        if (preferences.automaticDownloadsActive()) {
+            scheduleIdleInstall(applicationContext)
+        }
     }
 
     private suspend fun installDownloaded(entryPoint: UpdateJobEntryPoint) {
         val preferences = entryPoint.updatePreferences()
-        if (!canInstallSilently(applicationContext) || !preferences.autoInstallEnabled.first()) return
+        if (!canInstallSilently(applicationContext)) return
         val (tag, apkFile) = entryPoint.updateDownloadStore().pendingInstall() ?: return
-        if (tag == preferences.ignoredTag.first()) return
+        if (!preferences.automaticDownloadsActive()) return
         Log.d(TAG, "Installing $tag while the device is idle")
-        preferences.setAutoInstalledTag(tag)
-        ApkInstaller.install(applicationContext, apkFile, background = true)
+        ApkInstaller.install(applicationContext, apkFile, background = true, autoInstallTag = tag)
     }
 
     companion object {
@@ -122,27 +119,31 @@ class UpdateJobService : JobService() {
 
         /** Downloads a newer release found by the in-app check without waiting for the next periodic run. */
         fun scheduleCheckNow(context: Context) {
+            val scheduler = context.jobScheduler()
+            if (scheduler.hasPendingJob(JOB_ID_CHECK_NOW)) return
             val job = JobInfo.Builder(JOB_ID_CHECK_NOW, ComponentName(context, UpdateJobService::class.java))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .build()
-            context.jobScheduler().scheduleSafely(job)
+            scheduler.scheduleSafely(job)
         }
 
         fun cancelPeriodicCheck(context: Context) {
             context.jobScheduler().cancel(JOB_ID_CHECK)
-            context.jobScheduler().cancel(JOB_ID_CHECK_NOW)
         }
 
         fun scheduleIdleInstall(context: Context) {
             if (!canInstallSilently(context)) return
+            val scheduler = context.jobScheduler()
+            if (scheduler.hasPendingJob(JOB_ID_INSTALL)) return
             val job = JobInfo.Builder(JOB_ID_INSTALL, ComponentName(context, UpdateJobService::class.java))
                 .setRequiresDeviceIdle(true)
                 .setPersisted(true)
                 .build()
-            context.jobScheduler().scheduleSafely(job)
+            scheduler.scheduleSafely(job)
         }
 
-        fun cancelIdleInstall(context: Context) {
+        fun cancelAutomaticUpdate(context: Context) {
+            context.jobScheduler().cancel(JOB_ID_CHECK_NOW)
             context.jobScheduler().cancel(JOB_ID_INSTALL)
         }
 

@@ -69,6 +69,11 @@ class UpdatePreferences @Inject constructor(
         prefs[autoInstallEnabledKey] ?: false
     }
 
+    internal suspend fun automaticDownloadsActive(): Boolean {
+        val prefs = dataStore.data.first()
+        return prefs[autoInstallEnabledKey] == true && prefs[frequencyKey] != UpdateCheckFrequency.NEVER.name
+    }
+
     /** Release tag and APK path of the update already downloaded, if any, so it survives the app being closed. */
     internal val downloadedUpdate: Flow<DownloadedUpdate?> = dataStore.data.map { prefs ->
         val tag = prefs[downloadedTagKey]

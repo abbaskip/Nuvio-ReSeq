@@ -177,10 +177,11 @@ copies across indexers.
 
 ID searches use advertised movie/TV capabilities, preferring IMDb, then TVDB (TV
 only, looked up through TMDB) and TMDB IDs.
-Title searches require TMDB metadata. Titles
-are queried and compared the way release names spell them: without accents
-(umlauts match both `Koenig` and `Konig`), without apostrophes, and with `&`
-equal to `and`. A movie's release year may differ from TMDB's by one year,
+Title searches use TMDB's title when available and fall back to the catalog title.
+On indexers with general search, an episode query uses the show name and episode
+number together (for example, `The Show S02E03`). Title searches drop accents
+and apostrophes. Matching accepts both `Koenig` and `Konig` for umlauts and
+treats `&` as `and`. A movie's release year may differ from the catalog year by one year,
 which is common between festival and release dates.
 
 A release must be named after the title, not after another title containing
@@ -191,13 +192,29 @@ may follow a series title before its episode or tags (country tags such as
 (`Marvels.Daredevil`), except an article before a one-word title. A movie may
 carry a subtitle before its year, which the year check then judges.
 
+Each indexer has two title search filters under **Advanced** in the TV and phone editors.
+**Reject conflicting IDs** is on by default. A title search drops a release when any
+reported IMDb, TMDB or TVDB ID disagrees with the known ID from the same catalog,
+even if the release name matches exactly. Results with no comparable IDs still go
+through the usual title, year and episode checks. This applies to Forced Query,
+Automatic’s title fallback and the title search in Both.
+
+**Hide ambiguous title matches** is off by default. Enable it to check extra title words on any title
+search, including Automatic's fallback and the title search in Both. For
+example, a search for *House* can otherwise return *Full House*, and a search
+for *Scream* (2022) can return *Scream VI* (2023). A known title or a matching
+IMDb, TMDB or TVDB ID in the indexer's result can confirm the extra words.
+Indexers sometimes omit these IDs, so enabling this can hide valid releases.
+Episode and year checks still apply. The Usenet posting date measures upload age.
+
 TMDB's original title is accepted as well, since foreign releases are often
 posted under it. When the title search finds nothing either, the original title
 is searched too (one more API hit, only in that case), unless it is written in
 a non-Latin script.
 
 Series searches require a season and episode, including season zero for
-specials. Contradictory episode filenames are removed; season packs remain
+specials. Explicit numbering such as `Season.1.Episode.4` or `S01.Ep04` also
+identifies a single episode. Contradictory episode filenames are removed; season packs remain
 playable through the engine's episode selection. Unsupported media identifiers
 without a TMDB mapping cannot be searched.
 

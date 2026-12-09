@@ -143,7 +143,7 @@ class NewznabClientTest {
                 val config = UsenetSourceConfiguration(enabled = true, providers = listOf(UsenetProvider()),
                     indexers = listOf(indexer.copy(strictTitleMatching = strict, rejectConflictingIds = rejectConflicts)))
                 return service.search(config, "series", "tmdb:61889:1:3", null, null).toList()
-                    .last { it.groups != null }.groups!!.flatMap { it.streams }.map { it.title }.toSet()
+                    .last { it.group != null }.group!!.streams.map { it.title }.toSet()
             }
             val confirmed = setOf("Marvels.Daredevil.S01E03.1080p", "Daredevil.S01E03.720p")
             val ambiguous = "Another.Daredevil.S01E03.720p"

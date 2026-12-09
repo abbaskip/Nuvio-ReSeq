@@ -244,7 +244,9 @@ class UsenetSourcesConfigServerTest {
             RankingPreviewSample("Film.2160p.WEB-DL-A2", 10.0, indexer = "First"),
             RankingPreviewSample("Film.2160p.WEB-DL-B1", 20.0, indexer = "Second")))
         fun titles(priorities: Map<String, Int>) = UsenetRankingPhone.preview(request,
-            UsenetRankingPhone.original(com.nuvio.tv.core.usenet.UsenetSort.QUALITY), priorities).results.map { it.title.takeLast(2) }
+            UsenetSourceConfiguration(indexers = priorities.map { (name, priority) ->
+                indexer.copy(id = name, name = name, priority = priority)
+            })).results.map { it.title.takeLast(2) }
         assertEquals(listOf("A1", "B1", "A2"), titles(mapOf("first" to 1, "second" to 1)))
         assertEquals(listOf("A1", "B1", "A2"), titles(mapOf("first" to 2, "second" to 1)))
     }

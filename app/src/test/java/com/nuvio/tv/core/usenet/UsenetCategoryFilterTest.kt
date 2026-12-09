@@ -14,6 +14,14 @@ class UsenetCategoryFilterTest {
     private val sdr = UsenetRelease("Movie.2024.720p.BluRay.SDR.AAC2.0-G", "sdr", size = 30, publishedAt = 20, indexerId = "b")
     private val releases = listOf(hdr, sdr)
 
+    @Test fun `equal indexer priorities let the next selected criterion decide`() {
+        val config = UsenetSourceConfiguration(indexers = listOf(
+            UsenetIndexer(id = "a", priority = 2), UsenetIndexer(id = "b", priority = 2)
+        ), sortPriority = listOf(INDEXER_PRIORITY, SIZE))
+        val sorted = releases.sortedWith(UsenetResultOrder(config, null).comparator!!)
+        assertEquals(listOf(sdr, hdr), sorted)
+    }
+
     @Test fun `each category reads release facts and preserves multiple tags and channels`() {
         assertEquals(setOf("1440p"), RESOLUTION.tags(hdr))
         assertEquals(setOf("WEB-DL"), QUALITY.tags(hdr))

@@ -3806,73 +3806,89 @@
       "previous_review": {
         "outcome": "declined",
         "reason": "Forced Exo completion is explicitly declined; it would mark playback complete with a stalled renderer.",
-        "run": "20261207T070310Z-0abd6a",
-        "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+        "run": "20261209T150101Z-c89f7e",
+        "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
         "requires_decision": false,
         "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
         "previous_review": {
           "outcome": "declined",
           "reason": "Forced Exo completion is explicitly declined; it would mark playback complete with a stalled renderer.",
-          "run": "20261206T150457Z-8bc7b2",
-          "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+          "run": "20261207T070310Z-0abd6a",
+          "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
           "requires_decision": false,
           "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
           "previous_review": {
             "outcome": "declined",
-            "reason": "The maintainer declined forced completion. Synthesizing a player end when the video renderer stalls would count incomplete playback in ReSeq tracking, Continue Watching and mix advancement.",
-            "run": "20261130T215141Z-be5d39",
-            "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+            "reason": "Forced Exo completion is explicitly declined; it would mark playback complete with a stalled renderer.",
+            "run": "20261206T150457Z-8bc7b2",
+            "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
             "requires_decision": false,
             "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
             "previous_review": {
-              "run": "20261108T221656Z-e8f1f6",
-              "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-              "outcome": "irrelevant",
-              "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
-              "historical_review_before_maintainer_disposition": {
+              "outcome": "declined",
+              "reason": "The maintainer declined forced completion. Synthesizing a player end when the video renderer stalls would count incomplete playback in ReSeq tracking, Continue Watching and mix advancement.",
+              "run": "20261130T215141Z-be5d39",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "requires_decision": false,
+              "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
+              "previous_review": {
                 "run": "20261108T221656Z-e8f1f6",
                 "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-                "outcome": "held",
-                "reason": "Forced natural end triggers tracking and next episode while audio is ended and reported duration has elapsed. Validate a long video tail, inaccurate durations and NNTP seeks before adopting it."
+                "outcome": "irrelevant",
+                "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
+                "historical_review_before_maintainer_disposition": {
+                  "run": "20261108T221656Z-e8f1f6",
+                  "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+                  "outcome": "held",
+                  "reason": "Forced natural end triggers tracking and next episode while audio is ended and reported duration has elapsed. Validate a long video tail, inaccurate durations and NNTP seeks before adopting it."
+                },
+                "requires_decision": false,
+                "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026."
               },
-              "requires_decision": false,
-              "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026."
+              "reviewed_files": {
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob e70a6d8cd75390b5777c303ab936f525224b953d",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048"
+              },
+              "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
             },
             "reviewed_files": {
-              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
-              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
-              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob e70a6d8cd75390b5777c303ab936f525224b953d",
-              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d",
-              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048"
+              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob f8156baa5380574218087d054e9c9d82be241222",
+              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob a06946f86dab6afbf758ca23b3b6e90eae5fe834",
+              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob 377579750b390552446bc5ae341e3e48e06620c8",
+              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob a3e9865d8c8421032b388111996d35845f39d222",
+              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob b579eb1921ddc0bce0582cee106812908924d365"
             },
-            "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
+            "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
           },
           "reviewed_files": {
-            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob f8156baa5380574218087d054e9c9d82be241222",
-            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob a06946f86dab6afbf758ca23b3b6e90eae5fe834",
-            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob 377579750b390552446bc5ae341e3e48e06620c8",
+            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob ebf45097a5f2c8557cd80b26ded61d69b9d4ecff",
+            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 3c5c956c9a2c62f6f77c5062d03a7cc62b6c61ad",
+            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob db9583e13ef7804a43d78bc50fe3afa7431bf5df",
             "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob a3e9865d8c8421032b388111996d35845f39d222",
             "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob b579eb1921ddc0bce0582cee106812908924d365"
           },
-          "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+          "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
         },
         "reviewed_files": {
-          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob ebf45097a5f2c8557cd80b26ded61d69b9d4ecff",
-          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 3c5c956c9a2c62f6f77c5062d03a7cc62b6c61ad",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob d20fbc009eb06a63b2b59e27065cc3c471f8eac2",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob c217d2979efe2a9ebe4c2a341370ec7347c57f09",
           "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob db9583e13ef7804a43d78bc50fe3afa7431bf5df",
-          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob a3e9865d8c8421032b388111996d35845f39d222",
-          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob b579eb1921ddc0bce0582cee106812908924d365"
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 8005d34e5705e958df60f081fe688a4d63f73d0c",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob 6ad379f7f62d9cfe7897bbcc4b9c5bc077ec8670"
         },
-        "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
+        "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob d20fbc009eb06a63b2b59e27065cc3c471f8eac2",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob c217d2979efe2a9ebe4c2a341370ec7347c57f09",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob db9583e13ef7804a43d78bc50fe3afa7431bf5df",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 8005d34e5705e958df60f081fe688a4d63f73d0c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 1cb3f02cb2ac5ef5abef66920edee98e4fa9cf07",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob 6ad379f7f62d9cfe7897bbcc4b9c5bc077ec8670"
       },
-      "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
+      "reviewed_head": "3be4e45ce31fadd7d5994411c809507042aafffc"
     },
     "fe8dd2e444ae44a93e36c7adfc550e7ace12a487": {
       "outcome": "equivalent",

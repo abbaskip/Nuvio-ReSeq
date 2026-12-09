@@ -231,7 +231,7 @@ class TraktLibraryService @Inject constructor(
             current.entriesByList + (createdTab.key to emptyList())
         }
         if (!isCurrent(profileId, generation)) return
-        val updated = rebuildSnapshot(updatedTabs, updatedEntries)
+        val updated = rebuildSnapshot(updatedTabs, updatedEntries).copy(profileId = profileId)
         snapshotState.value = updated
         if (current.updatedAtMs > 0L) save(profileId, generation, updated)
     }
@@ -480,7 +480,7 @@ class TraktLibraryService @Inject constructor(
         val profileId = profileManager.activeProfileId.value
         val generation = profileGeneration
         val before = snapshotState.value
-        val optimisticSnapshot = optimistic(before)
+        val optimisticSnapshot = optimistic(before).copy(profileId = profileId)
         snapshotState.value = optimisticSnapshot
         try {
             mutation()

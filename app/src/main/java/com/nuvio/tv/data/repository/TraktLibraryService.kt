@@ -92,15 +92,7 @@ class TraktLibraryService @Inject constructor(
         scope.launch {
             profileManager.activeProfileId
                 .collectLatest { profileId ->
-                    if (loadedProfileId != profileId) {
-                        profileGeneration += 1L
-                        loadedProfileId = null
-                        storedContent = null
-                        snapshotState.value = Snapshot()
-                        lastRefreshMs = 0L
-                    }
-                    loadProfile(profileId)
-                    refresh(force = true)
+                    refresh(force = false, profileId = profileId)
                 }
         }
     }
@@ -349,26 +341,29 @@ class TraktLibraryService @Inject constructor(
 
     suspend fun clearCurrentProfile() = withContext(Dispatchers.IO) {
         val profileId = profileManager.activeProfileId.value
-        storageMutex.withLock {
-            profileGeneration += 1L
-            storedContent = null
-            storage.remove(profileId)
-        }
-        if (profileId == profileManager.activeProfileId.value) {
-            loadedProfileId = profileId
-            snapshotState.value = Snapshot()
-            lastRefreshMs = 0L
+        loadMutex.withLock {
+            storageMutex.withLock {
+                storage.remove(profileId)
+                if (profileId == profileManager.activeProfileId.value) {
+                    profileGeneration += 1L
+                    loadedProfileId = profileId
+                    storedContent = null
+                    snapshotState.value = Snapshot()
+                    lastRefreshMs = 0L
+                }
+            }
         }
     }
 
-    private suspend fun ensureLoaded() {
-        val profileId = profileManager.activeProfileId.value
-        if (loadedProfileId != profileId) loadProfile(profileId)
-    }
-
-    private suspend fun loadProfile(profileId: Int) = loadMutex.withLock {
-        if (loadedProfileId == profileId) return@withLock
-        val generation = profileGeneration
+    // Collectors and the profile observer can arrive in either order on cold start.
+    private suspend fun loadProfile(profileId: Int): Long? = loadMutex.withLock {
+        if (profileId != profileManager.activeProfileId.value) return@withLock null
+        if (loadedProfileId == profileId) return@withLock profileGeneration
+        val generation = ++profileGeneration
+        loadedProfileId = null
+        storedContent = null
+        snapshotState.value = Snapshot()
+        lastRefreshMs = 0L
         val restored = try {
             storage.load(profileId)
                 ?.takeIf(String::isNotBlank)
@@ -379,13 +374,13 @@ class TraktLibraryService @Inject constructor(
             Log.w(TAG, "Unable to restore the Trakt library snapshot", error)
             null
         }
-        if (isCurrent(profileId, generation)) {
-            loadedProfileId = profileId
-            if (restored != null && snapshotState.value.updatedAtMs == 0L) {
-                snapshotState.value = restored.copy(profileId = profileId)
-                storedContent = restored.listTabs to restored.entriesByList
-            }
+        if (!isCurrent(profileId, generation)) return@withLock null
+        if (restored != null) {
+            snapshotState.value = restored.copy(profileId = profileId)
+            storedContent = restored.listTabs to restored.entriesByList
         }
+        loadedProfileId = profileId
+        generation
     }
 
     private fun isCurrent(profileId: Int, generation: Long): Boolean =
@@ -445,10 +440,8 @@ class TraktLibraryService @Inject constructor(
         refresh(force = false)
     }
 
-    private suspend fun refresh(force: Boolean): Boolean {
-        ensureLoaded()
-        val profileId = profileManager.activeProfileId.value
-        val generation = profileGeneration
+    private suspend fun refresh(force: Boolean, profileId: Int = profileManager.activeProfileId.value): Boolean {
+        val generation = loadProfile(profileId) ?: return false
         val now = System.currentTimeMillis()
         return refreshMutex.withLock {
             if (!isCurrent(profileId, generation)) return@withLock false
@@ -458,14 +451,22 @@ class TraktLibraryService @Inject constructor(
 
             refreshingState.value = true
             try {
-                val previous = snapshotState.value
-                val refreshed = runCatching { fetchSnapshot() }.getOrNull()
-                if (!isCurrent(profileId, generation)) return@withLock false
-                val snapshotToUse = refreshed?.copy(profileId = profileId) ?: previous
-                snapshotState.value = snapshotToUse
-                lastRefreshMs = now
-                if (refreshed != null) save(profileId, generation, refreshed)
-                refreshed != null
+                val refreshed = try {
+                    fetchSnapshot()
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    null
+                }
+                val current = loadMutex.withLock {
+                    if (isCurrent(profileId, generation)) {
+                        if (refreshed != null) snapshotState.value = refreshed.copy(profileId = profileId)
+                        lastRefreshMs = now
+                        true
+                    } else false
+                }
+                if (current && refreshed != null) save(profileId, generation, refreshed)
+                current && refreshed != null
             } finally {
                 refreshingState.value = false
             }

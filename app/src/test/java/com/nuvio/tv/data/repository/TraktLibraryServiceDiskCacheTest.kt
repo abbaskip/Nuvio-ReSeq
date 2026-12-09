@@ -309,16 +309,22 @@ class TraktLibraryServiceDiskCacheTest {
     @Test
     fun `disconnect clears memory state and the stored snapshot for the profile`() = runBlocking {
         val store = newStore()
+        val connected = AtomicBoolean(true)
         val service = createService(
             store = store,
-            watchlistShows = { Response.success(listOf(showItem("tt0000001", "Show"))) }
+            watchlistShows = {
+                if (!connected.get()) throw IOException("signed out")
+                Response.success(listOf(showItem("tt0000001", "Show")))
+            }
         )
 
         waitUntil { store.read(1) != null }
         assertNotNull(store.read(1))
 
+        connected.set(false)
         service.clearCurrentProfile()
 
+        service.refreshNow()
         assertNull(store.read(1))
         assertTrue(withTimeout(2_000) { service.observeAllItems().first { it.isEmpty() } }.isEmpty())
     }

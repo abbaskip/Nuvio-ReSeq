@@ -69,15 +69,15 @@ private fun SportsPreferencesDialog(excluded: Set<String>, region: String, onReg
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SportsPill(if (parent == null) "Done" else "Back", onClick = { back() })
                 if (parent == null) SportsPill("Follow Teams & Leagues", onClick = onTeams)
-                if (parent == null) SportsPill("Gemini key", onClick = onGemini)
+                if (parent == null) SportsPill("AI provider and key", onClick = onGemini)
                 if (parent == null) SportsPill("Region", onClick = { regionOpen = true })
             }
             if (parent == null) {
                 calendarOptions?.invoke()
-                SportsPill("Gemini guide matching: " + if (geminiMatching) "On" else "Off", onClick = onToggleGemini)
+                SportsPill("AI guide matching: " + if (geminiMatching) "On" else "Off", onClick = onToggleGemini)
                 SportsPill("Verify missing guide events: " + if (discoverFixtures) "On" else "Off", onClick = onDiscoverFixtures)
                 LiveText("Checks up to four unmatched IPTV listings per request, prioritising sports you follow. Up to 3 requests per hour and 8 per 24 hours for missing events.", size = 12.sp, maxLines = 3)
-                LiveText("Guide checks and Ask Gemini share 12 requests per hour and 40 per 24 hours on this device. Google project limits and charges may also apply.", size = 12.sp, maxLines = 3)
+                LiveText("Guide checks and Ask AI share 12 requests per hour and 40 per 24 hours on this device. Provider limits and charges may also apply.", size = 12.sp, maxLines = 3)
             }
             if (parent != null && !SportsTaxonomy.enabled(parent.id, excluded))
                 LiveText("This branch is switched off. Enable its parent to include these events.", size = 13.sp)

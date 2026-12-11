@@ -18,7 +18,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Text
 import com.nuvio.tv.core.gemini.GeminiDiscovery
-import com.nuvio.tv.core.gemini.GeminiAccount
+import com.nuvio.tv.core.gemini.AiProvider
+import com.nuvio.tv.core.gemini.AiAccount
 import com.nuvio.tv.data.repository.DiscoveryException
 import com.nuvio.tv.data.repository.DiscoveryFailure
 import com.nuvio.tv.livetv.sports.SportsGeminiKeyDialog
@@ -64,8 +65,8 @@ internal fun GeminiPrompt(
 
     if (keyDialog) {
         if (touch) {
-            NuvioDialog(title = "Gemini API key", scrollOnTouch = true, onDismiss = { keyDialog = false }) {
-                TouchGeminiKeyEditor(service.settings) { keyDialog = false }
+            NuvioDialog(title = "AI provider and key", scrollOnTouch = true, onDismiss = { keyDialog = false }) {
+                AiKeyEditor(service.settings) { keyDialog = false }
             }
         } else SportsGeminiKeyDialog(service.settings) { keyDialog = false }
         return
@@ -75,9 +76,9 @@ internal fun GeminiPrompt(
     NuvioDialog(title = title, subtitle = description, onDismiss = onDismiss, width = 560.dp, scrollOnTouch = true,
         containerBrush = panelBrush ?: Brush.linearGradient(listOf(colors.TintedPanel, colors.BackgroundElevated)), containerBorderColor = accent.copy(alpha = .55f)) {
         if (!configured) {
-            DiscoveryButton("Set Gemini API key", primary = true, onClick = { keyDialog = true })
+            DiscoveryButton("Set up AI provider", primary = true, onClick = { keyDialog = true })
         } else if (missingTmdbKey && onConfigureTmdb != null) {
-            Text("Add a TMDB API key for this profile to look up the titles Gemini suggests.", color = colors.TextPrimary)
+            Text("Add a TMDB API key for this profile to look up the suggested titles.", color = colors.TextPrimary)
             DiscoveryButton("Set TMDB API key", primary = true) {
                 onDismiss()
                 onConfigureTmdb()
@@ -117,7 +118,7 @@ internal fun GeminiPrompt(
                         catch (failure: IOException) {
                             error = when (failure) {
                                 is java.net.UnknownHostException, is java.net.ConnectException ->
-                                    "Could not reach Gemini. Check your connection and try again."
+                                    "Could not reach the AI provider. Check your connection and try again."
                                 else -> failure.localizedMessage ?: "Request failed. Try again."
                             }
                         }
@@ -128,7 +129,7 @@ internal fun GeminiPrompt(
                                 DiscoveryFailure.NETWORK -> "Could not reach the movie catalog. Try again."
                             }
                         }
-                        catch (_: Exception) { error = "Could not read Gemini’s answer. Edit your request or try again." }
+                        catch (_: Exception) { error = "Could not read the AI response. Edit your request or try again." }
                         finally { busy = false }
                     }
                 }
@@ -140,49 +141,55 @@ internal fun GeminiPrompt(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TouchGeminiKeyEditor(account: GeminiAccount = hiltViewModel<GeminiDiscovery>().settings, onDone: () -> Unit) {
+internal fun AiKeyEditor(account: AiAccount = hiltViewModel<GeminiDiscovery>().settings, onDone: () -> Unit) {
     val active by account.activeProfile.collectAsState()
     val revision by account.revisions.collectAsState()
-    val configured = remember(active, revision) { account.configured() }
+    val current = remember(active, revision) { account.provider(active) }
+    var provider by remember(active, current) { mutableStateOf(current) }
+    val configured = remember(active, revision, provider) { account.hasKey(active, provider) }
     val scope = rememberCoroutineScope()
     val uri = LocalUriHandler.current
-    var value by remember(active) { mutableStateOf("") }
+    var value by remember(active, provider) { mutableStateOf("") }
     var busy by remember(active) { mutableStateOf(false) }
-    var message by remember(active) { mutableStateOf<String?>(null) }
+    var message by remember(active, provider) { mutableStateOf<String?>(null) }
 
-    fun save(key: String?) {
+    fun save(remove: Boolean) {
         if (busy) return
         busy = true
         val owner = active
+        val choice = provider
+        val key = value.trim()
         scope.launch {
             try {
-                account.save(key, owner)
+                account.configure(owner, choice, key, remove)
                 value = ""
-                if (key == null) message = "Key removed." else onDone()
+                if (remove) message = "Key removed." else onDone()
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (_: Exception) {
-                message = "Unable to save the key on this device."
+                message = "Unable to save the provider settings on this device."
             } finally {
                 busy = false
             }
         }
     }
 
-    androidx.compose.material3.Text(
-        if (configured) "A key is saved for this profile." else "No key saved for this profile."
-    )
-    androidx.compose.material3.Text("Use your Gemini key for Flick Pick, Advanced Discover, and Sports Hub.")
-    androidx.compose.material3.TextButton(onClick = { uri.openUri("https://aistudio.google.com/apikey") }) {
-        androidx.compose.material3.Text("Get a key in Google AI Studio")
-    }
-    OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(), enabled = !busy,
-        label = { androidx.compose.material3.Text("Gemini API key") }, singleLine = true,
-        visualTransformation = PasswordVisualTransformation())
-    message?.let { androidx.compose.material3.Text(it) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DiscoveryButton("Save key", primary = true, enabled = value.isNotBlank() && !busy) { save(value.trim()) }
-        if (configured) DiscoveryButton("Remove key", enabled = !busy) { save(null) }
+        AiProvider.entries.forEach { choice ->
+            DiscoveryButton(choice.label, primary = choice == provider, enabled = !busy) { provider = choice }
+        }
+    }
+    Text("Discovery, Flick Pick, TV Mix and Sports Hub use the selected provider’s API allowance.",
+        color = NuvioTheme.colors.TextSecondary)
+    OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(), enabled = !busy,
+        label = { Text("${provider.label} API key", color = NuvioTheme.colors.TextSecondary) }, singleLine = true,
+        placeholder = { if (configured) Text("Key saved", color = NuvioTheme.colors.TextSecondary) },
+        visualTransformation = PasswordVisualTransformation())
+    message?.let { Text(it, color = NuvioTheme.colors.TextPrimary) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DiscoveryButton("Use ${provider.label}", primary = true, enabled = (configured || value.isNotBlank()) && !busy) { save(false) }
+        if (configured) DiscoveryButton("Remove key", enabled = !busy) { save(true) }
+        if (LocalTouchSettings.current) DiscoveryButton("Get API key", enabled = !busy) { uri.openUri(provider.keyUrl) }
         DiscoveryButton("Done", enabled = !busy, onClick = onDone)
     }
 }

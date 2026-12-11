@@ -1455,7 +1455,7 @@ private fun GamePage(
                     })
                 }
             }
-            item { SportsAction("Ask Gemini", onClick = { if (viewModel.gemini.configured()) geminiOpen = true else geminiKey = true }) }
+            item { SportsAction("Ask AI", onClick = { if (viewModel.gemini.configured()) geminiOpen = true else geminiKey = true }) }
         }
     }
     Row(Modifier.fillMaxSize().padding(start = 56.dp, end = 28.dp, top = 20.dp, bottom = 14.dp)) {

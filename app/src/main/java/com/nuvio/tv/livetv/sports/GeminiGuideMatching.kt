@@ -105,7 +105,7 @@ internal class GeminiGuideCache(private val dir: File, usageDir: File = dir,
             blockedUntil(usageFile.lastModified() + day, "This device could not read its Sports lookup history.")
         }
         blockedUntil((usage?.get("pausedUntil") as? JsonPrimitive)?.longOrNull,
-            if ((usage?.get("quotaPause") as? JsonPrimitive)?.booleanOrNull == true) "Sports is paused after Google limited an earlier request."
+            if ((usage?.get("quotaPause") as? JsonPrimitive)?.booleanOrNull == true) "Sports is paused after your AI provider limited an earlier request."
             else "Sports lookups are paused on this device after an earlier request.")
         blockedUntil(attempts.lastOrNull()?.plus(15_000L), "This device spaces Sports lookups 15 seconds apart.")
         blockedUntil(attempts.getOrNull(attempts.size - 12)?.plus(hour), "This device has used its 12 Sports lookups in the past hour.")
@@ -161,13 +161,9 @@ internal object GeminiGuideInput {
         put("description", clean(programme.description, 700))
         put("programmeStartUtcMs", programme.startMs); put("programmeEndUtcMs", programme.stopMs)
     }
-    fun key(data: JsonObject) = MessageDigest.getInstance("SHA-256")
-        .digest(("$GEMINI_MODEL-guide-v1:" + data).toByteArray()).joinToString("") { "%02x".format(it) }
-    fun decision(raw: String): GuideMatchDecision {
-        val root = Json.parseToJsonElement(raw).jsonObject
-        val candidate = root["candidates"]!!.jsonArray.first().jsonObject
-        val text = candidate["content"]!!.jsonObject["parts"]!!.jsonArray
-            .mapNotNull { it.jsonObject["text"]?.jsonPrimitive?.contentOrNull }.joinToString("")
+    fun key(data: JsonObject, model: String = GEMINI_MODEL) = MessageDigest.getInstance("SHA-256")
+        .digest(("$model-guide-v1:" + data).toByteArray()).joinToString("") { "%02x".format(it) }
+    fun decisionText(text: String): GuideMatchDecision {
         return when (Json.parseToJsonElement(text).jsonObject["decision"]?.jsonPrimitive?.content) {
             "match" -> GuideMatchDecision.MATCH
             "different" -> GuideMatchDecision.DIFFERENT

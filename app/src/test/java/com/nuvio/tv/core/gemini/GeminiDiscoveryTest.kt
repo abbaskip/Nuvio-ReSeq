@@ -15,6 +15,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GeminiDiscoveryTest {
+    private val credential = AiCredential(AiProvider.GEMINI, "fixture")
+
     private val tmdb = mockk<TmdbCredentialStore> {
         every { changes } returns MutableStateFlow(0L)
         every { access(1) } returns TmdbCredentialAccess(1, 0, "fixture")
@@ -22,11 +24,11 @@ class GeminiDiscoveryTest {
 
     @Test fun missingProfileTmdbKeyBlocksBothCatalogRequestsBeforeGemini() = runTest {
         every { tmdb.access(2) } returns TmdbCredentialAccess(2, 0, "")
-        val account = mockk<GeminiAccount> {
+        val account = mockk<AiAccount> {
             every { activeProfile } returns MutableStateFlow(2)
             every { revisions } returns MutableStateFlow(0L)
         }
-        val transport = mockk<GeminiTransport>()
+        val transport = mockk<AiTransport>()
         val service = GeminiDiscovery(account, transport, tmdb)
         val advanced = runCatching { service.recommendTitles("Comedy", false, 2) }.exceptionOrNull()
         val mood = runCatching { service.suggestTitles("Comedy", 2) }.exceptionOrNull()
@@ -49,10 +51,10 @@ class GeminiDiscoveryTest {
     }
 
     @Test fun catalogMoodPicksKeepTwentyFiveValidMoviesInGeminiOrderFromOneResponse() = runTest {
-        val account = mockk<GeminiAccount> {
+        val account = mockk<AiAccount> {
             every { activeProfile } returns MutableStateFlow(1)
             every { revisions } returns MutableStateFlow(0L)
-            every { key(1) } returns "fixture"
+            every { key(1) } returns credential
         }
         val titles = buildJsonArray {
             add(JsonNull)
@@ -63,13 +65,13 @@ class GeminiDiscoveryTest {
             }
         }
         val answer = buildJsonObject { put("titles", titles) }.toString()
-        val payload = slot<JsonObject>()
-        val transport = mockk<GeminiTransport>()
-        coEvery { transport.request(capture(payload), "fixture", any()) } returns buildJsonObject {
+        val payload = slot<AiPrompt>()
+        val transport = mockk<AiTransport>()
+        coEvery { transport.request(capture(payload), credential, any()) } returns AiReply(AiProvider.GEMINI, buildJsonObject {
             put("candidates", buildJsonArray { add(buildJsonObject {
                 put("content", buildJsonObject { put("parts", buildJsonArray { add(buildJsonObject { put("text", answer) }) }) })
             }) })
-        }.toString()
+        }.toString())
         val films = GeminiDiscovery(account, transport, tmdb).suggestTitles("Christmas in NYC", 1)
         assertEquals((0 until 25).map { "Film $it" }, films.map { it.name })
         assertTrue(payload.captured.toString().contains("10 to 25"))
@@ -77,24 +79,23 @@ class GeminiDiscoveryTest {
     }
 
     @Test fun recommendationsPassTheWholePromptAndRetainAnExplainedDateException() = runTest {
-        val account = mockk<GeminiAccount> {
+        val account = mockk<AiAccount> {
             every { activeProfile } returns MutableStateFlow(1)
             every { revisions } returns MutableStateFlow(0L)
-            every { key(1) } returns "fixture"
+            every { key(1) } returns credential
         }
         val modelText = """{"mediaType":"tv","titles":[{"name":"A series","year":2014,"reason":"Excellent fit although it premiered 12 years ago."}]}"""
-        val payload = slot<JsonObject>()
-        val transport = mockk<GeminiTransport>()
-        coEvery { transport.request(capture(payload), "fixture", any()) } returns buildJsonObject {
+        val payload = slot<AiPrompt>()
+        val transport = mockk<AiTransport>()
+        coEvery { transport.request(capture(payload), credential, any()) } returns AiReply(AiProvider.GEMINI, buildJsonObject {
             put("candidates", buildJsonArray { add(buildJsonObject {
                 put("content", buildJsonObject { put("parts", buildJsonArray { add(buildJsonObject { put("text", modelText) }) }) })
             }) })
-        }.toString()
+        }.toString())
         val service = GeminiDiscovery(account, transport, tmdb)
         for (prompt in listOf("Hollywood rom coms from the last twenty years", "blockbuster bingworthy TV series from the past ten years")) {
             val result = service.recommendTitles(prompt, false, 1)
-            val contents = payload.captured.getValue("contents").jsonArray.single().jsonObject
-            assertEquals(prompt, contents.getValue("parts").jsonArray.single().jsonObject.getValue("text").jsonPrimitive.content)
+            assertEquals(prompt, payload.captured.input)
             assertTrue(result.television)
             assertEquals("Excellent fit although it premiered 12 years ago.", result.titles.single().reason)
         }
@@ -104,22 +105,22 @@ class GeminiDiscoveryTest {
         every { tmdb.access(1) } returns TmdbCredentialAccess(1, 0, "")
         val active = MutableStateFlow(1)
         val version = MutableStateFlow(0L)
-        val account = mockk<GeminiAccount> {
+        val account = mockk<AiAccount> {
             every { activeProfile } returns active
             every { revisions } returns version
-            every { key(1) } returns "fixture"
+            every { key(1) } returns credential
         }
-        val transport = mockk<GeminiTransport>()
-        val payload = slot<JsonObject>()
-        fun response(indices: List<Int>) = buildJsonObject {
+        val transport = mockk<AiTransport>()
+        val payload = slot<AiPrompt>()
+        fun response(indices: List<Int>) = AiReply(AiProvider.GEMINI, buildJsonObject {
             put("candidates", buildJsonArray { add(buildJsonObject {
                 put("content", buildJsonObject { put("parts", buildJsonArray {
                     val picks = indices.joinToString { """{"index":$it,"reason":"Fits"}""" }
                     add(buildJsonObject { put("text", """{"picks":[$picks]}""") })
                 }) })
             }) })
-        }.toString()
-        coEvery { transport.request(capture(payload), "fixture", any()) } returns response(listOf(0))
+        }.toString())
+        coEvery { transport.request(capture(payload), credential, any()) } returns response(listOf(0))
         val service = GeminiDiscovery(account, transport, tmdb)
         val movie = MetaPreview("private:item", ContentType.MOVIE, name = "One", poster = null,
             posterShape = PosterShape.POSTER, background = null, logo = null, description = "A comedy",
@@ -132,7 +133,7 @@ class GeminiDiscoveryTest {
         assertFalse(body.contains("Film 25"))
         coVerify(exactly = 1) { transport.request(any(), any(), any()) }
         val rankedIndices = sample.indices.reversed().take(40)
-        coEvery { transport.request(capture(payload), "fixture", any()) } returns response(rankedIndices)
+        coEvery { transport.request(capture(payload), credential, any()) } returns response(rankedIndices)
         val picks = service.pickFromList("Closest movies in this list", sample, 1)
         assertEquals(rankedIndices.take(25).map(sample::get), picks.map { it.item })
         assertTrue(payload.captured.toString().contains("10 to 25"))

@@ -54,7 +54,7 @@ class GeminiGuideMatchingTest {
         cache.pause()
         clock += 3_600_000
         val blocked = GeminiGuideCache(dir) { clock }.reserveOrExplain(discovery = true).orEmpty()
-        assertTrue(blocked.contains("Google limited an earlier request"))
+        assertTrue(blocked.contains("your AI provider limited an earlier request"))
         assertTrue(blocked.contains("Try again at"))
         clock += 3_600_000
         assertTrue(cache.reserve())
@@ -107,9 +107,12 @@ class GeminiGuideMatchingTest {
     }
     @Test fun `only explicit structured decisions are accepted`() {
         fun response(value: String) = """{"candidates":[{"content":{"parts":[{"text":"{\"decision\":\"$value\"}"}]}}]}"""
-        assertEquals(GuideMatchDecision.MATCH, GeminiGuideInput.decision(response("match")))
-        assertEquals(GuideMatchDecision.DIFFERENT, GeminiGuideInput.decision(response("different")))
-        assertEquals(GuideMatchDecision.UNCERTAIN, GeminiGuideInput.decision(response("uncertain")))
-        assertTrue(runCatching { GeminiGuideInput.decision(response("yes")) }.isFailure)
+        fun decision(value: String) = GeminiGuideInput.decisionText(
+            com.nuvio.tv.core.gemini.AiReply(com.nuvio.tv.core.gemini.AiProvider.GEMINI, response(value)).text()
+        )
+        assertEquals(GuideMatchDecision.MATCH, decision("match"))
+        assertEquals(GuideMatchDecision.DIFFERENT, decision("different"))
+        assertEquals(GuideMatchDecision.UNCERTAIN, decision("uncertain"))
+        assertTrue(runCatching { decision("yes") }.isFailure)
     }
 }

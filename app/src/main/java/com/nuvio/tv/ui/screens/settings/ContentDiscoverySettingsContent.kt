@@ -127,7 +127,7 @@ private fun ContentDiscoveryHub(
                 modifier = Modifier.focusRequester(serversFocusRequester)
             )
             SettingsActionRow(
-                title = "Gemini API key",
+                title = "AI provider and key",
                 subtitle = "Discovery, Flick Pick, TV Mix and sports assistance",
                 onClick = { editKey = true },
                 leadingIcon = Icons.Default.Extension

@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.core.gemini.AiReply
+import com.nuvio.tv.core.gemini.AiCitation
 import com.nuvio.tv.livetv.model.EpgProgram
 import kotlinx.serialization.json.*
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -76,15 +78,67 @@ internal object SportsFixtureDiscovery {
                 }
                 val sport = SportsCatalog.league(listing.league)?.sport ?: continue
                 if (!eligible(listing.programme)) continue
-                val proof = verifyRow(listing.programme, sport, report, partIndex, start, bytes, chunks, supports)
+                val proof = verifyRow(listing.programme, sport, report) { fact ->
+                    googleSource(fact, partIndex, start, bytes, chunks, supports)
+                }
                 if (proof != null) verified[id] = proof
             }
         }
         return verified
     }
 
-    private fun verifyRow(p: EpgProgram, sport: Sport, report: JsonObject, partIndex: Int, rowStart: Int,
-                          bytes: ByteArray, chunks: JsonArray, supports: JsonArray): Proof? {
+    /** URL annotations can cover the evidence text or mark the citation immediately after a verdict. */
+    fun verifyCited(listings: Map<String, SportsGuideFixtures.Listing>, reply: AiReply): Map<String, Proof> {
+        val citations = mutableListOf<AiCitation>()
+        val text = buildString {
+            for (part in reply.parts) {
+                val offset = length
+                citations += part.citations.map { it.copy(start = offset + it.start, end = offset + it.end) }
+                append(part.text)
+            }
+        }
+        val seen = mutableSetOf<String>()
+        val verified = mutableMapOf<String, Proof>()
+        var offset = 0
+        for (line in text.split('\n')) {
+            val start = offset
+            offset += line.length + 1
+            val local = citations.filter { it.start >= start && it.end <= start + line.length }
+            // Only strip citation markers actually annotated by the provider, never arbitrary model links.
+            val markers = local.map { it.start - start until it.end - start }.distinct().filter {
+                val token = line.substring(it).trim()
+                token.startsWith("[") || token.startsWith("【") || token.startsWith("cite")
+            }.sortedByDescending { it.first }
+            var clean = line
+            for (range in markers) {
+                if (range.last < clean.length) clean = clean.removeRange(range)
+            }
+            val row = runCatching { Json.parseToJsonElement(clean) as? JsonObject }.getOrNull() ?: continue
+            val id = (row["id"] as? JsonPrimitive)?.contentOrNull ?: continue
+            val listing = listings[id] ?: continue
+            if (!seen.add(id)) {
+                verified.remove(id)
+                continue
+            }
+            val sport = SportsCatalog.league(listing.league)?.sport ?: continue
+            if (!eligible(listing.programme)) continue
+            val proof = verifyRow(listing.programme, sport, row) { fact ->
+                local.firstOrNull { citation ->
+                    val from = citation.start - start
+                    val to = citation.end - start
+                    val prefix = line.substring(0, from).trimEnd()
+                    val marker = (from until to) in markers
+                    line.substring(from, to).contains(fact) || (marker &&
+                        (prefix.endsWith(fact) || prefix.endsWith("$fact.") ||
+                            (prefix.endsWith("}") && line.substring(to).isBlank())))
+                }?.url
+            }
+            if (proof != null) verified[id] = proof
+        }
+        return verified
+    }
+
+    private fun verifyRow(p: EpgProgram, sport: Sport, report: JsonObject, sourceFor: (String) -> String?): Proof? {
         fun field(key: String) = (report[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
         if (field("fixtureMatch") != "exact" || field("airingType") != "live_at_fixture_time" ||
             field("sport") != sport.name) return null
@@ -99,6 +153,11 @@ internal object SportsFixtureDiscovery {
         if (abs(start - p.startMs) > 15 * 60_000L || start >= p.stopMs || !matchesListing(p, sport, finding)) return null
 
         val fact = JsonPrimitive(finding.trimEnd('.', '!', ' ')).toString().removeSurrounding("\"")
+        return sourceFor(fact)?.takeIf(::isSourceUrl)?.let { Proof(it, name, start, finding) }
+    }
+
+    private fun googleSource(fact: String, partIndex: Int, rowStart: Int, bytes: ByteArray,
+                             chunks: JsonArray, supports: JsonArray): String? {
         for (entry in supports) {
             val support = entry as? JsonObject ?: continue
             val segment = support["segment"] as? JsonObject ?: continue
@@ -113,7 +172,7 @@ internal object SportsFixtureDiscovery {
             for (index in (support["groundingChunkIndices"] as? JsonArray).orEmpty()) {
                 val chunk = (index as? JsonPrimitive)?.intOrNull?.let(chunks::getOrNull) as? JsonObject ?: continue
                 val url = ((chunk["web"] as? JsonObject)?.get("uri") as? JsonPrimitive)?.contentOrNull ?: continue
-                if (isSourceUrl(url)) return Proof(url, name, start, finding)
+                if (isSourceUrl(url)) return url
             }
         }
         return null

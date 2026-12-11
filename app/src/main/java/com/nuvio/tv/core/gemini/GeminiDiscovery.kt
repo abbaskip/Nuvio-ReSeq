@@ -38,8 +38,8 @@ internal fun decodeRanking(json: String, candidates: List<MetaPreview>): List<Ra
 
 @HiltViewModel
 internal class GeminiDiscovery @Inject constructor(
-    val settings: GeminiAccount,
-    private val transport: GeminiTransport,
+    val settings: AiAccount,
+    private val transport: AiTransport,
     private val tmdb: TmdbCredentialStore
 ) : ViewModel() {
     val profile = settings.activeProfile
@@ -88,7 +88,7 @@ internal class GeminiDiscovery @Inject constructor(
                     add(movie.name.take(120))
                     add(movie.releaseInfo.orEmpty().take(4))
                 })
-                if (length > MAX_LIST_INPUT_CHARS) throw IOException("This list is too large for one Gemini request. Choose a smaller list.")
+                if (length > MAX_LIST_INPUT_CHARS) throw IOException("This list is too large for one AI request. Choose a smaller list.")
             }
         }
         val instruction = """The first line is the viewer's request. Each following line is movie data [index,title,year].
@@ -120,7 +120,7 @@ internal class GeminiDiscovery @Inject constructor(
         val television = when (response["mediaType"]?.jsonPrimitive?.contentOrNull) {
             "movie" -> false
             "tv" -> true
-            else -> throw IOException("Gemini did not identify whether its suggestions were films or series. Try again.")
+            else -> throw IOException("The AI provider did not identify whether its suggestions were films or series. Try again.")
         }
         return TitleRecommendations(television, decodeTitles(response))
     }
@@ -138,22 +138,9 @@ internal class GeminiDiscovery @Inject constructor(
     private suspend fun answer(instruction: String, input: String, owner: Int, outputTokens: Int = 2400): String = withContext(Dispatchers.IO) {
         require(profile.value == owner)
         val revision = settings.revisions.value
-        val key = settings.key(owner) ?: throw IOException("Add a Gemini API key in Settings → Content Discovery.")
-        fun parts(value: String) = buildJsonObject {
-            put("parts", buildJsonArray { add(buildJsonObject { put("text", value) }) })
-        }
-        val payload = buildJsonObject {
-            put("systemInstruction", parts(instruction))
-            put("contents", buildJsonArray { add(parts(input)) })
-            put("generationConfig", buildJsonObject {
-                put("responseMimeType", "application/json")
-                put("maxOutputTokens", outputTokens)
-            })
-        }
-        val raw = transport.request(payload, key)
+        val key = settings.key(owner) ?: throw IOException("Set up your AI provider in Settings → Content Discovery.")
+        val reply = transport.request(AiPrompt(input, outputTokens, instruction, json = true), key)
         require(profile.value == owner && revision == settings.revisions.value)
-        val first = Json.parseToJsonElement(raw).jsonObject["candidates"]?.jsonArray?.firstOrNull()?.jsonObject
-        first?.get("content")?.jsonObject?.get("parts")?.jsonArray?.lastOrNull()?.jsonObject
-            ?.get("text")?.jsonPrimitive?.content ?: throw IOException("Gemini returned no usable suggestions.")
+        reply.text()
     }
 }

@@ -67,7 +67,7 @@ Confirmed live fixtures use **LIVE**. Guide-only transmissions use **ON AIR**; e
 
 A shared catalogue is refreshed by this repository’s scheduled GitHub workflow and served from [our public sports feed](https://abbaskip.github.io/Nuvio-ReSeq/sports-base.json). Selective live-score requests, local EPG matching and caches keep device requests bounded. ESPN, TheSportsDB and sporting-events.org remain public data dependencies; their free coverage and availability vary. The feed contains public sporting metadata, never users’ playlists or account data.
 
-Optional Gemini assistance uses **your own key**, entered in Settings. It is not required for ordinary deterministic channel matching, and its suggestions are not treated as verified broadcast evidence. No personal Gemini or TVDB key is supplied with the app.
+Optional AI assistance uses **your own API key** from Gemini, Claude, OpenAI or Grok. Choose your provider under **Settings → Content Discovery → AI provider and key**. It is not required for ordinary deterministic channel matching, and its suggestions are not treated as verified broadcast evidence. No personal AI or TVDB key is supplied with the app.
 
 ## Configuration backup and personal ratings
 

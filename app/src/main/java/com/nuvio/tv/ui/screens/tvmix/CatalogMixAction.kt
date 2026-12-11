@@ -23,10 +23,10 @@ internal fun CatalogMixAction(name: String, items: List<MetaPreview>, open: (Str
     if (choosing) NuvioDialog(title = name, subtitle = "Play episodes from the ${shows.size} loaded shows in a temporary mix.",
         onDismiss = { choosing = false }) {
         Button(onClick = { choosing = false; open(name, shows) }) { Text("Start mix") }
-        Button(onClick = { choosing = false; refining = true }) { Text("Refine with Gemini") }
+        Button(onClick = { choosing = false; refining = true }) { Text("Refine with AI") }
         Button(onClick = { choosing = false }) { Text("Cancel") }
     }
-    if (refining) GeminiPrompt("Refine this mix", "Gemini selects from a sample of these shows using titles and descriptions.",
+    if (refining) GeminiPrompt("Refine this mix", "Your AI provider selects from a sample of these shows using titles and descriptions.",
         "Workplace comedies", { refining = false }) { service, question, owner ->
         val matches = service.rank(question, shows, owner)
         if (matches.isEmpty()) throw IOException("No shows in this sample matched.")

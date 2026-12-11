@@ -237,7 +237,7 @@ private fun FixtureSheet(event: SportsEvent, channels: List<ChannelMatch>, onWat
                     runCatching { uri.openUri(url) }.onFailure { message = "Unable to open the schedule." }
                 }
             }
-            Action("Gemini coverage lookup") { tool = "lookup" }
+            Action("Sports coverage lookup") { tool = "lookup" }
             channels.forEach { match ->
                 FixtureChannelRow(match.channel.sportsChannelLabel, canRecord = event.state != GameState.POST,
                     canReplay = match.catchup && event.startMs <= System.currentTimeMillis(),

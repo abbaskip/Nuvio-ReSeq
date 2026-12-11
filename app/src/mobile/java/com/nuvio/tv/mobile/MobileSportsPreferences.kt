@@ -3,6 +3,10 @@ package com.nuvio.tv.mobile
 import android.text.Html
 import android.text.style.URLSpan
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.nuvio.tv.ui.theme.LocalTouchSettings
+import com.nuvio.tv.ui.screens.search.AiKeyEditor
 import androidx.compose.foundation.lazy.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -12,26 +16,29 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.sports.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @Composable
 internal fun MobileSportsPreferences(vm: SportsViewModel, close: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    var key by remember { mutableStateOf("") }
-    var configured by remember { mutableStateOf(false) }
+    val account = vm.gemini.account
+    val active by account.activeProfile.collectAsState()
+    val revision by account.revisions.collectAsState()
+    val configured = remember(active, revision) { account.configured() }
+    var editProvider by remember(active) { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
     var parentId by rememberSaveable { mutableStateOf<String?>(null) }
     val parent = parentId?.let(SportsTaxonomy.byId::get)
     val back = { if (parent == null) close() else parentId = parent.parentId }
-    LaunchedEffect(vm) { configured = withContext(Dispatchers.IO) { vm.gemini.configured() } }
-    fun save(value: String?) { scope.launch {
-        sportsCatching { vm.gemini.save(value) }.onSuccess {
-            configured = !value.isNullOrBlank(); key = ""; note = if (configured) "Key saved" else "Key removed"
-        }.onFailure { note = "Could not save the Gemini key." }
-    } }
+    if (editProvider) {
+        TouchSheet({ editProvider = false }) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CompositionLocalProvider(LocalTouchSettings provides true) {
+                    AiKeyEditor(account) { editProvider = false }
+                }
+            }
+        }
+        return
+    }
     TouchSheet(back) {
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             item { BrowseHeading(parent?.label ?: "Sports preferences", back) }
@@ -42,16 +49,15 @@ internal fun MobileSportsPreferences(vm: SportsViewModel, close: () -> Unit) {
                 } } }
                 TogglePreference("Show only games on my channels", s.onlyOnMyChannels) { v -> vm.repo.updateSettings { it.copy(onlyOnMyChannels = v) } }
                 TogglePreference("Best channel first", s.bestChannelFirst) { v -> vm.repo.updateSettings { it.copy(bestChannelFirst = v) } }
-                MobileSecretField("Gemini API key", key) { key = it }
-                Row { Action("Save key") { if (key.isNotBlank()) save(key.trim()) }; if (configured) Action("Remove key") { save(null) } }
+                Action("AI provider and key") { editProvider = true }
                 if (note.isNotBlank()) Label(note)
-                Label("Gemini guide matching sends uncertain fixture and programme text to Google using your key. Google project charges may apply.")
-                TogglePreference("Use Gemini guide matching", s.backgroundGeminiMatching) { v ->
-                    if (!v || configured) vm.repo.updateSettings { it.copy(backgroundGeminiMatching = v) } else note = "Save a Gemini key first."
+                Label("Guide matching sends uncertain fixture and programme text to your selected AI provider. API charges may apply.")
+                TogglePreference("Use AI guide matching", s.backgroundGeminiMatching) { v ->
+                    if (!v || configured) vm.repo.updateSettings { it.copy(backgroundGeminiMatching = v) } else note = "Set up your AI provider first."
                 }
                 TogglePreference("Verify missing guide events", s.discoverGuideFixtures) { enabled ->
                     if (!enabled || configured) vm.repo.updateSettings { it.copy(discoverGuideFixtures = enabled) }
-                    else note = "Save a Gemini key first."
+                    else note = "Set up your AI provider first."
                 }
                 Label("Checks up to four unmatched guide listings per request, prioritising followed sports. Missing events use up to 3 requests per hour and 8 per day.")
                 SectionTitle("Sports and competitions")
@@ -128,7 +134,7 @@ internal fun MobileSportsLookup(event: SportsEvent, vm: SportsViewModel, close: 
     TouchSheet(close) {
         LazyColumn(contentPadding = PaddingValues(12.dp)) {
             item {
-                BrowseHeading("Gemini coverage lookup", close)
+                BrowseHeading("Sports coverage lookup", close)
                 Label(event.title, strong = true)
                 val text = answer
                 if (text != null) {

@@ -1623,8 +1623,8 @@ class SportsRepository @Inject constructor(
                                     GeminiGuideInput.key(GeminiGuideInput.data(event, it)) == key
                                 } == true
                                 if (!same) candidate else when (decision) {
-                                    GuideMatchDecision.MATCH -> candidate.copy(score = 78, how = "Gemini suggests this programme; unconfirmed")
-                                    GuideMatchDecision.DIFFERENT -> candidate.copy(score = 35, how = "Gemini suggests a different programme")
+                                    GuideMatchDecision.MATCH -> candidate.copy(score = 78, how = "AI suggests this programme; unconfirmed")
+                                    GuideMatchDecision.DIFFERENT -> candidate.copy(score = 35, how = "AI suggests a different programme")
                                     else -> candidate
                                 }
                             }

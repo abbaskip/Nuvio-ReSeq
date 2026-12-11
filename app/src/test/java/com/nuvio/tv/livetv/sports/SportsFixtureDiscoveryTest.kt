@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.core.gemini.AiProvider
+import com.nuvio.tv.core.gemini.AiReply
 import com.nuvio.tv.livetv.model.EpgProgram
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
@@ -83,6 +85,55 @@ class SportsFixtureDiscoveryTest {
 
     private fun verify(raw: String = grounded(), p: EpgProgram = programme, sport: Sport = this.sport) =
         SportsFixtureDiscovery.verify(mapOf("g1" to listing(p, sport)), raw)["g1"]
+
+    @Test fun claudeFixtureRequiresASourceBoundToItsOwnVerdict() {
+        fun reply(text: String) = AiReply(AiProvider.CLAUDE, buildJsonObject {
+            put("stop_reason", "end_turn")
+            put("content", buildJsonArray { add(buildJsonObject {
+                put("type", "text")
+                put("text", text)
+                put("citations", buildJsonArray { add(buildJsonObject {
+                    put("type", "web_search_result_location")
+                    put("url", source)
+                }) })
+            }) })
+        }.toString())
+        val inputs = mapOf("g1" to listing(), "g2" to listing())
+        val first = report().toString()
+        val second = report(fields = mapOf("id" to "g2")).toString()
+        assertEquals(source, SportsFixtureDiscovery.verifyCited(inputs, reply(first))["g1"]?.url)
+        assertTrue(SportsFixtureDiscovery.verifyCited(inputs, reply("$first\n$second")).isEmpty())
+    }
+
+    @Test fun responsesFixtureOnlyUsesTheProviderAnnotatedLinkOnThatLine() {
+        val first = report().toString()
+        val marker = "[1](https://example.org/masters/session)"
+        val next = report(fields = mapOf("id" to "g2"))
+        val block = buildJsonObject {
+            put("type", "output_text")
+            put("text", "$first$marker\n$next")
+            put("annotations", buildJsonArray { add(buildJsonObject {
+                put("type", "url_citation")
+                put("url", source)
+                put("start_index", first.length)
+                put("end_index", first.length + marker.length)
+            }) })
+        }
+        val response = buildJsonObject {
+            put("status", "completed")
+            put("output", buildJsonArray { add(buildJsonObject {
+                put("type", "message")
+                put("role", "assistant")
+                put("content", JsonArray(listOf(block)))
+            }) })
+        }
+        val inputs = mapOf("g1" to listing(), "g2" to listing())
+        for (provider in listOf(AiProvider.OPENAI, AiProvider.GROK)) {
+            val proof = SportsFixtureDiscovery.verifyCited(inputs, AiReply(provider, response.toString()))
+            assertEquals(setOf("g1"), proof.keys)
+            assertEquals(source, proof.getValue("g1").url)
+        }
+    }
 
     @Test fun originalFixtureTimeAndSessionAreRequired() {
         assertEquals(ms, verify()!!.startMs)
@@ -246,7 +297,7 @@ class SportsFixtureDiscoveryTest {
         val session = 1 to "fingerprint"
         val changed = GeminiFixtureBatch.discover(sequenceOf(listing()), cache, session, { current }) {
             current = false
-            grounded()
+            AiReply(AiProvider.GEMINI, grounded())
         }
         assertTrue(changed.isEmpty())
         assertTrue(cache.observations(1).isEmpty())
@@ -269,12 +320,11 @@ class SportsFixtureDiscoveryTest {
         suspend fun discover(input: List<SportsGuideFixtures.Listing>, expectedRows: Int) =
             GeminiFixtureBatch.discover(input.asSequence(), cache, session, { true }) { payload ->
                 calls++
-                val text = payload.getValue("contents").jsonArray.single().jsonObject.getValue("parts")
-                    .jsonArray.single().jsonObject.getValue("text").jsonPrimitive.content
+                val text = payload.input
                 val rows = Json.parseToJsonElement(text.substringAfterLast("Listings: ")).jsonArray
                 assertEquals(expectedRows, rows.size)
                 assertEquals(expectedRows, rows.map { it.jsonObject.getValue("id") }.distinct().size)
-                grounded() // A real verdict for g1; later rows omitted by the model remain unverified.
+                AiReply(AiProvider.GEMINI, grounded()) // A real verdict for g1; later rows omitted by the model remain unverified.
             }
         val first = discover(listings, 4)
         assertEquals(listings.take(4).toSet(), first.keys)

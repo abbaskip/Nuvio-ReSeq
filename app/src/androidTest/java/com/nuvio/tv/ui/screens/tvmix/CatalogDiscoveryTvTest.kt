@@ -112,9 +112,11 @@ class CatalogDiscoveryTvTest {
 
     @Test fun settingsOpensExistingProfileKeyControls() {
         compose.setContent { NuvioTheme { ContentDiscoverySettingsContent({}, {}, true, null) } }
-        press("Gemini API key")
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Remove key").fetchSemanticsNodes().isNotEmpty() }
+        press("AI provider and key")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Grok").fetchSemanticsNodes().isNotEmpty() }
+        press("Grok")
+        compose.onNodeWithText("Use Grok").assertIsDisplayed()
         press("Done")
-        compose.onNodeWithText("Remove key").assertDoesNotExist()
+        compose.onNodeWithText("Use Grok").assertDoesNotExist()
     }
 }

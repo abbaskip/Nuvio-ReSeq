@@ -185,8 +185,8 @@ android {
         minSdk = 24
         targetSdk = 36
         buildConfigField("boolean", "STABILITY_FIXTURES", stabilityFixtures.toString())
-        versionCode = 10084
-        versionName = "1.3.0" + (localBetaNumber?.let { ".local.$it" } ?: "")
+        versionCode = 10085
+        versionName = "1.3.1" + (localBetaNumber?.let { ".local.$it" } ?: "")
 
         buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
         buildConfigField("String", "INTRODB_API_URL", "\"${localProperties.getProperty("INTRODB_API_URL", "")}\"")
@@ -252,8 +252,8 @@ android {
         create("mobile") {
             initWith(full)
             applicationId = "io.github.abbaskip.nuvioreseq.mobile"
-            versionCode = 36
-            versionName = "1.3.0"
+            versionCode = 37
+            versionName = "1.3.1"
             buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "true")
         }
     }

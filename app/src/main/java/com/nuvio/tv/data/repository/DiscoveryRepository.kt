@@ -135,7 +135,9 @@ class DiscoveryRepository internal constructor(
             if (filter.empty) return@withLock DiscoveryPage(emptyList(), false, 0)
             val filters = if (filter.parameter == null) parameters else parameters + ("with_keywords" to filter.parameter)
             val searches = if (useTitleSearch) {
-                titles.map { it.titleSearchText }.distinctBy { it.lowercase() }
+                val terms = titles.map { it.titleSearchText }.distinctBy { it.lowercase() }
+                // TMDB ranks a whole-query search separately from searches for its individual words.
+                if (query.matchAllTitles && terms.size > 1) listOf(terms.joinToString(" ")) + terms else terms
             } else listOf(null)
             val sources = searches.map { term ->
                 providerPage(Key(filters, query.mediaType, language, page, term, keywords.takeIf { filter.checkItemTags }, anyOfGenres),

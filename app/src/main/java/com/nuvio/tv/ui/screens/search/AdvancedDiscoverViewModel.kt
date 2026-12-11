@@ -43,6 +43,9 @@ import kotlinx.coroutines.sync.withPermit
 import java.util.UUID
 import javax.inject.Inject
 
+private const val MAX_PAGES_PER_AND_SEARCH_LOAD = 10
+private const val MATCHES_PER_AND_SEARCH_LOAD = 20
+
 data class AdvancedDiscoverUiState(
     val draft: DiscoveryQuery = DiscoveryQuery(),
     val applied: DiscoveryQuery? = null,
@@ -252,12 +255,25 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         request = viewModelScope.launch {
             try {
                 val language = settings.settings.first().language
-                val nextPage = current.page + 1
-                val page = resultPage(query, language, nextPage)
-                currentCoroutineContext().ensureActive()
-                results.value = Results(query, (results.value.items + page.items).distinctBy { it.id })
-                _state.update { it.copy(page = nextPage, hasMore = page.hasMore,
-                    totalResults = page.totalResults, loading = false) }
+                // A page of title candidates or partially matching keyword tags can have no match for every term.
+                val hasMultipleRequiredTerms = (query.matchAllTitles && query.titleTerms.size > 1) ||
+                    (query.matchAllKeywords && query.keywordTerms.size > 1)
+                val pageLimit = if (hasMultipleRequiredTerms) MAX_PAGES_PER_AND_SEARCH_LOAD else 1
+                val initialCount = results.value.items.size
+                for (offset in 1..pageLimit) {
+                    val nextPage = current.page + offset
+                    val page = resultPage(query, language, nextPage)
+                    currentCoroutineContext().ensureActive()
+                    if (page.items.isNotEmpty()) {
+                        val merged = (results.value.items + page.items).distinctBy { it.id }
+                        results.value = Results(query, merged)
+                    }
+                    val newCount = results.value.items.size - initialCount
+                    val keepSearching = page.hasMore && offset < pageLimit && newCount < MATCHES_PER_AND_SEARCH_LOAD
+                    _state.update { it.copy(page = nextPage, hasMore = page.hasMore,
+                        totalResults = page.totalResults, loading = keepSearching) }
+                    if (!keepSearching) break
+                }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 currentCoroutineContext().ensureActive()

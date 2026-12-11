@@ -6,6 +6,13 @@ import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.local.SavedDiscoveriesDataStore
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.local.WatchedSeriesStateHolder
+import com.nuvio.tv.data.remote.api.TmdbApi
+import com.nuvio.tv.data.remote.api.TmdbDiscoverResponse
+import com.nuvio.tv.data.remote.api.TmdbDiscoverResult
+import com.nuvio.tv.data.remote.api.TmdbGenresResponse
+import com.nuvio.tv.data.remote.api.TmdbKeywordSearchResponse
+import com.nuvio.tv.data.remote.api.TmdbKeywordSearchResult
+import com.nuvio.tv.data.remote.api.TmdbTitleKeywords
 import com.nuvio.tv.data.repository.DiscoveryException
 import com.nuvio.tv.data.repository.DiscoveryFailure
 import com.nuvio.tv.data.repository.DiscoveryPage
@@ -26,6 +33,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -40,6 +48,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import retrofit2.Response
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AdvancedDiscoverViewModelTest {
@@ -72,7 +81,7 @@ class AdvancedDiscoverViewModelTest {
     }
     @After fun tearDown() { Dispatchers.resetMain() }
 
-    private fun viewModel() = AdvancedDiscoverViewModel(repository, saved,
+    private fun viewModel(repo: DiscoveryRepository = repository) = AdvancedDiscoverViewModel(repo, saved,
         mockk<TmdbSettingsDataStore> { every { settings } returns MutableStateFlow(TmdbSettings(language = "en")) },
         mockk<ProfileManager> { every { activeProfileId } returns this@AdvancedDiscoverViewModelTest.profiles },
         mockk<WatchProgressRepository> { every { observeWatchedMovieIds() } returns movies },
@@ -156,6 +165,112 @@ class AdvancedDiscoverViewModelTest {
         advanceUntilIdle()
         assertEquals("", vm.state.value.draft.titleContains)
         assertNull(vm.state.value.applied)
+    }
+
+    @Test
+    fun `one TV search finds all Jamie Christmas specials even when the combined query misses titles`() = runTest(dispatcher) {
+        val query = DiscoveryQuery(television = true, titleContains = "christmas, jamie", matchAllTitles = true)
+        // TMDB's combined TV search returns these together. The Jamie-only search spreads them over pages 2–4.
+        val specials = listOf(
+            263340 to "Jamie Cooks... Christmas", 261489 to "Jamie's Christmas With Bells On",
+            281267 to "Jamie Cooks Christmas", 131759 to "Jamie: Keep Cooking at Christmas",
+            215909 to "Jamie's Easy Christmas", 241662 to "Jamie's Christmas Shortcuts",
+            45420 to "Jamie's Christmas Lock-In", 72278 to "Jamie's Family Christmas",
+            131761 to "Jamie's Cracking Christmas", 38357 to "Jamie's Best Christmas Bits",
+            263341 to "Jamie's Night Before Christmas", 306284 to "Jamie's Italian Christmas",
+            308371 to "Jamie's Cook-Ahead Christmas"
+        )
+        val api = mockk<TmdbApi>()
+        fun page(titles: List<Pair<Int, String>>, total: Int) = Response.success(TmdbDiscoverResponse(totalPages = total,
+            results = titles.map { (id, name) -> TmdbDiscoverResult(id = id, name = name) }))
+        coEvery { api.getMovieGenres(any(), any()) } returns Response.success(TmdbGenresResponse())
+        coEvery { api.getTvGenres(any(), any()) } returns Response.success(TmdbGenresResponse())
+        coEvery { api.getLanguages(any()) } returns Response.success(emptyList())
+        coEvery { api.searchTitles("tv", any(), "en", any(), "christmas", false) } returns page(listOf(27773 to "White House Christmas"), 20)
+        coEvery { api.searchTitles("tv", any(), "en", 1, "jamie", false) } returns page(listOf(2312 to "The Jamie Foxx Show"), 6)
+        coEvery { api.searchTitles("tv", any(), "en", 2, "jamie", false) } returns page(specials.take(4), 6)
+        coEvery { api.searchTitles("tv", any(), "en", 3, "jamie", false) } returns page(specials.subList(4, 8), 6)
+        coEvery { api.searchTitles("tv", any(), "en", 4, "jamie", false) } returns page(specials.drop(8), 6)
+        coEvery { api.searchTitles("tv", any(), "en", 5, "jamie", false) } returns page(emptyList(), 6)
+        coEvery { api.searchTitles("tv", any(), "en", 6, "jamie", false) } returns page(emptyList(), 6)
+        for (combined in listOf(specials, specials.take(2))) {
+            coEvery { api.searchTitles("tv", any(), "en", 1, "christmas jamie", false) } returns page(combined, 1)
+            val vm = viewModel(DiscoveryRepository(api, "fixture"))
+            runCurrent()
+            vm.edit(query)
+            vm.showResults()
+            vm.state.first { !it.loading && !it.referenceLoading }
+            advanceUntilIdle()
+            assertNull(vm.state.value.error)
+            assertEquals(specials.map { "tmdb:${it.first}" }, vm.state.value.items.map { it.id })
+            assertTrue(vm.state.value.hasMore)
+        }
+        coVerify(exactly = 2) { api.searchTitles("tv", any(), "en", 1, "christmas jamie", false) }
+        coVerify(exactly = 34) { api.searchTitles("tv", any(), "en", any(), any(), false) } // 1 + 6 + 10 per search
+    }
+
+    @Test
+    fun `Christmas and food keywords find later tagged shows after a cooking-only page`() = runTest(dispatcher) {
+        val query = DiscoveryQuery(television = true, keywords = "Christmas, food", matchAllKeywords = true)
+        val api = mockk<TmdbApi>()
+        val christmas = TmdbKeywordSearchResult(207317, "christmas")
+        val food = TmdbKeywordSearchResult(10637, "food")
+        val compound = TmdbKeywordSearchResult(254789, "christmas food")
+        val cooking = TmdbKeywordSearchResult(1918, "cooking")
+        coEvery { api.getMovieGenres(any(), any()) } returns Response.success(TmdbGenresResponse())
+        coEvery { api.getTvGenres(any(), any()) } returns Response.success(TmdbGenresResponse())
+        coEvery { api.getLanguages(any()) } returns Response.success(emptyList())
+        coEvery { api.searchKeywords(any(), "Christmas", 1) } returns
+            Response.success(TmdbKeywordSearchResponse(results = listOf(christmas, compound)))
+        coEvery { api.searchKeywords(any(), "food", 1) } returns
+            Response.success(TmdbKeywordSearchResponse(results = listOf(food, compound)))
+        val filters = query.tmdbParameters() + ("with_keywords" to "207317|254789")
+        coEvery { api.advancedDiscover("tv", any(), "en", any(), filters) } returns Response.success(
+            TmdbDiscoverResponse(totalPages = 7, results = listOf(TmdbDiscoverResult(72278, name = "Jamie's Family Christmas"))))
+        coEvery { api.advancedDiscover("tv", any(), "en", 7, filters) } returns Response.success(
+            TmdbDiscoverResponse(totalPages = 7, results = listOf(TmdbDiscoverResult(215909, name = "Jamie's Easy Christmas"),
+                TmdbDiscoverResult(38357, name = "Jamie's Best Christmas Bits"))))
+        fun tags(vararg tags: TmdbKeywordSearchResult) = Response.success(TmdbTitleKeywords(tvKeywords = tags.toList()))
+        coEvery { api.getTitleKeywords("tv", 72278, any()) } returns tags(christmas, cooking)
+        coEvery { api.getTitleKeywords("tv", 215909, any()) } returns tags(christmas, food, cooking, compound)
+        coEvery { api.getTitleKeywords("tv", 38357, any()) } returns tags(christmas, cooking, compound)
+
+        val vm = viewModel(DiscoveryRepository(api, "fixture"))
+        runCurrent()
+        vm.edit(query)
+        vm.showResults()
+        vm.state.first { !it.loading && !it.referenceLoading }
+        advanceUntilIdle()
+        assertNull(vm.state.value.error)
+        assertEquals(listOf("tmdb:215909", "tmdb:38357"), vm.state.value.items.map { it.id })
+        assertFalse(vm.state.value.hasMore)
+    }
+
+    @Test
+    fun `sparse AND search pauses after ten pages and retries the failed continuation page`() = runTest(dispatcher) {
+        val query = DiscoveryQuery(titleContains = "one, two", matchAllTitles = true)
+        coEvery { repository.discover(query, "en", any()) } returns DiscoveryPage(emptyList(), true, 0)
+        val vm = viewModel()
+        runCurrent()
+        vm.edit(query)
+        vm.showResults()
+        advanceUntilIdle()
+        assertEquals(10, vm.state.value.page)
+        assertTrue(vm.state.value.hasMore)
+        coVerify(exactly = 0) { repository.discover(query, "en", 11) }
+
+        coEvery { repository.discover(query, "en", 12) } throws DiscoveryException(DiscoveryFailure.NETWORK)
+        vm.loadMore()
+        advanceUntilIdle()
+        assertEquals(11, vm.state.value.page)
+        assertEquals(DiscoveryFailure.NETWORK, vm.state.value.error)
+        coEvery { repository.discover(query, "en", 12) } returns DiscoveryPage(emptyList(), false, 0)
+        vm.retry()
+        advanceUntilIdle()
+        assertEquals(12, vm.state.value.page)
+        assertFalse(vm.state.value.hasMore)
+        assertNull(vm.state.value.error)
+        coVerify(exactly = 1) { repository.discover(query, "en", 11) }
     }
 
     @Test

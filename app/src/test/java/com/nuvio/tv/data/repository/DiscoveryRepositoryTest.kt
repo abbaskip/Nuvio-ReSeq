@@ -127,6 +127,9 @@ class DiscoveryRepositoryTest {
         val query = DiscoveryQuery(titleContains = "Clause, Santa")
         assertEquals(listOf("The Santa Clause", "Santa Buddies", "The Clause"), repo.discover(query, "en", 1).items.map { it.name })
         assertEquals("Santa Returns", repo.discover(query, "en", 2).items.single().name)
+        coVerify(exactly = 0) { api.searchTitles("movie", any(), "en", any(), "Clause Santa", false) }
+        coEvery { api.searchTitles("movie", any(), "en", 1, "Clause Santa", false) } returns
+            Response.success(TmdbDiscoverResponse(results = emptyList()))
         assertEquals("The Santa Clause", repo.discover(query.copy(matchAllTitles = true), "en", 1).items.single().name)
         coVerify(exactly = 0) { api.searchTitles("movie", any(), "en", 2, "Clause", false) }
     }
@@ -136,6 +139,10 @@ class DiscoveryRepositoryTest {
         val family = TmdbDiscoverResult(id = 2, name = "Jamie's Family Christmas")
         val jamieOnly = TmdbDiscoverResult(id = 3, name = "Jamie's Kitchen")
         val christmasOnly = TmdbDiscoverResult(id = 4, name = "White Christmas")
+        coEvery { api.searchTitles("tv", any(), "en", 1, "Jamie's Christmas", false) } returns
+            Response.success(TmdbDiscoverResponse(results = listOf(jamieOnly), totalPages = 2))
+        coEvery { api.searchTitles("tv", any(), "en", 2, "Jamie's Christmas", false) } returns
+            Response.success(TmdbDiscoverResponse(results = listOf(family), totalPages = 2))
         coEvery { api.searchTitles("tv", any(), "en", 1, "Jamie's", false) } returns
             Response.success(TmdbDiscoverResponse(results = listOf(easy, jamieOnly), totalPages = 1))
         coEvery { api.searchTitles("tv", any(), "en", 1, "Christmas", false) } returns
@@ -158,6 +165,8 @@ class DiscoveryRepositoryTest {
         val family = TmdbDiscoverResult(id = 1, name = "Jamie’s Family Christmas")
         val jamieOnly = TmdbDiscoverResult(id = 2, name = "Jamie’s Family Christmases")
         val phraseOnly = TmdbDiscoverResult(id = 3, name = "A Family Christmas")
+        coEvery { api.searchTitles("tv", any(), "en", 1, "Jamie's Family Christmas", false) } returns
+            Response.success(TmdbDiscoverResponse(results = listOf(jamieOnly, family)))
         coEvery { api.searchTitles("tv", any(), "en", 1, "Jamie's", false) } returns
             Response.success(TmdbDiscoverResponse(results = listOf(family, jamieOnly)))
         coEvery { api.searchTitles("tv", any(), "en", 1, "Family Christmas", false) } returns

@@ -11,9 +11,9 @@ Nuvio ReSeq is an independent Android TV fork of [Nuvio](https://github.com/Nuvi
 **Android TV** · [Latest TV release](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) · [All releases](https://github.com/abbaskip/Nuvio-ReSeq/releases)
 
 <!-- mobile-downloads:start -->
-**Android phones and tablets** · [ReSeq Mobile 1.3.0 release notes and checksums](https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/mobile-v1.3.0) · [All mobile releases](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=ReSeq+Mobile)
+**Android phones and tablets** · [ReSeq Mobile 1.3.1 release notes and checksums](https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/mobile-v1.3.1) · [All mobile releases](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=ReSeq+Mobile)
 
-Install the [universal APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/download/mobile-v1.3.0/Nuvio-ReSeq-Mobile-v1.3.0-universal.apk) if you’re unsure which to choose. For ARM64 phones and tablets, the [ARM64 APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/download/mobile-v1.3.0/Nuvio-ReSeq-Mobile-v1.3.0-arm64-v8a.apk) is a smaller download. Either APK updates an existing signed ReSeq Mobile installation and can be installed alongside ReSeq TV. [Mobile features and build instructions](docs/reseq-mobile.md)
+Install the [universal APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/download/mobile-v1.3.1/Nuvio-ReSeq-Mobile-v1.3.1-universal.apk) if you’re unsure which to choose. For ARM64 phones and tablets, the [ARM64 APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/download/mobile-v1.3.1/Nuvio-ReSeq-Mobile-v1.3.1-arm64-v8a.apk) is a smaller download. Either APK updates an existing signed ReSeq Mobile installation and can be installed alongside ReSeq TV. [Mobile features and build instructions](docs/reseq-mobile.md)
 <!-- mobile-downloads:end -->
 
 [Report an issue](https://github.com/abbaskip/Nuvio-ReSeq/issues) · [Project website](https://abbaskip.github.io/Nuvio-ReSeq/) · [Privacy Policy](https://abbaskip.github.io/Nuvio-ReSeq/privacy.html) · [Terms of Service](https://abbaskip.github.io/Nuvio-ReSeq/terms.html)

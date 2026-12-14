@@ -189,7 +189,9 @@ object StreamAutoPlaySelector {
                     .toList()
 
                 val excludeRegex = if (exclusionWords.isNotEmpty()) {
-                    Regex("\\b(${exclusionWords.joinToString("|")})\\b", RegexOption.IGNORE_CASE)
+                    runCatching {
+                        Regex("\\b(${exclusionWords.joinToString("|")})\\b", RegexOption.IGNORE_CASE)
+                    }.getOrNull()
                 } else null
 
                 // Selection is ordered. Stop once a matching, playable source is found.

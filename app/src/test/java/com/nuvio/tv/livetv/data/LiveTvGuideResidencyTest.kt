@@ -57,6 +57,17 @@ class LiveTvGuideResidencyTest {
             withTimeout(5_000) { repo.programs.first { far in it } }
             assertEquals(600,repo.programs.value.size)
             assertEquals(listOf(programme),repo.programs.value[far])
+            // A changed channel list and guide file still serve surviving rows during import.
+            val target = LiveTvRepository.EpgTarget("src", "src", "Guide", "https://example.invalid/guide", "")
+            val expected = functions.single { it.name == "guideFingerprint" }.apply { isAccessible = true }
+                .callSuspend(repo, settings, listOf(target)) as String
+            every { db.fingerprint() } returns expected.substringBeforeLast('|') + "|1:old"
+            LiveTvRepository::class.java.getDeclaredField("guideInDb").apply { isAccessible = true }.setBoolean(repo, false)
+            val pre = functions.single { it.name == "preReadGuide" }.apply { isAccessible = true }.call(repo)
+            val fresh = functions.single { it.name == "loadGuideFromDb" }.apply { isAccessible = true }
+                .callSuspend(repo, settings, listOf(target), pre)
+            assertEquals(false, fresh)
+            withTimeout(5_000) { repo.programs.first { it[far] == listOf(programme) } }
             // Browsing yesterday on a far-down row reads that row's history even
             // though its current listing is already resident during playback.
             val yesterday = now - 24 * 3_600_000L

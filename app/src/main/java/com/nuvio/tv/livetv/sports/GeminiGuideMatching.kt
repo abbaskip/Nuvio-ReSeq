@@ -81,10 +81,10 @@ internal class GeminiGuideCache(private val dir: File, usageDir: File = dir,
             maxOf(15 * 60_000L, quota.retryAfterMs.takeIf { it > 0 } ?: 3_600_000L)
     }
 
-    fun reserve(discovery: Boolean = false): Boolean = reserveOrExplain(discovery) == null
+    fun reserve(automatic: Boolean = false): Boolean = reserveOrExplain(automatic) == null
 
     /** Returns the local reason when blocked, or records one attempt and returns null. */
-    fun reserveOrExplain(discovery: Boolean = false): String? = synchronized(budgetLock) {
+    fun reserveOrExplain(automatic: Boolean = false): String? = synchronized(budgetLock) {
         val now = clock()
         val hour = 3_600_000L
         val day = 24 * hour
@@ -92,7 +92,8 @@ internal class GeminiGuideCache(private val dir: File, usageDir: File = dir,
         fun times(key: String) = (usage?.get(key) as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonPrimitive)?.longOrNull }.filter { it > now - day }.sorted()
         val attempts = times("attempts")
-        val searches = times("searches")
+        // Keep the original on-disk key so upgrading preserves recent automatic usage.
+        val automaticChecks = times("searches")
         var next = now
         var reason = ""
         fun blockedUntil(time: Long?, why: String) {
@@ -110,9 +111,9 @@ internal class GeminiGuideCache(private val dir: File, usageDir: File = dir,
         blockedUntil(attempts.lastOrNull()?.plus(15_000L), "This device spaces Sports lookups 15 seconds apart.")
         blockedUntil(attempts.getOrNull(attempts.size - 12)?.plus(hour), "This device has used its 12 Sports lookups in the past hour.")
         blockedUntil(attempts.getOrNull(attempts.size - 40)?.plus(day), "This device has used its 40 Sports lookups in the past 24 hours.")
-        if (discovery) {
-            blockedUntil(searches.getOrNull(searches.size - 3)?.plus(hour), "Sports guide searches have reached the hourly device limit.")
-            blockedUntil(searches.getOrNull(searches.size - 8)?.plus(day), "Sports guide searches have reached the daily device limit.")
+        if (automatic) {
+            blockedUntil(automaticChecks.getOrNull(automaticChecks.size - 3)?.plus(hour), "Automatic Sports checks have reached the hourly device limit.")
+            blockedUntil(automaticChecks.getOrNull(automaticChecks.size - 8)?.plus(day), "Automatic Sports checks have reached the daily device limit.")
         }
         if (next > now) {
             val time = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.MEDIUM)
@@ -121,7 +122,7 @@ internal class GeminiGuideCache(private val dir: File, usageDir: File = dir,
         }
         usageFile.writeText(buildJsonObject {
             put("attempts", JsonArray((attempts + now).map(::JsonPrimitive)))
-            put("searches", JsonArray((if (discovery) searches + now else searches).map(::JsonPrimitive)))
+            put("searches", JsonArray((if (automatic) automaticChecks + now else automaticChecks).map(::JsonPrimitive)))
         }.toString())
         null
     }
@@ -142,6 +143,9 @@ internal class GeminiGuideCache(private val dir: File, usageDir: File = dir,
 }
 
 internal object GeminiGuideInput {
+    fun needsAutomaticCheck(event: SportsEvent, matches: List<ChannelMatch>, focused: String?, follows: SportsFollows): Boolean =
+        matches.isNotEmpty() && matches.none { it.sure } && (event.id == focused || isMine(event, follows))
+
     private val url = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
     private val opaque = Regex("[A-Za-z0-9_=-]{48,}")
     private fun clean(value: String?, limit: Int) = opaque.replace(url.replace(value.orEmpty(), "[link omitted]"), "[identifier omitted]").take(limit)

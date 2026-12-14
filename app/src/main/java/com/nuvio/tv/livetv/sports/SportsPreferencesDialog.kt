@@ -76,7 +76,7 @@ private fun SportsPreferencesDialog(excluded: Set<String>, region: String, onReg
                 calendarOptions?.invoke()
                 SportsPill("AI guide matching: " + if (geminiMatching) "On" else "Off", onClick = onToggleGemini)
                 SportsPill("Verify missing guide events: " + if (discoverFixtures) "On" else "Off", onClick = onDiscoverFixtures)
-                LiveText("Checks up to four unmatched IPTV listings per request, prioritising sports you follow. Up to 3 requests per hour and 8 per 24 hours for missing events.", size = 12.sp, maxLines = 3)
+                LiveText("Automatic checks cover events you open or follow. Both guide features share 3 requests per hour and 8 per 24 hours.", size = 12.sp, maxLines = 3)
                 LiveText("Guide checks and Ask AI share 12 requests per hour and 40 per 24 hours on this device. Provider limits and charges may also apply.", size = 12.sp, maxLines = 3)
             }
             if (parent != null && !SportsTaxonomy.enabled(parent.id, excluded))

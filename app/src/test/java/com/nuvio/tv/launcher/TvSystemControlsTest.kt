@@ -11,6 +11,40 @@ class TvSystemControlsTest {
     private fun tile(id: String, name: String, pkg: String = "com.swm.live") =
         TvTile(id, name, pkg, io.mockk.mockk<android.content.Intent>())
 
+    @Test fun recommendationDoesNotGuessAnEpisodeOrTrustAProviderId() {
+        val base = tile("p:1:1", "Movie").copy(imdb = "tt0133093", kind = "movie")
+        assertEquals(RecommendationTarget.Movie("tt0133093","Movie"), base.recommendationTarget())
+        assertEquals(RecommendationTarget.Series("tt0133093"), base.copy(kind = "series").recommendationTarget())
+        for (tile in listOf(base.copy(kind = null), base.copy(imdb = "12345"), base.copy(imdb = null))) {
+            assertEquals(RecommendationTarget.Search("Movie"), tile.recommendationTarget())
+        }
+    }
+
+    @Test fun watchHubIsOneSwitchableSourceAndRespectsAnInstalledInstance() {
+        val enabled = WatchHub.include(emptyList(), emptySet()).single()
+        assertTrue(enabled.enabled)
+        val installed = enabled.copy(baseUrl = WatchHub.URL, enabled = false)
+        assertEquals(listOf(installed), WatchHub.include(listOf(installed), emptySet()))
+        assertFalse(WatchHub.include(emptyList(), setOf(WatchHub.KEY)).single().enabled)
+        assertTrue(WatchHub.accepts("movie", "tt0133093"))
+        assertTrue(WatchHub.accepts("series", "tt0903747:1:1"))
+        assertFalse(WatchHub.accepts("series", "tt0903747"))
+        assertFalse(WatchHub.accepts("movie", "tt0133093?bad"))
+    }
+
+    @Test fun watchHubRebuildsExternalOnlyOffersWithoutIntentExtras() {
+        val dto = com.nuvio.tv.data.remote.dto.StreamDto(name = "Netflix", title = "Subscription, Rent, Buy",
+            externalUrl = "https://www.netflix.com/title/80057281", url = "https://untrusted.invalid",
+            androidTvUrl = "intent://www.netflix.com/watch/80057281#Intent;launchFlags=1;scheme=https;package=com.netflix.ninja;S.source=30;end")
+        val offer = requireNotNull(WatchHub.offer(dto))
+        assertTrue(offer.isExternal())
+        assertEquals("https://www.netflix.com/watch/80057281", offer.getStreamUrl())
+        assertEquals("Watch on Netflix · Subscription · Rental · Purchase", providerLabel(offer))
+        assertEquals(dto.externalUrl, WatchHub.offer(dto.copy(androidTvUrl = "https://netflix.com.invalid/x"))?.externalUrl)
+        assertNull(WatchHub.offer(dto.copy(externalUrl = "intent://other")))
+        assertNull(WatchHub.offer(dto.copy(externalUrl = "https://other@www.netflix.com/")))
+    }
+
     @Test fun everyVisibleAppCanBeShownIncludingMoreThanTen() {
         val tiles = List(53) { tile("id$it","App $it") }
         assertEquals(tiles, visibleApps(tiles, selectedApps(null, emptyList())))

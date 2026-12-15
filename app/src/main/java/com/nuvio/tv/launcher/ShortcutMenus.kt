@@ -154,6 +154,14 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
                     save()
                 }
             }
+            if (tile.pkg.isNotEmpty() && tile.target.component == null && apps.play != null) {
+                actions += "Play in Nuvio" to { close(); apps.play.invoke(tile.recommendationTarget()) }
+                val app = apps.all.firstOrNull { it.pkg == tile.pkg }?.label ?: "original app"
+                actions += "Open in $app" to {
+                    close()
+                    if (!c.openTv(Intent(tile.target))) android.widget.Toast.makeText(c, "Could not open $app", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
             if (tile.imdb != null && tile.kind != null && apps.details != null) {
                 actions += "ReSeq Details and sources" to { close(); apps.details.invoke(tile.imdb, tile.kind, "") }
             }

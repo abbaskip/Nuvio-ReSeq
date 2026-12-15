@@ -3,6 +3,8 @@ package com.nuvio.tv.data.repository
 import com.nuvio.tv.domain.model.StreamContentContext
 import android.content.Context
 import com.nuvio.tv.launcher.offerAllowed
+import com.nuvio.tv.launcher.WatchHub
+import com.nuvio.tv.launcher.offerSettingsKey
 import android.util.Log
 import com.nuvio.tv.R
 import com.nuvio.tv.core.network.NetworkResult
@@ -199,7 +201,7 @@ class StreamRepositoryImpl @Inject constructor(
                 .withoutRawCredentials()
                 .toString(),
             serverRevision = serverStreams.revision
-        ).let { (it + sourceConfiguration.iptvRevision + sourceConfiguration.pluginSearchConfiguration + contentContext.toString() + (sourceConfiguration.usenet?.hashCode() ?: 0)).sha256() },
+        ).let { (it + context.offerSettingsKey(sourceConfiguration.profileId) + sourceConfiguration.iptvRevision + sourceConfiguration.pluginSearchConfiguration + contentContext.toString() + (sourceConfiguration.usenet?.hashCode() ?: 0)).sha256() },
         searchMode = when {
             continuePluginOnly -> "continuePluginOnly"
             preferredPluginOnly -> "preferredPluginOnly"
@@ -349,7 +351,7 @@ class StreamRepositoryImpl @Inject constructor(
                                     } else {
                                         // Stream endpoint returned empty - try inline
                                         // streams from meta response as fallback.
-                                        val inlineStreams = if (isPlaylist) emptyList() else fetchInlineStreamsFromMeta(
+                                        val inlineStreams = if (isPlaylist || addon.baseUrl == WatchHub.KEY) emptyList() else fetchInlineStreamsFromMeta(
                                             addon, type, videoId
                                         )
                                         if (inlineStreams.isNotEmpty()) {
@@ -783,12 +785,14 @@ class StreamRepositoryImpl @Inject constructor(
             com.nuvio.tv.livetv.ondemand.IptvStreamSources.isPlaylist(addon.baseUrl)) {
             return NetworkResult.Error("IPTV catalogue searches require the selected content context.")
         }
-        val cleanBaseUrl = addon.baseUrl.trimEnd('/')
+        val builtIn = addon.baseUrl == WatchHub.KEY
+        if (builtIn && !WatchHub.accepts(type, videoId)) return NetworkResult.Success(emptyList())
+        val cleanBaseUrl = if (builtIn) WatchHub.URL else addon.baseUrl.trimEnd('/')
         val queryStart = cleanBaseUrl.indexOf('?')
         val basePath = if (queryStart >= 0) cleanBaseUrl.substring(0, queryStart).trimEnd('/') else cleanBaseUrl
         val baseQuery = if (queryStart >= 0) cleanBaseUrl.substring(queryStart) else ""
         val encodedType = encodePathSegment(type)
-        val encodedVideoId = encodePathSegment(videoId)
+        val encodedVideoId = if (builtIn) videoId else encodePathSegment(videoId)
         val streamUrl = "$basePath/stream/$encodedType/$encodedVideoId.json$baseQuery"
         Log.d(TAG, "Fetching streams type=$type videoId=$videoId")
 
@@ -801,9 +805,11 @@ class StreamRepositoryImpl @Inject constructor(
 
         return when (val result = safeApiCall(context) { api.getStreams(streamUrl) }) {
             is NetworkResult.Success -> {
-                val streams = result.data.streams?.map { 
-                    it.toDomain(addonName, addonLogo).copy(queueProviderId = addon.id)
-                }?.filter { context.offerAllowed(profileManager.activeProfileId.value, it) } ?: emptyList()
+                val streams = result.data.streams.orEmpty().mapNotNull { dto ->
+                    if (builtIn) WatchHub.offer(dto)
+                    else dto.toDomain(addonName, addonLogo).copy(queueProviderId = addon.id)
+                }.filter { context.offerAllowed(profileManager.activeProfileId.value, it) }
+                    .let { if (builtIn) it.distinctBy { offer -> offer.externalUrl to offer.name } else it }
                 Log.d(TAG, "Streams success addon=$addonName count=${streams.size}")
                 NetworkResult.Success(streams)
             }

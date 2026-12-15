@@ -32,7 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.DpSize
@@ -66,7 +66,7 @@ internal fun mergeLaunchTargets(tv: List<TvTile>, standard: List<TvTile>): List<
     val consumed = preferred.flatMapTo(mutableSetOf()) { it.aliases }
     return (preferred + extra.filterNot { it.id in consumed }).sortedBy { it.label.lowercase() }
 }
-internal data class TvFeed(val key: String, val title: String, val tiles: List<TvTile>)
+internal data class TvFeed(val key: String, val title: String, val tiles: List<TvTile>, val preferNuvio: Boolean = false)
 internal data class Apps(val apps: List<TvTile> = emptyList(), val feeds: List<TvFeed> = emptyList(),
     val listings: String = "No channels available")
 internal fun Context.favourites(profile: Int, targets: List<TvTile> = emptyList()) =
@@ -96,7 +96,7 @@ private fun Context.readApps(channels: Boolean): Apps {
     runCatching {
         val suggestions = linkedMapOf<String,MutableList<TvTile>>()
         contentResolver.query(Uri.parse("content://android.media.tv/watch_next_program"),
-            arrayOf("_id","package_name","title","intent_uri","poster_art_uri"),null,null,null)?.use { cursor ->
+            arrayOf("_id","package_name","title","intent_uri","poster_art_uri","content_id","type"),null,null,null)?.use { cursor ->
             while (cursor.moveToNext()) {
                 val pkg = cursor.getString(1)?.takeIf { it in names } ?: continue
                 val title = cursor.getString(2) ?: continue
@@ -107,7 +107,8 @@ private fun Context.readApps(channels: Boolean): Apps {
                 tiles += TvTile("next:$pkg:${cursor.getLong(0)}",title,pkg,
                     Intent(Intent.ACTION_VIEW,data).setPackage(pkg),cursor.getString(4)?.takeIf {
                         it.startsWith("https://") || it.startsWith("content://")
-                    })
+                    }, cursor.getString(5)?.takeIf { it.matches(Regex("tt[0-9]{7,10}")) },
+                    when (cursor.getString(6)) { "0" -> "movie"; "1" -> "series"; else -> null })
             }
         }
         suggestions.forEach { (pkg,tiles) -> feeds += TvFeed("next.$pkg","${names[pkg]} · Watch Next",tiles) }
@@ -131,7 +132,7 @@ private fun Context.readApps(channels: Boolean): Apps {
                         if (data.scheme in listOf(null,"file","content","javascript","intent")) continue
                         val link = Intent(Intent.ACTION_VIEW, data).setPackage(pkg)
                         val imdb = programs.getString(4)?.takeIf { it.matches(Regex("tt[0-9]{7,10}")) }
-                        val kind = when (programs.getInt(5)) { 0 -> "movie"; 1 -> "series"; else -> null }
+                        val kind = when (programs.getString(5)) { "0" -> "movie"; "1" -> "series"; else -> null }
                         tiles += TvTile("$pkg:$id:${programs.getLong(0)}", title, pkg, link,
                             programs.getString(3)?.takeIf { it.startsWith("https://") || it.startsWith("content://") }, imdb, kind)
                     }
@@ -179,14 +180,15 @@ internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>,
     val art: Map<String,String> = emptyMap(), val pack: PackIndex? = null, val sizePercent: Int = 100,
     val recommendationSize: Int = 100, val recommendationCorners: Int = 9,
     val settingsPackage: String? = null, val selection: List<String>? = null,
-    val hidden: List<TvTile> = emptyList()) {
+    val hidden: List<TvTile> = emptyList(), val play: ((RecommendationTarget) -> Unit)? = null) {
     val eligible get() = all.filterNot { it.pkg == settingsPackage }
     val visible get() = visibleApps(eligible, selection)
     fun shows(tile: TvTile) = tile.pkg != settingsPackage && (selection == null || selection.any(tile::matches))
 }
 internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emptyList()) }
 
-@Composable internal fun rememberHomeApps(profile: Int, details: ((String,String,String) -> Unit)? = null): HomeApps {
+@Composable internal fun rememberHomeApps(profile: Int, details: ((String,String,String) -> Unit)? = null,
+    play: ((RecommendationTarget) -> Unit)? = null): HomeApps {
     val c = LocalContext.current
     var changes by remember { mutableIntStateOf(0) }
     DisposableEffect(c) {
@@ -202,7 +204,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         value = null
         if (enabled && packId != null) value = withContext(Dispatchers.IO) { c.packIndex(packId) }
     }
-    return remember(profile, data, changes, details, pack) {
+    return remember(profile, data, changes, details, pack, play) {
         val (hidden, all) = data.apps.partition { tile -> tile.keys().any { c.flag("hidden.$profile.$it") } }
         val selection = c.homeSelection(profile, all)
         val settingsPackage = c.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
@@ -220,6 +222,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         }
         if (feeds) data.feeds.filter { c.flag("${it.key}.$profile") }.forEach { feed ->
             rows += feed.forHome(c.tvPrefs.getInt("limit.$profile.${feed.key}", 0))
+                .copy(preferNuvio = c.flag("playInNuvio.$profile.${feed.key}"))
         }
         val order = c.tvPrefs.getString("rowOrder.$profile",null)?.split('|').orEmpty()
         val placed = rows.sortedBy { order.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
@@ -230,10 +233,9 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
                 if (key.startsWith("art.$profile.") && value is String) key.removePrefix("art.$profile.") to value else null
             }.toMap(), pack?.takeIf { it.pkg == packId },
             sizePercent = c.tvPrefs.getInt("tileSize.$profile", 100).coerceIn(60, 125),
-            recommendationSize = c.tvPrefs.getInt("recommendationSize.$profile",
-                c.tvPrefs.getInt("tileSize.$profile", 100)).coerceIn(60, 125),
+            recommendationSize = c.tvPrefs.getInt("recommendationSize.$profile", 100).coerceIn(60, 125),
             recommendationCorners = c.tvPrefs.getInt("recommendationCorners.$profile", 9).coerceIn(0, 32),
-            settingsPackage = settingsPackage, selection = selection, hidden = hidden)
+            settingsPackage = settingsPackage, selection = selection, hidden = hidden, play = play)
     }
 }
 
@@ -261,6 +263,7 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
     fun launch(tile: TvTile) {
         if (tile.id == GOOGLE_HOME_TILE) return openGoogleHome()
         if (choose?.invoke(tile) == true) return
+        if (feed.preferNuvio && apps.play != null) return apps.play.invoke(tile.recommendationTarget())
         if (tile.id == "all") all = true
         else if (!c.openTv(Intent(tile.target))) Toast.makeText(c, "Could not open ${tile.label}", Toast.LENGTH_SHORT).show()
     }
@@ -278,14 +281,32 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
             }
         }
         CompositionLocalProvider(LocalBringIntoViewSpec provides horizontal) {
-            LazyRow(contentPadding = PaddingValues(horizontal = inset, vertical = 6.dp),
+            val state = rememberLazyListState()
+            val targets = remember(feed.key) { mutableMapOf<Int, FocusRequester>() }
+            // Compose normally compares centres. Enter at the leading visible tile even
+            // when two small circles fit underneath the first wide card.
+            val entry = if (apps.play == null) Modifier else Modifier.focusProperties {
+                onEnter = {
+                    if (requestedFocusDirection == FocusDirection.Up || requestedFocusDirection == FocusDirection.Down) {
+                        val leading = state.layoutInfo.visibleItemsInfo.minByOrNull { kotlin.math.abs(it.offset) }
+                        runCatching { targets[leading?.index ?: state.firstVisibleItemIndex]?.requestFocus() }
+                    }
+                }
+            }.focusGroup()
+            LazyRow(modifier = entry, state = state, contentPadding = PaddingValues(horizontal = inset, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-                items(feed.tiles, key = { it.id }) { tile ->
+                itemsIndexed(feed.tiles, key = { _, tile -> tile.id }) { index, tile ->
+                    val requester = remember { FocusRequester() }
+                    DisposableEffect(targets, index, requester) {
+                        targets[index] = requester
+                        onDispose { if (targets[index] === requester) targets.remove(index) }
+                    }
                     var focused by remember { mutableStateOf(false) }
                     val shortcut = tile.target.component != null || tile.pkg.isEmpty()
                     val circle = apps.circles && shortcut
                     val size = tileSize(base, if (shortcut) apps.sizePercent else apps.recommendationSize, circle)
                     Column(Modifier.width(if (circle) size.width.coerceAtLeast(92.dp) else size.width)
+                        .focusRequester(requester)
                         .onFocusChanged {
                             focused = it.isFocused
                             if (it.isFocused) onFocused?.invoke(tile)
@@ -391,9 +412,10 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
             val hint = when {
                 tile.id == "all" -> "Browse installed apps. Hold Select to move this shortcut or change its icon."
                 tile.id == GOOGLE_HOME_TILE -> GOOGLE_HOME_HINT
+                feed.preferNuvio -> "Play in Nuvio. Hold Select to open the original app."
                 tile.imdb != null -> "Hold Select for ReSeq Details, sources and tracking."
                 tile.target.component != null -> "Hold Select to move this shortcut, change its icon or remove it from Home."
-                else -> null
+                else -> "Hold Select to play in Nuvio."
             }
             if (hint != null) Text(hint, style = androidx.tv.material3.MaterialTheme.typography.bodyMedium,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, color = NuvioTheme.colors.TextPrimary)

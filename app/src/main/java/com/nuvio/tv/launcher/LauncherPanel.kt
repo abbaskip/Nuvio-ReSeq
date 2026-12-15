@@ -141,7 +141,7 @@ import com.nuvio.tv.ui.screens.settings.*
         }
         val showApps = prefs["apps.$p"] as? Boolean ?: enabled
         val appSize = prefs["tileSize.$p"] as? Int ?: 100
-        val feedSize = prefs["recommendationSize.$p"] as? Int ?: appSize
+        val feedSize = prefs["recommendationSize.$p"] as? Int ?: 100
         item("apps") {
             SettingsToggleRow("Apps", "Show the Apps row on Home", showApps, { c.flagSet("apps.$p", !showApps) })
         }
@@ -167,8 +167,7 @@ import com.nuvio.tv.ui.screens.settings.*
             }
             item("tile-size") {
                 TileSizePreference("App tile size", appSize) { next ->
-                    // Seed the previous shared size before changing only the Apps row.
-                    c.tvPrefs.edit().putInt("recommendationSize.$p", feedSize).putInt("tileSize.$p", next).apply()
+                    c.tvPrefs.edit().putInt("tileSize.$p", next).apply()
                 }
             }
             item("icon-pack") { PackPreference(p, prefs["iconPack.$p"] as? String) }
@@ -205,6 +204,12 @@ import com.nuvio.tv.ui.screens.settings.*
                 SettingsToggleRow(feed.title, "Show on Home · ${shown.tiles.size} of ${feed.tiles.size} available",
                     visible, { c.tvPrefs.edit().putBoolean(key, !visible).putBoolean("channels.$p", true).apply() })
             }
+            item("play.${feed.key}") {
+                val playKey = "playInNuvio.$p.${feed.key}"
+                val prefer = prefs[playKey] == true
+                SettingsToggleRow("Play in Nuvio", "Find sources for ${feed.title}. Hold Select for the original app.",
+                    prefer, { c.flagSet(playKey, !prefer) })
+            }
             item("limit.${feed.key}") { RecommendationCount(p, feed, limit) }
             item("preview.${feed.key}") {
                 SettingsActionRow("Preview", feed.tiles.firstOrNull()?.label, onClick = { preview = shown })
@@ -219,7 +224,7 @@ import com.nuvio.tv.ui.screens.settings.*
             }
             items(VideoApp.entries.toList()) { app ->
                 val key = "offers.$p.${app.pkg}"
-                SettingsToggleRow(app.title, "Show external offers from enabled add-ons", prefs[key] != false, { c.flagSet(key,!c.flag(key,true)) })
+                SettingsToggleRow(app.title, "Show offers from WatchHub and other sources", prefs[key] != false, { c.flagSet(key,!c.flag(key,true)) })
             }
             item { ConnectOptions(vm) }
         }

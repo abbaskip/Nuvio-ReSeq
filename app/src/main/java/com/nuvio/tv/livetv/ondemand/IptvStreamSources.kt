@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.launcher.WatchHub
 import com.nuvio.tv.core.streams.streamSourceKey
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
@@ -18,7 +19,7 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** A presentation of existing sources, not synthetic HTTP addons or a second addon registry. */
+/** Shared list for source management, playback availability and stream searches. */
 @Singleton
 class IptvStreamSources @Inject constructor(
     private val addons: AddonRepository,
@@ -42,7 +43,7 @@ class IptvStreamSources @Inject constructor(
                     resources = listOf(AddonResource("stream", listOf("movie", "series", "tv", "show", "anime"), null)),
                     enabled = config.ready)
             }
-            mixedSources(installed, unique, saved.first, saved.second, settings.onDemandStreamsPosition, direct)
+            mixedSources(WatchHub.include(installed, saved.second), unique, saved.first, saved.second, settings.onDemandStreamsPosition, direct)
         }.flowOn(Dispatchers.IO)
     }
 
@@ -67,7 +68,7 @@ class IptvStreamSources @Inject constructor(
     suspend fun setEnabled(key: String, enabled: Boolean) {
         when {
             key == BuiltInUsenetService.SOURCE_KEY -> usenet?.setEnabled(enabled)
-            isPlaylist(key) -> preferences.setPlaylistStreamEnabled(key, enabled)
+            isPlaylist(key) || key == WatchHub.KEY -> preferences.setPlaylistStreamEnabled(key, enabled)
             else -> addons.setAddonEnabled(key, enabled)
         }
     }
@@ -75,7 +76,7 @@ class IptvStreamSources @Inject constructor(
     companion object {
         const val PREFIX = "iptv-playlist:"
         fun isPlaylist(key: String) = key.startsWith(PREFIX)
-        fun isVirtual(key: String) = isPlaylist(key) || key == BuiltInUsenetService.SOURCE_KEY
+        fun isVirtual(key: String) = isPlaylist(key) || key == WatchHub.KEY || key == BuiltInUsenetService.SOURCE_KEY
 
         internal fun uniqueM3uProviders(playlists: List<PlaylistSource>, saved: List<String>, disabled: Set<String>,
             provider: (PlaylistSource) -> String?): List<PlaylistSource> {

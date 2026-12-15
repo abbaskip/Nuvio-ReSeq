@@ -78,6 +78,7 @@ private const val HOME_STABLE_GATE_TIMEOUT_MS = 5_000L
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToDetail: (String, String, String) -> Unit,
+    onPlayRecommendation: ((com.nuvio.tv.launcher.RecommendationTarget) -> Unit)? = null,
     onEpisodeDetails: (String, String, EpisodeCoordinates?) -> Unit = { id, type, _ ->
         onNavigateToDetail(id, type, "")
     },
@@ -295,7 +296,7 @@ fun HomeScreen(
     }
 
     val deviceProfile by viewModel.profileManager.activeProfileId.collectAsStateWithLifecycle()
-    val deviceApps = com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable)
+    val deviceApps = com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable, onPlayRecommendation)
     CompositionLocalProvider(com.nuvio.tv.launcher.LocalApps provides deviceApps) {
     Column(modifier = Modifier.fillMaxSize()) {
         resumeChoice?.let { choice ->

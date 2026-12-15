@@ -309,7 +309,7 @@ internal fun validateStreamSourceSelections(values: Map<String, String>) {
             val value = array.get(i)
             require(value is String && value.isNotBlank() && seen.add(value)) { "Invalid stream-source entry" }
             val playlist = value.startsWith("iptv-playlist:") && value.removePrefix("iptv-playlist:").isNotBlank()
-            require(playlist || key == "order" && value.matches(Regex("addon:[0-9a-f]{64}"))) { "Invalid stream-source key" }
+            require(playlist || value == com.nuvio.tv.launcher.WatchHub.KEY || key == "order" && value.matches(Regex("addon:[0-9a-f]{64}"))) { "Invalid stream-source key" }
         }
     }
 }

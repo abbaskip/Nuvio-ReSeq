@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.navigation
 
+import com.nuvio.tv.launcher.RecommendationTarget
 import com.nuvio.tv.ui.screens.tvmix.streamRoute
 import com.nuvio.tv.ui.screens.tvmix.TV_MIX_ROUTE
 
@@ -522,6 +523,20 @@ private fun PlaybackNavHost(
                     )
             ) {
                 HomeScreen(
+                    onPlayRecommendation = { target ->
+                        when (target) {
+                            is RecommendationTarget.Movie -> navController.navigate(Screen.Stream.createRoute(
+                                videoId = target.id, contentType = "movie", title = target.title, contentId = target.id,
+                                contentName = target.title, manualSelection = true, userOpenedPicker = true,
+                                returnToHomeOnBack = true))
+                            is RecommendationTarget.Series -> navController.navigate(Screen.Detail.createRoute(
+                                itemId = target.id, itemType = "series", returnToHomeOnBack = true))
+                            is RecommendationTarget.Search -> {
+                                navController.navigate(Screen.Search.route)
+                                navController.currentBackStackEntry?.savedStateHandle?.set("recommendationQuery", target.query)
+                            }
+                        }
+                    },
                     onCatalogMix = ::openCatalogMix,
                     onNavigateToMix = { id, manage -> navController.navigate("tv-mix/$id?manage=$manage") },
                     onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
@@ -1584,13 +1599,24 @@ private fun PlaybackNavHost(
             val searchViewModel: com.nuvio.tv.ui.screens.search.SearchViewModel =
                 androidx.hilt.navigation.compose.hiltViewModel(backStackEntry)
             val handle = backStackEntry.savedStateHandle
+            val recommendation by handle.getStateFlow<String?>("recommendationQuery", null).collectAsState()
+            LaunchedEffect(recommendation) {
+                val title = recommendation ?: return@LaunchedEffect
+                if (handle.get<Boolean>("recommendationSubmitted") == true) return@LaunchedEffect
+                handle["recommendationSubmitted"] = true
+                searchViewModel.onEvent(com.nuvio.tv.ui.screens.search.SearchEvent.QueryChanged(title))
+                searchViewModel.onEvent(com.nuvio.tv.ui.screens.search.SearchEvent.SubmitSearch)
+            }
             val bundle by handle.getStateFlow<android.os.Bundle?>("guideLookup", null).collectAsState()
             val guide = remember(bundle) { bundle?.let { com.nuvio.tv.livetv.ui.GuideLookup.from(it) } }
             fun openDetails(id: String, type: String, addon: String?, exact: Boolean) {
                 if (guide != null) handle["guideEdited"] = true
                 val match = searchViewModel.uiState.value.catalogRows.asSequence().flatMap { it.items.asSequence() }
                     .firstOrNull { it.id == id && it.apiType == type }
+                val pickMovie = recommendation != null && type == "movie" &&
+                    searchViewModel.uiState.value.query == recommendation && match != null
                 val route = Screen.Detail.createRoute(itemId = id, itemType = type, addonBaseUrl = addon,
+                    playOnLoad = pickMovie, manualSelection = pickMovie,
                     heroBackdropUrl = HeroBackdropState.consumeAndClear())
                 navController.navigate(route) { if (exact) popUpTo(backStackEntry.destination.id) { inclusive = true } }
                 if (guide != null && match != null && guide.matchesTitle(match)) {
@@ -1615,6 +1641,7 @@ private fun PlaybackNavHost(
             }
             SearchScreen(
                 viewModel = searchViewModel,
+                recommendationQuery = recommendation,
                 onNavigateToDetail = { id, type, addon -> openDetails(id, type, addon, false) },
                 onNavigateToSeeAll = { catalogId, addonId, type ->
                     navController.navigate(

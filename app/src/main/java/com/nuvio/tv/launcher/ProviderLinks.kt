@@ -14,6 +14,8 @@ internal enum class VideoApp(val title: String, val pkg: String, vararg val host
     PRIME("Prime Video","com.amazon.amazonvideo.livingroom","primevideo.com","amazon.com.au","amazon.com"),
     STAN("Stan","au.com.stan.and","stan.com.au"),
     APPLE("Apple TV","com.apple.atve.androidtv.appletv","tv.apple.com"),
+    MAX("HBO Max","com.wbd.stream","max.com","hbomax.com"),
+    YOUTUBE("YouTube","com.google.android.youtube.tv","youtube.com"),
     PARAMOUNT("Paramount+","com.cbs.ca","paramountplus.com")
 }
 
@@ -34,18 +36,21 @@ internal fun providerLabel(stream: Stream): String? {
     if (!stream.isExternal()) return null
     val service = videoApp(stream.externalUrl) ?: return null
     val text = listOf(stream.title,stream.name,stream.description).joinToString(" ").lowercase()
-    val offer = when {
-        Regex("""\b(rent|rental)\b""").containsMatchIn(text) -> " · Rental"
-        Regex("""\b(buy|purchase)\b""").containsMatchIn(text) -> " · Purchase"
-        text.contains("subscription") -> " · Subscription"
-        else -> ""
-    }
+    val offer = buildList {
+        if ("subscription" in text) add("Subscription")
+        if (Regex("""\b(rent|rental)\b""").containsMatchIn(text)) add("Rental")
+        if (Regex("""\b(buy|purchase)\b""").containsMatchIn(text)) add("Purchase")
+        if (Regex("""\bfree\b""").containsMatchIn(text)) add("Free")
+    }.joinToString(" · ")
     val path = runCatching { java.net.URI(stream.externalUrl).path }.getOrNull().orEmpty()
-    return when {
+    val action = when {
         path.trim('/').isBlank() -> "Open ${service.title}"
-        path.contains("/series/") -> "Open series in ${service.title}"
+        path == "/results" -> "Search ${service.title}"
+        path.contains("/series/") || path.contains("/show/") -> "Open title in ${service.title}"
+        stream.name?.contains("Amazon Channel", true) == true -> "Open ${stream.name}"
         else -> "Watch on ${service.title}"
-    } + offer
+    }
+    return if (offer.isEmpty()) action else "$action · $offer"
 }
 
 internal data class Intended(val profile: Int, val pkg: String, val row: WatchProgress, val at: Long)

@@ -34,24 +34,46 @@ import kotlinx.coroutines.*
 
 internal const val LISTINGS = "android.permission.READ_TV_LISTINGS"
 internal data class TvTile(val id: String, val label: String, val pkg: String, val target: Intent,
-    val art: String? = null, val imdb: String? = null, val kind: String? = null)
+    val art: String? = null, val imdb: String? = null, val kind: String? = null,
+    val aliases: Set<String> = emptySet()) {
+    fun matches(key: String) = key == id || key in aliases
+    fun keys() = aliases + id
+}
+
+// A TV and phone activity can share the same application label (for example 7plus).
+// Match only across categories. Separate TV actions, music labels and packages survive.
+internal fun mergeLaunchTargets(tv: List<TvTile>, standard: List<TvTile>): List<TvTile> {
+    fun TvTile.identity() = pkg to label.trim().lowercase()
+    val seen = tv.mapTo(mutableSetOf()) { it.id }
+    val extra = standard.filter { seen.add(it.id) }
+    val tvNames = tv.mapTo(mutableSetOf()) { it.identity() }
+    val aliases = extra.groupBy { it.identity() }
+    val preferred = tv.distinctBy { it.id }.map { tile ->
+        if (!tvNames.remove(tile.identity())) tile
+        else tile.copy(aliases = aliases[tile.identity()].orEmpty().mapTo(mutableSetOf()) { it.id })
+    }
+    val consumed = preferred.flatMapTo(mutableSetOf()) { it.aliases }
+    return (preferred + extra.filterNot { it.id in consumed }).sortedBy { it.label.lowercase() }
+}
 internal data class TvFeed(val key: String, val title: String, val tiles: List<TvTile>)
 internal data class Apps(val apps: List<TvTile> = emptyList(), val feeds: List<TvFeed> = emptyList(),
     val listings: String = "No channels available")
-internal fun Context.favourites(profile: Int) = tvPrefs.getString("fav.$profile", null)
-    ?.split('|')?.filter(String::isNotBlank).orEmpty()
+internal fun Context.favourites(profile: Int, targets: List<TvTile> = emptyList()) =
+    tvPrefs.getString("fav.$profile", null)?.split('|')?.filter(String::isNotBlank)
+        ?.map { key -> targets.firstOrNull { it.matches(key) }?.id ?: key }?.distinct().orEmpty()
 internal fun Context.installed(): List<TvTile> {
     val pm = packageManager
-    return listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER).flatMap { category ->
+    fun targets(category: String): List<TvTile> {
         val base = Intent(Intent.ACTION_MAIN).addCategory(category)
-        pm.queryIntentActivities(base, 0).mapNotNull { info ->
+        return pm.queryIntentActivities(base, 0).mapNotNull { info ->
             val a = info.activityInfo
             if (!a.exported || a.packageName == packageName) return@mapNotNull null
             val component = ComponentName(a.packageName, a.name)
             TvTile(component.flattenToString(), info.loadLabel(pm).toString(), a.packageName,
                 Intent(base).setComponent(component).addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
         }
-    }.distinctBy { it.id }.sortedBy { it.label.lowercase() }
+    }
+    return mergeLaunchTargets(targets(Intent.CATEGORY_LEANBACK_LAUNCHER), targets(Intent.CATEGORY_LAUNCHER))
 }
 
 private fun Context.readApps(channels: Boolean): Apps {
@@ -157,8 +179,8 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     val feeds = c.flag("channels.$profile")
     val data = rememberApps(enabled || feeds, feeds)
     return remember(profile, data, changes, details) {
-        val all = data.apps.filterNot { c.flag("hidden.$profile.${it.id}") }
-        val fav = c.favourites(profile).distinct().mapNotNull { key -> all.find { it.id == key } }
+        val all = data.apps.filterNot { tile -> tile.keys().any { c.flag("hidden.$profile.$it") } }
+        val fav = c.favourites(profile, all).mapNotNull { key -> all.find { it.id == key } }
         val rows = mutableListOf<TvFeed>()
         if (enabled) rows += TvFeed("apps", "Apps", buildList {
             add(TvTile("all","All apps","",Intent()))
@@ -254,7 +276,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         } } }, confirmButton = { TextButton({ all = false }) { Text("Close") } })
     selected?.let { tile ->
         val p = apps.profile
-        val fav = c.favourites(p).toMutableList()
+        val fav = c.favourites(p, apps.all).toMutableList()
         val index = fav.indexOf(tile.id)
         fun save() { c.tvPrefs.edit().putString("fav.$p", fav.joinToString("|")).apply(); selected = null }
         AlertDialog(onDismissRequest = { selected = null }, title = { Text(tile.label) }, text = { Column {

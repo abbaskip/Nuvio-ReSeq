@@ -86,7 +86,9 @@ internal class CrossControls(private val c: Context, private val enrollment: Con
         if (!id.startsWith("app:")) return TvSessions.perform(token, id, position)
         val key = id.removePrefix("app:")
         if (apps().none { it.id == key }) return false
-        val tile = c.installed().find { it.id == key } ?: return false
+        val tile = c.installed().find { it.matches(key) } ?: return false
+        val p = enrollment.current()?.profile?.toIntOrNull() ?: return false
+        if (tile.keys().any { c.flag("hidden.$p.$it") }) return false
         return (TvKeys.active ?: c).openTv(tile.target)
     }
     override fun navigate(input: TvInput): Boolean {

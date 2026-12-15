@@ -182,8 +182,10 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
             if (c.checkSelfPermission(LISTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED) showChannels = true
             else permission.launch(LISTINGS)
         }) }
-        items(data.apps.filter { prefs["hidden.$p.${it.id}"] == true }) { tile ->
-            SettingsActionRow("Unhide ${tile.label}", null, onClick = { c.flagSet("hidden.$p.${tile.id}", false) })
+        items(data.apps.filter { app -> app.keys().any { prefs["hidden.$p.$it"] == true } }) { tile ->
+            SettingsActionRow("Unhide ${tile.label}", null, onClick = {
+                tile.keys().forEach { c.flagSet("hidden.$p.$it", false) }
+            })
         }
         if (!rowsOnly) {
             item {

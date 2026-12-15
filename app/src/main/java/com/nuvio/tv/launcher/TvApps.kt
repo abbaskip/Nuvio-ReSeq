@@ -178,7 +178,8 @@ internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>,
     val circles: Boolean = false, val corners: Int = 9,
     val art: Map<String,String> = emptyMap(), val pack: PackIndex? = null, val sizePercent: Int = 100,
     val recommendationSize: Int = 100, val recommendationCorners: Int = 9,
-    val settingsPackage: String? = null, val selection: List<String>? = null) {
+    val settingsPackage: String? = null, val selection: List<String>? = null,
+    val hidden: List<TvTile> = emptyList()) {
     val eligible get() = all.filterNot { it.pkg == settingsPackage }
     val visible get() = visibleApps(eligible, selection)
     fun shows(tile: TvTile) = tile.pkg != settingsPackage && (selection == null || selection.any(tile::matches))
@@ -202,7 +203,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         if (enabled && packId != null) value = withContext(Dispatchers.IO) { c.packIndex(packId) }
     }
     return remember(profile, data, changes, details, pack) {
-        val all = data.apps.filterNot { tile -> tile.keys().any { c.flag("hidden.$profile.$it") } }
+        val (hidden, all) = data.apps.partition { tile -> tile.keys().any { c.flag("hidden.$profile.$it") } }
         val selection = c.homeSelection(profile, all)
         val settingsPackage = c.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
         val rows = mutableListOf<TvFeed>()
@@ -232,7 +233,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
             recommendationSize = c.tvPrefs.getInt("recommendationSize.$profile",
                 c.tvPrefs.getInt("tileSize.$profile", 100)).coerceIn(60, 125),
             recommendationCorners = c.tvPrefs.getInt("recommendationCorners.$profile", 9).coerceIn(0, 32),
-            settingsPackage = settingsPackage, selection = selection)
+            settingsPackage = settingsPackage, selection = selection, hidden = hidden)
     }
 }
 

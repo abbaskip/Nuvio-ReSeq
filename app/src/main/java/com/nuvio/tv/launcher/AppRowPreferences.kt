@@ -82,3 +82,27 @@ import com.nuvio.tv.ui.theme.NuvioTheme
         }
     }
 }
+
+@Composable internal fun HiddenAppsDialog(profile: Int, hidden: List<TvTile>, close: () -> Unit) {
+    val c = LocalContext.current
+    NuvioDialog(onDismiss = close, title = "Hidden apps",
+        subtitle = if (hidden.isEmpty()) "No hidden apps on this profile."
+            else "Restore an app to All apps and search. Choose visible apps to change your Home row.") {
+        CompositionLocalProvider(LocalBringIntoViewSpec provides DialogScroll) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+                hidden.forEach { tile ->
+                    key(tile.id) {
+                        MenuAction("Unhide ${tile.label}") {
+                            val edit = c.tvPrefs.edit()
+                            tile.keys().forEach { edit.remove("hidden.$profile.$it") }
+                            edit.apply()
+                            close()
+                        }
+                    }
+                }
+                MenuAction("Back", click = close)
+            }
+        }
+    }
+}

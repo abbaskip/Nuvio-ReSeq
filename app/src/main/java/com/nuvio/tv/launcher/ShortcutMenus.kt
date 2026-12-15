@@ -59,8 +59,14 @@ internal object DialogScroll : BringIntoViewSpec {
     // Keep both neighbouring focus targets attached, even across the viewport boundary.
     val targets = remember(entries.map { it.id }) { List(entries.size) { List(3) { FocusRequester() } } }
     val done = remember { FocusRequester() }
+    val hiddenButton = remember { FocusRequester() }
+    var hiddenOpen by remember { mutableStateOf(false) }
     NuvioDialog(onDismiss = close, title = "All apps", width = 660.dp, usePlatformDefaultWidth = false,
         subtitle = "${apps.visible.size} on Home · Choose an app to open it, or change what appears on Home.") {
+        if (apps.hidden.isNotEmpty()) {
+            MenuAction("Hidden apps (${apps.hidden.size}) · Unhide", Modifier.focusRequester(hiddenButton)) { hiddenOpen = true }
+        }
+        if (hiddenOpen) HiddenAppsDialog(apps.profile, apps.hidden) { hiddenOpen = false }
         CompositionLocalProvider(LocalBringIntoViewSpec provides DialogScroll) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
@@ -68,7 +74,7 @@ internal object DialogScroll : BringIntoViewSpec {
                     val visible = apps.shows(tile)
                     val canShow = tile.pkg != apps.settingsPackage
                     fun target(row: Int, column: Int): FocusRequester {
-                        if (row < 0) return FocusRequester.Cancel
+                        if (row < 0) return if (apps.hidden.isNotEmpty()) hiddenButton else FocusRequester.Cancel
                         if (row >= entries.size) return done
                         if (column == 1 && entries[row].pkg == apps.settingsPackage) {
                             val next = row + if (row < index) -1 else 1
@@ -98,7 +104,9 @@ internal object DialogScroll : BringIntoViewSpec {
                     down = FocusRequester.Cancel
                 }, close)
             }
-            LaunchedEffect(Unit) { (targets.firstOrNull()?.first() ?: done).requestFocus() }
+            LaunchedEffect(targets, hiddenOpen) {
+                if (!hiddenOpen) (targets.firstOrNull()?.first() ?: done).requestFocus()
+            }
         }
     }
 }
@@ -150,7 +158,7 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
                 actions += "ReSeq Details and sources" to { close(); apps.details.invoke(tile.imdb, tile.kind, "") }
             }
             if (tile.target.component != null) {
-                actions += "Hide from All apps and search" to { c.flagSet("hidden.$p.${tile.id}", true); fav.remove(tile.id); save() }
+                actions += "Hide from Home, All apps and search" to { c.flagSet("hidden.$p.${tile.id}", true); fav.remove(tile.id); save() }
             }
             if (tile.pkg.isNotEmpty()) {
                 actions += "App info" to {

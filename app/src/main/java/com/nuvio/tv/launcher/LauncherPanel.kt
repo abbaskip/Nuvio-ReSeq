@@ -145,6 +145,13 @@ import com.nuvio.tv.ui.screens.settings.*
         item("apps") {
             SettingsToggleRow("Apps", "Show the Apps row on Home", showApps, { c.flagSet("apps.$p", !showApps) })
         }
+        val hiddenApps = data.apps.filter { app -> app.keys().any { prefs["hidden.$p.$it"] == true } }
+        item("hidden-apps") {
+            var open by remember(p) { mutableStateOf(false) }
+            SettingsActionRow("Hidden apps", "Unhide apps to restore them to All apps and search.",
+                value = hiddenApps.size.toString(), onClick = { open = true })
+            if (open) HiddenAppsDialog(p, hiddenApps) { open = false }
+        }
         if (showApps) {
             val circles = prefs["circles.$p"] == true
             item("app-selection") {
@@ -173,7 +180,7 @@ import com.nuvio.tv.ui.screens.settings.*
             if (!circles) item("app-radius") { CornerPreference("App corner rounding", "corners.$p", apps.corners) }
         }
         item("get-recommendations") {
-            SettingsActionRow("App recommendations", "Load available rows from installed apps. Each app supplies its own titles.",
+            SettingsActionRow("App recommendations", "Each app supplies its own titles. Switching Nuvio profiles may show the same suggestions.",
                 value = data.listings, onClick = {
                     if (c.checkSelfPermission(LISTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED) showChannels = true
                     else permission.launch(LISTINGS)
@@ -202,11 +209,6 @@ import com.nuvio.tv.ui.screens.settings.*
             item("preview.${feed.key}") {
                 SettingsActionRow("Preview", feed.tiles.firstOrNull()?.label, onClick = { preview = shown })
             }
-        }
-        items(data.apps.filter { app -> app.keys().any { prefs["hidden.$p.$it"] == true } }) { tile ->
-            SettingsActionRow("Unhide ${tile.label}", null, onClick = {
-                tile.keys().forEach { c.flagSet("hidden.$p.$it", false) }
-            })
         }
         if (!rowsOnly) {
             item {

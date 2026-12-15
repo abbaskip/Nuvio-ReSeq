@@ -3,7 +3,6 @@ package com.nuvio.tv.launcher
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.SystemClock
 import com.nuvio.tv.domain.model.*
 import com.nuvio.tv.ui.screens.stream.StreamPlaybackInfo
 import java.util.Locale
@@ -32,22 +31,44 @@ internal fun Context.offerAllowed(profile: Int, stream: Stream): Boolean {
     return videoApp(stream.externalUrl)?.let { flag("offers.$profile.${it.pkg}",true) } ?: true
 }
 
-internal fun providerLabel(stream: Stream): String? {
-    if (!stream.isExternal()) return null
-    val service = videoApp(stream.externalUrl) ?: return null
-    val text = listOf(stream.title,stream.name,stream.description).joinToString(" ").lowercase()
-    val offer = buildList {
+private fun offerTypes(stream: Stream): List<String> {
+    val text = listOfNotNull(stream.title, stream.name, stream.description)
+        .joinToString(" ").lowercase()
+    return buildList {
         if ("subscription" in text) add("Subscription")
         if (Regex("""\b(rent|rental)\b""").containsMatchIn(text)) add("Rental")
         if (Regex("""\b(buy|purchase)\b""").containsMatchIn(text)) add("Purchase")
-        if (Regex("""\bfree\b""").containsMatchIn(text)) add("Free")
-    }.joinToString(" · ")
+        if (Regex("""\b(free|ads|ad-supported)\b""").containsMatchIn(text)) add("Free")
+        if (Regex("""\b(ppv|pay[ -]per[ -]view)\b""").containsMatchIn(text)) add("Pay-per-view")
+    }
+}
+
+// Keep provider order within a tier. Mixed listings don't guarantee an included showing.
+internal fun offerRank(stream: Stream): Int {
+    val types = offerTypes(stream)
+    val included = types.any { it == "Free" || it == "Subscription" }
+    val paid = types.any { it == "Rental" || it == "Purchase" || it == "Pay-per-view" }
+    return when {
+        included && !paid -> 0
+        included -> 1
+        !paid -> 2
+        else -> 3
+    }
+}
+
+internal fun providerLabel(stream: Stream): String? {
+    if (!stream.isExternal()) return null
+    val service = videoApp(stream.externalUrl)
+    if (service == null && stream.queueProviderId != WatchHub.KEY) return null
+    val offer = offerTypes(stream).joinToString(" · ")
     val path = runCatching { java.net.URI(stream.externalUrl).path }.getOrNull().orEmpty()
     val action = when {
-        path.trim('/').isBlank() -> "Open ${service.title}"
-        path == "/results" -> "Search ${service.title}"
-        path.contains("/series/") || path.contains("/show/") -> "Open title in ${service.title}"
+        service == null -> "Open ${stream.name ?: "provider"}"
         stream.name?.contains("Amazon Channel", true) == true -> "Open ${stream.name}"
+        path == "/results" -> "Search ${service.title}"
+        stream.description?.startsWith("Choose S") == true -> "Open series in ${service.title}"
+        path.trim('/').isBlank() -> "Open ${service.title}"
+        path.contains("/series/") || path.contains("/show/") -> "Open title in ${service.title}"
         else -> "Watch on ${service.title}"
     }
     return if (offer.isEmpty()) action else "$action · $offer"
@@ -55,8 +76,7 @@ internal fun providerLabel(stream: Stream): String? {
 
 internal data class Intended(val profile: Int, val pkg: String, val row: WatchProgress, val at: Long)
 internal object ProviderLinks {
-    @Volatile var intended: Intended? = null
-    fun open(c: Context, info: StreamPlaybackInfo): Boolean {
+    fun open(c: Context, info: StreamPlaybackInfo, tracking: ExternalTracking): Boolean {
         val uri = Uri.parse(info.url ?: return false)
         if (uri.scheme !in setOf("https","http") || uri.host.isNullOrBlank() || uri.userInfo != null) return false
         val app = videoApp(info.url)
@@ -71,14 +91,16 @@ internal object ProviderLinks {
         val row = WatchProgress(id,type,info.contentName ?: info.title, info.poster, info.backdrop, info.logo,
             video,info.season,info.episode,info.episodeTitle,0,0,System.currentTimeMillis(),
             tvdbContext = TvdbPlaybackContext.decode(info.tvdbContextJson))
-        if (c.flag("track.${info.profileId}.${app.pkg}")) intended = Intended(info.profileId,app.pkg,row,SystemClock.elapsedRealtime())
+        tracking.launched(info.profileId,app.pkg,row)
         // Do not persist signed URLs, redirect parameters or an unverified viewing.
         if (uri.scheme == "https" && !uri.path.isNullOrBlank() && uri.query == null && uri.fragment == null)
-            c.tvPrefs.edit().putString("resume.${info.profileId}.${row.storageKey}",uri.toString()).apply()
+            c.tvPrefs.edit().putString("${resumeKey(row)}.${info.profileId}.${row.storageKey}",uri.toString()).apply()
         return true
     }
+    // Skip old episode URLs that could autoplay an unrelated provider selection.
+    private fun resumeKey(row: WatchProgress) = if (row.episode == null) "resume" else "resumeEpisode"
     fun resume(c: Context, profile: Int, row: WatchProgress): Pair<VideoApp, String>? {
-        val url = c.tvPrefs.getString("resume.$profile.${row.storageKey}",null) ?: return null
+        val url = c.tvPrefs.getString("${resumeKey(row)}.$profile.${row.storageKey}",null) ?: return null
         val app = videoApp(url) ?: return null
         return (app to url).takeIf { c.flag("offers.$profile.${app.pkg}",true) }
     }

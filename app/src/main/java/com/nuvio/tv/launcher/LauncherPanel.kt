@@ -70,6 +70,9 @@ import com.nuvio.tv.ui.screens.settings.*
 @Composable internal fun LauncherPanel(focus: FocusRequester?, rowsOnly: Boolean = false,
     vm: ConnectViewModel = hiltViewModel()) {
     val c = LocalContext.current
+    val streaming: StreamingAppsSettings = hiltViewModel()
+    val managedByAddon by streaming.managedByAddon.collectAsStateWithLifecycle(false)
+    val includeApps by streaming.enabled.collectAsStateWithLifecycle(false)
     val p by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
     var revision by remember { mutableIntStateOf(0) }
     var preview by remember { mutableStateOf<TvFeed?>(null) }
@@ -216,6 +219,11 @@ import com.nuvio.tv.ui.screens.settings.*
             }
         }
         if (!rowsOnly) {
+            item("streaming-apps") {
+                if (managedByAddon) Text("Streaming apps are managed by your existing WatchHub add-on.")
+                else SettingsToggleRow("Streaming apps", "Include app offers in Sources. WatchHub checks availability by IMDb ID.",
+                    includeApps, { streaming.toggle(!includeApps) })
+            }
             item {
                 val region = prefs["region.$p"] as? String ?: java.util.Locale.getDefault().country
                 SettingsActionRow("Streaming region", "Use Australia or device region for add-on country restrictions.", value = region, onClick = {
@@ -224,7 +232,7 @@ import com.nuvio.tv.ui.screens.settings.*
             }
             items(VideoApp.entries.toList()) { app ->
                 val key = "offers.$p.${app.pkg}"
-                SettingsToggleRow(app.title, "Show offers from WatchHub and other sources", prefs[key] != false, { c.flagSet(key,!c.flag(key,true)) })
+                SettingsToggleRow(app.title, "Show this service in Sources", prefs[key] != false, { c.flagSet(key,!c.flag(key,true)) })
             }
             item { ConnectOptions(vm) }
         }

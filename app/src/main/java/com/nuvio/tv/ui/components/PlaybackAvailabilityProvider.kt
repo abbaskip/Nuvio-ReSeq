@@ -32,7 +32,8 @@ internal class PlaybackAvailabilityViewModel @Inject constructor(
     metaRepository: MetaRepository,
     serverRepository: ServerRepository,
     serverStreams: ServerStreams,
-    iptvSources: com.nuvio.tv.livetv.ondemand.IptvStreamSources? = null
+    iptvSources: com.nuvio.tv.livetv.ondemand.IptvStreamSources? = null,
+    streamingApps: com.nuvio.tv.launcher.StreamingApps? = null
 ) : ViewModel() {
     private val enabledScrapers = if (AppFeaturePolicy.pluginsEnabled) {
         combine(pluginDataStore.scrapers, pluginDataStore.pluginsEnabled) { scrapers, enabled ->
@@ -45,14 +46,16 @@ internal class PlaybackAvailabilityViewModel @Inject constructor(
     val availability = combine(
         iptvSources?.sources() ?: addonRepository.getInstalledAddons(),
         enabledScrapers,
-        serverRepository.uiState
-    ) { addons, scrapers, _ ->
+        serverRepository.uiState,
+        streamingApps?.enabled ?: flowOf(false)
+    ) { addons, scrapers, _, appOffers ->
         PlaybackAvailability(
             addons,
             scrapers,
             isLoaded = true,
             cachedMeta = metaRepository::getCachedMeta,
-            serverStreams = serverStreams::canServe
+            serverStreams = serverStreams::canServe,
+            appOffers = appOffers
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlaybackAvailability())
 }

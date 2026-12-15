@@ -331,6 +331,14 @@ private fun ExtensionSettings(vm: PluginViewModel = hiltViewModel()) {
 private fun PlaybackSettings(vm: PlaybackSettingsViewModel = hiltViewModel()) {
     val state by vm.playerSettings.collectAsStateWithLifecycle(PlayerSettings())
     val scope = rememberCoroutineScope()
+    val streaming: com.nuvio.tv.launcher.StreamingAppsSettings = hiltViewModel()
+    val enabled by streaming.enabled.collectAsStateWithLifecycle(false)
+    val managedByAddon by streaming.managedByAddon.collectAsStateWithLifecycle(false)
+    if (managedByAddon) Label("Streaming apps are managed by your existing WatchHub add-on.", small = true)
+    else {
+        TogglePreference("Streaming apps in Sources", enabled, streaming::toggle)
+        Label("WatchHub checks availability by IMDb ID. Free and subscription offers appear first.", small = true)
+    }
     SectionTitle("Open videos with")
     Label("Applies to streams and downloaded files.", small = true)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

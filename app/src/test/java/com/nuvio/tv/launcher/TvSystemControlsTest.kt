@@ -20,12 +20,14 @@ class TvSystemControlsTest {
         }
     }
 
-    @Test fun watchHubIsOneSwitchableSourceAndRespectsAnInstalledInstance() {
-        val enabled = WatchHub.include(emptyList(), emptySet()).single()
-        assertTrue(enabled.enabled)
-        val installed = enabled.copy(baseUrl = WatchHub.URL, enabled = false)
-        assertEquals(listOf(installed), WatchHub.include(listOf(installed), emptySet()))
-        assertFalse(WatchHub.include(emptyList(), setOf(WatchHub.KEY)).single().enabled)
+    @Test fun nativeOffersRespectExistingAddonsAndOnlyUseValidImdbTargets() {
+        val installed = com.nuvio.tv.domain.model.Addon(id = "org.stremio.watchhub", name = "WatchHub",
+            version = "1", description = null, logo = null, baseUrl = WatchHub.URL, catalogs = emptyList(),
+            types = emptyList(), resources = emptyList(), enabled = false)
+        assertTrue(WatchHub.configured(listOf(installed)))
+        assertFalse(WatchHub.configured(emptyList()))
+        assertEquals("tt0903747:1:2",WatchHub.lookupId("series","imdb:tt0903747",1,2))
+        assertNull(WatchHub.lookupId("series","tt0903747",1,null))
         assertTrue(WatchHub.accepts("movie", "tt0133093"))
         assertTrue(WatchHub.accepts("series", "tt0903747:1:1"))
         assertFalse(WatchHub.accepts("series", "tt0903747"))
@@ -43,6 +45,44 @@ class TvSystemControlsTest {
         assertEquals(dto.externalUrl, WatchHub.offer(dto.copy(androidTvUrl = "https://netflix.com.invalid/x"))?.externalUrl)
         assertNull(WatchHub.offer(dto.copy(externalUrl = "intent://other")))
         assertNull(WatchHub.offer(dto.copy(externalUrl = "https://other@www.netflix.com/")))
+    }
+
+    @Test fun prefersIncludedAndFreeOffersBeforeMixedUnknownAndTransactional() {
+        val source = com.nuvio.tv.data.remote.dto.StreamDto(name = "Netflix", externalUrl = "https://www.netflix.com/title/42")
+        val prices = listOf("Rent", "Subscription, Buy", "Free", "Buy", "PPV", "Unknown", "Subscription", "Pay-per-view")
+        val offers = prices.map { requireNotNull(WatchHub.offer(source.copy(title = it))) }.sortedBy(::offerRank)
+        assertEquals(listOf("Free","Subscription","Subscription, Buy","Unknown","Rent","Buy","PPV","Pay-per-view"),offers.map { it.title })
+    }
+
+    @Test fun seriesLaunchDoesNotAutoplayAnUnverifiedEpisode() {
+        val episode = "tt0903747:1:2"
+        val dto = com.nuvio.tv.data.remote.dto.StreamDto(name = "Netflix", title = "Subscription",
+            externalUrl = "https://www.netflix.com/title/42", androidTvUrl = "https://www.netflix.com/watch/42")
+        val fallback = requireNotNull(WatchHub.offer(dto,episode))
+        assertEquals("Choose S1 E2 in the app",fallback.description)
+        assertEquals(dto.externalUrl,fallback.externalUrl)
+        assertEquals(dto.externalUrl,WatchHub.offer(dto,episode,"https://www.amazon.com/other")?.externalUrl)
+        val exact = "https://www.netflix.com/watch/1234"
+        assertEquals(exact,WatchHub.offer(dto,episode,exact)?.externalUrl)
+        assertEquals(dto.externalUrl,WatchHub.offer(dto,tvDevice = false)?.externalUrl)
+        assertTrue(matchesEpisode(episode,"tt0903747","01","02"))
+        assertTrue(matchesEpisode(episode,"imdb:$episode",null,null))
+        assertFalse(matchesEpisode(episode,episode,"1","3"))
+        assertFalse(matchesEpisode(episode,"tt0903747","1",null))
+        assertFalse(matchesEpisode(episode,"tt0903748","1","2"))
+    }
+
+    @Test fun episodeCorrectionDropsStaleIdsAndProgress() {
+        val row = com.nuvio.tv.domain.model.WatchProgress("tt0903747","series","Show",null,null,null,
+            "tt0903747:1:2",1,2,"Title",800,900,1,traktEpisodeId = 11)
+        assertSame(row,row.reviewEpisode(0,0))
+        val changed = row.reviewEpisode(2,1)
+        assertEquals("tt0903747:2:1",changed.videoId)
+        assertEquals(0L,changed.position)
+        assertNull(changed.traktEpisodeId)
+        assertNull(changed.episodeTitle)
+        val mapped = row.copy(tvdbEpisodeId = 23)
+        assertSame(mapped,mapped.reviewEpisode(1,3))
     }
 
     @Test fun everyVisibleAppCanBeShownIncludingMoreThanTen() {

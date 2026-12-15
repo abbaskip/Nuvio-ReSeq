@@ -195,9 +195,10 @@ fun StreamScreen(
         }
     }
 
+    val appTracking: com.nuvio.tv.launcher.ExternalPanelModel = hiltViewModel()
     fun openExternalInBrowser(playbackInfo: StreamPlaybackInfo): Boolean {
         if (!playbackInfo.isExternal) return false
-        if (!com.nuvio.tv.launcher.ProviderLinks.open(context, playbackInfo)) {
+        if (!com.nuvio.tv.launcher.ProviderLinks.open(context, playbackInfo, appTracking.tracking)) {
             android.widget.Toast.makeText(context, "Could not open this link. Choose another source.", android.widget.Toast.LENGTH_LONG).show()
             return true
         }
@@ -565,6 +566,10 @@ fun StreamScreen(
                         .fillMaxHeight()
                 )
             }
+        }
+
+        Box(Modifier.align(Alignment.BottomStart)) {
+            com.nuvio.tv.launcher.ConfirmExternal(appTracking, picker = true)
         }
 
         // Player choice dialog for "Ask every time" preference

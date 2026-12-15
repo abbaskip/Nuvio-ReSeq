@@ -74,7 +74,8 @@ class StreamRepositoryImpl @Inject constructor(
     private val iptvSources: com.nuvio.tv.livetv.ondemand.IptvStreamSources? = null,
     private val iptvStreams: com.nuvio.tv.livetv.ondemand.IptvVodStreams? = null,
     private val usenetSources: UsenetSourceSettings? = null,
-    private val builtInUsenet: BuiltInUsenetService? = null
+    private val builtInUsenet: BuiltInUsenetService? = null,
+    private val streamingApps: com.nuvio.tv.launcher.StreamingApps? = null
 ) : StreamRepository {
     private val streamSearchSessions = StreamSearchSessionCache()
     private val localPluginSearchPaused = MutableStateFlow(false)
@@ -97,6 +98,7 @@ class StreamRepositoryImpl @Inject constructor(
     private data class StreamSourceConfigurationSnapshot(
         val profileId: Int,
         val addons: List<Addon>,
+        val appOffers: Boolean,
         val pluginsEnabled: Boolean,
         val enabledScrapers: List<ScraperInfo>,
         val groupPluginsByRepository: Boolean,
@@ -143,6 +145,8 @@ class StreamRepositoryImpl @Inject constructor(
                     season = season,
                     episode = episode,
                     addons = if (isNativeServerRequest) emptyList() else sourceConfiguration.addons,
+                    appTarget = if (sourceConfiguration.appOffers && !isNativeServerRequest && !continuePluginOnly)
+                        WatchHub.lookupId(type, videoId, season, episode) else null,
                     debridSettings = sourceConfiguration.debridSettings,
                     hasCompatiblePlugins = !isNativeServerRequest &&
                         sourceConfiguration.pluginsEnabled &&
@@ -201,7 +205,7 @@ class StreamRepositoryImpl @Inject constructor(
                 .withoutRawCredentials()
                 .toString(),
             serverRevision = serverStreams.revision
-        ).let { (it + context.offerSettingsKey(sourceConfiguration.profileId) + sourceConfiguration.iptvRevision + sourceConfiguration.pluginSearchConfiguration + contentContext.toString() + (sourceConfiguration.usenet?.hashCode() ?: 0)).sha256() },
+        ).let { (it + sourceConfiguration.appOffers + context.offerSettingsKey(sourceConfiguration.profileId) + sourceConfiguration.iptvRevision + sourceConfiguration.pluginSearchConfiguration + contentContext.toString() + (sourceConfiguration.usenet?.hashCode() ?: 0)).sha256() },
         searchMode = when {
             continuePluginOnly -> "continuePluginOnly"
             preferredPluginOnly -> "preferredPluginOnly"
@@ -221,6 +225,7 @@ class StreamRepositoryImpl @Inject constructor(
         while (true) {
             val profileId = profileManager.activeProfileId.value
             val addons = (iptvSources?.sources() ?: addonRepository.getInstalledAddons()).first().enabledAddons()
+            val appOffers = streamingApps?.enabled?.first() == true
             val pluginsEnabled = pluginManager.pluginsEnabled.first()
             val enabledScrapers = if (pluginsEnabled) pluginManager.enabledScrapers.first() else emptyList()
             val groupPluginsByRepository = pluginsEnabled && pluginManager.groupStreamsByRepository.first()
@@ -234,6 +239,7 @@ class StreamRepositoryImpl @Inject constructor(
             return StreamSourceConfigurationSnapshot(
                 profileId = profileId,
                 addons = addons,
+                appOffers = appOffers,
                 pluginsEnabled = pluginsEnabled,
                 enabledScrapers = enabledScrapers,
                 groupPluginsByRepository = groupPluginsByRepository,
@@ -253,6 +259,7 @@ class StreamRepositoryImpl @Inject constructor(
         season: Int?,
         episode: Int?,
         addons: List<Addon>,
+        appTarget: String?,
         debridSettings: DebridSettings,
         hasCompatiblePlugins: Boolean,
         serverSources: List<ServerStreamSource>,
@@ -280,7 +287,7 @@ class StreamRepositoryImpl @Inject constructor(
             val searchUsenet = usenet?.ready == true && builtInUsenet != null && type.lowercase() in BUILT_IN_USENET_TYPES &&
                 addons.any { it.baseUrl == BuiltInUsenetService.SOURCE_KEY }
             val attemptedAddonNames = streamAddons.map { it.displayName } + serverSources.map { it.name } +
-                listOfNotNull(BuiltInUsenetService.GROUP_NAME.takeIf { searchUsenet })
+                listOfNotNull(BuiltInUsenetService.GROUP_NAME.takeIf { searchUsenet }, WatchHub.GROUP.takeIf { appTarget != null })
             val attemptedFailures = java.util.Collections.synchronizedList(
                 mutableListOf<StreamAttemptFailure>()
             )
@@ -303,8 +310,26 @@ class StreamRepositoryImpl @Inject constructor(
                 val resultChannel = Channel<AddonStreams>(Channel.UNLIMITED)
                 
                 // Track number of pending jobs
-                val totalJobs = streamAddons.size + 1 + serverSources.size + if (searchUsenet) 1 else 0
+                val searchApps = appTarget != null && streamingApps != null
+                val totalJobs = streamAddons.size + 1 + serverSources.size + (if (searchUsenet) 1 else 0) +
+                    (if (searchApps) 1 else 0)
                 val completedJobs = java.util.concurrent.atomic.AtomicInteger(0)
+
+                if (appTarget != null && streamingApps != null) launch {
+                    try {
+                        val offers = streamingApps.search(type,appTarget,profileId)
+                        if (offers.isNotEmpty()) resultChannel.send(AddonStreams(WatchHub.GROUP, null, offers))
+                        else attemptedFailures += StreamAttemptFailure(WatchHub.GROUP, StreamFailureKind.MISSING,
+                            context.getString(R.string.stream_error_detail_no_streams_for_id))
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        attemptedFailures += StreamAttemptFailure(WatchHub.GROUP, StreamFailureKind.REQUEST_FAILED,
+                            "Could not check streaming apps")
+                    } finally {
+                        if (completedJobs.incrementAndGet() >= totalJobs) resultChannel.close()
+                    }
+                }
 
                 if (searchUsenet && builtInUsenet != null && usenet != null) launch {
                     try {
@@ -351,7 +376,7 @@ class StreamRepositoryImpl @Inject constructor(
                                     } else {
                                         // Stream endpoint returned empty - try inline
                                         // streams from meta response as fallback.
-                                        val inlineStreams = if (isPlaylist || addon.baseUrl == WatchHub.KEY) emptyList() else fetchInlineStreamsFromMeta(
+                                        val inlineStreams = if (isPlaylist) emptyList() else fetchInlineStreamsFromMeta(
                                             addon, type, videoId
                                         )
                                         if (inlineStreams.isNotEmpty()) {
@@ -785,14 +810,12 @@ class StreamRepositoryImpl @Inject constructor(
             com.nuvio.tv.livetv.ondemand.IptvStreamSources.isPlaylist(addon.baseUrl)) {
             return NetworkResult.Error("IPTV catalogue searches require the selected content context.")
         }
-        val builtIn = addon.baseUrl == WatchHub.KEY
-        if (builtIn && !WatchHub.accepts(type, videoId)) return NetworkResult.Success(emptyList())
-        val cleanBaseUrl = if (builtIn) WatchHub.URL else addon.baseUrl.trimEnd('/')
+        val cleanBaseUrl = addon.baseUrl.trimEnd('/')
         val queryStart = cleanBaseUrl.indexOf('?')
         val basePath = if (queryStart >= 0) cleanBaseUrl.substring(0, queryStart).trimEnd('/') else cleanBaseUrl
         val baseQuery = if (queryStart >= 0) cleanBaseUrl.substring(queryStart) else ""
         val encodedType = encodePathSegment(type)
-        val encodedVideoId = if (builtIn) videoId else encodePathSegment(videoId)
+        val encodedVideoId = encodePathSegment(videoId)
         val streamUrl = "$basePath/stream/$encodedType/$encodedVideoId.json$baseQuery"
         Log.d(TAG, "Fetching streams type=$type videoId=$videoId")
 
@@ -805,11 +828,9 @@ class StreamRepositoryImpl @Inject constructor(
 
         return when (val result = safeApiCall(context) { api.getStreams(streamUrl) }) {
             is NetworkResult.Success -> {
-                val streams = result.data.streams.orEmpty().mapNotNull { dto ->
-                    if (builtIn) WatchHub.offer(dto)
-                    else dto.toDomain(addonName, addonLogo).copy(queueProviderId = addon.id)
+                val streams = result.data.streams.orEmpty().map { dto ->
+                    dto.toDomain(addonName, addonLogo).copy(queueProviderId = addon.id)
                 }.filter { context.offerAllowed(profileManager.activeProfileId.value, it) }
-                    .let { if (builtIn) it.distinctBy { offer -> offer.externalUrl to offer.name } else it }
                 Log.d(TAG, "Streams success addon=$addonName count=${streams.size}")
                 NetworkResult.Success(streams)
             }

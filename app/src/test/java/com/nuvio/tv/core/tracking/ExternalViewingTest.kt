@@ -51,6 +51,10 @@ class ExternalViewingTest {
         fun check(id: String? = episode, label: String = "Pilot", ad: Boolean = false, video: Boolean = true) =
             verifiedExternalTitle(id,label,1_800_000,ad,episode,video)
         assertEquals(episode,check()?.videoId)
+        for (prefix in listOf("episode","series","imdb")) assertEquals(episode,check("$prefix:$episode")?.videoId)
+        assertNull(check("movie:$episode"))
+        assertNull(check("episode:tt1234567:1:3"))
+        assertNull(check("provider:$episode"))
         assertNull(check("tt1234567"))
         assertNull(check("tt1234567:1:3"))
         assertNull(check(null))

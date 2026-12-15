@@ -25,9 +25,14 @@ internal fun verifiedExternalTitle(mediaId: String?, label: String, duration: Lo
     if (!videoService || ad || label.isBlank() || duration < 300_000 ||
         Regex("""(?i)\b(trailer|preview|advertisement|teaser|live|music video|recap)\b""").containsMatchIn(label)) return null
     // Never infer an episode from a series id, free text, artwork or the launch request alone.
+    val raw = mediaId ?: return null
+    val prefix = raw.substringBefore(':')
+    val value = if (prefix in setOf("movie", "series", "episode", "imdb")) raw.substringAfter(':') else raw
     val parts = Regex("""(tt[0-9]{7,10})(?::([0-9]{1,3}):([1-9][0-9]{0,4}))?""")
-        .matchEntire(mediaId ?: return null)?.groupValues ?: return null
+        .matchEntire(value)?.groupValues ?: return null
     val title = ExternalTitle(parts[1], parts[2].toIntOrNull(), parts[3].toIntOrNull())
+    if (prefix == "movie" && title.episode != null) return null
+    if (prefix in setOf("episode","series") && title.episode == null) return null
     if (intendedVideo != null && title.videoId != intendedVideo) return null
     return title
 }

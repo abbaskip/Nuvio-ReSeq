@@ -27,7 +27,16 @@ internal fun Context.mode(profile: Int, pkg: String, id: TrackingProviderId) =
 internal data class Sample(val pkg: String, val mediaId: String?, val label: String, val ad: Boolean,
     val position: Long, val duration: Long, val playing: Boolean, val at: Long = SystemClock.elapsedRealtime(), val fresh: Boolean = true)
 
-internal data class ConfirmViewing(val intended: Intended, val owner: AuthState)
+internal data class ConfirmViewing(val intended: Intended, val owner: AuthState, val reported: String? = null)
+
+private const val REVIEW_WINDOW = 4 * 60 * 60_000L
+internal fun WatchProgress.reviewEpisode(s: Int, e: Int): WatchProgress {
+    if (season == null || episode == null || tvdbContext != null || tvdbEpisodeId != null ||
+        !tvdbEpisodeIds.isNullOrEmpty() || s !in 0..999 || e !in 1..99999) return this
+    // Do not copy another episode's provider IDs, history or position into a correction.
+    return WatchProgress(contentId, contentType, name, poster, backdrop, logo, "$contentId:$s:$e",
+        s, e, null, 0, 0, lastWatched)
+}
 private class Viewing(val owner: AuthState, val profile: Int, val pkg: String, val row: WatchProgress,
     val accounts: Map<TrackingProviderId,String>, val threshold: Double) {
     val clock = ViewingClock()
@@ -57,13 +66,26 @@ class ExternalTracking @Inject constructor(
         enrollment.unlockedProfile() == p && profiles.activeProfileId.value == p &&
         c.flag("track.$p.$pkg") && auth.authState.value !is AuthState.Loading
 
+    @Volatile private var pendingLaunch: ConfirmViewing? = null
+
+    internal fun launched(profile: Int, pkg: String, row: WatchProgress) {
+        confirm.value = null
+        pendingLaunch = if (eligible(profile,pkg)) ConfirmViewing(
+            Intended(profile,pkg,row,SystemClock.elapsedRealtime()),auth.authState.value) else null
+    }
+
+    internal fun canReview(prompt: ConfirmViewing): Boolean = with(prompt.intended) {
+        SystemClock.elapsedRealtime() - at in 0..REVIEW_WINDOW && prompt.owner == auth.authState.value &&
+            eligible(profile,pkg)
+    }
+
     internal fun reviewOnReturn() {
-        val intent = ProviderLinks.intended ?: return
-        if (SystemClock.elapsedRealtime() - intent.at !in 0..120_000L) {
-            ProviderLinks.intended = null
-            return
+        val prompt = confirm.value ?: pendingLaunch ?: return
+        if (canReview(prompt)) confirm.compareAndSet(null,prompt)
+        else {
+            confirm.compareAndSet(prompt,null)
+            pendingLaunch = null
         }
-        if (eligible(intent.profile,intent.pkg)) confirm.compareAndSet(null,ConfirmViewing(intent,auth.authState.value))
     }
 
     internal fun reset() {
@@ -92,13 +114,33 @@ class ExternalTracking @Inject constructor(
     }
 
     private suspend fun process(p: Int, owner: AuthState, s: Sample) {
-        val launch = ProviderLinks.intended?.takeIf { it.pkg == s.pkg && it.profile == p && s.at - it.at in 0..120_000 }
-        val id = verifiedExternalTitle(s.mediaId?.removePrefix("movie:"), s.label, s.duration, s.ad,
-            launch?.row?.videoId, VideoApp.entries.any { it.pkg == s.pkg })
+        val pending = pendingLaunch?.takeIf { it.owner == owner && it.intended.pkg == s.pkg &&
+            it.intended.profile == p && s.at - it.intended.at in 0..REVIEW_WINDOW }
+        // The short correlation window can supply metadata. A longer review window
+        // only allows an explicit decision and cannot create playback or completion.
+        val launch = pending?.intended?.takeIf { s.at - it.at <= 120_000 }
+        val id = verifiedExternalTitle(s.mediaId, s.label, s.duration, s.ad,
+            null, VideoApp.entries.any { it.pkg == s.pkg })
+        if (pending != null && id != null && id.videoId != pending.intended.row.videoId) {
+            viewing = null
+            val row = pending.intended.row
+            if (s.playing && id.id == row.contentId && id.season != null && id.episode != null && row.episode != null) {
+                val corrected = row.reviewEpisode(id.season,id.episode)
+                confirm.value = pending.copy(intended = pending.intended.copy(row = corrected),
+                    reported = "App reported S${id.season} E${id.episode} · Check before saving")
+            } else if (s.playing) {
+                // A different title is not evidence of watching the requested one.
+                confirm.value = null
+                pendingLaunch = null
+            }
+            return
+        }
         if (id == null || s.position !in 0..s.duration ||
             (id.episode == null && launch == null && s.mediaId?.startsWith("movie:") != true && viewing?.row?.contentId != id.id)) {
             viewing = null
-            if (launch != null && !s.ad && s.playing) confirm.value = ConfirmViewing(launch, owner)
+            if (pending != null && !s.ad && s.playing && s.duration >= 300_000 && s.label.isNotBlank()) {
+                confirm.compareAndSet(null,pending.copy(reported = "App reported · " + s.label.take(100)))
+            }
             return
         }
         val current = viewing?.takeIf { it.profile == p && it.owner == owner && it.pkg == s.pkg &&
@@ -117,7 +159,7 @@ class ExternalTracking @Inject constructor(
         val v = current ?: session(p,owner,s.pkg,row.copy(duration = s.duration)).also {
             viewing = it
             confirm.value = null
-            ProviderLinks.intended = null
+            pendingLaunch = null
         }
         if (v.completed || !valid(v)) return
         val complete = v.clock.advance(s.position,s.duration,s.playing,s.at,v.threshold)
@@ -243,12 +285,12 @@ class ExternalTracking @Inject constructor(
 
     internal fun decide(prompt: ConfirmViewing, watched: Boolean, row: WatchProgress?) {
         if (!confirm.compareAndSet(prompt,null)) return
-        ProviderLinks.intended = null
+        pendingLaunch = null
         val request = prompt.intended
         if (row == null) return
         scope.launch { lock.withLock {
-            if (!eligible(request.profile,request.pkg) || auth.authState.value != prompt.owner ||
-                SystemClock.elapsedRealtime() - request.at !in 0..14_400_000L) return@withLock
+            if (!canReview(prompt) || row.tvdbContext?.permitsTracking(row.duration) == false ||
+                (row.tvdbContext == null && row.episode != null && tvdb.isSelected(request.profile,row.contentId))) return@withLock
             val v = session(request.profile,prompt.owner,request.pkg,row)
             if (watched) complete(v) else viewing = v
         } }

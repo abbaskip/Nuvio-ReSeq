@@ -88,49 +88,60 @@ class ExternalPanelModel @Inject constructor(val profiles: ProfileManager, val r
     }, confirmButton = { TextButton({ open = false }) { Text("Done") } })
 }
 
-@Composable internal fun ConfirmExternal(vm: ExternalPanelModel = hiltViewModel()) {
+@Composable internal fun ConfirmExternal(vm: ExternalPanelModel = hiltViewModel(), picker: Boolean = false) {
     androidx.lifecycle.compose.LifecycleResumeEffect(vm) {
         vm.tracking.reviewOnReturn()
         onPauseOrDispose {}
     }
     val pending by vm.tracking.confirm.collectAsStateWithLifecycle()
     val prompt = pending ?: return
-    if (android.os.SystemClock.elapsedRealtime() - prompt.intended.at !in 0..14_400_000L) return
+    if (!vm.tracking.canReview(prompt)) return
     val request = prompt.intended
     if (request.profile != vm.profiles.activeProfileId.value || !LocalContext.current.flag("track.${request.profile}.${request.pkg}")) return
     var row by remember(request) { mutableStateOf(request.row) }
-    var expanded by remember(request) { mutableStateOf(false) }
-    TextButton({ expanded = true }) { Text("Confirm viewing · ${row.name}") }
+    var expanded by remember(request) { mutableStateOf(picker) }
+    if (!expanded) TextButton({ expanded = true }) { Text("Confirm viewing · ${row.name}") }
     if (expanded) AlertDialog(onDismissRequest = { expanded = false },
         title = { Text("Was this ${vm.profiles.activeProfile?.name}?") }, text = { Column {
-            Text("${row.name} · ${row.episodeTitle.orEmpty()}")
+            Text(listOfNotNull(row.name,row.episodeTitle).joinToString(" · "))
+            Text(prompt.reported ?: if (request.row.duration > 0) "Playback identified by the app" else
+                "Playback unverified. Only mark this watched if you finished it.")
             if (row.episode != null) {
                 Text("Season ${row.season} · Episode ${row.episode}")
-                if (row.tvdbContext == null) Row {
-                    listOf(-1,1).forEach { delta ->
-                        TextButton({
-                            val e = (row.episode!! + delta).coerceAtLeast(1)
-                            row = row.copy(episode = e, episodeTitle = null, videoId = "${row.contentId}:${row.season}:$e")
-                        }) { Text(if (delta < 0) "Previous" else "Next") }
+                if (row.tvdbContext == null && row.season != null && row.tvdbEpisodeId == null && row.tvdbEpisodeIds.isNullOrEmpty()) {
+                    Row {
+                        for (delta in listOf(-1,1)) {
+                            TextButton({ row = row.reviewEpisode(row.season!! + delta, 1) }) {
+                                Text(if (delta < 0) "Season −" else "Season +")
+                            }
+                        }
+                    }
+                    Row {
+                        for (delta in listOf(-1,1)) {
+                            TextButton({ row = row.reviewEpisode(row.season!!, row.episode!! + delta) }) {
+                                Text(if (delta < 0) "Episode −" else "Episode +")
+                            }
+                        }
                     }
                 }
             }
             if (request.row.duration > 0 && row == request.row) TextButton({ vm.tracking.decide(prompt,false,row) }) { Text("Yes, track playback") }
-        } }, confirmButton = { TextButton({ vm.tracking.decide(prompt,true,row) }) { Text("Mark watched") } },
+        } }, confirmButton = { TextButton({ vm.tracking.decide(prompt,true,row) },
+            enabled = row.tvdbContext?.permitsTracking(row.duration) != false) { Text("Mark watched") } },
         dismissButton = { TextButton({ vm.tracking.decide(prompt,false,null) }) { Text("Discard") } })
 }
 
 @Composable internal fun ResumeProvider(row: WatchProgress, p: Int, dismiss: () -> Unit, other: () -> Unit) {
     val c = LocalContext.current
     val offer = ProviderLinks.resume(c,p,row) ?: return
+    val vm: ExternalPanelModel = hiltViewModel()
     AlertDialog(onDismissRequest = dismiss, title = { Text(row.name) },
-        text = { Text("The app chooses the resume position.") },
+        text = { Text(if (row.episode == null) "The app chooses the resume position."
+            else "Check S${row.season} E${row.episode} in the app. The app chooses the resume position.") },
         confirmButton = { TextButton({
             val pkg = offer.first.pkg
             if (c.openTv(Intent(Intent.ACTION_VIEW,Uri.parse(offer.second)).setPackage(pkg))) {
-                if (c.flag("track.$p.$pkg")) {
-                    ProviderLinks.intended = Intended(p,pkg,row.copy(duration = 0, position = 0),android.os.SystemClock.elapsedRealtime())
-                }
+                vm.tracking.launched(p,pkg,row.copy(duration = 0, position = 0))
                 dismiss()
             } else other()
         }) { Text("Continue in ${offer.first.title}") } },

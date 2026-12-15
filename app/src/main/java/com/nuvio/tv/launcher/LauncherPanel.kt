@@ -54,7 +54,8 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
         onDispose { c.tvPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
     var state by remember { mutableStateOf(HomeMode.state(c)) }
-    LaunchedEffect(revision) {
+    val connected by TvKeys.connected.collectAsStateWithLifecycle()
+    LaunchedEffect(revision, connected) {
         state = HomeMode.state(c)
         kotlinx.coroutines.delay(650)
         state = HomeMode.state(c)
@@ -62,7 +63,8 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
     val data = rememberApps(true, showChannels || c.flag("channels.$p"))
     val apps = rememberHomeApps(p)
     val first = if (focus != null) Modifier.focusRequester(focus) else Modifier
-    val enabled = c.flag("home")
+    val prefs = remember(revision) { c.tvPrefs.all }
+    val enabled = prefs["home"] == true
     val prior = c.tvPrefs.getString("prior", null) ?: "another installed Home app"
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(12.dp)) {
         if (!rowsOnly) {
@@ -74,34 +76,34 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
             if (enabled && p == 1) {
                 item { SettingsActionRow("Choose default Home", "Android may restrict launcher changes.", onClick = { c.tvSettings(Settings.ACTION_HOME_SETTINGS) }) }
                 item { SettingsToggleRow("Override Home button using Accessibility",
-                    "ReSeq TV navigation redirects Home only. Disable competing overrides such as Projectivy in Accessibility. " +
-                        if (TvKeys.active != null) "Service connected." else "Service inactive.",
-                    c.flag("override"), {
+                    "Redirects the Home key or the stock Home activity without reading screen contents. Disable competing overrides such as Projectivy in Accessibility. " +
+                        if (connected) "Service connected." else "Service inactive.",
+                    prefs["override"] == true, {
                         val on = !c.flag("override")
                         c.flagSet("override", on)
                         if (on && TvKeys.active == null) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                     }) }
                 item { SettingsToggleRow("Open ReSeq on startup", if (state == "Default Home") "Android starts its default Home automatically." else "Cold boot fallback where Android permits it.",
-                    c.flag("boot",true), { c.flagSet("boot", !c.flag("boot",true)) }) }
+                    prefs["boot"] != false, { c.flagSet("boot", !c.flag("boot",true)) }) }
                 item { SettingsToggleRow("Return to ReSeq on wake", "Requires ReSeq TV navigation. Skips active audio playback.",
-                    c.flag("wake"), { c.flagSet("wake", !c.flag("wake")); if (c.flag("wake") && TvKeys.active == null) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) }
+                    prefs["wake"] == true, { c.flagSet("wake", !c.flag("wake")); if (c.flag("wake") && TvKeys.active == null) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) }
                 item { SettingsActionRow("Test Home button", "Open Android Home. Press the remote Home key to test interception.", onClick = { c.openTv(HomeMode.intent()) }) }
             }
-            if (p == 1 && (enabled || c.flag("restore"))) item {
+            if (p == 1 && (enabled || prefs["restore"] == true)) item {
                 SettingsActionRow("Restore previous launcher", "Choose $prior before ReSeq removes its Home entry.", onClick = { HomeMode.disable(c) })
             }
             item { SettingsActionRow("Android Settings", null, onClick = { c.tvSettings(Settings.ACTION_SETTINGS) }) }
         }
-        val ordered = c.tvPrefs.getString("rowOrder.$p",null)?.split('|').orEmpty()
+        val ordered = (prefs["rowOrder.$p"] as? String)?.split('|').orEmpty()
         val sources = (listOf(TvFeed("apps","Apps",emptyList())) + data.feeds).sortedBy {
             ordered.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE
         }
         items(sources, key = { it.key }) { feed ->
             val key = "${feed.key}.$p"
-            val visible = c.flag(key, feed.key == "apps" && c.flag("home"))
+            val visible = prefs[key] as? Boolean ?: (feed.key == "apps" && enabled)
             SettingsToggleRow(feed.title, if (feed.key == "apps") "All apps, favourites and Android Settings. Long press a tile for options." else "Show on Home",
                 visible, { c.flagSet(key, !visible); if (feed.key != "apps") c.flagSet("channels.$p", true) })
-            if (visible) SettingsActionRow("Position · ${feed.title}", slotName(c.tvPrefs.getInt("slot.$p.${feed.key}",0)), onClick = { placement = feed })
+            if (visible) SettingsActionRow("Position · ${feed.title}", slotName(prefs["slot.$p.${feed.key}"] as? Int ?: 0), onClick = { placement = feed })
             if (visible) {
                 val stack = apps.rows.filter { it.first == c.tvPrefs.getInt("slot.$p.${feed.key}",0) }.map { it.second.key }
                 val index = stack.indexOf(feed.key)
@@ -114,23 +116,39 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
             }
             if (feed.tiles.isNotEmpty()) SettingsActionRow("Preview", feed.tiles.first().label, onClick = { preview = feed })
         }
+        if (prefs["apps.$p"] as? Boolean ?: enabled) {
+            val circles = prefs["circles.$p"] == true
+            item("app-shape") {
+                SettingsActionRow("App icon shape", "Applies to shortcuts on this TV profile.",
+                    value = if (circles) "Circles" else "Rectangles",
+                    onClick = { c.flagSet("circles.$p", !circles) })
+            }
+            if (!circles) item("app-radius") {
+                val radius = prefs["corners.$p"] as? Int ?: 9
+                SettingsActionRow("Corner rounding", "Select to cycle through corner sizes.",
+                    value = if (radius == 0) "Square" else "$radius dp", onClick = {
+                        val sizes = listOf(0, 4, 9, 16, 24, 32)
+                        c.tvPrefs.edit().putInt("corners.$p", sizes[(sizes.indexOf(radius) + 1) % sizes.size]).apply()
+                    })
+            }
+        }
         item { SettingsActionRow("Apps & recommendations", data.listings, onClick = {
             if (c.checkSelfPermission(LISTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED) showChannels = true
             else permission.launch(LISTINGS)
         }) }
-        items(data.apps.filter { c.flag("hidden.$p.${it.id}") }) { tile ->
+        items(data.apps.filter { prefs["hidden.$p.${it.id}"] == true }) { tile ->
             SettingsActionRow("Unhide ${tile.label}", null, onClick = { c.flagSet("hidden.$p.${tile.id}", false) })
         }
         if (!rowsOnly) {
             item {
-                val region = c.tvPrefs.getString("region.$p", java.util.Locale.getDefault().country)
+                val region = prefs["region.$p"] as? String ?: java.util.Locale.getDefault().country
                 SettingsActionRow("Streaming region", "Use Australia or device region for add-on country restrictions.", value = region, onClick = {
                     c.tvPrefs.edit().putString("region.$p", if (region == "AU") java.util.Locale.getDefault().country else "AU").apply()
                 })
             }
             items(VideoApp.entries.toList()) { app ->
                 val key = "offers.$p.${app.pkg}"
-                SettingsToggleRow(app.title, "Show external offers from enabled add-ons", c.flag(key,true), { c.flagSet(key,!c.flag(key,true)) })
+                SettingsToggleRow(app.title, "Show external offers from enabled add-ons", prefs[key] != false, { c.flagSet(key,!c.flag(key,true)) })
             }
             item { ConnectOptions(vm) }
         }

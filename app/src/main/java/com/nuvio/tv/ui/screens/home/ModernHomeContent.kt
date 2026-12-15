@@ -172,14 +172,34 @@ fun ModernHomeContent(
         effectiveExpandEnabled ||
             (effectiveAutoplayEnabled &&
                 trailerPlaybackTarget != FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD)
-    val presentation = modernPresentation
+    val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
+    val presentation = remember(modernPresentation, deviceRows) {
+        if (deviceRows.none { it.first >= -1 }) return@remember modernPresentation
+        val original = modernPresentation.rows.list
+        val prefix = original.takeWhile {
+            it.key == MODERN_CONTINUE_WATCHING_ROW_KEY || it.key == MODERN_UPCOMING_ROW_KEY
+        }.size
+        // Keep lazy indices, D-pad boundaries and saved row keys in the same coordinate system.
+        val inserts = deviceRows.filter { it.first >= -1 }.groupBy { (slot, _) ->
+            if (slot < 0) 0 else prefix + slot.coerceAtMost(original.size - prefix)
+        }
+        val rows = buildList {
+            for (index in 0..original.size) {
+                inserts[index]?.forEach { (_, feed) ->
+                    add(HeroCarouselRow("device:" + feed.key, feed.title, -3, com.nuvio.tv.ui.util.StableList()))
+                }
+                original.getOrNull(index)?.let { add(it) }
+            }
+        }
+        modernPresentation.copy(rows = rows.asStable(), lookups = buildCarouselRowLookups(rows))
+    }
     val carouselRows = presentation.rows
 
     val hasCollections = remember(uiState.homeRows) {
         uiState.homeRows.any { it is HomeRow.CollectionRow }
     }
     val hasCatalogs = uiState.catalogRows.isNotEmpty()
-    if (hasCollections && !hasCatalogs && uiState.installedAddonsCount > 0 && uiState.isLoading) {
+    if (deviceRows.isEmpty() && hasCollections && !hasCatalogs && uiState.installedAddonsCount > 0 && uiState.isLoading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             LoadingIndicator()
         }

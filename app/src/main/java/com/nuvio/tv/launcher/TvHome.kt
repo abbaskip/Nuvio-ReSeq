@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
@@ -95,10 +96,37 @@ class TvBoot : BroadcastReceiver() {
 
 class TvKeys : AccessibilityService() {
     companion object {
+        internal val connected = kotlinx.coroutines.flow.MutableStateFlow(false)
         @Volatile internal var active: TvKeys? = null
+            private set
+    }
+    private var stock: ComponentName? = null
+    private var lastRedirect = -2000L
+    private var lastWake = -3000L
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, name ->
+        if (name == "home" || name == "override") configureOverride()
+    }
+    private fun configureOverride() {
+        val intercept = flag("home") && flag("override")
+        val selected = if (intercept) HomeMode.current(this) else null
+        stock = selected?.takeUnless { it == packageName }?.let { pkg ->
+            packageManager.resolveActivity(HomeMode.intent(), PackageManager.MATCH_DEFAULT_ONLY)
+                ?.activityInfo?.takeIf { it.packageName == pkg }?.let { ComponentName(pkg, it.name) }
+        }
+        serviceInfo = serviceInfo.apply {
+            eventTypes = if (stock != null) AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED else 0
+            packageNames = stock?.let { arrayOf(it.packageName) }
+            val filter = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+            flags = if (intercept) flags or filter else flags and filter.inv()
+        }
+    }
+    private fun redirect() {
+        lastRedirect = SystemClock.elapsedRealtime()
+        HomeMode.show(this)
     }
     private val wake = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
+            lastWake = SystemClock.elapsedRealtime()
             if (c.flag("home") && c.flag("wake") &&
                 c.getSystemService(AudioManager::class.java)?.isMusicActive == false) HomeMode.show(c)
         }
@@ -106,16 +134,32 @@ class TvKeys : AccessibilityService() {
     override fun onServiceConnected() {
         if (active !== this) ContextCompat.registerReceiver(this, wake, IntentFilter(Intent.ACTION_SCREEN_ON), ContextCompat.RECEIVER_NOT_EXPORTED)
         active = this
+        tvPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
+        configureOverride()
+        connected.value = true
     }
     override fun onDestroy() {
-        if (active === this) { active = null; unregisterReceiver(wake) }
+        tvPrefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
+        if (active === this) {
+            active = null
+            connected.value = false
+            unregisterReceiver(wake)
+        }
         super.onDestroy()
     }
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        val launcher = stock ?: return
+        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+            event.packageName != launcher.packageName || event.className != launcher.className ||
+            !flag("home") || !flag("override")) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastRedirect < 1200 || now - lastWake < 2500 || (now < 60000 && !flag("boot",true))) return
+        if (HomeMode.current(this) == launcher.packageName) redirect() else configureOverride()
+    }
     override fun onInterrupt() = Unit
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode != KeyEvent.KEYCODE_HOME || !flag("home") || !flag("override")) return false
-        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) HomeMode.show(this)
+        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) redirect()
         return true
     }
     internal fun navigate(key: TvKey): Boolean {

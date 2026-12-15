@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -280,9 +281,7 @@ internal fun ModernHomeRowsList(
         LocalFastScrollActive provides isFastScrolling,
         LocalVerticalRowsScrolling provides isVerticalRowsScrollingState
     ) {
-        val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
-        val prefix = carouselRows.list.takeWhile { it.key == MODERN_CONTINUE_WATCHING_ROW_KEY || it.key == MODERN_UPCOMING_ROW_KEY }.size
-        val count = carouselRows.list.size - prefix
+        val apps = com.nuvio.tv.launcher.LocalApps.current
         LazyColumn(
             state = verticalRowListState,
             modifier = modifier
@@ -301,6 +300,8 @@ internal fun ModernHomeRowsList(
                         effectiveExpandEnabled &&
                         expandedCatalogFocusKey.value != null &&
                         activeRowKey.value == firstRowKey &&
+                        apps.rows.none { it.first == -2 } &&
+                        com.nuvio.tv.launcher.TvSessions.now.value == null &&
                         !com.nuvio.tv.livetv.home.LiveTvHomeReveal.available.value
                     ) return@onPreviewKeyEvent true
                     if (event.type == KeyEventType.KeyDown &&
@@ -369,13 +370,37 @@ internal fun ModernHomeRowsList(
             contentPadding = PaddingValues(bottom = rowsViewportHeight),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xl)
         ) {
-            if (deviceRows.any { it.first == -1 }) item("apps_before") { com.nuvio.tv.launcher.AppRows(-1) }
             itemsIndexed(
                 items = carouselRows.list,
                 key = { index, row -> "${row.key}_$index" },
                 contentType = { _, row -> row.apiType ?: "modern_home_row" }
             ) { rowIndex, row ->
-                if (rowIndex >= prefix) com.nuvio.tv.launcher.AppRows(rowIndex - prefix)
+                if (row.key.startsWith("device:")) {
+                    val feed = apps.rows.firstOrNull { it.second.key == row.key.removePrefix("device:") }?.second
+                        ?: return@itemsIndexed
+                    val requester = rowFocusRequesters.getOrPut(row.key) { FocusRequester() }
+                    androidx.compose.foundation.layout.Box(Modifier.focusRequester(requester).onFocusChanged {
+                        if (it.hasFocus) {
+                            onActiveRowKeyChange(row.key)
+                            onActiveItemIndexChange(0)
+                            onExpandedCatalogFocusKeyChange(null)
+                            onFocusedCatalogSelectionChange(null)
+                            onRowItemFocusedInternal(row.key, 0, false)
+                        }
+                    }.focusGroup()) {
+                        com.nuvio.tv.launcher.TileRow(feed, apps)
+                    }
+                    LaunchedEffect(pendingRowFocusNonce.value, row.key) {
+                        if (pendingRowFocusKey.value == row.key) {
+                            androidx.compose.runtime.withFrameNanos { }
+                            if (pendingRowFocusKey.value == row.key) {
+                                runCatching { requester.requestFocus() }
+                                onPendingRowFocusCleared()
+                            }
+                        }
+                    }
+                    return@itemsIndexed
+                }
                 val stableOnContinueWatchingOptions = remember(onContinueWatchingOptions) {
                     { item: ContinueWatchingItem -> onContinueWatchingOptions(item) }
                 }
@@ -485,7 +510,6 @@ internal fun ModernHomeRowsList(
                     }
                 )
             }
-            if (deviceRows.any { it.first >= count }) item("apps_end") { com.nuvio.tv.launcher.AppRows(count, count) }
         }
     }
 }

@@ -117,12 +117,13 @@ internal class CrossControls(private val c: Context, private val enrollment: Con
                 Text((if (allowed) "Revoke" else "Allow") + " cross-app control · " + key.take(10))
             }
         }
+        val connected by TvKeys.connected.collectAsStateWithLifecycle()
         val navigation = remember(revision) { c.flag("navigation") }
         TextButton({
             c.flagSet("navigation", !navigation)
             if (!navigation && TvKeys.active == null) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
             revision++
-        }) { Text("Phone navigation via Accessibility · " + if (navigation && TvKeys.active != null) "On" else if (navigation) "Setup needed" else "Off") }
+        }) { Text("Phone navigation via Accessibility · " + if (navigation && connected) "On" else if (navigation) "Setup needed" else "Off") }
         TextButton({ c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) { Text("Accessibility settings · D-pad requires Android 13+") }
         MediaAccess()
     }

@@ -10,6 +10,12 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -132,7 +138,8 @@ private fun Context.readApps(channels: Boolean): Apps {
 }
 
 internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>, val all: List<TvTile>,
-    val details: ((String,String,String) -> Unit)? = null)
+    val details: ((String,String,String) -> Unit)? = null,
+    val circles: Boolean = false, val corners: Int = 9)
 internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emptyList()) }
 
 @Composable internal fun rememberHomeApps(profile: Int, details: ((String,String,String) -> Unit)? = null): HomeApps {
@@ -156,7 +163,8 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         val order = c.tvPrefs.getString("rowOrder.$profile",null)?.split('|').orEmpty()
         val placed = rows.sortedBy { order.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
             .map { c.tvPrefs.getInt("slot.$profile.${it.key}", 0) to it }.sortedBy { it.first }
-        HomeApps(profile, placed, all, details)
+        HomeApps(profile, placed, all, details, c.flag("circles.$profile"),
+            c.tvPrefs.getInt("corners.$profile", 9).coerceIn(0, 32))
     }
 }
 
@@ -180,22 +188,44 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         LazyRow(contentPadding = PaddingValues(horizontal = 34.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(feed.tiles, key = { it.id }) { tile ->
                 var focused by remember { mutableStateOf(false) }
-                val icon by produceState<Any?>(tile.art, tile.id, tile.art) {
-                    if (tile.art == null && tile.pkg.isNotEmpty()) value = withContext(Dispatchers.IO) {
+                val shortcut = tile.target.component != null || tile.pkg.isEmpty()
+                val circle = shortcut && apps.circles
+                val shape = if (circle) CircleShape else RoundedCornerShape(if (shortcut) apps.corners.dp else 9.dp)
+                val image by produceState<Pair<Any?, Boolean>?>(null, tile, circle) {
+                    value = if (tile.art != null) tile.art to false else withContext(Dispatchers.IO) {
                         runCatching {
                             val pm = c.packageManager
                             val component = tile.target.component
-                            component?.let { pm.getActivityBanner(it) ?: pm.getActivityIcon(it) } ?: pm.getApplicationIcon(tile.pkg)
+                            val banner = if (circle || component == null) null else
+                                pm.getActivityBanner(component) ?: pm.getApplicationBanner(tile.pkg)
+                            val icon = banner ?: component?.let { pm.getActivityIcon(it) }
+                                ?: tile.pkg.takeIf { it.isNotEmpty() }?.let { pm.getApplicationIcon(it) }
+                            icon to (banner != null)
                         }.getOrNull()
                     }
                 }
-                Column(Modifier.width(146.dp).height(86.dp).clip(RoundedCornerShape(9.dp))
-                    .background(if (focused) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard)
+                Column(Modifier.width(if (circle) 100.dp else 136.dp)
                     .onFocusChanged { focused = it.isFocused }
-                    .combinedClickable(onClick = { launch(tile) }, onLongClick = { if (tile.pkg.isNotEmpty()) selected = tile })
-                    .padding(7.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                    if (icon != null) AsyncImage(icon, null, Modifier.height(48.dp))
-                    Text(tile.label, maxLines = 1, color = if (focused) NuvioTheme.colors.BackgroundCard else NuvioTheme.colors.TextPrimary)
+                    .combinedClickable(onClick = { launch(tile) }, onLongClick = { if (tile.pkg.isNotEmpty()) selected = tile }),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    val outline = if (focused) Modifier.border(3.dp, NuvioTheme.colors.FocusBackground, shape) else Modifier
+                    Box(Modifier.size(if (circle) 72.dp else 128.dp, 72.dp)
+                        .clip(shape).background(NuvioTheme.colors.BackgroundCard).then(outline),
+                        contentAlignment = Alignment.Center) {
+                        when (tile.id) {
+                            "settings" -> Icon(Icons.Filled.Settings, null, Modifier.size(36.dp), tint = NuvioTheme.colors.TextPrimary)
+                            "all" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                repeat(3) { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    repeat(3) { Box(Modifier.size(8.dp).background(NuvioTheme.colors.TextPrimary, RoundedCornerShape(2.dp))) }
+                                } }
+                            }
+                            else -> AsyncImage(image?.first, null,
+                                if (image?.second == true || !shortcut) Modifier.fillMaxSize() else Modifier.size(52.dp),
+                                contentScale = if (image?.second == true) ContentScale.Crop else ContentScale.Fit)
+                        }
+                    }
+                    Text(tile.label, Modifier.padding(top = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = if (focused) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.TextPrimary)
                 }
             }
         }

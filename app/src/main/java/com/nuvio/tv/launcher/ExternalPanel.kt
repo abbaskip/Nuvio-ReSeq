@@ -48,8 +48,9 @@ class ExternalPanelModel @Inject constructor(val profiles: ProfileManager, val r
                 MediaAccess()
                 Text("Reports verified viewing to local history, Nuvio Sync when enabled and approved add-ons · " + approved.ifEmpty { "None" })
                 Text("Your streaming account may use another profile. Only enable apps watched by $profile.")
-                TextButton({ c.flagSet("ask.$p",!c.flag("ask.$p")); revision++ }) {
-                    Text("Ask who is watching · " + if (c.flag("ask.$p")) "On" else "Off")
+                val ask = remember(revision,p) { c.flag("ask.$p") }
+                TextButton({ c.flagSet("ask.$p",!ask); revision++ }) {
+                    Text("Ask who is watching · " + if (ask) "On" else "Off")
                 }
             }
             items(VideoApp.entries.filter { service -> apps.apps.any { it.pkg == service.pkg } }) { service ->
@@ -125,7 +126,13 @@ class ExternalPanelModel @Inject constructor(val profiles: ProfileManager, val r
     AlertDialog(onDismissRequest = dismiss, title = { Text(row.name) },
         text = { Text("The app chooses the resume position.") },
         confirmButton = { TextButton({
-            if (c.openTv(Intent(Intent.ACTION_VIEW,Uri.parse(offer.second)).setPackage(offer.first.pkg))) dismiss() else other()
+            val pkg = offer.first.pkg
+            if (c.openTv(Intent(Intent.ACTION_VIEW,Uri.parse(offer.second)).setPackage(pkg))) {
+                if (c.flag("track.$p.$pkg")) {
+                    ProviderLinks.intended = Intended(p,pkg,row.copy(duration = 0, position = 0),android.os.SystemClock.elapsedRealtime())
+                }
+                dismiss()
+            } else other()
         }) { Text("Continue in ${offer.first.title}") } },
         dismissButton = { TextButton(other) { Text("Other sources") } })
 }

@@ -104,7 +104,7 @@ private fun Context.readApps(channels: Boolean): Apps {
                 val data = runCatching { Intent.parseUri(raw,Intent.URI_INTENT_SCHEME).data }.getOrNull() ?: continue
                 if (data.scheme in listOf(null,"file","content","javascript","intent")) continue
                 val tiles = suggestions.getOrPut(pkg) { mutableListOf() }
-                if (tiles.size < 40) tiles += TvTile("next:$pkg:${cursor.getLong(0)}",title,pkg,
+                tiles += TvTile("next:$pkg:${cursor.getLong(0)}",title,pkg,
                     Intent(Intent.ACTION_VIEW,data).setPackage(pkg),cursor.getString(4)?.takeIf {
                         it.startsWith("https://") || it.startsWith("content://")
                     })
@@ -123,7 +123,7 @@ private fun Context.readApps(channels: Boolean): Apps {
                 contentResolver.query(Uri.parse("content://android.media.tv/preview_program?channel=$id"),
                     arrayOf("_id","title","intent_uri","poster_art_uri","content_id","type","package_name","channel_id"),
                     null,null,null)?.use { programs ->
-                    while (tiles.size < 40 && programs.moveToNext()) {
+                    while (programs.moveToNext()) {
                         if (programs.getString(6) != pkg || programs.getLong(7) != id) continue
                         val title = programs.getString(1) ?: continue
                         val raw = programs.getString(2) ?: continue
@@ -176,7 +176,13 @@ private fun Context.readApps(channels: Boolean): Apps {
 internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>, val all: List<TvTile>,
     val details: ((String,String,String) -> Unit)? = null,
     val circles: Boolean = false, val corners: Int = 9,
-    val art: Map<String,String> = emptyMap(), val pack: PackIndex? = null, val sizePercent: Int = 100)
+    val art: Map<String,String> = emptyMap(), val pack: PackIndex? = null, val sizePercent: Int = 100,
+    val recommendationSize: Int = 100, val recommendationCorners: Int = 9,
+    val settingsPackage: String? = null, val selection: List<String>? = null) {
+    val eligible get() = all.filterNot { it.pkg == settingsPackage }
+    val visible get() = visibleApps(eligible, selection)
+    fun shows(tile: TvTile) = tile.pkg != settingsPackage && (selection == null || selection.any(tile::matches))
+}
 internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emptyList()) }
 
 @Composable internal fun rememberHomeApps(profile: Int, details: ((String,String,String) -> Unit)? = null): HomeApps {
@@ -197,20 +203,23 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     }
     return remember(profile, data, changes, details, pack) {
         val all = data.apps.filterNot { tile -> tile.keys().any { c.flag("hidden.$profile.$it") } }
-        val fav = c.favourites(profile, all).mapNotNull { key -> all.find { it.id == key } }
+        val selection = c.homeSelection(profile, all)
+        val settingsPackage = c.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
         val rows = mutableListOf<TvFeed>()
         if (enabled) {
-            val settingsPackage = c.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
             val shortcuts = buildList {
-                add(TvTile("all","All apps","",Intent()))
-                if (c.hasGoogleTvDashboard()) add(TvTile(GOOGLE_HOME_TILE,"Google Home","",Intent()))
-                val pinned = fav.filterNot { it.pkg == settingsPackage }
-                addAll(pinned.ifEmpty { all.filterNot { it.pkg == settingsPackage }.take(8) })
+                if (c.flag("showAllApps.$profile", true)) add(TvTile("all","All apps","",Intent()))
+                if (c.hasGoogleTvDashboard() && c.flag("showDashboard.$profile", true)) {
+                    add(TvTile(GOOGLE_HOME_TILE,"Google Home","",Intent()))
+                }
+                addAll(visibleApps(all.filterNot { it.pkg == settingsPackage }, selection))
             }
             val saved = c.tvPrefs.getString("shortcuts.$profile", null)?.split('|').orEmpty()
-            rows += TvFeed("apps", "Apps", orderedShortcuts(shortcuts, saved))
+            if (shortcuts.isNotEmpty()) rows += TvFeed("apps", "Apps", orderedShortcuts(shortcuts, saved))
         }
-        if (feeds) rows += data.feeds.filter { c.flag("${it.key}.$profile") }
+        if (feeds) data.feeds.filter { c.flag("${it.key}.$profile") }.forEach { feed ->
+            rows += feed.forHome(c.tvPrefs.getInt("limit.$profile.${feed.key}", 0))
+        }
         val order = c.tvPrefs.getString("rowOrder.$profile",null)?.split('|').orEmpty()
         val placed = rows.sortedBy { order.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
             .map { c.tvPrefs.getInt("slot.$profile.${it.key}", 0) to it }.sortedBy { it.first }
@@ -219,7 +228,11 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
             c.tvPrefs.all.mapNotNull { (key, value) ->
                 if (key.startsWith("art.$profile.") && value is String) key.removePrefix("art.$profile.") to value else null
             }.toMap(), pack?.takeIf { it.pkg == packId },
-            c.tvPrefs.getInt("tileSize.$profile", 100).coerceIn(60, 125))
+            sizePercent = c.tvPrefs.getInt("tileSize.$profile", 100).coerceIn(60, 125),
+            recommendationSize = c.tvPrefs.getInt("recommendationSize.$profile",
+                c.tvPrefs.getInt("tileSize.$profile", 100)).coerceIn(60, 125),
+            recommendationCorners = c.tvPrefs.getInt("recommendationCorners.$profile", 9).coerceIn(0, 32),
+            settingsPackage = settingsPackage, selection = selection)
     }
 }
 
@@ -268,8 +281,9 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
                 items(feed.tiles, key = { it.id }) { tile ->
                     var focused by remember { mutableStateOf(false) }
-                    val circle = apps.circles && (tile.target.component != null || tile.pkg.isEmpty())
-                    val size = tileSize(base, apps.sizePercent, circle)
+                    val shortcut = tile.target.component != null || tile.pkg.isEmpty()
+                    val circle = apps.circles && shortcut
+                    val size = tileSize(base, if (shortcut) apps.sizePercent else apps.recommendationSize, circle)
                     Column(Modifier.width(if (circle) size.width.coerceAtLeast(92.dp) else size.width)
                         .onFocusChanged {
                             focused = it.isFocused
@@ -297,7 +311,7 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
     size: DpSize = DpSize(128.dp, 72.dp)) {
     val shortcut = tile.target.component != null || tile.pkg.isEmpty()
     val circle = shortcut && apps.circles
-    val shape = if (circle) CircleShape else RoundedCornerShape(if (shortcut) apps.corners.dp else 9.dp)
+    val shape = if (circle) CircleShape else RoundedCornerShape(if (shortcut) apps.corners.dp else apps.recommendationCorners.dp)
     val image = rememberArtwork(tile, apps, circle)
     val height = size.height
     val scale by animateFloatAsState(if (focused) 1.035f else 1f, label = "Shortcut focus")
@@ -377,7 +391,7 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
                 tile.id == "all" -> "Browse installed apps. Hold Select to move this shortcut or change its icon."
                 tile.id == GOOGLE_HOME_TILE -> GOOGLE_HOME_HINT
                 tile.imdb != null -> "Hold Select for ReSeq Details, sources and tracking."
-                tile.target.component != null -> "Hold Select to move this shortcut, change its icon or manage favourites."
+                tile.target.component != null -> "Hold Select to move this shortcut, change its icon or remove it from Home."
                 else -> null
             }
             if (hint != null) Text(hint, style = androidx.tv.material3.MaterialTheme.typography.bodyMedium,

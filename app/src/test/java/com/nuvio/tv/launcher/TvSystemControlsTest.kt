@@ -1,6 +1,7 @@
 package com.nuvio.tv.launcher
 
 import android.accessibilityservice.AccessibilityService
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.*
@@ -9,6 +10,43 @@ import org.junit.Test
 class TvSystemControlsTest {
     private fun tile(id: String, name: String, pkg: String = "com.swm.live") =
         TvTile(id, name, pkg, io.mockk.mockk<android.content.Intent>())
+
+    @Test fun everyVisibleAppCanBeShownIncludingMoreThanTen() {
+        val tiles = List(53) { tile("id$it","App $it") }
+        assertEquals(tiles, visibleApps(tiles, selectedApps(null, emptyList())))
+        val selection = tiles.fold(emptyList<String>()) { ids, tile -> updateSelection(ids, tiles, tile, true) }
+        assertEquals(tiles, visibleApps(tiles, selection))
+        assertEquals(tiles.drop(1), visibleApps(tiles, updateSelection(null, tiles, tiles.first(), false)))
+    }
+
+    @Test fun existingChoicesSurviveMigrationAndAnEmptySelectionStaysEmpty() {
+        val tv = tile("tv","7plus").copy(aliases = setOf("old"))
+        val apps = listOf(tv, tile("new","New"))
+        val favourites = listOf("old","tv","removed")
+        assertEquals(listOf(tv), visibleApps(apps, selectedApps(null, favourites)))
+        assertTrue(visibleApps(apps, selectedApps("", favourites)).isEmpty())
+        assertEquals(listOf("removed"), updateSelection(favourites, apps, tv, false))
+        assertEquals(listOf("old"), updateSelection(listOf("old"), apps, tv, true))
+    }
+
+    @Test fun eachRecommendationLimitRespectsPublishedCountWithoutCappingApps() {
+        val sample = tile("one","Episode")
+        val list = List(123) { sample.copy(id = it.toString()) }
+        val row = TvFeed("feed.1", "Picks", list)
+        assertSame(row, row.forHome(0))
+        assertEquals(list.take(10), row.forHome(10).tiles)
+        assertEquals(list.take(75), row.forHome(75).tiles)
+        assertEquals(list, row.copy(key = "apps").forHome(10).tiles)
+        assertEquals(4, row.copy(tiles = list.take(4)).forHome(50).tiles.size)
+        assertEquals(123, row.tiles.size)
+    }
+
+    @OptIn(ExperimentalFoundationApi::class)
+    @Test fun scrollingReturnsToOffscreenRowsInEitherDirection() {
+        assertEquals(-96f, DialogScroll.calculateScrollDistance(-96f, 96f, 480f), 0f)
+        assertEquals(96f, DialogScroll.calculateScrollDistance(480f, 96f, 480f), 0f)
+        assertEquals(0f, DialogScroll.calculateScrollDistance(0f, 96f, 480f), 0f)
+    }
 
     @Test fun sizingUsesContinueWatchingAndKeepsCirclesRound() {
         val cw = DpSize(224.dp, 126.dp)

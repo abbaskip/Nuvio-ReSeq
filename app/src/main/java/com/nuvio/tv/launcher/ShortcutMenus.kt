@@ -1,4 +1,4 @@
-@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
+@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package com.nuvio.tv.launcher
 
@@ -6,6 +6,11 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.lazy.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -36,18 +41,64 @@ internal fun moveShortcut(tiles: List<TvTile>, id: String, position: Int): List<
     SettingsDialogActionButton(label, onClick = click, modifier = modifier.fillMaxWidth())
 }
 
+// Home aligns the active carousel row to a fixed inset. A dialog needs its own
+// scrolling policy so focus can cross the top edge as easily as the bottom edge.
+internal object DialogScroll : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        when {
+            offset < 0f -> offset
+            offset + size > containerSize -> offset + size - containerSize
+            else -> 0f
+        }
+}
+
 @Composable internal fun AllAppsDialog(apps: HomeApps, launch: (TvTile) -> Unit,
     options: (TvTile) -> Unit, close: () -> Unit) {
-    NuvioDialog(onDismiss = close, title = "All apps", subtitle = "Choose an app or manage its shortcut.") {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
-            contentPadding = PaddingValues(8.dp)) {
-            items(apps.all, key = { it.id }) { tile ->
-                Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-                    SettingsDialogActionButton(tile.label, { launch(tile) }, modifier = Modifier.weight(1f))
-                    SettingsDialogActionButton("Options", { options(tile) })
+    val c = LocalContext.current
+    val entries = apps.all
+    // Keep both neighbouring focus targets attached, even across the viewport boundary.
+    val targets = remember(entries.map { it.id }) { List(entries.size) { List(3) { FocusRequester() } } }
+    val done = remember { FocusRequester() }
+    NuvioDialog(onDismiss = close, title = "All apps", width = 660.dp, usePlatformDefaultWidth = false,
+        subtitle = "${apps.visible.size} on Home · Choose an app to open it, or change what appears on Home.") {
+        CompositionLocalProvider(LocalBringIntoViewSpec provides DialogScroll) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+                entries.forEachIndexed { index, tile ->
+                    val visible = apps.shows(tile)
+                    val canShow = tile.pkg != apps.settingsPackage
+                    fun target(row: Int, column: Int): FocusRequester {
+                        if (row < 0) return FocusRequester.Cancel
+                        if (row >= entries.size) return done
+                        if (column == 1 && entries[row].pkg == apps.settingsPackage) {
+                            val next = row + if (row < index) -1 else 1
+                            if (next !in entries.indices) return if (next < 0) FocusRequester.Cancel else done
+                            if (entries[next].pkg != apps.settingsPackage) return targets[next][column]
+                            return targets[row][0]
+                        }
+                        return targets[row][column]
+                    }
+                    fun cell(column: Int) = Modifier.focusRequester(targets[index][column]).focusProperties {
+                        up = target(index - 1, column)
+                        down = target(index + 1, column)
+                    }
+                    key(tile.id) {
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+                            SettingsDialogActionButton(tile.label, { launch(tile) }, modifier = Modifier.weight(1f).then(cell(0)))
+                            if (canShow) SettingsDialogActionButton(if (visible) "Remove from Home" else "Show on Home",
+                                { c.setHomeVisibility(apps, tile, !visible) }, modifier = Modifier.width(176.dp).then(cell(1)))
+                            else Spacer(Modifier.width(176.dp))
+                            SettingsDialogActionButton("Options", { options(tile) }, modifier = cell(2))
+                        }
+                    }
                 }
+                MenuAction("Close", Modifier.focusRequester(done).focusProperties {
+                    up = targets.lastOrNull()?.first() ?: FocusRequester.Cancel
+                    down = FocusRequester.Cancel
+                }, close)
             }
-            item { MenuAction("Close", click = close) }
+            LaunchedEffect(Unit) { (targets.firstOrNull()?.first() ?: done).requestFocus() }
         }
     }
 }
@@ -61,7 +112,12 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
     val index = fav.indexOf(tile.id)
     var page by remember { mutableStateOf(MenuPage.OPTIONS) }
     fun save() {
-        c.tvPrefs.edit().putString("fav.$p", fav.joinToString("|")).apply()
+        // Changing Connect favourites must never replace the Home selection.
+        val edit = c.tvPrefs.edit()
+        if (!c.tvPrefs.contains("visibleApps.$p")) {
+            edit.putString("visibleApps.$p", (apps.selection ?: apps.eligible.map { it.id }).joinToString("|"))
+        }
+        edit.putString("fav.$p", fav.joinToString("|")).apply()
         close()
     }
     when (page) {
@@ -78,7 +134,14 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
                 actions += "Change icon" to { page = MenuPage.ICON }
             }
             if (tile.target.component != null) {
-                actions += (if (index < 0) "Add to favourites" else "Remove favourite") to {
+                if (tile.pkg != apps.settingsPackage) {
+                    val visible = apps.shows(tile)
+                    actions += (if (visible) "Remove from Home" else "Show on Home") to {
+                        c.setHomeVisibility(apps, tile, !visible)
+                        close()
+                    }
+                }
+                actions += (if (index < 0) "Add to Connect favourites" else "Remove from Connect favourites") to {
                     if (index < 0) fav.add(tile.id) else fav.removeAt(index)
                     save()
                 }
@@ -87,7 +150,7 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
                 actions += "ReSeq Details and sources" to { close(); apps.details.invoke(tile.imdb, tile.kind, "") }
             }
             if (tile.target.component != null) {
-                actions += "Hide" to { c.flagSet("hidden.$p.${tile.id}", true); fav.remove(tile.id); save() }
+                actions += "Hide from All apps and search" to { c.flagSet("hidden.$p.${tile.id}", true); fav.remove(tile.id); save() }
             }
             if (tile.pkg.isNotEmpty()) {
                 actions += "App info" to {

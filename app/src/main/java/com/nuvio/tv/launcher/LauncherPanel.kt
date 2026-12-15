@@ -139,48 +139,70 @@ import com.nuvio.tv.ui.screens.settings.*
                 SettingsActionRow("Restore previous launcher", "Choose $prior before ReSeq removes its Home entry.", onClick = { HomeMode.disable(c) })
             }
         }
-        val ordered = (prefs["rowOrder.$p"] as? String)?.split('|').orEmpty()
-        val sources = (listOf(TvFeed("apps","Apps",emptyList())) + data.feeds).sortedBy {
-            ordered.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE
+        val showApps = prefs["apps.$p"] as? Boolean ?: enabled
+        val appSize = prefs["tileSize.$p"] as? Int ?: 100
+        val feedSize = prefs["recommendationSize.$p"] as? Int ?: appSize
+        item("apps") {
+            SettingsToggleRow("Apps", "Show the Apps row on Home", showApps, { c.flagSet("apps.$p", !showApps) })
         }
-        items(sources, key = { it.key }) { feed ->
-            val key = "${feed.key}.$p"
-            val visible = prefs[key] as? Boolean ?: (feed.key == "apps" && enabled)
-            SettingsToggleRow(feed.title, if (feed.key == "apps") "App shortcuts and TV controls. Long press an app for options." else "Show on Home",
-                visible, { c.flagSet(key, !visible); if (feed.key != "apps") c.flagSet("channels.$p", true) })
-            if (feed.tiles.isNotEmpty()) SettingsActionRow("Preview", feed.tiles.first().label, onClick = { preview = feed })
-        }
-        if ((prefs["apps.$p"] as? Boolean ?: enabled) || prefs["channels.$p"] == true) {
-            item("tile-size") {
-                val size = prefs["tileSize.$p"] as? Int ?: 100
-                SettingsActionRow("App tile size", "Scale Apps and recommendations relative to Continue Watching.",
-                    value = if (size == 100) "Match Continue Watching" else "$size%", onClick = {
-                        val sizes = listOf(60, 75, 90, 100, 110, 125)
-                        c.tvPrefs.edit().putInt("tileSize.$p", sizes[(sizes.indexOf(size) + 1) % sizes.size]).apply()
-                    })
-            }
-        }
-        if (prefs["apps.$p"] as? Boolean ?: enabled) {
+        if (showApps) {
             val circles = prefs["circles.$p"] == true
+            item("app-selection") {
+                VisibleAppSettings(apps)
+            }
+            item("all-apps-tile") {
+                val show = prefs["showAllApps.$p"] as? Boolean ?: true
+                SettingsToggleRow("All apps shortcut", "Show the app browser on Home", show, { c.flagSet("showAllApps.$p", !show) })
+            }
+            if (dashboard) item("dashboard-tile") {
+                val show = prefs["showDashboard.$p"] as? Boolean ?: true
+                SettingsToggleRow("Google Home shortcut", "Show the dashboard shortcut on Home", show, { c.flagSet("showDashboard.$p", !show) })
+            }
+            item("tile-size") {
+                TileSizePreference("App tile size", appSize) { next ->
+                    // Seed the previous shared size before changing only the Apps row.
+                    c.tvPrefs.edit().putInt("recommendationSize.$p", feedSize).putInt("tileSize.$p", next).apply()
+                }
+            }
             item("icon-pack") { PackPreference(p, prefs["iconPack.$p"] as? String) }
             item("app-shape") {
                 SettingsActionRow("App icon shape", "Applies to shortcuts on this TV profile.",
                     value = if (circles) "Circles" else "Rectangles",
                     onClick = { c.flagSet("circles.$p", !circles) })
             }
-            if (!circles) item("app-radius") {
-                val radius = prefs["corners.$p"] as? Int ?: 9
-                SettingsActionRow("Corner rounding", "Select to cycle through corner sizes.",
-                    value = if (radius == 0) "Square" else "$radius dp", onClick = {
-                        val sizes = listOf(0, 4, 9, 16, 24, 32)
-                        c.tvPrefs.edit().putInt("corners.$p", sizes[(sizes.indexOf(radius) + 1) % sizes.size]).apply()
-                    })
+            if (!circles) item("app-radius") { CornerPreference("App corner rounding", "corners.$p", apps.corners) }
+        }
+        item("get-recommendations") {
+            SettingsActionRow("App recommendations", "Load available rows from installed apps. Each app supplies its own titles.",
+                value = data.listings, onClick = {
+                    if (c.checkSelfPermission(LISTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED) showChannels = true
+                    else permission.launch(LISTINGS)
+                })
+        }
+        if (data.feeds.isNotEmpty() || prefs["channels.$p"] == true) {
+            item("feed-size") {
+                TileSizePreference("Recommendation tile size", feedSize) {
+                    c.tvPrefs.edit().putInt("recommendationSize.$p", it).apply()
+                }
+            }
+            item("feed-radius") { CornerPreference("Recommendation corner rounding", "recommendationCorners.$p", apps.recommendationCorners) }
+        }
+        val ordered = (prefs["rowOrder.$p"] as? String)?.split('|').orEmpty()
+        val sources = data.feeds.sortedBy { ordered.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
+        sources.forEach { feed ->
+            val key = "${feed.key}.$p"
+            val visible = prefs[key] == true
+            val limit = prefs["limit.$p.${feed.key}"] as? Int ?: 0
+            val shown = feed.forHome(limit)
+            item(feed.key) {
+                SettingsToggleRow(feed.title, "Show on Home · ${shown.tiles.size} of ${feed.tiles.size} available",
+                    visible, { c.tvPrefs.edit().putBoolean(key, !visible).putBoolean("channels.$p", true).apply() })
+            }
+            item("limit.${feed.key}") { RecommendationCount(p, feed, limit) }
+            item("preview.${feed.key}") {
+                SettingsActionRow("Preview", feed.tiles.firstOrNull()?.label, onClick = { preview = shown })
             }
         }
-        item { SettingsActionRow("Apps & recommendations", data.listings, onClick = {
-            if (c.checkSelfPermission(LISTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED) showChannels = true
-            else permission.launch(LISTINGS)
-        }) }
         items(data.apps.filter { app -> app.keys().any { prefs["hidden.$p.$it"] == true } }) { tile ->
             SettingsActionRow("Unhide ${tile.label}", null, onClick = {
                 tile.keys().forEach { c.flagSet("hidden.$p.$it", false) }

@@ -112,7 +112,8 @@ class TvSessions : NotificationListenerService() {
             tracking.get().sample(Sample(session.packageName,desc?.mediaId,
                 listOfNotNull(desc?.title,desc?.subtitle).joinToString(" · "),
                 metadata?.getLong("android.media.metadata.ADVERTISEMENT") == 1L,
-                if (state.position < 0 || (playing && state.playbackSpeed <= 0)) -1L else pos,duration,playing))
+                if (state.position < 0 || (playing && state.playbackSpeed <= 0)) -1L else pos,duration,playing,
+                fresh = state.lastPositionUpdateTime > 0 && SystemClock.elapsedRealtime() - state.lastPositionUpdateTime in 0..4000L))
         }
         if (playing) handler.postDelayed(tick, 2000L)
     }

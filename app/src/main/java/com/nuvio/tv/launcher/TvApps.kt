@@ -23,7 +23,7 @@ import coil3.compose.AsyncImage
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.*
 
-internal const val LISTINGS = "com.android.providers.tv.permission.READ_TV_LISTINGS"
+internal const val LISTINGS = "android.permission.READ_TV_LISTINGS"
 internal data class TvTile(val id: String, val label: String, val pkg: String, val target: Intent,
     val art: String? = null, val imdb: String? = null, val kind: String? = null)
 internal data class TvFeed(val key: String, val title: String, val tiles: List<TvTile>)
@@ -50,6 +50,26 @@ private fun Context.readApps(channels: Boolean): Apps {
     if (!channels || Build.VERSION.SDK_INT < 26) return Apps(apps)
     val feeds = mutableListOf<TvFeed>()
     val names = apps.associate { it.pkg to it.label }
+    // Watch Next is only a list of provider shortcuts. Never convert it to progress or history.
+    runCatching {
+        val suggestions = linkedMapOf<String,MutableList<TvTile>>()
+        contentResolver.query(Uri.parse("content://android.media.tv/watch_next_program"),
+            arrayOf("_id","package_name","title","intent_uri","poster_art_uri"),null,null,null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val pkg = cursor.getString(1)?.takeIf { it in names } ?: continue
+                val title = cursor.getString(2) ?: continue
+                val raw = cursor.getString(3) ?: continue
+                val data = runCatching { Intent.parseUri(raw,Intent.URI_INTENT_SCHEME).data }.getOrNull() ?: continue
+                if (data.scheme in listOf(null,"file","content","javascript","intent")) continue
+                val tiles = suggestions.getOrPut(pkg) { mutableListOf() }
+                if (tiles.size < 40) tiles += TvTile("next:$pkg:${cursor.getLong(0)}",title,pkg,
+                    Intent(Intent.ACTION_VIEW,data).setPackage(pkg),cursor.getString(4)?.takeIf {
+                        it.startsWith("https://") || it.startsWith("content://")
+                    })
+            }
+        }
+        suggestions.forEach { (pkg,tiles) -> feeds += TvFeed("next.$pkg","${names[pkg]} · Watch Next",tiles) }
+    }
     try {
         contentResolver.query(Uri.parse("content://android.media.tv/channel"), arrayOf("_id","package_name","display_name"),
             null, null, null)?.use { rows ->
@@ -77,7 +97,7 @@ private fun Context.readApps(channels: Boolean): Apps {
                 if (tiles.isNotEmpty()) feeds += TvFeed("feed.$pkg.$id", listOfNotNull(name, rows.getString(2)).distinct().joinToString(" · "), tiles)
             }
         }
-    } catch (_: SecurityException) { return Apps(apps, listings = "TV listings access needed or restricted by Android") }
+    } catch (_: SecurityException) { return Apps(apps, feeds, listings = "TV listings access needed or restricted by Android") }
     catch (_: Exception) { return Apps(apps, feeds, "This TV limits channel access") }
     return Apps(apps, feeds, if (feeds.isEmpty()) "No visible recommendations" else "${feeds.size} channels")
 }
@@ -128,12 +148,15 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     val data = rememberApps(enabled || feeds, feeds)
     return remember(profile, data, changes, details) {
         val all = data.apps.filterNot { c.flag("hidden.$profile.${it.id}") }
-        val fav = c.favourites(profile).mapNotNull { key -> all.find { it.id == key } }
+        val fav = c.favourites(profile).distinct().mapNotNull { key -> all.find { it.id == key } }
         val rows = mutableListOf<TvFeed>()
         if (enabled) rows += TvFeed("apps", "Apps", listOf(TvTile("all","All apps","",Intent())) +
             fav.ifEmpty { all.take(8) } + TvTile("settings","Android Settings","",Intent(Settings.ACTION_SETTINGS)))
         if (feeds) rows += data.feeds.filter { c.flag("${it.key}.$profile") }
-        HomeApps(profile, rows.map { c.tvPrefs.getInt("slot.$profile.${it.key}", 0) to it }.sortedBy { it.first }, all, details)
+        val order = c.tvPrefs.getString("rowOrder.$profile",null)?.split('|').orEmpty()
+        val placed = rows.sortedBy { order.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
+            .map { c.tvPrefs.getInt("slot.$profile.${it.key}", 0) to it }.sortedBy { it.first }
+        HomeApps(profile, placed, all, details)
     }
 }
 

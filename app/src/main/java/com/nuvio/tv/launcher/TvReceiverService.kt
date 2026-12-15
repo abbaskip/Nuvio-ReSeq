@@ -18,6 +18,7 @@ import com.nuvio.tv.core.playbackqueue.*
 import com.nuvio.tv.ui.components.ConnectViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.*
 
 private fun ConnectIdentity.grant(peer: String) = "remote." + ConnectPairing.digest(issuer, subject, profile, localKey, peer)
 private fun Context.authorized(owner: ConnectIdentity?, key: String) =
@@ -26,14 +27,19 @@ private fun Context.authorized(owner: ConnectIdentity?, key: String) =
 @AndroidEntryPoint
 class TvReceiverService : Service() {
     @Inject lateinit var receiver: ConnectReceiverOwner
+    private val work = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     companion object {
         internal fun sync(c: Context, owner: ConnectIdentity?) {
             val intent = Intent(c, TvReceiverService::class.java)
             if (owner != null && owner.approvedKeys.any { c.authorized(owner,it) }) {
+                c.tvPrefs.edit().putString("receiverOwner",ConnectPairing.digest(owner.issuer,owner.subject,owner.profile)).apply()
                 runCatching { ContextCompat.startForegroundService(c, intent) }.onFailure {
                     Toast.makeText(c, "Android could not start background Connect", Toast.LENGTH_LONG).show()
                 }
-            } else c.stopService(intent)
+            } else {
+                c.tvPrefs.edit().remove("receiverOwner").apply()
+                c.stopService(intent)
+            }
         }
     }
     override fun onBind(intent: Intent?): IBinder? = null
@@ -43,14 +49,29 @@ class TvReceiverService : Service() {
         startForeground(2147, NotificationCompat.Builder(this,"connect_tv")
             .setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("ReSeq Connect")
             .setContentText("Listening for paired phones on this network").setOngoing(true).build())
-        receiver.serviceActive(true)
+        if (intent == null) work.launch {
+            val expected = tvPrefs.getString("receiverOwner",null)
+            val restored = expected != null && withTimeoutOrNull(30_000) {
+                while (!receiver.enrollment.restoreApproved(expected) { owner ->
+                    owner.approvedKeys.any { authorized(owner,it) }
+                }) delay(1_000)
+                true
+            } == true
+            if (restored) receiver.serviceActive(true) else stopSelf(startId)
+        } else receiver.serviceActive(true)
         return START_STICKY
     }
-    override fun onDestroy() { receiver.serviceActive(false); super.onDestroy() }
+    override fun onDestroy() {
+        work.cancel()
+        receiver.enrollment.releaseBackground()
+        receiver.serviceActive(false)
+        super.onDestroy()
+    }
 }
 
 internal class CrossControls(private val c: Context, private val enrollment: ConnectEnrollment,
     private val background: () -> Boolean) : OtherControls {
+    override fun canConnect(peer: String) = !background() || allowed(peer)
     override fun allowed(peer: String) = c.authorized(enrollment.current(),peer) && enrollment.approvalRequest.value == null
     private fun apps(): List<RemoteSource> {
         val p = enrollment.current()?.profile?.toIntOrNull() ?: return emptyList()

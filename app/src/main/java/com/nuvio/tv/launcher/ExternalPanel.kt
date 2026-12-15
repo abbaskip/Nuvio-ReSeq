@@ -88,8 +88,13 @@ class ExternalPanelModel @Inject constructor(val profiles: ProfileManager, val r
 }
 
 @Composable internal fun ConfirmExternal(vm: ExternalPanelModel = hiltViewModel()) {
+    androidx.lifecycle.compose.LifecycleResumeEffect(vm) {
+        vm.tracking.reviewOnReturn()
+        onPauseOrDispose {}
+    }
     val pending by vm.tracking.confirm.collectAsStateWithLifecycle()
     val prompt = pending ?: return
+    if (android.os.SystemClock.elapsedRealtime() - prompt.intended.at !in 0..14_400_000L) return
     val request = prompt.intended
     if (request.profile != vm.profiles.activeProfileId.value || !LocalContext.current.flag("track.${request.profile}.${request.pkg}")) return
     var row by remember(request) { mutableStateOf(request.row) }

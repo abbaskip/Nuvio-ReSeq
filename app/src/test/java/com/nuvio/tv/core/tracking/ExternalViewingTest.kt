@@ -2,8 +2,50 @@ package com.nuvio.tv.core.tracking
 
 import org.junit.Assert.*
 import org.junit.Test
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 
 class ExternalViewingTest {
+    @Test fun externalFanoutIsIndependentOfTheReadSourceAndIsolatesAccountChanges() = runTest {
+        val sent = mutableListOf<TrackingProviderId>()
+        val providers = TrackingProviderId.entries.map { id ->
+            object : TrackingProvider {
+                override val descriptor = TrackingProviderDescriptor(id,id.storageId,setOf(TrackingCapability.SCROBBLE))
+                override val isAuthenticated = MutableStateFlow(true)
+                override val scrobbler = object : TrackingScrobbler {
+                    override val providerId = id
+                    override suspend fun scrobble(action: TrackingScrobbleAction, event: TrackingScrobbleEvent) {
+                        sent += id
+                        if (id == TrackingProviderId.SIMKL) error("offline")
+                    }
+                }
+            }
+        }
+        val coordinator = TrackingScrobbleCoordinator(TrackingProviderRegistry(providers))
+        val event = TrackingScrobbleEvent(buildTrackingMediaReference("movie","tt1234567"),32.0,allowCompletion = false)
+        suspend fun send(reports: Set<TrackingProviderId>, revoked: TrackingProviderId? = null): List<TrackingProviderId> {
+            sent.clear()
+            val failures = withContext(ExternalDestinations(reports, { it != revoked }, { _,_ -> })) {
+                coordinator.scrobble(TrackingScrobbleAction.PAUSE,event)
+            }
+            assertEquals(reports - setOfNotNull(revoked), sent.toSet())
+            assertEquals(sent.size,sent.distinct().size)
+            return failures.map { it.providerId }
+        }
+        for (id in TrackingProviderId.entries) send(setOf(id))
+        val all = TrackingProviderId.entries.toSet()
+        assertEquals(listOf(TrackingProviderId.SIMKL),send(all))
+        assertTrue(send(all,TrackingProviderId.SIMKL).isEmpty())
+        assertTrue(send(emptySet()).isEmpty())
+        val modes = mapOf(TrackingProviderId.TRAKT to ExternalMode.IMPORT, TrackingProviderId.SIMKL to ExternalMode.REPORT,
+            TrackingProviderId.MDBLIST to ExternalMode.OFF)
+        assertEquals(listOf(TrackingProviderId.SIMKL), send(modes.filterValues { it == ExternalMode.REPORT }.keys))
+        sent.clear()
+        coordinator.scrobble(TrackingScrobbleAction.PAUSE,event)
+        assertEquals(all,sent.toSet())
+    }
+
     private val episode = "tt1234567:1:2"
     @Test fun matchingRequiresATitleAndExactEpisode() {
         fun check(id: String? = episode, label: String = "Pilot", ad: Boolean = false, video: Boolean = true) =

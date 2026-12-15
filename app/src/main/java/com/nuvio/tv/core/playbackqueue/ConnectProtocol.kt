@@ -48,6 +48,7 @@ internal const val CROSS_APP = "cross-app-v1"
     val playback: RemotePlayback, val next: Boolean, val previous: Boolean, val art: String? = null)
 
 internal interface OtherControls {
+    fun canConnect(peer: String): Boolean = true
     fun allowed(peer: String): Boolean
     fun status(): OtherApps
     fun action(id: String, token: String?, position: Long?): Boolean
@@ -140,7 +141,7 @@ internal class ConnectDestination(
 
     @Synchronized fun attach(peer: String, major: Int): RemoteReply {
         val proof = directory() ?: return RemoteReply("denied")
-        if (major != CONNECT_MAJOR || !proof.permits(peer)) return RemoteReply("denied")
+        if (major != CONNECT_MAJOR || !proof.permits(peer) || other?.canConnect(peer) == false) return RemoteReply("denied")
         sessions.keys.toList().filterNot { valid(it, sessions[it]?.key.orEmpty()) }.forEach(::disconnect)
         if (sessions.size >= 4) return RemoteReply("busy")
         val id = UUID.randomUUID().toString()
@@ -160,7 +161,7 @@ internal class ConnectDestination(
     private fun valid(id: String, peer: String): Boolean {
         val s = sessions[id] ?: return false
         val proof = directory() ?: return false
-        return s.key == peer && proof.permits(peer) && s.issuer == proof.issuer &&
+        return s.key == peer && proof.permits(peer) && other?.canConnect(peer) != false && s.issuer == proof.issuer &&
             s.subject == proof.subject && s.profile == proof.profile && s.localKey == proof.localKey && s.generation == proof.generation &&
             now() - s.created in 0 until 86_400_000L
     }

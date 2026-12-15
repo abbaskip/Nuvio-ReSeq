@@ -21,7 +21,7 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
 @Composable internal fun SearchApps(query: String, details: (String,String,String) -> Unit, vm: ConnectViewModel = hiltViewModel()) {
     val p by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
     val apps = rememberHomeApps(p, details)
-    val matches = (apps.all + apps.rows.flatMap { it.second.tiles.filter { tile -> tile.art != null } })
+    val matches = (apps.all + apps.rows.filter { it.second.key != "apps" }.flatMap { it.second.tiles })
         .filter { it.label.contains(query, true) }.distinctBy { it.id }
     if (matches.isNotEmpty()) TileRow(TvFeed("search", "Apps & recommendations", matches), apps)
 }
@@ -92,13 +92,26 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
             }
             item { SettingsActionRow("Android Settings", null, onClick = { c.tvSettings(Settings.ACTION_SETTINGS) }) }
         }
-        val sources = listOf(TvFeed("apps","Apps",emptyList())) + data.feeds
+        val ordered = c.tvPrefs.getString("rowOrder.$p",null)?.split('|').orEmpty()
+        val sources = (listOf(TvFeed("apps","Apps",emptyList())) + data.feeds).sortedBy {
+            ordered.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE
+        }
         items(sources, key = { it.key }) { feed ->
             val key = "${feed.key}.$p"
             val visible = c.flag(key, feed.key == "apps" && c.flag("home"))
             SettingsToggleRow(feed.title, if (feed.key == "apps") "All apps, favourites and Android Settings. Long press a tile for options." else "Show on Home",
                 visible, { c.flagSet(key, !visible); if (feed.key != "apps") c.flagSet("channels.$p", true) })
             if (visible) SettingsActionRow("Position · ${feed.title}", slotName(c.tvPrefs.getInt("slot.$p.${feed.key}",0)), onClick = { placement = feed })
+            if (visible) {
+                val stack = apps.rows.filter { it.first == c.tvPrefs.getInt("slot.$p.${feed.key}",0) }.map { it.second.key }
+                val index = stack.indexOf(feed.key)
+                if (index > 0) SettingsActionRow("Move up · ${feed.title}", "Before the previous row in this position", onClick = {
+                    val keys = sources.map { it.key }.toMutableList()
+                    keys.remove(feed.key)
+                    keys.add(keys.indexOf(stack[index-1]),feed.key)
+                    c.tvPrefs.edit().putString("rowOrder.$p", keys.joinToString("|")).apply()
+                })
+            }
             if (feed.tiles.isNotEmpty()) SettingsActionRow("Preview", feed.tiles.first().label, onClick = { preview = feed })
         }
         item { SettingsActionRow("Apps & recommendations", data.listings, onClick = {

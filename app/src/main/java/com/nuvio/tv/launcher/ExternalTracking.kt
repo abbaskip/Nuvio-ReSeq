@@ -25,7 +25,7 @@ internal fun Context.mode(profile: Int, pkg: String, id: TrackingProviderId) =
         ?: ExternalMode.REPORT
 
 internal data class Sample(val pkg: String, val mediaId: String?, val label: String, val ad: Boolean,
-    val position: Long, val duration: Long, val playing: Boolean, val at: Long = SystemClock.elapsedRealtime())
+    val position: Long, val duration: Long, val playing: Boolean, val at: Long = SystemClock.elapsedRealtime(), val fresh: Boolean = true)
 
 internal data class ConfirmViewing(val intended: Intended, val owner: AuthState)
 private class Viewing(val owner: AuthState, val profile: Int, val pkg: String, val row: WatchProgress,
@@ -56,6 +56,15 @@ class ExternalTracking @Inject constructor(
     private fun eligible(p: Int, pkg: String) = TvSessions.connected.value && !legacy.isTracking &&
         enrollment.unlockedProfile() == p && profiles.activeProfileId.value == p &&
         c.flag("track.$p.$pkg") && auth.authState.value !is AuthState.Loading
+
+    internal fun reviewOnReturn() {
+        val intent = ProviderLinks.intended ?: return
+        if (SystemClock.elapsedRealtime() - intent.at !in 0..120_000L) {
+            ProviderLinks.intended = null
+            return
+        }
+        if (eligible(intent.profile,intent.pkg)) confirm.compareAndSet(null,ConfirmViewing(intent,auth.authState.value))
+    }
 
     internal fun reset() {
         scope.launch { lock.withLock { viewing = null } }
@@ -100,7 +109,9 @@ class ExternalTracking @Inject constructor(
         if (row.tvdbContext == null && (row.season != id.season || row.episode != id.episode) || row.tvdbContext?.permitsTracking(s.duration) == false ||
             (row.tvdbContext == null && id.episode != null && tvdb.isSelected(p,row.contentId))) return
         if (c.flag("ask.$p") && current == null) {
-            confirm.value = ConfirmViewing(Intended(p,s.pkg,row.copy(duration = s.duration),s.at),owner)
+            if (confirm.value?.intended?.row?.videoId != row.videoId) {
+                confirm.value = ConfirmViewing(Intended(p,s.pkg,row.copy(duration = s.duration),s.at),owner)
+            }
             return
         }
         val v = current ?: session(p,owner,s.pkg,row.copy(duration = s.duration)).also {
@@ -110,7 +121,7 @@ class ExternalTracking @Inject constructor(
         }
         if (v.completed || !valid(v)) return
         val complete = v.clock.advance(s.position,s.duration,s.playing,s.at,v.threshold)
-        if (complete) { complete(v); return }
+        if (complete && s.fresh) { complete(v); return }
         // A seek or first sample above the boundary must never create a completed local row or provider event.
         val percent = s.position * 100.0 / s.duration
         if (percent >= minOf(v.threshold,90.0)) return

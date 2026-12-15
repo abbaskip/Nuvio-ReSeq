@@ -40,7 +40,7 @@ A pending history write can be checked in External apps after a failure. Retry r
 
 ## App compatibility
 
-These are implementation expectations. The validation record below identifies actual device evidence.
+These are implementation expectations. The [validation record](reseq-2.0-beta.1-validation.md) identifies actual device evidence.
 
 | App | Launch | Recommendations | External links | Phone controls | Resume |
 | --- | --- | --- | --- | --- | --- |

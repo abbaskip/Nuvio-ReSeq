@@ -145,6 +145,7 @@ internal fun ModernHomeRowsList(
     focusedHeroMediaNonce: State<Int>,
     onFocusedHeroMediaNonceChange: (Int) -> Unit,
     onExpansionInteractionNonceChange: (Int) -> Unit,
+    onShortcutFocused: (com.nuvio.tv.launcher.TvTile) -> Unit,
     blockLeftOnFirstExpandedItem: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -388,7 +389,7 @@ internal fun ModernHomeRowsList(
                             onRowItemFocusedInternal(row.key, 0, false)
                         }
                     }.focusGroup()) {
-                        com.nuvio.tv.launcher.TileRow(feed, apps)
+                        com.nuvio.tv.launcher.TileRow(feed, apps, onFocused = onShortcutFocused)
                     }
                     LaunchedEffect(pendingRowFocusNonce.value, row.key) {
                         if (pendingRowFocusKey.value == row.key) {

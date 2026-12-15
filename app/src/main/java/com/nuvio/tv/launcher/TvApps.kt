@@ -20,6 +20,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -175,7 +177,8 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     }
 }
 
-@Composable internal fun TileRow(feed: TvFeed, apps: HomeApps, choose: ((TvTile) -> Boolean)? = null) {
+@Composable internal fun TileRow(feed: TvFeed, apps: HomeApps, onFocused: ((TvTile) -> Unit)? = null,
+    choose: ((TvTile) -> Boolean)? = null) {
     val c = LocalContext.current
     var selected by remember { mutableStateOf<TvTile?>(null) }
     var all by remember { mutableStateOf(false) }
@@ -205,13 +208,17 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
                         }.getOrNull()
                     }
                 }
+                val scale by animateFloatAsState(if (focused) 1.06f else 1f, label = "Shortcut focus")
                 Column(Modifier.width(if (circle) 100.dp else 136.dp)
-                    .onFocusChanged { focused = it.isFocused }
+                    .onFocusChanged {
+                        focused = it.isFocused
+                        if (it.isFocused) onFocused?.invoke(tile)
+                    }
                     .combinedClickable(onClick = { launch(tile) }, onLongClick = { if (tile.pkg.isNotEmpty()) selected = tile }),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    val outline = if (focused) Modifier.border(3.dp, NuvioTheme.colors.FocusBackground, shape) else Modifier
+                    val outline = if (focused) Modifier.border(3.dp, NuvioTheme.colors.FocusRing, shape) else Modifier
                     Box(Modifier.size(if (circle) 72.dp else 128.dp, 72.dp)
-                        .clip(shape).background(NuvioTheme.colors.BackgroundCard).then(outline),
+                        .scale(scale).clip(shape).background(NuvioTheme.colors.BackgroundCard).then(outline),
                         contentAlignment = Alignment.Center) {
                         when (tile.id) {
                             "settings" -> Icon(Icons.Filled.Settings, null, Modifier.size(36.dp), tint = NuvioTheme.colors.TextPrimary)
@@ -225,8 +232,8 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
                                 contentScale = if (image?.second == true) ContentScale.Crop else ContentScale.Fit)
                         }
                     }
-                    Text(tile.label, Modifier.padding(top = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        color = if (focused) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.TextPrimary)
+                    Text(tile.label, Modifier.padding(top = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary)
                 }
             }
         }

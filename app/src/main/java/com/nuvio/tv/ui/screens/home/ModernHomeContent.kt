@@ -173,6 +173,7 @@ fun ModernHomeContent(
             (effectiveAutoplayEnabled &&
                 trailerPlaybackTarget != FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD)
     val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
+    val focusedShortcut = remember { mutableStateOf<com.nuvio.tv.launcher.TvTile?>(null) }
     val presentation = remember(modernPresentation, deviceRows) {
         if (deviceRows.none { it.first >= -1 }) return@remember modernPresentation
         val original = modernPresentation.rows.list
@@ -761,8 +762,29 @@ fun ModernHomeContent(
                 }
             }
 
-            val resolvedHeroState = remember(activeCarouselItemState, enrichedPreviews, enrichingItemId, heroItem, uiState.heroEnrichmentEnabled, uiState.homeImdbRatingsVisibility, failedEnrichmentIds) {
+            val resolvedHeroState = remember(deviceRows, activeCarouselItemState, enrichedPreviews, enrichingItemId, heroItem, uiState.heroEnrichmentEnabled, uiState.homeImdbRatingsVisibility, failedEnrichmentIds) {
                 derivedStateOf {
+                    val deviceKey = activeRowKey.value?.takeIf { it.startsWith("device:") }?.removePrefix("device:")
+                    if (deviceKey != null) {
+                        val feed = deviceRows.firstOrNull { it.second.key == deviceKey }?.second
+                        val tile = feed?.tiles?.firstOrNull { it.id == focusedShortcut.value?.id } ?: feed?.tiles?.firstOrNull()
+                        if (feed != null && tile != null) {
+                            val description = when {
+                                tile.id == "all" -> "Browse installed apps. Hold Select on a shortcut to manage your favourites."
+                                tile.id == "settings" -> "Open the system settings for this TV."
+                                tile.imdb != null -> "Hold Select for ReSeq Details, other sources and tracking."
+                                tile.target.component != null -> "Hold Select to manage favourites, hide this shortcut or view app info."
+                                else -> null
+                            }
+                            val preview = HeroPreview(
+                                title = tile.label, logo = null, description = description,
+                                contentTypeText = feed.title, yearText = null, imdbText = null,
+                                genres = com.nuvio.tv.ui.util.StableList(), poster = null,
+                                backdrop = tile.art, imageUrl = tile.art
+                            )
+                            return@derivedStateOf Triple(tile.art, preview, false)
+                        }
+                    }
                     val activeCarouselItem = activeCarouselItemState.value
                     val activeItemId = activeCarouselItem?.metaPreview?.id
                     val enrichingId = enrichingItemId.value
@@ -1207,6 +1229,7 @@ fun ModernHomeContent(
             val stableOnPreloadAdjacentItem = remember(onPreloadAdjacentItem) { { item: MetaPreview -> onPreloadAdjacentItem(item) } }
 
             ModernHomeRowsList(
+                onShortcutFocused = { focusedShortcut.value = it },
                 carouselRows = carouselRows,
                 verticalRowListState = verticalRowListState,
                 focusedItemByRow = stableFocusedItemByRow,

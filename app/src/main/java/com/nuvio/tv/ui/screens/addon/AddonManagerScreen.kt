@@ -483,7 +483,6 @@ fun AddonManagerScreen(
             key = { it.baseUrl },
             canMove = {
                 !viewModel.isReadOnly &&
-                    !isEssential &&
                     uiState.installedAddons.size > 1 &&
                     uiState.movingAddonKey == null
             },
@@ -720,7 +719,7 @@ fun AddonManagerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = stringResource(R.string.addon_installed_section),
+                            text = stringResource(R.string.sources_title),
                             style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content),
                             color = NuvioTheme.colors.TextPrimary,
                         )
@@ -744,7 +743,7 @@ fun AddonManagerScreen(
             AddonCard(
                 addon = addon,
                 isMoving = isMoving,
-                canMove = !isEssential && uiState.installedAddons.size > 1,
+                canMove = uiState.installedAddons.size > 1,
                 actionsEnabled = uiState.movingAddonKey == null || isMoving,
                 onStartMove = onStartMove,
                 onConfirmMove = onConfirmMove,
@@ -756,7 +755,7 @@ fun AddonManagerScreen(
                 trackingAllowed = addon.hasTrackingConsent(trackingGrants),
                 onTrackingChange = { allowed -> viewModel.setTrackingAllowed(addon, allowed) },
                 isReadOnly = viewModel.isReadOnly,
-                showReorder = !isEssential,
+                showReorder = uiState.installedAddons.size > 1,
                 toggleFocusRequester = if (viewModel.isReadOnly) null else toggleFocusRequesterFor(addon.baseUrl),
                 removeFocusRequester = if (viewModel.isReadOnly) null else removeFocusRequesterFor(addon.baseUrl)
             )
@@ -1668,6 +1667,7 @@ private fun AddonCardContent(
     toggleFocusRequester: FocusRequester? = null,
     removeFocusRequester: FocusRequester? = null
 ) {
+    val builtIn = com.nuvio.tv.livetv.ondemand.IptvStreamSources.isVirtual(addon.baseUrl)
     Column(modifier = Modifier.padding(20.dp)) {
         if (addon.isTrackingAddon) {
             Button(onClick = { onTrackingChange(!trackingAllowed) }, enabled = actionsEnabled && !isMoving,
@@ -1694,7 +1694,7 @@ private fun AddonCardContent(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (addon.version.isNotBlank()) {
+                    if (!builtIn && addon.version.isNotBlank()) {
                         Text(
                             text = "v${addon.version}",
                             style = MaterialTheme.typography.bodySmall,
@@ -1787,7 +1787,7 @@ private fun AddonCardContent(
                     } else {
                         Modifier
                     }
-                    if (!com.nuvio.tv.livetv.ondemand.IptvStreamSources.isVirtual(addon.baseUrl)) Button(
+                    if (!builtIn) Button(
                         onClick = onRemove,
                         enabled = actionsEnabled && !isMoving,
                         modifier = removeButtonModifier.semantics { role = Role.Button },
@@ -1839,11 +1839,13 @@ private fun AddonCardContent(
             color = NuvioTheme.colors.TextTertiary
         )
 
-        Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
-        Text(
-            text = stringResource(R.string.addon_catalogs_types, addon.catalogs.size, addon.rawTypes.joinToString()),
-            style = MaterialTheme.typography.bodySmall,
-            color = NuvioTheme.colors.TextTertiary
-        )
+        if (!builtIn) {
+            Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
+            Text(
+                text = stringResource(R.string.addon_catalogs_types, addon.catalogs.size, addon.rawTypes.joinToString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = NuvioTheme.colors.TextTertiary
+            )
+        }
     }
 }

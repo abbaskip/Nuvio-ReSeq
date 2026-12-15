@@ -280,6 +280,9 @@ internal fun ModernHomeRowsList(
         LocalFastScrollActive provides isFastScrolling,
         LocalVerticalRowsScrolling provides isVerticalRowsScrollingState
     ) {
+        val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
+        val prefix = carouselRows.list.takeWhile { it.key == MODERN_CONTINUE_WATCHING_ROW_KEY || it.key == MODERN_UPCOMING_ROW_KEY }.size
+        val count = carouselRows.list.size - prefix
         LazyColumn(
             state = verticalRowListState,
             modifier = modifier
@@ -366,11 +369,13 @@ internal fun ModernHomeRowsList(
             contentPadding = PaddingValues(bottom = rowsViewportHeight),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xl)
         ) {
+            if (deviceRows.any { it.first == -1 }) item("apps_before") { com.nuvio.tv.launcher.AppRows(-1) }
             itemsIndexed(
                 items = carouselRows.list,
                 key = { index, row -> "${row.key}_$index" },
                 contentType = { _, row -> row.apiType ?: "modern_home_row" }
-            ) { _, row ->
+            ) { rowIndex, row ->
+                if (rowIndex >= prefix) com.nuvio.tv.launcher.AppRows(rowIndex - prefix)
                 val stableOnContinueWatchingOptions = remember(onContinueWatchingOptions) {
                     { item: ContinueWatchingItem -> onContinueWatchingOptions(item) }
                 }
@@ -480,6 +485,7 @@ internal fun ModernHomeRowsList(
                     }
                 )
             }
+            if (deviceRows.any { it.first >= count }) item("apps_end") { com.nuvio.tv.launcher.AppRows(count, count) }
         }
     }
 }

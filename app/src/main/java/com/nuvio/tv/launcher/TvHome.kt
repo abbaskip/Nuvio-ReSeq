@@ -1,0 +1,135 @@
+package com.nuvio.tv.launcher
+
+import android.accessibilityservice.AccessibilityService
+import android.app.Activity
+import android.content.*
+import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.KeyEvent
+import android.view.accessibility.AccessibilityEvent
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import com.nuvio.tv.MainActivity
+import com.nuvio.tv.core.playbackqueue.TvKey
+
+internal val Context.tvPrefs get() = getSharedPreferences("local_tv_controls_v2", Context.MODE_PRIVATE)
+internal fun Context.flag(key: String, fallback: Boolean = false) = tvPrefs.getBoolean(key, fallback)
+internal fun Context.flagSet(key: String, value: Boolean) = tvPrefs.edit().putBoolean(key, value).apply()
+internal fun Context.openTv(intent: Intent) = runCatching {
+    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}.isSuccess
+internal fun Context.tvSettings(action: String) {
+    if (!openTv(Intent(action))) {
+        Toast.makeText(this, "This TV does not expose that page. Open Android Settings.", Toast.LENGTH_LONG).show()
+        openTv(Intent(Settings.ACTION_SETTINGS))
+    }
+}
+
+internal object HomeMode {
+    const val GO = "com.nuvio.tv.action.SHOW_HOME"
+    fun intent() = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+    fun current(c: Context): String? {
+        val pm = c.packageManager
+        val selected = pm.resolveActivity(intent(), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo ?: return null
+        return selected.packageName.takeIf { pkg ->
+            pm.queryIntentActivities(intent(), PackageManager.MATCH_DEFAULT_ONLY).any {
+                it.activityInfo.packageName == pkg && it.activityInfo.name == selected.name
+            }
+        }
+    }
+    fun state(c: Context) = when {
+        !c.flag("home") -> "Off"
+        current(c) == c.packageName -> "Default Home"
+        c.flag("override") && TvKeys.active != null -> "Accessibility override"
+        else -> "Setup needed"
+    }
+    fun enable(c: Context, profile: Int) {
+        val before = current(c)
+        if (before != null && before != c.packageName) c.tvPrefs.edit().putString("prior", before).apply()
+        if (!c.tvPrefs.contains("apps.$profile")) c.flagSet("apps.$profile", true)
+        component(c, true)
+        c.tvPrefs.edit().putBoolean("home", true).remove("restore").apply()
+    }
+    private fun component(c: Context, enabled: Boolean) {
+        c.packageManager.setComponentEnabledSetting(ComponentName(c, TvHome::class.java),
+            if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP)
+    }
+    fun disable(c: Context) {
+        c.tvPrefs.edit().putBoolean("home", false).putBoolean("override", false).putBoolean("restore", true).apply()
+        if (!finishRestore(c)) c.tvSettings(Settings.ACTION_HOME_SETTINGS)
+    }
+    fun finishRestore(c: Context): Boolean {
+        if (!c.flag("restore")) return true
+        val selected = current(c) ?: return false
+        if (selected == c.packageName) return false
+        component(c, false)
+        c.flagSet("restore", false)
+        return true
+    }
+    fun show(c: Context) {
+        val target = c.packageManager.getLeanbackLaunchIntentForPackage(c.packageName) ?: Intent(c, MainActivity::class.java)
+        target.action = GO
+        target.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        c.openTv(target)
+    }
+}
+
+class TvHome : Activity() {
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        if (flag("home")) HomeMode.show(this) else tvSettings(Settings.ACTION_HOME_SETTINGS)
+        finish()
+    }
+}
+
+class TvBoot : BroadcastReceiver() {
+    override fun onReceive(c: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED && c.flag("home") && c.flag("boot", true) &&
+            HomeMode.current(c) != c.packageName) HomeMode.show(c)
+    }
+}
+
+class TvKeys : AccessibilityService() {
+    companion object {
+        @Volatile internal var active: TvKeys? = null
+    }
+    private val wake = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, intent: Intent) {
+            if (c.flag("home") && c.flag("wake") &&
+                c.getSystemService(AudioManager::class.java)?.isMusicActive == false) HomeMode.show(c)
+        }
+    }
+    override fun onServiceConnected() {
+        if (active !== this) ContextCompat.registerReceiver(this, wake, IntentFilter(Intent.ACTION_SCREEN_ON), ContextCompat.RECEIVER_NOT_EXPORTED)
+        active = this
+    }
+    override fun onDestroy() {
+        if (active === this) { active = null; unregisterReceiver(wake) }
+        super.onDestroy()
+    }
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onInterrupt() = Unit
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode != KeyEvent.KEYCODE_HOME || !flag("home") || !flag("override")) return false
+        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) HomeMode.show(this)
+        return true
+    }
+    internal fun navigate(key: TvKey): Boolean {
+        if (!flag("navigation")) return false
+        if (key == TvKey.HOME && flag("home")) { HomeMode.show(this); return true }
+        if (Build.VERSION.SDK_INT < 33 && key != TvKey.HOME && key != TvKey.BACK) return false
+        return performGlobalAction(when (key) {
+            TvKey.HOME -> GLOBAL_ACTION_HOME
+            TvKey.BACK -> GLOBAL_ACTION_BACK
+            TvKey.UP -> GLOBAL_ACTION_DPAD_UP
+            TvKey.DOWN -> GLOBAL_ACTION_DPAD_DOWN
+            TvKey.LEFT -> GLOBAL_ACTION_DPAD_LEFT
+            TvKey.RIGHT -> GLOBAL_ACTION_DPAD_RIGHT
+            TvKey.SELECT -> GLOBAL_ACTION_DPAD_CENTER
+        })
+    }
+}

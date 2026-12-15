@@ -66,6 +66,7 @@ internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewMod
             channel != null && owner != null
         }
         receiver.foreground(true)
+        activity?.let { com.nuvio.tv.launcher.TvReceiverService.sync(it, receiver.enrollment.current()) }
         onPauseOrDispose { receiver.navigation = null; navigation?.close(); receiver.tuneChannel = null; receiver.foreground(false) }
     }
 }
@@ -106,6 +107,7 @@ internal fun TvConnectButton(vm: ConnectViewModel = hiltViewModel()) {
     if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text("ReSeq Connect") },
         text = { androidx.compose.foundation.layout.Column {
             Text(message)
+            com.nuvio.tv.launcher.ConnectOptions(vm)
             address?.let { Text("TV address"); Text(it) }
         } },
         confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },

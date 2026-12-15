@@ -218,6 +218,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                         activeTarget.value = name
                         lastTarget = saveTarget(directory, peerKey, name, lastTarget?.service ?: service, address)
                         command(RemoteOperation.SNAPSHOT, entry = REMOTE_CONTROLS)?.let { channel.trySend(it) }
+                        command(RemoteOperation.SNAPSHOT, entry = CROSS_APP)?.let { channel.trySend(it) }
                         status.value = null
                     }
                     peer.soTimeout = 35_000

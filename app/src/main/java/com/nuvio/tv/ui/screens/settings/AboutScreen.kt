@@ -152,7 +152,7 @@ fun AboutSettingsContent(
                             )
 
                             Text(
-                                text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+                                text = if (BuildConfig.VERSION_NAME == "2.0.0-beta.1") "ReSeq 2.0 Beta 1" else stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = NuvioTheme.colors.TextSecondary,
                                 textAlign = TextAlign.Center
@@ -196,6 +196,9 @@ fun AboutSettingsContent(
                                     enabled = !updateState.isChecking,
                                     onClick = { updater.checkForUpdates(force = true, showNoUpdateFeedback = true) }
                                 )
+                                SettingsActionRow(title = "Update channel", value = if (updateState.beta) "Beta" else "Stable",
+                                    subtitle = "Beta includes release candidates and stable builds. Stable waits for a newer final release.",
+                                    onClick = updater::switchChannel)
                                 UpdateCheckFrequencyRow(updateState.checkFrequency, updater::setCheckFrequency)
                                 if (!BuildConfig.IS_DEBUG_BUILD) {
                                     AutomaticUpdateSettings(updateState, updater)

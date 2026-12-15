@@ -250,6 +250,7 @@ private fun CatalogOrderHeader(
         style = MaterialTheme.typography.bodyMedium,
         color = NuvioTheme.colors.TextSecondary,
     )
+    com.nuvio.tv.launcher.EditTvRows()
     Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
     Row(
         modifier = Modifier.fillMaxWidth(),

@@ -530,6 +530,7 @@ fun ClassicHomeContent(
         updatesPausedProvider = { isVerticalScrollingState.value },
         modifier = Modifier.fillMaxSize()
     )
+    val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
     LazyColumn(
         state = columnListState,
         modifier = Modifier
@@ -626,6 +627,7 @@ fun ClassicHomeContent(
             }
         }
 
+        if (deviceRows.any { it.first == -1 }) item("apps_before") { com.nuvio.tv.launcher.AppRows(-1) }
         if (uiState.continueWatchingEnabled && uiState.continueWatchingItems.isNotEmpty()) {
             item(key = "continue_watching", contentType = "continue_watching") {
                 LaunchedEffect(cwPendingScrollToStart.intValue) {
@@ -816,6 +818,7 @@ fun ClassicHomeContent(
                 }
             }
         ) { index, homeRow ->
+            com.nuvio.tv.launcher.AppRows(index)
             when (homeRow) {
                 is HomeRow.Catalog -> {
                     val catalogRow = homeRow.row
@@ -940,6 +943,9 @@ fun ClassicHomeContent(
 
                 is HomeRow.PlaceholderCatalog -> { }
             }
+        }
+        if (deviceRows.any { it.first >= visibleHomeRows.size }) item("apps_end") {
+            com.nuvio.tv.launcher.AppRows(visibleHomeRows.size, visibleHomeRows.size)
         }
     }
     }

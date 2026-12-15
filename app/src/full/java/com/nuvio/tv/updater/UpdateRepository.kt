@@ -15,12 +15,13 @@ import kotlinx.coroutines.sync.withLock
 internal class NoEligibleUpdateException :
     IllegalStateException("No compatible Nuvio ReSeq APK release found")
 
-internal fun latestMobileRelease(releases: List<GitHubReleaseDto>, abis: List<String>): Pair<GitHubReleaseDto, GitHubAssetDto>? =
+internal fun latestMobileRelease(releases: List<GitHubReleaseDto>, abis: List<String>, beta: Boolean = false): Pair<GitHubReleaseDto, GitHubAssetDto>? =
     releases.mapNotNull { release ->
         val tag = release.tagName ?: return@mapNotNull null
-        if (release.draft || !tag.startsWith("mobile-v")) return@mapNotNull null
+        if (release.draft || (!beta && release.prerelease) || !tag.startsWith("mobile-v")) return@mapNotNull null
         val version = tag.removePrefix("mobile-v")
         val parsed = VersionUtils.parse(version) ?: return@mapNotNull null
+        if (!ReleaseSelector.eligible(parsed, beta)) return@mapNotNull null
         val asset = (abis + "universal").firstNotNullOfOrNull { abi ->
             val name = "Nuvio-ReSeq-Mobile-v$version-$abi.apk"
             release.assets.find { it.name == name && ReleaseSelector.isOwnApk(it, BuildConfig.GITHUB_OWNER, BuildConfig.GITHUB_REPO) }
@@ -34,6 +35,8 @@ class UpdateRepository @Inject constructor(
     private val preferences: UpdatePreferences
 ) {
     private val checkMutex = Mutex()
+
+    suspend fun setBeta(value: Boolean) = checkMutex.withLock { preferences.setBeta(value) }
 
     /** A null result means automatic checks are disabled. Manual checks always contact the release server. */
     suspend fun getLatestUpdate(force: Boolean = false): Result<AppUpdate>? = checkMutex.withLock {
@@ -54,16 +57,17 @@ class UpdateRepository @Inject constructor(
             val owner = BuildConfig.GITHUB_OWNER
             val repo = BuildConfig.GITHUB_REPO
 
+            val beta = preferences.beta.first()
             val releaseWithAsset = if (BuildConfig.FLAVOR == "mobile") {
                 val response = gitHubReleaseApi.getReleases(owner, repo)
                 if (!response.isSuccessful) error("GitHub API error: ${response.code()}")
-                latestMobileRelease(response.body().orEmpty(), Build.SUPPORTED_ABIS.toList())
+                latestMobileRelease(response.body().orEmpty(), Build.SUPPORTED_ABIS.toList(), beta)
             } else {
-                val response = gitHubReleaseApi.getLatestRelease(owner, repo)
+                val response = gitHubReleaseApi.getReleases(owner, repo)
                 if (!response.isSuccessful) error("GitHub API error: ${response.code()}")
-                ReleaseSelector.eligibleReleases(listOf(response.body() ?: error("Empty GitHub release response")))
+                ReleaseSelector.eligibleReleases(response.body().orEmpty(), beta)
                     .firstNotNullOfOrNull { release ->
-                        AbiSelector.chooseBestApkAsset(release.assets.filter { ReleaseSelector.isOwnApk(it, owner, repo) })?.let { asset ->
+                        AbiSelector.chooseBestApkAsset(release.assets.filter { it.name.startsWith("Nuvio-ReSeq-${release.tagName}-") && ReleaseSelector.isOwnApk(it, owner, repo) })?.let { asset ->
                             release to asset
                         }
                     }

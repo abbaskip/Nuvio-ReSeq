@@ -50,6 +50,21 @@ class UpdatePreferences @Inject constructor(
     private val autoInstalledTagKey = stringPreferencesKey("auto_installed_release_tag")
     private val autoInstallNoticeEnabledKey = booleanPreferencesKey("auto_install_notice_enabled")
 
+    private val betaKey = booleanPreferencesKey("beta_channel")
+    val beta = dataStore.data.map { it[betaKey] ?: VersionUtils.isPrerelease(com.nuvio.tv.BuildConfig.VERSION_NAME) }
+
+    suspend fun setBeta(enabled: Boolean) {
+        dataStore.edit {
+            it[betaKey] = enabled
+            it.remove(checkedReleaseKey)
+            it.remove(lastCheckAtKey)
+            it.remove(downloadedTagKey)
+            it.remove(downloadedApkPathKey)
+            it.remove(downloadedSizeKey)
+            it.remove(downloadedDigestKey)
+        }
+    }
+
     val ignoredTag: Flow<String?> = dataStore.data.map { prefs ->
         prefs[ignoredTagKey]
     }
@@ -78,7 +93,7 @@ class UpdatePreferences @Inject constructor(
     internal val downloadedUpdate: Flow<DownloadedUpdate?> = dataStore.data.map { prefs ->
         val tag = prefs[downloadedTagKey]
         val path = prefs[downloadedApkPathKey]
-        if (tag != null && path != null) DownloadedUpdate(tag, path, prefs[downloadedSizeKey], prefs[downloadedDigestKey]) else null
+        if (tag != null && path != null && (prefs[betaKey] != false || !VersionUtils.isPrerelease(tag))) DownloadedUpdate(tag, path, prefs[downloadedSizeKey], prefs[downloadedDigestKey]) else null
     }
 
     /** Release the idle job last installed without asking, so the next launch can say the app was updated. */

@@ -14,7 +14,14 @@ import javax.inject.Singleton
 class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val context: Context,
     internal val enrollment: ConnectEnrollment, private val queues: PlaybackQueueRepository, private val player: QueuePlayerTransport) {
     @Volatile internal var tuneChannel: ((String) -> Boolean)? = null
+    @Volatile internal var approvalsVisible = false
     @Volatile internal var navigation: TvNavigation? = null
+    @Volatile private var visible = false
+    @Volatile private var service = false
+    @Synchronized internal fun serviceActive(value: Boolean) {
+        service = value
+        reconcile()
+    }
     private var work: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val status = MutableStateFlow("Sign in and open an unlocked profile to pair a phone.")
@@ -22,9 +29,15 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
     internal val address = MutableStateFlow<String?>(null)
 
     @Synchronized fun foreground(value: Boolean) {
+        visible = value
+        if (!value) enrollment.deny()
+        reconcile()
+    }
+    private fun reconcile() {
+        val needed = visible || service
+        if (needed && work?.isActive == true) return
         work?.cancel()
-        enrollment.deny()
-        work = if (value) scope.launch {
+        work = if (needed) scope.launch {
             enrollment.eligibility.collectLatest { owner ->
                 if (owner == null) {
                     status.value = "Sign in and open an unlocked profile to pair a phone."
@@ -48,15 +61,16 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
             runBlocking { requireNotNull(queues.update(owner, change)) }
         }, enrollment::current, SystemClock::elapsedRealtime, object : RemotePlayer by player.controls {
             override fun tune(channel: String) = tuneChannel?.invoke(channel) == true
-            override fun navigate(session: String, input: TvInput) = navigation?.submit(session, input) == true
+            override fun navigate(session: String, input: TvInput) = !approvalsVisible && navigation?.submit(session, input) == true
             override fun releaseKeys(session: String) { navigation?.release(session) }
-        }, name)
+        }, name, com.nuvio.tv.launcher.CrossControls(context, enrollment) { !visible })
         val server = requireNotNull(NativeReceiver.foreground(context, name, enrollment, destination))
         val endpoint = server.address
         address.value = endpoint
         status.value = "Ready. Select this TV from the Connect icon on your phone."
         try {
             coroutineScope {
+                launch { com.nuvio.tv.launcher.TvSessions.now.collect { server.publish() } }
                 launch { player.changes.collect { server.publish() } }
                 launch { queues.state.collect { if (it?.owner == owner) server.publish() } }
                 while (isActive) {

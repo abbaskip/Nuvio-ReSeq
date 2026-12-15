@@ -1,0 +1,205 @@
+package com.nuvio.tv.launcher
+
+import android.content.*
+import android.database.ContentObserver
+import android.net.Uri
+import android.os.*
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import coil3.compose.AsyncImage
+import com.nuvio.tv.ui.theme.NuvioTheme
+import kotlinx.coroutines.*
+
+internal const val LISTINGS = "com.android.providers.tv.permission.READ_TV_LISTINGS"
+internal data class TvTile(val id: String, val label: String, val pkg: String, val target: Intent,
+    val art: String? = null, val imdb: String? = null, val kind: String? = null)
+internal data class TvFeed(val key: String, val title: String, val tiles: List<TvTile>)
+internal data class Apps(val apps: List<TvTile> = emptyList(), val feeds: List<TvFeed> = emptyList(),
+    val listings: String = "No channels available")
+internal fun Context.favourites(profile: Int) = tvPrefs.getString("fav.$profile", null)
+    ?.split('|')?.filter(String::isNotBlank).orEmpty()
+internal fun Context.installed(): List<TvTile> {
+    val pm = packageManager
+    return listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER).flatMap { category ->
+        val base = Intent(Intent.ACTION_MAIN).addCategory(category)
+        pm.queryIntentActivities(base, 0).mapNotNull { info ->
+            val a = info.activityInfo
+            if (!a.exported || a.packageName == packageName) return@mapNotNull null
+            val component = ComponentName(a.packageName, a.name)
+            TvTile(component.flattenToString(), info.loadLabel(pm).toString(), a.packageName,
+                Intent(base).setComponent(component).addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
+        }
+    }.distinctBy { it.id }.sortedBy { it.label.lowercase() }
+}
+
+private fun Context.readApps(channels: Boolean): Apps {
+    val apps = installed()
+    if (!channels || Build.VERSION.SDK_INT < 26) return Apps(apps)
+    val feeds = mutableListOf<TvFeed>()
+    val names = apps.associate { it.pkg to it.label }
+    try {
+        contentResolver.query(Uri.parse("content://android.media.tv/channel"), arrayOf("_id","package_name","display_name"),
+            null, null, null)?.use { rows ->
+            while (rows.moveToNext()) {
+                val id = rows.getLong(0)
+                val pkg = rows.getString(1)
+                val name = names[pkg] ?: continue
+                val tiles = mutableListOf<TvTile>()
+                contentResolver.query(Uri.parse("content://android.media.tv/preview_program?channel=$id"),
+                    arrayOf("_id","title","intent_uri","poster_art_uri","content_id","type","package_name","channel_id"),
+                    null,null,null)?.use { programs ->
+                    while (tiles.size < 40 && programs.moveToNext()) {
+                        if (programs.getString(6) != pkg || programs.getLong(7) != id) continue
+                        val title = programs.getString(1) ?: continue
+                        val raw = programs.getString(2) ?: continue
+                        val data = runCatching { Intent.parseUri(raw, Intent.URI_INTENT_SCHEME).data }.getOrNull() ?: continue
+                        if (data.scheme in listOf(null,"file","content","javascript","intent")) continue
+                        val link = Intent(Intent.ACTION_VIEW, data).setPackage(pkg)
+                        val imdb = programs.getString(4)?.takeIf { it.matches(Regex("tt[0-9]{7,10}")) }
+                        val kind = when (programs.getInt(5)) { 0 -> "movie"; 1 -> "series"; else -> null }
+                        tiles += TvTile("$pkg:$id:${programs.getLong(0)}", title, pkg, link,
+                            programs.getString(3)?.takeIf { it.startsWith("https://") || it.startsWith("content://") }, imdb, kind)
+                    }
+                }
+                if (tiles.isNotEmpty()) feeds += TvFeed("feed.$pkg.$id", listOfNotNull(name, rows.getString(2)).distinct().joinToString(" · "), tiles)
+            }
+        }
+    } catch (_: SecurityException) { return Apps(apps, listings = "TV listings access needed or restricted by Android") }
+    catch (_: Exception) { return Apps(apps, feeds, "This TV limits channel access") }
+    return Apps(apps, feeds, if (feeds.isEmpty()) "No visible recommendations" else "${feeds.size} channels")
+}
+
+@Composable internal fun rememberApps(enabled: Boolean, channels: Boolean): Apps {
+    val c = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    var data by remember { mutableStateOf(Apps()) }
+    if (!enabled) return Apps()
+    LifecycleResumeEffect(Unit) { tick++; onPauseOrDispose {} }
+    DisposableEffect(channels) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) { tick++ }
+        }
+        ContextCompat.registerReceiver(c, receiver, IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
+            addDataScheme("package")
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { tick++ }
+        }
+        if (channels) runCatching { c.contentResolver.registerContentObserver(Uri.parse("content://android.media.tv"), true, observer) }
+        onDispose { c.unregisterReceiver(receiver); c.contentResolver.unregisterContentObserver(observer) }
+    }
+    LaunchedEffect(tick, channels) {
+        if (data.apps.isNotEmpty()) delay(450)
+        data = withContext(Dispatchers.IO) { c.readApps(channels) }
+    }
+    return data
+}
+
+internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>, val all: List<TvTile>,
+    val details: ((String,String,String) -> Unit)? = null)
+internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emptyList()) }
+
+@Composable internal fun rememberHomeApps(profile: Int, details: ((String,String,String) -> Unit)? = null): HomeApps {
+    val c = LocalContext.current
+    var changes by remember { mutableIntStateOf(0) }
+    DisposableEffect(c) {
+        val observer = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> changes++ }
+        c.tvPrefs.registerOnSharedPreferenceChangeListener(observer)
+        onDispose { c.tvPrefs.unregisterOnSharedPreferenceChangeListener(observer) }
+    }
+    val enabled = c.flag("apps.$profile", c.flag("home"))
+    val feeds = c.flag("channels.$profile")
+    val data = rememberApps(enabled || feeds, feeds)
+    return remember(profile, data, changes, details) {
+        val all = data.apps.filterNot { c.flag("hidden.$profile.${it.id}") }
+        val fav = c.favourites(profile).mapNotNull { key -> all.find { it.id == key } }
+        val rows = mutableListOf<TvFeed>()
+        if (enabled) rows += TvFeed("apps", "Apps", listOf(TvTile("all","All apps","",Intent())) +
+            fav.ifEmpty { all.take(8) } + TvTile("settings","Android Settings","",Intent(Settings.ACTION_SETTINGS)))
+        if (feeds) rows += data.feeds.filter { c.flag("${it.key}.$profile") }
+        HomeApps(profile, rows.map { c.tvPrefs.getInt("slot.$profile.${it.key}", 0) to it }.sortedBy { it.first }, all, details)
+    }
+}
+
+@Composable internal fun AppRows(slot: Int, count: Int = Int.MAX_VALUE) {
+    val apps = LocalApps.current
+    apps.rows.forEach { (position, feed) ->
+        if (position.coerceAtMost(count) == slot) key(feed.key) { TileRow(feed, apps) }
+    }
+}
+
+@Composable internal fun TileRow(feed: TvFeed, apps: HomeApps) {
+    val c = LocalContext.current
+    var selected by remember { mutableStateOf<TvTile?>(null) }
+    var all by remember { mutableStateOf(false) }
+    fun launch(tile: TvTile) {
+        if (tile.id == "all") all = true
+        else if (!c.openTv(Intent(tile.target))) Toast.makeText(c, "Could not open ${tile.label}", Toast.LENGTH_SHORT).show()
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Text(feed.title, color = NuvioTheme.colors.TextPrimary, modifier = Modifier.padding(start = 34.dp))
+        LazyRow(contentPadding = PaddingValues(horizontal = 34.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(feed.tiles, key = { it.id }) { tile ->
+                var focused by remember { mutableStateOf(false) }
+                val icon by produceState<Any?>(tile.art, tile.id, tile.art) {
+                    if (tile.art == null && tile.pkg.isNotEmpty()) value = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val pm = c.packageManager
+                            val component = tile.target.component
+                            component?.let { pm.getActivityBanner(it) ?: pm.getActivityIcon(it) } ?: pm.getApplicationIcon(tile.pkg)
+                        }.getOrNull()
+                    }
+                }
+                Column(Modifier.width(146.dp).height(86.dp).clip(RoundedCornerShape(9.dp))
+                    .background(if (focused) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard)
+                    .onFocusChanged { focused = it.isFocused }
+                    .combinedClickable(onClick = { launch(tile) }, onLongClick = { if (tile.pkg.isNotEmpty()) selected = tile })
+                    .padding(7.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    if (icon != null) AsyncImage(icon, null, Modifier.height(48.dp))
+                    Text(tile.label, maxLines = 1, color = if (focused) NuvioTheme.colors.BackgroundCard else NuvioTheme.colors.TextPrimary)
+                }
+            }
+        }
+    }
+    if (all) AlertDialog(onDismissRequest = { all = false }, title = { Text("All apps") },
+        text = { LazyColumn { items(apps.all, key = { it.id }) { tile ->
+            Row { TextButton({ launch(tile) }, Modifier.weight(1f)) { Text(tile.label) }
+                TextButton({ selected = tile }) { Text("Options") } }
+        } } }, confirmButton = { TextButton({ all = false }) { Text("Close") } })
+    selected?.let { tile ->
+        val p = apps.profile
+        val fav = c.favourites(p).toMutableList()
+        val index = fav.indexOf(tile.id)
+        fun save() { c.tvPrefs.edit().putString("fav.$p", fav.joinToString("|")).apply(); selected = null }
+        AlertDialog(onDismissRequest = { selected = null }, title = { Text(tile.label) }, text = { Column {
+            if (tile.target.component != null) {
+                TextButton({ if (index < 0) fav.add(tile.id) else fav.removeAt(index); save() }) {
+                    Text(if (index < 0) "Favourite" else "Remove favourite")
+                }
+                if (index > 0) TextButton({ fav.add(index - 1, fav.removeAt(index)); save() }) { Text("Move left") }
+                if (index >= 0 && index < fav.lastIndex) TextButton({ fav.add(index + 1, fav.removeAt(index)); save() }) { Text("Move right") }
+                TextButton({ c.flagSet("hidden.$p.${tile.id}", true); fav.remove(tile.id); save() }) { Text("Hide") }
+            }
+            if (tile.imdb != null && tile.kind != null && apps.details != null) TextButton({
+                selected = null; apps.details.invoke(tile.imdb, tile.kind, "")
+            }) { Text("ReSeq Details · Sources, library and tracking") }
+            TextButton({ c.openTv(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${tile.pkg}"))) }) { Text("App info") }
+        } }, confirmButton = { TextButton({ selected = null }) { Text("Close") } })
+    }
+}

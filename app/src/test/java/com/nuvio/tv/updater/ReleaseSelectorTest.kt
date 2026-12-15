@@ -13,7 +13,7 @@ class ReleaseSelectorTest {
         val releases = listOf(release("v0.1.0-beta.9"), release("v0.1.0-beta.10"), release("v0.1.0"))
         assertEquals(
             listOf("v0.1.0", "v0.1.0-beta.10", "v0.1.0-beta.9"),
-            ReleaseSelector.eligibleReleases(releases).map { it.tagName }
+            ReleaseSelector.eligibleReleases(releases, beta = true).map { it.tagName }
         )
         assertTrue(VersionUtils.isRemoteNewer("v0.1.0-beta.10", "0.1.0-beta.9"))
         assertFalse(VersionUtils.isRemoteNewer("v0.1.0-beta.1", "0.1.0-beta.1"))
@@ -27,7 +27,7 @@ class ReleaseSelectorTest {
             release("nightly"),
             release("v0.1.0-beta.1")
         )
-        assertEquals(listOf("v0.1.0-beta.1"), ReleaseSelector.eligibleReleases(releases).map { it.tagName })
+        assertEquals(emptyList<String>(),  ReleaseSelector.eligibleReleases(releases).map { it.tagName })
     }
 
     @Test
@@ -43,6 +43,16 @@ class ReleaseSelectorTest {
         assertFalse(allowed(url.replace("Nuvio-ReSeq/releases", "Nuvio-ReSeq-other/releases")))
         assertFalse(allowed(url, "app-full-universal-release.apk"))
         assertFalse(allowed("not a URL"))
+    }
+
+    @Test fun channelsAreIsolatedAndNeverDowngrade() {
+        val releases = listOf(release("v1.3.2"), release("v2.0.0-beta.1", prerelease = true),
+            release("mobile-v9.0.0"), release("v2.0.0-rc.1"), release("v2.0.0"), release("v3.0.0", draft = true))
+        assertEquals(listOf("v2.0.0", "v1.3.2"), ReleaseSelector.eligibleReleases(releases).map { it.tagName })
+        assertEquals(listOf("v2.0.0", "v2.0.0-rc.1", "v2.0.0-beta.1", "v1.3.2"),
+            ReleaseSelector.eligibleReleases(releases, true).map { it.tagName })
+        assertFalse(VersionUtils.isRemoteNewer("1.3.2", "2.0.0-beta.1"))
+        assertTrue(VersionUtils.isRemoteNewer("2.0.0", "2.0.0-beta.1"))
     }
 
     private fun release(tag: String, draft: Boolean = false, prerelease: Boolean = false) =

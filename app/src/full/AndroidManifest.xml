@@ -4,7 +4,13 @@
     <!-- Lets the in-app updater install its own updates without a confirmation screen on Android 12+. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <uses-permission android:name="com.android.providers.tv.permission.READ_TV_LISTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="application/vnd.android.package-archive" />
@@ -12,6 +18,27 @@
     </queries>
 
     <application>
+        <activity android:name=".launcher.TvHome" android:enabled="false" android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".launcher.TvBoot" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+        <service android:name=".launcher.TvKeys" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true" android:label="ReSeq TV navigation">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/tv_keys" />
+        </service>
+        <service android:name=".launcher.TvSessions" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true" android:label="ReSeq Now Playing">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
+        <service android:name=".launcher.TvReceiverService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <activity android:name=".core.plugin.cloudstream.ExtensionSettingsActivity"
             android:exported="false" android:theme="@style/Theme.ReSeq.ExtensionSettings" />
         <receiver android:name=".updater.UpdateReplacedReceiver" android:exported="false">

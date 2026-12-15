@@ -102,7 +102,9 @@ fun HomeScreen(
     onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> }
 ) {
     val chooseWatchedDate = com.nuvio.tv.ui.components.rememberWatchedDatePicker()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val baseState by viewModel.uiState.collectAsStateWithLifecycle()
+    val music by com.nuvio.tv.launcher.TvSessions.now.collectAsStateWithLifecycle()
+    val uiState = if (music?.playback?.playing == true) baseState.copy(focusedPosterBackdropTrailerMuted = true) else baseState
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
     // look at its catalogs again.
@@ -181,9 +183,14 @@ fun HomeScreen(
         }
     }
     val clickAction = androidx.compose.runtime.rememberUpdatedState(uiState.continueWatchingClickAction)
+    val linkContext = androidx.compose.ui.platform.LocalContext.current
+    var resumeChoice by remember { mutableStateOf<ContinueWatchingItem.InProgress?>(null) }
     val onContinueWatchingClickStable = remember(viewModel, onContinueWatchingClick, onEpisodeDetails, onNavigateToDetailStable) {
         { item: ContinueWatchingItem ->
-            if (clickAction.value.opensDetails(item)) {
+            if (item is ContinueWatchingItem.InProgress && com.nuvio.tv.launcher.ProviderLinks.resume(
+                    linkContext,viewModel.profileManager.activeProfileId.value,item.progress) != null) {
+                resumeChoice = item
+            } else if (clickAction.value.opensDetails(item)) {
                 when (item) {
                     is ContinueWatchingItem.InProgress -> onNavigateToDetailStable(item.progress.contentId, item.progress.contentType, "")
                     is ContinueWatchingItem.NextUp -> onNavigateToDetailStable(item.info.contentId, item.info.contentType, "")
@@ -287,7 +294,24 @@ fun HomeScreen(
         }
     }
 
+    val deviceProfile by viewModel.profileManager.activeProfileId.collectAsStateWithLifecycle()
+    val deviceApps = com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable)
+    CompositionLocalProvider(com.nuvio.tv.launcher.LocalApps provides deviceApps) {
     Column(modifier = Modifier.fillMaxSize()) {
+        resumeChoice?.let { choice ->
+            com.nuvio.tv.launcher.ResumeProvider(choice.progress,deviceProfile,{ resumeChoice = null }) {
+                resumeChoice = null
+                onContinueWatchingPlayManuallyStable(choice)
+            }
+        }
+        com.nuvio.tv.launcher.ConfirmExternal()
+        com.nuvio.tv.launcher.NowPlayingStrip()
+        com.nuvio.tv.launcher.AppRows(-2)
+        if (showStartupLoader || !hasAnyContent || (uiState.error != null && uiState.catalogRows.isEmpty())) {
+            deviceApps.rows.firstOrNull { it.second.key == "apps" && it.first != -2 }?.let {
+                com.nuvio.tv.launcher.TileRow(it.second, deviceApps)
+            }
+        }
         if (!showStartupLoader) LiveTvHomeRow(above = true)
         CompositionLocalProvider(LocalLiveTvHintHere provides true) {
             LiveTvHomeHint(modifier = Modifier.padding(start = 36.dp, top = 8.dp))
@@ -482,6 +506,7 @@ fun HomeScreen(
                 }
             }
         }
+    }
     }
 
     val selectedPoster = posterOptionsTarget

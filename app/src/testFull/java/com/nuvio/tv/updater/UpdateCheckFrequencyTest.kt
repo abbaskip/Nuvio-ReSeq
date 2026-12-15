@@ -41,7 +41,7 @@ class UpdateCheckFrequencyTest {
         every { context.filesDir } returns temp.root
         val preferences = UpdatePreferences(context)
         val api = mockk<GitHubReleaseApi>()
-        coEvery { api.getLatestRelease(any(), any()) } returns Response.success(GitHubReleaseDto())
+        coEvery { api.getReleases(any(), any(), any()) } returns Response.success(listOf(GitHubReleaseDto()))
         val repository = UpdateRepository(api, preferences)
         assertFalse(preferences.automaticDownloadsActive())
         assertEquals(UpdateCheckFrequency.ALWAYS, preferences.checkFrequency.first())
@@ -53,7 +53,7 @@ class UpdateCheckFrequencyTest {
         preferences.setCheckFrequency(UpdateCheckFrequency.NEVER)
         assertFalse(preferences.automaticDownloadsActive())
         assertNull(repository.getLatestUpdate())
-        coVerify(exactly = 0) { api.getLatestRelease(any(), any()) }
+        coVerify(exactly = 0) { api.getReleases(any(), any(), any()) }
         assertTrue(repository.getLatestUpdate(force = true)?.exceptionOrNull() is NoEligibleUpdateException)
 
         preferences.setCheckFrequency(UpdateCheckFrequency.WEEKLY)
@@ -64,9 +64,14 @@ class UpdateCheckFrequencyTest {
         val release = AppUpdate("v2", "Update", "Release notes", null, "test.apk", "https://example.invalid/test.apk", null)
         preferences.recordCheck(release)
         assertEquals(release, repository.getLatestUpdate()?.getOrThrow())
-        coVerify(exactly = 1) { api.getLatestRelease(any(), any()) }
+        coVerify(exactly = 1) { api.getReleases(any(), any(), any()) }
+        repository.setBeta(false)
+        assertFalse(preferences.beta.first())
+        assertNull(preferences.cachedCheck(UpdateCheckFrequency.WEEKLY))
+        repository.setBeta(true)
+        assertTrue(preferences.beta.first())
         preferences.setCheckFrequency(UpdateCheckFrequency.ALWAYS)
         repository.getLatestUpdate()
-        coVerify(exactly = 2) { api.getLatestRelease(any(), any()) }
+        coVerify(exactly = 2) { api.getReleases(any(), any(), any()) }
     }
 }

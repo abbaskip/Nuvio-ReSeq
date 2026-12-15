@@ -35,6 +35,12 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
     }.stateIn(io, SharingStarted.Eagerly, null)
 
     // The UI registers only after its ordinary profile selection and unlock gates have passed.
+    internal val devices = proof.asStateFlow()
+    internal fun unlockedProfile(): Int? {
+        val p = surface.value ?: return null
+        val states = pinStates.value ?: return null
+        return p.takeIf { states[p] != true || eligibleOwner()?.profile == p }
+    }
     internal fun enter(profile: Int) { surface.value = profile; backgroundOwner.value = null }
     internal fun leave(profile: Int, keepConnection: Boolean = false): Boolean {
         if (surface.value != profile) return false

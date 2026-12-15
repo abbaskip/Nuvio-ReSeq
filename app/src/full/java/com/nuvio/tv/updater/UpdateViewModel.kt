@@ -38,6 +38,7 @@ data class UpdateUiState(
     val errorMessage: String? = null,
     val feedbackMessage: String? = null,
     val updateBannerEnabled: Boolean = true,
+    val beta: Boolean = VersionUtils.isPrerelease(BuildConfig.VERSION_NAME),
     val checkFrequency: UpdateCheckFrequency = UpdateCheckFrequency.ALWAYS,
     val autoInstallEnabled: Boolean = false,
     val autoInstallSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
@@ -69,6 +70,8 @@ class UpdateViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            val channel = updatePreferences.beta.first()
+            _uiState.update { it.copy(beta = channel) }
             val enabled = updatePreferences.updateBannerEnabled.first()
             val autoInstallEnabled = updatePreferences.autoInstallEnabled.first()
             val autoInstallNoticeEnabled = updatePreferences.autoInstallNoticeEnabled.first()
@@ -218,6 +221,18 @@ class UpdateViewModel @Inject constructor(
             if (enabled && changed && !BuildConfig.IS_DEBUG_BUILD) {
                 checkForUpdates(force = false, showNoUpdateFeedback = false)
             }
+        }
+    }
+
+    fun switchChannel() {
+        val state = _uiState.value
+        if (state.isDownloading) return
+        updateCheckJob?.cancel()
+        viewModelScope.launch {
+            updateRepository.setBeta(!state.beta)
+            _uiState.update { it.copy(beta = !state.beta, update = null, isUpdateAvailable = false,
+                showBanner = false, downloadedApkPath = null, isChecking = false, feedbackMessage = null) }
+            checkForUpdates(force = false, showNoUpdateFeedback = false)
         }
     }
 

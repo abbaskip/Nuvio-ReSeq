@@ -588,6 +588,7 @@ internal fun TrackingSettingsOverview(
                 contentPadding = PaddingValues(bottom = NuvioTheme.spacing.md),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                item(key = "external_apps") { com.nuvio.tv.launcher.ExternalPanel() }
                 item(key = "tracking_accounts") {
                     SettingsGroupCard(
                         title = stringResource(R.string.tracking_accounts_title),

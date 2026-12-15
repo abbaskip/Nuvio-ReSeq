@@ -24,18 +24,36 @@ import java.util.UUID
 
 @Composable
 internal fun MobileTvRemote(tv: AttachedTv, controller: ConnectController) {
-    TvRemotePanel(tv.name, tv.state.playback, { key, phase, gesture ->
+    val other = tv.state.other
+    val media = other?.media
+    fun send(action: String, position: Long? = null) {
+        controller.send(controller.command(RemoteOperation.NAVIGATE, entry = action, before = media?.token, position = position)
+            ?.takeIf { it.session == tv.session })
+    }
+    TvRemotePanel(tv.name, media?.playback ?: tv.state.playback, { key, phase, gesture ->
         controller.command(RemoteOperation.NAVIGATE)?.takeIf { it.session == tv.session }?.let {
             controller.send(it.copy(input = TvInput(key, phase, gesture)))
         }
-    }, { controller.seekFromPhone(it, relative = true) },
-        { controller.send(controller.command(RemoteOperation.SET_PAUSED, paused = tv.state.playback.playing)) },
-        if (tv.state.showNext) ({ controller.send(controller.command(RemoteOperation.NEXT)) }) else null)
+    }, { if (media != null) send("seek", media.playback.position + it) else controller.seekFromPhone(it, relative = true) },
+        { if (media != null) send(if (media.playback.playing) "pause" else "play")
+          else controller.send(controller.command(RemoteOperation.SET_PAUSED, paused = tv.state.playback.playing)) },
+        when {
+            media?.next == true -> ({ send("next") })
+            media == null && tv.state.showNext -> ({ controller.send(controller.command(RemoteOperation.NEXT)) })
+            else -> null
+        }) {
+            if (media != null) {
+                media.art?.let { coil3.compose.AsyncImage(it, null, Modifier.size(56.dp)) }
+                Action("${media.app} · ${media.title} · ${media.playback.position / 1000}s") { send("open") }
+                if (media.previous) Action("Previous") { send("previous") }
+            }
+            other?.favourites?.forEach { fav -> Action(fav.label) { send("app:" + fav.id) } }
+        }
 }
 
 @Composable
 internal fun TvRemotePanel(name: String, playback: RemotePlayback, send: (TvKey, KeyPhase, String) -> Unit,
-    seek: (Long) -> Unit, playPause: () -> Unit, next: (() -> Unit)? = null) {
+    seek: (Long) -> Unit, playPause: () -> Unit, next: (() -> Unit)? = null, extras: @Composable () -> Unit = {}) {
     val keys = @Composable { key: TvKey, label: String, modifier: Modifier, content: @Composable () -> Unit ->
         RemoteButton(label, modifier, true, 125, { phase, id -> send(key, phase, id) }, content)
     }
@@ -43,6 +61,7 @@ internal fun TvRemotePanel(name: String, playback: RemotePlayback, send: (TvKey,
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(name)
+        extras()
         Box(Modifier.size(206.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape).padding(5.dp)) {
             keys(TvKey.UP, "Up", Modifier.align(Alignment.TopCenter)) { Icon(Icons.Default.KeyboardArrowUp, null) }
             keys(TvKey.DOWN, "Down", Modifier.align(Alignment.BottomCenter)) { Icon(Icons.Default.KeyboardArrowDown, null) }

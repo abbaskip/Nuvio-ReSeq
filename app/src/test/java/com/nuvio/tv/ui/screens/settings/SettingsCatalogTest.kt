@@ -21,6 +21,7 @@ class SettingsCatalogTest {
                 SettingsCategory.PROFILES,
                 SettingsCategory.BACKUP_SYNC,
                 SettingsCategory.APPEARANCE,
+                SettingsCategory.LAUNCHER,
                 SettingsCategory.LAYOUT,
                 SettingsCategory.CONTENT_DISCOVERY,
                 SettingsCategory.PLAYBACK,

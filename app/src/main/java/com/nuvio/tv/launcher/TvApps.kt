@@ -175,11 +175,12 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     }
 }
 
-@Composable internal fun TileRow(feed: TvFeed, apps: HomeApps) {
+@Composable internal fun TileRow(feed: TvFeed, apps: HomeApps, choose: ((TvTile) -> Boolean)? = null) {
     val c = LocalContext.current
     var selected by remember { mutableStateOf<TvTile?>(null) }
     var all by remember { mutableStateOf(false) }
     fun launch(tile: TvTile) {
+        if (choose?.invoke(tile) == true) return
         if (tile.id == "all") all = true
         else if (!c.openTv(Intent(tile.target))) Toast.makeText(c, "Could not open ${tile.label}", Toast.LENGTH_SHORT).show()
     }

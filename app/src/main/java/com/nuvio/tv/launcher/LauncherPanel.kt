@@ -21,9 +21,40 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
 @Composable internal fun SearchApps(query: String, details: (String,String,String) -> Unit, vm: ConnectViewModel = hiltViewModel()) {
     val p by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
     val apps = rememberHomeApps(p, details)
-    val matches = (apps.all + apps.rows.filter { it.second.key != "apps" }.flatMap { it.second.tiles })
-        .filter { it.label.contains(query, true) }.distinctBy { it.id }
-    if (matches.isNotEmpty()) TileRow(TvFeed("search", "Apps & recommendations", matches), apps)
+    val c = LocalContext.current
+    val matches = remember(apps, query) {
+        val shortcuts = apps.all.filter { it.label.contains(query, true) }
+        val titles = apps.rows.filter { it.second.key != "apps" }.flatMap { it.second.tiles }
+            .groupBy { if (it.imdb != null && it.kind != null) "${it.kind}:${it.imdb}" else it.id }
+            .values.filter { group -> group.any { it.label.contains(query, true) } }
+            .map { group -> group.distinctBy { it.pkg to it.target.data } }
+        shortcuts.map { listOf(it) } + titles
+    }
+    var choice by remember(query, p) { mutableStateOf<String?>(null) }
+    if (matches.isNotEmpty()) {
+        TileRow(TvFeed("search", "Apps & recommendations", matches.map { it.first() }), apps) { tile ->
+            if (tile.imdb == null || tile.kind == null) false else {
+                choice = tile.id
+                true
+            }
+        }
+    }
+    val providers = matches.find { it.first().id == choice } ?: return
+    val title = providers.first()
+    AlertDialog(onDismissRequest = { choice = null }, title = { Text(title.label) }, text = {
+        LazyColumn {
+            items(providers) { tile ->
+                val app = apps.all.firstOrNull { it.pkg == tile.pkg }?.label ?: tile.pkg
+                TextButton({
+                    if (c.openTv(Intent(tile.target))) choice = null
+                    else android.widget.Toast.makeText(c, "Could not open $app", android.widget.Toast.LENGTH_SHORT).show()
+                }) { Text("$app · ${tile.label}") }
+            }
+        }
+    }, confirmButton = { TextButton({
+        choice = null
+        details(requireNotNull(title.imdb), requireNotNull(title.kind), "")
+    }) { Text("ReSeq Details and sources") } })
 }
 
 @Composable internal fun EditTvRows() {

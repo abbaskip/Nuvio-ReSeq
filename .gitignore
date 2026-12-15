@@ -88,6 +88,7 @@ docs/*
 !docs/BUILD_PIPELINE.md
 !docs/reseq-mobile.md
 !docs/reseq-2.0-beta.1.md
+!docs/reseq-2.0-beta.1-validation.md
 !docs/assets/
 docs/assets/*
 !docs/assets/site.css

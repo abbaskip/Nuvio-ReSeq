@@ -439,11 +439,7 @@ fun GridHomeContent(
             result
         }
 
-        val appBase = when (uiState.continueWatchingCardStyle) {
-            ContinueWatchingCardStyle.POSTER -> androidx.compose.ui.unit.DpSize(posterCardStyle.width, posterCardStyle.height)
-            ContinueWatchingCardStyle.WIDE -> androidx.compose.ui.unit.DpSize(320.dp, 128.dp)
-            ContinueWatchingCardStyle.CARD -> com.nuvio.tv.launcher.defaultTileSize
-        }
+        val appBase = gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle)
         val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
         val sections = remember(trimmedPostItems) {
             trimmedPostItems.filter { it.first is GridItem.SectionDivider || it.first is GridItem.CollectionHeader }.map { it.second }
@@ -1224,3 +1220,11 @@ private fun buildSectionMapping(gridItems: List<GridItem>, indexOffset: Int = 0)
     }
     return SectionMapping(mapping)
 }
+
+internal fun gridWatchingSize(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp,
+    style: ContinueWatchingCardStyle): androidx.compose.ui.unit.DpSize =
+    when (style) {
+            ContinueWatchingCardStyle.POSTER -> androidx.compose.ui.unit.DpSize(width, height)
+            ContinueWatchingCardStyle.WIDE -> androidx.compose.ui.unit.DpSize(320.dp, 128.dp)
+            ContinueWatchingCardStyle.CARD -> com.nuvio.tv.launcher.defaultTileSize
+        }

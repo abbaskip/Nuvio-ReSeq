@@ -306,10 +306,16 @@ fun HomeScreen(
         }
         com.nuvio.tv.launcher.ConfirmExternal()
         com.nuvio.tv.launcher.NowPlayingStrip()
-        com.nuvio.tv.launcher.AppRows(-2)
+        val topTileSize = when (uiState.homeLayout) {
+            HomeLayout.MODERN -> uiState.modernWatchingSize()
+            HomeLayout.GRID -> gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle)
+            HomeLayout.CLASSIC -> classicWatchingSize(posterCardStyle.width, posterCardStyle.height,
+                uiState.continueWatchingCardStyle, com.nuvio.tv.ui.components.LocalLandscapePosterMode.current)
+        }
+        com.nuvio.tv.launcher.AppRows(-2, base = topTileSize)
         if (showStartupLoader || !hasAnyContent || (uiState.error != null && uiState.catalogRows.isEmpty())) {
             deviceApps.rows.firstOrNull { it.second.key == "apps" && it.first != -2 }?.let {
-                com.nuvio.tv.launcher.TileRow(it.second, deviceApps)
+                com.nuvio.tv.launcher.TileRow(it.second, deviceApps, base = topTileSize)
             }
         }
         if (!showStartupLoader) LiveTvHomeRow(above = true)

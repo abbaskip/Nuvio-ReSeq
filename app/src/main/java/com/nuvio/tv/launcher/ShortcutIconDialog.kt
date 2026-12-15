@@ -16,6 +16,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,11 +72,13 @@ import kotlinx.coroutines.withContext
             value = withContext(Dispatchers.IO) { c.packIndex(pack.pkg) }
         }
         val names = index?.icons.orEmpty()
+        val initial = remember(pack) { FocusRequester() }
         NuvioDialog(onDismiss = { selected = null }, title = pack.name,
             subtitle = if (index == null) "Loading icons…" else if (names.isEmpty()) "No compatible icons found." else tile.label,
             width = 700.dp, usePlatformDefaultWidth = false) {
             if (names.isEmpty()) MenuAction("Back") { selected = null }
             else LazyVerticalGrid(columns = GridCells.Adaptive(110.dp),
+                modifier = Modifier.focusRequester(initial),
                 contentPadding = PaddingValues(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(names, key = { it }) { name ->
@@ -92,6 +96,12 @@ import kotlinx.coroutines.withContext
                         AsyncImage(art, name, Modifier.height(64.dp).fillMaxWidth())
                         Text(name.replace('_',' '), maxLines = 1, overflow = TextOverflow.Ellipsis, color = NuvioTheme.colors.TextPrimary)
                     }
+                }
+            }
+            LaunchedEffect(names.isNotEmpty()) {
+                if (names.isNotEmpty()) {
+                    withFrameNanos { }
+                    runCatching { initial.requestFocus() }
                 }
             }
         }

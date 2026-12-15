@@ -1,4 +1,4 @@
-@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
+@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package com.nuvio.tv.launcher
 
@@ -10,6 +10,11 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -249,22 +254,33 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
     Column(Modifier.fillMaxWidth()) {
         Text(feed.title, color = NuvioTheme.colors.TextPrimary, modifier = Modifier.padding(start = inset, bottom = 8.dp),
             style = androidx.tv.material3.MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        LazyRow(contentPadding = PaddingValues(horizontal = inset, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-            items(feed.tiles, key = { it.id }) { tile ->
-                var focused by remember { mutableStateOf(false) }
-                val circle = apps.circles && (tile.target.component != null || tile.pkg.isEmpty())
-                val size = tileSize(base, apps.sizePercent, circle)
-                Column(Modifier.width(if (circle) size.width.coerceAtLeast(92.dp) else size.width)
-                    .onFocusChanged {
-                        focused = it.isFocused
-                        if (it.isFocused) onFocused?.invoke(tile)
+        // The vertical list's leading offset is for row headers. Horizontal focus uses the card inset.
+        val startPx = with(LocalDensity.current) { inset.toPx() }
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val horizontal = remember(startPx, rtl) {
+            object : BringIntoViewSpec {
+                override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+                    if (rtl) offset + size - (containerSize - startPx) else offset - startPx
+            }
+        }
+        CompositionLocalProvider(LocalBringIntoViewSpec provides horizontal) {
+            LazyRow(contentPadding = PaddingValues(horizontal = inset, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+                items(feed.tiles, key = { it.id }) { tile ->
+                    var focused by remember { mutableStateOf(false) }
+                    val circle = apps.circles && (tile.target.component != null || tile.pkg.isEmpty())
+                    val size = tileSize(base, apps.sizePercent, circle)
+                    Column(Modifier.width(if (circle) size.width.coerceAtLeast(92.dp) else size.width)
+                        .onFocusChanged {
+                            focused = it.isFocused
+                            if (it.isFocused) onFocused?.invoke(tile)
+                        }
+                        .combinedClickable(onClick = { launch(tile) }, onLongClick = { if (feed.key == "apps" || tile.pkg.isNotEmpty()) selected = tile }),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        ShortcutArtwork(tile, apps, focused, size)
+                        Text(tile.label, Modifier.padding(top = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary)
                     }
-                    .combinedClickable(onClick = { launch(tile) }, onLongClick = { if (feed.key == "apps" || tile.pkg.isNotEmpty()) selected = tile }),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    ShortcutArtwork(tile, apps, focused, size)
-                    Text(tile.label, Modifier.padding(top = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary)
                 }
             }
         }

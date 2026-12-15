@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.*
 import com.nuvio.tv.ui.components.ConnectViewModel
+import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.settings.*
 
 @Composable internal fun SearchApps(query: String, details: (String,String,String) -> Unit, vm: ConnectViewModel = hiltViewModel()) {
@@ -59,8 +60,11 @@ import com.nuvio.tv.ui.screens.settings.*
 @Composable internal fun EditTvRows() {
     var open by remember { mutableStateOf(false) }
     SettingsActionRow("Apps & recommendations", "Choose rows here, then move them in the list below.", onClick = { open = true })
-    if (open) AlertDialog(onDismissRequest = { open = false }, text = { LauncherPanel(null, rowsOnly = true) },
-        confirmButton = { TextButton({ open = false }) { Text("Done") } })
+    if (open) NuvioDialog(onDismiss = { open = false }, title = "Apps & recommendations",
+        width = 700.dp, usePlatformDefaultWidth = false) {
+        Box(Modifier.weight(1f)) { LauncherPanel(null, rowsOnly = true) }
+        MenuAction("Done") { open = false }
+    }
 }
 
 @Composable internal fun LauncherPanel(focus: FocusRequester?, rowsOnly: Boolean = false,
@@ -196,8 +200,12 @@ import com.nuvio.tv.ui.screens.settings.*
             item { ConnectOptions(vm) }
         }
     }
-    preview?.let { feed -> AlertDialog(onDismissRequest = { preview = null }, text = { TileRow(feed, apps) },
-        confirmButton = { TextButton({ preview = null }) { Text("Close") } }) }
+    preview?.let { feed ->
+        NuvioDialog(onDismiss = { preview = null }, title = "Preview", width = 760.dp, usePlatformDefaultWidth = false) {
+            TileRow(feed, apps)
+            MenuAction("Close") { preview = null }
+        }
+    }
 
 }
 

@@ -764,27 +764,8 @@ fun ModernHomeContent(
 
             val resolvedHeroState = remember(deviceRows, activeCarouselItemState, enrichedPreviews, enrichingItemId, heroItem, uiState.heroEnrichmentEnabled, uiState.homeImdbRatingsVisibility, failedEnrichmentIds) {
                 derivedStateOf {
-                    val deviceKey = activeRowKey.value?.takeIf { it.startsWith("device:") }?.removePrefix("device:")
-                    if (deviceKey != null) {
-                        val feed = deviceRows.firstOrNull { it.second.key == deviceKey }?.second
-                        val tile = feed?.tiles?.firstOrNull { it.id == focusedShortcut.value?.id } ?: feed?.tiles?.firstOrNull()
-                        if (feed != null && tile != null) {
-                            val description = when {
-                                tile.id == "all" -> "Browse installed apps. Hold Select on a shortcut to manage your favourites."
-                                tile.id == com.nuvio.tv.launcher.GOOGLE_HOME_TILE -> com.nuvio.tv.launcher.GOOGLE_HOME_HINT
-                                tile.id == "settings" -> "Open the system settings for this TV."
-                                tile.imdb != null -> "Hold Select for ReSeq Details, other sources and tracking."
-                                tile.target.component != null -> "Hold Select to manage favourites, hide this shortcut or view app info."
-                                else -> null
-                            }
-                            val preview = HeroPreview(
-                                title = tile.label, logo = null, description = description,
-                                contentTypeText = feed.title, yearText = null, imdbText = null,
-                                genres = com.nuvio.tv.ui.util.StableList(), poster = null,
-                                backdrop = tile.art, imageUrl = tile.art
-                            )
-                            return@derivedStateOf Triple(tile.art, preview, false)
-                        }
+                    if (activeRowKey.value?.startsWith("device:") == true) {
+                        return@derivedStateOf Triple(null, null, false)
                     }
                     val activeCarouselItem = activeCarouselItemState.value
                     val activeItemId = activeCarouselItem?.metaPreview?.id
@@ -1150,40 +1131,53 @@ fun ModernHomeContent(
             fullscreenHeroTrailerPlaying.value = isHeroTrailerPlayingFullscreenState.value
             stopHeroTrailer.value = onTrailerEndedLambda
 
-            ModernHeroSection(
-                heroSceneState = heroSceneStateLambda,
-                isFullScreen = isFullScreenLambda,
-                heroMediaWidthPx = heroMediaWidthPx,
-                heroMediaHeightPx = heroMediaHeightPx,
-                modifier = heroMediaModifier,
-                onTrailerEnded = onTrailerEndedLambda,
-                onFirstFrameRendered = onFirstFrameRenderedLambda
-            )
-
-            val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight) {
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = rowHorizontalPadding, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.none + rowsViewportHeight + NuvioTheme.spacing.lg)
-                    .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
+            val deviceFeed by remember(deviceRows) {
+                derivedStateOf {
+                    val active = activeRowKey.value
+                    deviceRows.firstOrNull { "device:" + it.second.key == active }?.second
+                }
             }
+            val feed = deviceFeed
+            if (feed != null) {
+                com.nuvio.tv.launcher.DeviceHero(feed, focusedShortcut, rowHorizontalPadding,
+                    Modifier.align(Alignment.TopStart).fillMaxWidth().height(screenHeight - rowsViewportHeight))
+            } else {
+                ModernHeroSection(
+                    heroSceneState = heroSceneStateLambda,
+                    isFullScreen = isFullScreenLambda,
+                    heroMediaWidthPx = heroMediaWidthPx,
+                    heroMediaHeightPx = heroMediaHeightPx,
+                    modifier = heroMediaModifier,
+                    onTrailerEnded = onTrailerEndedLambda,
+                    onFirstFrameRendered = onFirstFrameRenderedLambda
+                )
 
-            HeroTitleBlock(
-                previewProvider = {
-                    val state = heroSceneStateLambda()
-                    if (isRapidHorizontalNav.value || state.enrichmentActive) null
-                    else state.preview
-                },
-                enrichmentActive = {
-                    if (isRapidHorizontalNav.value) false
-                    else heroSceneStateLambda().enrichmentActive
-                },
-                portraitMode = !useLandscapePosters,
-                showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
-                mdbListShowOnHero = uiState.mdbListShowOnHero,
-                mdbListRatingOrder = uiState.mdbListRatingOrder,
-                descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                modifier = heroMetadataModifier
-            )
+                val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight) {
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = rowHorizontalPadding, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.none + rowsViewportHeight + NuvioTheme.spacing.lg)
+                        .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
+                }
+
+                HeroTitleBlock(
+                    previewProvider = {
+                        val state = heroSceneStateLambda()
+                        if (isRapidHorizontalNav.value || state.enrichmentActive) null
+                        else state.preview
+                    },
+                    enrichmentActive = {
+                        if (isRapidHorizontalNav.value) false
+                        else heroSceneStateLambda().enrichmentActive
+                    },
+                    portraitMode = !useLandscapePosters,
+                    showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
+                    mdbListShowOnHero = uiState.mdbListShowOnHero,
+                    mdbListRatingOrder = uiState.mdbListRatingOrder,
+                    descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
+                    modifier = heroMetadataModifier
+                )
+
+            }
 
             val latestOnFocusedRowKeyChanged by rememberUpdatedState(onFocusedRowKeyChanged)
             val onActiveRowKeyChangeLambda = remember {

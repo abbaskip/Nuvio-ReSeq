@@ -54,6 +54,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import com.nuvio.tv.launcher.tvSettings
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
@@ -159,6 +160,7 @@ private sealed interface ExperienceModeLoadState {
 
 @Composable
 private fun settingsSectionSpec(category: SettingsCategory): SettingsSectionSpec = when (category) {
+    SettingsCategory.ANDROID_SETTINGS -> SettingsSectionSpec(category, "Android Settings", Icons.Default.Settings, destination = SettingsSectionDestination.External)
     SettingsCategory.ACCOUNT -> SettingsSectionSpec(category, stringResource(R.string.settings_account), Icons.Default.Person, destination = SettingsSectionDestination.Inline)
     SettingsCategory.PROFILES -> SettingsSectionSpec(category, stringResource(R.string.settings_profiles), Icons.Default.People, destination = SettingsSectionDestination.Inline)
     SettingsCategory.BACKUP_SYNC -> SettingsSectionSpec(category, "Backup & Sync", Icons.Default.Backup, destination = SettingsSectionDestination.Inline)
@@ -223,12 +225,14 @@ fun SettingsScreen(
         )
     }
     val visibleSections = visibleCategories.map { category -> settingsSectionSpec(category) }
+    val initialPane = visibleSections.first { it.destination == SettingsSectionDestination.Inline }.category
+    val settingsContext = androidx.compose.ui.platform.LocalContext.current
 
     val isRtl = isRtlLayout()
     val isHorizonStyle = NuvioTheme.settingsUiStyle == SettingsUiStyle.HORIZON
     var selectedCategory by rememberSaveable {
         mutableStateOf(
-            visibleSections.firstOrNull()?.category ?: SettingsCategory.APPEARANCE
+            initialPane
         )
     }
     val railFocusRequesters = remember(visibleSections) {
@@ -272,7 +276,7 @@ fun SettingsScreen(
     // category such as tracking never becomes the selected one, and moving along the rail without
     // opening anything does not change it either. Saveable so returning from the sidebar, or from
     // a screen a category opened, comes back to the item the user left from.
-    var railFocusCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
+    var railFocusCategoryName by rememberSaveable { mutableStateOf<String?>(SettingsCategory.ANDROID_SETTINGS.name) }
     val railFocusCategory = railFocusCategoryName
         ?.let { name -> SettingsCategory.entries.firstOrNull { it.name == name } }
         // The name surviving is not enough. Which categories the rail shows depends on the profile
@@ -381,7 +385,7 @@ fun SettingsScreen(
 
     LaunchedEffect(visibleSections) {
         if (visibleSections.none { it.category == selectedCategory }) {
-            selectedCategory = visibleSections.firstOrNull()?.category ?: SettingsCategory.APPEARANCE
+            selectedCategory = initialPane
         }
     }
 
@@ -450,6 +454,7 @@ fun SettingsScreen(
                     // return aims at the options of a category that was never opened.
                     allowDetailAutofocus = false
                     when (section.category) {
+                        SettingsCategory.ANDROID_SETTINGS -> settingsContext.tvSettings(android.provider.Settings.ACTION_SETTINGS)
                         SettingsCategory.ACCOUNT -> onNavigateToAuthQrSignIn()
                         else -> Unit
                     }
@@ -602,9 +607,7 @@ fun SettingsScreen(
                                             } else if (restoringTo == null) {
                                                 railFocusCategoryName = section.category.name
                                             }
-                                            if (section.destination == SettingsSectionDestination.Inline) {
-                                                focusedTabCategory = section.category
-                                            }
+                                            focusedTabCategory = section.category.takeIf { section.destination == SettingsSectionDestination.Inline }
                                         },
                                         onFocusedTabPositioned = { tabCoordinates ->
                                             topBarCoordinates?.let { container ->
@@ -774,9 +777,7 @@ fun SettingsScreen(
                                         } else if (restoringTo == null) {
                                             railFocusCategoryName = section.category.name
                                         }
-                                        if (section.destination == SettingsSectionDestination.Inline) {
-                                            focusedTabCategory = section.category
-                                        }
+                                        focusedTabCategory = section.category.takeIf { section.destination == SettingsSectionDestination.Inline }
                                     },
                                     title = section.title,
                                     icon = section.icon,
@@ -1015,6 +1016,7 @@ private fun SettingsDetailPane(
                 null
             }
         )
+        SettingsCategory.ANDROID_SETTINGS -> Unit // External action, never replaces the current details pane.
         SettingsCategory.DEBUG -> DebugSettingsContent()
     }
 }

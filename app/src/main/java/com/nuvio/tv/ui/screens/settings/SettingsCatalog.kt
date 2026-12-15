@@ -9,6 +9,7 @@ internal enum class SettingsRailGroup {
 }
 
 internal enum class SettingsCategory(val group: SettingsRailGroup) {
+    ANDROID_SETTINGS(SettingsRailGroup.YOU),
     ACCOUNT(SettingsRailGroup.YOU),
     PROFILES(SettingsRailGroup.YOU),
     BACKUP_SYNC(SettingsRailGroup.YOU),

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
+
 package com.nuvio.tv.launcher
 
 import android.content.*
@@ -12,10 +14,12 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,6 +30,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.compose.AsyncImage
@@ -164,7 +170,8 @@ private fun Context.readApps(channels: Boolean): Apps {
 
 internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>, val all: List<TvTile>,
     val details: ((String,String,String) -> Unit)? = null,
-    val circles: Boolean = false, val corners: Int = 9)
+    val circles: Boolean = false, val corners: Int = 9,
+    val art: Map<String,String> = emptyMap(), val pack: PackIndex? = null, val sizePercent: Int = 100)
 internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emptyList()) }
 
 @Composable internal fun rememberHomeApps(profile: Int, details: ((String,String,String) -> Unit)? = null): HomeApps {
@@ -178,120 +185,187 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     val enabled = c.flag("apps.$profile", c.flag("home"))
     val feeds = c.flag("channels.$profile")
     val data = rememberApps(enabled || feeds, feeds)
-    return remember(profile, data, changes, details) {
+    val packId = c.tvPrefs.getString("iconPack.$profile", null)
+    val pack by produceState<PackIndex?>(null, profile, packId, data, enabled) {
+        value = null
+        if (enabled && packId != null) value = withContext(Dispatchers.IO) { c.packIndex(packId) }
+    }
+    return remember(profile, data, changes, details, pack) {
         val all = data.apps.filterNot { tile -> tile.keys().any { c.flag("hidden.$profile.$it") } }
         val fav = c.favourites(profile, all).mapNotNull { key -> all.find { it.id == key } }
         val rows = mutableListOf<TvFeed>()
-        if (enabled) rows += TvFeed("apps", "Apps", buildList {
-            add(TvTile("all","All apps","",Intent()))
-            if (c.hasGoogleTvDashboard()) add(TvTile(GOOGLE_HOME_TILE,"Google Home","",Intent()))
-            add(TvTile("settings","Android Settings","",Intent(Settings.ACTION_SETTINGS)))
-            addAll(fav.ifEmpty { all.take(8) })
-        })
+        if (enabled) {
+            val settingsPackage = c.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
+            val shortcuts = buildList {
+                add(TvTile("all","All apps","",Intent()))
+                if (c.hasGoogleTvDashboard()) add(TvTile(GOOGLE_HOME_TILE,"Google Home","",Intent()))
+                val pinned = fav.filterNot { it.pkg == settingsPackage }
+                addAll(pinned.ifEmpty { all.filterNot { it.pkg == settingsPackage }.take(8) })
+            }
+            val saved = c.tvPrefs.getString("shortcuts.$profile", null)?.split('|').orEmpty()
+            rows += TvFeed("apps", "Apps", orderedShortcuts(shortcuts, saved))
+        }
         if (feeds) rows += data.feeds.filter { c.flag("${it.key}.$profile") }
         val order = c.tvPrefs.getString("rowOrder.$profile",null)?.split('|').orEmpty()
         val placed = rows.sortedBy { order.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
             .map { c.tvPrefs.getInt("slot.$profile.${it.key}", 0) to it }.sortedBy { it.first }
         HomeApps(profile, placed, all, details, c.flag("circles.$profile"),
-            c.tvPrefs.getInt("corners.$profile", 9).coerceIn(0, 32))
+            c.tvPrefs.getInt("corners.$profile", 9).coerceIn(0, 32),
+            c.tvPrefs.all.mapNotNull { (key, value) ->
+                if (key.startsWith("art.$profile.") && value is String) key.removePrefix("art.$profile.") to value else null
+            }.toMap(), pack?.takeIf { it.pkg == packId },
+            c.tvPrefs.getInt("tileSize.$profile", 100).coerceIn(60, 125))
     }
 }
 
-@Composable internal fun AppRows(slot: Int, count: Int = Int.MAX_VALUE) {
+internal fun tileSize(base: DpSize, percent: Int, circle: Boolean): DpSize {
+    val scale = percent.coerceIn(60, 125) / 100f
+    val height = base.height * scale
+    return DpSize(if (circle) height else base.width * scale, height)
+}
+
+internal val defaultTileSize = DpSize(220.dp, 124.dp)
+
+@Composable internal fun AppRows(slot: Int, count: Int = Int.MAX_VALUE, base: DpSize = defaultTileSize) {
     val apps = LocalApps.current
     apps.rows.forEach { (position, feed) ->
-        if (position.coerceAtMost(count) == slot) key(feed.key) { TileRow(feed, apps) }
+        if (position.coerceAtMost(count) == slot) key(feed.key) { TileRow(feed, apps, base = base) }
     }
 }
 
 @Composable internal fun TileRow(feed: TvFeed, apps: HomeApps, onFocused: ((TvTile) -> Unit)? = null,
-    choose: ((TvTile) -> Boolean)? = null) {
+    base: DpSize = defaultTileSize, choose: ((TvTile) -> Boolean)? = null) {
     val c = LocalContext.current
     var selected by remember { mutableStateOf<TvTile?>(null) }
     var all by remember { mutableStateOf(false) }
     val openGoogleHome = rememberGoogleHomeAction()
     fun launch(tile: TvTile) {
         if (tile.id == GOOGLE_HOME_TILE) return openGoogleHome()
-        if (tile.id == "settings") return c.tvSettings(Settings.ACTION_SETTINGS)
         if (choose?.invoke(tile) == true) return
         if (tile.id == "all") all = true
         else if (!c.openTv(Intent(tile.target))) Toast.makeText(c, "Could not open ${tile.label}", Toast.LENGTH_SHORT).show()
     }
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Text(feed.title, color = NuvioTheme.colors.TextPrimary, modifier = Modifier.padding(start = 34.dp))
-        LazyRow(contentPadding = PaddingValues(horizontal = 34.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    val inset = if (onFocused != null) 52.dp else 34.dp
+    Column(Modifier.fillMaxWidth()) {
+        Text(feed.title, color = NuvioTheme.colors.TextPrimary, modifier = Modifier.padding(start = inset, bottom = 8.dp),
+            style = androidx.tv.material3.MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        LazyRow(contentPadding = PaddingValues(horizontal = inset, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
             items(feed.tiles, key = { it.id }) { tile ->
                 var focused by remember { mutableStateOf(false) }
-                val shortcut = tile.target.component != null || tile.pkg.isEmpty()
-                val circle = shortcut && apps.circles
-                val shape = if (circle) CircleShape else RoundedCornerShape(if (shortcut) apps.corners.dp else 9.dp)
-                val image by produceState<Pair<Any?, Boolean>?>(null, tile, circle) {
-                    value = if (tile.art != null) tile.art to false else withContext(Dispatchers.IO) {
-                        runCatching {
-                            val pm = c.packageManager
-                            val component = tile.target.component
-                            val banner = if (circle || component == null) null else
-                                pm.getActivityBanner(component) ?: pm.getApplicationBanner(tile.pkg)
-                            val icon = banner ?: component?.let { pm.getActivityIcon(it) }
-                                ?: tile.pkg.takeIf { it.isNotEmpty() }?.let { pm.getApplicationIcon(it) }
-                            icon to (banner != null)
-                        }.getOrNull()
-                    }
-                }
-                val scale by animateFloatAsState(if (focused) 1.06f else 1f, label = "Shortcut focus")
-                Column(Modifier.width(if (circle) 100.dp else 136.dp)
+                val circle = apps.circles && (tile.target.component != null || tile.pkg.isEmpty())
+                val size = tileSize(base, apps.sizePercent, circle)
+                Column(Modifier.width(if (circle) size.width.coerceAtLeast(92.dp) else size.width)
                     .onFocusChanged {
                         focused = it.isFocused
                         if (it.isFocused) onFocused?.invoke(tile)
                     }
-                    .combinedClickable(onClick = { launch(tile) }, onLongClick = { if (tile.pkg.isNotEmpty()) selected = tile }),
+                    .combinedClickable(onClick = { launch(tile) }, onLongClick = { if (feed.key == "apps" || tile.pkg.isNotEmpty()) selected = tile }),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    val outline = if (focused) Modifier.border(3.dp, NuvioTheme.colors.FocusRing, shape) else Modifier
-                    Box(Modifier.size(if (circle) 72.dp else 128.dp, 72.dp)
-                        .scale(scale).clip(shape).background(NuvioTheme.colors.BackgroundCard).then(outline),
-                        contentAlignment = Alignment.Center) {
-                        when (tile.id) {
-                            GOOGLE_HOME_TILE -> Icon(Icons.Filled.Home, null, Modifier.size(36.dp), tint = NuvioTheme.colors.TextPrimary)
-                            "settings" -> Icon(Icons.Filled.Settings, null, Modifier.size(36.dp), tint = NuvioTheme.colors.TextPrimary)
-                            "all" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                repeat(3) { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    repeat(3) { Box(Modifier.size(8.dp).background(NuvioTheme.colors.TextPrimary, RoundedCornerShape(2.dp))) }
-                                } }
-                            }
-                            else -> AsyncImage(image?.first, null,
-                                if (image?.second == true || !shortcut) Modifier.fillMaxSize() else Modifier.size(52.dp),
-                                contentScale = if (image?.second == true) ContentScale.Crop else ContentScale.Fit)
-                        }
-                    }
+                    ShortcutArtwork(tile, apps, focused, size)
                     Text(tile.label, Modifier.padding(top = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary)
                 }
             }
         }
     }
-    if (all) AlertDialog(onDismissRequest = { all = false }, title = { Text("All apps") },
-        text = { LazyColumn { items(apps.all, key = { it.id }) { tile ->
-            Row { TextButton({ launch(tile) }, Modifier.weight(1f)) { Text(tile.label) }
-                TextButton({ selected = tile }) { Text("Options") } }
-        } } }, confirmButton = { TextButton({ all = false }) { Text("Close") } })
+    if (all) AllAppsDialog(apps, ::launch, { selected = it }) { all = false }
     selected?.let { tile ->
-        val p = apps.profile
-        val fav = c.favourites(p, apps.all).toMutableList()
-        val index = fav.indexOf(tile.id)
-        fun save() { c.tvPrefs.edit().putString("fav.$p", fav.joinToString("|")).apply(); selected = null }
-        AlertDialog(onDismissRequest = { selected = null }, title = { Text(tile.label) }, text = { Column {
-            if (tile.target.component != null) {
-                TextButton({ if (index < 0) fav.add(tile.id) else fav.removeAt(index); save() }) {
-                    Text(if (index < 0) "Favourite" else "Remove favourite")
+        key(apps.profile, tile.id) {
+            ShortcutMenu(tile, feed, apps, fromAll = all) { selected = null }
+        }
+    }
+}
+
+@Composable internal fun ShortcutArtwork(tile: TvTile, apps: HomeApps, focused: Boolean,
+    size: DpSize = DpSize(128.dp, 72.dp)) {
+    val shortcut = tile.target.component != null || tile.pkg.isEmpty()
+    val circle = shortcut && apps.circles
+    val shape = if (circle) CircleShape else RoundedCornerShape(if (shortcut) apps.corners.dp else 9.dp)
+    val image = rememberArtwork(tile, apps, circle)
+    val height = size.height
+    val scale by animateFloatAsState(if (focused) 1.035f else 1f, label = "Shortcut focus")
+    val outline = if (focused) Modifier.border(3.dp, NuvioTheme.colors.FocusRing, shape) else Modifier
+    Box(Modifier.size(if (circle) height else size.width, height)
+        .scale(scale).clip(shape).background(NuvioTheme.colors.BackgroundCard).then(outline),
+        contentAlignment = Alignment.Center) {
+        TileImage(tile, image, height, circle)
+    }
+}
+
+@Composable private fun rememberArtwork(tile: TvTile, apps: HomeApps, circle: Boolean): Pair<Any?, Boolean>? {
+    val c = LocalContext.current
+    val shortcut = tile.target.component != null || tile.pkg.isEmpty()
+    val choice = apps.art[tile.id]
+    val image by produceState<Pair<Any?, Boolean>?>(null, tile, circle, choice, apps.pack) {
+        value = null
+        value = if (tile.art != null) tile.art to true else withContext(Dispatchers.IO) {
+            if (shortcut) c.customArtwork(tile, choice, apps.pack)?.let { return@withContext it to !circle }
+            runCatching {
+                val pm = c.packageManager
+                val component = tile.target.component
+                val banner = if (circle || component == null) null else
+                    pm.getActivityBanner(component) ?: pm.getApplicationBanner(tile.pkg)
+                val icon = banner ?: component?.let { pm.getActivityIcon(it) }
+                    ?: tile.pkg.takeIf { it.isNotEmpty() }?.let { pm.getApplicationIcon(it) }
+                icon to (banner != null)
+            }.getOrNull()
+        }
+    }
+    return image
+}
+
+@Composable private fun TileImage(tile: TvTile, image: Pair<Any?, Boolean>?, height: Dp, circle: Boolean) {
+    when (if (image?.first != null) null else tile.id) {
+        GOOGLE_HOME_TILE -> Icon(Icons.Filled.Home, null, Modifier.size(height * 0.5f), tint = NuvioTheme.colors.TextPrimary)
+        "all" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(3) { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(3) { Box(Modifier.size(height * 0.11f).background(NuvioTheme.colors.TextPrimary, RoundedCornerShape(2.dp))) }
+            } }
+        }
+        else -> AsyncImage(image?.first, null,
+            if (image?.second == true || circle) Modifier.fillMaxSize() else Modifier.size(height * 0.82f),
+            contentScale = if (image?.second == true || circle) ContentScale.Crop else ContentScale.Fit)
+    }
+}
+
+// Device content owns its backdrop. A cached film still must never appear behind an app.
+@Composable internal fun DeviceHero(feed: TvFeed, focused: State<TvTile?>, inset: Dp, modifier: Modifier) {
+    val tile = feed.tiles.firstOrNull { it.id == focused.value?.id } ?: feed.tiles.firstOrNull() ?: return
+    val apps = LocalApps.current
+    val bg = NuvioTheme.colors.Background
+    Box(modifier.background(bg)) {
+        key(tile.id) {
+            Box(Modifier.align(Alignment.TopEnd).fillMaxWidth(0.67f).fillMaxHeight(),
+                contentAlignment = Alignment.Center) {
+                if (tile.art != null) {
+                    AsyncImage(tile.art, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                } else {
+                    Box(Modifier.fillMaxSize().background(NuvioTheme.colors.BackgroundCard), contentAlignment = Alignment.Center) {
+                        TileImage(tile, rememberArtwork(tile, apps, false), 160.dp, false)
+                    }
                 }
-                if (index > 0) TextButton({ fav.add(index - 1, fav.removeAt(index)); save() }) { Text("Move left") }
-                if (index >= 0 && index < fav.lastIndex) TextButton({ fav.add(index + 1, fav.removeAt(index)); save() }) { Text("Move right") }
-                TextButton({ c.flagSet("hidden.$p.${tile.id}", true); fav.remove(tile.id); save() }) { Text("Hide") }
+                Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+                    0f to bg, 0.44f to Color.Transparent)).background(Brush.verticalGradient(
+                    0.72f to Color.Transparent, 1f to bg)))
             }
-            if (tile.imdb != null && tile.kind != null && apps.details != null) TextButton({
-                selected = null; apps.details.invoke(tile.imdb, tile.kind, "")
-            }) { Text("ReSeq Details · Sources, library and tracking") }
-            TextButton({ c.openTv(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${tile.pkg}"))) }) { Text("App info") }
-        } }, confirmButton = { TextButton({ selected = null }) { Text("Close") } })
+        }
+        Column(Modifier.padding(start = inset, top = 32.dp).fillMaxWidth(0.42f),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(tile.label, style = androidx.tv.material3.MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                color = NuvioTheme.colors.TextPrimary)
+            Text(feed.title, style = androidx.tv.material3.MaterialTheme.typography.bodyMedium,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, color = NuvioTheme.colors.TextSecondary)
+            val hint = when {
+                tile.id == "all" -> "Browse installed apps. Hold Select to move this shortcut or change its icon."
+                tile.id == GOOGLE_HOME_TILE -> GOOGLE_HOME_HINT
+                tile.imdb != null -> "Hold Select for ReSeq Details, sources and tracking."
+                tile.target.component != null -> "Hold Select to move this shortcut, change its icon or manage favourites."
+                else -> null
+            }
+            if (hint != null) Text(hint, style = androidx.tv.material3.MaterialTheme.typography.bodyMedium,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, color = NuvioTheme.colors.TextPrimary)
+        }
     }
 }

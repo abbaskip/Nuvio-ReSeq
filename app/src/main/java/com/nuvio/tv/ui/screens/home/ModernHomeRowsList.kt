@@ -389,7 +389,8 @@ internal fun ModernHomeRowsList(
                             onRowItemFocusedInternal(row.key, 0, false)
                         }
                     }.focusGroup()) {
-                        com.nuvio.tv.launcher.TileRow(feed, apps, onFocused = onShortcutFocused)
+                        com.nuvio.tv.launcher.TileRow(feed, apps, onFocused = onShortcutFocused,
+                            base = androidx.compose.ui.unit.DpSize(continueWatchingCardWidth, continueWatchingCardHeight))
                     }
                     LaunchedEffect(pendingRowFocusNonce.value, row.key) {
                         if (pendingRowFocusKey.value == row.key) {

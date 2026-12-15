@@ -74,7 +74,15 @@ fun CatalogOrderScreen(
     viewModel: CatalogOrderViewModel = hiltViewModel(),
     onBackPress: () -> Unit
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val base by viewModel.uiState.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val profiles = androidx.hilt.navigation.compose.hiltViewModel<com.nuvio.tv.ui.components.ConnectViewModel>().profiles
+    val profile by profiles.activeProfileId.collectAsState()
+    val apps = com.nuvio.tv.launcher.rememberHomeApps(profile)
+    val localRows = apps.rows.map { (slot, feed) -> DeviceRow(feed.key, feed.title, slot) }
+    val editor = remember(viewModel, profile) { DeviceOrderEditor(viewModel, profile) }
+    androidx.compose.runtime.DisposableEffect(editor) { onDispose { editor.cancel() } }
+    val uiState = editor.display(base, localRows)
     val pinToMoveNotice = stringResource(R.string.catalog_order_pin_to_move_toast)
     var pinnedNoticeMessage by remember { mutableStateOf<String?>(null) }
     var pinnedNoticeNonce by remember { mutableIntStateOf(0) }
@@ -148,10 +156,10 @@ fun CatalogOrderScreen(
                     key = { it.key },
                     canMove = { it.canMove && uiState.movingKey == null },
                     movingKey = uiState.movingKey,
-                    onStartMove = viewModel::enterMoveMode,
-                    onMoveBy = viewModel::moveDuringDrag,
-                    onConfirmMove = { viewModel.confirmMove() },
-                    onCancelMove = { viewModel.cancelMove() },
+                    onStartMove = { editor.start(uiState, it) },
+                    onMoveBy = editor::move,
+                    onConfirmMove = { editor.confirm(context) },
+                    onCancelMove = editor::cancel,
                     modifier = Modifier.fillMaxSize(),
                     scrollState = reorderScrollState,
                     contentPadding = PaddingValues(
@@ -170,7 +178,10 @@ fun CatalogOrderScreen(
                     useHeaderAwareBringIntoView = true,
                     scrollToTopOnEdgeItem = true,
                 ) { item, isMoving, onStartMove, onConfirmMove ->
-                    CatalogOrderCard(
+                    if (item.isAnchor) {
+                        Text(item.catalogName, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                            color = NuvioTheme.colors.TextSecondary, style = MaterialTheme.typography.titleMedium)
+                    } else CatalogOrderCard(
                         item = item,
                         isMoving = isMoving,
                         onStartMove = onStartMove,
@@ -395,7 +406,7 @@ private fun CatalogOrderCard(
                 val toggleLabel = stringResource(
                     if (item.isDisabled) R.string.catalog_order_enable else R.string.catalog_order_disable
                 )
-                Surface(
+                if (!item.isDeviceRow) Surface(
                     onClick = {
                         if (actionsEnabled && !isMoving) onToggleEnabled()
                     },

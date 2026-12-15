@@ -16,7 +16,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.*
 import com.nuvio.tv.ui.components.ConnectViewModel
 import com.nuvio.tv.ui.screens.settings.*
-import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
 
 @Composable internal fun SearchApps(query: String, details: (String,String,String) -> Unit, vm: ConnectViewModel = hiltViewModel()) {
     val p by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
@@ -59,18 +58,16 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
 
 @Composable internal fun EditTvRows() {
     var open by remember { mutableStateOf(false) }
-    SettingsActionRow("Apps & recommendations", "Set positions for this TV and profile", onClick = { open = true })
+    SettingsActionRow("Apps & recommendations", "Choose rows here, then move them in the list below.", onClick = { open = true })
     if (open) AlertDialog(onDismissRequest = { open = false }, text = { LauncherPanel(null, rowsOnly = true) },
         confirmButton = { TextButton({ open = false }) { Text("Done") } })
 }
 
 @Composable internal fun LauncherPanel(focus: FocusRequester?, rowsOnly: Boolean = false,
-    vm: ConnectViewModel = hiltViewModel(), order: CatalogOrderViewModel = hiltViewModel()) {
+    vm: ConnectViewModel = hiltViewModel()) {
     val c = LocalContext.current
     val p by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
-    val catalogs by order.uiState.collectAsStateWithLifecycle()
     var revision by remember { mutableIntStateOf(0) }
-    var placement by remember { mutableStateOf<TvFeed?>(null) }
     var preview by remember { mutableStateOf<TvFeed?>(null) }
     var showChannels by remember { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { showChannels = true; revision++ }
@@ -108,16 +105,14 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
                     if (enabled) HomeMode.disable(c) else HomeMode.enable(c,p)
                 }, if (p == 1) first else Modifier, enabled = p == 1)
             }
-            item("android_settings") {
-                SettingsActionRow("Android Settings", "Open all TV settings, including network, apps and devices.",
-                    modifier = if (p != 1) first else Modifier, onClick = { c.tvSettings(Settings.ACTION_SETTINGS) })
-            }
             if (dashboard) item("google_home") {
-                SettingsActionRow("Google Home", GOOGLE_HOME_HINT, onClick = openGoogleHome)
+                SettingsActionRow("Google Home", GOOGLE_HOME_HINT, onClick = openGoogleHome,
+                    modifier = if (p != 1) first else Modifier)
             }
             item("navigation_setup") {
                 SettingsActionRow("ReSeq TV navigation",
                     if (connected) "Connected · Manage Accessibility permissions" else "Set up Accessibility or fix a switch that turns off.",
+                    modifier = if (p != 1 && !dashboard) first else Modifier,
                     onClick = { if (connected) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) else setup = true })
             }
             if (enabled && p == 1) {
@@ -149,21 +144,21 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
             val visible = prefs[key] as? Boolean ?: (feed.key == "apps" && enabled)
             SettingsToggleRow(feed.title, if (feed.key == "apps") "App shortcuts and TV controls. Long press an app for options." else "Show on Home",
                 visible, { c.flagSet(key, !visible); if (feed.key != "apps") c.flagSet("channels.$p", true) })
-            if (visible) SettingsActionRow("Position · ${feed.title}", slotName(prefs["slot.$p.${feed.key}"] as? Int ?: 0), onClick = { placement = feed })
-            if (visible) {
-                val stack = apps.rows.filter { it.first == c.tvPrefs.getInt("slot.$p.${feed.key}",0) }.map { it.second.key }
-                val index = stack.indexOf(feed.key)
-                if (index > 0) SettingsActionRow("Move up · ${feed.title}", "Before the previous row in this position", onClick = {
-                    val keys = sources.map { it.key }.toMutableList()
-                    keys.remove(feed.key)
-                    keys.add(keys.indexOf(stack[index-1]),feed.key)
-                    c.tvPrefs.edit().putString("rowOrder.$p", keys.joinToString("|")).apply()
-                })
-            }
             if (feed.tiles.isNotEmpty()) SettingsActionRow("Preview", feed.tiles.first().label, onClick = { preview = feed })
+        }
+        if ((prefs["apps.$p"] as? Boolean ?: enabled) || prefs["channels.$p"] == true) {
+            item("tile-size") {
+                val size = prefs["tileSize.$p"] as? Int ?: 100
+                SettingsActionRow("App tile size", "Scale Apps and recommendations relative to Continue Watching.",
+                    value = if (size == 100) "Match Continue Watching" else "$size%", onClick = {
+                        val sizes = listOf(60, 75, 90, 100, 110, 125)
+                        c.tvPrefs.edit().putInt("tileSize.$p", sizes[(sizes.indexOf(size) + 1) % sizes.size]).apply()
+                    })
+            }
         }
         if (prefs["apps.$p"] as? Boolean ?: enabled) {
             val circles = prefs["circles.$p"] == true
+            item("icon-pack") { PackPreference(p, prefs["iconPack.$p"] as? String) }
             item("app-shape") {
                 SettingsActionRow("App icon shape", "Applies to shortcuts on this TV profile.",
                     value = if (circles) "Circles" else "Rectangles",
@@ -203,27 +198,7 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
     }
     preview?.let { feed -> AlertDialog(onDismissRequest = { preview = null }, text = { TileRow(feed, apps) },
         confirmButton = { TextButton({ preview = null }) { Text("Close") } }) }
-    placement?.let { feed ->
-        val names = catalogs.items.filterNot { it.isDisabled }.map { it.catalogName }
-        AlertDialog(onDismissRequest = { placement = null }, title = { Text(feed.title) }, text = {
-            LazyColumn {
-                items(listOf(-2,-1,0) + (1 until names.size) + Int.MAX_VALUE) { slot ->
-                    TextButton({
-                        c.tvPrefs.edit().putInt("slot.$p.${feed.key}",slot).apply()
-                        placement = null
-                    }) { Text(if (slot in 1 until names.size) "After ${names[slot - 1]}" else slotName(slot)) }
-                }
-            }
-        }, confirmButton = { TextButton({ placement = null }) { Text("Cancel") } })
-    }
-}
 
-private fun slotName(slot: Int) = when (slot) {
-    -2 -> "Above Live TV"
-    -1 -> "Above Continue Watching"
-    0 -> "Below Continue Watching"
-    Int.MAX_VALUE -> "At the bottom"
-    else -> "After catalogue $slot"
 }
 
 @Composable internal fun RecoveryActions() {

@@ -313,7 +313,7 @@ fun HomeScreen(
             }
         }
         if (!showStartupLoader) LiveTvHomeRow(above = true)
-        CompositionLocalProvider(LocalLiveTvHintHere provides true) {
+        if (uiState.homeLayout != HomeLayout.MODERN) CompositionLocalProvider(LocalLiveTvHintHere provides true) {
             LiveTvHomeHint(modifier = Modifier.padding(start = 36.dp, top = 8.dp))
         }
         Box(
@@ -474,6 +474,11 @@ fun HomeScreen(
                 }
             }
 
+            if (uiState.homeLayout == HomeLayout.MODERN && !showHomeLoader) {
+                CompositionLocalProvider(LocalLiveTvHintHere provides true) {
+                    LiveTvHomeHint(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 22.dp))
+                }
+            }
             if (showHomeLoader) {
                 Box(
                     modifier = Modifier.fillMaxSize(),

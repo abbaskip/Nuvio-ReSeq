@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
@@ -30,7 +29,6 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.*
-import coil3.compose.AsyncImage
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.poster.CustomPosterScreen
@@ -469,23 +467,8 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
                     val playOnTap = playable && !state.continueWatchingClickAction.opensDetails(entry)
                     Column(Modifier.width(142.dp).combinedClickable(onClick = { openVideo(video, if (playOnTap) VideoAction.Play else VideoAction.Details) },
                         onLongClick = { resumeMenu = video to entry })) {
-                        val thumbnail = when (entry) {
-                            is ContinueWatchingItem.InProgress -> entry.episodeThumbnail
-                            is ContinueWatchingItem.NextUp -> entry.info.thumbnail.takeUnless { state.blurUnwatchedEpisodes }
-                        }
-                        val customLandscape = when (entry) {
-                            is ContinueWatchingItem.InProgress -> entry.customLandscapePoster
-                            is ContinueWatchingItem.NextUp -> entry.customLandscapePoster
-                        }
-                        val fallback = when (entry) {
-                            is ContinueWatchingItem.InProgress -> entry.originalPoster
-                            is ContinueWatchingItem.NextUp -> entry.originalPoster
-                        }
-                        val artwork = thumbnail.takeIf { state.useEpisodeThumbnailsInCw } ?: customLandscape ?: video.poster
-                        Box(Modifier.fillMaxWidth().height(96.dp).clip(corners).background(colors.surfaceVariant),
-                            contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.PlayArrow, null, Modifier.size(28.dp), tint = colors.onSurfaceVariant)
-                            if (!artwork.isNullOrBlank()) AsyncImage(posterModel(artwork, fallback), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        Box(Modifier.fillMaxWidth().height(96.dp).clip(corners)) {
+                            ContinueArtwork(entry, state.useEpisodeThumbnailsInCw, state.blurUnwatchedEpisodes, connected, vm)
                             if (entry.shufflePlayback) Icon(Icons.Default.Shuffle, "Episode shuffle",
                                 Modifier.align(Alignment.TopEnd).padding(5.dp)
                                     .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .75f), mediaCorners).padding(4.dp).size(17.dp),

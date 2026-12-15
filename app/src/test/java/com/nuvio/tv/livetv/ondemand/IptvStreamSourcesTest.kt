@@ -38,6 +38,31 @@ class IptvStreamSourcesTest {
         assertEquals(listOf("iptv-playlist:p1", real.baseUrl), absent.map { it.baseUrl })
     }
 
+    @Test fun `app priority is shared by the manual picker and manager only`() = runBlocking {
+        val first = addon("one")
+        val last = addon("two")
+        val key = com.nuvio.tv.launcher.WatchHub.KEY
+        val order = listOf(first.baseUrl,key,"iptv-playlist:p1",last.baseUrl)
+        fun rows(include: Boolean) = IptvStreamSources.mixedSources(listOf(last,first),listOf(playlist("p1")),
+            order.map(::streamSourceKey),emptySet(),includeApps = include)
+        assertEquals(order,rows(true).map { it.baseUrl })
+        assertEquals(order - key,rows(false).map { it.baseUrl })
+        assertTrue(rows(true)[1].resources.isEmpty())
+        val names = rows(true).map { it.displayName }
+        assertEquals("Streaming apps",names[1])
+        val results = names.reversed().map { AddonStreams(it,null,emptyList()) }
+        assertEquals(names,prepareStreamEmission(results,names,emptySet(),emptyList(),null).groups.map { it.addonName })
+        val addons = mockk<AddonRepository>(relaxed = true)
+        val prefs = mockk<AddonPreferences>(relaxed = true)
+        val facade = IptvStreamSources(addons,prefs,mockk(relaxed = true))
+        facade.setOrder(rows(true))
+        facade.setEnabled(key,false)
+        coVerify { prefs.setStreamSourceOrder(order) }
+        coVerify { prefs.setPlaylistStreamEnabled(key,false) }
+        coVerify { addons.setAddonOrder(listOf(first.baseUrl,last.baseUrl)) }
+        coVerify(exactly = 0) { addons.setAddonEnabled(key,any()) }
+    }
+
     @Test fun `duplicate playlist names remain distinct sources`() {
         val sources = IptvStreamSources.mixedSources(emptyList(), listOf(playlist("p1", "Same"), playlist("p2", "Same")), emptyList(), emptySet())
         assertEquals(2, sources.map { it.displayName }.distinct().size)

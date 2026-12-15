@@ -1829,6 +1829,7 @@ private fun AddonCardContent(
         Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
         Text(
             text = when (addon.baseUrl) {
+                com.nuvio.tv.launcher.WatchHub.KEY -> "Built-in streaming app source"
                 com.nuvio.tv.core.usenet.BuiltInUsenetService.SOURCE_KEY -> "Direct Usenet source"
                 else -> if (com.nuvio.tv.livetv.ondemand.IptvStreamSources.isPlaylist(addon.baseUrl)) "IPTV playlist source" else addon.baseUrl
             },

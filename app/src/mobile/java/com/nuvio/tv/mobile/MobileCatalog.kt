@@ -628,6 +628,7 @@ internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewMo
             item { Action("Reorder Home rows") { ordering = true } }
             itemsIndexed(state.installedAddons, key = { _, addon -> addon.baseUrl }) { index, addon ->
                 Label(addon.name, strong = true)
+                if (addon.baseUrl == com.nuvio.tv.launcher.WatchHub.KEY) Label("Built-in source · Move to prioritise app offers", small = true)
                 if (addon.isTrackingAddon) {
                     val allowed = addon.hasTrackingConsent(grants)
                     Action(stringResource(R.string.addon_tracking_consent_title), selected = allowed) {

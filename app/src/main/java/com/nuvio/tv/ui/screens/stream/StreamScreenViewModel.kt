@@ -684,7 +684,7 @@ class StreamScreenViewModel @Inject constructor(
             val addonSources = if (isNativeServerRequest) {
                 kotlinx.coroutines.flow.flowOf(emptyList())
             } else {
-                iptvSources?.sources() ?: addonRepository.getInstalledAddons()
+                iptvSources?.priorityRows() ?: addonRepository.getInstalledAddons()
             }
             val installedAddons = addonSources.first().enabledAddons()
             val installedAddonOrder = installedAddons.map { it.displayName }
@@ -1402,6 +1402,9 @@ class StreamScreenViewModel @Inject constructor(
     }
 
     private fun com.nuvio.tv.domain.model.Addon.supportsStreamResourceForChip(type: String): Boolean {
+        if (baseUrl == com.nuvio.tv.launcher.WatchHub.KEY) {
+            return com.nuvio.tv.launcher.WatchHub.lookupId(type, videoId, season, episode) != null
+        }
         return resources.any { resource ->
             resource.name == "stream" &&
                 (resource.types.isEmpty() || resource.types.any { it.equals(type, ignoreCase = true) }) &&

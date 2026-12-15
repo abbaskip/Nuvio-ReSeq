@@ -97,7 +97,19 @@ class AddonPreferences @Inject constructor(
         store(profileId).edit { prefs ->
             prefs.remove(streamSourceOrderKey)
             prefs.remove(disabledPlaylistSourcesKey)
-            values["order"]?.let { prefs[streamSourceOrderKey] = it }
+            values["order"]?.let { order ->
+                prefs[streamSourceOrderKey] = order
+                // The mixed order supplies the positions of built-ins. Within each group
+                // the add-on list supplies the order, so restore matching local entries too.
+                // Neither install a missing URL nor remove or reposition a device-only one.
+                val array = org.json.JSONArray(order)
+                val rank = (0 until array.length()).associate { array.getString(it) to it }
+                val current = getCurrentList(prefs)
+                val matched = current.filter { streamSourceKey(it) in rank }
+                    .sortedBy { rank.getValue(streamSourceKey(it)) }.iterator()
+                val restored = current.map { if (streamSourceKey(it) in rank) matched.next() else it }
+                if (restored != current) prefs[orderedUrlsKey] = gson.toJson(restored)
+            }
             values["disabled"]?.let { raw ->
                 val list = org.json.JSONArray(raw)
                 prefs[disabledPlaylistSourcesKey] = (0 until list.length()).map { list.getString(it) }.toSet()

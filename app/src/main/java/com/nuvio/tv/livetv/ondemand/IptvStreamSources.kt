@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
 import com.nuvio.tv.core.streams.streamSourceKey
+import com.nuvio.tv.launcher.WatchHub
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
@@ -27,7 +28,13 @@ class IptvStreamSources @Inject constructor(
     private val catalogs: OnDemandRepository? = null,
     private val usenet: UsenetSourceSettings? = null
 ) {
-    fun sources(): Flow<List<Addon>> {
+    fun sources(): Flow<List<Addon>> = buildSources(includeApps = false)
+
+    // The manager and the picker share this order. The native row is display only and
+    // never enters manifest fetching, repository searches or installed add-on sync.
+    fun priorityRows(): Flow<List<Addon>> = buildSources(includeApps = true)
+
+    private fun buildSources(includeApps: Boolean): Flow<List<Addon>> {
         val settingsAndCatalogue = combine(live.settings, catalogs?.version ?: flowOf(0)) { settings, _ -> settings }
         val usenetSnapshots = usenet?.snapshots ?: flowOf(0 to Result.success(UsenetSourceConfiguration()))
         return combine(addons.getInstalledAddons(), live.playlists, settingsAndCatalogue,
@@ -42,7 +49,7 @@ class IptvStreamSources @Inject constructor(
                     resources = listOf(AddonResource("stream", listOf("movie", "series", "tv", "show", "anime"), null)),
                     enabled = config.ready)
             }
-            mixedSources(installed, unique, saved.first, saved.second, settings.onDemandStreamsPosition, direct)
+            mixedSources(installed, unique, saved.first, saved.second, settings.onDemandStreamsPosition, direct, includeApps)
         }.flowOn(Dispatchers.IO)
     }
 
@@ -67,7 +74,7 @@ class IptvStreamSources @Inject constructor(
     suspend fun setEnabled(key: String, enabled: Boolean) {
         when {
             key == BuiltInUsenetService.SOURCE_KEY -> usenet?.setEnabled(enabled)
-            isPlaylist(key) -> preferences.setPlaylistStreamEnabled(key, enabled)
+            isPlaylist(key) || key == WatchHub.KEY -> preferences.setPlaylistStreamEnabled(key, enabled)
             else -> addons.setAddonEnabled(key, enabled)
         }
     }
@@ -75,7 +82,7 @@ class IptvStreamSources @Inject constructor(
     companion object {
         const val PREFIX = "iptv-playlist:"
         fun isPlaylist(key: String) = key.startsWith(PREFIX)
-        fun isVirtual(key: String) = isPlaylist(key) || key == BuiltInUsenetService.SOURCE_KEY
+        fun isVirtual(key: String) = isPlaylist(key) || key == WatchHub.KEY || key == BuiltInUsenetService.SOURCE_KEY
 
         internal fun uniqueM3uProviders(playlists: List<PlaylistSource>, saved: List<String>, disabled: Set<String>,
             provider: (PlaylistSource) -> String?): List<PlaylistSource> {
@@ -93,7 +100,8 @@ class IptvStreamSources @Inject constructor(
         }
 
         internal fun mixedSources(installed: List<Addon>, playlists: List<PlaylistSource>,
-            saved: List<String>, disabled: Set<String>, legacyPosition: String = "LAST", direct: Addon? = null): List<Addon> {
+            saved: List<String>, disabled: Set<String>, legacyPosition: String = "LAST", direct: Addon? = null,
+            includeApps: Boolean = false): List<Addon> {
             val occupied = installed.map { it.displayName }.toMutableSet()
             val counts = playlists.groupingBy { it.name }.eachCount()
             val virtual = playlists.map { playlist ->
@@ -105,14 +113,21 @@ class IptvStreamSources @Inject constructor(
                     logo = null, baseUrl = key, catalogs = emptyList(), types = listOf(ContentType.MOVIE, ContentType.SERIES),
                     resources = listOf(AddonResource("stream", listOf("movie", "series", "tv"), null)), enabled = key !in disabled)
             }
-            val all = installed + virtual + listOfNotNull(direct)
+            val apps = if (includeApps && !WatchHub.configured(installed)) Addon(
+                id = WatchHub.KEY, name = WatchHub.GROUP, version = "Built-in", logo = null,
+                description = "Move to prioritise app offers in Sources. Select an offer to open its app.",
+                baseUrl = WatchHub.KEY, catalogs = emptyList(), types = emptyList(), resources = emptyList(),
+                enabled = WatchHub.KEY !in disabled
+            ) else null
+            val builtIns = listOfNotNull(direct, apps)
+            val all = installed + virtual + builtIns
             if (saved.isEmpty()) {
                 val newKeys = playlists.filter(PlaylistSource::isM3u).mapTo(HashSet()) { PREFIX + it.id }
                 val (newSources, original) = virtual.partition { it.baseUrl in newKeys }
                 return when (legacyPosition) {
-                    "FIRST" -> original + installed + newSources + listOfNotNull(direct)
-                    "AFTER_FIRST" -> installed.take(1) + original + installed.drop(1) + newSources + listOfNotNull(direct)
-                    else -> installed + original + newSources + listOfNotNull(direct)
+                    "FIRST" -> original + installed + newSources + builtIns
+                    "AFTER_FIRST" -> installed.take(1) + original + installed.drop(1) + newSources + builtIns
+                    else -> installed + original + newSources + builtIns
                 }
             }
             val byKey = all.associateBy { streamSourceKey(it.baseUrl) }

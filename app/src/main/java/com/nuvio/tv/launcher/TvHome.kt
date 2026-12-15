@@ -157,9 +157,20 @@ class TvKeys : AccessibilityService() {
         if (HomeMode.current(this) == launcher.packageName) redirect() else configureOverride()
     }
     override fun onInterrupt() = Unit
+    internal fun openDashboard(): Boolean {
+        if (active !== this || !hasGoogleTvDashboard()) return false
+        return openTvDashboard { action -> runCatching { performGlobalAction(action) }.getOrDefault(false) }
+    }
+    private var dashboardOpened = false
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode != KeyEvent.KEYCODE_HOME || !flag("home") || !flag("override")) return false
-        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) redirect()
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (event.repeatCount == 0) dashboardOpened = false
+            if (event.isLongPress && !dashboardOpened) dashboardOpened = openDashboard()
+        } else if (event.action == KeyEvent.ACTION_UP) {
+            if (!dashboardOpened && !event.isCanceled) redirect()
+            dashboardOpened = false
+        }
         return true
     }
     internal fun navigate(key: TvKey): Boolean {

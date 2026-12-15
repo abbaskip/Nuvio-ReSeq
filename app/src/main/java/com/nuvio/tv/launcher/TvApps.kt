@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -159,8 +160,12 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         val all = data.apps.filterNot { c.flag("hidden.$profile.${it.id}") }
         val fav = c.favourites(profile).distinct().mapNotNull { key -> all.find { it.id == key } }
         val rows = mutableListOf<TvFeed>()
-        if (enabled) rows += TvFeed("apps", "Apps", listOf(TvTile("all","All apps","",Intent())) +
-            fav.ifEmpty { all.take(8) } + TvTile("settings","Android Settings","",Intent(Settings.ACTION_SETTINGS)))
+        if (enabled) rows += TvFeed("apps", "Apps", buildList {
+            add(TvTile("all","All apps","",Intent()))
+            if (c.hasGoogleTvDashboard()) add(TvTile(GOOGLE_HOME_TILE,"Google Home","",Intent()))
+            add(TvTile("settings","Android Settings","",Intent(Settings.ACTION_SETTINGS)))
+            addAll(fav.ifEmpty { all.take(8) })
+        })
         if (feeds) rows += data.feeds.filter { c.flag("${it.key}.$profile") }
         val order = c.tvPrefs.getString("rowOrder.$profile",null)?.split('|').orEmpty()
         val placed = rows.sortedBy { order.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
@@ -182,7 +187,10 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     val c = LocalContext.current
     var selected by remember { mutableStateOf<TvTile?>(null) }
     var all by remember { mutableStateOf(false) }
+    val openGoogleHome = rememberGoogleHomeAction()
     fun launch(tile: TvTile) {
+        if (tile.id == GOOGLE_HOME_TILE) return openGoogleHome()
+        if (tile.id == "settings") return c.tvSettings(Settings.ACTION_SETTINGS)
         if (choose?.invoke(tile) == true) return
         if (tile.id == "all") all = true
         else if (!c.openTv(Intent(tile.target))) Toast.makeText(c, "Could not open ${tile.label}", Toast.LENGTH_SHORT).show()
@@ -221,6 +229,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
                         .scale(scale).clip(shape).background(NuvioTheme.colors.BackgroundCard).then(outline),
                         contentAlignment = Alignment.Center) {
                         when (tile.id) {
+                            GOOGLE_HOME_TILE -> Icon(Icons.Filled.Home, null, Modifier.size(36.dp), tint = NuvioTheme.colors.TextPrimary)
                             "settings" -> Icon(Icons.Filled.Settings, null, Modifier.size(36.dp), tint = NuvioTheme.colors.TextPrimary)
                             "all" -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 repeat(3) { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

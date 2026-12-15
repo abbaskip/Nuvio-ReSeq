@@ -96,13 +96,29 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
     val first = if (focus != null) Modifier.focusRequester(focus) else Modifier
     val prefs = remember(revision) { c.tvPrefs.all }
     val enabled = prefs["home"] == true
+    val dashboard = remember(revision) { c.hasGoogleTvDashboard() }
+    val openGoogleHome = rememberGoogleHomeAction()
+    var setup by remember { mutableStateOf(false) }
+    if (setup) NavigationSetup { setup = false }
     val prior = c.tvPrefs.getString("prior", null) ?: "another installed Home app"
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(12.dp)) {
         if (!rowsOnly) {
             item {
                 SettingsToggleRow("Use ReSeq as TV launcher", state, enabled, {
                     if (enabled) HomeMode.disable(c) else HomeMode.enable(c,p)
-                }, first, enabled = p == 1)
+                }, if (p == 1) first else Modifier, enabled = p == 1)
+            }
+            item("android_settings") {
+                SettingsActionRow("Android Settings", "Open all TV settings, including network, apps and devices.",
+                    modifier = if (p != 1) first else Modifier, onClick = { c.tvSettings(Settings.ACTION_SETTINGS) })
+            }
+            if (dashboard) item("google_home") {
+                SettingsActionRow("Google Home", GOOGLE_HOME_HINT, onClick = openGoogleHome)
+            }
+            item("navigation_setup") {
+                SettingsActionRow("ReSeq TV navigation",
+                    if (connected) "Connected · Manage Accessibility permissions" else "Set up Accessibility or fix a switch that turns off.",
+                    onClick = { if (connected) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) else setup = true })
             }
             if (enabled && p == 1) {
                 item { SettingsActionRow("Choose default Home", "Android may restrict launcher changes.", onClick = { c.tvSettings(Settings.ACTION_HOME_SETTINGS) }) }
@@ -112,18 +128,17 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
                     prefs["override"] == true, {
                         val on = !c.flag("override")
                         c.flagSet("override", on)
-                        if (on && TvKeys.active == null) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        if (on && TvKeys.active == null) setup = true
                     }) }
                 item { SettingsToggleRow("Open ReSeq on startup", if (state == "Default Home") "Android starts its default Home automatically." else "Cold boot fallback where Android permits it.",
                     prefs["boot"] != false, { c.flagSet("boot", !c.flag("boot",true)) }) }
                 item { SettingsToggleRow("Return to ReSeq on wake", "Requires ReSeq TV navigation. Skips active audio playback.",
-                    prefs["wake"] == true, { c.flagSet("wake", !c.flag("wake")); if (c.flag("wake") && TvKeys.active == null) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) }
+                    prefs["wake"] == true, { c.flagSet("wake", !c.flag("wake")); if (c.flag("wake") && TvKeys.active == null) setup = true }) }
                 item { SettingsActionRow("Test Home button", "Open Android Home. Press the remote Home key to test interception.", onClick = { c.openTv(HomeMode.intent()) }) }
             }
             if (p == 1 && (enabled || prefs["restore"] == true)) item {
                 SettingsActionRow("Restore previous launcher", "Choose $prior before ReSeq removes its Home entry.", onClick = { HomeMode.disable(c) })
             }
-            item { SettingsActionRow("Android Settings", null, onClick = { c.tvSettings(Settings.ACTION_SETTINGS) }) }
         }
         val ordered = (prefs["rowOrder.$p"] as? String)?.split('|').orEmpty()
         val sources = (listOf(TvFeed("apps","Apps",emptyList())) + data.feeds).sortedBy {
@@ -132,7 +147,7 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
         items(sources, key = { it.key }) { feed ->
             val key = "${feed.key}.$p"
             val visible = prefs[key] as? Boolean ?: (feed.key == "apps" && enabled)
-            SettingsToggleRow(feed.title, if (feed.key == "apps") "All apps, favourites and Android Settings. Long press a tile for options." else "Show on Home",
+            SettingsToggleRow(feed.title, if (feed.key == "apps") "App shortcuts and TV controls. Long press an app for options." else "Show on Home",
                 visible, { c.flagSet(key, !visible); if (feed.key != "apps") c.flagSet("channels.$p", true) })
             if (visible) SettingsActionRow("Position · ${feed.title}", slotName(prefs["slot.$p.${feed.key}"] as? Int ?: 0), onClick = { placement = feed })
             if (visible) {

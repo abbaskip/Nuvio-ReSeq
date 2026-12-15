@@ -152,7 +152,7 @@ fun AboutSettingsContent(
                             )
 
                             Text(
-                                text = if (BuildConfig.VERSION_NAME == "2.0.0-beta.1") "ReSeq 2.0 Beta 1" else stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+                                text = if (BuildConfig.VERSION_NAME == "2.0.0-beta.1.1") "ReSeq 2.0 Beta 1.1" else stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = NuvioTheme.colors.TextSecondary,
                                 textAlign = TextAlign.Center

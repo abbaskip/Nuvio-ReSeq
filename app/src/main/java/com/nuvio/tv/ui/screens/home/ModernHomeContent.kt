@@ -771,6 +771,7 @@ fun ModernHomeContent(
                         if (feed != null && tile != null) {
                             val description = when {
                                 tile.id == "all" -> "Browse installed apps. Hold Select on a shortcut to manage your favourites."
+                                tile.id == com.nuvio.tv.launcher.GOOGLE_HOME_TILE -> com.nuvio.tv.launcher.GOOGLE_HOME_HINT
                                 tile.id == "settings" -> "Open the system settings for this TV."
                                 tile.imdb != null -> "Hold Select for ReSeq Details, other sources and tracking."
                                 tile.target.component != null -> "Hold Select to manage favourites, hide this shortcut or view app info."

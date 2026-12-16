@@ -3732,4 +3732,7 @@
     <string name="player_play_without_audio">Odtwórz bez dźwięku</string>
     <string name="player_audio_unavailable_hint">Brakuje klucza DRM potrzebnego do odszyfrowania ścieżki dźwiękowej. Możesz obejrzeć film bez dźwięku.</string>
     <string name="stream_info_dolby_vision">Dolby Vision</string>
+    <string name="autosync_status_partial">Częściowo zsynchronizowano</string>
+    <string name="home_checking_episode">Sprawdzanie odcinka…</string>
+    <string name="playback_queue_title">Kolejka odtwarzania</string>
 </resources>

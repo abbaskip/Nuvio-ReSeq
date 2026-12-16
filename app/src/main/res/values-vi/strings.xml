@@ -3647,4 +3647,6 @@
     <string name="subtitle_sync_stat_user_delay">Độ trễ của bạn</string>
     <string name="subtitle_sync_use_embedded">Đồng bộ theo phụ đề nhúng</string>
     <string name="subtitle_sync_use_embedded_desc">Quay lại mốc thời gian đã khớp với phụ đề trong video</string>
+    <string name="home_checking_episode">Đang kiểm tra tập…</string>
+    <string name="playback_queue_title">Hàng đợi phát</string>
 </resources>

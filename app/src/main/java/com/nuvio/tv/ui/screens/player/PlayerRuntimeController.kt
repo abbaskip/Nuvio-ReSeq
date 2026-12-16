@@ -504,8 +504,10 @@ class PlayerRuntimeController(
     internal var activeSidecarGeneration: Long = 0L // AutoSync hook
     internal var activeSidecarSubtitleKey: String? = null
     /** Original un-retimed cues for the active sidecar URL so repeated upgrades never double-retime. */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     internal var sidecarOriginalTimedCues: List<androidx.media3.extractor.text.CuesWithTiming> = emptyList() // AutoSync hook
     internal var sidecarOriginalSubtitleKey: String? = null // AutoSync hook
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     internal var sidecarTimedCues: List<androidx.media3.extractor.text.CuesWithTiming> = emptyList()
         set(value) {
             field = value

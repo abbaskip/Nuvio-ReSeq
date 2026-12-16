@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 private const val TAG = "NuvioAutoSyncSidecar"
 private const val DIRECT_INDEX_TOLERANCE_MS = 50L
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal data class PreparedAutoSyncSidecar(
     val url: String,
     val originalCues: List<CuesWithTiming>,
@@ -26,6 +27,7 @@ internal data class PreparedAutoSyncSidecar(
  * Prepares retimed sidecar cues off the main thread from the original subtitle payload
  * (never from already-retimed [PlayerRuntimeController.sidecarTimedCues]).
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal suspend fun prepareAutoSyncSidecar(
     sidecar: PlayerRuntimeController,
     url: String,

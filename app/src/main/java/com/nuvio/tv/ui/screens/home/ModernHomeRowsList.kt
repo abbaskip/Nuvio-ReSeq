@@ -377,7 +377,7 @@ internal fun ModernHomeRowsList(
                 if (row.key.startsWith("device:")) {
                     val feed = apps.rows.firstOrNull { it.second.key == row.key.removePrefix("device:") }?.second
                         ?: return@itemsIndexed
-                    val requester = rowFocusRequesters.getOrPut(row.key) { FocusRequester() }
+                    val requester = remember(row.key, rowFocusRequesters) { rowFocusRequesters.getOrPut(row.key) { FocusRequester() } }
                     androidx.compose.foundation.layout.Box(Modifier.focusRequester(requester).onFocusChanged {
                         if (it.hasFocus) {
                             onActiveRowKeyChange(row.key)

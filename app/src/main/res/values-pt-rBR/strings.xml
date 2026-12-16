@@ -3578,4 +3578,6 @@
     <string name="player_play_without_audio">Reproduzir sem áudio</string>
     <string name="player_audio_unavailable_hint">A chave DRM necessária para descriptografar a faixa de áudio está ausente. Você pode assistir ao vídeo sem som.</string>
     <string name="stream_info_dolby_vision">Dolby Vision</string>
+    <string name="home_checking_episode">Verificando o episódio…</string>
+    <string name="playback_queue_title">Fila de reprodução</string>
 </resources>

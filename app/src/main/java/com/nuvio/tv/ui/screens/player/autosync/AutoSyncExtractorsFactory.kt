@@ -131,6 +131,7 @@ private class ObservingTextTrackOutput(
         }
     }
 
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun observe(timeUs: Long, size: Int, offset: Int) {
         if (timeUs == C.TIME_UNSET || size <= 0) return
         val sampleStart = end - offset - size

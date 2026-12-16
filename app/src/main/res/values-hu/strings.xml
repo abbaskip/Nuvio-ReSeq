@@ -3580,4 +3580,6 @@
     <string name="subtitle_sync_stat_user_delay">Saját késleltetés</string>
     <string name="subtitle_sync_use_embedded">Szinkronizálás a beágyazott feliratokhoz</string>
     <string name="subtitle_sync_use_embedded_desc">Visszatérés a videóban lévő feliratokhoz illesztett időzítéshez</string>
+    <string name="home_checking_episode">Epizód ellenőrzése…</string>
+    <string name="playback_queue_title">Lejátszási sor</string>
 </resources>

@@ -3647,4 +3647,6 @@
     <string name="subtitle_sync_stat_user_delay">Votre délai</string>
     <string name="subtitle_sync_use_embedded">Synchroniser avec les sous-titres intégrés</string>
     <string name="subtitle_sync_use_embedded_desc">Revenir au minutage aligné sur les sous-titres intégrés à la vidéo.</string>
+    <string name="home_checking_episode">Vérification de l’épisode…</string>
+    <string name="playback_queue_title">File de lecture</string>
 </resources>

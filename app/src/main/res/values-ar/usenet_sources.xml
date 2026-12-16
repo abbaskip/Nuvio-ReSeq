@@ -198,6 +198,7 @@
         <item quantity="other">%d عملية سحب متبقية</item>
     </plurals>
     <plurals name="usenet_indexers_count">
+        <item quantity="zero">لا مفهرسين</item>
         <item quantity="one">مفهرس واحد</item>
         <item quantity="two">مفهرسان</item>
         <item quantity="few">%d مفهرسين</item>
@@ -205,6 +206,7 @@
         <item quantity="other">%d مفهرس</item>
     </plurals>
     <plurals name="usenet_providers_count">
+        <item quantity="zero">لا مزوّدين</item>
         <item quantity="one">مزوّد واحد</item>
         <item quantity="two">مزوّدان</item>
         <item quantity="few">%d مزوّدين</item>
@@ -212,6 +214,7 @@
         <item quantity="other">%d مزوّد</item>
     </plurals>
     <plurals name="usenet_stats_releases_average">
+        <item quantity="zero">%1$d%% · لا إصدارات في المتوسط</item>
         <item quantity="one">%1$d%% · إصدار واحد في المتوسط</item>
         <item quantity="two">%1$d%% · إصداران في المتوسط</item>
         <item quantity="few">%1$d%% · %2$d إصدارات في المتوسط</item>

@@ -195,6 +195,7 @@ private fun SubtitleSyncStats(
     positionMs: Long,
     userDelayMs: Int
 ) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val rows = buildList {
         via?.let {
             add(
@@ -208,11 +209,11 @@ private fun SubtitleSyncStats(
             add(
                 stringResource(
                     if (info.applied) R.string.subtitle_sync_stat_offset else R.string.subtitle_sync_stat_offset_kept
-                ) to formatSyncOffset(offsetMs)
+                ) to formatSyncOffset(offsetMs, locale)
             )
             val speedPercent = (info.scaleAt(positionMs) - 1.0) * 100.0
             if (abs(speedPercent) >= 0.05) {
-                add(stringResource(R.string.subtitle_sync_stat_speed) to String.format(Locale.getDefault(), "%+.2f%%", speedPercent))
+                add(stringResource(R.string.subtitle_sync_stat_speed) to String.format(locale, "%+.2f%%", speedPercent))
             }
             if (info.segments.size > 1) {
                 add(stringResource(R.string.subtitle_sync_stat_segments) to info.segments.size.toString())
@@ -222,7 +223,7 @@ private fun SubtitleSyncStats(
             }
         }
         if (userDelayMs != 0) {
-            add(stringResource(R.string.subtitle_sync_stat_user_delay) to formatSyncOffset(userDelayMs.toLong()))
+            add(stringResource(R.string.subtitle_sync_stat_user_delay) to formatSyncOffset(userDelayMs.toLong(), locale))
         }
     }
     if (rows.isEmpty()) return
@@ -255,9 +256,9 @@ private fun SubtitleSyncStats(
     }
 }
 
-private fun formatSyncOffset(offsetMs: Long): String =
+private fun formatSyncOffset(offsetMs: Long, locale: Locale): String =
     if (abs(offsetMs) < 1_000L) {
-        String.format(Locale.getDefault(), "%+d ms", offsetMs)
+        String.format(locale, "%+d ms", offsetMs)
     } else {
-        String.format(Locale.getDefault(), "%+.2f s", offsetMs / 1_000.0)
+        String.format(locale, "%+.2f s", offsetMs / 1_000.0)
     }

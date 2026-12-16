@@ -3584,4 +3584,7 @@
     <string name="subtitle_sync_stat_user_delay">Je vertraging</string>
     <string name="subtitle_sync_use_embedded">Synchroniseren met ingesloten ondertitels</string>
     <string name="subtitle_sync_use_embedded_desc">Ga terug naar de timing die is afgestemd op de ondertitels in de video</string>
+    <string name="autosync_status_partial">Gedeeltelijk gesynchroniseerd</string>
+    <string name="home_checking_episode">Aflevering controleren…</string>
+    <string name="playback_queue_title">Afspeelwachtrij</string>
 </resources>

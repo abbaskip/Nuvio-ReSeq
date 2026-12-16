@@ -97,7 +97,8 @@ class ExternalPanelModel @Inject constructor(val profiles: ProfileManager, val r
     val prompt = pending ?: return
     if (!vm.tracking.canReview(prompt)) return
     val request = prompt.intended
-    if (request.profile != vm.profiles.activeProfileId.value || !LocalContext.current.flag("track.${request.profile}.${request.pkg}")) return
+    val activeProfile by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
+    if (request.profile != activeProfile || !LocalContext.current.flag("track.${request.profile}.${request.pkg}")) return
     var row by remember(request) { mutableStateOf(request.row) }
     var expanded by remember(request) { mutableStateOf(picker) }
     if (!expanded) TextButton({ expanded = true }) { Text("Confirm viewing · ${row.name}") }

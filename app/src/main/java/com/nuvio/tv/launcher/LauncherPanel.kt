@@ -226,9 +226,10 @@ import com.nuvio.tv.ui.screens.settings.*
             }
             item("offer-filters") { OfferFilterSettings(streaming) }
             item {
-                val region = prefs["region.$p"] as? String ?: java.util.Locale.getDefault().country
+                val deviceRegion = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].country
+                val region = prefs["region.$p"] as? String ?: deviceRegion
                 SettingsActionRow("Streaming region", "Use Australia or device region for add-on country restrictions.", value = region, onClick = {
-                    c.tvPrefs.edit().putString("region.$p", if (region == "AU") java.util.Locale.getDefault().country else "AU").apply()
+                    c.tvPrefs.edit().putString("region.$p", if (region == "AU") deviceRegion else "AU").apply()
                 })
             }
             if (prefs["subscribedOnly.$p"] != true) items(VideoApp.entries.toList()) { app ->

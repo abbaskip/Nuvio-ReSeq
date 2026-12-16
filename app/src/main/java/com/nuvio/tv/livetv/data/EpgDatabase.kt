@@ -562,11 +562,14 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     // time slots, but never transfer it across guide commits or cache a partial read.
     private fun dictionaryFor(revision: String, cancellation: android.os.CancellationSignal?): GuideWordList? {
         searchDictionary?.takeIf { it.first == revision }?.let { return it.second }
+        val started = android.os.SystemClock.elapsedRealtime()
         val words = readableDatabase.rawQuery("SELECT term FROM search_words", null, cancellation).use { cursor ->
             GuideWordList.pack { if (cursor.moveToNext()) cursor.getString(0) else null }
         }
         cancellation?.throwIfCanceled()
         if (contentRevision() != revision) throw kotlinx.coroutines.CancellationException("Guide changed during team search")
+        android.util.Log.d("Sports", "Guide team dictionary: packed=${words != null} in " +
+            "${android.os.SystemClock.elapsedRealtime() - started} ms")
         searchDictionary = revision to words
         return words
     }
@@ -598,7 +601,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             // Broad live discovery would otherwise probe every day of the guide for
             // every phrase. Narrow searches and compatibility batches use the main index.
             if (live && queries.size > 1) {
-                CurrentGuideSearch.ids(readableDatabase, fromMs, toMs, minStopMs, queries)?.let { page ->
+                val started = android.os.SystemClock.elapsedRealtime()
+                val ids = CurrentGuideSearch.ids(readableDatabase, fromMs, toMs, minStopMs, queries)
+                android.util.Log.d("Sports", "Guide time window: ${ids?.size ?: "full index"} in " +
+                    "${android.os.SystemClock.elapsedRealtime() - started} ms")
+                ids?.let { page ->
                     checkRevision()
                     for (batch in page.chunked(300)) expandSportsChannels(batch, visit, ::checkRevision)
                     return

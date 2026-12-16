@@ -763,15 +763,15 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         shiftMs: Long, now: Long, checkpoint: () -> Unit): List<Pair<String, EpgProgram>> {
         val words = fixtures.flatMap { termsFor(it).sqlWords }.filter { it.length >= 3 }.distinct()
         if (words.isEmpty()) return emptyList()
+        val textSearch = FixtureTextSearch(words)
         val at = now - shiftMs
         val bySchedule = java.util.IdentityHashMap<List<EpgProgram>, List<EpgProgram>>()
         val hits = ArrayList<Pair<String, EpgProgram>>()
         for ((index, entry) in windows.entries.withIndex()) {
             if (index % 256 == 0) checkpoint()
             val candidates = bySchedule.getOrPut(entry.value) {
-                entry.value.filter { p -> p.startMs <= at && p.stopMs > at && words.any { word ->
-                    p.title.contains(word, ignoreCase = true) || p.description?.contains(word, ignoreCase = true) == true
-                } }.map { if (shiftMs == 0L) it else it.copy(startMs = it.startMs + shiftMs, stopMs = it.stopMs + shiftMs) }
+                entry.value.filter { p -> p.startMs <= at && p.stopMs > at && textSearch.matches(p) }
+                    .map { if (shiftMs == 0L) it else it.copy(startMs = it.startMs + shiftMs, stopMs = it.stopMs + shiftMs) }
             }
             for (p in candidates) hits += entry.key to p
         }
@@ -817,9 +817,10 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             batch.clear()
             if(added.isNotEmpty()) onFixturePrograms?.invoke(added)
         }
+        val textSearch = FixtureTextSearch(words)
         val airings = guideEvents(now, now+1,leagues,followedWords,channels,shiftMs,now,
             currentOnly=true,currentProgramme={ channel,p ->
-                if(words.any { p.title.contains(it,ignoreCase=true) || p.description?.contains(it,ignoreCase=true)==true }) {
+                if (textSearch.matches(p)) {
                     batch += channel to if(shiftMs==0L) p else p.copy(startMs=p.startMs+shiftMs,stopMs=p.stopMs+shiftMs)
                     if(first || batch.size>=limits.queryBatch) { first=false; flush() }
                 }

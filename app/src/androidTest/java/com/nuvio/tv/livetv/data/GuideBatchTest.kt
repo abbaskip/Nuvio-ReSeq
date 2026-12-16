@@ -9,6 +9,25 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GuideBatchTest {
+    @Test fun sharedAiringsKeepEveryChannelWhenSearchingForLiveTeams() {
+        val terms = List(48) { "team ${it + 100}" }
+        val airings = List(600) { i ->
+            EpgProgram(10, 20, "Live TV $i", "The latest news, weather and sport. " +
+                if (i % 5 == 0) "Team ${100 + i % terms.size} vs United" else "A different programme")
+        }.flatMap { programme -> List(6) { programme } }
+        val start = android.os.SystemClock.elapsedRealtime()
+        val expected = airings.filter { p ->
+            terms.any { p.title.contains(it, true) || p.description?.contains(it, true) == true }
+        }
+        val next = android.os.SystemClock.elapsedRealtime()
+        val search = com.nuvio.tv.livetv.sports.FixtureTextSearch(terms)
+        val actual = airings.filter(search::matches)
+        val end = android.os.SystemClock.elapsedRealtime()
+        assertEquals(720, expected.size)
+        assertEquals(expected, actual)
+        android.util.Log.i("GuideStorageTest", "Shared airings: reference ${next-start} ms, grouped ${end-next} ms")
+    }
+
     @Test fun currentGuideMatchesTheFullIndexAndKeepsChannelOrder() {
         val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
         try {

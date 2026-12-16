@@ -27234,6 +27234,290 @@
         "app/build.gradle.kts": "100644 blob a9b78c851d1f9e6f0a506b17ff504fd6a990f190"
       },
       "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "561a19bb9d22c1cd77ea4d2bde0f777a56899898": {
+      "outcome": "equivalent",
+      "reason": "Ancestry-only update of the feature branch; git remerge-diff shows no independent merge resolution. The functional source commits are inventoried separately.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "df3350b4cb3a03c2197e9c0c7f879cfdabb13f8d": {
+      "outcome": "equivalent",
+      "reason": "Ancestry-only update of the feature branch; git remerge-diff shows no independent merge resolution. The functional source commits are inventoried separately.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "74aedaa7ecdcaaf78bd62c03f2a7980330406713": {
+      "outcome": "equivalent",
+      "reason": "Ancestry-only update of the feature branch; git remerge-diff shows no independent merge resolution. The functional source commits are inventoried separately.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "886a4dc33061bafb45a63aaa9913b5553dd62b9c": {
+      "outcome": "equivalent",
+      "reason": "Ancestry-only update of the feature branch; git remerge-diff shows no independent merge resolution. The functional source commits are inventoried separately.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "385fad3d3966c85dc5973e501bc5a36cc897fe56": {
+      "outcome": "equivalent",
+      "reason": "Ancestry-only update of the feature branch; git remerge-diff shows no independent merge resolution. The functional source commits are inventoried separately.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsController.kt": "100644 blob c8f0127ec30a5a675c2d2d427e588f6b724434b1",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob bd403bcd9842c1534e7a8e5348a3cc13fe7263f5",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "b05a8534ded02825c6777eae1c76f143eafafa70": {
+      "outcome": "equivalent",
+      "reason": "ModernHomeContent reads latestScene via rememberUpdatedState; ModernHomeHero compares currentImageModel.data and its loaded model inside snapshotFlow. Neither closes over the original hero image.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 05f0b4e6fee1ff6ad2a16b6237c1a713e4b1e317",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 0830fb729057f570a33cc62409f22222f3169acc"
+      },
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "c25a258ce618aba3994e4509af1972eca77c720a": {
+      "outcome": "equivalent",
+      "reason": "ModernHomeContent reads latestScene via rememberUpdatedState; ModernHomeHero compares currentImageModel.data and its loaded model inside snapshotFlow. Neither closes over the original hero image.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "d5797a992a26ac2d5b40919762e672156484faa2": {
+      "outcome": "equivalent",
+      "reason": "ReSeq freezes only the preview and hero backdrop while navigating, using live.copy(...). Trailer state and backdrop mode stay live.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 05f0b4e6fee1ff6ad2a16b6237c1a713e4b1e317",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeModels.kt": "100644 blob ebae41053427dcd1d176d7452ea98830e3862bcb",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHeroSceneStateTest.kt": null
+      },
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "049346a33e1a691932f62750332f8f13e1abe46c": {
+      "outcome": "declined",
+      "reason": "ModernHomeRows preloads its first poster when a row opens; its subsequent collector starts at lastVisibleIndex + 1. Removing the initial loop would remove the only explicit preheat of that first poster for ReSeq.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob bf8c74f62d59355c9507573a37233744153da797"
+      },
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "8cbde85f7ac72b9a4616e6daa6172bb9878f7054": {
+      "outcome": "declined",
+      "reason": "These assets, icon color sets, Lottie data and startup theme show Nuvio branding. ReSeq has its own launcher identity and optional startup splash. The separate render-thread implementation remains queued for comparison with the active 2.0 cold-start work.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob a9b78c851d1f9e6f0a506b17ff504fd6a990f190",
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/home/StartupSplashOverlayInstrumentedTest.kt": null,
+        "app/src/main/AndroidManifest.xml": "100644 blob fc30d8fff7f630cb83bc2ea3a0e29e2c3561cfc0",
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob d2131f804b31420c4f263a5c3417de67937cff92",
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimation.kt": null,
+        "app/src/main/res/drawable-nodpi/ic_splash_logo.webp": null,
+        "app/src/main/res/drawable-nodpi/ic_splash_logo_arctic_blue.webp": null,
+        "app/src/main/res/drawable-nodpi/ic_splash_logo_copper.webp": null,
+        "app/src/main/res/drawable-nodpi/ic_splash_logo_emerald.webp": null,
+        "app/src/main/res/drawable-nodpi/ic_splash_logo_graphite.webp": null,
+        "app/src/main/res/drawable-nodpi/ic_splash_logo_rose_gold.webp": null,
+        "app/src/main/res/drawable/splash_screen_background.xml": "100644 blob cdbf037448d1fd3fe40bd566bd1a680cd17faa14",
+        "app/src/main/res/raw/splash.json": null,
+        "app/src/main/res/raw/splash_arctic_blue.json": null,
+        "app/src/main/res/raw/splash_copper.json": null,
+        "app/src/main/res/raw/splash_emerald.json": null,
+        "app/src/main/res/raw/splash_graphite.json": null,
+        "app/src/main/res/raw/splash_rose_gold.json": null,
+        "app/src/main/res/values-v31/themes.xml": "100644 blob 15778cc96cca2cb6c77846dede78931b70b2c749",
+        "app/src/main/res/values/themes.xml": "100644 blob 1905aaee321bf0d6d75b7f8ce67fbbbff4535d09"
+      },
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "385f1c2d690313f13f841b34c3ecfc1e819e1db6": {
+      "outcome": "declined",
+      "reason": "These assets, icon color sets, Lottie data and startup theme show Nuvio branding. ReSeq has its own launcher identity and optional startup splash. The separate render-thread implementation remains queued for comparison with the active 2.0 cold-start work.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+    },
+    "f72856cac965f0a627aa5bf1efb2268386708a1e": {
+      "outcome": "held",
+      "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "961c35bdbf4803d502ecf1f44aafaabeeb6facdf": {
+      "outcome": "held",
+      "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "c919d2de48796d6debe7c76626447ca3951d6812": {
+      "outcome": "held",
+      "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "270d67b12220411fdd57817c2f5ee4b156f41a99": {
+      "outcome": "held",
+      "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "b6d0e068fc3996676b6141d88e0e7cb38462518a": {
+      "outcome": "held",
+      "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "66acd39ecd0c8b9f79a3f97ec2792b526002ae9f": {
+      "outcome": "held",
+      "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "cd68a892268d7d07054683e573854b21a28518bc": {
+      "outcome": "held",
+      "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "e006f729f6c403a0472002d5f63c6345be666dd6": {
+      "outcome": "held",
+      "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "9f361215e5675c1a23160c26484850df285372d4": {
+      "outcome": "held",
+      "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "67e6f181f987ad7b0ee31d7ab80c13bce0fd9917": {
+      "outcome": "held",
+      "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "2d1f2a135ad7d97537f3d2729b3fb618e4b214f8": {
+      "outcome": "held",
+      "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "e8aab51668011b684bcec769182226121a058bf8": {
+      "outcome": "held",
+      "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "7ab44b738a6bd45b9afefa2dfc9da523f9b2bc0c": {
+      "outcome": "held",
+      "reason": "Upstream distinguishes unchanged numbering from an unavailable map in Trakt history and rating writes. TraktProgressService currently returns null for a known explicit Trakt episode ID as well as an unavailable lookup. Port the three-way result without rejecting valid TVDB/Trakt IDs; a split-episode fixture and unavailable-map write fixture are needed.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "4161e9682b35043b8105383791c34543109ee06f": {
+      "outcome": "held",
+      "reason": "Upstream distinguishes unchanged numbering from an unavailable map in Trakt history and rating writes. TraktProgressService currently returns null for a known explicit Trakt episode ID as well as an unavailable lookup. Port the three-way result without rejecting valid TVDB/Trakt IDs; a split-episode fixture and unavailable-map write fixture are needed.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "30679a2f2786cf225c4b37191bcc89cdf833d239": {
+      "outcome": "held",
+      "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "10f645cc6631d8ec13c5bb290eddd54084fb90e1": {
+      "outcome": "held",
+      "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "b8dee2d9cc2ee94f91c2316684fe1b8b32545eb9": {
+      "outcome": "held",
+      "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "d20867d35ca2c7bfff327f56fe5e8bc96b278979": {
+      "outcome": "held",
+      "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "4e62bf5ace036869f738b4e043f104b95b495ed3": {
+      "outcome": "held",
+      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "b8e04f28cf2eb38a1ce46f1c76e1769adef4f94c": {
+      "outcome": "held",
+      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "d896e6f3518089e09cc7c415ff5ef353f3385777": {
+      "outcome": "held",
+      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "b0b3b9400e45c7285f609a60cb084fd78ac951ad": {
+      "outcome": "held",
+      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "ede40f195aeece27c02b6edd6a9286a9c75edc7a": {
+      "outcome": "held",
+      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "9eef5f86537a3d6d58ab065fd0c697ba0308dfcc": {
+      "outcome": "held",
+      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "ed5f7c9de79c45dcbd2edd27af5fae92a91ef274": {
+      "outcome": "held",
+      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "df4f3317a4ba730974dcf10d201a4080aacaaf62": {
+      "outcome": "held",
+      "reason": "Details entry focus carries an optional upstream video ID/season/number. ReSeq also has TVDB alternate and combined episodes and separate playback-return focus. Bind the entry to the CW projection identity, then test both entry and return in alternate order without scrolling to an unrelated season.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "e51d8028b00f485b7f9571cced6e5b081dfd34b8": {
+      "outcome": "held",
+      "reason": "Details entry focus carries an optional upstream video ID/season/number. ReSeq also has TVDB alternate and combined episodes and separate playback-return focus. Bind the entry to the CW projection identity, then test both entry and return in alternate order without scrolling to an unrelated season.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
     }
   }
 }

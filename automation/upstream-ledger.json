@@ -27518,6 +27518,285 @@
       "reason": "Details entry focus carries an optional upstream video ID/season/number. ReSeq also has TVDB alternate and combined episodes and separate playback-return focus. Bind the entry to the CW projection identity, then test both entry and return in alternate order without scrolling to an unrelated season.",
       "run": "20261214T071452Z-9130b6",
       "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "4b4d0201e7e52b9ab67e75b5e4dbd2579ff95c31": {
+      "outcome": "integrated",
+      "reason": "Catalog order and collections have profile-aware shortcuts in the scrollable Content & Discovery screen. The Add-on Manager still has its existing entry points and Gemini configuration is retained.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/addon/AddonManagerFocusRestorationTest.kt": "100644 blob e9ed9af603e97224bbdd5602988b6c9b8a708f65",
+        "app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt": "100644 blob 0c90a98548c266d2f2cd47328088284d56febd19",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerScreen.kt": "100644 blob 0025f96d2144d5b4e57ddfd0633144e6b9749858",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/ContentDiscoverySettingsContent.kt": "100644 blob fbcca0d8b96535f3b68e2f83695095f087564432",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/ProfileSettingsViewModel.kt": "100644 blob 8c2eeeeb427b868c5f254e01c0e315e806618092",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/SettingsScreen.kt": "100644 blob 5a02bfbe60bb8aaaa8424e4a7400f5d54908c88c"
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "d3afa4dca32cb08b679d2dcac4e44063b3e6dd93": {
+      "outcome": "integrated",
+      "reason": "Catalog order and collections have profile-aware shortcuts in the scrollable Content & Discovery screen. The Add-on Manager still has its existing entry points and Gemini configuration is retained.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/ContentDiscoverySettingsContent.kt": "100644 blob fbcca0d8b96535f3b68e2f83695095f087564432",
+        "app/src/main/res/values-ar/strings.xml": "100644 blob 10376196ddc64e8e3b301638ab1289ee7ca39b0c",
+        "app/src/main/res/values-b+es+419/strings.xml": "100644 blob 77df7fe8d892687d74af263fd0742922456fea43",
+        "app/src/main/res/values-b+sr+Latn/strings.xml": "100644 blob 8e94e7dcb581c8cb95e83fa65834877b8aff22b8",
+        "app/src/main/res/values-bg/strings.xml": "100644 blob b2d9678d0bb951420d101c0864b52cc101b06a5b",
+        "app/src/main/res/values-bn/strings.xml": "100644 blob 4445fd9724d64b2f3e98eb82aae0047b7729c352",
+        "app/src/main/res/values-cs/strings.xml": "100644 blob a6c9d338fe0f489cfe3a3d8bcb6ce80cdba6619d",
+        "app/src/main/res/values-da/strings.xml": "100644 blob 424963e26a8410d1d8013ae46ea523adecb620ec",
+        "app/src/main/res/values-el/strings.xml": "100644 blob 966655a6f7f39766e95b79d091df4701d558f8ec",
+        "app/src/main/res/values-es/strings.xml": "100644 blob c98ba210915c1d1937ac2c2a9623567b4eb5b074",
+        "app/src/main/res/values-fr/strings.xml": "100644 blob d35a1c0e859f11aae7d06ca64fbc8be8bc63ad2b",
+        "app/src/main/res/values-hr/strings.xml": "100644 blob 11b16771379b8d996b4be78d417b44f13bb6c792",
+        "app/src/main/res/values-hu/strings.xml": "100644 blob 19ad3de1197f53c2cfcd7e096ea8e616f7f9b770",
+        "app/src/main/res/values-in/strings.xml": "100644 blob 7891c9a105775f366c2dbca0d3194c162e74d37e",
+        "app/src/main/res/values-it/strings.xml": "100644 blob 11488656930b94ff770f47b0dd79573af314b42b",
+        "app/src/main/res/values-iw/strings.xml": "100644 blob 3c08d3c2911f65091c057ad2f1c1ba6f55d2934e",
+        "app/src/main/res/values-ja/strings.xml": "100644 blob 0ea851681a43a3246d4cd4799d9593c4bad21200",
+        "app/src/main/res/values-lt/strings.xml": "100644 blob 3cfdb727927a20c881ffe0da65364680b5a7e84b",
+        "app/src/main/res/values-nl/strings.xml": "100644 blob 8a5cbd033aa0af60bfbbdc6561deb5e87c203dae",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob c2c5b4790a3cb1f5cc9a9d1c0773cdf96ebb48b5",
+        "app/src/main/res/values-pt-rBR/strings.xml": "100644 blob f47f8bdf3a5797f95778e44539886d17d1e99120",
+        "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob e0b29c44b29cb9619f042f885d71422d076e42d4",
+        "app/src/main/res/values-ro/strings.xml": "100644 blob 43b7bc6ff1bbfd7a53bffdf4427d6b56f018261d",
+        "app/src/main/res/values-ru/strings.xml": "100644 blob a04cdf374ad55c40f0a31adbf3d91ebae3b13d4b",
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 2042ffa0799010e3dc86755b7d29ab7996941057",
+        "app/src/main/res/values-sq/strings.xml": "100644 blob a09ca2d16ecbcf1b5bc8f6e6263408d1a5ecbe35",
+        "app/src/main/res/values-sv/strings.xml": "100644 blob 9d5dbc97ab0882fde5381884542de0fa1a89c76b",
+        "app/src/main/res/values-tr/strings.xml": "100644 blob 745a00dcc0dd8e6b181ede9b5dabf92654e5f464",
+        "app/src/main/res/values-uk/strings.xml": "100644 blob 70ab95b267b2dfc1d57eda7f89f5845b764041e4",
+        "app/src/main/res/values-vi/strings.xml": "100644 blob bd035f10945eff04e6019185e01ccf5a74f38835",
+        "app/src/main/res/values-zh-rCN/strings.xml": "100644 blob ef426f120b9e31dae42915006461a4ec3976ac2c",
+        "app/src/main/res/values-zh-rTW/strings.xml": "100644 blob 173bf25ee3aa2f2f7d7e785b4aba9fc18d0d06fa",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "cc24c560420aae4a32a546a703cbebcbfd01f9a1": {
+      "outcome": "integrated",
+      "reason": "Catalog order and collections have profile-aware shortcuts in the scrollable Content & Discovery screen. The Add-on Manager still has its existing entry points and Gemini configuration is retained.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob d35a1c0e859f11aae7d06ca64fbc8be8bc63ad2b",
+        "app/src/main/res/values-hu/strings.xml": "100644 blob 19ad3de1197f53c2cfcd7e096ea8e616f7f9b770"
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "8f2131f765bd053637bbfd539a9e692fa36e1f52": {
+      "outcome": "integrated",
+      "reason": "Modern row focus restoration now obtains the requester for the saved card before composition attaches it, keeping the ReSeq row focus map.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 6fd74c87e235e52e4d7ef58fa0550354421a72ad"
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "491acc5530021fda8de4c28ba4e7cf84d4fd0795": {
+      "outcome": "integrated",
+      "reason": "Modern row focus restoration now obtains the requester for the saved card before composition attaches it, keeping the ReSeq row focus map.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "53fe5f6bcfed33210275edc8f2ad6835354e9406": {
+      "outcome": "integrated",
+      "reason": "Read the profile/source-scoped Continue Watching projection before sampling launcher settings; the existing final lease check still prevents publishing old-profile channels.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/sync/androidtv/AndroidTvChannelSyncService.kt": "100644 blob b99d61342d08d6e34af60b2231b5a07309d34850",
+        "app/src/test/java/com/nuvio/tv/core/sync/androidtv/AndroidTvChannelSyncServiceProfileTest.kt": null
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "0482e0779735273721a1a35c24e1ba8960a7f3aa": {
+      "outcome": "integrated",
+      "reason": "The server-state collector checks its coroutine context after a backing store is cancelled; future events continue and parent cancellation propagates. Added a two-event fixture.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjection.kt": "100644 blob 186368401c07661b5cd42f394a9da2ebf8014971",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob a087d9ac5b3efaf304858d5fdfdd0f01c0da4e43"
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "4739e30204c2a5379358df5a391e23aba1151c2c": {
+      "outcome": "integrated",
+      "reason": "Reset both retained hero URLs on a new Home session or profile change, preserving same-session Details return behavior.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HeroBackdropState.kt": "100644 blob 226302e7d4790b3c7227a30221a541f54f812694",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob af409f369a25274bd05bf04d9e2611f43876f3b3",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 0830fb729057f570a33cc62409f22222f3169acc",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeProfileSwitchIsolationTest.kt": null
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "382c1e531926ef66b4012d5ae7c462664383c66a": {
+      "outcome": "integrated",
+      "reason": "Simkl remote progress waits for a successful snapshot. A retry retains the previous error until it succeeds. The upstream storage/provider readiness tests exercise these states.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklSyncRepository.kt": "100644 blob eff4217e76bbaa66f02639ab7b49b6245c813af4",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklSyncRepositoryStorageTest.kt": "100644 blob 6878e5cffc2aa025cb16500a4f5e16d8bcd1b54e"
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "36c8d4e46ae7d946745dfd04847dfe406300caff": {
+      "outcome": "integrated",
+      "reason": "Simkl remote progress waits for a successful snapshot. A retry retains the previous error until it succeeds. The upstream storage/provider readiness tests exercise these states.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklTrackingProgressProvider.kt": "100644 blob f1e98ed123ba0543237a36a344cdf1ec68a0aae0",
+        "app/src/test/java/com/nuvio/tv/data/simkl/SimklSyncRepositoryStorageTest.kt": "100644 blob 6878e5cffc2aa025cb16500a4f5e16d8bcd1b54e",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": null
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "4b8e1af2f7fb31a542a8d65155abfab442157c0d": {
+      "outcome": "held",
+      "reason": "Profile delete scheduling, reused-ID marking, cache files and readiness landed in ProfileManager. Remaining server projection changes need a profile-targeted local-only saveProgressBatch contract; ReSeq takes only progressList and syncRemote. The active Home/CW team is changing the projection.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "8f94b1b5e8ffe7e8ad1206ce6e3d2f129c1a95db": {
+      "outcome": "equivalent",
+      "reason": "In ModernHomeRows the parent Box applies mediaLayerModifier, including the landscape logo gradient, to every branch including MonochromePosterPlaceholder. Applying it again would draw the gradient twice.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 6fd74c87e235e52e4d7ef58fa0550354421a72ad"
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "07e2a5b24da279a5009a368b993b74595234fd84": {
+      "outcome": "equivalent",
+      "reason": "ReSeq uses the existing Compose animation-based rememberPlaceholderShimmerOffsetState and stops the shared animation when visible rows have no placeholders. It does not have the manual withFrameNanos loop that required MotionDurationScale in upstream.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeStores.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHomePlaceholderShimmerTest.kt": "100644 blob 7f39f06619350db5b1c3b3f62dcdb683bc6a5b8f"
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "c6602e1ed25ff423145d811fa99c76c8342d10a7": {
+      "outcome": "equivalent",
+      "reason": "ReSeq reads enrichedPreviews in derived state on first composition. There is no separately seeded EnrichedCardArtStore with an initially empty map.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 05f0b4e6fee1ff6ad2a16b6237c1a713e4b1e317",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeStores.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHomeStoresTest.kt": null
+      },
+      "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
+    },
+    "8e0e8a9f4d5e2021ad25cf532f847db8289f1caa": {
+      "outcome": "held",
+      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "c0e1bc25bcb5eb098a6b4b177fa1a6841bcc133b": {
+      "outcome": "held",
+      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "76f5d3b46ef8177eae02778b5b4b55e1f1f61041": {
+      "outcome": "held",
+      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "f570ae8d9e6702a9fc5b143fddbf87414af0c3f1": {
+      "outcome": "held",
+      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "2a0a41a8e15cb3d3e1c96bbaa79d7b1130e18d4e": {
+      "outcome": "held",
+      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "127cadcb3652b37d630920996116f05f86eb7fe8": {
+      "outcome": "held",
+      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "48d985dd15e06a23491fc1c742e68774e4f3df10": {
+      "outcome": "held",
+      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "41a4d944623680bbbe2e60b68775ec0c2b94d3eb": {
+      "outcome": "held",
+      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "e9f549e6045e8c226751ab25b2bb7662da45e068": {
+      "outcome": "held",
+      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "445fbe3b886f242a3db673048d20d9d6c378ecb1": {
+      "outcome": "held",
+      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "dcb5b578c38d395809245be6a46503d40408cd1d": {
+      "outcome": "held",
+      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "2721592fddf1ccac53882da361caaa2ab20ef838": {
+      "outcome": "held",
+      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "ffe25f5d97e1c2ace2cf264364992b0ac9d7d9e5": {
+      "outcome": "held",
+      "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "32b3eabe29e4d49f58d9c75aa5d55b0ff8c8a4db": {
+      "outcome": "held",
+      "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "d4a5bbcb81e9d2b991fbe0a8b0eed163ff9ab991": {
+      "outcome": "held",
+      "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "cdd06f1948f964418f331f0bf4f072a814800671": {
+      "outcome": "held",
+      "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
     }
   }
 }

@@ -1,0 +1,29 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Open Stash library</string>
+    <string name="stash_description">Browse a Stash server on your local network separately from Nuvio.</string>
+    <string name="stash_setup">Saved on this device for this profile. Use HTTPS to encrypt sign-in over your LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Username and password</string>
+    <string name="stash_key">API key</string>
+    <string name="stash_no_sign_in">No sign-in</string>
+    <string name="stash_key_hint">From Stash settings under Security</string>
+    <string name="stash_invalid">Enter a local IP address or LAN hostname with the Stash port.</string>
+    <string name="stash_auth_error">Check your Stash sign-in details and try again.</string>
+    <string name="stash_response_error">Could not read the Stash library. Check the server address and sign-in method.</string>
+    <string name="stash_storage_error">Could not access the saved Stash connection.</string>
+    <string name="stash_forget">Remove this connection from this profile? Files on the server will stay untouched.</string>
+    <string name="stash_manage">Connection</string>
+    <string name="stash_scenes">Scenes</string>
+    <string name="stash_performers">Performers</string>
+    <string name="stash_studios">Studios</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Search</string>
+    <string name="stash_search_hint">Search within %1$s</string>
+    <string name="stash_clear">Clear search</string>
+    <string name="stash_empty">No results in this section.</string>
+    <string name="stash_next">Next</string>
+    <string name="stash_previous">Previous</string>
+    <string name="stash_page">%1$d–%2$d of %3$d</string>
+    <string name="stash_playback_error">This video could not be played directly from Stash.</string>
+</resources>

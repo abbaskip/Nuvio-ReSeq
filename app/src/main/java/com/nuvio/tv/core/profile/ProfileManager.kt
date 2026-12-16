@@ -234,7 +234,9 @@ class ProfileManager internal constructor(
         // so every per-profile file goes, or a new profile with this id would start with them.
         val cwCacheFiles = listOf("inprogress", "nextup", "nonextup", "premieres").map { "${it}_$profileId.json" }
         File(context.filesDir, "cw_enrichment").listFiles()?.forEach { file ->
-            if (file.name in cwCacheFiles) {
+            val projection = file.name.startsWith("projection_${profileId}_") &&
+                (file.name.endsWith(".json") || file.name.endsWith(".json.pending"))
+            if (projection || file.name == "legacy_$profileId.migrated" || file.name in cwCacheFiles) {
                 file.delete()
             }
         }

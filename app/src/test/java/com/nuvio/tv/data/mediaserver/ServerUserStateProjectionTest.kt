@@ -45,6 +45,24 @@ class ServerUserStateProjectionTest {
     )
 
     @Test
+    fun cancelledStoreDoesNotStopLaterDetailsUpdates() = runBlocking {
+        server.first.setImportWatchState(connection.id, true)
+        var reads = 0
+        every { watchedPreferences.getWatchedEpisodesForContent(seriesId, 1) } answers {
+            if (++reads == 1) throw kotlinx.coroutines.CancellationException("closed fixture store")
+            flowOf(emptySet())
+        }
+        val details = ServerItemDetails(
+            meta = meta(seriesId, ServerMediaKind.SERIES, "Show"),
+            externalIds = TrackingExternalIds(),
+            userStates = listOf(state(1, played = true))
+        )
+        projection.applyLoadedDetails(details)
+        projection.applyLoadedDetails(details)
+        coVerify(exactly = 1) { watchedPreferences.markAsWatchedBatch(match { it.single().episode == 1 }, 1) }
+    }
+
+    @Test
     fun importsNothingUntilEnabled() = runBlocking {
         val details = ServerItemDetails(
             meta = meta(seriesId, ServerMediaKind.SERIES, "Show"),

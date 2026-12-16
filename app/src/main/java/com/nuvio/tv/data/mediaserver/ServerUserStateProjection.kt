@@ -13,6 +13,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
@@ -31,15 +33,19 @@ class ServerUserStateProjection @Inject constructor(
 
     fun start() {
         scope.launch {
-            catalog.detailsLoaded.collect { details ->
-                try {
-                    apply(details)
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    Log.w(TAG, "Unable to apply server user state", error)
-                }
-            }
+            catalog.detailsLoaded.collect(::applyLoadedDetails)
+        }
+    }
+
+    internal suspend fun applyLoadedDetails(details: ServerItemDetails) {
+        try {
+            apply(details)
+        } catch (error: CancellationException) {
+            // A deleted profile can cancel its store while this long-lived collector is still active.
+            currentCoroutineContext().ensureActive()
+            Log.w(TAG, "Server state store was cancelled", error)
+        } catch (error: Exception) {
+            Log.w(TAG, "Unable to apply server user state", error)
         }
     }
 

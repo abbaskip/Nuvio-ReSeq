@@ -115,6 +115,8 @@ class AndroidTvChannelSyncService @Inject constructor(
     }
 
     private suspend fun publishFromCache(settings: ChannelSettingsSnapshot?, force: Boolean) = reconcileMutex.withLock {
+        // Resolve the persisted profile before sampling its launcher settings on a cold start.
+        val projection = cwEnrichmentCache.getSnapshot()
         val resolvedSettings = settings ?: run {
             val daysCap = traktSettingsDataStore.continueWatchingDaysCap.first()
             val dismissed = traktSettingsDataStore.dismissedNextUpKeys.first()
@@ -122,7 +124,6 @@ class AndroidTvChannelSyncService @Inject constructor(
             ChannelSettingsSnapshot(daysCap, dismissed, useEpisodeThumbnails)
         }
 
-        val projection = cwEnrichmentCache.getSnapshot()
         val eligible = com.nuvio.tv.data.cw.CwMembershipReducer.visible(projection,
             resolvedSettings.daysCap, resolvedSettings.dismissedNextUp, showUnaired = false,
             now = System.currentTimeMillis(), launcher = true)

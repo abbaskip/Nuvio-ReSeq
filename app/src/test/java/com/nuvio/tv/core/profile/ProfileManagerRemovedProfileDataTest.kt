@@ -1,8 +1,8 @@
 package com.nuvio.tv.core.profile
 
 import android.content.Context
-import com.nuvio.tv.cachedNextUp
-import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nuvio.tv.data.local.ProfileDataStore
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
 import com.nuvio.tv.domain.model.UserProfile
@@ -125,18 +125,19 @@ class ProfileManagerRemovedProfileDataTest {
     fun `a profile reusing a deleted id has its writes stored from the moment a sync lists it`() = runTest {
         val realFactory = ProfileDataStoreFactory(context)
         val manager = ProfileManager(profileDataStore, realFactory, setOf(credentialStore), context)
-        val cache = ContinueWatchingEnrichmentCache(context, manager)
+        val key = stringPreferencesKey("fresh_profile_data")
         manager.profiles.first { profiles -> profiles.any { it.id == 3 } }
         manager.deleteProfile(3)
         assertTrue(realFactory.isProfileDeleted(3))
         coEvery { profileDataStore.replaceAllProfiles(any()) } coAnswers {
             storedProfiles.value = firstArg()
-            cache.saveNextUpSnapshot(listOf(cachedNextUp("tt_new_profile_3")), force = true, profileId = 3)
+            assertFalse(realFactory.isProfileDeleted(3))
+            realFactory.get(3, "fixture").edit { it[key] = "fresh" }
         }
 
         manager.replaceAllProfiles(listOf(profile(1), profile(2), profile(3)))
 
-        assertEquals(listOf("tt_new_profile_3"), cache.getNextUpSnapshot(3).map { it.contentId })
+        assertEquals("fresh", realFactory.get(3, "fixture").data.first()[key])
     }
 
     @Test
@@ -220,6 +221,9 @@ class ProfileManagerRemovedProfileDataTest {
         "cw_enrichment/nextup_$id.json",
         "cw_enrichment/nonextup_$id.json",
         "cw_enrichment/premieres_$id.json",
+        "cw_enrichment/projection_${id}_mdblist.json",
+        "cw_enrichment/projection_${id}_simkl.json.pending",
+        "cw_enrichment/legacy_$id.migrated",
         "plugin_code_p$id/scraper.js",
         "cache/calendar/profile-$id-week-123.json"
     ).map(::file)

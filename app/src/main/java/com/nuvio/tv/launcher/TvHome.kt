@@ -31,6 +31,7 @@ internal fun Context.tvSettings(action: String) {
 
 internal object HomeMode {
     const val GO = "com.nuvio.tv.action.SHOW_HOME"
+    val startup = HomeStartup()
     fun intent() = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
     fun current(c: Context): String? {
         val pm = c.packageManager
@@ -87,10 +88,34 @@ class TvHome : Activity() {
     }
 }
 
+// The accessibility service can bind after Android has already shown stock Home, but
+// well before our BOOT_COMPLETED is delivered. These callbacks all run on main.
+internal class HomeStartup {
+    private var resumed = false
+    private var triedService = false
+
+    fun onResume() { resumed = true }
+
+    fun onServiceConnected(overridingHome: Boolean, bootEnabled: Boolean, uptimeMs: Long): Boolean {
+        if (!overridingHome || !bootEnabled || resumed || triedService || uptimeMs >= BOOT_WINDOW_MS) return false
+        triedService = true
+        return true
+    }
+
+    // Android can silently deny a background launch. Keep the broadcast fallback
+    // until an activity actually resumes, even if startActivity returned normally.
+    fun onBootCompleted(homeEnabled: Boolean, bootEnabled: Boolean, isDefaultHome: Boolean): Boolean =
+        homeEnabled && bootEnabled && !isDefaultHome && !resumed
+
+    companion object { const val BOOT_WINDOW_MS = 60_000L }
+}
+
 class TvBoot : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED && c.flag("home") && c.flag("boot", true) &&
-            HomeMode.current(c) != c.packageName) HomeMode.show(c)
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val home = c.flag("home")
+        if (HomeMode.startup.onBootCompleted(home, c.flag("boot", true), home && HomeMode.current(c) == c.packageName))
+            HomeMode.show(c)
     }
 }
 
@@ -137,6 +162,10 @@ class TvKeys : AccessibilityService() {
         tvPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
         configureOverride()
         connected.value = true
+        // stock is only set for an enabled Home override with a resolved external launcher.
+        if (HomeMode.startup.onServiceConnected(stock != null, flag("boot", true), SystemClock.elapsedRealtime())) {
+            redirect()
+        }
     }
     override fun onDestroy() {
         tvPrefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
@@ -153,7 +182,7 @@ class TvKeys : AccessibilityService() {
             event.packageName != launcher.packageName || event.className != launcher.className ||
             !flag("home") || !flag("override")) return
         val now = SystemClock.elapsedRealtime()
-        if (now - lastRedirect < 1200 || now - lastWake < 2500 || (now < 60000 && !flag("boot",true))) return
+        if (now - lastRedirect < 1200 || now - lastWake < 2500 || (now < HomeStartup.BOOT_WINDOW_MS && !flag("boot",true))) return
         if (HomeMode.current(this) == launcher.packageName) redirect() else configureOverride()
     }
     override fun onInterrupt() = Unit

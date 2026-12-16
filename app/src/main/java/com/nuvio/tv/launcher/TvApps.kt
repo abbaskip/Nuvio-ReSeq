@@ -42,6 +42,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.compose.AsyncImage
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.conflate
 
 internal const val LISTINGS = "android.permission.READ_TV_LISTINGS"
 internal data class TvTile(val id: String, val label: String, val pkg: String, val target: Intent,
@@ -87,9 +89,8 @@ internal fun Context.installed(): List<TvTile> {
     return mergeLaunchTargets(targets(Intent.CATEGORY_LEANBACK_LAUNCHER), targets(Intent.CATEGORY_LAUNCHER))
 }
 
-private fun Context.readApps(channels: Boolean): Apps {
-    val apps = installed()
-    if (!channels || Build.VERSION.SDK_INT < 26) return Apps(apps)
+private fun Context.readRecommendations(apps: List<TvTile>): Apps {
+    if (Build.VERSION.SDK_INT < 26) return Apps(apps)
     val feeds = mutableListOf<TvFeed>()
     val names = apps.associate { it.pkg to it.label }
     // Watch Next is only a list of provider shortcuts. Never convert it to progress or history.
@@ -146,14 +147,14 @@ private fun Context.readApps(channels: Boolean): Apps {
 }
 
 @Composable internal fun rememberApps(enabled: Boolean, channels: Boolean): Apps {
-    val c = LocalContext.current
-    var tick by remember { mutableIntStateOf(0) }
-    var data by remember { mutableStateOf(Apps()) }
     if (!enabled) return Apps()
-    LifecycleResumeEffect(Unit) { tick++; onPauseOrDispose {} }
-    DisposableEffect(channels) {
+    val c = LocalContext.current
+    val apps by installedApps.tiles.collectAsState()
+    val refresh = remember { Channel<Unit>(Channel.CONFLATED) }
+    LifecycleResumeEffect(Unit) { refresh.trySend(Unit); onPauseOrDispose {} }
+    DisposableEffect(c) {
         val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) { tick++ }
+            override fun onReceive(context: Context, intent: Intent) { refresh.trySend(Unit) }
         }
         ContextCompat.registerReceiver(c, receiver, IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
@@ -161,17 +162,33 @@ private fun Context.readApps(channels: Boolean): Apps {
             addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         }, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { c.unregisterReceiver(receiver) }
+    }
+    // Finish the current scan even if more packages change while Android is booting.
+    LaunchedEffect(c, refresh) {
+        for (event in refresh) {
+            if (installedApps.tiles.value.isNotEmpty()) delay(450)
+            withContext(Dispatchers.IO) { installedApps.refresh { c.installed() } }
+        }
+    }
+
+    if (!channels || apps.isEmpty()) return Apps(apps)
+    var tick by remember { mutableIntStateOf(0) }
+    var recommendations by remember { mutableStateOf(Apps()) }
+    DisposableEffect(c) {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) { tick++ }
         }
-        if (channels) runCatching { c.contentResolver.registerContentObserver(Uri.parse("content://android.media.tv"), true, observer) }
-        onDispose { c.unregisterReceiver(receiver); c.contentResolver.unregisterContentObserver(observer) }
+        runCatching { c.contentResolver.registerContentObserver(Uri.parse("content://android.media.tv"), true, observer) }
+        onDispose { c.contentResolver.unregisterContentObserver(observer) }
     }
-    LaunchedEffect(tick, channels) {
-        if (data.apps.isNotEmpty()) delay(450)
-        data = withContext(Dispatchers.IO) { c.readApps(channels) }
+    LaunchedEffect(c, apps) {
+        snapshotFlow { tick }.conflate().collect {
+            delay(450)
+            recommendations = withContext(Dispatchers.IO) { c.readRecommendations(apps) }
+        }
     }
-    return data
+    return recommendations.copy(apps = apps)
 }
 
 internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>, val all: List<TvTile>,
@@ -200,7 +217,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     val feeds = c.flag("channels.$profile")
     val data = rememberApps(enabled || feeds, feeds)
     val packId = c.tvPrefs.getString("iconPack.$profile", null)
-    val pack by produceState<PackIndex?>(null, profile, packId, data, enabled) {
+    val pack by produceState<PackIndex?>(null, profile, packId, data.apps, enabled) {
         value = null
         if (enabled && packId != null) value = withContext(Dispatchers.IO) { c.packIndex(packId) }
     }

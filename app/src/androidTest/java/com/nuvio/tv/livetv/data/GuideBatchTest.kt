@@ -9,6 +9,61 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GuideBatchTest {
+    @Test fun currentGuideMatchesTheFullIndexAndKeepsChannelOrder() {
+        val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
+        try {
+            EpgDatabase(context).use { db ->
+                val words = com.nuvio.tv.livetv.sports.SportsTaxonomy.nodes
+                    .flatMap { it.aliases.map { alias -> alias.term } }.distinct()
+                val now = 40 * 3_600_000L
+                db.replaceAll("test", (0 until 900).associate { channel ->
+                    "ch$channel" to List(80) { hour ->
+                        val start = hour * 3_600_000L
+                        val title = if ((channel + hour) % 4 == 0) words[(channel + hour * 97) % words.size]
+                            else "The world of cooking"
+                        EpgProgram(start, start + 3_600_000L, title,
+                            "Episode $hour featuring team$channel in this season of series" + (channel * 80 + hour))
+                    }
+                }, emptyMap())
+                fun lookup(until: Long) = buildList {
+                    db.visitSportsPrograms(now - 30 * 3_600_000L, until, now, words) { channel, program ->
+                        add(channel to program)
+                    }
+                }
+                // No fixture starts in the extra millisecond. This forces a full-index reference read.
+                val start = android.os.SystemClock.elapsedRealtime()
+                val full = lookup(now + 2)
+                val cold = android.os.SystemClock.elapsedRealtime()
+                val current = lookup(now + 1)
+                val end = android.os.SystemClock.elapsedRealtime()
+                assertTrue(full.isNotEmpty())
+                assertEquals(full,current)
+                assertEquals(full,lookup(now + 1))
+                val repeat = android.os.SystemClock.elapsedRealtime()
+                val teams = (100..299).map { "team$it" }
+                val sql = db.readableDatabase
+                val expected = teams.map { anchor ->
+                    sql.rawQuery("SELECT term FROM search_words WHERE term LIKE ?", arrayOf("%$anchor%")).use { c ->
+                        buildList { while (c.moveToNext()) add(c.getString(0)) }
+                    }
+                }
+                val expanded = android.os.SystemClock.elapsedRealtime()
+                val packed = sql.rawQuery("SELECT term FROM search_words", null).use { c ->
+                    requireNotNull(GuideWordList.pack { if (c.moveToNext()) c.getString(0) else null })
+                }
+                val actual = teams.map { anchor -> buildList<String> {
+                    packed.visit(anchor) { add(it); true }
+                } }
+                val finish = android.os.SystemClock.elapsedRealtime()
+                assertEquals(expected, actual)
+                val channels = teams.chunked(10).flatMap { db.findByWords(now, now + 1, now, it) }.map { it.first }
+                assertEquals((100..299).map { "ch$it" }.toSet(), channels.toSet())
+                android.util.Log.i("GuideStorageTest", "72k rows, ${full.size} hits. Full ${cold-start} ms, " +
+                    "current ${end-cold} ms, repeat ${repeat-end} ms. Teams ${expanded-repeat} / ${finish-expanded} ms")
+            }
+        } finally { context.deleteDatabase("livetv_guide.db") }
+    }
+
     @Test fun upgradingAStoredVersionThreeGuideKeepsListingsUntilTheNextSuccessfulSave(): Unit = runBlocking {
         val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
         val path = context.getDatabasePath("livetv_guide.db")

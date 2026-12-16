@@ -519,8 +519,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         // Current TV requests advance every 30 seconds. Preserve posting order and reapply
         // all three time bounds on every tick, including exact starts and exclusive stops.
         if (toMs != minStopMs + 1 || fromMs >= minStopMs || toMs > Long.MAX_VALUE - 300_000L)
-            return visitIndexedAliases(fromMs,toMs,minStopMs,words,visit)
-        val revision = contentRevision() ?: return visitIndexedAliases(fromMs,toMs,minStopMs,words,visit)
+            return visitIndexedAliases(fromMs,toMs,minStopMs,words,visit = visit)
+        val revision = contentRevision() ?: return visitIndexedAliases(fromMs,toMs,minStopMs,words,visit = visit)
         val terms = words.toList()
         val cached = currentListings
         if (cached != null && revision == cached.revision && terms == cached.words &&
@@ -535,7 +535,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         val rows = ArrayList<Pair<String, EpgProgram>>()
         val shared = HashMap<EpgProgram, EpgProgram>()
         var remaining = 1_000_000
-        visitIndexedAliases(fromMs, until, minStopMs, terms) { channel, p ->
+        visitIndexedAliases(fromMs, until, minStopMs, terms, current = true) { channel, p ->
             if (p.startMs < toMs) visit(channel, p)
             if (remaining > 0) {
                 val programme = shared.getOrPut(p) {
@@ -556,12 +556,27 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     private val compatibilityTerms = boundedCache<Pair<String, Set<String>>, List<String>>(3)
     private val anchorTerms = boundedCache<Pair<String, String>, List<String>>(256)
     private val anchorPattern = Regex("[A-Za-z0-9]+")
+    @Volatile private var searchDictionary: Pair<String, GuideWordList?>? = null
 
-    private fun visitIndexedAliases(fromMs:Long,toMs:Long,minStopMs:Long,words:Collection<String>,visit:(String,EpgProgram)->Unit) {
+    // LIKE '%team%' cannot seek on the primary key. Reuse the token list across
+    // time slots, but never transfer it across guide commits or cache a partial read.
+    private fun dictionaryFor(revision: String, cancellation: android.os.CancellationSignal?): GuideWordList? {
+        searchDictionary?.takeIf { it.first == revision }?.let { return it.second }
+        val words = readableDatabase.rawQuery("SELECT term FROM search_words", null, cancellation).use { cursor ->
+            GuideWordList.pack { if (cursor.moveToNext()) cursor.getString(0) else null }
+        }
+        cancellation?.throwIfCanceled()
+        if (contentRevision() != revision) throw kotlinx.coroutines.CancellationException("Guide changed during team search")
+        searchDictionary = revision to words
+        return words
+    }
+
+    private fun visitIndexedAliases(fromMs:Long,toMs:Long,minStopMs:Long,words:Collection<String>,
+        current: Boolean = false, visit:(String,EpgProgram)->Unit) {
         val phrases=SportsSearchVocabulary.minimalCover(words)
         if(phrases.isEmpty()) return
         val revision=contentRevision()
-        fun read(terms:List<String>) {
+        fun read(terms:List<String>, live: Boolean = false) {
             // One very wide FTS4 OR expression repeatedly compares all its posting lists.
             // Union only row IDs in this time window before expanding shared schedules.
             // Bound both the number of compound SELECTs and the bind count on older TVs.
@@ -580,6 +595,15 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 if (contentRevision() != revision)
                     throw kotlinx.coroutines.CancellationException("Guide changed during Sports discovery")
             }
+            // Broad live discovery would otherwise probe every day of the guide for
+            // every phrase. Narrow searches and compatibility batches use the main index.
+            if (live && queries.size > 1) {
+                CurrentGuideSearch.ids(readableDatabase, fromMs, toMs, minStopMs, queries)?.let { page ->
+                    checkRevision()
+                    for (batch in page.chunked(300)) expandSportsChannels(batch, visit, ::checkRevision)
+                    return
+                }
+            }
             var last = 0L
             while (true) {
                 val args = queries.flatMap { query ->
@@ -597,13 +621,13 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 last = page.last()
             }
         }
-        read(phrases)
+        read(phrases, live = current)
         // Taxonomy used NFKD before this index existed. Retain full-width/ligature aliases too;
         // stream the exceptional dictionary entries instead of keeping a second term catalogue.
         val tokens=phrases.flatMap(SportsSearchVocabulary::compatibilityWords).toSet()
         val key = revision?.let { it to tokens }
         key?.let { compatibilityTerms[it] }?.let { terms ->
-            terms.chunked(64).forEach(::read)
+            terms.chunked(64).forEach { read(it) }
             return
         }
         val collected = ArrayList<String>()
@@ -687,7 +711,10 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             val anchors = part.map { word -> anchorPattern.findAll(word).maxByOrNull { it.value.length }?.value }
             val terms = LinkedHashSet<String>()
             var completeTerms=true
-            if (anchors.all { it != null }) for (anchor in anchors.filterNotNull().distinct()) {
+            val distinct = anchors.filterNotNull().distinct()
+            val dictionary = if (revision != null && distinct.size >= 4 && null !in anchors)
+                dictionaryFor(revision, cancellation) else null
+            if (null !in anchors) for (anchor in distinct) {
                 cancellation?.throwIfCanceled()
                 val key = revision?.let { it to anchor }
                 val cached = key?.let { anchorTerms[it] }
@@ -697,7 +724,13 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     continue
                 }
                 val expanded = ArrayList<String>()
-                readableDatabase.rawQuery("SELECT term FROM search_words WHERE term LIKE ? ESCAPE '\\'",
+                if (dictionary != null) {
+                    completeTerms = dictionary.visit(anchor) { term ->
+                        expanded += term
+                        terms += term
+                        terms.size <= 1024
+                    }
+                } else readableDatabase.rawQuery("SELECT term FROM search_words WHERE term LIKE ? ESCAPE '\\'",
                     arrayOf(like(anchor)), cancellation).use { c ->
                     while(c.moveToNext()) {
                         val term = c.getString(0)

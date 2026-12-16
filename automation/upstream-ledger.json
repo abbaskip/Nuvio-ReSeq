@@ -26518,6 +26518,431 @@
       "base": "06cb167282a6de0cc38d6b684875afa25240351a",
       "reviewed_files": {},
       "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "94bc66ffce0bffaee168635623137b9067f1a15c": {
+      "outcome": "held",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 2 preserve ReSeq translation, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "2d34181b4027b3b1a1c8798081d5bab254fc215c": {
+      "outcome": "held",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 2 preserve ReSeq translation, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "1d675ed05ee614f529a5d5ddbf57a6708ad20e8e": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 25 default absent or different, 7 preserve ReSeq translation, 61 matches candidate, 1 superseded upstream. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-ar/strings.xml": "100644 blob 10376196ddc64e8e3b301638ab1289ee7ca39b0c",
+        "app/src/main/res/values-ar/strings_ratings.xml": "100644 blob c5aa6ca5a5e963ee0a89e91a07fbdebdc9f83fc1",
+        "app/src/main/res/values-ar/usenet_sources.xml": "100644 blob 6f2daedc8158d009c3d4da94dec70712ead10a9a",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b",
+        "app/src/main/res/values/strings_ratings.xml": "100644 blob 6092242909408c0c24199620e8fd15e2f4cd9a60",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "2c36f9f4129e66f50fb1586c79ee4a4787a45860": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 25 default absent or different, 7 preserve ReSeq translation, 61 matches candidate, 1 superseded upstream. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "46d381d4a01e38a08dc56d068bafdf13afc17d69": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 3 matches candidate, 3 preserve ReSeq translation. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob bd035f10945eff04e6019185e01ccf5a74f38835",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "33d2b53a06bc701bb31eda630ce09b49bfe2cceb": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 57 matches candidate, 20 default absent or different, 1 superseded upstream. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-vi/usenet_sources.xml": "100644 blob 0f2dca0ae6ce2db78f6fe5a5272beb8806bacfd6",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "559f506c8365dd0d00949c309671f418a3c74f43": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 60 matches candidate, 3 preserve ReSeq translation, 20 default absent or different, 1 superseded upstream. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "8eddaf232fd388e2bf3fa186ccfbac9966ae42c3": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 13 matches candidate, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-fr/usenet_sources.xml": "100644 blob a6dda72857d6257e023272241ecfb144ef782c25",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "d87aa77e12c48b0808ec612231d0bddf04283a77": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 13 matches candidate, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "7b98a2ab362a16770d634d0e86ef0903c6f77f77": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 21 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob d35a1c0e859f11aae7d06ca64fbc8be8bc63ad2b",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "2942d106da40e79a41b783cef61ee2babdaea6e6": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 21 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "7e93947069d0fb87541c5f21ec7fce4dcf6ae0fa": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 14 matches candidate, 1 preserve ReSeq translation, 2 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-hu/strings.xml": "100644 blob 19ad3de1197f53c2cfcd7e096ea8e616f7f9b770",
+        "app/src/main/res/values-hu/strings_ratings.xml": "100644 blob a9ed2e0019745955107ca6f5b775b82dbca0cffc",
+        "app/src/main/res/values-hu/usenet_sources.xml": "100644 blob 3b5331a21a904c253192dd10e061d0197b9aa43a",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b",
+        "app/src/main/res/values/strings_ratings.xml": "100644 blob 6092242909408c0c24199620e8fd15e2f4cd9a60",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "d2d6bd3ba751d7cd2ec0a382bc1aa1ad1852d1bb": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 14 matches candidate, 1 preserve ReSeq translation, 2 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "0b829bdbece6854a827adbb6fde6baaa583e3eb8": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 5 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-ar/usenet_sources.xml": "100644 blob 6f2daedc8158d009c3d4da94dec70712ead10a9a",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "16d96bfc772a3c8690fa02bb9247b8c8b148c0d8": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 5 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "739f56dc42870cd2cf0d0e2c28489b292a491605": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 21 matches candidate, 4 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob bd035f10945eff04e6019185e01ccf5a74f38835",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "292ad098a89aecdebf5365bb54d71c5132c447d4": {
+      "outcome": "held",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "53da486d9170e821141610b8606a19889a24e287": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 13 matches candidate, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-vi/usenet_sources.xml": "100644 blob 0f2dca0ae6ce2db78f6fe5a5272beb8806bacfd6",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "4e9f357f6004e056cdf569e6949225a799e77e84": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 34 matches candidate, 6 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "43fafbc0a9c0c3c951dbe175095404a4da8bf014": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 21 matches candidate, 3 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-hu/strings.xml": "100644 blob 19ad3de1197f53c2cfcd7e096ea8e616f7f9b770",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "bd8dc064e8652fbfa823f3ea82fed5e6f8f699fb": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-hu/strings.xml": "100644 blob 19ad3de1197f53c2cfcd7e096ea8e616f7f9b770",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "71c1aa49589f2c14f9c7b6471cae54a32d7306dd": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 22 matches candidate, 3 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "3762c319f7c6ef44cc2357bc27920f757967c3ce": {
+      "outcome": "held",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 3 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "e45391e6d36cfd709baa87cd2e1ea082cf6932ed": {
+      "outcome": "held",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 3 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "db29ec4a2e11f3fd1b760733d2ecb0968c4f15ec": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 5 translated in other resource, 48 default absent or different, 94 matches candidate, 8 preserve ReSeq translation. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-nl/strings.xml": "100644 blob 8a5cbd033aa0af60bfbbdc6561deb5e87c203dae",
+        "app/src/main/res/values-nl/strings_ratings.xml": "100644 blob 42a1f1c2ee03f4e264005ac0069e73ac00d56225",
+        "app/src/main/res/values-nl/usenet_sources.xml": "100644 blob 1726d3064f398635fcd9d7a02f5421767db41189",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b",
+        "app/src/main/res/values/strings_ratings.xml": "100644 blob 6092242909408c0c24199620e8fd15e2f4cd9a60",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "c817f3fcbfcc8b24e88ccd46d6e4b44a9a151361": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 5 translated in other resource, 48 default absent or different, 94 matches candidate, 8 preserve ReSeq translation. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "1c8a8bc51eea8e1504d4f99cc7e75c7b86ee0d45": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 31 preserve ReSeq translation, 491 matches candidate, 34 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-pl/strings.xml": "100644 blob c2c5b4790a3cb1f5cc9a9d1c0773cdf96ebb48b5",
+        "app/src/main/res/values-pl/usenet.xml": "100644 blob f3b996b03cfd651c4ca10d9c6095bf6f54133062",
+        "app/src/main/res/values-pl/usenet_ranking.xml": "100644 blob 0cf2f1337560715d3476f9e6e1a5e59514ad3bb4",
+        "app/src/main/res/values-pl/usenet_sources.xml": "100644 blob 1f27e80f9daf9ee8321deed6607914e021515f1f",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b",
+        "app/src/main/res/values/usenet.xml": "100644 blob 1548ea5d80189d9916e366a17e14e627674ca3ae",
+        "app/src/main/res/values/usenet_ranking.xml": "100644 blob 7ada0596e4059484c327034eb85fdeb22503a721",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "61c89c1d4ff53c46711390edbbea975e751e139e": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 31 preserve ReSeq translation, 491 matches candidate, 34 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "ef76d23b05b01e09bfee1d6a7ad57261a4e1ebd3": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob d35a1c0e859f11aae7d06ca64fbc8be8bc63ad2b",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "f5e25d79c49d7fed27ef68b1d8f75192cc505a6b": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "f169da8031d1bd7373d2dc5d6d83e608286da5c4": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob bd035f10945eff04e6019185e01ccf5a74f38835",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "7834d93280d2b39320858faf71c38258caa0617b": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "04e2130154760eecc574a31c1c2b91961fb3fa33": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 24 matches candidate, 3 default absent or different, 4 preserve ReSeq translation. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 2042ffa0799010e3dc86755b7d29ab7996941057",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "3fcf8074c5e821b7fdca071fee5cd71c358efa05": {
+      "outcome": "held",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "aef3a33b61d8f8a3a277721b34f91ed6ed59237f": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 52 matches candidate, 20 preserve ReSeq translation, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-sk/strings_servers.xml": "100644 blob 4d13ffe576623b08f5dc3d52a3b0a5999253ac59",
+        "app/src/main/res/values/strings_servers.xml": "100644 blob 1f60a6176e78cc4605ddabd80411a1be9c8d0cd3"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "4cab299625533b31f19f9c9c4583d36dc104fd78": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 71 matches candidate, 18 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-sk/usenet_sources.xml": "100644 blob c45a05c23b6810e09051172bbe730ddf08248f23",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "a7fe337be47e5aca52354eaa6f92e1e78aa3116f": {
+      "outcome": "held",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 2 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "88e103264292da71cff9aae9afe315f22e46e011": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 147 matches candidate, 25 default absent or different, 24 preserve ReSeq translation. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "7a48f78862e63dc891276b90743043dae490c157": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-hu/strings.xml": "100644 blob 19ad3de1197f53c2cfcd7e096ea8e616f7f9b770",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "700199ed79985b88f1eca9ca7e14d30e178042f2": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "2ac342c3bbf16cf9d99f1a8358ef35e186429484": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 5 translated in other resource, 16 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-de/strings.xml": "100644 blob 2c03c5216e7dfe0cfaaf1c9a5bdeaee8ab80c032",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "d34fd1349472aabc3794204d4ce8d7f81831b3ba": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 5 translated in other resource, 16 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "b4bbd6706b96d649efa1b651aadf276b5e271757": {
+      "outcome": "held",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "feadc775d474659d56157fbd9769ca0a46042ea7": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 matches candidate. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-vi/strings.xml": "100644 blob bd035f10945eff04e6019185e01ccf5a74f38835",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "0beceefaaf0e091240f6d3b08933cc11cb406654": {
+      "outcome": "integrated",
+      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 matches candidate, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
     }
   }
 }

@@ -81,16 +81,18 @@ class PrivateHomeTvTest {
             compose.waitUntil(10_000) {
                 compose.onAllNodesWithContentDescription("Forward 10 seconds").fetchSemanticsNodes().isNotEmpty()
             }
+            // Each nested TV dialog retains its own focus. Target the player's window.
+            val controls = compose.onNode(isFocused() and hasAnyDescendant(hasContentDescription("Forward 10 seconds")))
             compose.onNodeWithContentDescription("Pause").assertIsDisplayed()
-            compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+            controls.performKeyInput { pressKey(Key.DirectionCenter) }
             compose.waitUntil(5_000) {
                 compose.onAllNodesWithContentDescription("Play").fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) }
+            controls.performKeyInput { pressKey(Key.DirectionRight) }
             compose.waitUntil(5_000) {
                 compose.onAllNodesWithText("0:1", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+            controls.performKeyInput { pressKey(Key.DirectionCenter) }
             compose.onNodeWithContentDescription("Pause").assertIsDisplayed()
             compose.runOnIdle { visible.value = false }
             compose.waitForIdle()

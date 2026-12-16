@@ -10,7 +10,6 @@ import com.nuvio.tv.ui.util.asStable
 import fi.iki.elonen.NanoHTTPD
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,7 +43,8 @@ class ModernHeroLoadingTvTest {
                 preview.value = first.copy(title = "Next title", description = "Next description",
                     logo = "http://127.0.0.1:${server.listeningPort}/slow-logo")
             }
-            assertTrue(started.await(5, TimeUnit.SECONDS))
+            // Drive Compose frames so the new painter can enter composition.
+            compose.waitUntil(5_000) { started.count == 0L }
             compose.onNodeWithText("Next title").assertIsDisplayed()
             compose.onNodeWithText("Next description").assertIsDisplayed()
             compose.onNodeWithText("First title").assertDoesNotExist()

@@ -93,7 +93,18 @@ class PlaybackQueueTvTest {
             compose.onNodeWithText(description).assertDoesNotExist()
             val bounds = queue.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             assertTrue(bounds.center.y > compose.onRoot().fetchSemanticsNode().boundsInRoot.height * 0.75f)
-            queue.performSemanticsAction(SemanticsActions.RequestFocus)
+            // The player focuses Play after the controls animate in. Walk the row
+            // with the remote once that initial focus has actually arrived.
+            val play = compose.activity.getString(com.nuvio.tv.R.string.cd_play)
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(isFocused() and hasContentDescription(play)).fetchSemanticsNodes().isNotEmpty()
+            }
+            val focusedQueue = compose.onAllNodes(isFocused() and hasContentDescription(description))
+            for (step in 1..10) {
+                if (focusedQueue.fetchSemanticsNodes().isNotEmpty()) break
+                compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+                compose.waitForIdle()
+            }
             queue.assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
             compose.onNodeWithText("Now playing").assertIsDisplayed()
             compose.onNodeWithText("No upcoming items").assertIsDisplayed()

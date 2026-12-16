@@ -97,10 +97,10 @@ class PlaybackQueueTvTest {
             queue.assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
             compose.onNodeWithText("Now playing").assertIsDisplayed()
             compose.onNodeWithText("No upcoming items").assertIsDisplayed()
-            compose.onNodeWithText(compose.activity.getString(com.nuvio.tv.R.string.action_close))
-                .assertIsFocused().performKeyInput { pressKey(Key.Back) }
-            compose.waitForIdle()
-            compose.onNodeWithText("Now playing").assertDoesNotExist()
+            compose.onNodeWithText(compose.activity.getString(com.nuvio.tv.R.string.action_close)).assertIsFocused()
+            // Android dispatches Back to the dialog window before the focused Compose node.
+            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            compose.waitUntil(5_000) { compose.onAllNodesWithText("Now playing").fetchSemanticsNodes().isEmpty() }
             queue.assertIsFocused()
         } finally {
             repo.update(scoped.owner) { q ->

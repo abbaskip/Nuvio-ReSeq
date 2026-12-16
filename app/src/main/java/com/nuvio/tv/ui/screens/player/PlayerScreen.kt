@@ -67,6 +67,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.AspectRatio
@@ -887,7 +888,7 @@ fun PlayerScreen(
 
                 // When a side panel or dialog is open, let it handle all keys
                 val panelOrDialogOpen = uiState.showEpisodesPanel || uiState.showSourcesPanel || uiState.showPartyPanel ||
-                        uiState.showChaptersPanel ||
+                        uiState.showChaptersPanel || uiState.showQueueDialog ||
                         uiState.showAudioOverlay || uiState.showSubtitleOverlay ||
                         uiState.showSubtitleStylePanel || (uiState.showSpeedDialog || uiState.showDiscTitlesDialog) ||
                         uiState.showSubtitleDelayOverlay || uiState.showSubtitleTimingDialog ||
@@ -1633,8 +1634,10 @@ fun PlayerScreen(
                 .then(playerControlsDim)
         )
 
-        if (playerControlsVisible && !uiState.showMoreDialog) {
-            com.nuvio.tv.ui.components.PlaybackQueueButton(Modifier.align(Alignment.CenterStart))
+        if (uiState.showQueueDialog) {
+            com.nuvio.tv.ui.components.PlaybackQueueDialog(
+                onDismiss = { viewModel.controller.setQueueDialogVisible(false) }
+            )
         }
         val showClockOverlay = uiState.showControls &&
             uiState.osdClockEnabled &&
@@ -3172,6 +3175,17 @@ private fun PlayerControlsOverlay(
                             iconPainter = customEpisodesPainter,
                             contentDescription = stringResource(R.string.cd_episodes),
                             onClick = onShowEpisodesPanel,
+                            upFocusRequester = progressUpTarget,
+                            onDownKey = onHideControls,
+                            onFocused = onResetHideTimer
+                        )
+                    }
+
+                    if (!uiState.showMoreDialog) {
+                        ControlButton(
+                            icon = Icons.AutoMirrored.Filled.PlaylistPlay,
+                            contentDescription = stringResource(R.string.playback_queue_title),
+                            onClick = { viewModel.controller.setQueueDialogVisible(true) },
                             upFocusRequester = progressUpTarget,
                             onDownKey = onHideControls,
                             onFocused = onResetHideTimer

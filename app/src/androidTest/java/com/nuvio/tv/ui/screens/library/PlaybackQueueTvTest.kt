@@ -82,6 +82,26 @@ class PlaybackQueueTvTest {
             assertEquals(ticket, committed.current?.explicitId)
             assertNull(committed.pending)
             assertTrue(committed.entries.isEmpty())
+
+            // Keep the four-second clip on screen while navigating the real control row.
+            compose.onRoot().performKeyInput { pressKey(Key.MediaPause) }
+            val description = compose.activity.getString(com.nuvio.tv.R.string.playback_queue_title)
+            val queue = compose.onNodeWithContentDescription(description)
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(description).assertDoesNotExist()
+            val bounds = queue.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            assertTrue(bounds.center.y > compose.onRoot().fetchSemanticsNode().boundsInRoot.height * 0.75f)
+            queue.performSemanticsAction(SemanticsActions.RequestFocus)
+            queue.assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
+            compose.onNodeWithText("Now playing").assertIsDisplayed()
+            compose.onNodeWithText("No upcoming items").assertIsDisplayed()
+            compose.onNodeWithText(compose.activity.getString(com.nuvio.tv.R.string.action_close))
+                .assertIsFocused().performKeyInput { pressKey(Key.Back) }
+            compose.waitForIdle()
+            compose.onNodeWithText("Now playing").assertDoesNotExist()
+            queue.assertIsFocused()
         } finally {
             repo.update(scoped.owner) { q ->
                 val cleaned = if (q.current?.instance == ticket) q.stop() else q.cancel(ticket)

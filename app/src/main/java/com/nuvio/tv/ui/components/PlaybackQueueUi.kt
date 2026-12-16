@@ -11,7 +11,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
+import com.nuvio.tv.ui.theme.LocalTouchSettings
+import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -118,70 +128,116 @@ internal fun PlaybackQueueButton(modifier: Modifier = Modifier, vm: PlaybackQueu
     trigger: (@Composable (() -> Unit) -> Unit)? = null) {
     var open by rememberSaveable { mutableStateOf(false) }
     if (trigger != null) trigger { open = true }
-    else Button(modifier = modifier, onClick = { open = true }) { Text("Playback queue") }
-    if (!open) return
+    else SettingsDialogActionButton(stringResource(R.string.playback_queue_title), { open = true }, modifier = modifier)
+    if (open) PlaybackQueueDialog(onDismiss = { open = false }, vm = vm)
+}
+
+@Composable
+internal fun PlaybackQueueDialog(onDismiss: () -> Unit, vm: PlaybackQueueViewModel = hiltViewModel()) {
     val scoped by vm.repository.state.collectAsStateWithLifecycle()
     val error by vm.repository.error.collectAsStateWithLifecycle()
     val queue = scoped?.queue
+    val colors = NuvioTheme.colors
+    val spacing = NuvioTheme.spacing
+    val closeFocus = remember { FocusRequester() }
     fun edit(change: (PlaybackQueue) -> PlaybackQueue) {
         scoped?.owner?.let { vm.repository.submit(it, change) }
     }
-    Dialog(onDismissRequest = { open = false }) {
-        Surface(shape = MaterialTheme.shapes.large) {
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    fun play(change: (PlaybackQueue) -> PlaybackQueue) {
+        edit(change)
+        onDismiss()
+    }
+    NuvioDialog(
+        onDismiss = onDismiss, title = "", width = 480.dp,
+        usePlatformDefaultWidth = false, contentSpacing = spacing.md
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+            Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null, tint = colors.Primary, modifier = Modifier.size(28.dp))
+            Text(stringResource(R.string.playback_queue_title), Modifier.weight(1f),
+                style = MaterialTheme.typography.titleLarge, color = colors.TextPrimary)
+            SettingsDialogActionButton(stringResource(R.string.action_close), onDismiss,
+                modifier = Modifier.focusRequester(closeFocus))
+        }
+        if (!LocalTouchSettings.current) LaunchedEffect(Unit) { closeFocus.requestFocus() }
+        LazyColumn(
+            Modifier.fillMaxWidth().weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
+            contentPadding = PaddingValues(horizontal = spacing.xs, vertical = spacing.xs)
+        ) {
+            error?.let { message -> item { Text(message, color = colors.Error) } }
+            if (queue == null) {
+                item { Text("Opening this profile’s queue…", color = colors.TextSecondary) }
+                return@LazyColumn
+            }
+            item {
+                val current = queue.current
+                if (current != null) {
+                    Column(Modifier.fillMaxWidth().background(colors.BackgroundCard, MaterialTheme.shapes.medium)
+                        .padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                        Text("Now playing", style = MaterialTheme.typography.labelMedium, color = colors.Primary)
+                        Text(current.media.label(), style = MaterialTheme.typography.titleMedium,
+                            color = colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                } else Text("Playback stopped", color = colors.TextSecondary)
+            }
+            if (queue.pending == null && queue.current == null) queue.suspended?.let { previous ->
+                item { SettingsDialogActionButton("Resume " + previous.media.label(), { play { it.resumePrevious() } }) }
+            }
+            queue.continuation?.let { ctx ->
+                item { Text("Continues · " + ctx.anchor.title + " (" + ctx.action.mode.name.lowercase() + ")",
+                    color = colors.TextSecondary) }
+            }
+            if (queue.continuation != null && queue.completedInstance != null && queue.pending == null) {
+                item { SettingsDialogActionButton("Continue playback", { play { it.resumeContinuation() } }) }
+            }
+            if (queue.pending?.failed == true) {
+                item { Text("Playback could not start.", color = colors.Error) }
+                item { SettingsDialogActionButton("Retry playback", { play { it.retry() } }) }
+                if (queue.current != null) {
+                    item { SettingsDialogActionButton("Resume previous item", { play { it.resumePrevious() } }) }
+                }
+                val failedId = queue.pending.entryId
+                item { SettingsDialogActionButton("Choose another source", { play { it.chooseAnotherSource(failedId) } }) }
+                if (failedId != null) item { SettingsDialogActionButton("Skip entry", { edit { it.remove(failedId) } }) }
+            }
+            if (queue.entries.isEmpty()) {
+                item { Text("No upcoming items", color = colors.TextSecondary) }
+            } else {
                 item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Playback queue", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                        TextButton(onClick = { open = false }) { Text("Close") }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                        if ((queue.current == null || queue.parked) && queue.pending == null) {
+                            SettingsDialogActionButton(if (queue.parked) "Resume queue" else "Start queue",
+                                { play { it.startQueue() } }, primary = true)
+                        }
+                        SettingsDialogActionButton("Clear queue", {
+                            closeFocus.requestFocus()
+                            edit { it.clear() }
+                        })
                     }
                 }
-                if (error != null) item { Text(error.orEmpty(), color = MaterialTheme.colorScheme.error) }
-                if (queue == null) item { Text("Opening this profileâ€™s queueâ€¦") }
-                if (queue != null) {
-                    item { Text(queue.current?.let { "Playing Â· " + it.media.label() } ?: "Playback stopped") }
-                    if (queue.pending == null && queue.current == null) queue.suspended?.let { previous -> item {
-                        TextButton(onClick = { edit { it.resumePrevious() }; open = false }) { Text("Resume " + previous.media.label()) }
-                    } }
-                    queue.continuation?.let { ctx -> item { Text("Continues Â· " + ctx.anchor.title + " (" + ctx.action.mode.name.lowercase() + ")") } }
-                    if (queue.entries.isEmpty()) item { Text("No upcoming items") }
-                    if (queue.continuation != null && queue.completedInstance != null && queue.pending == null) item {
-                        TextButton(onClick = { edit { it.resumeContinuation() }; open = false }) { Text("Continue playback") }
+                item { Text("Up next · " + queue.entries.size, color = colors.TextSecondary,
+                    style = MaterialTheme.typography.labelLarge) }
+            }
+            itemsIndexed(queue.entries, key = { _, entry -> entry.id }) { index, entry ->
+                val label = entry.action.media.label()
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                    Text("${index + 1}. $label", color = colors.TextPrimary, style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                        if (index > 0) SettingsDialogActionButton("Up", {
+                            val before = queue.entries[index - 1].id
+                            edit { it.move(entry.id, before) }
+                        })
+                        if (index < queue.entries.lastIndex) SettingsDialogActionButton("Down", {
+                            val before = queue.entries.getOrNull(index + 2)?.id
+                            edit { it.move(entry.id, before) }
+                        })
+                        SettingsDialogActionButton("Remove", {
+                            if (queue.entries.size == 1) closeFocus.requestFocus()
+                            edit { it.remove(entry.id) }
+                        }, modifier = Modifier.semantics { contentDescription = "Remove $label from queue" })
                     }
-                    if (queue.entries.isNotEmpty()) item {
-                        Row {
-                            if ((queue.current == null || queue.parked) && queue.pending == null)
-                                TextButton(onClick = { edit { it.startQueue() }; open = false }) {
-                                    Text(if (queue.parked) "Resume queue" else "Start queue")
-                                }
-                            TextButton(onClick = { edit { it.clear() } }) { Text("Clear queue") }
-                        }
-                    }
-                    if (queue.pending?.failed == true) item {
-                        Text("Playback could not start.")
-                        TextButton(onClick = { edit { it.retry() }; open = false }) { Text("Retry playback") }
-                        if (queue.current != null) TextButton(onClick = { edit { it.resumePrevious() }; open = false }) { Text("Resume previous item") }
-                        val failedId = queue.pending.entryId
-                        TextButton(onClick = { edit { it.chooseAnotherSource(failedId) }; open = false }) { Text("Choose another source") }
-                        if (failedId != null) TextButton(onClick = { edit { it.remove(failedId) } }) { Text("Skip entry") }
-                    }
-                    itemsIndexed(queue.entries, key = { _, entry -> entry.id }) { index, entry ->
-                        Column {
-                            Text((index + 1).toString() + ". " + entry.action.media.label())
-                            Row {
-                                if (index > 0) TextButton(onClick = {
-                                    val before = queue.entries[index - 1].id
-                                    edit { it.move(entry.id, before) }
-                                }) { Text("Up") }
-                                if (index < queue.entries.lastIndex) TextButton(onClick = {
-                                    val before = queue.entries.getOrNull(index + 2)?.id
-                                    edit { it.move(entry.id, before) }
-                                }) { Text("Down") }
-                                TextButton(modifier = Modifier.semantics { contentDescription = "Remove " + entry.action.media.label() + " from queue" },
-                                    onClick = { edit { it.remove(entry.id) } }) { Text("Remove") }
-                            }
-                        }
-                    }
+                    if (index < queue.entries.lastIndex) HorizontalDivider(color = colors.Border)
                 }
             }
         }

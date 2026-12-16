@@ -1860,6 +1860,7 @@
     <string name="addon_manage_from_phone_subtitle">Scan a QR code to manage addons, catalogs, and collections from your phone</string>
     <string name="addon_manage_addons_only_from_phone_subtitle">Scan a QR code to install or remove add-ons from your phone</string>
     <string name="addon_manage_collections_from_phone_subtitle">Scan a QR code to manage collections from your phone</string>
+    <string name="playback_queue_title">Playback queue</string>
     <string name="addon_reorder_title">Reorder Home rows</string>
     <string name="addon_reorder_subtitle">Arrange apps, recommendations, catalogs and collections together</string>
     <string name="addon_qr_scan_instruction">Scan with your phone to manage addons, catalogs, and collections</string>

@@ -139,6 +139,7 @@ data class PlayerUiState(
     val discTitles: List<DiscTitle> = emptyList(),
     val currentDiscTitle: String? = null,
     val showMoreDialog: Boolean = false,
+    val showQueueDialog: Boolean = false,
     // Subtitle style settings
     val subtitleStyle: SubtitleStyleSettings = SubtitleStyleSettings(),
     val assSubtitleStyle: SubtitleStyleSettings = SubtitleStyleSettings(size = SubtitleStyleSettings.ASS_SIZE_DEFAULT),

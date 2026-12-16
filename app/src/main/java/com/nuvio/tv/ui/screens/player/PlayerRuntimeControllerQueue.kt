@@ -4,6 +4,17 @@ import com.nuvio.tv.core.playbackqueue.*
 import com.nuvio.tv.domain.model.tvdbPlaybackContext
 import kotlinx.coroutines.flow.update
 
+internal fun PlayerRuntimeController.setQueueDialogVisible(visible: Boolean) {
+    _uiState.update { it.copy(showQueueDialog = visible) }
+    if (visible) {
+        hideControlsJob?.cancel()
+        cancelPauseOverlay()
+    } else {
+        scheduleHideControls()
+        if (!_uiState.value.isPlaying && userPausedManually) schedulePauseOverlay()
+    }
+}
+
 internal fun PlayerRuntimeController.queueNextMedia(video: com.nuvio.tv.domain.model.Video?): QueueMedia? =
     video?.let { catalogQueueMedia(contentType, contentId, it.id, contentName ?: title, it.season, it.episode,
         it.title, it.tvdbPlaybackContext()?.encode() ?: "provider") }

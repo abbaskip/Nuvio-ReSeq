@@ -27,6 +27,7 @@ internal data class MappingStream(val host: String, val id: Long)
 internal data class MappingLink(val stream: MappingStream, val score: Int, val type: Int, val start: Long, val end: Long)
 internal data class MappingRecord(val event: SportsEvent, val visible: Boolean, val links: List<MappingLink>)
 internal class MappingBase(val at: Long, val leagues: Map<String, League>, val records: Map<String, MappingRecord>) {
+    val hasLiveEvents = records.values.any { it.visible && it.event.state == GameState.LIVE }
     private data class AliasKey(val id: String, val league: String, val start: Long, val home: String, val away: String)
     private val aliases = com.nuvio.tv.livetv.data.boundedCache<AliasKey, String>(8192)
     private val bySlot = records.values.filter { it.event.sides.size == 2 }.groupBy { it.event.startMs / HOUR_MS }
@@ -85,7 +86,8 @@ private fun JsonArray.num(i: Int) = (getOrNull(i) as? JsonPrimitive)?.longOrNull
 private fun JsonArray.text(i: Int) = (getOrNull(i) as? JsonPrimitive)?.contentOrNull.orEmpty()
 
 internal fun parseMappingBase(doc: JsonObject): MappingBase {
-    require(doc.string("schema") == "2" && doc.seconds("at") > 0)
+    val observedAt = doc.seconds("at")
+    require(doc.string("schema") == "2" && observedAt > 0)
     val hosts = doc.getValue("hosts").jsonObject.mapValues { it.value.jsonPrimitive.content }
     val teams = doc.getValue("teams").jsonObject
     val leagues = doc.getValue("leagues").jsonObject.mapValues { (id, value) ->
@@ -128,11 +130,11 @@ internal fun parseMappingBase(doc: JsonObject): MappingBase {
         val state = when (row.string("t")) { "1" -> GameState.LIVE; "2" -> GameState.POST; else -> GameState.PRE }
         val event = SportsEvent(id, league.id, start, row.string("h") != "0", state, row.string("n"),
             row.string("u").ifBlank { null }, row.string("x").ifBlank { null }, side("A"), side("H"),
-            source = EventSource.MAPPED, endMs = row.seconds("m").takeIf { it > start },
+            source = EventSource.MAPPED, updatedAt = observedAt, endMs = row.seconds("m").takeIf { it > start },
             localRegion = row.string("lo").trim().uppercase().ifBlank { null })
         records[id] = MappingRecord(event, row.string("v") != "0", links)
     }
-    return MappingBase(doc.seconds("at"), leagues, records)
+    return MappingBase(observedAt, leagues, records)
 }
 
 /** URL parsing is per changed source inventory, independent of scores, locks, picks or guide changes. */

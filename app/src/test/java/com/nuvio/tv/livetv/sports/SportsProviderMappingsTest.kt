@@ -34,11 +34,88 @@ class SportsProviderMappingsTest {
     private val channel = LiveChannel("source|event", "source", "Mine", "Event channel", null, null, null,
         "events", "Events", 1, "https://free.austreams.online/live/me/test/7.ts", mapOf("User-Agent" to "my playlist"))
 
+    private fun success(body: String, tag: String) = MockResponse().addHeader("ETag", tag).setBody(Buffer().write(gzip(body)))
+    private fun catalogue(version: Long, state: Int) = baseBody.replaceFirst(at.toString(), version.toString())
+        .replaceFirst("\"i\":\"first\"", "\"i\":\"first\",\"t\":$state")
+    private fun index(version: Long) = success("""{"at":$version,"base":$version,"dn":[],"ev":{}}""", "index-$version")
+
+    @Test fun updatedCatalogueIsFetchedOnTheLiveTickAndSurvivesRestart() = runBlocking {
+        var now = at * 1000
+        MockWebServer().use { server ->
+            val dir = temp.newFolder()
+            val feed = SportsMappingFeed(dir, server.url("/sports/")) { now }
+            server.enqueue(success(catalogue(at, 1), "initial"))
+            server.enqueue(index(at))
+            val initial = requireNotNull(feed.base())
+            feed.availability()
+            now += 30_000
+            assertSame(initial, feed.base())
+            assertEquals(GameState.LIVE, initial.records.getValue("first").event.state)
+            assertEquals(2, server.requestCount)
+            now += 30_000
+            server.enqueue(index(at + 60))
+            server.enqueue(success(catalogue(at + 60, 2), "final"))
+            val updated = requireNotNull(feed.base())
+            assertEquals(GameState.POST, updated.records.getValue("first").event.state)
+            assertEquals(updated.at, feed.availability()?.base)
+            val restarted = SportsMappingFeed(dir, server.url("/sports/")) { now }
+            assertEquals(updated.at, restarted.base()?.at)
+            assertEquals(4, server.requestCount)
+            repeat(2) { server.takeRequest() }
+            assertEquals("index-$at", server.takeRequest().getHeader("If-None-Match"))
+            assertEquals("initial", server.takeRequest().getHeader("If-None-Match"))
+        }
+    }
+
+    @Test fun laggingCatalogueCannotReplaceNewerDataOrBypassBackoff() = runBlocking {
+        var now = at * 1000
+        MockWebServer().use { server ->
+            val feed = SportsMappingFeed(temp.newFolder(), server.url("/sports/")) { now }
+            server.enqueue(success(catalogue(at, 1), "initial"))
+            val initial = requireNotNull(feed.base())
+            now += MAPPING_MINUTE
+            server.enqueue(index(at + 60))
+            server.enqueue(MockResponse().setResponseCode(304))
+            assertSame(initial, feed.base())
+            now += 30_000
+            assertSame(initial, feed.base())
+            assertEquals(3, server.requestCount)
+            now += 30_000
+            server.enqueue(MockResponse().setResponseCode(304))
+            server.enqueue(success(catalogue(at - 60, 2), "older"))
+            assertSame(initial, feed.base())
+            now += MAPPING_MINUTE
+            server.enqueue(index(at + 180))
+            assertSame(initial, feed.base())
+            assertEquals(6, server.requestCount)
+            now += MAPPING_MINUTE
+            server.enqueue(MockResponse().setResponseCode(503))
+            server.enqueue(success(catalogue(at + 180, 2), "final"))
+            assertEquals(GameState.POST, feed.base()?.records?.get("first")?.event?.state)
+            assertEquals(8, server.requestCount)
+        }
+    }
+
+    @Test fun staleProviderScoreLosesLiveBadgeButKeepsTheFixtureAndLinks() {
+        val base = parseMappingBase(Json.parseToJsonElement(catalogue(at, 1)).jsonObject)
+        val record = base.records.getValue("first")
+        val event = record.event
+        assertEquals(at * 1000, event.updatedAt)
+        val expiry = at * 1000 + SportsPageSnapshot.SCORE_AGE
+        assertSame(event, SportsEventListings.currentStatus(event, expiry))
+        val pending = SportsEventListings.currentStatus(event, expiry + 1)
+        assertTrue(pending.awaitingUpdate)
+        assertEquals(GameState.PRE, pending.state)
+        assertSame(record, base.record(pending))
+        assertTrue(record.links.isNotEmpty())
+        val final = event.copy(state = GameState.POST)
+        assertSame(final, SportsEventListings.currentStatus(final, expiry + 1))
+    }
+
     @Test fun metadataRequestsAreConditionalAndIsolated() = runBlocking {
         var now = at * 1000
         MockWebServer().use { server ->
             val feed = SportsMappingFeed(temp.newFolder(), server.url("/sports/")) { now }
-            fun success(body: String, tag: String) = MockResponse().addHeader("ETag", tag).setBody(Buffer().write(gzip(body)))
             server.enqueue(success(baseBody, "base-tag"))
             server.enqueue(success("""{"at":$at,"base":$at,"dn":[7],"ev":{}}""", "live-tag"))
             assertNotNull(feed.base())

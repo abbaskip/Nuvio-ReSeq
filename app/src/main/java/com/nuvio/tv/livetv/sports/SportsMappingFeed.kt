@@ -40,24 +40,36 @@ internal class SportsMappingFeed(
     val decodes = java.util.concurrent.atomic.AtomicInteger()
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .retryOnConnectionFailure(false).callTimeout(5, TimeUnit.SECONDS).build()
-    private val base = Resource(directory, endpoint, "base.bin", 10 * MAPPING_MINUTE, ::parseMappingBase)
-    private val live = Resource(directory, endpoint, "live.bin", 5 * MAPPING_MINUTE) { doc ->
+    private val base = Resource(directory, endpoint, "base.bin", 10 * MAPPING_MINUTE, MappingBase::at, ::parseMappingBase)
+    private val live = Resource(directory, endpoint, "live.bin", 5 * MAPPING_MINUTE, MappingAvailability::at) { doc ->
         MappingAvailability(doc.seconds("at"), doc.seconds("base"),
             doc.getValue("dn").jsonArray.mapNotNull { it.jsonPrimitive.longOrNull }.toSet())
     }
 
     fun cachedBase() = base.restore()
-    suspend fun base() = base.refresh()
-    suspend fun availability() = live.refresh()
+    suspend fun base(): MappingBase? {
+        val cached = base.restore() ?: return base.refresh()
+        // The small availability feed names the catalogue it belongs to. A missing event in
+        // that feed alone is never evidence of a final score.
+        val index = if (cached.hasLiveEvents && cached.fresh(clock())) {
+            live.refresh(maxAge = MAPPING_MINUTE)
+        } else live.restore()
+        val announced = index?.base?.takeIf { it <= index.at && it <= clock() + 2 * MAPPING_MINUTE } ?: 0L
+        return base.refresh(minimumAt = announced)
+    }
 
-    private inner class Resource<T>(dir: File, root: HttpUrl, name: String, val interval: Long, val parse: (JsonObject) -> T) {
+    suspend fun availability() = live.refresh(minimumAt = base.restore()?.at ?: 0L)
+
+    private inner class Resource<T : Any>(dir: File, root: HttpUrl, name: String, val interval: Long,
+        val timestamp: (T) -> Long, val parse: (JsonObject) -> T) {
         val url = root.newBuilder().addPathSegment(name).build()
         val file = File(dir, "mapping-" + name)
         val gate = Mutex()
         private var restored = false
         private var data: T? = null
         private var etag = ""
-        private var next = 0L
+        private var validatedAt = 0L
+        private var retryAt = 0L
         private var failures = 0
 
         @Synchronized fun restore(): T? {
@@ -70,7 +82,7 @@ internal class SportsMappingFeed(
                     data = decode(bounded(input, WIRE_LIMIT))
                     etag = tag
                     val validated = maxOf(checked, file.lastModified().takeIf { it <= clock() } ?: 0)
-                    if (validated <= clock()) next = validated + interval
+                    if (validated <= clock()) validatedAt = validated
                 }
             }
             return data
@@ -83,10 +95,14 @@ internal class SportsMappingFeed(
             parse(document)
         }
 
-        suspend fun refresh(): T? = gate.withLock {
-            restore()
+        suspend fun refresh(minimumAt: Long = 0L, maxAge: Long = interval): T? = gate.withLock {
+            val cached = restore()
             val now = clock()
-            if (now < next) return@withLock data
+            val previousAt = cached?.let(timestamp) ?: 0L
+            // A newer generation bypasses the ordinary TTL, never failure backoff. A CDN
+            // still serving the old generation must not extend its lifetime by another TTL.
+            if (now < retryAt || (failures == 0 && cached != null && previousAt >= minimumAt &&
+                    now - validatedAt in 0 until maxAge)) return@withLock cached
             try {
                 val request = Request.Builder().url(url).header("User-Agent", "okhttp/5.3.2")
                     .header("Accept-Encoding", "identity").apply {
@@ -95,7 +111,7 @@ internal class SportsMappingFeed(
                 requests.incrementAndGet()
                 client.newCall(request).consumeSportsResponse { response ->
                     if (response.code == 304) {
-                        require(data != null)
+                        require(cached != null && previousAt >= minimumAt)
                         file.setLastModified(now)
                     }
                     else {
@@ -104,6 +120,7 @@ internal class SportsMappingFeed(
                         require(body.contentLength() <= WIRE_LIMIT)
                         val bytes = bounded(body.byteStream(), WIRE_LIMIT)
                         val parsed = decode(bytes)
+                        require(timestamp(parsed) >= maxOf(previousAt, minimumAt))
                         val tag = response.header("ETag").orEmpty().take(2048)
                         file.parentFile?.mkdirs()
                         val temp = File(file.path + ".tmp")
@@ -118,11 +135,12 @@ internal class SportsMappingFeed(
                     }
                 }
                 failures = 0
-                next = now + interval
+                validatedAt = now
+                retryAt = 0L
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                next = now + minOf(15L, 1L shl failures) * MAPPING_MINUTE
+                retryAt = now + minOf(15L, 1L shl failures) * MAPPING_MINUTE
                 failures = minOf(4, failures + 1)
             }
             data

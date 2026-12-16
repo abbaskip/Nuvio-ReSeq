@@ -14,6 +14,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -22,6 +24,41 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ProfileDataStoreFactoryInstrumentedTest {
+
+    @Test
+    fun concurrentReadersAndEditsLeaveTheLatestCompleteBackup() = runBlocking {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = File(target.cacheDir, "shadow_${UUID.randomUUID()}").apply { mkdirs() }
+        val isolated = object : ContextWrapper(target) {
+            override fun getFilesDir() = directory
+            override fun getApplicationContext(): Context = this
+        }
+        val factory = ProfileDataStoreFactory(isolated)
+        val key = stringPreferencesKey("test")
+        val store = factory.get(4, "sample")
+        val source = File(directory, "datastore/sample_p4.preferences_pb")
+        val backup = File(directory, "datastore/sample_p4.preferences_pb.bak")
+        suspend fun awaitCopy() = withTimeout(5_000L) {
+            val expected = source.readBytes()
+            while (!backup.exists() || !backup.readBytes().contentEquals(expected)) delay(10)
+        }
+        try {
+            store.edit { it[key] = "initial" }
+            awaitCopy()
+            coroutineScope {
+                repeat(32) { launch(Dispatchers.IO) { store.data.first() } }
+                repeat(16) { i -> launch(Dispatchers.IO) { store.edit { it[key] = "edit-$i" } } }
+            }
+            store.edit { it[key] = "final" }
+            awaitCopy()
+            check(store.data.first()[key] == "final")
+            store.edit { it.clear() }
+            awaitCopy()
+        } finally {
+            factory.clearProfile(4)
+            directory.deleteRecursively()
+        }
+    }
 
     @Test
     fun concurrentGetDuringClearProfile_doesNotCreateMultipleActiveDataStores() = runBlocking {

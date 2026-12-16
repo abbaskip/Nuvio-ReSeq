@@ -27797,6 +27797,216 @@
       "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
       "run": "20261214T071452Z-9130b6",
       "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "99244ae5ace36a70cf57f7fed3279f194f27e3a0": {
+      "outcome": "held",
+      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "53f288da99844de6ca4c62b7695af44c4f32d4e7": {
+      "outcome": "held",
+      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "3df7b1e1763079e2c43eb7afbec5b0a9c7c876ac": {
+      "outcome": "held",
+      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "0cbdbf02f3ec8bce085728ea0c5285423bba1f5f": {
+      "outcome": "held",
+      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "3227c85cdcc6f28595ab913b3ec2b7405bfcd8df": {
+      "outcome": "held",
+      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "8e4072d09e5a1971a5a6e28df1c971001ff130b2": {
+      "outcome": "held",
+      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "d3d3d0b7683c5627473a48592783ee3ba917a5b5": {
+      "outcome": "held",
+      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "023e7f9145fa26692501dc6908ebc50a6e9824a9": {
+      "outcome": "held",
+      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "60b3bd00b4c45c8a1893b46ce7ce344302bfbe68": {
+      "outcome": "held",
+      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "3ff52fe0bc9217128f20888bd334f180a60bafc3": {
+      "outcome": "held",
+      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "dc02cd3d9f805a84fc9f3567e2a2525649ef29c4": {
+      "outcome": "held",
+      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "f02b45807afa197dda349915b19ef51c05980682": {
+      "outcome": "held",
+      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "2f5100952517360a21c61c849468f99717ecdec8": {
+      "outcome": "held",
+      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "2c28ba95568f331a6a508c6a0f5c09e91c866217": {
+      "outcome": "held",
+      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "1ebf50ebb9702cd0ef47a5d94921f004ec8710f7": {
+      "outcome": "held",
+      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "32e98ffa0424995556cde00148ea792e7f96eb86": {
+      "outcome": "held",
+      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "583501a720caf393360455c6968eff74547f78ce": {
+      "outcome": "held",
+      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "7a703d401fd04b5e8153cc35d492ecc8e85bf2b8": {
+      "outcome": "held",
+      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "415711685d5a6c9d8aed569118f2a78502a90f3c": {
+      "outcome": "held",
+      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "e760fb4b33aa821c7daeafbee78b99de00d4cc45": {
+      "outcome": "held",
+      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "caa0be6b6c2aad4812fb985043ee7e5f2566e7db": {
+      "outcome": "held",
+      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "c2d3d83386f3f138c03cdea1bedc500946b9b140": {
+      "outcome": "held",
+      "reason": "PosterOptionsController currently rolls back a failed optimistic toggle with the original set. Upstream restores just the touched series under the holder lock. Apply the profile-scoped updateIds primitive with the seed-preserving holder so a failed TVDB mark cannot overwrite another concurrent series toggle.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "d55ba679e6bc36161347dd8f88dcc609de0d3b86": {
+      "outcome": "held",
+      "reason": "PosterOptionsController currently rolls back a failed optimistic toggle with the original set. Upstream restores just the touched series under the holder lock. Apply the profile-scoped updateIds primitive with the seed-preserving holder so a failed TVDB mark cannot overwrite another concurrent series toggle.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "8ab5b7e0441211e91b5bfe0f23e7c300e4251ba1": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "d34a14cf76a682de4784e827ffb4cbe553ea3550": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "4633df812d649212b52a44c322398cdd6ccb1e55": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "1201fc62337ccac29bbf79a5c0e9252ab5fabed7": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "19a80aca77ba203858228f49b25885f06eacb444": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "eaf7524432adeaf53e6d6198f96ef3d9af252bad": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "01d20b86474e51aab9048c5416b223be20c611d6": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "eda73ea09152a9318894846550b5e85a8d16c8f4": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "ea50205526168aea2522ecf15de7eadba5b4637b": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "b707156ca4b795d22ae8c9d45996a9456d1eb5e6": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "26e2b9e94124212380acaa468088735f413adff5": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "e4e217839e5e208d989760db4714f687728b6f69": {
+      "outcome": "held",
+      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
     }
   }
 }

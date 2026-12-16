@@ -61,8 +61,9 @@ class BuiltInUsenetServiceTest {
             .toList().mapNotNull { it.group }.last().streams
         assertEquals(mapOf("User-Agent" to "DownloadClient/2.0"),
             streams.single { it.usenet?.nzbUrl == "https://own.test/nzb/1" }.behaviorHints?.proxyHeaders?.request)
-        // Without its own, the engine sends the global download User-Agent.
-        assertNull(streams.single { it.usenet?.nzbUrl == "https://plain.test/nzb/2" }.behaviorHints?.proxyHeaders)
+        // ReSeq supplies the global agent to both playback engines when the indexer has no override.
+        assertEquals(mapOf("User-Agent" to NUVIO_USER_AGENT),
+            streams.single { it.usenet?.nzbUrl == "https://plain.test/nzb/2" }.behaviorHints?.proxyHeaders?.request)
     }
 
     @Test fun `failed indexer does not cancel good results and episode suffixes are resolved`() = runTest {

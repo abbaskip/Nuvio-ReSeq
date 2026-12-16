@@ -26,9 +26,10 @@ class ProfileManagerActiveProfileReadyTest {
             val released = CompletableDeferred<Unit>()
             var subscriptions = 0
             val store = mockk<ProfileDataStore>(relaxed = true) {
-                every { activeProfileId } answers {
-                    val idx = subscriptions++
-                    flow { if (idx == heldSubscription) released.await(); emit(persisted) }
+                every { activeProfileId } returns flow {
+                    val index = subscriptions++
+                    if (index == heldSubscription) released.await()
+                    emit(persisted)
                 }
                 every { profilesList } returns flowOf(emptyList())
                 every { hasEverSelectedProfile } returns flowOf(true)
@@ -37,9 +38,8 @@ class ProfileManagerActiveProfileReadyTest {
                 every { startupSplashEnabled } returns flowOf(true)
             }
             val manager = ProfileManager(store, mockk(relaxed = true), emptySet(), mockk(relaxed = true), StandardTestDispatcher(testScheduler))
-            assertEquals(2, subscriptions)
-
             advanceUntilIdle()
+            assertEquals(2, subscriptions)
             val resolved = manager.loadedProfileId.value
             val active = manager.activeProfileId.value
             assertTrue("exactly one holds persisted (resolved=$resolved, active=$active)", (resolved == persisted) != (active == persisted))

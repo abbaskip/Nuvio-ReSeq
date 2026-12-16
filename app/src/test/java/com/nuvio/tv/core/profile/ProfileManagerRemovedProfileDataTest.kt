@@ -52,6 +52,7 @@ class ProfileManagerRemovedProfileDataTest {
             every { filesDir } returns tempDir
             every { cacheDir } returns File(tempDir, "cache")
         }
+        every { context.applicationContext } returns context
         profileDataStore = mockk<ProfileDataStore>(relaxed = true) {
             every { profilesList } returns storedProfiles
             every { activeProfileId } returns flowOf(1)

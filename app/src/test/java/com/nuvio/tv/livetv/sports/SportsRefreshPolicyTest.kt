@@ -63,6 +63,25 @@ class SportsRefreshPolicyTest {
         assertEquals(listOf(SportsRefreshPolicy.Board(league, SportsRefreshPolicy.scoreboardDay(league, stale.startMs))), due)
     }
 
+    @Test fun `overdue live fixtures still get a result check while browsing`() {
+        val stale = events[0].copy(startMs = now - 6 * 3_600_000L,
+            state = GameState.LIVE, updatedAt = now - 3_600_000L)
+        assertEquals(listOf(leagues[0]), choose(list = listOf(stale)))
+        assertTrue(choose(viewing = false, list = listOf(stale)).isEmpty())
+        assertTrue(choose(list = listOf(stale.copy(state = GameState.POST))).isEmpty())
+        val display = SportsEventListings.display(listOf(stale), now).single()
+        assertTrue(display.awaitingUpdate)
+        assertEquals(GameState.PRE, display.state)
+        assertEquals(GameState.LIVE, SportsEventListings.currentStatus(stale.copy(updatedAt = now), now).state)
+    }
+
+    @Test fun `current games precede outstanding results without displacing the focused game`() {
+        val backlog = events.take(3).map { it.copy(startMs = now - 6 * 3_600_000L) }
+        val current = events.last().copy(state = GameState.LIVE)
+        assertEquals(leagues.last(), choose(list = backlog + current).first())
+        assertEquals(leagues.first(), choose(focused = backlog.first().id, list = backlog + current).first())
+    }
+
     @Test fun `expired timestamps and never attempted leagues sort together without mixed numeric types`() {
         val due = choose(attempts = mapOf(leagues[0].id to now - 60_000))
         assertEquals(listOf(leagues[1], leagues[2]), due)

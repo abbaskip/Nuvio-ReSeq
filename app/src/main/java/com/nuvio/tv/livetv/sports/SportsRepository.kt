@@ -83,6 +83,7 @@ class SportsRepository @Inject constructor(
     private val matcher = SportsMatcher(guideDb, File(context.cacheDir, "sports-guide"), incremental = true)
     private val tvNowMatcher = SportsMatcher(guideDb, incremental = true)
     private var tvNowMatchIds = emptySet<String>()
+    private var lastTeamSearch: List<Any?>? = null
     @Volatile private var tvNowFixtureMatches = emptyMap<String, List<ChannelMatch>>()
     private val sportsCache = SportsDiskCache.directory(context.filesDir, context.cacheDir)
     private val dir get() = sportsCache.apply { mkdirs() }
@@ -430,7 +431,13 @@ class SportsRepository @Inject constructor(
                     nextMappingBoundary = Long.MAX_VALUE
                 }, refresh = ::refreshMappingFeed)
         }
-        scope.launch { matches.collect { rebuildLiveScores() } }
+        // A score can change without any change to the matched channels. Publish
+        // only after the corresponding event list has actually reached the flow.
+        scope.launch {
+            combine(events, matches) { list, channels -> list to channels }.conflate().collect { (list, channels) ->
+                rebuildLiveScores(list, channels)
+            }
+        }
         scope.launch { discoverGuideFixtures() }
         // One bounded, user-visible restore survives a brief visit. No Sports disk work at app start.
         scope.launch {
@@ -593,6 +600,8 @@ class SportsRepository @Inject constructor(
                 if (fast == null) return@collectLatest
                 while (true) {
                     val lastKick = kick.value
+                    val wasLoaded = cacheLoaded.value
+                    val fixtureCount = known.value.size
                     var waitMs = 30_000L
                     runCatching {
                         if (baseFeed.enabled) waitMs = updateSharedScores(System.currentTimeMillis(), fast)
@@ -607,7 +616,14 @@ class SportsRepository @Inject constructor(
                         currentCoroutineContext().ensureActive()
                         Log.w(TAG, "Live score update failed; will retry", it)
                     }
-                    withTimeoutOrNull(waitMs) { kick.first { it != lastKick } }
+                    // The saved page may arrive before the current catalogue. A
+                    // completed restore must wake a sleeping score loop, without
+                    // cancelling requests that are already in flight.
+                    withTimeoutOrNull(waitMs) {
+                        combine(kick, cacheLoaded, known) { k, loaded, fixtures ->
+                            k != lastKick || fast && (loaded != wasLoaded || fixtures.size > fixtureCount)
+                        }.first { it }
+                    }
                 }
             }
         }
@@ -876,7 +892,6 @@ class SportsRepository @Inject constructor(
             val results = if (fast) coroutineScope { batch.map { async { fetchSharedScore(it, now) } }.awaitAll() }
                 else batch.map { fetchSharedScore(it, now) }
             problems.scores.value = if (results.none { it }) "Live scores unavailable; showing saved schedules and results." else null
-            rebuildLiveScores()
         }
         return if (fast && (due.size > 2 || !cacheLoaded.value)) spacing else 30_000L
     }
@@ -967,7 +982,6 @@ class SportsRepository @Inject constructor(
                 if (line != lastFailLine) { lastFailLine = line; LiveTvLoadReport.add(line) }
             } else lastFailLine = null
             _updatedAt.value = System.currentTimeMillis()
-            rebuildLiveScores()
         } finally {
             _loading.value = false
         }
@@ -1644,7 +1658,11 @@ class SportsRepository @Inject constructor(
         }
     }
 
-    private suspend fun refreshTvNow() = withContext(com.nuvio.tv.livetv.data.BackgroundWork.reads) {
+    private suspend fun refreshTvNow() = withContext(
+        if (backgroundAllowed.value && !PlayerSessionTracker.hasOpenTrailer && viewers.value > 0)
+            com.nuvio.tv.livetv.data.BackgroundWork.quiet
+        else com.nuvio.tv.livetv.data.BackgroundWork.reads
+    ) {
         val startedAt = System.currentTimeMillis()
         val work = currentCoroutineContext()
         val checkpoint = { work.ensureActive(); com.nuvio.tv.livetv.data.BackgroundWork.yieldToNavigation() }
@@ -1675,8 +1693,27 @@ class SportsRepository @Inject constructor(
                 publishedFirst = true
             }
         }
+        // New fixtures need not wait for a whole-guide scan to see a confirmed channel.
+        // Keep the preview bounded and use the same time, visibility and confidence gates.
+        val teamSearch = listOf(SportsCurrentGuide.fixtureKeys(fixtures), liveRepo.guideGeneration.value, shift)
+        if (teamSearch != lastTeamSearch && fixtures.isNotEmpty() && backgroundAllowed.value &&
+            !PlayerSessionTracker.hasOpenTrailer) {
+            sportsCatching {
+                val resident = tvNowMatcher.visibleFixturePrograms(fixtures, liveRepo.programs.value, shift, now, checkpoint)
+                publishCandidates(resident.filter { it.first in channels }.take(512))
+                checkpoint()
+                if (!publishedFirst) {
+                    val quick = tvNowMatcher.currentTeams(fixtures, shift, now, checkpoint)
+                    checkpoint()
+                    publishCandidates(quick.filter { it.first in channels })
+                }
+                lastTeamSearch = teamSearch
+            }.onFailure { Log.w(TAG, "Early current fixture check failed", it) }
+        }
         val snapshot = tvNowMatcher.tvNowSnapshot(activeLeagues(s, f), f.words, channels, shift, now, fixtures,
             onFixturePrograms = ::publishCandidates, settings = s, quality = user.channelQuality, checkCancelled = checkpoint)
+        Log.d(TAG, "Current TV scan: channels in " + (now - startedAt) +
+            " ms, guide in " + (System.currentTimeMillis() - now) + " ms")
         val discovered = SportsGuideEvents.merge(snapshot.airings, protectedIds)
         // The airings already identify their channels: do not index every playlist channel.
         val hitKeys = (discovered.flatMap { it.guideHits.map { hit -> hit.first } } + snapshot.fixturePrograms.map { it.first }).toSet()
@@ -1703,7 +1740,6 @@ class SportsRepository @Inject constructor(
         tvNowFixtureMatches = fixtureMatches
         _matches.update { previous -> SportsCurrentGuide.mergeMatches(previous - obsolete, previouslyOwned, matches, s) }
         tvNowMatchIds = ids
-        rebuildLiveScores()
         val confirmed = fixtureMatches.count { (_, list) -> list.any { it.sure && it.program != null } }
         Log.d(TAG, "Current TV sports: ${airings.size} airings; live fixtures matched $confirmed/${fixtures.size}; ${System.currentTimeMillis() - startedAt} ms")
     }
@@ -1842,7 +1878,6 @@ class SportsRepository @Inject constructor(
                     input(emptyList(), false), focusedEvent.value, quick)
                 keepCurrent(merged)
             }
-            rebuildLiveScores()
         }
         // Guide-sourced events already have a dedicated direct-airing pass below. Matching
         // them here as well retained multiple full copies of every confirmed channel list.
@@ -1906,7 +1941,6 @@ class SportsRepository @Inject constructor(
                     _matches.update { previous ->
                         keepCurrent(SportsCurrentGuide.mergeMatches(previous, emptyMap(), priority.matches, s))
                     }
-                    rebuildLiveScores()
                     Log.d(TAG, "Priority guide matching: ${priority.matches.size} events published in ${System.currentTimeMillis() - matchStarted} ms")
                 }, checkpoint, beforeRemainingGuide = ::discoverGuideMatches)
                 Log.d(TAG, "Fixture matching finished in ${System.currentTimeMillis() - matchStarted} ms")
@@ -1924,11 +1958,13 @@ class SportsRepository @Inject constructor(
     // ------------------------------------------------------------------ scores elsewhere in the app
 
     /** Channel key -> the live game it's showing (sure matches only), for the Live TV info bar. */
-    private fun rebuildLiveScores() {
-        val evs = events.value.associateBy { it.id }
+    private fun rebuildLiveScores(listings: List<SportsEvent>, channels: Map<String, List<ChannelMatch>>) {
+        val now = System.currentTimeMillis()
+        val evs = listings.asSequence().filter { it.state == GameState.LIVE }
+            .map { SportsEventListings.currentStatus(it, now) }.associateBy { it.id }
         val out = HashMap<String, SportsEvent>()
         val cards = HashMap<String, SportsEvent>()
-        for ((id, list) in matches.value) {
+        for ((id, list) in channels) {
             val ev = evs[id] ?: continue
             if (ev.state != GameState.LIVE) continue
             list.filter { it.sure }.forEach { m ->

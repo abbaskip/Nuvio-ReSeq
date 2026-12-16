@@ -749,7 +749,15 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
 
     class CurrentSnapshot(val airings: List<SportsEvent>, val fixturePrograms: List<Pair<String, EpgProgram>>)
 
-    /** Collect only fixture-name candidates while performing the existing current-programme read. */
+    fun currentTeams(fixtures: List<SportsEvent>, shiftMs: Long, now: Long, checkpoint: () -> Unit): List<Pair<String, EpgProgram>> {
+        val words = fixtures.asSequence().filter { it.home != null && it.away != null }
+            .flatMap { termsFor(it).sqlWords.asSequence() }.filter { it.length >= 4 }
+            .distinct().take(24).toList()
+        val windows = db.currentTeamProgrammes(now - shiftMs, words)
+        return visibleFixturePrograms(fixtures, windows, shiftMs, now, checkpoint)
+    }
+
+
     /** The guide grid has already read these titles. Match live fixtures before scanning descriptions across the full guide. */
     fun visibleFixturePrograms(fixtures: List<SportsEvent>, windows: Map<String, List<EpgProgram>>,
         shiftMs: Long, now: Long, checkpoint: () -> Unit): List<Pair<String, EpgProgram>> {

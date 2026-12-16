@@ -41,6 +41,14 @@ class ContinueWatchingImageModelTest {
         episodeThumbnail = thumbnail
     )
 
+    @Test fun artworkIdentityIncludesFallbackAndBlur() {
+        val item = inProgress().copy(originalPoster = "original.jpg")
+        val key = item.artworkKey("custom.jpg", 320, 180, false)
+        assertEquals("original.jpg", key.extras[com.nuvio.tv.core.image.CustomPosterFallbackInterceptor.FALLBACK_URL_KEY])
+        assertTrue(item.artworkKey("original.jpg", 320, 180, false).extras.isEmpty())
+        assertFalse(key == item.artworkKey("custom.jpg", 320, 180, true))
+    }
+
     private fun nextUp(
         poster: String? = null,
         backdrop: String? = null,

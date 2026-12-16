@@ -265,8 +265,11 @@ internal object SportsRefreshPolicy {
                 ?: (event.startMs + league.minutes * 60_000L)) + 30 * 60_000L
         // A saved schedule can still say PRE after a game has finished. Refresh its result
         // while browsing instead of dropping it forever once its expected duration passes.
-        val pendingResult = viewing && event.hasTime && event.state == GameState.PRE &&
-            event.startMs > now - 24 * 60 * 60_000L && event.startMs <= now
+        // A LIVE row can also miss the final whistle while the TV sleeps. A long
+        // event may have started days ago, so use its supplied end when available.
+        val pendingResult = viewing && event.hasTime && event.startMs <= now &&
+            (event.startMs > now - 24 * 60 * 60_000L ||
+                event.state == GameState.LIVE && (event.endMs ?: 0L) > now - 24 * 60 * 60_000L)
         return ongoing || pendingResult
     }
 
@@ -287,13 +290,15 @@ internal object SportsRefreshPolicy {
             val board = Board(league, scoreboardDay(league, anchor))
             val priority = when {
                 selected -> 0
-                league.id in followed -> 1
-                else -> 2
+                (event.state == GameState.LIVE || event.awaitingUpdate) && now <= endEstimate(event) ->
+                    if (league.id in followed) 1 else 2
+                league.id in followed -> 3
+                else -> 4
             }
             boards[board] = minOf(priority, boards[board] ?: priority)
         }
         if (viewing) leagues.filter { it.sport == Sport.CRICKET && it.espnPath != null && it.id !in knownLeagues }
-            .forEach { boards[Board(it, scoreboardDay(it, now))] = 3 }
+            .forEach { boards[Board(it, scoreboardDay(it, now))] = 5 }
 
         return boards.keys.filter { board ->
             val previous = attempts[board]

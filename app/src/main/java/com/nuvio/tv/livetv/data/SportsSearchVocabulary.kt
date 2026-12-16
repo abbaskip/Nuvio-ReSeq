@@ -22,7 +22,10 @@ internal object SportsSearchVocabulary {
         result+=phrases.filter { phrase -> phrase.any { it.code>=128 } }
         return result
     }
-    fun compatibilityWords(term:String): List<String> =
-        asciiTokens.findAll(Normalizer.normalize(term,Normalizer.Form.NFKD)
-            .replace(Regex("\\p{M}+"),"").lowercase(Locale.ROOT)).map { it.value }.toList()
+    private val marks = Regex("\\p{M}+")
+    fun compatibilityWords(term: String): List<String> {
+        val plain = if (term.all { it.code < 128 }) term else
+            Normalizer.normalize(term, Normalizer.Form.NFKD).replace(marks, "")
+        return asciiTokens.findAll(plain.lowercase(Locale.ROOT)).map { it.value }.toList()
+    }
 }

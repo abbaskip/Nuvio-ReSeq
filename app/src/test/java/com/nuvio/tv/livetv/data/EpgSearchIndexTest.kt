@@ -16,6 +16,42 @@ class EpgSearchIndexTest {
     private val context = RuntimeEnvironment.getApplication()
     private val db = EpgDatabase(context)
 
+    @Test fun teamPreviewRespectsExclusiveStopsAndDoesNotReplaceBroadDiscovery() {
+        db.replaceAll("preview", mapOf("a" to listOf(EpgProgram(100,200,"Boston"),
+            EpgProgram(200,300,"Boston v Toronto")), "b" to listOf(EpgProgram(100,300,"Cricket"))), emptyMap())
+        assertEquals("Boston v Toronto", db.currentTeamProgrammes(200, listOf("boston"))["a"]!!.single().title)
+        assertTrue(db.currentTeamProgrammes(300, listOf("boston")).isEmpty())
+        val found = mutableListOf<String>()
+        db.visitSportsPrograms(0,201,200,listOf("boston","cricket")) { _, p -> found += p.title }
+        assertEquals(setOf("Boston v Toronto","Cricket"), found.toSet())
+    }
+
+    @Test fun wideGuideQueryPreservesOrderAndReportsEachMatchingRowOnlyOnce() {
+        val words = (0..160).map { "competition" + it.toString().padStart(3, '0') }
+        db.replaceAll("wide", mapOf("a" to listOf(
+            EpgProgram(10,100,words.last()), EpgProgram(100,200,words.first(),words.last()),
+            EpgProgram(200,300,words[70]), EpgProgram(300,400,words[10]))), emptyMap())
+        val found = mutableListOf<Long>()
+        db.visitSportsPrograms(0,300,100,words) { _,p -> found += p.startMs }
+        assertEquals(listOf(100L,200L), found)
+    }
+    @Test fun currentWindowRechecksBoundariesTermsAndGuideReplacement() {
+        db.replaceAll("guide", mapOf("a" to listOf(EpgProgram(100,200,"Cricket"),
+            EpgProgram(200,300,"Cricket final"), EpgProgram(300,400,"Basketball"))), emptyMap())
+        fun current(now: Long, word: String="cricket", from: Long=0) = buildList<String> {
+            db.visitSportsPrograms(from,now+1,now,listOf(word)) { _,p -> add(p.title) }
+        }
+        assertEquals(listOf("Cricket"), current(199))
+        assertEquals(listOf("Cricket final"), current(200))
+        assertTrue(current(201, from=201).isEmpty())
+        assertTrue(current(300).isEmpty())
+        assertEquals(listOf("Basketball"), current(300,"basketball"))
+        db.replaceAll("guide", mapOf("b" to listOf(EpgProgram(300,400,"Basketball live"))), emptyMap())
+        assertEquals(listOf("Basketball live"), current(300,"basketball"))
+        assertTrue(db.findByWords(0,500,0,listOf("crick")).isEmpty())
+        db.replaceAll("guide", mapOf("b" to listOf(EpgProgram(300,400,"Cricket"))), emptyMap())
+        assertEquals(1, db.findByWords(0,500,0,listOf("crick")).size)
+    }
     @After fun close() { db.close(); context.deleteDatabase("livetv_guide.db") }
     @Test fun `full disk still reads the committed guide without a postings disk cache`() {
         db.writableDatabase.disableWriteAheadLogging()

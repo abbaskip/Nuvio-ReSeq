@@ -75,6 +75,7 @@ import com.nuvio.tv.ui.screens.home.canMarkWatched
 import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
+import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import coil3.request.crossfade
@@ -435,6 +436,21 @@ internal fun continueWatchingShouldBlur(
     return resolved?.trim() == thumbnail
 }
 
+// The fallback is part of Coil's memory identity. A prefetched custom poster must
+// use the same fallback (and blur setting) as the visible card.
+internal fun ContinueWatchingItem.artworkKey(
+    model: String?, widthPx: Int, heightPx: Int, shouldBlur: Boolean
+): MemoryCache.Key {
+    val key = continueWatchingImageCacheKey(model, widthPx, heightPx, shouldBlur)
+    val fallback = when (this) {
+        is ContinueWatchingItem.InProgress -> originalPoster
+        is ContinueWatchingItem.NextUp -> originalPoster
+    }
+    return if (!fallback.isNullOrBlank() && fallback != model) {
+        MemoryCache.Key(key, mapOf(com.nuvio.tv.core.image.CustomPosterFallbackInterceptor.FALLBACK_URL_KEY to fallback))
+    } else MemoryCache.Key(key)
+}
+
 // Builds the Coil memory-cache key that the card and prefetch must share, including the blur suffix, so the prefetch is not wasted.
 internal fun continueWatchingImageCacheKey(
     model: String?,
@@ -597,29 +613,16 @@ fun ContinueWatchingCard(
             titleMarqueeActive = true
         }
     }
-    val imageRequest = remember(effectiveImageModel, requestWidthPx, requestHeightPx, shouldBlur) {
-        val builder = ImageRequest.Builder(context)
+    val imageRequest = remember(item, effectiveImageModel, requestWidthPx, requestHeightPx, shouldBlur) {
+        ImageRequest.Builder(context)
             .data(effectiveImageModel)
             .crossfade(true)
-            .memoryCacheKey(
-                continueWatchingImageCacheKey(
-                    effectiveImageModel, requestWidthPx, requestHeightPx, shouldBlur
-                )
-            )
+            .memoryCacheKey(item.artworkKey(effectiveImageModel, requestWidthPx, requestHeightPx, shouldBlur))
             .size(width = requestWidthPx, height = requestHeightPx)
             .apply {
                 if (shouldBlur) transformations(com.nuvio.tv.ui.util.BlurTransformation())
             }
-        val fallbackUrl = when (item) {
-            is ContinueWatchingItem.InProgress -> item.originalPoster
-            is ContinueWatchingItem.NextUp -> item.originalPoster
-        }
-        if (!fallbackUrl.isNullOrBlank() && fallbackUrl != effectiveImageModel) {
-            builder.memoryCacheKeyExtras(
-                mapOf(com.nuvio.tv.core.image.CustomPosterFallbackInterceptor.FALLBACK_URL_KEY to fallbackUrl)
-            )
-        }
-        builder.build()
+            .build()
     }
 
     val bgColor = NuvioTheme.colors.Background

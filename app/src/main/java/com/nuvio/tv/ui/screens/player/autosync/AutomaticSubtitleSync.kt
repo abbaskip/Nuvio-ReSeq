@@ -978,10 +978,17 @@ internal object AutomaticSubtitleSync {
                     AutoSyncTimelineRetimer.prepareUnitActivity(loaded.cues)
                 }
 
+                // An unflagged forced track can be the exact match for a sparse external
+                // subtitle. Rank it before accepting a plausible fit to full dialogue.
+                val candidateReferences = if (forcedFallbackTracks.isNotEmpty() && isSparseTarget(loaded.cues, referenceTracks)) {
+                    (forcedFallbackTracks + referenceTracks).distinctBy { it.key }
+                } else {
+                    referenceTracks
+                }
                 val preflightResult = if (targetActivity != null) {
                     withContext(autoSyncDispatcher) {
                         AutoSyncDelayPreflight.evaluate(
-                            referenceTracks = referenceTracks,
+                            referenceTracks = candidateReferences,
                             target = loaded.cues,
                             referenceActivityCache = referenceActivityCache,
                             preparedTargetActivity = targetActivity,
@@ -999,7 +1006,7 @@ internal object AutomaticSubtitleSync {
                 val rankedReferences = withContext(autoSyncDispatcher) {
                     rankReferenceCandidates(
                         target = loaded.cues,
-                        referenceTracks = referenceTracks,
+                        referenceTracks = candidateReferences,
                         preferredReferenceKey = preflight?.referenceKey,
                     )
                 }
@@ -1651,6 +1658,24 @@ internal object AutomaticSubtitleSync {
                     .thenBy { isSdhReferenceTrack(it.track) }
                     .thenBy { it.track.key },
             )
+
+    private fun isSparseTarget(
+        target: List<SubtitleSyncCue>,
+        referenceTracks: List<ReferenceTrack>,
+    ): Boolean {
+        if (target.size < MIN_FULL_DIALOGUE_CUES) return false
+        val spanMs = referenceSpanMs(target)
+        if (spanMs >= 60_000L) {
+            val density = target.size * 60_000.0 / spanMs.toDouble()
+            if (density < MIN_FULL_DIALOGUE_DENSITY_PER_MINUTE) return true
+        }
+        if (referenceTracks.isEmpty()) return false
+        val sizes = IntArray(referenceTracks.size) { referenceTracks[it].cues.size }
+        sizes.sort()
+        val medianRefSize = sizes[sizes.size / 2]
+        return medianRefSize >= target.size * 3
+    }
+
 
     private fun referenceCueRatio(
         track: ReferenceTrack,

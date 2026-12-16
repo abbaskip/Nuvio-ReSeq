@@ -192,6 +192,16 @@ private fun MobileFolder(back: () -> Unit, open: OpenMobileTitle, vm: FolderDeta
     }
 }
 
+private fun FlickPickEra.mobileLabel(): String = when (this) {
+    FlickPickEra.ALL -> "All"
+    FlickPickEra.FIFTIES_SIXTIES -> "50s-60s"
+    FlickPickEra.SEVENTIES -> "70s"
+    FlickPickEra.EIGHTIES_NINETIES -> "80s-90s"
+    FlickPickEra.NOUGHTIES_TENS -> "00s-10s"
+    FlickPickEra.TWENTIES -> "20s"
+    FlickPickEra.LAST_5, FlickPickEra.LAST_10, FlickPickEra.LAST_20, FlickPickEra.LAST_30 -> "Last $yearsBack"
+}
+
 @Composable
 private fun MobileFlickPick(back: () -> Unit, open: OpenMobileTitle, vm: FlickPickViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -246,7 +256,7 @@ private fun MobileFlickPick(back: () -> Unit, open: OpenMobileTitle, vm: FlickPi
                 } }
                 item { FlickFilterGroup("Release dates") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) { items(FlickPickEra.entries.toList()) { era ->
-                        Action(era.name.lowercase().replace('_', ' '), selected = filters.era == era) { vm.filters(filters.withEra(era, LocalDate.now())) }
+                        Action(era.mobileLabel(), selected = filters.era == era) { vm.filters(filters.withEra(era, LocalDate.now())) }
                     } }
                     MobileTextInput("From (YYYY-MM-DD)", filters.from) { vm.filters(filters.copy(era = null, from = it)) }
                     MobileTextInput("Through (YYYY-MM-DD)", filters.to) { vm.filters(filters.copy(era = null, to = it)) }

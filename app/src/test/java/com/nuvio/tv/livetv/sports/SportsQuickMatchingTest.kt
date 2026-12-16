@@ -54,6 +54,19 @@ class SportsQuickMatchingTest {
         verify(exactly = 2) { db.visitMatchPrograms(any(), any(), any(), any(), any(), any()) }
     }
 
+    @Test fun `refreshing one fixture reads broadcasters only in its time slot`() {
+        val db = mockk<EpgDatabase>(relaxed = true)
+        val matcher = SportsMatcher(db, incremental = true)
+        val other = event.copy(id = "later", startMs = now + 2 * 3_600_000L)
+        val channels = listOf(channel("network", "NBA TV HD"))
+        fun input(later: SportsEvent) = SportsMatcher.Input(listOf(event, later), channels, emptyMap(), 0, SportsSettings(), now)
+        matcher.matchIncrementally(input(other))
+        io.mockk.clearMocks(db, answers = false)
+        matcher.matchIncrementally(input(other.copy(title = "Updated fixture title")))
+        verify(exactly = 1) { db.range(any(), any(), any(), any(), any()) }
+        verify(exactly = 0) { db.range(now + 20 * 60_000, any(), any(), any(), any()) }
+    }
+
     @Test fun `guide result preparation checks cancellation inside the slot`() {
         val db = mockk<EpgDatabase>()
         var queried = false
@@ -99,6 +112,16 @@ class SportsQuickMatchingTest {
         side("CLE", "Cleveland Cavaliers", false), side("ATL", "Atlanta Hawks", true), broadcasts = listOf("NBA TV"))
     private fun channel(id: String, name: String) = LiveChannel(id, "playlist", "Test", name, null, null, null,
         "sports", "NBA Basketball", 1, "https://example.invalid/live")
+    @Test fun `automatic verification skips unrelated Austreams fixtures and games with a sure channel`() {
+        val local = event.copy(source = EventSource.MAPPED, localRegion = "NSW")
+        val weak = ChannelMatch(channel("tv", "Sports"), 55, "Listed broadcaster", null, null, false)
+        assertFalse(GeminiGuideInput.needsAutomaticCheck(local, listOf(weak), null, SportsFollows()))
+        assertTrue(GeminiGuideInput.needsAutomaticCheck(local, listOf(weak), local.id, SportsFollows()))
+        val follows = SportsFollows(leagues = setOf(local.leagueId))
+        assertTrue(GeminiGuideInput.needsAutomaticCheck(local, listOf(weak), null, follows))
+        assertFalse(GeminiGuideInput.needsAutomaticCheck(local, listOf(weak, weak.copy(score = 100)), local.id, follows))
+    }
+
     @Test fun `event channel hidden from guide can still match a fixture by name`() {
         val candidate = channel("event", "NBA CLE vs ATL HD")
         val channels = listOf(candidate, candidate.copy(key = "hidden"), candidate.copy(key = "other", groupId = "excluded"))

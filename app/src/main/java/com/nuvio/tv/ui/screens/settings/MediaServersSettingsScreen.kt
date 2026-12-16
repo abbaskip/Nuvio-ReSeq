@@ -16,7 +16,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,6 +37,7 @@ import com.nuvio.tv.data.mediaserver.ServerConnection
 import com.nuvio.tv.data.mediaserver.ServerFailure
 import com.nuvio.tv.data.mediaserver.plex.PlexProvider
 import com.nuvio.tv.data.mediaserver.silo.SiloProvider
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
@@ -44,6 +47,8 @@ internal fun MediaServersSettingsContent(
     viewModel: MediaServersViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val profileId by viewModel.profileId.collectAsStateWithLifecycle(initialValue = null)
+    val stash = rememberStashSettings(profileId, viewModel.stashStore)
     var signIn by remember { mutableStateOf<ServerSignInRequest?>(null) }
     val connections = uiState.connections
     val focusModifier = initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
@@ -59,6 +64,16 @@ internal fun MediaServersSettingsContent(
                 .weight(1f)
         ) {
             val listState = rememberLazyListState()
+            val stashFocus = remember { FocusRequester() }
+            var wasBrowsing by remember(stash) { mutableStateOf(false) }
+            LaunchedEffect(stash, stash.browsing) {
+                if (wasBrowsing && !stash.browsing) {
+                    listState.scrollToItem(0)
+                    if (stash.connection != null) stashFocus.requestFocusAfterFrames()
+                    else initialFocusRequester?.requestFocusAfterFrames()
+                }
+                wasBrowsing = stash.browsing
+            }
             Box(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
@@ -67,7 +82,17 @@ internal fun MediaServersSettingsContent(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item(key = "servers_label") { ServerSectionLabel(stringResource(R.string.servers_section_connected)) }
-                    if (connections.isEmpty()) {
+                    if (stash.connection != null) {
+                        item(key = "stash_library") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.stash_open),
+                                subtitle = stash.connection?.address,
+                                leadingIcon = Icons.Default.Dns,
+                                onClick = { stash.browsing = true },
+                                modifier = (if (connections.isEmpty()) focusModifier else Modifier).focusRequester(stashFocus)
+                            )
+                        }
+                    } else if (connections.isEmpty()) {
                         item(key = "servers_empty") {
                             Text(
                                 text = stringResource(R.string.servers_empty),
@@ -100,8 +125,19 @@ internal fun MediaServersSettingsContent(
                             },
                             onClick = { signIn = ServerSignInRequest(provider) },
                             leadingRawIconRes = serverLogoRes(provider.id),
-                            modifier = if (connections.isEmpty() && provider == viewModel.providers.first()) focusModifier else Modifier
+                            modifier = if (connections.isEmpty() && stash.connection == null && provider == viewModel.providers.first()) focusModifier else Modifier
                         )
+                    }
+                    if (stash.connection == null) {
+                        item(key = "stash_add") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.stash_name),
+                                subtitle = stringResource(if (stash.readFailed) R.string.stash_storage_error else R.string.stash_description),
+                                leadingIcon = Icons.Default.Dns,
+                                enabled = stash.loaded,
+                                onClick = { stash.editing = true }
+                            )
+                        }
                     }
                 }
                 SettingsVerticalScrollIndicators(state = listState)
@@ -109,6 +145,7 @@ internal fun MediaServersSettingsContent(
         }
     }
 
+    key(profileId) { StashDialogs(stash) }
     signIn?.let { request ->
         ServerSignInRoute(
             request = request,

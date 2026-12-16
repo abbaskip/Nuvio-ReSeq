@@ -195,17 +195,11 @@ fun StreamScreen(
         }
     }
 
+    val appTracking: com.nuvio.tv.launcher.ExternalPanelModel = hiltViewModel()
     fun openExternalInBrowser(playbackInfo: StreamPlaybackInfo): Boolean {
         if (!playbackInfo.isExternal) return false
-        val url = playbackInfo.url?.takeIf { it.isNotBlank() } ?: return false
-        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            .addCategory(Intent.CATEGORY_BROWSABLE)
-        val openedInBrowser = runCatching {
-            context.startActivity(browserIntent)
-        }.isSuccess
-        if (!openedInBrowser) {
-            // The external player records the provider after its own launch succeeds.
-            launchExternalPlayer(playbackInfo)
+        if (!com.nuvio.tv.launcher.ProviderLinks.open(context, playbackInfo, appTracking.tracking)) {
+            android.widget.Toast.makeText(context, "Could not open this link. Choose another source.", android.widget.Toast.LENGTH_LONG).show()
             return true
         }
         viewModel.rememberPlayedPlugin(playbackInfo.bingeGroup)
@@ -246,7 +240,7 @@ fun StreamScreen(
     }
 
     fun routeAutoPlay(playbackInfo: StreamPlaybackInfo) {
-        if (openExternalInBrowser(playbackInfo)) {
+        if (playbackInfo.isExternal) {
             viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
             return
         }
@@ -301,7 +295,7 @@ fun StreamScreen(
     fun selectStream(stream: Stream) {
         viewModel.onEvent(StreamScreenEvent.OnStreamSelected(stream))
         val currentIndex = uiState.filteredStreams.indexOfFirst {
-            it.url == stream.url &&
+            it.url == stream.url && it.externalUrl == stream.externalUrl &&
                 it.infoHash == stream.infoHash &&
                 it.ytId == stream.ytId &&
                 it.usenet == stream.usenet && it.serverTarget == stream.serverTarget &&
@@ -315,7 +309,7 @@ fun StreamScreen(
             if (playbackInfo != null) {
                 viewModel.persistBingeGroupForStream(stream)
                 pendingRestoreOnResume = true
-                routePlayback(playbackInfo)
+                routePlayback(if (playbackInfo.isExternal) viewModel.attachTvdbContext(playbackInfo) else playbackInfo)
                 viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
             }
         }
@@ -328,6 +322,10 @@ fun StreamScreen(
 
     LaunchedEffect(uiState.autoPlayStream) {
         val stream = uiState.autoPlayStream ?: return@LaunchedEffect
+        if (stream.isExternal()) {
+            viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+            return@LaunchedEffect
+        }
         // User aborted the auto-next chain that navigated here — don't auto-launch; show the list.
         if (viewModel.isAutoNextContinuationAborted()) {
             viewModel.consumeAbortedAutoNextContinuation()
@@ -366,6 +364,10 @@ fun StreamScreen(
 
     LaunchedEffect(uiState.autoPlayPlaybackInfo) {
         val playbackInfo = uiState.autoPlayPlaybackInfo ?: return@LaunchedEffect
+        if (playbackInfo.isExternal) {
+            viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+            return@LaunchedEffect
+        }
         // User aborted the auto-next chain that navigated here — don't auto-launch; show the list.
         if (viewModel.isAutoNextContinuationAborted()) {
             viewModel.consumeAbortedAutoNextContinuation()
@@ -542,7 +544,7 @@ fun StreamScreen(
                             val playbackInfo = viewModel.resolveStreamForPlayback(stream, saveLastLink = false)
                             if (playbackInfo != null) {
                                 pendingRestoreOnResume = true
-                                routePlayback(playbackInfo)
+                                routePlayback(if (playbackInfo.isExternal) viewModel.attachTvdbContext(playbackInfo) else playbackInfo)
                                 viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
                             }
                         }
@@ -564,6 +566,10 @@ fun StreamScreen(
                         .fillMaxHeight()
                 )
             }
+        }
+
+        Box(Modifier.align(Alignment.BottomStart)) {
+            com.nuvio.tv.launcher.ConfirmExternal(appTracking, picker = true)
         }
 
         // Player choice dialog for "Ask every time" preference
@@ -1429,7 +1435,7 @@ private fun StreamCard(
         confirmButton = { Button(onClick = { queueViewModel.enqueueSource(stream, false); sourceMenu = false }) { Text("Add to queue") } },
         dismissButton = { Button(onClick = { queueViewModel.enqueueSource(stream, true); sourceMenu = false }) { Text("Play next") } }
     )
-    val streamName = remember(stream, unknownStreamLabel) { stream.getDisplayNameOrNull() ?: unknownStreamLabel }
+    val streamName = remember(stream, unknownStreamLabel) { com.nuvio.tv.launcher.providerLabel(stream) ?: stream.getDisplayNameOrNull() ?: unknownStreamLabel }
     val streamDescription = remember(stream) { stream.getDisplayDescription() }
     val hasBadges = stream.badges.isNotEmpty() || (showFileSizeBadges && stream.behaviorHints?.videoSize != null) || reserveBadgeSpace
     val cardShape = RoundedCornerShape(NuvioTheme.radii.md)

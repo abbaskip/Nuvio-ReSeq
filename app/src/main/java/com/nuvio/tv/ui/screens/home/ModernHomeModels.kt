@@ -18,6 +18,7 @@ import com.nuvio.tv.ui.util.localizedContentType
 import com.nuvio.tv.ui.util.computeAirDateBadgeText
 import com.nuvio.tv.ui.util.formatHeroRuntime
 import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.domain.model.isPlaceholder
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.formatContinueWatchingProgressLabel
 import com.nuvio.tv.ui.util.StableList
@@ -29,7 +30,10 @@ internal val YEAR_REGEX = Regex("""\b(19|20)\d{2}\b""")
 internal const val MODERN_HERO_TEXT_WIDTH_FRACTION = 0.42f
 internal const val MODERN_HERO_MEDIA_WIDTH_FRACTION = 0.72f
 internal const val MODERN_TRAILER_OVERSCAN_ZOOM = 1.35f
-internal const val MODERN_HERO_FOCUS_DEBOUNCE_MS = 450L
+internal const val MODERN_HERO_RAPID_NAV_MS = 220L
+
+internal fun isRapidHeroMove(sameRow: Boolean, previousMs: Long, nowMs: Long): Boolean =
+    sameRow && previousMs > 0 && nowMs - previousMs in 0 until MODERN_HERO_RAPID_NAV_MS
 internal val MODERN_ROW_HEADER_FOCUS_INSET = 40.dp
 internal const val MODERN_CONTINUE_WATCHING_ROW_KEY = "continue_watching"
 internal const val MODERN_UPCOMING_ROW_KEY = "upcoming_section"
@@ -69,6 +73,35 @@ data class HeroPreview(
     /** Same idea for the logo URL. */
     val frozenLogoUrl: String? = null
 )
+
+private fun firstHeroImage(vararg images: String?): String? =
+    images.firstOrNull { !it.isNullOrBlank() && !it.isPlaceholder() }
+
+internal val HeroPreview.backdropImage: String?
+    get() = firstHeroImage(backdrop, frozenBackdropUrl, imageUrl, poster)
+
+// The focused card is already usable while its optional metadata requests are pending.
+internal fun HeroPreview.withEnrichment(item: MetaPreview?): HeroPreview {
+    if (item == null) return this
+    return copy(
+        title = item.name.ifBlank { title },
+        logo = firstHeroImage(item.logo, logo, frozenLogoUrl),
+        description = firstNonBlank(item.description, description),
+        isSeries = isSeriesType(item.apiType),
+        yearText = extractYearText(item.type, item.releaseInfo, item.released) ?: yearText,
+        runtimeText = formatHeroRuntime(item.runtime) ?: runtimeText,
+        imdbText = item.imdbRating?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: imdbText,
+        ageRatingText = firstNonBlank(item.ageRating, ageRatingText),
+        statusText = firstNonBlank(item.status, statusText),
+        countryText = firstNonBlank(item.country, countryText),
+        languageText = firstNonBlank(item.language?.uppercase(), languageText),
+        genres = if (item.genres.isEmpty()) genres else item.genres.take(3).asStable(),
+        poster = firstHeroImage(item.poster, poster),
+        backdrop = firstHeroImage(item.background, item.landscapePoster, backdrop, frozenBackdropUrl, item.poster),
+        mdbListRatings = item.mdbListRatings ?: mdbListRatings,
+        mdbListRatingOrder = if (item.mdbListRatings != null) item.mdbListRatingOrder else mdbListRatingOrder
+    )
+}
 
 @Immutable
 sealed class ModernPayload {
@@ -162,7 +195,6 @@ data class ModernHomePresentationState(
 internal data class ModernHeroSceneState(
     val heroBackdrop: String?,
     val preview: HeroPreview?,
-    val enrichmentActive: Boolean,
     val shouldPlayTrailer: Boolean,
     val trailerFirstFrameRendered: Boolean,
     val trailerUrl: String?,

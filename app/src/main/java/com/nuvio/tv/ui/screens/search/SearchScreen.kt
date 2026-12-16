@@ -146,6 +146,7 @@ fun SearchScreen(
     onNavigateToSeeAll: (catalogId: String, addonId: String, type: String) -> Unit = { _, _, _ -> },
     onOpenDiscover: () -> Unit = {},
     onOpenAdvancedDiscover: () -> Unit = {},
+    recommendationQuery: String? = null,
     onOpenIptvSearch: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -656,6 +657,7 @@ fun SearchScreen(
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
         ) {
             item(key = "search_shortcuts") {
+                if (trimmedQuery.isNotBlank() && trimmedQuery != recommendationQuery) com.nuvio.tv.launcher.SearchApps(trimmedQuery, onNavigateToDetail)
                 Row(modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl),
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
                     Button(onClick = onOpenAdvancedDiscover) {

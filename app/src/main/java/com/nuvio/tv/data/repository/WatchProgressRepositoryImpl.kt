@@ -1778,9 +1778,10 @@ class WatchProgressRepositoryImpl @Inject constructor(
         val items = items.filterNot { ServerItemRef.isServerId(it.media.catalog?.contentId) }
         if (items.isEmpty()) return
         val connectedIds = connectedProgressProviders().mapTo(mutableSetOf()) { it.providerId }
+        val external = kotlin.coroutines.coroutineContext[com.nuvio.tv.core.tracking.ExternalDestinations]
         supervisorScope {
             trackingHistoryWriters.writers()
-                .filter { writer -> writer.providerId in connectedIds }
+                .filter { writer -> writer.providerId in connectedIds && (external == null || writer.providerId in external.reports) }
                 .map { writer ->
                     async {
                         runCatching {
@@ -1789,9 +1790,13 @@ class WatchProgressRepositoryImpl @Inject constructor(
                                 else tvdbTracking.resolveAll(profileId, writer.providerId, item.media, completed = true,
                                     coverageChangesOnly = coverageChangesOnly).orEmpty().map { item.copy(media = it) }
                             }.distinctBy { it.media.ids to it.media.episode }
-                            if (resolved.isNotEmpty()) writer.addToHistory(profileId, resolved)
+                            if (resolved.isNotEmpty() && (external == null || external.valid(writer.providerId))) {
+                                val response = writer.addToHistory(profileId, resolved)
+                                external?.result?.invoke(writer.providerId, response.isComplete)
+                            } else external?.result?.invoke(writer.providerId, false)
                         }
                             .onFailure { error ->
+                                external?.result?.invoke(writer.providerId, false)
                                 Log.w(TAG, "Failed ${writer.providerId.storageId} history add", error)
                             }
                     }

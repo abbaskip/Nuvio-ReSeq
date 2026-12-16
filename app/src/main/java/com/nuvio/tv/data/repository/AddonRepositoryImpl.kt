@@ -329,6 +329,10 @@ class AddonRepositoryImpl(
     override suspend fun removeAddon(url: String) {
         val cleanUrl = canonicalizeUrl(url)
         if (!preferences.removeAddon(cleanUrl)) return
+        onPublicSourcesChanged(cleanUrl)
+    }
+
+    internal fun onPublicSourcesChanged(cleanUrl: String) {
         if (removeCachedManifest(cleanUrl)) {
             persistManifestCacheToDisk()
             bumpManifestCacheRevision()

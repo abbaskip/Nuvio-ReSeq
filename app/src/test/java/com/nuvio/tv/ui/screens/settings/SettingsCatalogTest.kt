@@ -6,6 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsCatalogTest {
+    @Test fun androidSettingsAlwaysLeadsTheRail() {
+        allCombinations().forEach { assertEquals(SettingsCategory.ANDROID_SETTINGS, it.first()) }
+    }
+
 
     @Test
     fun `primary profile in advanced debug build sees every category in group order`() {
@@ -17,10 +21,12 @@ class SettingsCatalogTest {
 
         assertEquals(
             listOf(
+                SettingsCategory.ANDROID_SETTINGS,
                 SettingsCategory.ACCOUNT,
                 SettingsCategory.PROFILES,
                 SettingsCategory.BACKUP_SYNC,
                 SettingsCategory.APPEARANCE,
+                SettingsCategory.LAUNCHER,
                 SettingsCategory.LAYOUT,
                 SettingsCategory.CONTENT_DISCOVERY,
                 SettingsCategory.PLAYBACK,
@@ -46,7 +52,8 @@ class SettingsCatalogTest {
         assertFalse(SettingsCategory.ACCOUNT in categories)
         assertFalse(SettingsCategory.PROFILES in categories)
         assertFalse(SettingsCategory.BACKUP_SYNC in categories)
-        assertEquals(SettingsCategory.APPEARANCE, categories.first())
+        assertEquals(SettingsCategory.ANDROID_SETTINGS, categories.first())
+        assertEquals(SettingsCategory.APPEARANCE, categories[1])
     }
 
     @Test
@@ -122,8 +129,8 @@ class SettingsCatalogTest {
             assertFalse(SettingsCategory.WATCH_PARTY in unavailable)
         }
         assertEquals(
-            listOf(SettingsCategory.ACCOUNT, SettingsCategory.PROFILES, SettingsCategory.BACKUP_SYNC, SettingsCategory.WATCH_PARTY),
-            visibleSettingsCategories(true, isEssentialMode = false, isDebugBuild = false, isWatchPartyAvailable = true).take(4)
+            listOf(SettingsCategory.ANDROID_SETTINGS, SettingsCategory.ACCOUNT, SettingsCategory.PROFILES, SettingsCategory.BACKUP_SYNC, SettingsCategory.WATCH_PARTY),
+            visibleSettingsCategories(true, isEssentialMode = false, isDebugBuild = false, isWatchPartyAvailable = true).take(5)
         )
     }
 

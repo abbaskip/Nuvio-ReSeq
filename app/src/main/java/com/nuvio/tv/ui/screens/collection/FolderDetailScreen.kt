@@ -142,7 +142,6 @@ fun FolderDetailScreen(
     // recompose the whole folder screen on every enrichment update.
     val enrichingItemId = viewModel.enrichingItemId.collectAsStateWithLifecycle()
     val enrichedPreviews = viewModel.enrichedPreviews.collectAsStateWithLifecycle()
-    val failedEnrichmentIds = viewModel.failedEnrichmentIds.collectAsStateWithLifecycle()
     val trailerPreviewUrls by viewModel.trailerPreviewUrls.collectAsStateWithLifecycle()
     val trailerPreviewAudioUrls by viewModel.trailerPreviewAudioUrls.collectAsStateWithLifecycle()
     val scrollToTopTrigger by viewModel.scrollToTopTrigger.collectAsStateWithLifecycle()
@@ -160,7 +159,6 @@ fun FolderDetailScreen(
             tabFocusState = tabFocusStates[uiState.selectedTabIndex] ?: FolderDetailGridFocusState(),
             enrichingItemId = enrichingItemId,
             enrichedPreviews = enrichedPreviews,
-            failedEnrichmentIds = failedEnrichmentIds,
             onNavigateToDetail = onNavigateToDetailWithTrailer,
             onLoadMoreCatalog = viewModel::loadMoreForCatalog,
             onSelectTab = viewModel::selectTab,
@@ -933,7 +931,6 @@ private fun FollowLayoutContent(
     tabFocusState: FolderDetailGridFocusState = FolderDetailGridFocusState(),
     enrichingItemId: State<String?>,
     enrichedPreviews: State<Map<String, MetaPreview>>,
-    failedEnrichmentIds: State<Set<String>>,
     onNavigateToDetail: (String, String, String) -> Unit,
     onLoadMoreCatalog: (String, String, String) -> Unit = { _, _, _ -> },
     onSelectTab: (Int) -> Unit = {},
@@ -1055,7 +1052,6 @@ private fun FollowLayoutContent(
             focusState = focusState,
             enrichingItemId = enrichingItemId,
             enrichedPreviews = enrichedPreviews,
-            failedEnrichmentIds = failedEnrichmentIds,
             trailerPreviewUrls = trailerPreviewUrls,
             trailerPreviewAudioUrls = trailerPreviewAudioUrls,
             onNavigateToDetail = onNavigateToDetail,

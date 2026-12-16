@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -134,9 +135,7 @@ internal fun ModernHomeRowsList(
     onPendingRowFocusCleared: () -> Unit,
     onActiveRowKeyChange: (String?) -> Unit,
     onActiveItemIndexChange: (Int) -> Unit,
-    lastHeroNavigationAtMs: State<Long>,
-    onLastHeroNavigationAtMsChange: (Long) -> Unit,
-    onHeroFocusSettleDelayChange: (Long) -> Unit,
+    onHeroNavigation: (sameRow: Boolean) -> Unit,
     lastFocusedContinueWatchingIndex: State<Int>,
     onLastFocusedContinueWatchingIndexChange: (Int) -> Unit,
     focusedCatalogSelection: State<FocusedCatalogSelection?>,
@@ -144,6 +143,7 @@ internal fun ModernHomeRowsList(
     focusedHeroMediaNonce: State<Int>,
     onFocusedHeroMediaNonceChange: (Int) -> Unit,
     onExpansionInteractionNonceChange: (Int) -> Unit,
+    onShortcutFocused: (com.nuvio.tv.launcher.TvTile) -> Unit,
     blockLeftOnFirstExpandedItem: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -280,6 +280,7 @@ internal fun ModernHomeRowsList(
         LocalFastScrollActive provides isFastScrolling,
         LocalVerticalRowsScrolling provides isVerticalRowsScrollingState
     ) {
+        val apps = com.nuvio.tv.launcher.LocalApps.current
         LazyColumn(
             state = verticalRowListState,
             modifier = modifier
@@ -298,6 +299,8 @@ internal fun ModernHomeRowsList(
                         effectiveExpandEnabled &&
                         expandedCatalogFocusKey.value != null &&
                         activeRowKey.value == firstRowKey &&
+                        apps.rows.none { it.first == -2 } &&
+                        com.nuvio.tv.launcher.TvSessions.now.value == null &&
                         !com.nuvio.tv.livetv.home.LiveTvHomeReveal.available.value
                     ) return@onPreviewKeyEvent true
                     if (event.type == KeyEventType.KeyDown &&
@@ -370,7 +373,34 @@ internal fun ModernHomeRowsList(
                 items = carouselRows.list,
                 key = { index, row -> "${row.key}_$index" },
                 contentType = { _, row -> row.apiType ?: "modern_home_row" }
-            ) { _, row ->
+            ) { rowIndex, row ->
+                if (row.key.startsWith("device:")) {
+                    val feed = apps.rows.firstOrNull { it.second.key == row.key.removePrefix("device:") }?.second
+                        ?: return@itemsIndexed
+                    val requester = rowFocusRequesters.getOrPut(row.key) { FocusRequester() }
+                    androidx.compose.foundation.layout.Box(Modifier.focusRequester(requester).onFocusChanged {
+                        if (it.hasFocus) {
+                            onActiveRowKeyChange(row.key)
+                            onActiveItemIndexChange(0)
+                            onExpandedCatalogFocusKeyChange(null)
+                            onFocusedCatalogSelectionChange(null)
+                            onRowItemFocusedInternal(row.key, 0, false)
+                        }
+                    }.focusGroup()) {
+                        com.nuvio.tv.launcher.TileRow(feed, apps, onFocused = onShortcutFocused,
+                            base = androidx.compose.ui.unit.DpSize(continueWatchingCardWidth, continueWatchingCardHeight))
+                    }
+                    LaunchedEffect(pendingRowFocusNonce.value, row.key) {
+                        if (pendingRowFocusKey.value == row.key) {
+                            androidx.compose.runtime.withFrameNanos { }
+                            if (pendingRowFocusKey.value == row.key) {
+                                runCatching { requester.requestFocus() }
+                                onPendingRowFocusCleared()
+                            }
+                        }
+                    }
+                    return@itemsIndexed
+                }
                 val stableOnContinueWatchingOptions = remember(onContinueWatchingOptions) {
                     { item: ContinueWatchingItem -> onContinueWatchingOptions(item) }
                 }
@@ -380,15 +410,7 @@ internal fun ModernHomeRowsList(
                         val itemChanged = activeItemIndex.value != index
                         
                         if (rowBecameActive || itemChanged) {
-                            val now = System.currentTimeMillis()
-                            val timeSinceLastHeroNav = now - lastHeroNavigationAtMs.value
-                            onHeroFocusSettleDelayChange(
-                                if (lastHeroNavigationAtMs.value != 0L &&
-                                    timeSinceLastHeroNav in 1 until 130L // MODERN_HERO_RAPID_NAV_THRESHOLD_MS
-                                ) 400L // MODERN_HERO_RAPID_NAV_SETTLE_MS
-                                else 450L // MODERN_HERO_FOCUS_DEBOUNCE_MS
-                            )
-                            onLastHeroNavigationAtMsChange(now)
+                            onHeroNavigation(!rowBecameActive)
                             onActiveRowKeyChange(rowKey)
                             onActiveItemIndexChange(index)
                         }

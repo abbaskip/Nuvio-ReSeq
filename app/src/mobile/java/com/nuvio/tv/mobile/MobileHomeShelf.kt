@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Theaters
 import androidx.compose.material3.*
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.Composable
@@ -22,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
@@ -38,8 +36,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import com.nuvio.tv.core.image.CustomPosterFallbackInterceptor
 import com.nuvio.tv.domain.model.CollectionFolder
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.ui.components.collectionFolderCardImageUrl
@@ -58,15 +54,6 @@ internal fun MetaPreview.posterYears(): String? {
 }
 
 @Composable
-internal fun posterModel(url: String?, fallback: String?): Any? {
-    val context = LocalContext.current
-    return remember(context, url, fallback) {
-        if (fallback.isNullOrBlank() || url == fallback) url else ImageRequest.Builder(context)
-            .data(url).memoryCacheKeyExtras(mapOf(CustomPosterFallbackInterceptor.FALLBACK_URL_KEY to fallback)).build()
-    }
-}
-
-@Composable
 internal fun Poster(item: MetaPreview, modifier: Modifier, open: () -> Unit, more: () -> Unit, showCaption: Boolean = true,
     corners: RoundedCornerShape = posterCorners) {
     val colors = MaterialTheme.colorScheme
@@ -76,10 +63,9 @@ internal fun Poster(item: MetaPreview, modifier: Modifier, open: () -> Unit, mor
             if (item.isTvMix) {
                 val artwork = if (showCaption) Modifier else Modifier.semantics { contentDescription = item.name }
                 TvMixArtwork(item.poster.orEmpty(), modifier = artwork.fillMaxSize())
-            } else if (item.poster.isNullOrBlank()) {
-                Icon(Icons.Default.Theaters, if (showCaption) null else item.name, tint = colors.onSurfaceVariant)
             } else {
-                AsyncImage(posterModel(item.poster, item.rawPosterUrl), if (showCaption) null else item.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                HomeArtwork(item.name, homeImages(item.poster, item.rawPosterUrl, item.background,
+                    item.landscapePoster, logo = item.logo), description = if (showCaption) null else item.name)
             }
         }
         if (showCaption) {
@@ -169,7 +155,8 @@ internal fun HomeHighlights(titles: List<MetaPreview>, gutter: Dp, showRating: B
             onLongClickLabel = "Title actions", onLongClick = { more(title) })) {
             val height = (maxWidth * .68f).coerceIn(180.dp, 325.dp)
             Box(Modifier.fillMaxWidth().height(height)) {
-                MediaArt(title.backdropUrl, Icons.Default.Theaters, Modifier.fillMaxSize())
+                HomeArtwork(title.name, homeImages(title.background, title.landscapePoster, title.poster,
+                    title.rawPosterUrl), showTitle = false)
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to colors.background.copy(alpha = .48f),
                     .18f to colors.background.copy(alpha = 0f), .43f to colors.background.copy(alpha = .06f),
                     .76f to colors.background.copy(alpha = .71f), 1f to colors.background)))

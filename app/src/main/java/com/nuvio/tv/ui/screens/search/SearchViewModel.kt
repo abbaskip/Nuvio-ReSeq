@@ -90,6 +90,7 @@ class SearchViewModel @Inject constructor(
     private var activeSearchQuery: String? = null
     private var searchGeneration = 0L
     private var discoverJob: Job? = null
+    private var discoverSourcesJob: Job? = null
     private var catalogRowsUpdateJob: Job? = null
     private var suggestionJob: Job? = null
     private var liveSearchJob: Job? = null
@@ -115,6 +116,38 @@ class SearchViewModel @Inject constructor(
         /** Splits titles and queries into words. */
         private val WORD_SEPARATOR = Regex("[^\\p{L}\\p{N}]+")
         const val MAX_RECENT_SEARCHES = 8
+    }
+
+    // This screen can survive a round trip through Settings on the back stack.
+    // Start watching after the first lookup so opening Search alone never starts a lookup.
+    private val sourceObserver = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+        var previous = emptySet<String>()
+        addonRepository.getInstalledAddons().collect { addons ->
+            val current = addons.enabledAddons().mapTo(mutableSetOf()) { it.baseUrl }
+            val removed = previous - current
+            previous = current
+            if (removed.isEmpty()) return@collect
+            val reload = uiState.value.discoverInitialized || uiState.value.discoverLoading
+            cancelSearchRun()
+            catalogRowsUpdateJob?.cancel()
+            suggestionJob?.cancel()
+            metaPrefetchJob?.cancel()
+            discoverSourcesJob?.cancel()
+            discoverJob?.cancel()
+            resetCatalogAccumulator()
+            lastRequestKey = null
+            lastCompletedRequestKey = null
+            _uiState.update {
+                it.copy(
+                    installedAddons = it.installedAddons.filterNot { addon -> addon.baseUrl in removed },
+                    catalogRows = emptyList(), suggestions = emptyList(), isSearching = false,
+                    completedQuery = null, discoverInitialized = false, discoverLoading = false,
+                    discoverLoadingMore = false, discoverCatalogs = emptyList(),
+                    discoverResults = emptyList(), pendingDiscoverResults = emptyList()
+                )
+            }
+            if (reload) ensureDiscoverLoaded()
+        }
     }
 
     init {
@@ -200,7 +233,7 @@ class SearchViewModel @Inject constructor(
         val state = _uiState.value
         if (state.discoverLocation == DiscoverLocation.OFF) return
         if (state.discoverInitialized || state.discoverLoading) return
-        viewModelScope.launch { loadDiscoverCatalogs() }
+        discoverSourcesJob = viewModelScope.launch { loadDiscoverCatalogs() }
     }
 
     private val metaPrefetchedIds: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -901,7 +934,8 @@ class SearchViewModel @Inject constructor(
     }
 
     private suspend fun searchAddons(): List<Addon> =
-        addonRepository.awaitInstalledAddons().enabledAddons() + serverCatalog.searchAddons.first()
+        addonRepository.awaitInstalledAddons().enabledAddons().also { sourceObserver.start() } +
+            serverCatalog.searchAddons.first()
 
     private suspend fun loadDiscoverCatalogs() {
         if (_uiState.value.discoverLocation == DiscoverLocation.OFF) return

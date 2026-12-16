@@ -153,6 +153,32 @@ class SearchViewModelConcurrencyTest {
         assertTrue(vm.uiState.value.catalogRows.isNotEmpty())
     }
 
+    @Test fun `moving a source out of the public list clears search and Discover on the back stack`() = runTest {
+        val addon = searchableAddon()
+        val installed = MutableStateFlow(listOf(addon))
+        val repository = mockk<AddonRepository> {
+            every { getInstalledAddons() } returns installed
+            coEvery { awaitInstalledAddons(emptySet()) } coAnswers { installed.value }
+        }
+        val vm = newViewModel(repository, ImmediateCatalogRepository(addon), discoverLocation = DiscoverLocation.IN_SIDEBAR)
+        runCurrent()
+        vm.ensureDiscoverLoaded()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.discoverResults.isNotEmpty())
+        vm.onEvent(SearchEvent.QueryChanged("Sample"))
+        vm.onEvent(SearchEvent.SubmitSearch)
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.catalogRows.isNotEmpty())
+
+        installed.value = emptyList()
+        advanceUntilIdle()
+        val state = vm.uiState.value
+        assertTrue(state.catalogRows.isEmpty())
+        assertTrue(state.discoverResults.isEmpty())
+        assertTrue(state.discoverCatalogs.isEmpty())
+        assertTrue(state.installedAddons.isEmpty())
+    }
+
     private fun newViewModel(
         addonRepository: AddonRepository,
         catalogRepository: CatalogRepository,

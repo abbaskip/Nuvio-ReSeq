@@ -219,7 +219,7 @@ class SportsFixtureDiscoveryTest {
         fun next(airings: List<SportsEvent> = listOf(airing), fixtures: List<SportsEvent> = emptyList(),
                  visible: Set<String> = setOf("channel"), matched: Set<Pair<String,EpgProgram?>> = emptySet(),
                  checked: Set<SportsGuideFixtures.Listing> = emptySet()) =
-            SportsGuideFixtures.candidates(airings.asSequence(), fixtures, visible, matched, checked, ms, null, SportsFollows()).toList()
+            SportsGuideFixtures.candidates(airings.asSequence(), fixtures, visible, matched, checked, ms, airing.id, SportsFollows()).toList()
         assertEquals(listOf(listing()), next())
         assertTrue(next(airings = emptyList()).isEmpty())
         assertTrue(next(airings = listOf(airing.copy(guideHits = emptyList()))).isEmpty())
@@ -229,7 +229,7 @@ class SportsFixtureDiscoveryTest {
         assertTrue(next(fixtures = listOf(airing.copy(id = "calendar", source = EventSource.FIXTURES))).isEmpty())
     }
 
-    @Test fun followsRankListingsBeforeFillingAvailableBatchSlots() {
+    @Test fun automaticSearchOnlyConsidersOpenedOrFollowedListings() {
         fun airing(title: String, league: String, minutes: Int): SportsEvent {
             val p = programme.copy(title = title, startMs = ms + minutes * 60_000)
             return SportsEvent(title, league, p.startMs, true, GameState.PRE, title, null, null, null, null,
@@ -244,18 +244,18 @@ class SportsFixtureDiscoveryTest {
         val input = listOf(close, otherSchool, followedTeam, followedName, later, followedTeam)
         fun next(f: SportsFollows) = SportsGuideFixtures.candidates(input.asSequence(), emptyList(), setOf("tv"),
             emptySet(), emptySet(), ms, close.id, f).take(SportsGuideFixtures.BATCH_SIZE).map { it.programme.title }.toList()
-        assertEquals(listOf(followedName.title, followedTeam.title, otherSchool.title, close.title),
+        assertEquals(listOf(followedName.title, followedTeam.title, close.title),
             next(SportsFollows(words = listOf("Ronnie Sullivan"), teams = listOf(
                 FollowedTeam(basketball, "lincoln", "Lincoln", "LIN", null, null)))))
-        assertEquals(listOf(otherSchool.title, followedTeam.title, close.title, followedName.title),
+        assertEquals(listOf(otherSchool.title, followedTeam.title, close.title),
             next(SportsFollows(pins = listOf("taxonomy/basketball"))))
-        assertEquals(listOf(close.title, followedName.title, otherSchool.title, later.title), next(SportsFollows()))
+        assertEquals(listOf(close.title), next(SportsFollows()))
         val other = airing("National Climbing Final", "taxonomy/climbing", 0)
         val skiing = airing("Kitzbuhel Alpine Skiing Final", "taxonomy/skiing", 15)
         val ordered = SportsGuideFixtures.candidates(sequenceOf(other, skiing), emptyList(), setOf("tv"),
             emptySet(), emptySet(), ms, other.id, SportsFollows(teams = listOf(
                 FollowedTeam("taxonomy/skiing", "unrelated", "Unrelated Racer", "UR", null, null))))
-        assertEquals(listOf(skiing.title, other.title), ordered.map { it.programme.title }.toList())
+        assertEquals(listOf(other.title), ordered.map { it.programme.title }.toList())
     }
 
     @Test fun verdictsAndCitationsBelongToOneRequestedListing() {
@@ -308,7 +308,7 @@ class SportsFixtureDiscoveryTest {
         assertTrue(failed.isEmpty())
         assertTrue(cache.observations(1).isEmpty())
         now += 60_000
-        assertFalse(cache.reserve(discovery = true))
+        assertFalse(cache.reserve(automatic = true))
     }
 
     @Test fun fourUncachedListingsUseOneRequestAndCachedDecisionsCostNothing() = kotlinx.coroutines.runBlocking {
@@ -357,13 +357,13 @@ class SportsFixtureDiscoveryTest {
         var now = ms
         val dir = temporary.newFolder()
         repeat(3) {
-            assertTrue(GeminiGuideCache(dir) { now }.reserve(discovery = true))
+            assertTrue(GeminiGuideCache(dir) { now }.reserve(automatic = true))
             now += 15_000
         }
         val cache = GeminiGuideCache(dir) { now }
-        assertFalse(cache.reserve(discovery = true))
+        assertFalse(cache.reserve(automatic = true))
         assertTrue(cache.reserve())
         now += 3_600_000
-        assertTrue(cache.reserve(discovery = true))
+        assertTrue(cache.reserve(automatic = true))
     }
 }

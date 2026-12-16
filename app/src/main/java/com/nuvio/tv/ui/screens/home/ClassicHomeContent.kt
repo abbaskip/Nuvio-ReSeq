@@ -128,23 +128,11 @@ fun ClassicHomeContent(
             height = posterCardStyle.height * CLASSIC_SECONDARY_ROW_POSTER_SCALE
         )
     }
-    val classicLandscapeCatalogWidth = classicCatalogPosterCardStyle.height
-    val classicLandscapeCatalogHeight = classicLandscapeCatalogWidth / (16f / 9f)
     val globalLandscape = LocalLandscapePosterMode.current
-    val classicContinueWatchingCardWidth = remember(classicCatalogPosterCardStyle, classicSecondaryPosterCardStyle, uiState.continueWatchingCardStyle, globalLandscape) {
-        when (uiState.continueWatchingCardStyle) {
-            ContinueWatchingCardStyle.POSTER -> if (globalLandscape) classicLandscapeCatalogWidth else classicCatalogPosterCardStyle.width
-            ContinueWatchingCardStyle.WIDE -> if (globalLandscape) classicLandscapeCatalogWidth else classicSecondaryPosterCardStyle.width * 2.5f
-            ContinueWatchingCardStyle.CARD -> if (globalLandscape) classicLandscapeCatalogWidth else classicSecondaryPosterCardStyle.width * (16f / 9f)
-        }
-    }
-    val classicContinueWatchingImageHeight = remember(classicCatalogPosterCardStyle, classicSecondaryPosterCardStyle, uiState.continueWatchingCardStyle, globalLandscape) {
-        when (uiState.continueWatchingCardStyle) {
-            ContinueWatchingCardStyle.POSTER -> if (globalLandscape) classicLandscapeCatalogHeight else classicCatalogPosterCardStyle.height
-            ContinueWatchingCardStyle.WIDE -> if (globalLandscape) classicLandscapeCatalogHeight else classicSecondaryPosterCardStyle.width * 2.5f * 0.4f
-            ContinueWatchingCardStyle.CARD -> if (globalLandscape) classicLandscapeCatalogHeight else classicSecondaryPosterCardStyle.width
-        }
-    }
+    val watching = classicWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle, globalLandscape)
+    val classicContinueWatchingCardWidth = watching.width
+    val classicContinueWatchingImageHeight = watching.height
+
     // Match catalog poster label style so CW poster titles look the same as catalog ones.
     val classicPosterTitleStyle = if (uiState.continueWatchingCardStyle == ContinueWatchingCardStyle.POSTER) {
         MaterialTheme.typography.titleMedium
@@ -530,6 +518,8 @@ fun ClassicHomeContent(
         updatesPausedProvider = { isVerticalScrollingState.value },
         modifier = Modifier.fillMaxSize()
     )
+    val appBase = watching
+    val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
     LazyColumn(
         state = columnListState,
         modifier = Modifier
@@ -626,6 +616,7 @@ fun ClassicHomeContent(
             }
         }
 
+        if (deviceRows.any { it.first == -1 }) item("apps_before") { com.nuvio.tv.launcher.AppRows(-1, base = appBase) }
         if (uiState.continueWatchingEnabled && uiState.continueWatchingItems.isNotEmpty()) {
             item(key = "continue_watching", contentType = "continue_watching") {
                 LaunchedEffect(cwPendingScrollToStart.intValue) {
@@ -816,6 +807,7 @@ fun ClassicHomeContent(
                 }
             }
         ) { index, homeRow ->
+            com.nuvio.tv.launcher.AppRows(index, base = appBase)
             when (homeRow) {
                 is HomeRow.Catalog -> {
                     val catalogRow = homeRow.row
@@ -941,6 +933,9 @@ fun ClassicHomeContent(
                 is HomeRow.PlaceholderCatalog -> { }
             }
         }
+        if (deviceRows.any { it.first >= visibleHomeRows.size }) item("apps_end") {
+            com.nuvio.tv.launcher.AppRows(visibleHomeRows.size, visibleHomeRows.size, appBase)
+        }
     }
     }
     } // CompositionLocalProvider
@@ -991,4 +986,16 @@ private fun CollectionFolder.toClassicFocusArtwork(useBackdrop: Boolean): Classi
         },
         seed = "$id|$title"
     )
+}
+
+internal fun classicWatchingSize(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp,
+    style: ContinueWatchingCardStyle, landscape: Boolean): androidx.compose.ui.unit.DpSize {
+    val posterHeight = height * CLASSIC_CATALOG_POSTER_SCALE
+    val secondary = width * CLASSIC_SECONDARY_ROW_POSTER_SCALE
+    if (landscape) return androidx.compose.ui.unit.DpSize(posterHeight, posterHeight / (16f / 9f))
+    return when (style) {
+        ContinueWatchingCardStyle.POSTER -> androidx.compose.ui.unit.DpSize(width * CLASSIC_CATALOG_POSTER_SCALE, posterHeight)
+        ContinueWatchingCardStyle.WIDE -> androidx.compose.ui.unit.DpSize(secondary * 2.5f, secondary * 2.5f * 0.4f)
+        ContinueWatchingCardStyle.CARD -> androidx.compose.ui.unit.DpSize(secondary * (16f / 9f), secondary)
+    }
 }

@@ -394,7 +394,6 @@ fun OnDemandHomeScreen(
                     focusState = focusState,
                     enrichingItemId = remember { mutableStateOf<String?>(null) },
                     enrichedPreviews = remember { mutableStateOf<Map<String, MetaPreview>>(emptyMap()) },
-                    failedEnrichmentIds = remember { mutableStateOf<Set<String>>(emptySet()) },
                     trailerPreviewUrls = trailerUrls,
                     trailerPreviewAudioUrls = trailerAudioUrls,
                     onNavigateToDetail = onNavigateToDetail,

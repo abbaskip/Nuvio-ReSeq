@@ -23,7 +23,10 @@ class TrackingScrobbleCoordinator @Inject constructor(
         action: TrackingScrobbleAction,
         event: TrackingScrobbleEvent
     ): List<TrackingScrobbleFailure> {
-        val scrobblers = providerRegistry.connectedScrobblers()
+        val external = kotlin.coroutines.coroutineContext[ExternalDestinations]
+        val scrobblers = providerRegistry.connectedScrobblers().filter {
+            external == null || (it.providerId in external.reports && external.valid(it.providerId))
+        }
         if (action == TrackingScrobbleAction.START) {
             try { watchEvents?.get()?.beforeStart(event) }
             catch (cancelled: CancellationException) { throw cancelled }

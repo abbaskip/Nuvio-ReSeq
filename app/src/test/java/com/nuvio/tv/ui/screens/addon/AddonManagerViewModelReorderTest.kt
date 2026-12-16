@@ -81,7 +81,7 @@ class AddonManagerViewModelReorderTest {
             trackingAddonConsentController = mockk { every { pending } returns MutableStateFlow(null) },
             trackingPermissions = mockk { every { activeGrants } returns flowOf(emptySet()) },
             iptvSources = mockk<IptvStreamSources> {
-                every { sources() } returns addonsFlow
+                every { priorityRows() } returns addonsFlow
                 coEvery { setOrder(any()) } coAnswers {
                     addonRepository.setAddonOrder(firstArg<List<Addon>>().map { it.baseUrl })
                 }

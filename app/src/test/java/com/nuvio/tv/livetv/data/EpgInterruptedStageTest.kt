@@ -27,12 +27,15 @@ class EpgInterruptedStageTest {
         assertEquals(1L, stagedRows())
         val assignment = mapOf("channel" to com.nuvio.tv.livetv.model.EpgAssignment("provider", "station"))
         db.replaceAllFromStageBatched("guide", assignment, assignment, null, 0, 80, 15) {}
+        assertTrue(db.hasListings(25, 28))
+        assertFalse(db.hasListings(30, 40))
         db.mergeChannelArchive("channel", listOf(gap.copy(startMs = 21, stopMs = 25)))
         assertEquals(listOf(show), db.channelRange("channel", 0, 80))
 
         val sql = db.writableDatabase
         sql.execSQL("INSERT INTO stage(src,xid,start,stop,title) VALUES ('provider','station',10,20,'NO PROGRAMME GUIDE AVAILABLE.')")
         sql.execSQL("INSERT INTO programs(ch,start,stop,title) VALUES ('channel',10,20,'No Program Guide Available')")
+        assertFalse(db.hasListings(10, 20))
         db.compact()
         db.compact()
         assertEquals(1L, stagedRows())

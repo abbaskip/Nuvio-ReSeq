@@ -78,6 +78,7 @@ private const val HOME_STABLE_GATE_TIMEOUT_MS = 5_000L
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToDetail: (String, String, String) -> Unit,
+    onPlayRecommendation: ((com.nuvio.tv.launcher.RecommendationTarget) -> Unit)? = null,
     onEpisodeDetails: (String, String, EpisodeCoordinates?) -> Unit = { id, type, _ ->
         onNavigateToDetail(id, type, "")
     },
@@ -102,15 +103,21 @@ fun HomeScreen(
     onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> }
 ) {
     val chooseWatchedDate = com.nuvio.tv.ui.components.rememberWatchedDatePicker()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val baseState by viewModel.uiState.collectAsStateWithLifecycle()
+    val music by com.nuvio.tv.launcher.TvSessions.now.collectAsStateWithLifecycle()
+    val uiState = if (music?.playback?.playing == true) baseState.copy(focusedPosterBackdropTrailerMuted = true) else baseState
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
     // look at its catalogs again.
+    var checkingEpisode by remember { mutableStateOf<(suspend () -> Unit)?>(null) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START) viewModel.setHomeContentActive(true)
-            if (event == Lifecycle.Event.ON_STOP) viewModel.setHomeContentActive(false)
+            if (event == Lifecycle.Event.ON_STOP) {
+                checkingEpisode = null
+                viewModel.setHomeContentActive(false)
+            }
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshHomeCatalogsIfStale()
             }
@@ -181,21 +188,47 @@ fun HomeScreen(
         }
     }
     val clickAction = androidx.compose.runtime.rememberUpdatedState(uiState.continueWatchingClickAction)
+    val linkContext = androidx.compose.ui.platform.LocalContext.current
+    var resumeChoice by remember { mutableStateOf<ContinueWatchingItem.InProgress?>(null) }
     val onContinueWatchingClickStable = remember(viewModel, onContinueWatchingClick, onEpisodeDetails, onNavigateToDetailStable) {
         { item: ContinueWatchingItem ->
-            if (clickAction.value.opensDetails(item)) {
+            if (item is ContinueWatchingItem.InProgress && com.nuvio.tv.launcher.ProviderLinks.resume(
+                    linkContext,viewModel.profileManager.activeProfileId.value,item.progress) != null) {
+                resumeChoice = item
+            } else if (clickAction.value.opensDetails(item)) {
                 when (item) {
                     is ContinueWatchingItem.InProgress -> onNavigateToDetailStable(item.progress.contentId, item.progress.contentType, "")
                     is ContinueWatchingItem.NextUp -> onNavigateToDetailStable(item.info.contentId, item.info.contentType, "")
                 }
-            } else viewModel.verifyTvdbPlayback(item, onContinueWatchingClick, onEpisodeDetails)
+            } else checkingEpisode = { viewModel.checkTvdbPlayback(item, onContinueWatchingClick, onEpisodeDetails) }
         }
     }
     val onContinueWatchingStartFromBeginningStable = remember(viewModel, onContinueWatchingStartFromBeginning, onEpisodeDetails) {
-        { item: ContinueWatchingItem -> viewModel.verifyTvdbPlayback(item, onContinueWatchingStartFromBeginning, onEpisodeDetails) }
+        { item: ContinueWatchingItem -> checkingEpisode = { viewModel.checkTvdbPlayback(item, onContinueWatchingStartFromBeginning, onEpisodeDetails) } }
     }
     val onContinueWatchingPlayManuallyStable = remember(viewModel, onContinueWatchingPlayManually, onEpisodeDetails) {
-        { item: ContinueWatchingItem -> viewModel.verifyTvdbPlayback(item, onContinueWatchingPlayManually, onEpisodeDetails, manualSelection = true) }
+        { item: ContinueWatchingItem ->
+            checkingEpisode = { viewModel.checkTvdbPlayback(item, onContinueWatchingPlayManually, onEpisodeDetails, manualSelection = true) }
+        }
+    }
+    // Tie verification to this screen. A second click replaces the old request,
+    // and Back must not leave a job that navigates after the user has moved on.
+    checkingEpisode?.let { check ->
+        LaunchedEffect(check) {
+            try { check() } finally { if (checkingEpisode === check) checkingEpisode = null }
+        }
+        var showProgress by remember(check) { mutableStateOf(false) }
+        LaunchedEffect(check) { delay(250); showProgress = true }
+        if (showProgress) {
+            com.nuvio.tv.ui.components.NuvioDialog(
+                onDismiss = { checkingEpisode = null },
+                title = stringResource(R.string.home_checking_episode)
+            ) {
+                androidx.tv.material3.Button(onClick = { checkingEpisode = null }) {
+                    androidx.tv.material3.Text(stringResource(R.string.action_cancel))
+                }
+            }
+        }
     }
     val onNavigateToCatalogSeeAllStable = remember(onNavigateToCatalogSeeAll) { onNavigateToCatalogSeeAll }
     val onNavigateToFolderDetailStable = remember(onNavigateToFolderDetail) { onNavigateToFolderDetail }
@@ -287,9 +320,32 @@ fun HomeScreen(
         }
     }
 
+    val deviceProfile by viewModel.profileManager.activeProfileId.collectAsStateWithLifecycle()
+    val deviceApps = com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable, onPlayRecommendation)
+    CompositionLocalProvider(com.nuvio.tv.launcher.LocalApps provides deviceApps) {
     Column(modifier = Modifier.fillMaxSize()) {
+        resumeChoice?.let { choice ->
+            com.nuvio.tv.launcher.ResumeProvider(choice.progress,deviceProfile,{ resumeChoice = null }) {
+                resumeChoice = null
+                onContinueWatchingPlayManuallyStable(choice)
+            }
+        }
+        com.nuvio.tv.launcher.ConfirmExternal()
+        com.nuvio.tv.launcher.NowPlayingStrip()
+        val topTileSize = when (uiState.homeLayout) {
+            HomeLayout.MODERN -> uiState.modernWatchingSize()
+            HomeLayout.GRID -> gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle)
+            HomeLayout.CLASSIC -> classicWatchingSize(posterCardStyle.width, posterCardStyle.height,
+                uiState.continueWatchingCardStyle, com.nuvio.tv.ui.components.LocalLandscapePosterMode.current)
+        }
+        com.nuvio.tv.launcher.AppRows(-2, base = topTileSize)
+        if (showStartupLoader || !hasAnyContent || (uiState.error != null && uiState.catalogRows.isEmpty())) {
+            deviceApps.rows.firstOrNull { it.second.key == "apps" && it.first != -2 }?.let {
+                com.nuvio.tv.launcher.TileRow(it.second, deviceApps, base = topTileSize)
+            }
+        }
         if (!showStartupLoader) LiveTvHomeRow(above = true)
-        CompositionLocalProvider(LocalLiveTvHintHere provides true) {
+        if (uiState.homeLayout != HomeLayout.MODERN) CompositionLocalProvider(LocalLiveTvHintHere provides true) {
             LiveTvHomeHint(modifier = Modifier.padding(start = 36.dp, top = 8.dp))
         }
         Box(
@@ -450,6 +506,11 @@ fun HomeScreen(
                 }
             }
 
+            if (uiState.homeLayout == HomeLayout.MODERN && !showHomeLoader) {
+                CompositionLocalProvider(LocalLiveTvHintHere provides true) {
+                    LiveTvHomeHint(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 22.dp))
+                }
+            }
             if (showHomeLoader) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -482,6 +543,7 @@ fun HomeScreen(
                 }
             }
         }
+    }
     }
 
     val selectedPoster = posterOptionsTarget
@@ -693,7 +755,6 @@ private fun ModernHomeRoute(
     // here recomposed all of the home content for each one.
     val enrichingItemId = viewModel.enrichingItemId.collectAsStateWithLifecycle()
     val enrichedPreviews = viewModel.enrichedPreviews.collectAsStateWithLifecycle()
-    val failedEnrichmentIds = viewModel.failedEnrichmentIds.collectAsStateWithLifecycle()
     val requestTrailerPreview = remember(viewModel) {
         { itemId: String, title: String, releaseInfo: String?, apiType: String ->
             viewModel.requestTrailerPreview(itemId, title, releaseInfo, apiType)
@@ -728,7 +789,6 @@ private fun ModernHomeRoute(
         scrollToTopTrigger = scrollToTopTrigger,
         enrichingItemId = enrichingItemId,
         enrichedPreviews = enrichedPreviews,
-        failedEnrichmentIds = failedEnrichmentIds,
         trailerPreviewUrls = viewModel.trailerPreviewUrls,
         trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
         onNavigateToDetail = onNavigateToDetail,

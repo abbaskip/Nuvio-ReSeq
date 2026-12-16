@@ -173,7 +173,7 @@ class NewznabClient internal constructor(
             return cached.second.map { it.copy(indexerId = indexer.id, indexerName = indexer.name) }
         }
         val releases = try {
-            pages(indexer, url, request, caps, results, wholeSeason = true)
+            pages(indexer, url, request, caps, results)
         } catch (e: CancellationException) { throw e }
         // Some indexers reject season-only searches; remember it so each episode does not retry.
         // Any other failure may pass, so it is not remembered: the next episode asks again.
@@ -182,13 +182,22 @@ class NewznabClient internal constructor(
         return releases
     }
 
+    /** Explicit file search. No external title lookup or season cache. */
+    internal suspend fun privateFiles(indexer: UsenetIndexer, query: String, episode: UsenetSearchRequest,
+        results: Int): List<UsenetRelease> {
+        val caps = capabilities(indexer)
+        val url = if (caps.searchAvailable) NewznabProtocol.fileSearchUrl(indexer, query)
+            else NewznabProtocol.searchUrl(indexer, episode, caps) ?: return emptyList()
+        return pages(indexer, url, episode, caps, results)
+    }
+
     /**
      * Bounds fetching to [results] items, or reads every page when zero; never downloads NZBs. Indexers
      * leave items out of a page while more follow, so the total they report says whether to ask for
      * the next; without one, a full page does. An empty page ends the search.
      */
     private suspend fun pages(indexer: UsenetIndexer, url: HttpUrl, request: UsenetSearchRequest,
-        caps: NewznabCapabilities, results: Int, wholeSeason: Boolean = false): List<UsenetRelease> {
+        caps: NewznabCapabilities, results: Int): List<UsenetRelease> {
         require(results >= 0) { "Invalid fetch limit" }
         val limit = caps.limit.coerceIn(1, 100)
         val kind = if (request.series) ContentKind.SHOW else ContentKind.MOVIE
@@ -199,9 +208,8 @@ class NewznabClient internal constructor(
         while (results == 0 || offset < results) {
             currentCoroutineContext().ensureActive()
             val pageSize = if (results == 0) limit else minOf(limit, results - offset)
-            val next = (if (offset == 0) url else
-                NewznabProtocol.searchUrl(indexer, request, caps, offset, wholeSeason) ?: break)
-                .newBuilder().setQueryParameter("limit", pageSize.toString()).build()
+            val next = url.newBuilder().setQueryParameter("offset", offset.toString())
+                .setQueryParameter("limit", pageSize.toString()).build()
             val answer = try {
                 request(indexer, next, kind = kind) { xml ->
                     NewznabProtocol.releases(xml, indexer, caps) to

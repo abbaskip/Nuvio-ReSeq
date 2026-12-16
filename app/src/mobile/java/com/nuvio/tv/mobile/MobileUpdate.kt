@@ -18,6 +18,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun MobileUpdateAction(vm: UpdateViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    Action("Update channel · " + if (state.beta) "Beta" else "Stable") { vm.switchChannel() }
     Action(if (state.isChecking) "Checking for updates…" else "Check for updates") {
         if (!state.isChecking && !state.isDownloading) vm.checkForUpdates(force = true, showNoUpdateFeedback = true)
     }

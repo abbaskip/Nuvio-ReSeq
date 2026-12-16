@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.local
 
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -65,7 +66,7 @@ class AddonPreferences @Inject constructor(
     suspend fun setStreamSourceOrder(keys: List<String>) {
         val active = profileManager.activeProfile
         if (active != null && !active.isPrimary && active.usesPrimaryAddons) return
-        store().edit { it[streamSourceOrderKey] = gson.toJson(keys.map(::streamSourceKey).distinct()) }
+        store().edit { it[streamSourceOrderKey] = gson.toJson(keys.map(::streamSourceKey).distinct() - it[privateSourceKeys].orEmpty()) }
     }
 
     suspend fun setPlaylistStreamEnabled(key: String, enabled: Boolean) {
@@ -97,7 +98,20 @@ class AddonPreferences @Inject constructor(
         store(profileId).edit { prefs ->
             prefs.remove(streamSourceOrderKey)
             prefs.remove(disabledPlaylistSourcesKey)
-            values["order"]?.let { prefs[streamSourceOrderKey] = it }
+            values["order"]?.let { order ->
+                val restoredKeys = gson.fromJson(order, Array<String>::class.java).toList()
+                prefs[streamSourceOrderKey] = gson.toJson(restoredKeys - prefs[privateSourceKeys].orEmpty())
+                // The mixed order supplies the positions of built-ins. Within each group
+                // the add-on list supplies the order, so restore matching local entries too.
+                // Neither install a missing URL nor remove or reposition a device-only one.
+                val array = org.json.JSONArray(order)
+                val rank = (0 until array.length()).associate { array.getString(it) to it }
+                val current = getCurrentList(prefs)
+                val matched = current.filter { streamSourceKey(it) in rank }
+                    .sortedBy { rank.getValue(streamSourceKey(it)) }.iterator()
+                val restored = current.map { if (streamSourceKey(it) in rank) matched.next() else it }
+                if (restored != current) prefs[orderedUrlsKey] = gson.toJson(restored)
+            }
             values["disabled"]?.let { raw ->
                 val list = org.json.JSONArray(raw)
                 prefs[disabledPlaylistSourcesKey] = (0 until list.length()).map { list.getString(it) }.toSet()
@@ -105,7 +119,7 @@ class AddonPreferences @Inject constructor(
         }
     }
 
-    private fun canonicalizeUrl(url: String): String {
+    internal fun canonicalizeUrl(url: String): String {
         val trimmed = url.trim().trimEnd('/')
         val queryStart = trimmed.indexOf('?')
         val path = if (queryStart >= 0) trimmed.substring(0, queryStart) else trimmed
@@ -119,15 +133,7 @@ class AddonPreferences @Inject constructor(
     }
 
     val installedAddonUrls: Flow<List<String>> = effectiveProfileIdFlow.flatMapLatest { pid ->
-        factory.get(pid, FEATURE).data.map { preferences ->
-            val json = preferences[orderedUrlsKey]
-            if (json != null) {
-                parseUrlList(json)
-            } else {
-                val legacySet = preferences[legacyUrlsKey] ?: getDefaultAddons()
-                legacySet.toList()
-            }
-        }
+        factory.get(pid, FEATURE).data.map(::getCurrentList)
     }
 
     val addonEnabledStates: Flow<Map<String, Boolean>> = effectiveProfileIdFlow.flatMapLatest { pid ->
@@ -157,6 +163,7 @@ class AddonPreferences @Inject constructor(
         store().edit { preferences ->
             val current = getCurrentList(preferences)
             val normalizedUrl = canonicalizeUrl(url)
+            if (preferences.isPrivateSource(normalizedUrl)) return@edit
             if (current.any { canonicalizeUrl(it).equals(normalizedUrl, ignoreCase = true) }) return@edit
             preferences[orderedUrlsKey] = gson.toJson(current + normalizedUrl)
             val states = getCurrentEnabledStates(preferences).toMutableMap()
@@ -196,7 +203,7 @@ class AddonPreferences @Inject constructor(
             if (active != null && !active.isPrimary && active.usesPrimaryAddons) return false
         var changed = false
         store().edit { preferences ->
-            val orderedUrls = urls.map(::canonicalizeUrl)
+            val orderedUrls = urls.map(::canonicalizeUrl).filterNot { preferences.isPrivateSource(it) }
             val currentUrls = getCurrentList(preferences).map(::canonicalizeUrl)
             if (orderedUrls == currentUrls) return@edit
             preferences[orderedUrlsKey] = gson.toJson(orderedUrls)
@@ -216,6 +223,7 @@ class AddonPreferences @Inject constructor(
         store().edit { preferences ->
             val states = getCurrentEnabledStates(preferences).toMutableMap()
             val normalizedUrl = canonicalizeUrl(url)
+            if (preferences.isPrivateSource(normalizedUrl)) return@edit
             if ((states[normalizedUrl] ?: true) == enabled) return@edit
             states[normalizedUrl] = enabled
             preferences[addonEnabledStatesKey] = gson.toJson(states)
@@ -229,19 +237,54 @@ class AddonPreferences @Inject constructor(
         if (active != null && !active.isPrimary && active.usesPrimaryAddons) return
         store().edit { preferences ->
             preferences[addonEnabledStatesKey] = gson.toJson(
-                states.mapKeys { (url, _) -> canonicalizeUrl(url) }
+                states.mapKeys { (url, _) -> canonicalizeUrl(url) }.filterKeys { !preferences.isPrivateSource(it) }
             )
         }
     }
 
     private fun getCurrentList(preferences: Preferences): List<String> {
         val json = preferences[orderedUrlsKey]
-        return if (json != null) {
+        val urls = if (json != null) {
             parseUrlList(json)
         } else {
             val legacySet = preferences[legacyUrlsKey] ?: getDefaultAddons()
             legacySet.toList()
         }
+        return urls.filterNot { preferences.isPrivateSource(it) }
+    }
+
+    // Private sources are never part of the public installation list, including on a
+    // stale sync pull. A sharing profile inherits the filtered list, never the vault.
+    internal fun privateStore(owner: Int): androidx.datastore.core.DataStore<Preferences> {
+        val active = profileManager.activeProfile
+        require(active != null && active.id == owner && (active.isPrimary || !active.usesPrimaryAddons))
+        return store(owner)
+    }
+
+    internal fun updateVisibility(prefs: MutablePreferences, url: String, makePrivate: Boolean): Boolean {
+        val base = canonicalizeUrl(url)
+        fun matches(value: String) = canonicalizeUrl(value).equals(base, ignoreCase = true)
+        val current = getCurrentList(prefs)
+        val regular = current.filterNot(::matches)
+        val keys = prefs[privateSourceKeys].orEmpty()
+        val hashes = privateHashes(base)
+        prefs[privateSourceKeys] = if (makePrivate) keys + hashes else keys - hashes
+        prefs[orderedUrlsKey] = gson.toJson(if (makePrivate) regular else regular + base)
+        prefs.remove(legacyUrlsKey)
+        val enabled = getCurrentEnabledStates(prefs).filterNot { matches(it.key) }
+        prefs[addonEnabledStatesKey] = gson.toJson(enabled)
+        val names = prefs[userSetNamesKey]?.let(::parseNameMap).orEmpty()
+        prefs[userSetNamesKey] = gson.toJson(names.filterNot { matches(it.key) })
+        prefs[streamSourceOrderKey]?.let { raw ->
+            val order = gson.fromJson(raw, Array<String>::class.java)
+            prefs[streamSourceOrderKey] = gson.toJson(order.filterNot { matches(it) || it in hashes })
+        }
+        return !makePrivate || regular.size != current.size
+    }
+
+    private fun Preferences.isPrivateSource(url: String): Boolean {
+        val keys = this[privateSourceKeys] ?: return false
+        return keys.isNotEmpty() && streamSourceKey(canonicalizeUrl(url).lowercase()) in keys
     }
 
     private fun parseUrlList(json: String): List<String> {
@@ -263,7 +306,7 @@ class AddonPreferences @Inject constructor(
     suspend fun setUserSetNames(names: Map<String, String>) {
         store().edit { preferences ->
             preferences[userSetNamesKey] = gson.toJson(
-                names.mapKeys { (url, _) -> canonicalizeUrl(url) }
+                names.mapKeys { (url, _) -> canonicalizeUrl(url) }.filterKeys { !preferences.isPrivateSource(it) }
             )
         }
     }
@@ -309,7 +352,7 @@ internal fun validateStreamSourceSelections(values: Map<String, String>) {
             val value = array.get(i)
             require(value is String && value.isNotBlank() && seen.add(value)) { "Invalid stream-source entry" }
             val playlist = value.startsWith("iptv-playlist:") && value.removePrefix("iptv-playlist:").isNotBlank()
-            require(playlist || key == "order" && value.matches(Regex("addon:[0-9a-f]{64}"))) { "Invalid stream-source key" }
+            require(playlist || value == com.nuvio.tv.launcher.WatchHub.KEY || key == "order" && value.matches(Regex("addon:[0-9a-f]{64}"))) { "Invalid stream-source key" }
         }
     }
 }

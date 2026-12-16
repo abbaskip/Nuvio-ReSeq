@@ -148,16 +148,19 @@ internal object UsenetPlayback {
 
     suspend fun resolve(
         stream: Stream, videoId: String? = null, season: Int? = null, episode: Int? = null, context: Context? = null,
-        expectedQueueFile: String? = null
+        expectedQueueFile: String? = null, privateSession: Boolean = false
     ): Stream {
-        val trace = UsenetStartupTrace()
+        require(!privateSession || context == null)
+        val trace = if (privateSession) UsenetStartupTrace {} else UsenetStartupTrace()
         var success = false
         val (requestedSeason, requestedEpisode) = requestEpisode(videoId, season, episode)
         val (engineSeason, engineEpisode) = engineEpisode(stream, requestedSeason, requestedEpisode)
         var awaitingHandoff: Stream? = null
         try {
             val result = kotlinx.coroutines.withTimeoutOrNull(120_000L) {
-                val resolved = if (expectedQueueFile != null) resolveWithinDeadline(stream, engineSeason, engineEpisode, trace, context, expectedQueueFile)
+                // The shared engine can retain releases. Use the in-process reader for private playback.
+                val resolved = if (expectedQueueFile != null || privateSession)
+                    resolveWithinDeadline(stream, engineSeason, engineEpisode, trace, context, expectedQueueFile, privateSession)
                     else engine()?.resolve(stream, engineSeason, engineEpisode) ?: resolveWithinDeadline(stream, engineSeason, engineEpisode, trace, context, null)
                 resolved.also { awaitingHandoff = it }
             } ?: throw UsenetFailure("Timed out preparing this Usenet release.")
@@ -179,12 +182,12 @@ internal object UsenetPlayback {
         }
     }
 
-    private suspend fun resolveWithinDeadline(stream: Stream, season: Int?, episode: Int?, trace: UsenetStartupTrace, context: Context?, expectedQueueFile: String?): Stream = suspendCancellableCoroutine { continuation ->
+    private suspend fun resolveWithinDeadline(stream: Stream, season: Int?, episode: Int?, trace: UsenetStartupTrace, context: Context?, expectedQueueFile: String?, privateSession: Boolean = false): Stream = suspendCancellableCoroutine { continuation ->
         val preparation = UsenetPreparation()
         continuation.invokeOnCancellation { preparation.close() }
         Dispatchers.IO.asExecutor().execute {
             try {
-                val prepared = prepare(stream, season, episode, preparation, trace, context, expectedQueueFile) { continuation.context.ensureActive() }
+                val prepared = prepare(stream, season, episode, preparation, trace, context, expectedQueueFile, privateSession) { continuation.context.ensureActive() }
                 continuation.resume(prepared, onCancellation = { _, value, _ -> value.url?.let(::release) })
             } catch (error: Exception) {
                 preparation.close()
@@ -195,7 +198,7 @@ internal object UsenetPlayback {
         }
     }
 
-    private fun prepare(stream: Stream, season: Int?, episode: Int?, preparation: UsenetPreparation, trace: UsenetStartupTrace, context: Context?, expectedQueueFile: String?, checkActive: () -> Unit): Stream {
+    private fun prepare(stream: Stream, season: Int?, episode: Int?, preparation: UsenetPreparation, trace: UsenetStartupTrace, context: Context?, expectedQueueFile: String?, privateSession: Boolean, checkActive: () -> Unit): Stream {
         val source = requireNotNull(stream.usenet)
         val profile = UsenetMemoryProfile.current
         val directSettings = context?.takeIf { stream.isDirectUsenet }?.let { UsenetSettings.read(it) }
@@ -204,7 +207,7 @@ internal object UsenetPlayback {
         preparation.own(articles)
         articles.warm(minOf(2, profile.window + 1))
         trace.mark("nzb_request")
-        val document = NzbDownload.fetch(source.nzbUrl, stream.behaviorHints?.proxyHeaders?.request.orEmpty(), preparation, trace)
+        val document = NzbDownload.fetch(source.nzbUrl, stream.behaviorHints?.proxyHeaders?.request.orEmpty(), preparation, trace, useCache = !privateSession)
         if (stream.isDirectUsenet && context != null) {
             runCatching { UsenetSourceStats.get(context).grabbed(source.nzbUrl) }
         }
@@ -239,7 +242,7 @@ internal object UsenetPlayback {
                 release(oldest)
             }
             sessions[session.url] = session
-            originalStreams[session.url] = stream
+            if (!privateSession) originalStreams[session.url] = stream
         }
         try {
             checkActive()

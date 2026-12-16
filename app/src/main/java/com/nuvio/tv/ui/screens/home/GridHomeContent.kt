@@ -439,6 +439,11 @@ fun GridHomeContent(
             result
         }
 
+        val appBase = gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle)
+        val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
+        val sections = remember(trimmedPostItems) {
+            trimmedPostItems.filter { it.first is GridItem.SectionDivider || it.first is GridItem.CollectionHeader }.map { it.second }
+        }
         LazyVerticalGrid(
             state = gridState,
             columns = GridCells.Adaptive(minSize = gridColumnMinSize),
@@ -531,6 +536,9 @@ fun GridHomeContent(
                 }
             }
 
+            if (deviceRows.any { it.first == -1 }) item("apps_before", span = { GridItemSpan(maxLineSpan) }) {
+                com.nuvio.tv.launcher.AppRows(-1, base = appBase)
+            }
             // Emit Continue Watching as a dedicated item
             if (continueWatchingItems.isNotEmpty()) {
                 item(
@@ -731,6 +739,8 @@ fun GridHomeContent(
                         }
 
                     is GridItem.SectionDivider -> {
+                        androidx.compose.foundation.layout.Column {
+                            com.nuvio.tv.launcher.AppRows(sections.indexOf(itemKey), base = appBase)
                         val strTypeMovie = stringResource(R.string.type_movie)
                         val strTypeSeries = stringResource(R.string.type_series)
                         val typeLabel = when (gridItem.type.lowercase()) {
@@ -746,6 +756,7 @@ fun GridHomeContent(
                         SectionDivider(
                             catalogName = displayName
                         )
+                        }
                     }
 
                     is GridItem.Content -> {
@@ -834,7 +845,10 @@ fun GridHomeContent(
                     }
 
                     is GridItem.CollectionHeader -> {
+                        androidx.compose.foundation.layout.Column {
+                            com.nuvio.tv.launcher.AppRows(sections.indexOf(itemKey), base = appBase)
                         SectionDivider(catalogName = gridItem.title)
+                        }
                     }
 
                     is GridItem.CollectionFolder -> {
@@ -856,6 +870,9 @@ fun GridHomeContent(
             }
             }
 
+            if (deviceRows.any { it.first >= sections.size }) item("apps_end", span = { GridItemSpan(maxLineSpan) }) {
+                com.nuvio.tv.launcher.AppRows(sections.size, sections.size, appBase)
+            }
         } // end LazyVerticalGrid
         } // end BoxWithConstraints
 
@@ -1203,3 +1220,11 @@ private fun buildSectionMapping(gridItems: List<GridItem>, indexOffset: Int = 0)
     }
     return SectionMapping(mapping)
 }
+
+internal fun gridWatchingSize(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp,
+    style: ContinueWatchingCardStyle): androidx.compose.ui.unit.DpSize =
+    when (style) {
+            ContinueWatchingCardStyle.POSTER -> androidx.compose.ui.unit.DpSize(width, height)
+            ContinueWatchingCardStyle.WIDE -> androidx.compose.ui.unit.DpSize(320.dp, 128.dp)
+            ContinueWatchingCardStyle.CARD -> com.nuvio.tv.launcher.defaultTileSize
+        }

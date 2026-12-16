@@ -13,6 +13,7 @@ import com.nuvio.tv.data.mediaserver.jellyfin.JellyfinProvider
 import com.nuvio.tv.data.mediaserver.mediabrowser.ServerClientIdentity
 import com.nuvio.tv.data.mediaserver.plex.PlexProvider
 import com.nuvio.tv.data.mediaserver.silo.SiloProvider
+import com.nuvio.tv.data.stash.StashStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -67,4 +68,8 @@ object MediaServerModule {
     @Provides
     @IntoSet
     fun credentialStore(repository: ServerRepository): ProfileScopedCredentialStore = repository
+
+    @Provides
+    @IntoSet
+    fun stashCredentials(store: StashStore): ProfileScopedCredentialStore = store
 }

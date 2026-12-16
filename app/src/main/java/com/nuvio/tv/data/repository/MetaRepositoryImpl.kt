@@ -41,6 +41,8 @@ class MetaRepositoryImpl @Inject constructor(
 ) : MetaRepository {
     companion object {
         private const val TAG = "MetaRepository"
+        private const val META_ATTEMPT_MS = 3_500L
+        private const val SINGLE_SOURCE_MS = 8_000L
         /** Default TTL when addon response has no Cache-Control header (6 hours). */
         private const val DEFAULT_TTL_MS = 6L * 60 * 60 * 1000
         /** Minimum TTL for meta responses even when server says no-cache/no-store (5 minutes).
@@ -200,7 +202,7 @@ class MetaRepositoryImpl @Inject constructor(
         val url = buildMetaUrl(addonBaseUrl, effectiveType, id)
         val meta = inFlightMeta.await(cacheKey) {
             try {
-                val response = api.getMeta(url)
+                val response = fetchMeta(url)
                 if (response.isSuccessful) {
                     val metaDto = response.body()?.meta ?: return@await null
                     val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
@@ -256,47 +258,20 @@ class MetaRepositoryImpl @Inject constructor(
         val inferredType = inferCanonicalType(requestedType, id)
         val attemptedFailures = mutableListOf<MetaAttemptFailure>()
         val attemptedAddonNames = linkedSetOf<String>()
-        val metaResourceAddons = addons.filter { addon ->
-            addon.resources.any { it.name == "meta" }
-        }
-
-        // Priority order:
-        // 1) addons that explicitly support requested type AND support the ID prefix
-        // 2) addons that support inferred canonical type AND support the ID prefix
-        // 3) addons that support the type but have no idPrefixes (accept all IDs)
-        // 4) top addon in installed order that exposes meta resource
+        // The installed order outranks the spelling of an episodic type. A series-only
+        // source above a tv source must still be queried first for a tv request.
         val prioritizedCandidates = linkedSetOf<Pair<Addon, String>>()
-        // First pass: addons that explicitly match type AND id prefix
-        addons.forEach { addon ->
-            if (addon.supportsMetaType(requestedType) && addon.supportsMetaId(id)) {
-                prioritizedCandidates.add(addon to requestedType)
-            }
-        }
-        if (!inferredType.equals(requestedType, ignoreCase = true)) {
-            addons.forEach { addon ->
-                if (addon.supportsMetaType(inferredType) && addon.supportsMetaId(id)) {
+        fun addCandidates(accept: (Addon) -> Boolean) {
+            for (addon in addons) {
+                if (!accept(addon)) continue
+                if (addon.supportsMetaType(requestedType)) prioritizedCandidates.add(addon to requestedType)
+                if (!inferredType.equals(requestedType, ignoreCase = true) && addon.supportsMetaType(inferredType)) {
                     prioritizedCandidates.add(addon to inferredType)
                 }
             }
         }
-        metaResourceAddons.firstOrNull { it.supportsMetaId(id) }?.let { topMetaAddon ->
-            topMetaAddon.supportedCandidateType(requestedType, inferredType)?.let { fallbackType ->
-                prioritizedCandidates.add(topMetaAddon to fallbackType)
-            }
-        }
-        // Fallback: if no ID-matching addons found, include addons without idPrefixes
-        if (prioritizedCandidates.isEmpty()) {
-            addons.forEach { addon ->
-                if (addon.supportsMetaType(requestedType) && addon.idPrefixes.isEmpty()) {
-                    prioritizedCandidates.add(addon to requestedType)
-                }
-            }
-            metaResourceAddons.firstOrNull { it.idPrefixes.isEmpty() }?.let { topMetaAddon ->
-                topMetaAddon.supportedCandidateType(requestedType, inferredType)?.let { fallbackType ->
-                    prioritizedCandidates.add(topMetaAddon to fallbackType)
-                }
-            }
-        }
+        addCandidates { it.supportsMetaId(id) }
+        if (prioritizedCandidates.isEmpty()) addCandidates { it.idPrefixes.isEmpty() }
 
         if (prioritizedCandidates.isEmpty()) {
             // Last resort: try addons that declare the raw type (legacy behavior).
@@ -309,7 +284,7 @@ class MetaRepositoryImpl @Inject constructor(
                 attemptedAddonNames += addon.displayName
                 val url = buildMetaUrl(addon.baseUrl, requestedType, id)
                 try {
-                    val response = api.getMeta(url)
+                    val response = fetchMeta(url, fallbackAddons.size > 1)
                     if (response.isSuccessful) {
                         val metaDto = response.body()?.meta
                         if (metaDto != null) {
@@ -384,10 +359,11 @@ class MetaRepositoryImpl @Inject constructor(
 
             val isSeries = inferredType.equals("series", ignoreCase = true)
             var metaWithoutEpisodes: CachedMeta? = null
-            val addonsWithoutEpisodes = mutableSetOf<String>()
+            val skipAliases = mutableSetOf<String>()
+            val hasAlternative = prioritizedCandidates.distinctBy { normalizedAddonKey(it.first.baseUrl) }.size > 1
 
             for ((addon, candidateType) in prioritizedCandidates) {
-                if (normalizedAddonKey(addon.baseUrl) in addonsWithoutEpisodes) continue
+                if (normalizedAddonKey(addon.baseUrl) in skipAliases) continue
                 // If this candidate is the same addon that provided the catalog
                 // data for this item, the item already carries its meta —
                 // return immediately without making a request and without
@@ -400,11 +376,11 @@ class MetaRepositoryImpl @Inject constructor(
                 }
 
                 val url = buildMetaUrl(addon.baseUrl, candidateType, id)
-                Log.d(TAG, "Trying meta addonId=${addon.id} addonName=${addon.name} type=$candidateType id=$id url=$url")
+                Log.d(TAG, "Trying meta addonId=${addon.id} addonName=${addon.name} type=$candidateType id=$id")
                 loopAddonNames += addon.displayName
                 attempted++
                 try {
-                    val response = api.getMeta(url)
+                    val response = fetchMeta(url, hasAlternative)
                     if (response.isSuccessful) {
                         val metaDto = response.body()?.meta
                         if (metaDto != null) {
@@ -415,7 +391,7 @@ class MetaRepositoryImpl @Inject constructor(
                             if (isSeries && !meta.hasNumberedEpisodes()) {
                                 Log.d(TAG, "Meta has no episodes, trying next addon addonId=${addon.id} type=$candidateType id=$id")
                                 if (metaWithoutEpisodes == null) metaWithoutEpisodes = cached
-                                addonsWithoutEpisodes += normalizedAddonKey(addon.baseUrl)
+                                skipAliases += normalizedAddonKey(addon.baseUrl)
                                 continue
                             }
                             val resolved = metaWithoutEpisodes?.let { preferred ->
@@ -442,6 +418,9 @@ class MetaRepositoryImpl @Inject constructor(
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    // Retrying the same unresponsive server as both tv and series
+                    // doubles the delay before the next installed source gets a turn.
+                    if (e is java.io.InterruptedIOException) skipAliases += normalizedAddonKey(addon.baseUrl)
                     Log.d(TAG, "Meta fetch failed addonId=${addon.id} type=$candidateType id=$id: ${e.message}")
                     loopFailures += MetaAttemptFailure(
                         addonName = addon.displayName,
@@ -534,12 +513,12 @@ class MetaRepositoryImpl @Inject constructor(
         val url = buildMetaUrl(addon.baseUrl, candidateType, id)
         Log.d(
             TAG,
-            "Trying primary meta addonId=${addon.id} addonName=${addon.name} type=$candidateType id=$id url=$url"
+            "Trying primary meta addonId=${addon.id} addonName=${addon.name} type=$candidateType id=$id"
         )
 
         val meta = inFlightPrimaryMeta.await(cacheKey) {
             try {
-                val response = api.getMeta(url)
+                val response = fetchMeta(url)
                 if (response.isSuccessful) {
                     val metaDto = response.body()?.meta ?: return@await null
                     val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
@@ -694,25 +673,17 @@ class MetaRepositoryImpl @Inject constructor(
         requestedType: String,
         inferredType: String
     ): Pair<Addon, String>? {
-        addons.forEach { addon ->
-            if (addon.supportsMetaType(requestedType)) {
-                return addon to requestedType
-            }
+        for (addon in addons) {
+            addon.supportedCandidateType(requestedType, inferredType)?.let { return addon to it }
         }
-        if (!inferredType.equals(requestedType, ignoreCase = true)) {
-            addons.forEach { addon ->
-                if (addon.supportsMetaType(inferredType)) {
-                    return addon to inferredType
-                }
-            }
-        }
-        val topMetaAddon = addons.firstOrNull { addon ->
-            addon.resources.any { it.name == "meta" }
-        } ?: return null
-        val fallbackType = topMetaAddon.supportedCandidateType(requestedType, inferredType)
-            ?: return null
-        return topMetaAddon to fallbackType
+        return null
     }
+
+    // Bound each network attempt inside the shared request. A caller timing out
+    // alone would leave other observers waiting on the same stalled HTTP call.
+    private suspend fun fetchMeta(url: String, hasAlternative: Boolean = false) =
+        withTimeoutOrNull(if (hasAlternative) META_ATTEMPT_MS else SINGLE_SOURCE_MS) { api.getMeta(url) }
+            ?: throw java.net.SocketTimeoutException("Metadata request timed out")
 
     private fun encodePathSegment(value: String): String {
         return URLEncoder.encode(value, "UTF-8").replace("+", "%20")

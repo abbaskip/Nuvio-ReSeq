@@ -674,6 +674,7 @@
     <string name="playback_subtitle">Configure video playback and subtitle options</string>
     <string name="cd_decrease">Decrease</string>
     <string name="cd_increase">Increase</string>
+    <string name="home_checking_episode">Checking episode…</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_switch">Switch</string>
     <string name="action_apply">Apply</string>
@@ -1860,8 +1861,9 @@
     <string name="addon_manage_from_phone_subtitle">Scan a QR code to manage addons, catalogs, and collections from your phone</string>
     <string name="addon_manage_addons_only_from_phone_subtitle">Scan a QR code to install or remove add-ons from your phone</string>
     <string name="addon_manage_collections_from_phone_subtitle">Scan a QR code to manage collections from your phone</string>
-    <string name="addon_reorder_title">Reorder home catalogs</string>
-    <string name="addon_reorder_subtitle">Controls catalog and collection row order on Home (Classic + Modern + Grid)</string>
+    <string name="playback_queue_title">Playback queue</string>
+    <string name="addon_reorder_title">Reorder Home rows</string>
+    <string name="addon_reorder_subtitle">Arrange apps, recommendations, catalogs and collections together</string>
     <string name="addon_qr_scan_instruction">Scan with your phone to manage addons, catalogs, and collections</string>
     <string name="addon_qr_addons_only_scan_instruction">Scan with your phone to install or remove add-ons</string>
     <string name="addon_qr_collections_scan_instruction">Scan with your phone to manage collections</string>
@@ -1885,8 +1887,8 @@
     <string name="addon_confirm_total_catalogs">Total catalogs: %1$d</string>
     <string name="addon_catalogs_types">Catalogs: %1$d - Types: %2$s</string>
 
-    <string name="catalog_order_title">Reorder Home Catalogs</string>
-    <string name="catalog_order_subtitle">This controls catalog row order on Home (Classic + Modern + Grid).</string>
+    <string name="catalog_order_title">Reorder Home rows</string>
+    <string name="catalog_order_subtitle">Select Move, use Up or Down, then press OK to save or Back to cancel.</string>
     <string name="catalog_order_follow_addons">Follow addons order</string>
     <string name="catalog_order_follow_addons_desc">Catalogs follow addon manifest order. Collections can still be moved between addons.</string>
     <string name="catalog_order_empty">No home catalogs available yet.</string>
@@ -3598,7 +3600,7 @@
     <string name="stream_resume_from_percent">Resume from %1$d%%</string>
     <string name="about_check_for_updates">Check for updates</string>
     <string name="about_update_check_frequency">App update check frequency</string>
-    <string name="about_update_check_frequency_summary">Choose how often Nuvio checks for a new version.</string>
+    <string name="about_update_check_frequency_summary">Checks continue while ReSeq is your launcher. Always checks at startup and every 12 hours.</string>
     <string name="about_update_check_always">Always</string>
     <string name="about_update_check_daily">Daily</string>
     <string name="about_update_check_two_days">2 Days</string>

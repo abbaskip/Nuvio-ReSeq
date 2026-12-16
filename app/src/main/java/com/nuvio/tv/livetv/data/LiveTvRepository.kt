@@ -56,17 +56,25 @@ data class LiveTvStatus(
 /** Display-only result of the existing guide budget/storage checks. */
 data class GuideUpdateNotice(val message: String, val waiting: Boolean)
 
-/** The same channels, assignments and sources may keep displaying their committed listings
+/** Surviving channel keys with the same assignments and sources may display their committed listings
  * while updated copies of those sources are imported. */
-internal fun sameGuideWithUpdatedFiles(stored: String, expected: String): Boolean {
+internal fun canDisplayCommittedGuide(stored: String, expected: String): Boolean {
     val old = stored.split('|')
     val new = expected.split('|')
-    if (old.size != 7 || new.size != 7 || old.indices.any { it != 4 && old[it] != new[it] }) return false
+    if (old.size != 7 || new.size != 7 || old.indices.any { it != 4 && it != 6 && old[it] != new[it] }) return false
     fun sources(stamps: String) = stamps.split(',').filter { it.isNotEmpty() }
         .map { it.substringBeforeLast(':').substringBeforeLast(':') }
     val previous = sources(old[4])
     return previous.isNotEmpty() && previous == sources(new[4])
 }
+
+/** Stream URLs, logos and VOD changes do not affect XMLTV matching. */
+internal fun sameGuideChannels(before: List<LiveChannel>, after: List<LiveChannel>): Boolean =
+    before.size == after.size && before.indices.all { index ->
+        val a = before[index]
+        val b = after[index]
+        a.key == b.key && a.groupId == b.groupId && a.name == b.name && a.tvgId == b.tvgId && a.tvgName == b.tvgName
+    }
 
 /** Wakes the periodic check on app open, coalescing returns while that refresh is in progress. */
 internal suspend fun runPlaylistUpdateChecks(
@@ -398,7 +406,7 @@ class LiveTvRepository @Inject constructor(
 
     private suspend fun loadFromCache() {
         if (_epgLogos.value.isEmpty()) _epgLogos.value = withContext(Dispatchers.IO) { readEpgLogos() }
-        mutex.withLock { guideDb.dropStagesExcept(emptyList()); rebuildLocked() }
+        mutex.withLock { rebuildLocked() }
     }
 
     // ---------------------------------------------------------------- logos from the guide
@@ -726,15 +734,21 @@ class LiveTvRepository @Inject constructor(
             }
         }
 
-        // Build channels first so EPG matching knows which channels exist.
+        // A playlist download can change only VOD, logos or stream credentials.
+        // Rebuild the channel catalogue, then check what the guide actually uses.
+        var guideChanged = false
+        val previousTargets = if (changed) collectEpgTargets() else null
         if (changed || _channels.value.isEmpty()) {
+            val previousChannels = _channels.value
             outOfTheWay()
             setStatus(loading = true, message = "Reading channels…")
             buildChannels(requested = !automatic || manualQueued.value)
+            guideChanged = !sameGuideChannels(previousChannels, _channels.value)
             saveChannels() // so the next start uses it straight away
         }
 
         val epgTargets = collectEpgTargets()
+        if (previousTargets != null && previousTargets != epgTargets) guideChanged = true
         // Files saved by earlier versions, unzipped: zipped once (see download()).
         (epgTargets.map { epgFile(it.fileId) } + playlists.map { playlistFile(it.id) }).forEach { zipInPlace(it) }
         for (target in epgTargets) {
@@ -764,7 +778,7 @@ class LiveTvRepository @Inject constructor(
                     )
                 }
                 if (result.isSuccess) recording?.guides?.add(target)
-                if (result.getOrNull() == true) changed = true
+                if (result.getOrNull() == true) guideChanged = true
                 val err = result.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
                 if (target.sourceId != null) {
                     prefs.updateEpgSources { list ->
@@ -784,7 +798,7 @@ class LiveTvRepository @Inject constructor(
         // "Update guide now" always matches the guides again, even when the files came back
         // unchanged: a guide matched wrong or stored empty was otherwise kept until a file
         // changed, so pressing Update did nothing for it.
-        if (changed || (forceEpg && overlapping?.builtGuide != epgTargets) || deferredGuide.exists() || guideHoles || (_programs.value.isEmpty() && (!guideInDb || storedGuideEmpty))) {
+        if (guideChanged || (forceEpg && overlapping?.builtGuide != epgTargets) || deferredGuide.exists() || guideHoles || (_programs.value.isEmpty() && (!guideInDb || storedGuideEmpty))) {
             storedGuideEmpty = false
             guideHoles = false
             outOfTheWay()
@@ -828,8 +842,6 @@ class LiveTvRepository @Inject constructor(
             } else {
                 buildPrograms(settings, targets)
                 if (deferredGuide.exists() && previous != null && targets.isNotEmpty() && !guideInDb) {
-                    // Serve the committed guide while the replacement waits. Channel keys include
-                    // their playlist, so a removed playlist cannot supply another channel's rows.
                     showCommittedWindow(previous)
                 }
                 LIVE_REPORT.add("Guide refresh checked in ${System.currentTimeMillis() - t0} ms")
@@ -1094,8 +1106,9 @@ class LiveTvRepository @Inject constructor(
     }
     private fun initialWindowKeys(): List<String> {
         val channels = _channels.value
+        windowResidency.warm(priorityKeys())
         windowResidency.restrict(channels.asSequence().map { it.key }.asIterable())
-        windowResidency.warm(priorityKeys()+channels.take(600).map { it.key })
+        windowResidency.warm(channels.take(600).map { it.key })
         return windowResidency.keys()
     }
 
@@ -1108,7 +1121,7 @@ class LiveTvRepository @Inject constructor(
     /** What [preReadGuide] read ahead: the stored fingerprint, and the priority channels' listings. */
     private class GuidePreRead(val fingerprint: String?, val from: Long, val to: Long, val window: Map<String, List<EpgProgram>>)
 
-    private fun showCommittedWindow(previous: GuidePreRead) {
+    private suspend fun showCommittedWindow(previous: GuidePreRead) = rangeMutex.withLock {
         loadedFrom = previous.from
         loadedTo = previous.to
         lightPrograms = true
@@ -1127,12 +1140,14 @@ class LiveTvRepository @Inject constructor(
     /** Loads these channels' listings straight away if they aren't loaded yet (the group you open). */
     fun loadChannelsNow(keys: List<String>) {
         if (!guideInDb || keys.isEmpty()) return
+        val generation = _guideGeneration.value
         windowResidency.request(keys)
         scope.launch(Dispatchers.IO) {
             val missing = keys.distinct().take(600).filter { it !in _programs.value }
             if (missing.isEmpty()) return@launch
             val got = runCatching { guideDb.range(loadedFrom, loadedTo, light = true, channels = missing) }.getOrNull() ?: return@launch
             rangeMutex.withLock {
+                if (generation != _guideGeneration.value) return@withLock
                 val cur = _programs.value
                 _programs.value = residentWindow(cur + got.filterKeys { it !in cur })
             }
@@ -1232,21 +1247,19 @@ class LiveTvRepository @Inject constructor(
         val stored = pre?.fingerprint ?: runCatching { guideDb.fingerprint() }.getOrNull()
         if (stored != expected) {
             LIVE_REPORT.add(if (stored == null) "No stored guide yet" else "Stored guide out of date: ${fingerprintDiff(stored, expected)}")
-            if (!guideInDb && pre != null && stored != null && sameGuideWithUpdatedFiles(stored, expected)) {
-                showCommittedWindow(pre)
+            if (!guideInDb && pre != null && stored != null && canDisplayCommittedGuide(stored, expected)) {
+                val keys = initialWindowKeys()
+                val visible = keys.toHashSet()
+                showCommittedWindow(GuidePreRead(stored, pre.from, pre.to, pre.window.filterKeys { it in visible }))
+                loadChannelsNow(keys)
             }
             return@withContext false
         }
         val now = System.currentTimeMillis()
         val from = pre?.from ?: (now - 60 * 60 * 1000L)
         val to = pre?.to ?: (now + 4 * HOUR)
-        _programs.value = residentWindow(pre?.window.orEmpty())
-        fullRangeChannels.clear(); _guideGeneration.value++
+        showCommittedWindow(pre ?: GuidePreRead(stored, from, to, emptyMap()))
         _autoMatches.value = runCatching { guideDb.autoMatches() }.getOrDefault(emptyMap())
-        loadedFrom = from
-        loadedTo = to
-        guideInDb = true
-        lightPrograms = true
         epgDetailsPending = true
         // The guides' channel lists (for Assign EPG), saved last time the guides were read, so
         // they're ready without a Full Scan.
@@ -1289,7 +1302,8 @@ class LiveTvRepository @Inject constructor(
                 LIVE_REPORT.add("Stored guide has no listings now for $missing of ${matched.size} matched channels: updating the guides")
                 scope.launch { runCatching { refreshAutomatically() } }
             }
-            if (_programs.value.isEmpty() && _channels.value.isNotEmpty() && targets.isNotEmpty()) {
+            if (rest != null && _programs.value.isEmpty() && _channels.value.isNotEmpty() && targets.isNotEmpty() &&
+                !guideDb.hasListings(fullFrom, fullTo)) {
                 storedGuideEmpty = true
                 // Also download the guides whole (not "only if changed"): a guide file that stopped
                 // refreshing kept being matched again and again, still empty. At most every 3 hours.
@@ -2336,16 +2350,19 @@ class LiveTvRepository @Inject constructor(
         val requested=initialWindowKeys().toSet()
         choice.forEach { (key, assignment) -> if(key in requested) representatives.putIfAbsent(assignment, key) }
         val windows = guideDb.range(winFrom, winTo, light = true, channels = representatives.values)
-        _programs.value = buildMap {
-            choice.forEach { (key, assignment) ->
-                if(key in requested) windows[representatives[assignment]]?.let { put(key, it) }
+        rangeMutex.withLock {
+            _programs.value = buildMap {
+                choice.forEach { (key, assignment) ->
+                    if (key in requested) windows[representatives[assignment]]?.let { put(key, it) }
+                }
             }
+            lightPrograms = true
+            fullRangeChannels.clear()
+            loadedFrom = winFrom
+            loadedTo = winTo
+            guideInDb = true
+            _guideGeneration.value++
         }
-        lightPrograms = true
-        fullRangeChannels.clear(); _guideGeneration.value++
-        loadedFrom = winFrom
-        loadedTo = winTo
-        guideInDb = true
         saveSkipped(skipped)
         if (skipped.isNotEmpty()) LIVE_REPORT.add("Guide: ${skipped.size} hidden channels left out")
         scheduleCompact()

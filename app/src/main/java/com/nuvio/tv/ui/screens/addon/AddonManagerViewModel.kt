@@ -962,7 +962,7 @@ class AddonManagerViewModel @Inject constructor(
             if (_uiState.value.installedAddons.isEmpty()) {
                 _uiState.update { it.copy(isLoading = true) }
             }
-            iptvSources.sources()
+            iptvSources.priorityRows()
                 .catch { error ->
                     _uiState.update { it.copy(isLoading = false, error = error.message) }
                 }

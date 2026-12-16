@@ -309,12 +309,16 @@ jobs:
           args=("$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Nuvio ReSeq $VERSION" --notes-file build/release/release-notes.md)
           # Stage all assets in a draft; old updaters must see x86 before x86_64.
           # Upload serially because parallel uploads can reorder GitHub's asset list.
+          flags=(--latest)
+          if [[ "$VERSION" == *-* ]]; then
+            args+=(--prerelease)
+            flags=(--prerelease --latest=false)
+          fi
           gh release create "${args[@]}" --draft
           for abi in universal armeabi-v7a arm64-v8a x86 x86_64; do
             gh release upload "$TAG" "build/release/Nuvio-ReSeq-v$VERSION-$abi.apk" --repo "$GITHUB_REPOSITORY"
           done
           gh release upload "$TAG" build/release/SHA256SUMS.txt build/release/DOWNLOADS.md --repo "$GITHUB_REPOSITORY"
-          # ReSeq has one update channel; beta-labelled versions are regular releases.
           if [[ "$PUBLISH" == true ]]; then
             git fetch --no-tags origin refs/heads/dev
             dev=$(git rev-parse 'FETCH_HEAD^{commit}')
@@ -322,6 +326,6 @@ jobs:
               echo "Release and dev diverged. Integrate and validate before publishing." >&2
               exit 1
             }
-            gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --draft=false "${flags[@]}" --repo "$GITHUB_REPOSITORY"
             python3 scripts/reconcile_release_dev.py "$TAG" --expected "$GITHUB_SHA"
           fi

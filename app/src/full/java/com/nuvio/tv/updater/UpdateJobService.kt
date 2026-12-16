@@ -9,8 +9,10 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.util.hasPendingJob
 import com.nuvio.tv.core.util.scheduleSafely
+import com.nuvio.tv.livetv.record.LiveTvRecorder
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -42,6 +44,7 @@ class UpdateJobService : JobService() {
         fun updateRepository(): UpdateRepository
         fun updatePreferences(): UpdatePreferences
         fun updateDownloadStore(): UpdateDownloadStore
+        fun liveTvRecorder(): LiveTvRecorder
     }
 
     private val running = mutableMapOf<Int, Job>()
@@ -55,7 +58,7 @@ class UpdateJobService : JobService() {
                 withContext(Dispatchers.IO) {
                     when (params.jobId) {
                         JOB_ID_CHECK, JOB_ID_CHECK_NOW -> checkAndDownload(entryPoint)
-                        JOB_ID_INSTALL -> installDownloaded(entryPoint)
+                        JOB_ID_INSTALL -> retry = installDownloaded(entryPoint)
                     }
                 }
             } catch (e: CancellationException) {
@@ -81,7 +84,8 @@ class UpdateJobService : JobService() {
         val preferences = entryPoint.updatePreferences()
         val downloadStore = entryPoint.updateDownloadStore()
         downloadStore.clearIfInstalled()
-        val update = entryPoint.updateRepository().getLatestUpdate()?.getOrThrow() ?: return
+        val update = entryPoint.updateRepository()
+            .getLatestUpdate(scheduled = BuildConfig.FLAVOR == "full")?.getOrThrow() ?: return
         if (!VersionUtils.isRemoteNewer(update.tag, BuildConfig.VERSION_NAME)) return
         // Banner-only checks keep no installer on disk. Download when the user chooses Install.
         if (!preferences.automaticDownloadsActive()) return
@@ -92,16 +96,22 @@ class UpdateJobService : JobService() {
         }
     }
 
-    private suspend fun installDownloaded(entryPoint: UpdateJobEntryPoint) {
+    /** Device idle can include a TV recording or paused video. Keep the APK and retry at a later idle window. */
+    private suspend fun installDownloaded(entryPoint: UpdateJobEntryPoint): Boolean {
         val preferences = entryPoint.updatePreferences()
-        if (!canInstallSilently(applicationContext)) return
-        val (tag, apkFile) = entryPoint.updateDownloadStore().pendingInstall() ?: return
-        if (!preferences.automaticDownloadsActive()) return
+        if (!canInstallSilently(applicationContext)) return false
+        val (tag, apkFile) = entryPoint.updateDownloadStore().pendingInstall() ?: return false
+        if (!preferences.automaticDownloadsActive()) return false
+        if (BuildConfig.FLAVOR == "full" && deferTvInstall(entryPoint)) return true
         Log.d(TAG, "Installing $tag while the device is idle")
         ApkInstaller.install(applicationContext, apkFile, background = true, autoInstallTag = tag)
+        return false
     }
 
     companion object {
+        internal fun deferTvInstall(entryPoint: UpdateJobEntryPoint): Boolean =
+            PlayerSessionTracker.hasBulkPlayback || entryPoint.liveTvRecorder().recordings.value.any { it.isRecording }
+
         /** Silent self-updates need Android 12+ and the "install unknown apps" permission. */
         fun canInstallSilently(context: Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ApkInstaller.canRequestPackageInstalls(context)

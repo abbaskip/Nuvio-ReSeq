@@ -1453,8 +1453,8 @@ class SportsRepository @Inject constructor(
     @OptIn(FlowPreview::class)
     private suspend fun matchLoop() = coroutineScope {
         val trace = SportsMatchTrace()
-        val fixtures = events.map { list -> list.filter { it.source != EventSource.GUIDE }
-            .map { "${it.id}@${it.startMs}:${it.broadcasts.hashCode()}:${it.broadcastCoverage.hashCode()}" }
+        val fixtures = combine(events, mappedChannels.map { it.keys }.distinctUntilChanged()) { list, resolved ->
+            list.filter { it.source != EventSource.GUIDE && it.id !in resolved }.map { "${it.id}@${it.startMs}:${it.broadcasts.hashCode()}:${it.broadcastCoverage.hashCode()}" }
         }.distinctUntilChanged().onEach(trace::fixtures)
         // User/channel/guide changes invalidate a pass; incoming fixtures only queue the next one.
         val trigger = combine(
@@ -1485,7 +1485,7 @@ class SportsRepository @Inject constructor(
         trigger.collectLatest {
             firstMatchingComplete.value = false
             // A busy scoreboard must not repeatedly cancel the guide discovery at the end of a pass.
-            combine(fixtures, matchKick.onEach { trace.observe("matchKick", it) }, mappedChannels.map { it.keys }.distinctUntilChanged()) { f, k, _ -> f to k }
+            combine(fixtures, matchKick.onEach { trace.observe("matchKick", it) }) { f, k -> f to k }
                 .debounce { if (_matches.value.isEmpty()) 0L else 1_500L }.conflate().collect {
                 if (!foreground.value && viewers.value == 0) return@collect
                 if (viewers.value == 0 && playback.state.value.channelKey == null && followedLeagueIds().isEmpty() && follows.value.reminders.isEmpty()) return@collect
@@ -1604,16 +1604,22 @@ class SportsRepository @Inject constructor(
                     val session = client.session()
                     if (session.second == null) return@whileAllowed
                     val resolved = mappedChannels.value
-                    val entries = _matches.value.entries
-                    val candidates = (if (resolved.isEmpty()) entries else entries.filterNot { it.key in resolved }).sortedBy { if (it.key == focusedEvent.value) 0 else 1 }
-                        .flatMap { (id, matches) ->
-                            val event = known.value.firstOrNull { it.id == id } ?: return@flatMap emptyList()
-                            matches.filter { it.score in 40..79 && it.program != null }.map { event to it }
-                        }.distinctBy { (event, match) -> GeminiGuideInput.key(GeminiGuideInput.data(event, match.program!!)) }.take(3)
+                    val local = _matches.value
+                    val focused = focusedEvent.value
+                    val mine = follows.value
+                    val candidates = known.value.asSequence().filter { event ->
+                        event.id !in resolved && GeminiGuideInput.needsAutomaticCheck(event, local[event.id].orEmpty(), focused, mine)
+                    }.sortedBy { it.id != focused }.flatMap { event ->
+                        local[event.id].orEmpty().asSequence()
+                            .filter { it.score in 40..79 && it.program != null }.map { event to it }
+                    }.distinctBy { (event, match) -> GeminiGuideInput.key(GeminiGuideInput.data(event, match.program!!)) }.take(3)
                     for ((event, match) in candidates) {
                         if (!foreground.value || viewers.value == 0 || !settings.value.backgroundGeminiMatching || client.session() != session) break
-                        if (event.id in mappedChannels.value) continue
                         val programme = match.program ?: continue
+                        val latest = _matches.value[event.id].orEmpty()
+                        if (event.id in mappedChannels.value || hasCurrentMapping(event) ||
+                            !GeminiGuideInput.needsAutomaticCheck(event, latest, focusedEvent.value, follows.value) ||
+                            latest.none { it.score in 40..79 && it.program == programme }) continue
                         val key = GeminiGuideInput.key(GeminiGuideInput.data(event, programme))
                         val decision = sportsCatching { client.verifyProgramme(event, programme, session) }.getOrNull() ?: continue
                         if (!settings.value.backgroundGeminiMatching || client.session() != session) break
@@ -1905,7 +1911,6 @@ class SportsRepository @Inject constructor(
                 }, checkpoint, beforeRemainingGuide = ::discoverGuideMatches)
                 Log.d(TAG, "Fixture matching finished in ${System.currentTimeMillis() - matchStarted} ms")
                 publish(SportsMatcher.Result(result.matches + guideMatches, result.summary))
-                saveMatches()
                 queueGeminiMatching()
                 if (result.summary != lastSummary) {
                     lastSummary = result.summary

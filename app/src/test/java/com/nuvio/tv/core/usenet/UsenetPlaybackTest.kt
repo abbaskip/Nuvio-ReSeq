@@ -245,7 +245,7 @@ class UsenetPlaybackTest {
         }
     }
 
-    private fun exercise(files: List<Pair<String, ByteArray>>, password: String? = null) {
+    private fun exercise(files: List<Pair<String, ByteArray>>, password: String? = null, privateSession: Boolean = false) {
         val expected = resource("test-pattern.mp4")
         val bodies = mutableMapOf<String, ByteArray>()
         val xml = buildString {
@@ -283,8 +283,9 @@ class UsenetPlaybackTest {
                     val source = dto.toDomain("fixture", null)
                     assertFalse(source.toString().contains("p%3A"))
                     assertFalse(source.stableKey().contains("fixture.nzb"))
-                    val stream = runBlocking { UsenetPlayback.resolve(source) }
+                    val stream = runBlocking { UsenetPlayback.resolve(source, privateSession = privateSession) }
                     val url = URL(stream.getStreamUrl())
+                    if (privateSession) assertTrue(UsenetPlayback.originalStream(url.toString()) == null)
                     val cast = requireNotNull(UsenetPlayback.retain(url.toString()))
                     UsenetPlayback.release(url.toString())
                     try {
@@ -324,6 +325,9 @@ class UsenetPlaybackTest {
 
     @Test fun playsDirectVideoThroughAddonAndHttpRanges() =
         exercise(listOf("test-pattern.mp4" to resource("test-pattern.mp4")))
+
+    @Test fun privateSessionSupportsSeekingWithoutRegisteringTheSource() =
+        exercise(listOf("test-pattern.mp4" to resource("test-pattern.mp4")), privateSession = true)
 
     @Test fun seeksAcrossRealWinrar5VolumesAndArticles() =
         exercise(listOf("pattern.part2.rar" to resource("pattern.part2.rar"), "pattern.part1.rar" to resource("pattern.part1.rar")))

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.graphics.SolidColor
@@ -203,6 +204,9 @@ fun AddonManagerScreen(
     onNavigateToCollections: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var privateHomeOpen by remember { mutableStateOf(false) }
+    var moveToPrivate by remember { mutableStateOf<Addon?>(null) }
+    val privateHomeFocus = remember { FocusRequester() }
     val trackingGrants by viewModel.trackingGrants.collectAsState(initial = emptySet())
     val addonToggleFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     val addonRemoveFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
@@ -250,11 +254,6 @@ fun AddonManagerScreen(
     val latestUiState by rememberUpdatedState(uiState)
     val latestIsEditing by rememberUpdatedState(isEditing)
     val latestPendingFocusRestore by rememberUpdatedState(pendingFocusRestore)
-    val hasHomeVisibleCatalogs = remember(uiState.installedAddons) {
-        uiState.installedAddons.any { addon ->
-            addon.enabled && addon.catalogs.any { catalog -> !catalog.isSearchOnlyCatalog() }
-        }
-    }
     val manageFromPhoneSubtitle = if (webConfigMode == com.nuvio.tv.core.server.AddonWebConfigMode.COLLECTIONS_ONLY) {
         stringResource(R.string.addon_manage_collections_from_phone_subtitle)
     } else {
@@ -488,7 +487,6 @@ fun AddonManagerScreen(
             key = { it.baseUrl },
             canMove = {
                 !viewModel.isReadOnly &&
-                    !isEssential &&
                     uiState.installedAddons.size > 1 &&
                     uiState.movingAddonKey == null
             },
@@ -673,7 +671,8 @@ fun AddonManagerScreen(
                     }
                 )
 
-            if (!viewModel.isReadOnly && !isEssential && hasHomeVisibleCatalogs) {
+            // This screen also manages local TV rows, even without catalogues or in Essential mode.
+            if (!viewModel.isReadOnly) {
                     CatalogOrderEntryCard(
                         onClick = {
                             restoreManageFromPhoneFocus = false
@@ -695,12 +694,24 @@ fun AddonManagerScreen(
                     )
             }
 
+            if (!viewModel.isReadOnly) {
+                AddonActionCard(
+                    title = stringResource(R.string.private_home),
+                    subtitle = stringResource(R.string.private_home_hint),
+                    icon = Icons.Default.Lock,
+                    modifier = Modifier.focusRequester(privateHomeFocus),
+                    onClick = { privateHomeOpen = true }
+                )
+            }
+
                     val firstAddonToggleRequester = if (!viewModel.isReadOnly) {
                         uiState.installedAddons.firstOrNull()?.baseUrl?.let(::toggleFocusRequesterFor)
                     } else {
                         null
                     }
-                    RefreshAddonsEntryCard(
+                    AddonActionCard(
+                        title = stringResource(R.string.addon_refresh_action),
+                        icon = Icons.Default.Refresh,
                         subtitle = refreshAddonsSubtitle,
                         onClick = {
                             viewModel.requestAddonSyncNow()
@@ -724,7 +735,7 @@ fun AddonManagerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = stringResource(R.string.addon_installed_section),
+                            text = stringResource(R.string.sources_title),
                             style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content),
                             color = NuvioTheme.colors.TextPrimary,
                         )
@@ -748,7 +759,7 @@ fun AddonManagerScreen(
             AddonCard(
                 addon = addon,
                 isMoving = isMoving,
-                canMove = !isEssential && uiState.installedAddons.size > 1,
+                canMove = uiState.installedAddons.size > 1,
                 actionsEnabled = uiState.movingAddonKey == null || isMoving,
                 onStartMove = onStartMove,
                 onConfirmMove = onConfirmMove,
@@ -756,11 +767,15 @@ fun AddonManagerScreen(
                     pendingDeleteFocusRestore = null
                     addonUrlPendingDeletion = addon.baseUrl
                 },
+                onMakePrivate = {
+                    moveToPrivate = addon
+                    privateHomeOpen = true
+                },
                 onEnabledChange = { enabled -> viewModel.setAddonEnabled(addon.baseUrl, enabled) },
                 trackingAllowed = addon.hasTrackingConsent(trackingGrants),
                 onTrackingChange = { allowed -> viewModel.setTrackingAllowed(addon, allowed) },
                 isReadOnly = viewModel.isReadOnly,
-                showReorder = !isEssential,
+                showReorder = uiState.installedAddons.size > 1,
                 toggleFocusRequester = if (viewModel.isReadOnly) null else toggleFocusRequesterFor(addon.baseUrl),
                 removeFocusRequester = if (viewModel.isReadOnly) null else removeFocusRequesterFor(addon.baseUrl)
             )
@@ -774,6 +789,18 @@ fun AddonManagerScreen(
             forceBackward = addonOrderMovingIndex > 0,
             forceForward = addonOrderMovingIndex in 0 until uiState.installedAddons.lastIndex
         )
+
+        if (privateHomeOpen) {
+            PrivateHomeDialog(
+                moving = moveToPrivate,
+                onMoved = { viewModel.onInstallUrlChange("") },
+                onClose = {
+                    privateHomeOpen = false
+                    moveToPrivate = null
+                    runCatching { privateHomeFocus.requestFocus() }
+                }
+            )
+        }
 
         if (uiState.isQrModeActive || uiState.pendingChange != null) {
             if (uiState.isQrModeActive) {
@@ -1108,7 +1135,9 @@ private fun CollectionsEntryCard(
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun RefreshAddonsEntryCard(
+private fun AddonActionCard(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     subtitle: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -1143,7 +1172,7 @@ private fun RefreshAddonsEntryCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Default.Refresh,
+                    imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(28.dp),
                     tint = if (isFocused) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary
@@ -1151,7 +1180,7 @@ private fun RefreshAddonsEntryCard(
                 Spacer(modifier = Modifier.width(NuvioTheme.spacing.lg))
                 Column {
                     Text(
-                        text = stringResource(R.string.addon_refresh_action),
+                        text = title,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, textDirection = TextDirection.Content),
                         color = NuvioTheme.colors.TextPrimary,
                     )
@@ -1163,7 +1192,7 @@ private fun RefreshAddonsEntryCard(
                 }
             }
             Icon(
-                imageVector = Icons.Default.Refresh,
+                imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = NuvioTheme.colors.TextSecondary
@@ -1576,6 +1605,7 @@ private fun AddonCard(
     onStartMove: () -> Unit,
     onConfirmMove: () -> Unit,
     onRemove: () -> Unit,
+    onMakePrivate: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     trackingAllowed: Boolean,
     onTrackingChange: (Boolean) -> Unit,
@@ -1643,6 +1673,7 @@ private fun AddonCard(
                 onStartMove = onStartMove,
                 onConfirmMove = onConfirmMove,
                 onRemove = onRemove,
+                onMakePrivate = onMakePrivate,
                 onEnabledChange = onEnabledChange,
                 trackingAllowed = trackingAllowed,
                 onTrackingChange = onTrackingChange,
@@ -1665,6 +1696,7 @@ private fun AddonCardContent(
     onStartMove: () -> Unit = {},
     onConfirmMove: () -> Unit = {},
     onRemove: () -> Unit = {},
+    onMakePrivate: () -> Unit = {},
     onEnabledChange: (Boolean) -> Unit = {},
     trackingAllowed: Boolean = false,
     onTrackingChange: (Boolean) -> Unit = {},
@@ -1672,6 +1704,7 @@ private fun AddonCardContent(
     toggleFocusRequester: FocusRequester? = null,
     removeFocusRequester: FocusRequester? = null
 ) {
+    val builtIn = com.nuvio.tv.livetv.ondemand.IptvStreamSources.isVirtual(addon.baseUrl)
     Column(modifier = Modifier.padding(20.dp)) {
         if (addon.isTrackingAddon) {
             Button(onClick = { onTrackingChange(!trackingAllowed) }, enabled = actionsEnabled && !isMoving,
@@ -1698,7 +1731,7 @@ private fun AddonCardContent(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (addon.version.isNotBlank()) {
+                    if (!builtIn && addon.version.isNotBlank()) {
                         Text(
                             text = "v${addon.version}",
                             style = MaterialTheme.typography.bodySmall,
@@ -1786,12 +1819,19 @@ private fun AddonCardContent(
                             )
                         }
                     }
+                    if (!builtIn) {
+                        Button(onClick = onMakePrivate, enabled = actionsEnabled && !isMoving) {
+                            Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.private_move))
+                        }
+                    }
                     val removeButtonModifier = if (removeFocusRequester != null) {
                         Modifier.focusRequester(removeFocusRequester)
                     } else {
                         Modifier
                     }
-                    if (!com.nuvio.tv.livetv.ondemand.IptvStreamSources.isVirtual(addon.baseUrl)) Button(
+                    if (!builtIn) Button(
                         onClick = onRemove,
                         enabled = actionsEnabled && !isMoving,
                         modifier = removeButtonModifier.semantics { role = Role.Button },
@@ -1833,6 +1873,7 @@ private fun AddonCardContent(
         Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
         Text(
             text = when (addon.baseUrl) {
+                com.nuvio.tv.launcher.WatchHub.KEY -> "Built-in streaming app source"
                 com.nuvio.tv.core.usenet.BuiltInUsenetService.SOURCE_KEY -> "Direct Usenet source"
                 else -> if (com.nuvio.tv.livetv.ondemand.IptvStreamSources.isPlaylist(addon.baseUrl)) "IPTV playlist source" else addon.baseUrl
             },
@@ -1842,11 +1883,17 @@ private fun AddonCardContent(
             color = NuvioTheme.colors.TextTertiary
         )
 
-        Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
-        Text(
-            text = stringResource(R.string.addon_catalogs_types, addon.catalogs.size, addon.rawTypes.joinToString()),
-            style = MaterialTheme.typography.bodySmall,
-            color = NuvioTheme.colors.TextTertiary
-        )
+        if (addon.baseUrl == com.nuvio.tv.launcher.WatchHub.KEY && !isMoving) {
+            Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
+            com.nuvio.tv.launcher.OfferFilterSettings()
+        }
+        if (!builtIn) {
+            Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
+            Text(
+                text = stringResource(R.string.addon_catalogs_types, addon.catalogs.size, addon.rawTypes.joinToString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = NuvioTheme.colors.TextTertiary
+            )
+        }
     }
 }

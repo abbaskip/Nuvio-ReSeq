@@ -58,7 +58,7 @@ class BuiltInUsenetServiceTest {
         coEvery { client.search(plain, any(), any(), any()) } returns listOf(
             UsenetRelease("Show.S01E03.720p-B", "https://plain.test/nzb/2", indexerId = plain.id))
         val streams = BuiltInUsenetService(client, mockk(), mockk()).search(config, "series", "tt123:1:3", null, null)
-            .toList().mapNotNull { it.groups }.last().flattenInSearchOrder()
+            .toList().mapNotNull { it.group }.last().streams
         assertEquals(mapOf("User-Agent" to "DownloadClient/2.0"),
             streams.single { it.nzbUrl == "https://own.test/nzb/1" }.behaviorHints?.proxyHeaders?.request)
         // Without its own, the engine sends the global download User-Agent.

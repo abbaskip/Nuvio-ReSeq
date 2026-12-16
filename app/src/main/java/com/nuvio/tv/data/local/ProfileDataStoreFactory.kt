@@ -277,6 +277,9 @@ internal class ShadowCopyDataStore(
     init {
         scope.launch {
             for (signal in writes) {
+                // The first signal may have resumed a waiting receiver before its
+                // dispatcher ran. Include any edit already buffered before we read.
+                writes.tryReceive()
                 requested.set(writeCopy())
             }
         }

@@ -3648,4 +3648,26 @@
     <string name="player_play_without_audio">Prehrať bez zvuku</string>
     <string name="player_audio_unavailable_hint">Chýba kľúč DRM na dešifrovanie zvukovej stopy. Video môžete sledovať bez zvuku.</string>
     <string name="stream_info_dolby_vision">Dolby Vision</string>
+    <string name="autosync_status_disabled">Vypnuté</string>
+    <string name="autosync_status_partial">Čiastočne synchronizované</string>
+    <string name="player_subtitles_turned_off">Titulky vypnuté</string>
+    <string name="player_subtitles_turned_on">Titulky zapnuté</string>
+    <string name="subtitle_sync_disable">Vypnúť automatickú synchronizáciu</string>
+    <string name="subtitle_sync_disable_desc">Zobrazovať tieto titulky s ich pôvodným časovaním</string>
+    <string name="subtitle_sync_enable">Zapnúť automatickú synchronizáciu</string>
+    <string name="subtitle_sync_enable_desc">Znova synchronizovať tieto titulky</string>
+    <string name="subtitle_sync_force_audio">Synchronizovať podľa zvuku</string>
+    <string name="subtitle_sync_force_audio_desc">Ignorovať vložené titulky a priradiť tieto titulky k dialógom</string>
+    <string name="subtitle_sync_panel_title">Synchronizácia titulkov</string>
+    <string name="subtitle_sync_source_audio">Zvuk</string>
+    <string name="subtitle_sync_source_embedded">Vložené titulky</string>
+    <string name="subtitle_sync_stat_coverage">Zhodné riadky</string>
+    <string name="subtitle_sync_stat_offset">Aktuálny posun</string>
+    <string name="subtitle_sync_stat_offset_kept">Nameraný posun (nepoužitý)</string>
+    <string name="subtitle_sync_stat_segments">Časti s odlišnými posunmi</string>
+    <string name="subtitle_sync_stat_source">Synchronizované podľa</string>
+    <string name="subtitle_sync_stat_speed">Korekcia rýchlosti</string>
+    <string name="subtitle_sync_stat_user_delay">Váš posun</string>
+    <string name="subtitle_sync_use_embedded">Synchronizovať podľa vložených titulkov</string>
+    <string name="subtitle_sync_use_embedded_desc">Vrátiť sa na časovanie zhodné s titulkami vo videu</string>
 </resources>

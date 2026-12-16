@@ -60,7 +60,9 @@ internal class CalendarLocalListings @Inject constructor(
         val visible = liveTvChannelVisibility(channels, user, settings).visible.associateBy { it.key }
     }
     @Volatile private var lastVisibility: ChannelVisibility? = null
-    private data class GuideInputs(val visible: Map<String, LiveChannel>, val shift: Int, val revision: String?)
+    private data class GuideInputs(val visible: Map<String, LiveChannel>, val shift: Int, val revision: String?) {
+        val names by lazy { visible.mapValues { it.value.name } }
+    }
     private data class SportsPageKey(val profile: Int, val generation: Long, val zone: ZoneId, val window: CalendarWindow,
         val overview: Boolean, val allSports: Boolean, val follows: SportsFollows, val settings: SportsSettings,
         val guide: GuideInputs, val hasMappingSource: Boolean)
@@ -136,6 +138,14 @@ internal class CalendarLocalListings @Inject constructor(
         val providers = leagues.filter { !it.id.startsWith("tsdb/") || it.id in explicitIds || SportsCompetitions.canonicalId(it.id) !in periodIds }
         val provider = schedule(providers, window, day.value, zone, force)
         val byId = (saved.savedLeagues.values + guideLeagues + leagues).associateBy { it.id }
+        if (previous == null && saved.events.isNotEmpty()) {
+            val initial = sportRows(saved.events, byId, follows, settings, saved.channels, key.guide.names,
+                window, zone, allSports, saved.resolved)
+            if (initial.isNotEmpty()) {
+                previous = SportsPage(key, initialDay, initial, null)
+                emit(CalendarDisplay(initial, CalendarStatus.UPDATING))
+            }
+        }
         val daily = dailySchedule(providers, day, zone, force, overview)
         val guideDays = if (overview) flowOf(day.value) else day
         val tv = guideDays.flatMapLatest { date ->
@@ -147,7 +157,10 @@ internal class CalendarLocalListings @Inject constructor(
         val listings = if (allSports || follows.words.isNotEmpty()) guideSchedules(tv, providers, window, day, zone, force, overview) {
             allSports || isMine(it, follows, byId[it.leagueId])
         } else tv
-        emitAll(combine(provider, daily, listings) { games, dated, guide ->
+        // Each upstream emits a cumulative snapshot. Skip superseded projections when
+        // cached provider responses arrive together, always retaining the last one.
+        emitAll(combine(provider, daily, listings) { games, dated, guide -> Triple(games, dated, guide) }
+            .conflate().map { (games, dated, guide) ->
             val rows = sportRows(games.events + dated.events + guide.events + saved.events, byId, follows, settings, saved.channels, guide.names, window, zone, allSports, saved.resolved)
             val status = when {
                 games.loading || dated.loading || guide.loading -> CalendarStatus.UPDATING
@@ -195,7 +208,7 @@ internal class CalendarLocalListings @Inject constructor(
                     // Day-specific fallback lookups can fill in an open overview without shifting its grid.
                     val showLoading = games.loading && (!overview || completed.isEmpty())
                     if (!games.loading) {
-                        val ttl = if (games.failed) CalendarPolicy.RETRY_MS else CalendarPolicy.FRESH_MS
+                        val ttl = if (games.failed) CalendarPolicy.RETRY_MS else fixtureLifetime(games.events, System.currentTimeMillis())
                         completed[date] = DayCheck(leagues, android.os.SystemClock.elapsedRealtime() + ttl, games.failed)
                     }
                     emit(Schedule(visited.values.flatten(), showLoading, games.failed, date, !games.loading))
@@ -248,7 +261,7 @@ internal class CalendarLocalListings @Inject constructor(
     private fun airings(inputs: GuideInputs, leagues: List<League>, sports: SportsSettings, words: List<String>, day: Long,
         zone: ZoneId, now: Long, window: CalendarWindow): Flow<Airings> = flow {
         val (visible, shift) = inputs
-        val names = visible.mapValues { it.value.name }
+        val names = inputs.names
         if (names.isEmpty() || leagues.isEmpty()) { emit(Airings(names)); return@flow }
         emit(Airings(names, loading = true))
         delay(180)
@@ -324,7 +337,9 @@ internal class CalendarLocalListings @Inject constructor(
             matches: Map<String, List<String>>, names: Map<String, String>, window: CalendarWindow, zone: ZoneId, allSports: Boolean = false, mapped: Set<String> = emptySet()): List<CalendarItem> {
             val membership = mutableMapOf<String, Boolean>()
             fun league(event: SportsEvent) = leagues[event.leagueId] ?: SportsCatalog.league(event.leagueId)
-            val byId = CalendarFixtureBroadcasts.withoutRaceDuplicates(events.distinctBy { it.id }, ::league)
+            val now = System.currentTimeMillis()
+            val current = SportsDaySchedule.freshest(events).map { SportsEventListings.currentStatus(it, now) }
+            val byId = CalendarFixtureBroadcasts.withoutRaceDuplicates(current, ::league)
             fun followed(event: SportsEvent) = follows.teams.filter { it.playsIn(event, league(event)) }
             fun wanted(event: SportsEvent) = membership.getOrPut(event.id) { isMine(event, follows, league(event)) }
             fun span(event: SportsEvent): LongRange {

@@ -27,6 +27,20 @@ import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Schedules can be reused between games, but expire at kickoff and during play. */
+internal fun fixtureLifetime(events: List<SportsEvent>, checkedAt: Long): Long {
+    var ttl = CalendarPolicy.FRESH_MS
+    for (event in events) {
+        if (event.state == GameState.LIVE || event.awaitingUpdate) ttl = minOf(ttl, 120_000L)
+        if (event.state != GameState.PRE || !event.hasTime) continue
+        val untilKickoff = event.startMs - checkedAt
+        if (untilKickoff in -86_400_000L..0L) ttl = minOf(ttl, 120_000L)
+        if (untilKickoff > 0) ttl = minOf(ttl, untilKickoff)
+    }
+    return ttl
+}
+
+
 @JsonClass(generateAdapter = true)
 internal data class CalendarFixtureFile(val checkedAt: Long, val events: List<SportsSnapshotEvent>, val incomplete: Boolean = false)
 
@@ -76,18 +90,24 @@ internal class CalendarFixtureSchedules @Inject constructor(@ApplicationContext 
                     val now = System.currentTimeMillis()
                     val file = AtomicFile(File(directory, query.key + ".json"))
                     val saved = read(file)
-                    if (saved != null) send(CalendarFixtureResult(query.key, saved.events.map { it.event() }, false))
-                    if (!force && saved != null && CalendarPolicy.fresh(saved.checkedAt, now) && query.key !in attempts.keys) {
+                    val previous = saved?.events?.map { row ->
+                        val event = row.event()
+                        if (event.updatedAt == null) event.copy(updatedAt = saved.checkedAt) else event
+                    }.orEmpty()
+                    if (saved != null) send(CalendarFixtureResult(query.key, previous, false))
+                    if (!force && saved != null && CalendarPolicy.fresh(saved.checkedAt, now) &&
+                        now - saved.checkedAt < fixtureLifetime(previous, saved.checkedAt) && query.key !in attempts.keys) {
                         fallback(query, saved.incomplete)
                         continue
                     }
                     if (!force && attempts[query.key]?.let { now - it in 0 until CalendarPolicy.RETRY_MS } == true) {
                         fallback(query, true)
-                        send(CalendarFixtureResult(query.key, saved?.events?.map { it.event() }.orEmpty(), true))
+                        send(CalendarFixtureResult(query.key, previous, true))
                         continue
                     }
                     try {
                         val events = slots.withPermit { query.load() }.distinctBy { it.id }
+                            .map { if (it.updatedAt == null) it.copy(updatedAt = now) else it }
                         val incomplete = query.monthly && events.size >= 1000
                         fallback(query, incomplete)
                         attempts.remove(query.key)
@@ -99,7 +119,7 @@ internal class CalendarFixtureSchedules @Inject constructor(@ApplicationContext 
                         attempts.entries.removeAll { now - it.value >= CalendarPolicy.RETRY_MS }
                         attempts[query.key] = now
                         fallback(query, true)
-                        send(CalendarFixtureResult(query.key, saved?.events?.map { it.event() }.orEmpty(), true))
+                        send(CalendarFixtureResult(query.key, previous, true))
                     }
                 }
             }

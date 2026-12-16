@@ -296,6 +296,8 @@ private class CwDebugSession {
 internal fun HomeViewModel.loadContinueWatchingPipeline() {
     cwPipelineJob?.cancel()
     cwPipelineJob = viewModelScope.launchWhenCwPlaybackIdle(Dispatchers.Default) {
+        // The first settled snapshot can paint immediately. Still coalesce sync bursts.
+        var firstSnapshot = true
         combine(
             continueWatchingRepository.settledProgress,
             combine(
@@ -341,7 +343,12 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                 watchedItemsVersion = progressSnapshot.watched,
                 hasLoadedRemoteProgress = true
             )
-        }.debounce(CW_PROGRESS_DEBOUNCE_MS).collectLatest { snapshot ->
+        }.debounce {
+            if (firstSnapshot) {
+                firstSnapshot = false
+                0L
+            } else CW_PROGRESS_DEBOUNCE_MS
+        }.collectLatest { snapshot ->
             coroutineScope {
             val debug = CwDebugSession()
             val pipelineProfileId = profileManager.activeProfileId.value

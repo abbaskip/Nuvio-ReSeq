@@ -22,6 +22,14 @@ class CalendarGuideTest {
     private fun airing(title: String, channel: String = "visible") = game.copy(id = title, source = EventSource.GUIDE,
         title = title, home = null, away = null, guideHits = listOf(channel to EpgProgram(noon, noon + 7_200_000, title)))
 
+    @Test fun schedulesExpireAtKickoffAndRecheckLiveGamesWithoutPollingCompletedDays() {
+        assertEquals(30_000L, fixtureLifetime(listOf(game), noon - 30_000L))
+        assertEquals(120_000L, fixtureLifetime(listOf(game), noon))
+        assertEquals(120_000L, fixtureLifetime(listOf(game.copy(state = GameState.LIVE)), noon))
+        assertEquals(CalendarPolicy.FRESH_MS, fixtureLifetime(listOf(game.copy(state = GameState.POST)), noon))
+        assertEquals(CalendarPolicy.FRESH_MS, fixtureLifetime(emptyList(), noon))
+    }
+
     @Test fun liveCompetitionRequiresALiveMarkerAndAnEvent() {
         fun live(title: String, description: String? = null) = SportsEventListings.liveCompetition(EpgProgram(noon, noon + 1000, title, description))
         assertTrue(live("NBA: Celtics @ Raptors", "Live coverage from Boston"))

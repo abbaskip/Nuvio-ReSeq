@@ -50,8 +50,18 @@ internal object SportsEventListings {
         when (it.source) {
             EventSource.GUIDE -> guideAiring(it, now)
             EventSource.VERIFIED_SCHEDULE -> it.takeIf { event -> (event.endMs ?: event.startMs) > now }
-            else -> it
+            // The screen can outlive the snapshot it restored. Age live rows on
+            // the existing display clock without inventing a final score.
+            else -> currentStatus(it, now)
         }
+    }
+
+    fun currentStatus(event: SportsEvent, now: Long): SportsEvent {
+        if (event.state != GameState.LIVE || event.source == EventSource.GUIDE ||
+            event.source == EventSource.VERIFIED_SCHEDULE) return event
+        val at = event.updatedAt ?: return event
+        if (now - at in 0..SportsPageSnapshot.SCORE_AGE) return event
+        return SportsPageSnapshot.display(event, at, now) ?: event
     }
 
     fun onMyChannels(events: List<SportsEvent>, matches: Map<String, List<ChannelMatch>>,

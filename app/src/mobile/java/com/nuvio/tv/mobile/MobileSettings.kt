@@ -339,6 +339,9 @@ private fun PlaybackSettings(vm: PlaybackSettingsViewModel = hiltViewModel()) {
         TogglePreference("Streaming apps in Sources", enabled, streaming::toggle)
         Label("WatchHub checks availability by IMDb ID. Free and subscription offers appear first.", small = true)
     }
+    CompositionLocalProvider(LocalTouchSettings provides true) {
+        com.nuvio.tv.launcher.OfferFilterSettings(streaming)
+    }
     SectionTitle("Open videos with")
     Label("Applies to streams and downloaded files.", small = true)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

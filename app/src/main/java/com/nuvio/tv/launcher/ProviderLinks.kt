@@ -28,17 +28,20 @@ internal fun Context.offerAllowed(profile: Int, stream: Stream): Boolean {
     val region = tvPrefs.getString("region.$profile", Locale.getDefault().country)
     val allow = stream.behaviorHints?.countryWhitelist
     if (!allow.isNullOrEmpty() && allow.none { it.equals(region,true) }) return false
-    return videoApp(stream.externalUrl)?.let { flag("offers.$profile.${it.pkg}",true) } ?: true
+    val filters = offerFilters(profile)
+    if (!filters.accepts(stream)) return false
+    val app = videoApp(stream.externalUrl) ?: return true
+    return filters.onlyMine || flag("offers.$profile.${app.pkg}", true)
 }
 
-private fun offerTypes(stream: Stream): List<String> {
-    val text = listOfNotNull(stream.title, stream.name, stream.description)
+internal fun offerTypes(stream: Stream): List<String> {
+    val text = listOfNotNull(stream.title, stream.description, stream.name?.takeUnless { stream.queueProviderId == WatchHub.KEY || stream.queueProviderId == WatchHub.ID })
         .joinToString(" ").lowercase()
     return buildList {
-        if ("subscription" in text) add("Subscription")
-        if (Regex("""\b(rent|rental)\b""").containsMatchIn(text)) add("Rental")
-        if (Regex("""\b(buy|purchase)\b""").containsMatchIn(text)) add("Purchase")
-        if (Regex("""\b(free|ads|ad-supported)\b""").containsMatchIn(text)) add("Free")
+        if (Regex("""\b(subscriptions?|included with subscription)\b""").containsMatchIn(text)) add("Subscription")
+        if (Regex("""\b(rent|rentals?)\b""").containsMatchIn(text)) add("Rental")
+        if (Regex("""\b(buy|purchases?)\b""").containsMatchIn(text)) add("Purchase")
+        if (Regex("""\b(free(?![ -]trial)|ads|ad-supported)\b""").containsMatchIn(text)) add("Free")
         if (Regex("""\b(ppv|pay[ -]per[ -]view)\b""").containsMatchIn(text)) add("Pay-per-view")
     }
 }
@@ -82,7 +85,7 @@ internal object ProviderLinks {
         val app = videoApp(info.url)
         val link = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
         if (app == null) return c.openTv(link)
-        if (!c.flag("offers.${info.profileId}.${app.pkg}", true)) return false
+        if (!c.offerFilters(info.profileId).onlyMine && !c.flag("offers.${info.profileId}.${app.pkg}", true)) return false
         if (!c.openTv(Intent(link).setPackage(app.pkg))) return c.openTv(link)
         val id = info.contentId ?: return true
         val video = info.videoId ?: id
@@ -93,15 +96,21 @@ internal object ProviderLinks {
             tvdbContext = TvdbPlaybackContext.decode(info.tvdbContextJson))
         tracking.launched(info.profileId,app.pkg,row)
         // Do not persist signed URLs, redirect parameters or an unverified viewing.
-        if (uri.scheme == "https" && !uri.path.isNullOrBlank() && uri.query == null && uri.fragment == null)
-            c.tvPrefs.edit().putString("${resumeKey(row)}.${info.profileId}.${row.storageKey}",uri.toString()).apply()
+        if (uri.scheme == "https" && !uri.path.isNullOrBlank() && uri.query == null && uri.fragment == null) {
+            val key = "${resumeKey(row)}.${info.profileId}.${row.storageKey}"
+            c.tvPrefs.edit().putString(key,uri.toString())
+                .putString("$key.filters",c.offerSettingsKey(info.profileId)).apply()
+        }
         return true
     }
     // Skip old episode URLs that could autoplay an unrelated provider selection.
     private fun resumeKey(row: WatchProgress) = if (row.episode == null) "resume" else "resumeEpisode"
     fun resume(c: Context, profile: Int, row: WatchProgress): Pair<VideoApp, String>? {
-        val url = c.tvPrefs.getString("${resumeKey(row)}.$profile.${row.storageKey}",null) ?: return null
+        val key = "${resumeKey(row)}.$profile.${row.storageKey}"
+        val url = c.tvPrefs.getString(key,null) ?: return null
+        val filters = c.offerFilters(profile)
+        if (filters.active && c.tvPrefs.getString("$key.filters",null) != c.offerSettingsKey(profile)) return null
         val app = videoApp(url) ?: return null
-        return (app to url).takeIf { c.flag("offers.$profile.${app.pkg}",true) }
+        return (app to url).takeIf { filters.onlyMine || c.flag("offers.$profile.${app.pkg}",true) }
     }
 }

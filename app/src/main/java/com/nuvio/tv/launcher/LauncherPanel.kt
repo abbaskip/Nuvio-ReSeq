@@ -224,13 +224,14 @@ import com.nuvio.tv.ui.screens.settings.*
                 else SettingsToggleRow("Streaming apps", "Include app offers in Sources. WatchHub checks availability by IMDb ID.",
                     includeApps, { streaming.toggle(!includeApps) })
             }
+            item("offer-filters") { OfferFilterSettings(streaming) }
             item {
                 val region = prefs["region.$p"] as? String ?: java.util.Locale.getDefault().country
                 SettingsActionRow("Streaming region", "Use Australia or device region for add-on country restrictions.", value = region, onClick = {
                     c.tvPrefs.edit().putString("region.$p", if (region == "AU") java.util.Locale.getDefault().country else "AU").apply()
                 })
             }
-            items(VideoApp.entries.toList()) { app ->
+            if (prefs["subscribedOnly.$p"] != true) items(VideoApp.entries.toList()) { app ->
                 val key = "offers.$p.${app.pkg}"
                 SettingsToggleRow(app.title, "Show this service in Sources", prefs[key] != false, { c.flagSet(key,!c.flag(key,true)) })
             }

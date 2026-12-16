@@ -9,7 +9,7 @@ import java.util.Locale
 internal object WatchHub {
     const val KEY = "builtin:watchhub"
     const val URL = "https://watchhub.strem.io"
-    private const val ID = "org.stremio.watchhub"
+    const val ID = "org.stremio.watchhub"
     private val movie = Regex("tt[0-9]{7,10}")
     private val episode = Regex("tt[0-9]{7,10}:[0-9]{1,4}:[1-9][0-9]{0,4}")
 
@@ -73,5 +73,6 @@ internal object WatchHub {
 
 internal fun Context.offerSettingsKey(profile: Int): String = buildString {
     append(tvPrefs.getString("region.$profile", Locale.getDefault().country))
+    append(offerFilters(profile).cacheKey())
     VideoApp.entries.forEach { append(flag("offers.$profile.${it.pkg}", true)) }
 }

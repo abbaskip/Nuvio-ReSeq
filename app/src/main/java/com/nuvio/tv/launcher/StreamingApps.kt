@@ -41,18 +41,22 @@ class StreamingApps @Inject constructor(@ApplicationContext private val context:
         val episode = id.takeIf { type == "series" }
         val offers = result.data.streams.orEmpty()
         val published = if (tv && episode != null && offers.isNotEmpty()) context.episodeLinks(episode) else emptyMap()
-        offers.mapNotNull { dto ->
+        val streams = offers.mapNotNull { dto ->
             val service = videoApp(dto.externalUrl)
             val local = service?.takeUnless { dto.name.orEmpty().contains("Amazon Channel", true) }?.let { published[it] }
             WatchHub.offer(dto, episode, local, tv)
-        }.filter { context.offerAllowed(profile,it) }
+        }
+        context.rememberOfferServices(profile, streams)
+        streams.filter { context.offerAllowed(profile,it) }
             .distinctBy { it.externalUrl to it.name }
             .sortedWith(compareBy<Stream> { offerRank(it) }.thenBy { it.description?.startsWith("Choose ") == true })
     }
 }
 
 @HiltViewModel
-class StreamingAppsSettings @Inject constructor(private val apps: StreamingApps) : ViewModel() {
+class StreamingAppsSettings @Inject constructor(private val apps: StreamingApps,
+    profiles: com.nuvio.tv.core.profile.ProfileManager) : ViewModel() {
+    val activeProfileId = profiles.activeProfileId
     val managedByAddon = apps.managedByAddon
     val enabled = apps.enabled
     fun toggle(value: Boolean) { viewModelScope.launch { apps.setEnabled(value) } }

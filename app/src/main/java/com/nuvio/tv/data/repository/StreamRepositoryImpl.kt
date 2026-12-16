@@ -3,6 +3,7 @@ package com.nuvio.tv.data.repository
 import com.nuvio.tv.domain.model.StreamContentContext
 import android.content.Context
 import com.nuvio.tv.launcher.offerAllowed
+import com.nuvio.tv.launcher.offerFilters
 import com.nuvio.tv.launcher.WatchHub
 import com.nuvio.tv.launcher.offerSettingsKey
 import android.util.Log
@@ -959,6 +960,9 @@ class StreamRepositoryImpl @Inject constructor(
         val triedAddons = attemptedAddonNames.joinToString(", ")
         val missingOnly = failures.isNotEmpty() && failures.all { it.kind == StreamFailureKind.MISSING }
         if (failures.isEmpty() || missingOnly) {
+            if (WatchHub.GROUP in attemptedAddonNames && context.offerFilters(profileManager.activeProfileId.value).active) {
+                return "No sources found. Check Streaming app filters or try another source."
+            }
             return context.getString(R.string.error_stream_tried_none, triedAddons, id, type)
         }
 

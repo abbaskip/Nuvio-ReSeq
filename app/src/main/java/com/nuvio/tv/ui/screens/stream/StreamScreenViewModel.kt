@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.stream
 import com.nuvio.tv.core.playbackqueue.matchesCandidate
 
 import android.content.Context
+import com.nuvio.tv.launcher.offerAllowed
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -1429,7 +1430,7 @@ class StreamScreenViewModel @Inject constructor(
         val video = meta.videos.firstOrNull { it.id == videoId } ?: return null
         if (video.streams.isEmpty()) return null
 
-        val streams = video.streams.map { stream ->
+        val streams = video.streams.filter { context.offerAllowed(playbackProfileId,it) }.map { stream ->
             stream.copy(
                 name = stream.name ?: stream.title ?: stream.description ?: embeddedStreamFallbackName,
                 addonName = embeddedStreamGroupName,
@@ -1437,6 +1438,7 @@ class StreamScreenViewModel @Inject constructor(
             )
         }
 
+        if (streams.isEmpty()) return null
         return AddonStreams(
             addonName = embeddedStreamGroupName,
             addonLogo = null,

@@ -1839,6 +1839,10 @@ private fun AddonCardContent(
             color = NuvioTheme.colors.TextTertiary
         )
 
+        if (addon.baseUrl == com.nuvio.tv.launcher.WatchHub.KEY && !isMoving) {
+            Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
+            com.nuvio.tv.launcher.OfferFilterSettings()
+        }
         if (!builtIn) {
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
             Text(

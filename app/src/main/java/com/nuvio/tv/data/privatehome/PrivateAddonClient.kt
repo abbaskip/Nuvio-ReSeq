@@ -60,12 +60,16 @@ internal class PrivateAddonClient : Closeable {
         playableStreams(api.getStreams(endpoint(addon.baseUrl, "stream", type, id)).content().streams.orEmpty())
 
     override fun close() {
-        http.dispatcher.cancelAll()
-        http.connectionPool.evictAll()
+        // Dialog disposal runs on Main. Even closing an idle TLS socket can write
+        // a close_notify packet. Use the client's worker, which outlives the dialog.
+        http.dispatcher.executorService.execute {
+            http.dispatcher.cancelAll()
+            http.connectionPool.evictAll()
+        }
     }
 }
 
-internal class PrivateStream(val label: String, val url: String, val headers: Map<String, String>)
+internal class PrivateStream(val label: String, val url: String, val headers: Map<String, String>, val filename: String?)
 
 internal fun playableStreams(streams: List<StreamDto>): List<PrivateStream> = streams.mapNotNull { stream ->
     val url = stream.url?.toHttpUrlOrNull() ?: return@mapNotNull null
@@ -75,7 +79,8 @@ internal fun playableStreams(streams: List<StreamDto>): List<PrivateStream> = st
         return@mapNotNull null
     val label = listOfNotNull(stream.name, stream.title ?: stream.description)
         .joinToString(" · ").lineSequence().first().take(120)
-    PrivateStream(label, url.toString(), headers)
+    PrivateStream(label, url.toString(), headers, stream.behaviorHints?.filename
+        ?.substringAfterLast('/')?.substringAfterLast('\\')?.takeIf { it.isNotBlank() && '?' !in it })
 }
 
 internal suspend fun <T> privateRequest(block: suspend () -> T): T? = try {

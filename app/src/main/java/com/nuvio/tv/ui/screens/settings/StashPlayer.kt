@@ -93,17 +93,24 @@ internal fun IsolatedPlayer(
                 delay(10_000L)
             }
         }
-        AndroidView(
-            modifier = Modifier.fillMaxSize().background(Color.Black),
-            factory = {
-                PlayerView(it).apply {
-                    this.player = player
-                    keepScreenOn = true
-                    setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                    requestFocus()
-                }
-            },
-            onRelease = { it.player = null }
-        )
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize().background(Color.Black),
+                factory = {
+                    PlayerView(it).apply {
+                        this.player = player
+                        keepScreenOn = true
+                        setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                        if (secure) {
+                            useController = false
+                            isFocusable = false
+                            descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
+                        } else requestFocus()
+                    }
+                },
+                onRelease = { it.player = null }
+            )
+            if (secure) IsolatedPlayerControls(player, onBack)
+        }
     }
 }

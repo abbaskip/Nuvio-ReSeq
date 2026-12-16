@@ -47,6 +47,26 @@ class MetaRepositorySeriesEpisodeFallbackTest {
     )
 
     @Test
+    fun `tv alias respects installed series provider before an exact type match`() = runTest {
+        val api = apiAnswering(mapOf("a" to withEpisodes, "b" to withEpisodes))
+        val both = addon("b").copy(resources = listOf(AddonResource("meta", listOf("tv", "series"), null)))
+        val repository = newRepository(api, addon("a"), both)
+        success(repository.getMetaFromAllAddons("tv", contentId).last())
+        coVerify(exactly = 1) { api.getMeta("https://a.addon.example/meta/series/$contentId.json") }
+        coVerify(exactly = 0) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `timeout moves to next provider without a second wait on the same host`() = runTest {
+        val api = apiAnswering(mapOf("b" to withEpisodes))
+        coEvery { api.getMeta(match { it.startsWith("https://a.") }) } throws java.net.SocketTimeoutException()
+        val both = addon("a").copy(resources = listOf(AddonResource("meta", listOf("tv", "series"), null)))
+        val meta = success(newRepository(api, both, addon("b")).getMetaFromAllAddons("tv", contentId).last())
+        assertEquals("Original", meta.name)
+        coVerify(exactly = 1) { api.getMeta(match { it.startsWith("https://a.") }) }
+    }
+
+    @Test
     fun `series without episodes takes episodes from the next addon and keeps its own metadata`() = runTest {
         val api = apiAnswering(mapOf("a" to withoutEpisodes, "b" to withEpisodes))
 

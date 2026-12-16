@@ -53,6 +53,27 @@ class NewznabClientTest {
 
     private fun List<HttpUrl>.episodes() = map { it.queryParameter("ep") }.sortedBy { it ?: "" }
 
+    @Test fun privateSearchUsesOnlyEnabledIndexersAndDoesNotPersistTheFilename() = runBlocking {
+        MockWebServer().use { server ->
+            val storage = MemoryStorage()
+            val indexer = server.indexer()
+            val config = UsenetSourceConfiguration(enabled = true, providers = listOf(UsenetProvider()),
+                indexers = listOf(indexer, indexer.copy(id = "other", enabled = false)))
+            val usenet = com.nuvio.tv.data.privatehome.PrivateUsenet(config, UsenetConfiguration(), NewznabClient(storage))
+            server.enqueue(MockResponse().setBody(altHubCaps))
+            server.enqueue(MockResponse().setBody(server.page("Fixture.Title.1080p", 12)))
+            val results = usenet.search("Fixture.Title", null)
+            assertEquals("Fixture.Title.1080p", results.single().title)
+            assertEquals(2, server.requestCount)
+            assertEquals("caps", server.takeRequest().requestUrl!!.queryParameter("t"))
+            val query = server.takeRequest().requestUrl!!
+            assertEquals("search", query.queryParameter("t"))
+            assertEquals("Fixture.Title", query.queryParameter("q"))
+            assertNull(query.queryParameter("cat"))
+            assertFalse(storage.value.orEmpty().contains("Fixture"))
+        }
+    }
+
     @Test fun `forced query sends only the episode title request even with full TV ID support`() = runBlocking {
         MockWebServer().use { server ->
             val asked = server.answer { url ->

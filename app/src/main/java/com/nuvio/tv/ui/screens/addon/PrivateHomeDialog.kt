@@ -24,6 +24,10 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.usenet.NewznabClient
+import com.nuvio.tv.core.usenet.UsenetSettings
+import com.nuvio.tv.core.usenet.UsenetSourceSettings
+import com.nuvio.tv.data.privatehome.PrivateUsenet
 import com.nuvio.tv.data.local.PrivateChange
 import com.nuvio.tv.data.local.PrivateHomeStore
 import com.nuvio.tv.data.local.PrivatePinLocked
@@ -45,9 +49,18 @@ import kotlinx.coroutines.withContext
 internal class PrivateHomeViewModel @Inject constructor(
     val profiles: ProfileManager,
     val store: PrivateHomeStore,
+    private val sources: UsenetSourceSettings,
+    private val settings: UsenetSettings,
+    private val indexers: NewznabClient,
     private val permissions: TrackingAddonPermissions,
     private val repository: AddonRepositoryImpl
 ) : ViewModel() {
+    suspend fun usenet(owner: Int): PrivateUsenet? = withContext(kotlinx.coroutines.Dispatchers.IO) {
+        privateRequest {
+            sources.read(owner).takeIf { it.ready }?.let { PrivateUsenet(it, settings.settings.value, indexers) }
+        }
+    }
+
     suspend fun change(owner: Int, pin: String, change: PrivateChange, url: String, setup: Boolean = false) =
         withContext(NonCancellable) {
             val urls = store.access(owner, pin, setup, change, url, repository::onPublicSourcesChanged)
@@ -112,7 +125,8 @@ internal fun PrivateHomeDialog(
                 unlocked = it
             }
         } else {
-            PrivateBrowser(session, onClose) { change, url ->
+            val usenet by produceState<PrivateUsenet?>(null, session) { value = vm.usenet(owner) }
+            PrivateBrowser(session, onClose, usenet) { change, url ->
                 session.urls = vm.change(owner, session.pin, change, url)
             }
         }

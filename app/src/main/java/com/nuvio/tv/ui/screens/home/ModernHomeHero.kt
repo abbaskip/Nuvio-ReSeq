@@ -58,7 +58,10 @@ import coil3.request.crossfade
 import com.nuvio.tv.ui.util.LocalRecompositionHighlighterEnabled
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.recompositionHighlighter
-import coil3.request.transitionFactory
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
@@ -96,7 +99,6 @@ internal fun ModernHeroScene(
 ) {
     ModernHeroMediaLayer(
         heroBackdrop = { state().heroBackdrop },
-        enrichmentActive = { state().enrichmentActive },
         shouldPlayHeroTrailer = { state().shouldPlayTrailer },
         heroTrailerFirstFrameRendered = { state().trailerFirstFrameRendered },
         heroTrailerUrl = { state().trailerUrl },
@@ -120,7 +122,6 @@ internal fun ModernHeroScene(
 @Composable
 internal fun ModernHeroMediaLayer(
     heroBackdrop: () -> String?,
-    enrichmentActive: () -> Boolean,
     shouldPlayHeroTrailer: () -> Boolean,
     heroTrailerFirstFrameRendered: () -> Boolean,
     heroTrailerUrl: () -> String?,
@@ -145,14 +146,9 @@ internal fun ModernHeroMediaLayer(
     val retainedRequest = remember { arrayOfNulls<BackgroundTrailerRequest>(1) }
     val localContext = LocalContext.current
 
-    // Backdrop URL is managed upstream (heroSceneStateLambda freezes it
-    // during rapid nav / scroll). Only update when enrichment is not active
-    val rawBackdrop by remember { derivedStateOf { heroBackdrop() } }
-    val enriching by remember { derivedStateOf { enrichmentActive() } }
-    var displayedBackdrop by remember { mutableStateOf(HeroBackdropState.lastDisplayedUrl ?: heroBackdrop()) }
-    if (rawBackdrop != null && rawBackdrop != displayedBackdrop && !enriching) {
-        displayedBackdrop = rawBackdrop!!
-    }
+    // The scene already freezes focus during fast navigation. Start the catalog
+    // image request immediately, independently of metadata and trailer playback.
+    val displayedBackdrop = heroBackdrop()
     val imageModel = remember(
         localContext,
         displayedBackdrop,
@@ -167,9 +163,8 @@ internal fun ModernHeroMediaLayer(
         }
     }
     val currentImageModel by rememberUpdatedState(imageModel)
-    // Keep HeroBackdropState in sync for navigation transitions.
     LaunchedEffect(displayedBackdrop) {
-        displayedBackdrop?.let { HeroBackdropState.update(it) }
+        HeroBackdropState.update(displayedBackdrop)
     }
     LaunchedEffect(shouldPlay && trailerRendered) {
         if (shouldPlay && trailerRendered) {
@@ -186,7 +181,7 @@ internal fun ModernHeroMediaLayer(
         try {
             withTimeoutOrNull(HERO_TRAILER_HOLD_MS) {
                 snapshotFlow {
-                    displayedBackdrop != trailerBackdrop && loadedImageModel === currentImageModel
+                    currentImageModel?.data != trailerBackdrop && loadedImageModel === currentImageModel
                 }.first { it }
             }
             transitionProgressState.animateTo(0f, tween(durationMillis = NuvioMotion.tokens.durations.overlay))
@@ -211,7 +206,7 @@ internal fun ModernHeroMediaLayer(
             AsyncImage(
                 model = target,
                 contentDescription = null,
-                onSuccess = { loadedImageModel = target },
+                onSuccess = { if (target === currentImageModel) loadedImageModel = target },
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
@@ -374,7 +369,6 @@ internal fun ModernHeroGradientLayer(
 @Composable
 internal fun HeroTitleBlock(
     previewProvider: () -> HeroPreview?,
-    enrichmentActive: () -> Boolean = { false },
     portraitMode: Boolean,
     showImdbRatings: Boolean,
     mdbListShowOnHero: Boolean = false,
@@ -383,31 +377,10 @@ internal fun HeroTitleBlock(
     descriptionAutoScrollEnabled: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    // The providers read hero state that is rewritten on every focus move, often with an equal
-    // value. Deriving the pair recomposes this block only when what it shows actually changes.
     val latestPreviewProvider = rememberUpdatedState(previewProvider)
-    val latestEnrichmentActive = rememberUpdatedState(enrichmentActive)
-    val displayInputs by remember {
-        derivedStateOf { latestPreviewProvider.value() to latestEnrichmentActive.value() }
-    }
-    val currentPreview = displayInputs.first
-    val isEnriching = displayInputs.second
-    
-    var stablePreview by remember { mutableStateOf<HeroPreview?>(null) }
+    val currentPreview by remember { derivedStateOf { latestPreviewProvider.value() } }
+    val displayPreview = currentPreview ?: return
 
-    LaunchedEffect(Unit) {
-        snapshotFlow { Pair(previewProvider(), enrichmentActive()) }.collect { (p, e) ->
-            if (!e && p != null) {
-                if (stablePreview != p) stablePreview = p
-            } else if (e) {
-                if (stablePreview != null) stablePreview = null
-            }
-        }
-    }
-
-    val displayPreview = if (!isEnriching && currentPreview != null) currentPreview else stablePreview
-    if (displayPreview == null) return
-    
     Box(
         modifier = modifier,
         contentAlignment = Alignment.BottomStart
@@ -452,10 +425,10 @@ private fun HeroTitleContent(
     val logoHeightPx = remember(density) { with(density) { 100.dp.roundToPx() } }
 
     val logoModel = remember(context, preview.logo, logoMaxWidthPx, logoHeightPx) {
-        preview.logo?.let {
+        preview.logo?.takeIf { it.isNotBlank() }?.let {
             ImageRequest.Builder(context)
                 .data(it)
-                .crossfade(true)
+                .crossfade(false)
                 .size(width = logoMaxWidthPx, height = logoHeightPx)
                 .build()
         }
@@ -485,13 +458,19 @@ private fun HeroTitleContent(
         modifier = if (highlighterEnabled) Modifier.recompositionHighlighter() else Modifier,
         verticalArrangement = Arrangement.spacedBy(titleSpacing)
     ) {
-        var logoLoadFailed by remember(preview.logo) { mutableStateOf(false) }
-        val showLogo = !preview.logo.isNullOrBlank() && !logoLoadFailed
-        if (showLogo) {
-            AsyncImage(
-                model = logoModel,
+        // A slow or broken logo must never leave a blank title. Key the painter
+        // to avoid showing the previous title for a frame when focus changes.
+        val logo = logoModel?.let { model ->
+            key(model) {
+                val painter = rememberAsyncImagePainter(model = model, contentScale = ContentScale.Fit)
+                val state by painter.state.collectAsState()
+                (state as? AsyncImagePainter.State.Success)?.painter
+            }
+        }
+        if (logo != null) {
+            Image(
+                painter = logo,
                 contentDescription = preview.title,
-                onError = { logoLoadFailed = true },
                 modifier = Modifier
                     .height(100.dp)
                     .widthIn(min = 100.dp, max = 220.dp)

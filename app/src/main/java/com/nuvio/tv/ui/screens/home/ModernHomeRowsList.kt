@@ -135,9 +135,7 @@ internal fun ModernHomeRowsList(
     onPendingRowFocusCleared: () -> Unit,
     onActiveRowKeyChange: (String?) -> Unit,
     onActiveItemIndexChange: (Int) -> Unit,
-    lastHeroNavigationAtMs: State<Long>,
-    onLastHeroNavigationAtMsChange: (Long) -> Unit,
-    onHeroFocusSettleDelayChange: (Long) -> Unit,
+    onHeroNavigation: (sameRow: Boolean) -> Unit,
     lastFocusedContinueWatchingIndex: State<Int>,
     onLastFocusedContinueWatchingIndexChange: (Int) -> Unit,
     focusedCatalogSelection: State<FocusedCatalogSelection?>,
@@ -412,15 +410,7 @@ internal fun ModernHomeRowsList(
                         val itemChanged = activeItemIndex.value != index
                         
                         if (rowBecameActive || itemChanged) {
-                            val now = System.currentTimeMillis()
-                            val timeSinceLastHeroNav = now - lastHeroNavigationAtMs.value
-                            onHeroFocusSettleDelayChange(
-                                if (lastHeroNavigationAtMs.value != 0L &&
-                                    timeSinceLastHeroNav in 1 until 130L // MODERN_HERO_RAPID_NAV_THRESHOLD_MS
-                                ) 400L // MODERN_HERO_RAPID_NAV_SETTLE_MS
-                                else 450L // MODERN_HERO_FOCUS_DEBOUNCE_MS
-                            )
-                            onLastHeroNavigationAtMsChange(now)
+                            onHeroNavigation(!rowBecameActive)
                             onActiveRowKeyChange(rowKey)
                             onActiveItemIndexChange(index)
                         }

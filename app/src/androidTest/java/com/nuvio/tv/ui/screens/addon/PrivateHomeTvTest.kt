@@ -43,10 +43,10 @@ class PrivateHomeTvTest {
                     "/catalog/movie/top.json" -> """{"metas":[{"id":"one","type":"movie","name":"Sample clip"}]}"""
                     "/stream/movie/one.json" -> """{"streams":[{"name":"Play sample","url":"http://127.0.0.1:$listeningPort/silence.wav"}]}"""
                     "/silence.wav" -> {
-                        val wav = ByteBuffer.allocate(16044).order(ByteOrder.LITTLE_ENDIAN)
-                            .put("RIFF".toByteArray()).putInt(16036).put("WAVEfmt ".toByteArray())
+                        val wav = ByteBuffer.allocate(960044).order(ByteOrder.LITTLE_ENDIAN)
+                            .put("RIFF".toByteArray()).putInt(960036).put("WAVEfmt ".toByteArray())
                             .putInt(16).putShort(1).putShort(1).putInt(8000).putInt(16000)
-                            .putShort(2).putShort(16).put("data".toByteArray()).putInt(16000).array()
+                            .putShort(2).putShort(16).put("data".toByteArray()).putInt(960000).array()
                         return newFixedLengthResponse(Response.Status.OK, "audio/wav", wav.inputStream(), wav.size.toLong())
                     }
                     else -> "{}"
@@ -78,6 +78,20 @@ class PrivateHomeTvTest {
             choose("Play sample")
             compose.waitUntil(15_000) { "/silence.wav" in paths }
             assertTrue(PlayerSessionTracker.hasOpenSession)
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithContentDescription("Forward 10 seconds").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithContentDescription("Pause").assertIsDisplayed()
+            compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithContentDescription("Play").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) }
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("0:1", substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+            compose.onNodeWithContentDescription("Pause").assertIsDisplayed()
             compose.runOnIdle { visible.value = false }
             compose.waitForIdle()
             assertFalse(PlayerSessionTracker.hasOpenSession)

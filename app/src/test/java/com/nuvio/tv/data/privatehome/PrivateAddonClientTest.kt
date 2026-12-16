@@ -1,13 +1,52 @@
 package com.nuvio.tv.data.privatehome
 
 import com.nuvio.tv.data.remote.dto.StreamDto
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.runBlocking
+import okhttp3.Call
+import okhttp3.EventListener
+import okhttp3.Request
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.*
 import org.junit.Test
 
 class PrivateAddonClientTest {
+    @Test fun `closing the dialog cancels active calls off the disposing thread`() {
+        val client = PrivateAddonClient()
+        val started = CountDownLatch(1)
+        val cancelled = CountDownLatch(1)
+        val cancelThread = AtomicReference<Thread>()
+        val http = client.http.newBuilder()
+            .eventListener(object : EventListener() {
+                override fun canceled(call: Call) {
+                    cancelThread.set(Thread.currentThread())
+                    cancelled.countDown()
+                }
+            })
+            .addInterceptor {
+                started.countDown()
+                cancelled.await(5, TimeUnit.SECONDS)
+                throw java.io.IOException("Test call finished")
+            }.build()
+        val call = http.newCall(Request.Builder().url("https://fixture.invalid/").build())
+        val worker = kotlin.concurrent.thread {
+            try {
+                call.execute().close()
+            } catch (_: java.io.IOException) {
+                // The interceptor never reaches the network.
+            }
+        }
+        assertTrue(started.await(5, TimeUnit.SECONDS))
+        client.close()
+        assertTrue(cancelled.await(5, TimeUnit.SECONDS))
+        worker.join(5000)
+        assertTrue(call.isCanceled())
+        assertNotSame(Thread.currentThread(), cancelThread.get())
+    }
+
     @Test fun `only the chosen source receives lookups and no events are sent`() = runBlocking {
         MockWebServer().use { server ->
             fun reply(body: String) = server.enqueue(MockResponse().setBody(body))

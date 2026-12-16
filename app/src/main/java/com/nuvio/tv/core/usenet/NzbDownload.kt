@@ -13,9 +13,9 @@ internal object NzbDownload {
     private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .callTimeout(30, java.util.concurrent.TimeUnit.SECONDS).build() }
 
-    fun fetch(url: String, headers: Map<String, String>, preparation: UsenetPreparation, trace: UsenetStartupTrace? = null): NzbDocument {
+    fun fetch(url: String, headers: Map<String, String>, preparation: UsenetPreparation, trace: UsenetStartupTrace? = null, useCache: Boolean = true): NzbDocument {
         preparation.own(Closeable {}) // A cache hit must still respect cancelled preparation ownership.
-        cache.get(url, headers)?.let { trace?.add("nzb_cache_hits"); return it }
+        if (useCache) cache.get(url, headers)?.let { trace?.add("nzb_cache_hits"); return it }
         val generation = cache.generation()
         val limits = NzbLimits.forProfile(UsenetMemoryProfile.current)
         var request = Request.Builder().url(url).apply {
@@ -50,7 +50,7 @@ internal object NzbDownload {
                     return decoded.use { NzbManifest.parse(it, limits) }.also {
                         trace?.add("nzb_bytes", it.decodedBytes)
                         trace?.add("nzb_retained_bytes", it.retainedBytes)
-                        cache.put(url, headers, it, generation)
+                        if (useCache) cache.put(url, headers, it, generation)
                     }
                 }
             }

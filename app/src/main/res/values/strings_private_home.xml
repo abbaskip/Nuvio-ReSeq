@@ -31,4 +31,13 @@
     <string name="private_stream">Play stream %1$d</string>
     <string name="private_episode">Video %1$d</string>
     <string name="private_play_error">Could not play this stream in Private Home.</string>
+    <string name="private_usenet_search">Search Usenet</string>
+    <string name="private_usenet_query">Title or filename</string>
+    <string name="private_usenet_filename">Use filename</string>
+    <string name="private_usenet_info">Your enabled Usenet indexers will receive this search. It won’t be saved to ReSeq history.</string>
+    <string name="private_usenet_empty">No matching releases. Try a shorter name.</string>
+    <string name="private_usenet_failed">Could not search your Usenet indexers.</string>
+    <string name="private_usenet_open">Opening Usenet stream…</string>
+    <string name="private_seek_back">Back 10 seconds</string>
+    <string name="private_seek_forward">Forward 10 seconds</string>
 </resources>

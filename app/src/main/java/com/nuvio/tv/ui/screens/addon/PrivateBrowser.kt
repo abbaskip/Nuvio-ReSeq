@@ -63,6 +63,7 @@ private class Edit(val action: PrivateChange, val source: Source? = null)
 internal fun PrivateBrowser(
     session: PrivateSession,
     close: () -> Unit,
+    usenet: PrivateUsenet? = null,
     change: suspend (PrivateChange, String) -> Unit
 ) {
     val context = LocalContext.current
@@ -149,7 +150,7 @@ internal fun PrivateBrowser(
             edit = null
         }
     }
-    selection?.let { PrivateChoices(client, it) { selection = null } }
+    selection?.let { PrivateChoices(client, it, usenet) { selection = null } }
 }
 
 @Composable
@@ -248,7 +249,8 @@ private fun PrivateEdit(client: PrivateAddonClient, pending: Edit, close: () -> 
 }
 
 @Composable
-private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, close: () -> Unit) {
+private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, usenet: PrivateUsenet?, close: () -> Unit) {
+    var searching by remember { mutableStateOf(false) }
     var videos by remember { mutableStateOf(emptyList<VideoDto>()) }
     var episode by remember { mutableStateOf<VideoDto?>(null) }
     var streams by remember { mutableStateOf(emptyList<PrivateStream>()) }
@@ -294,10 +296,19 @@ private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, clos
                     }
                 }
             }
-            Button(onClick = ::back, modifier = if (!loading && noStreams) Modifier.focusRequester(first) else Modifier) {
+            if (usenet != null && !showEpisodes && !loading) {
+                Button(onClick = { searching = true }, modifier = if (noStreams) Modifier.focusRequester(first) else Modifier) {
+                    Text(stringResource(R.string.private_usenet_search))
+                }
+            }
+            Button(onClick = ::back, modifier = if (!loading && noStreams && usenet == null) Modifier.focusRequester(first) else Modifier) {
                 Text(stringResource(R.string.action_back))
             }
         }
         playing?.let { IsolatedPlayer(client.http, it.url, it.headers, secure = true) { playing = null } }
+        if (searching && usenet != null) {
+            PrivateUsenetDialog(client, usenet, selected.item.name, episode ?: videos.singleOrNull(),
+                streams.firstNotNullOfOrNull { it.filename }) { searching = false }
+        }
     }
 }

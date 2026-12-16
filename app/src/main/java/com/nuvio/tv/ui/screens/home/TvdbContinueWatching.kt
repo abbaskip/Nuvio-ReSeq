@@ -83,12 +83,17 @@ internal fun ContinueWatchingItem.hasTvdbPlaybackIdentity(): Boolean = when (thi
 /** Also covers cards restored from snapshots before their metadata has been refreshed. */
 internal fun HomeViewModel.verifyTvdbPlayback(item: ContinueWatchingItem, play: (ContinueWatchingItem) -> Unit,
     openSeries: (String, String, EpisodeCoordinates?) -> Unit, manualSelection: Boolean = false) {
-    viewModelScope.launch {
+    viewModelScope.launch { checkTvdbPlayback(item, play, openSeries, manualSelection) }
+}
+
+internal suspend fun HomeViewModel.checkTvdbPlayback(item: ContinueWatchingItem, play: (ContinueWatchingItem) -> Unit,
+    openSeries: (String, String, EpisodeCoordinates?) -> Unit, manualSelection: Boolean = false) {
+    kotlinx.coroutines.coroutineScope {
         val profileId = profileManager.activeProfileId.value
         val id = when (item) { is ContinueWatchingItem.InProgress -> item.progress.contentId; is ContinueWatchingItem.NextUp -> item.info.contentId }
         val type = when (item) { is ContinueWatchingItem.InProgress -> item.progress.contentType; is ContinueWatchingItem.NextUp -> item.info.contentType }
         if (item.chooseEpisode && !manualSelection && !item.hasTvdbPlaybackIdentity()) {
-            openSeries(id, type, item.episodeFocus()); return@launch
+            openSeries(id, type, item.episodeFocus()); return@coroutineScope
         }
         val target = if (item.chooseEpisode) {
             // The options menu can outlive the placeholder card from which it opened.
@@ -119,15 +124,15 @@ internal fun HomeViewModel.verifyTvdbPlayback(item: ContinueWatchingItem, play: 
                 }
             }
         } else item
-        if (profileManager.activeProfileId.value != profileId) return@launch
+        if (profileManager.activeProfileId.value != profileId) return@coroutineScope
         val focus = (target ?: item).episodeFocus()
         if (target == null) {
             openSeries(id, type, focus)
-            return@launch
+            return@coroutineScope
         }
         if (type !in listOf("series", "tv", "anime")) {
             play(target)
-            return@launch
+            return@coroutineScope
         }
         val projected = try {
             val meta = withTimeoutOrNull(22_000L) {
@@ -141,7 +146,7 @@ internal fun HomeViewModel.verifyTvdbPlayback(item: ContinueWatchingItem, play: 
             }
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { null }
-        if (profileManager.activeProfileId.value != profileId) return@launch
+        if (profileManager.activeProfileId.value != profileId) return@coroutineScope
         if (projected != null) play(projected) else openSeries(id, type, focus)
     }
 }

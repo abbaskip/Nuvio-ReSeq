@@ -109,11 +109,15 @@ fun HomeScreen(
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
     // look at its catalogs again.
+    var checkingEpisode by remember { mutableStateOf<(suspend () -> Unit)?>(null) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START) viewModel.setHomeContentActive(true)
-            if (event == Lifecycle.Event.ON_STOP) viewModel.setHomeContentActive(false)
+            if (event == Lifecycle.Event.ON_STOP) {
+                checkingEpisode = null
+                viewModel.setHomeContentActive(false)
+            }
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshHomeCatalogsIfStale()
             }
@@ -196,14 +200,35 @@ fun HomeScreen(
                     is ContinueWatchingItem.InProgress -> onNavigateToDetailStable(item.progress.contentId, item.progress.contentType, "")
                     is ContinueWatchingItem.NextUp -> onNavigateToDetailStable(item.info.contentId, item.info.contentType, "")
                 }
-            } else viewModel.verifyTvdbPlayback(item, onContinueWatchingClick, onEpisodeDetails)
+            } else checkingEpisode = { viewModel.checkTvdbPlayback(item, onContinueWatchingClick, onEpisodeDetails) }
         }
     }
     val onContinueWatchingStartFromBeginningStable = remember(viewModel, onContinueWatchingStartFromBeginning, onEpisodeDetails) {
-        { item: ContinueWatchingItem -> viewModel.verifyTvdbPlayback(item, onContinueWatchingStartFromBeginning, onEpisodeDetails) }
+        { item: ContinueWatchingItem -> checkingEpisode = { viewModel.checkTvdbPlayback(item, onContinueWatchingStartFromBeginning, onEpisodeDetails) } }
     }
     val onContinueWatchingPlayManuallyStable = remember(viewModel, onContinueWatchingPlayManually, onEpisodeDetails) {
-        { item: ContinueWatchingItem -> viewModel.verifyTvdbPlayback(item, onContinueWatchingPlayManually, onEpisodeDetails, manualSelection = true) }
+        { item: ContinueWatchingItem ->
+            checkingEpisode = { viewModel.checkTvdbPlayback(item, onContinueWatchingPlayManually, onEpisodeDetails, manualSelection = true) }
+        }
+    }
+    // Tie verification to this screen. A second click replaces the old request,
+    // and Back must not leave a job that navigates after the user has moved on.
+    checkingEpisode?.let { check ->
+        LaunchedEffect(check) {
+            try { check() } finally { if (checkingEpisode === check) checkingEpisode = null }
+        }
+        var showProgress by remember(check) { mutableStateOf(false) }
+        LaunchedEffect(check) { delay(250); showProgress = true }
+        if (showProgress) {
+            com.nuvio.tv.ui.components.NuvioDialog(
+                onDismiss = { checkingEpisode = null },
+                title = stringResource(R.string.home_checking_episode)
+            ) {
+                androidx.tv.material3.Button(onClick = { checkingEpisode = null }) {
+                    androidx.tv.material3.Text(stringResource(R.string.action_cancel))
+                }
+            }
+        }
     }
     val onNavigateToCatalogSeeAllStable = remember(onNavigateToCatalogSeeAll) { onNavigateToCatalogSeeAll }
     val onNavigateToFolderDetailStable = remember(onNavigateToFolderDetail) { onNavigateToFolderDetail }
@@ -730,7 +755,6 @@ private fun ModernHomeRoute(
     // here recomposed all of the home content for each one.
     val enrichingItemId = viewModel.enrichingItemId.collectAsStateWithLifecycle()
     val enrichedPreviews = viewModel.enrichedPreviews.collectAsStateWithLifecycle()
-    val failedEnrichmentIds = viewModel.failedEnrichmentIds.collectAsStateWithLifecycle()
     val requestTrailerPreview = remember(viewModel) {
         { itemId: String, title: String, releaseInfo: String?, apiType: String ->
             viewModel.requestTrailerPreview(itemId, title, releaseInfo, apiType)
@@ -765,7 +789,6 @@ private fun ModernHomeRoute(
         scrollToTopTrigger = scrollToTopTrigger,
         enrichingItemId = enrichingItemId,
         enrichedPreviews = enrichedPreviews,
-        failedEnrichmentIds = failedEnrichmentIds,
         trailerPreviewUrls = viewModel.trailerPreviewUrls,
         trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
         onNavigateToDetail = onNavigateToDetail,

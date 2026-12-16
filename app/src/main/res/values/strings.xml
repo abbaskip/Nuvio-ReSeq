@@ -674,6 +674,7 @@
     <string name="playback_subtitle">Configure video playback and subtitle options</string>
     <string name="cd_decrease">Decrease</string>
     <string name="cd_increase">Increase</string>
+    <string name="home_checking_episode">Checking episode…</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_switch">Switch</string>
     <string name="action_apply">Apply</string>

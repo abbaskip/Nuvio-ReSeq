@@ -26088,6 +26088,275 @@
         "app/src/test/java/com/nuvio/tv/ui/screens/player/FrameRateEstimationTest.kt": null
       },
       "reviewed_head": "adb43abc6007c13fab93af37232a10c14790760b"
+    },
+    "eaa6bc03808fe869415991a3d0b8042db8e95ddb": {
+      "outcome": "integrated",
+      "reason": "Per-indexer categories, timeouts and user agents are applied by the Newznab client and the existing TV and phone settings. ReSeq keeps its one Direct Usenet source, formatter metadata and in-app sidecar playback. Global download agent remains the fallback.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "f5b0e730e2019f3e6a279d6ba8b575ed88e3f701": {
+      "outcome": "integrated",
+      "reason": "Per-indexer categories, timeouts and user agents are applied by the Newznab client and the existing TV and phone settings. ReSeq keeps its one Direct Usenet source, formatter metadata and in-app sidecar playback. Global download agent remains the fallback.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/server/UsenetSourcesConfigServer.kt": "100644 blob 42678a7c49300668f52a929c5c243b767174b42a",
+        "app/src/main/java/com/nuvio/tv/core/server/UsenetSourcesWebPage.kt": "100644 blob 5084ddb255c5a83505ca90ee741741d18895c10c",
+        "app/src/main/java/com/nuvio/tv/core/usenet/BuiltInUsenetService.kt": "100644 blob 4399dd6bbd4aa16c1596fa494468e85c686550c0",
+        "app/src/main/java/com/nuvio/tv/core/usenet/NewznabProtocol.kt": "100644 blob d7b9b4db9ce7f70647100eccd1b1f9f0d5dbbd6b",
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetSidecar.kt": "100644 blob 5cb1f06a6be95f010ebbc6bab284d211fe7b30aa",
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetSources.kt": "100644 blob d8d634805e14d5166d31dcbdfd19643966918102",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/UsenetSettingsCard.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/UsenetSettingsScreen.kt": "100644 blob 12ae5af3c093858d79db62e0559fee575fe50fa7",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/UsenetSourcesCard.kt": "100644 blob 4ad9e05b2ac5738a34d9e90e84495eee61958ee9",
+        "app/src/main/res/values-fr/usenet_sources.xml": "100644 blob a6dda72857d6257e023272241ecfb144ef782c25",
+        "app/src/main/res/values/usenet_sources.xml": "100644 blob 717963c0c19c28d318b7c1b5e0a2f0aab87130fa",
+        "app/src/test/java/com/nuvio/tv/core/server/UsenetSourcesConfigServerTest.kt": "100644 blob f413254165e9c17c3f210b89b38a901b9266ba93",
+        "app/src/test/java/com/nuvio/tv/core/usenet/BuiltInUsenetServiceTest.kt": "100644 blob 8acf977aa0c3c84b5195e9ed74c3f25852ae7080",
+        "app/src/test/java/com/nuvio/tv/core/usenet/NewznabClientTest.kt": "100644 blob 67d159c155fea06764351ea314bb16af5dbb53dd",
+        "app/src/test/java/com/nuvio/tv/core/usenet/NewznabProtocolTest.kt": "100644 blob 31ea25aafd958b5a77cd71196ec38ed8686e4a87",
+        "app/src/test/java/com/nuvio/tv/core/usenet/UsenetIndexerOverridesTest.kt": "100644 blob b2c6e0fe509834c7ba1092254a3a519ae7691938"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "e7cad3792139eddb999a7bf112f83a00bec39a51": {
+      "outcome": "integrated",
+      "reason": "Progressive local subtitle alignment and incremental matching are integrated in the existing automatic subtitle controller. ReSeq retains its configurable thorough-search thresholds.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "823368ff80c55ba2f310e40dec7572511d07b932": {
+      "outcome": "integrated",
+      "reason": "Progressive local subtitle alignment and incremental matching are integrated in the existing automatic subtitle controller. ReSeq retains its configurable thorough-search thresholds.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob b32751692b357b04c68877b6443524a0e6e91c3c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 54d9a3b03c44937708cd09e25e33d2f89ef11d46",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerLifecycle.kt": "100644 blob 8c4abe8e3a52c850b94df4ab9c55e664794bff8e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob c86b93a82b1f0b46e8a2dfb06ad2ac9ba07800b8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob bcdde4cab72b78e5e36c24cb5c251fc5a8559692",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerSubtitleSyncPanel.kt": "100644 blob d6a494013808253dda158ba115cc7d8fa1be5a6b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSidecarSubtitles.kt": "100644 blob eafa6537f174148030771e83f265682faa9f3ed9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLibassSubtitles.kt": "100644 blob 4cc9ac10db81123bc2c839b6f290d9e7096130f5",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLocalAlignment.kt": "100644 blob 61ec78b7f3c9c29fa1dd70473a2b9c7b8faadb51",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPlayerContracts.kt": "100644 blob 05c8ed7d663b93b394b9a3b98e5c7b53479c2bfa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncProgressivePolicy.kt": "100644 blob 60f1281472ed5ecec514f1fe3287ce433d04cf8d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncProgressiveSession.kt": "100644 blob 120158bb412f54cda0a0566d7337a25d410fa90a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncReferenceConsistency.kt": "100644 blob 1a6739dbf8907b11c53bea8d18f0d32bced49376",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncSidecarBridge.kt": "100644 blob 53cf74aa4c5ae250015e7409443ae5ff67be8abe",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncSyncedLabel.kt": "100644 blob 03c56c13e10a3aae24d5184d032bfc0355dfc15d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncTimelineRetime.kt": "100644 blob 90f7cf6210c75c0a0e1e6daea5afb8d4d247b7c8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncTimelineTimeMapper.kt": "100644 blob 15ee6d452f333f4ddaa3c470945cf4f06e8d9a77",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLocalAlignmentTest.kt": "100644 blob 469290cf06ec94d2ff920398c7e97485ba31c20f",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncProgressivePolicyTest.kt": "100644 blob 405479bde978f20e0df4b144800efaa99dd10fc8",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncProgressiveSessionTest.kt": "100644 blob 086977d69d715bb94ecd719dda686129fa341de1",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncProgressiveTestFixtures.kt": "100644 blob 60170ae3beffc76c65bdc56d6f8fe8ea11be5a98",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncReferenceConsistencyTest.kt": "100644 blob 1eaa90a644c0ce1ddbb479d734f09d2c50961d50",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncSubtitleCueParserTest.kt": "100644 blob 12e231ec68be03fca589ab33a736dec9ce524e30",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncTimelineRetimeTest.kt": "100644 blob 3bbd2ce1aa4762a43ce85c249e7f30e4fb1b24f6"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "9c7a9f2db6e400369fafa8bc5acae3e5f91ca964": {
+      "outcome": "integrated",
+      "reason": "Ported the final subtitle compile/dispatch fixes together with the progressive controller and sidecar paths.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "9faf8ae43a3a82f17e0d053c2e13c98001f63899": {
+      "outcome": "integrated",
+      "reason": "Ported the final subtitle compile/dispatch fixes together with the progressive controller and sidecar paths.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 54d9a3b03c44937708cd09e25e33d2f89ef11d46",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSidecarSubtitles.kt": "100644 blob eafa6537f174148030771e83f265682faa9f3ed9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "fe7c89bcebb218bec00d9f36b20d751aac7637ea": {
+      "outcome": "integrated",
+      "reason": "Ported the final subtitle compile/dispatch fixes together with the progressive controller and sidecar paths.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob b32751692b357b04c68877b6443524a0e6e91c3c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 54d9a3b03c44937708cd09e25e33d2f89ef11d46",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerSubtitleSyncPanel.kt": "100644 blob d6a494013808253dda158ba115cc7d8fa1be5a6b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncProgressivePolicy.kt": "100644 blob 60f1281472ed5ecec514f1fe3287ce433d04cf8d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncSyncedLabel.kt": "100644 blob 03c56c13e10a3aae24d5184d032bfc0355dfc15d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncTimelineRetime.kt": "100644 blob 90f7cf6210c75c0a0e1e6daea5afb8d4d247b7c8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "4e7cf526e40a850b6c7081923c3d232df860fc84": {
+      "outcome": "integrated",
+      "reason": "Ported the final subtitle compile/dispatch fixes together with the progressive controller and sidecar paths.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "d83f482f098e97cff27c60f71285f16510292f32": {
+      "outcome": "integrated",
+      "reason": "Ported the final subtitle compile/dispatch fixes together with the progressive controller and sidecar paths.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "6bef9fe636d4c316ed0e55ab24fcf7f88c1895ce": {
+      "outcome": "declined",
+      "reason": "Keep the existing thorough subtitle search switch and stored preference. ReSeq users can still choose either confidence threshold, including in progressive searches.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/AutoSyncSettingsItems.kt": "100644 blob af099114f5bf8b2328ef60f1b5ebc66a85aaf89a"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "245ad4bf22a7788dafe3087585050a336bcb3468": {
+      "outcome": "integrated",
+      "reason": "Load ASS sidecars through libass without restarting video; retain ReSeq playback state and source identity.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/libs/nuvio-libass-release.aar": "100644 blob a4bcd07b88fad4a10dd142b6c8f065534d37fe64",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob b32751692b357b04c68877b6443524a0e6e91c3c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTrackSelection.kt": "100644 blob 06a0fbd4f6adc84a753f4afd1ed200fd800ef635",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSidecarSubtitles.kt": "100644 blob eafa6537f174148030771e83f265682faa9f3ed9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLibassSubtitles.kt": "100644 blob 4cc9ac10db81123bc2c839b6f290d9e7096130f5"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "d01fd06e77c75375e4d94396ae53c7fab259767e": {
+      "outcome": "integrated",
+      "reason": "Selectively decode the chosen PGS stream and carry the tested parser into the existing Dolby Vision extractor.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/DolbyVisionExtractorsFactory.kt": "100644 blob 4809d52c4a08790300e3bb4518dffb78d349cd0b",
+        "app/src/main/java/com/nuvio/tv/core/player/PgsPassthroughSubtitleParserFactory.kt": "100644 blob 554559a6b1eacd75d52d3f105c2c2b1a2640607d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerLibassCompat.kt": "100644 blob 94dcd594d4ee02d5a5a48695588e844b5fc49945",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob bb2620bbb5448f4ede30a2983d6a9011dbdac2cf",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 4cdd18d65a62174c8207ee6b096c007cc2e23e81",
+        "app/src/test/java/com/nuvio/tv/core/player/PgsPassthroughSubtitleParserFactoryTest.kt": "100644 blob 91ae3dc5afbea1c5430a524ec87fc7140d51e118"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "b68e00cb5974cfb81e9941161f5503074d9d5677": {
+      "outcome": "integrated",
+      "reason": "Keep full PGS references in automatic subtitle alignment while renderer-side decoding follows the selected track.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/PgsPassthroughSubtitleParserFactory.kt": "100644 blob 554559a6b1eacd75d52d3f105c2c2b1a2640607d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 4cdd18d65a62174c8207ee6b096c007cc2e23e81",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncExtractorsFactory.kt": "100644 blob 0a9a12d3a72b60e1b5448ab39d9d33380a433561",
+        "app/src/test/java/com/nuvio/tv/core/player/PgsPassthroughSubtitleParserFactoryTest.kt": "100644 blob 91ae3dc5afbea1c5430a524ec87fc7140d51e118"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "d6f968e59681537fac3f3e33aba165e3a4291a3d": {
+      "outcome": "integrated",
+      "reason": "Reuse the indexed reference warmup and reduce per-candidate allocations in the integrated progressive alignment.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "23cca335eef40ecd0c476ed7882019d089ebf0da": {
+      "outcome": "integrated",
+      "reason": "Reuse resolved URLs on progressive range opens, fall back after expiry and preserve cancellation. Cross-origin pinning also respects custom tracker/provider headers and per-request headers.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob bb2620bbb5448f4ede30a2983d6a9011dbdac2cf",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/RedirectPinningDataSource.kt": "100644 blob e6425f3256800a9c45855209770c4909731e5163",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/RedirectPinningDataSourceTest.kt": "100644 blob d7df40bac230cb80e22316745d2fa1463d7ac898"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "6a6346ab5fe5d83e3caa2c66d6c1dc8850003f83": {
+      "outcome": "integrated",
+      "reason": "Allow compatible HTTPS media on 426 to negotiate HTTP/2 once, retaining existing proxy header handling and permanent-error recovery.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob bb2620bbb5448f4ede30a2983d6a9011dbdac2cf",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerPlaybackNetworking.kt": "100644 blob ba1ddd17466fe68c3a5be3b2680d82d50a92fef2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerErrorRecovery.kt": "100644 blob 98eb7906b04e3b5a8ce66d056e58ad344a724d2d",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/MpvPlaybackErrorPolicyTest.kt": "100644 blob 60944815db5525385455a22aa04f6d51a7d05d7f",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/ProxyHeadersProtocolTest.kt": "100644 blob ad3e7a76c567a50742de42f3995b231e943cf08e"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "123a1f77a82785db786ebcb40e376006ee02e9f1": {
+      "outcome": "integrated",
+      "reason": "Derive custom subtitle font identifiers from content and resolve previous choices. ReSeq writes the new index before retiring old files, preserves duplicate aliases and tests interrupted index writes and retries.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/SubtitleFonts.kt": "100644 blob be18b62c44f13699e2dc7d46da11fee107876213",
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob 26617f22af42824e196e95465748654439c0d6a1",
+        "app/src/test/java/com/nuvio/tv/core/player/SubtitleFontIdTest.kt": "100644 blob b2a373a044b411179e3b02291b9a263088707264"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "355f81f0a8a614c92bf3d3fd3aa8463507748ac6": {
+      "outcome": "integrated",
+      "reason": "New Usenet settings follow the low-memory device tier; saved balanced and throughput choices continue to take precedence. Covered by the new profile defaults test.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetSettings.kt": "100644 blob cb5ac0b919e0f4e09aed70b0a04850d7ce40d4c8",
+        "app/src/test/java/com/nuvio/tv/core/usenet/UsenetSettingsTest.kt": null
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "bf0a516a9e02438a89fd571e43eb4d28ea0ade10": {
+      "outcome": "integrated",
+      "reason": "Updated the bundled torrent AAR, retained ReSeq file-index/filename selection. Compared all four native ABIs and inspected Kotlin API changes to prepareStream and stats for source compatibility.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob a9b78c851d1f9e6f0a506b17ff504fd6a990f190",
+        "app/libs/lib-nuvio-engine-android-0.1.8.aar": null,
+        "app/libs/lib-nuvio-engine-android-0.1.9.aar": "100644 blob c74006f75631dca2777b6f2340bca34f432074cf"
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "f9314f664f8fe38fbec5f4a045f4091ec1f72073": {
+      "outcome": "integrated",
+      "reason": "The intermediate 0.1.8 torrent binary is superseded by the 0.1.9 integration; ReSeq retained its own package versions, settings and stream selection.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob a9b78c851d1f9e6f0a506b17ff504fd6a990f190",
+        "app/libs/lib-nuvio-engine-android-0.1.7.aar": null,
+        "app/libs/lib-nuvio-engine-android-0.1.8.aar": null
+      },
+      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
     }
   }
 }

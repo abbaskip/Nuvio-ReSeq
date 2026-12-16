@@ -531,8 +531,11 @@ fun ContinueWatchingCard(
             )
         }
     }
-    val badgeText = remember(remainingText, nextUpBadgeText, effectiveNextUpLabel) {
-        remainingText ?: nextUpBadgeText ?: effectiveNextUpLabel
+    val provider = progress?.let { com.nuvio.tv.launcher.ProviderLinks.resume(LocalContext.current,
+        com.nuvio.tv.launcher.LocalApps.current.profile,it)?.first?.title }
+    val badgeText = remember(provider, remainingText, nextUpBadgeText, effectiveNextUpLabel) {
+        if (provider != null) listOfNotNull(provider, remainingText).joinToString(" · ")
+        else remainingText ?: nextUpBadgeText ?: effectiveNextUpLabel
     }
     val progressFraction = remember(progress) { progress?.progressPercentage ?: 0f }
     val imageModel = remember(item, effectiveEpisodeThumbnails, usePosterArtwork) {

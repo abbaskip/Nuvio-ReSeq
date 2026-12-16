@@ -1305,8 +1305,27 @@ open class MainActivity : ComponentActivity() {
                     if (currentRoute != null && !currentRoute.startsWith("player/")) com.nuvio.tv.ui.components.TrackerRegistrationNotice(activeProfileId, trackerRegistrationHistory)
                     val updateViewModel: UpdateViewModel = hiltViewModel(this@MainActivity)
                     val updateState by updateViewModel.uiState.collectAsState()
+                    LaunchedEffect(updateViewModel) {
+                        this@MainActivity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                            updateViewModel.monitorWhileResumed()
+                        }
+                    }
+                    val autoNextOverlay by externalPlaybackTracker.autoNextOverlay.collectAsState()
+                    val liveTvPlaying by com.nuvio.tv.livetv.player.LiveWatching.active.collectAsState()
+                    val liveChannelOpen by com.nuvio.tv.livetv.data.BackgroundWork.liveChannelOpen.collectAsState()
+                    val isTrailerPlaying by trailerPlayerPool.isTrailerPlaying.collectAsState()
+                    val ambientShowing by ambientIdleController.isShowing.collectAsState()
+                    val showOverContent = com.nuvio.tv.ui.screens.ambient.ambientModeAllowed(
+                        route = currentRoute,
+                        hasAutoNextOverlay = autoNextOverlay != null,
+                        trailerPlaying = isTrailerPlaying,
+                        liveTvPlaying = liveTvPlaying != null,
+                        liveChannelOpen = liveChannelOpen
+                    )
                     val updateBannerState = updateState.copy(
-                        showBanner = updateState.showBanner && currentRoute?.startsWith("player/") != true
+                        showBanner = updateState.showBanner && showOverContent && !ambientShowing &&
+                            currentRoute != null && currentRoute != Screen.LiveTvPlayer.route &&
+                            currentRoute != Screen.Multiview.route
                     )
 
                     UpdateBannerHost(
@@ -1375,7 +1394,6 @@ open class MainActivity : ComponentActivity() {
 
                             com.nuvio.tv.livetv.ui.LiveTvLoadingHost(navController)
 
-                            val autoNextOverlay by externalPlaybackTracker.autoNextOverlay.collectAsState()
                             autoNextOverlay?.let { ov ->
                                 com.nuvio.tv.ui.screens.player.LoadingOverlay(
                                     visible = true,
@@ -1388,11 +1406,8 @@ open class MainActivity : ComponentActivity() {
                                 )
                             }
 
-                            val liveTvPlaying by com.nuvio.tv.livetv.player.LiveWatching.active.collectAsState()
-                            val liveChannelOpen by com.nuvio.tv.livetv.data.BackgroundWork.liveChannelOpen.collectAsState()
                             // Watching is activity; begin a fresh idle interval when the stream stops.
                             LaunchedEffect(liveTvPlaying, liveChannelOpen) { ambientIdleController.onInteraction() }
-                            val isTrailerPlaying by trailerPlayerPool.isTrailerPlaying.collectAsState()
                             LaunchedEffect(isTrailerPlaying) {
                                 if (!isTrailerPlaying) ambientIdleController.onInteraction()
                             }
@@ -1406,13 +1421,7 @@ open class MainActivity : ComponentActivity() {
                             RewatchPromptOverlay(repository = rewatchConsentRepository)
                             AmbientModeHost(
                                 controller = ambientIdleController,
-                                allowed = com.nuvio.tv.ui.screens.ambient.ambientModeAllowed(
-                                    route = currentRoute,
-                                    hasAutoNextOverlay = autoNextOverlay != null,
-                                    trailerPlaying = isTrailerPlaying,
-                                    liveTvPlaying = liveTvPlaying != null,
-                                    liveChannelOpen = liveChannelOpen
-                                ),
+                                allowed = showOverContent,
                                 onShown = { trailerPlayerPool.stop() }
                             )
                         }

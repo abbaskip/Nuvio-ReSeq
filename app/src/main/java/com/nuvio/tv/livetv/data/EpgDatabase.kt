@@ -350,6 +350,10 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             buildSet { while(c.moveToNext()) add(c.getString(0)) }
         }
 
+    fun hasListings(fromMs: Long, toMs: Long): Boolean =
+        readableDatabase.rawQuery("SELECT 1 FROM programs WHERE start >= ? AND start < ? AND stop > ? AND NOT (${GuideGapTitles.predicate("title")}) LIMIT 1",
+            arrayOf((fromMs - MAX_SHOW_MS).toString(), toMs.toString(), fromMs.toString())).use { it.moveToFirst() }
+
     /** Listings overlapping [fromMs, toMs), by channel, in time order. */
     /**
      * Listings in [fromMs, toMs), by channel, in time order.

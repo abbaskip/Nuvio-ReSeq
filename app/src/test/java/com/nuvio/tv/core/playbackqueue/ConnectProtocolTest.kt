@@ -14,6 +14,7 @@ class ConnectProtocolTest {
     private var state = PlaybackQueue().playNow(movie, "first").started("first", movie.media)
     private val calls = mutableListOf<String>()
     private var nextEpisode: QueueMedia? = null
+    private var approved = false
     private val receiver = ConnectDestination({ state }, { change -> change(state).also { state = it } }, { directory }, { now },
         object : RemotePlayer {
             override fun nextEpisode(instance: String) = nextEpisode
@@ -23,7 +24,32 @@ class ConnectProtocolTest {
             override fun stop(instance: String) = calls.add("stop")
             override fun setPaused(instance: String, paused: Boolean) = calls.add("pause=$paused")
             override fun seek(instance: String, positionMs: Long) = calls.add("seek=$positionMs")
+        }, other = object : OtherControls {
+            override fun allowed(peer: String) = approved && peer == "phone"
+            override fun status() = OtherApps(listOf(RemoteSource("example","Example")))
+            override fun action(id: String, token: String?, position: Long?) = calls.add(id)
+            override fun navigate(input: TvInput) = false
         })
+    @Test fun crossAppControlRequiresIndependentGrantAndNegotiationAndHonoursRevocation() {
+        val phone = attach("phone")
+        val request = cmd(phone, RemoteOperation.NAVIGATE).copy(entry = "app:example")
+        val before = state
+        receiver.command("phone",cmd(phone,RemoteOperation.SNAPSHOT).copy(entry = REMOTE_CONTROLS))
+        approved = true
+        assertNull(receiver.observe(phone,"phone").snapshot!!.other)
+        assertEquals("unavailable", receiver.command("phone",request).result)
+        approved = false
+        receiver.command("phone",cmd(phone,RemoteOperation.SNAPSHOT).copy(entry = CROSS_APP))
+        assertEquals("unavailable", receiver.command("phone",request).result)
+        approved = true
+        assertEquals("Example", receiver.observe(phone,"phone").snapshot!!.other!!.favourites.single().label)
+        repeat(2) { assertEquals("applied",receiver.command("phone",request).result) }
+        approved = false
+        assertEquals("unavailable", receiver.command("phone",request).result)
+        assertNull(receiver.observe(phone,"phone").snapshot!!.other)
+        assertEquals(listOf("app:example"), calls)
+        assertSame(before,state)
+    }
     private fun attach(key: String) = requireNotNull(receiver.attach(key, CONNECT_MAJOR).session)
     private fun cmd(session: String, op: RemoteOperation) = RemoteCommand(session = session, epoch = receiver.epoch,
         id = UUID.randomUUID().toString(), operation = op, revision = state.queueRevision, stateRevision = state.revision, instance = state.current?.instance)

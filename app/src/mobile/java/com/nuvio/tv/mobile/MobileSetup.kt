@@ -222,7 +222,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
             title = { Label("$action?", strong = true) }, text = {
                 Label(when (action) {
                     "Restore" -> listOfNotNull(remote?.let { "Saved by " + it.device + " on " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it.savedAtMs)) },
-                        "Restore IPTV playlists and logins, guides, Sports settings, TVDB keys and orders, Shuffle choices and mixes for matching profiles.").joinToString("\n\n")
+                        "Restore IPTV playlists and logins, guides, Sports settings, source priority, TVDB keys and orders, Shuffle choices and mixes for matching profiles.").joinToString("\n\n")
                     "Back up" -> "Save this device’s ReSeq configuration to Google Drive."
                     else -> "Stop syncing this device with Google Drive."
                 })

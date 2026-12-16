@@ -103,7 +103,9 @@ fun HomeScreen(
     onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> }
 ) {
     val chooseWatchedDate = com.nuvio.tv.ui.components.rememberWatchedDatePicker()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val baseState by viewModel.uiState.collectAsStateWithLifecycle()
+    val music by com.nuvio.tv.launcher.TvSessions.now.collectAsStateWithLifecycle()
+    val uiState = if (music?.playback?.playing == true) baseState.copy(focusedPosterBackdropTrailerMuted = true) else baseState
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
     // look at its catalogs again.
@@ -182,9 +184,14 @@ fun HomeScreen(
         }
     }
     val clickAction = androidx.compose.runtime.rememberUpdatedState(uiState.continueWatchingClickAction)
+    val linkContext = androidx.compose.ui.platform.LocalContext.current
+    var resumeChoice by remember { mutableStateOf<ContinueWatchingItem.InProgress?>(null) }
     val onContinueWatchingClickStable = remember(viewModel, onContinueWatchingClick, onEpisodeDetails, onNavigateToDetailStable) {
         { item: ContinueWatchingItem ->
-            if (clickAction.value.opensDetails(item)) {
+            if (item is ContinueWatchingItem.InProgress && com.nuvio.tv.launcher.ProviderLinks.resume(
+                    linkContext,viewModel.profileManager.activeProfileId.value,item.progress) != null) {
+                resumeChoice = item
+            } else if (clickAction.value.opensDetails(item)) {
                 when (item) {
                     is ContinueWatchingItem.InProgress -> onNavigateToDetailStable(item.progress.contentId, item.progress.contentType, "")
                     is ContinueWatchingItem.NextUp -> onNavigateToDetailStable(item.info.contentId, item.info.contentType, "")
@@ -292,6 +299,14 @@ fun HomeScreen(
     val deviceApps = com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable, onPlayRecommendation)
     CompositionLocalProvider(com.nuvio.tv.launcher.LocalApps provides deviceApps) {
     Column(modifier = Modifier.fillMaxSize()) {
+        resumeChoice?.let { choice ->
+            com.nuvio.tv.launcher.ResumeProvider(choice.progress,deviceProfile,{ resumeChoice = null }) {
+                resumeChoice = null
+                onContinueWatchingPlayManuallyStable(choice)
+            }
+        }
+        com.nuvio.tv.launcher.ConfirmExternal()
+        com.nuvio.tv.launcher.NowPlayingStrip()
         val topTileSize = when (uiState.homeLayout) {
             HomeLayout.MODERN -> uiState.modernWatchingSize()
             HomeLayout.GRID -> gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle)

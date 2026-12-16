@@ -26,6 +26,11 @@ class ConnectViewModel @Inject constructor(val profiles: com.nuvio.tv.core.profi
 internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewModel = hiltViewModel()) {
     val receiver = vm.receiver
     val profile by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
+    val identity by receiver.enrollment.devices.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(identity) {
+        if (identity != null) com.nuvio.tv.launcher.TvReceiverService.sync(context,identity)
+    }
     DisposableEffect(profile, receiver) {
         receiver.enrollment.enter(profile)
         onDispose { receiver.enrollment.leave(profile) }
@@ -98,6 +103,7 @@ internal fun ConnectPairDialog(enrollment: ConnectEnrollment, device: String) {
 @Composable
 internal fun TvConnectButton(vm: ConnectViewModel = hiltViewModel()) {
     var open by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val receiver = vm.receiver
     val message by receiver.message.collectAsStateWithLifecycle()
     val address by receiver.address.collectAsStateWithLifecycle()
@@ -106,8 +112,9 @@ internal fun TvConnectButton(vm: ConnectViewModel = hiltViewModel()) {
     if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text("ReSeq Connect") },
         text = { androidx.compose.foundation.layout.Column {
             Text(message)
+            com.nuvio.tv.launcher.ConnectOptions(vm)
             address?.let { Text("TV address"); Text(it) }
         } },
         confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
-        dismissButton = { TextButton(onClick = { scope.launch { receiver.enrollment.forget() }; open = false }) { Text("Forget paired devices") } })
+        dismissButton = { TextButton(onClick = { scope.launch { receiver.enrollment.forget(); com.nuvio.tv.launcher.TvReceiverService.sync(context,null) }; open = false }) { Text("Forget paired devices") } })
 }

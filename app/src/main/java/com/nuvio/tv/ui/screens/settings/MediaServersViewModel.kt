@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.data.local.ProfileDataStore
+import com.nuvio.tv.data.stash.StashStore
 import com.nuvio.tv.data.mediaserver.ServerConnection
 import com.nuvio.tv.data.mediaserver.ServerException
 import com.nuvio.tv.data.mediaserver.ServerFailure
@@ -27,8 +29,11 @@ data class ServerSignInState(
 
 @HiltViewModel
 class MediaServersViewModel @Inject constructor(
-    private val repository: ServerRepository
+    private val repository: ServerRepository,
+    internal val stashStore: StashStore,
+    profiles: ProfileDataStore
 ) : ViewModel() {
+    internal val profileId = profiles.activeProfileId
     val uiState: StateFlow<ServersUiState> = repository.uiState
 
     val providers: List<ServerProvider>

@@ -302,6 +302,7 @@ internal fun ModernHomeRowsList(
                         expandedCatalogFocusKey.value != null &&
                         activeRowKey.value == firstRowKey &&
                         apps.rows.none { it.first == -2 } &&
+                        com.nuvio.tv.launcher.TvSessions.now.value == null &&
                         !com.nuvio.tv.livetv.home.LiveTvHomeReveal.available.value
                     ) return@onPreviewKeyEvent true
                     if (event.type == KeyEventType.KeyDown &&

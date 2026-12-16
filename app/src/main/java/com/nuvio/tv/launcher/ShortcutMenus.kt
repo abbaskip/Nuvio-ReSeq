@@ -116,7 +116,18 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
 @Composable internal fun ShortcutMenu(tile: TvTile, feed: TvFeed, apps: HomeApps, fromAll: Boolean, close: () -> Unit) {
     val c = LocalContext.current
     val p = apps.profile
+    val fav = c.favourites(p, apps.all).toMutableList()
+    val index = fav.indexOf(tile.id)
     var page by remember { mutableStateOf(MenuPage.OPTIONS) }
+    fun save() {
+        // Changing Connect favourites must never replace the Home selection.
+        val edit = c.tvPrefs.edit()
+        if (!c.tvPrefs.contains("visibleApps.$p")) {
+            edit.putString("visibleApps.$p", (apps.selection ?: apps.eligible.map { it.id }).joinToString("|"))
+        }
+        edit.putString("fav.$p", fav.joinToString("|")).apply()
+        close()
+    }
     when (page) {
         MenuPage.ICON -> IconChoiceDialog(tile, p, close)
         MenuPage.MOVE -> MoveShortcutDialog(tile, feed.tiles, apps, close)
@@ -138,6 +149,10 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
                         close()
                     }
                 }
+                actions += (if (index < 0) "Add to Connect favourites" else "Remove from Connect favourites") to {
+                    if (index < 0) fav.add(tile.id) else fav.removeAt(index)
+                    save()
+                }
             }
             if (tile.pkg.isNotEmpty() && tile.target.component == null && apps.play != null) {
                 actions += "Play in Nuvio" to { close(); apps.play.invoke(tile.recommendationTarget()) }
@@ -151,7 +166,7 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
                 actions += "ReSeq Details and sources" to { close(); apps.details.invoke(tile.imdb, tile.kind, "") }
             }
             if (tile.target.component != null) {
-                actions += "Hide from Home, All apps and search" to { c.flagSet("hidden.$p.${tile.id}", true); close() }
+                actions += "Hide from Home, All apps and search" to { c.flagSet("hidden.$p.${tile.id}", true); fav.remove(tile.id); save() }
             }
             if (tile.pkg.isNotEmpty()) {
                 actions += "App info" to {
@@ -209,7 +224,14 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
                 true
             }) {
             val p = apps.profile
-            c.tvPrefs.edit().putString("shortcuts.$p", preview.joinToString("|") { it.id }).apply()
+            val fav = c.favourites(p, apps.all)
+            val order = preview.map { it.id }
+            val edit = c.tvPrefs.edit().putString("shortcuts.$p", order.joinToString("|"))
+            if (fav.isNotEmpty()) {
+                val sorted = order.filter { it in fav } + fav.filterNot { it in order }
+                edit.putString("fav.$p", sorted.joinToString("|"))
+            }
+            edit.apply()
             close()
         }
         LaunchedEffect(Unit) { requester.requestFocus() }

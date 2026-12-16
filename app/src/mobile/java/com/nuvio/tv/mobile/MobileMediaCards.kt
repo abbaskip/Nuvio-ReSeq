@@ -148,7 +148,7 @@ internal fun SourceTile(stream: Stream, enabled: Boolean, select: () -> Unit) {
 
 @Composable
 internal fun SourceText(stream: Stream, modifier: Modifier = Modifier) {
-    val title = stream.getDisplayName().trim()
+    val title = com.nuvio.tv.launcher.providerLabel(stream) ?: stream.getDisplayName().trim()
     val details = listOfNotNull(stream.title, stream.description, remember(stream) { stream.usenetFilenameDescription() }).map(String::trim).filter { it.isNotEmpty() && it != title }.distinct()
     val origin = listOfNotNull(stream.pluginSourceName ?: stream.addonName, stream.quality).filter(String::isNotBlank).distinct().joinToString("  ·  ")
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {

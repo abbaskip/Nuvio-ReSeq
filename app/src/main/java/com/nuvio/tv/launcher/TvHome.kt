@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.*
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
@@ -13,6 +14,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.nuvio.tv.MainActivity
+import com.nuvio.tv.core.playbackqueue.TvKey
 
 internal val Context.tvPrefs get() = getSharedPreferences("local_tv_controls_v2", Context.MODE_PRIVATE)
 internal fun Context.flag(key: String, fallback: Boolean = false) = tvPrefs.getBoolean(key, fallback)
@@ -200,5 +202,18 @@ class TvKeys : AccessibilityService() {
         }
         return true
     }
-
+    internal fun navigate(key: TvKey): Boolean {
+        if (!flag("navigation")) return false
+        if (key == TvKey.HOME && flag("home")) { HomeMode.show(this); return true }
+        if (Build.VERSION.SDK_INT < 33 && key != TvKey.HOME && key != TvKey.BACK) return false
+        return performGlobalAction(when (key) {
+            TvKey.HOME -> GLOBAL_ACTION_HOME
+            TvKey.BACK -> GLOBAL_ACTION_BACK
+            TvKey.UP -> GLOBAL_ACTION_DPAD_UP
+            TvKey.DOWN -> GLOBAL_ACTION_DPAD_DOWN
+            TvKey.LEFT -> GLOBAL_ACTION_DPAD_LEFT
+            TvKey.RIGHT -> GLOBAL_ACTION_DPAD_RIGHT
+            TvKey.SELECT -> GLOBAL_ACTION_DPAD_CENTER
+        })
+    }
 }

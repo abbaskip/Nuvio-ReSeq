@@ -69,13 +69,13 @@ internal fun NavigationSetup(close: () -> Unit) {
         title = { Text("ReSeq TV navigation") },
         text = { Column {
             Text(when {
-                connected -> "Connected. You can manage Home override in Launcher settings."
+                connected -> "Connected. Home override and phone navigation have separate switches."
                 restricted -> "Android blocked Accessibility. Only allow restricted settings if you trust this copy of ReSeq."
-                else -> "Enable ReSeq TV navigation in Accessibility to open quick settings or use the optional Home override. It cannot read screen contents."
+                else -> "Enable ReSeq TV navigation in Accessibility to open quick settings or use optional Home and remote controls. It cannot read screen contents."
             })
             if (!connected) {
                 Text("If the switch turns off, open ReSeq app info. Under More, choose Allow restricted settings if available. Then retry Accessibility.")
-                Text("Managed TVs may need administrator approval.")
+                Text("If the option is missing, see the TV owner setup guide. Managed TVs may need administrator approval.")
                 TextButton({
                     val info = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", c.packageName, null))
                     if (!c.openTv(info)) c.tvSettings(Settings.ACTION_APPLICATION_SETTINGS)

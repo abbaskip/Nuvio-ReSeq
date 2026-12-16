@@ -1,0 +1,92 @@
+package com.nuvio.tv.ui.screens.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.PlayerView
+import com.nuvio.tv.R
+import com.nuvio.tv.data.stash.StashClient
+import com.nuvio.tv.ui.components.NuvioDialog
+import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
+import com.nuvio.tv.ui.screens.ambient.LocalAmbientIdleController
+import kotlinx.coroutines.delay
+
+/** Only signal that playback is busy. No metadata enters tracking, external player intents or history. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+internal fun StashPlayer(client: StashClient, stream: String?, onBack: () -> Unit) {
+    var failed by remember { mutableStateOf(false) }
+    if (failed || stream == null) {
+        NuvioDialog(onDismiss = onBack, title = stringResource(R.string.stash_playback_error)) {
+            SettingsDialogActionRow {
+                SettingsDialogActionButton(stringResource(R.string.action_back), onBack)
+            }
+        }
+        return
+    }
+    Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        AmbientDialogEffect(onBack)
+        val context = LocalContext.current
+        val player = remember(stream) {
+            ExoPlayer.Builder(context)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(OkHttpDataSource.Factory(client.http)))
+                .setAudioAttributes(AudioAttributes.DEFAULT, true)
+                .build()
+        }
+        DisposableEffect(player) {
+            val busy = com.nuvio.tv.core.player.PlayerSessionTracker.open()
+            player.addListener(object : Player.Listener {
+                override fun onPlayerError(error: PlaybackException) { failed = true }
+            })
+            player.setMediaItem(MediaItem.fromUri(stream))
+            player.prepare()
+            player.play()
+            onDispose {
+                busy.close()
+                player.release()
+            }
+        }
+        LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { player.pause() }
+        val ambient = LocalAmbientIdleController.current
+        LaunchedEffect(player, ambient) {
+            if (ambient != null) while (true) {
+                if (player.isPlaying) ambient.onInteraction()
+                delay(10_000L)
+            }
+        }
+        AndroidView(
+            modifier = Modifier.fillMaxSize().background(Color.Black),
+            factory = {
+                PlayerView(it).apply {
+                    this.player = player
+                    keepScreenOn = true
+                    setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                    requestFocus()
+                }
+            },
+            onRelease = { it.player = null }
+        )
+    }
+}

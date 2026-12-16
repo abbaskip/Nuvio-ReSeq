@@ -25,8 +25,6 @@ internal object SportsGuideFixtures {
                    matched: Set<Pair<String, EpgProgram?>>, observed: Set<Listing>, now: Long, focused: String?,
                    follows: SportsFollows): Sequence<Listing> {
         val hour = 3_600_000L
-        val followedGroups = (follows.leagues + follows.pins + follows.teams.map { it.leagueId })
-            .mapNotNull(::sportGroup).toSet()
         val words = follows.words.map { SportsCatalog.norm(it).trim() }.filter { it.isNotEmpty() }
         val teamNames = follows.teams.groupBy { sportGroup(it.leagueId) }.mapValues { (_, teams) ->
             teams.map { SportsCatalog.norm(it.name).trim() }.filter { it.isNotEmpty() }
@@ -42,8 +40,8 @@ internal object SportsGuideFixtures {
                 val priority = when {
                     directlyFollowed || words.any { SportsCatalog.hasWord(text, it) } ||
                         (group != null && teamNames[group].orEmpty().any { SportsCatalog.hasWord(text, it) }) -> 0
-                    group in followedGroups -> 1
-                    else -> 2
+                    airing.id == focused -> 1
+                    else -> return@mapNotNull null
                 }
                 Candidate(airing, listing, priority)
             }

@@ -24,7 +24,8 @@ internal data class PlaybackAvailability(
     val scrapers: List<ScraperInfo> = emptyList(),
     val isLoaded: Boolean = false,
     private val cachedMeta: (String, String) -> Meta? = { _, _ -> null },
-    private val serverStreams: (String, String) -> Boolean = { _, _ -> false }
+    private val serverStreams: (String, String) -> Boolean = { _, _ -> false },
+    val appOffers: Boolean = false
 ) {
     fun canStream(
         type: String,
@@ -35,5 +36,6 @@ internal data class PlaybackAvailability(
         cachedMeta(type, contentId)?.videos?.any { it.id == videoId && it.streams.isNotEmpty() } == true ||
         addons.any { it.enabled && it.supportsStreamResource(type, videoId) } ||
         scrapers.any { it.enabled && it.supportsType(type) } ||
-        serverStreams(type, videoId)
+        serverStreams(type, videoId) ||
+        (appOffers && com.nuvio.tv.launcher.WatchHub.lookupId(type, videoId, null, null) != null)
 }

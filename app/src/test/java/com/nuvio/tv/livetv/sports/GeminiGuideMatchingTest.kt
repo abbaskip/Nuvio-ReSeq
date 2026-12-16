@@ -53,12 +53,12 @@ class GeminiGuideMatchingTest {
         cache.pause(GeminiGuideCache.quotaPause(GeminiQuota.parse("7200", clock)), quota = true)
         cache.pause()
         clock += 3_600_000
-        val blocked = GeminiGuideCache(dir) { clock }.reserveOrExplain(discovery = true).orEmpty()
+        val blocked = GeminiGuideCache(dir) { clock }.reserveOrExplain(automatic = true).orEmpty()
         assertTrue(blocked.contains("your AI provider limited an earlier request"))
         assertTrue(blocked.contains("Try again at"))
         clock += 3_600_000
         assertTrue(cache.reserve())
-        assertFalse(cache.reserve(discovery = true))
+        assertFalse(cache.reserve(automatic = true))
         assertEquals(3_600_000L, GeminiGuideCache.quotaPause(GeminiQuota.parse(null, now)))
         val until = java.time.Instant.ofEpochMilli(now + 7_200_000L).atZone(java.time.ZoneOffset.UTC)
             .format(java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME)

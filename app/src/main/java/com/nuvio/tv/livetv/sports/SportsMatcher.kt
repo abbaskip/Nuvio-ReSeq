@@ -142,8 +142,12 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
 
     private fun matchCached(input: Input, checkpoint: () -> Unit, focused: String? = null,
         priority: ((Result) -> Unit)? = null, beforeRemaining: (() -> Unit)? = null): Result {
+        if (input.events.isEmpty()) {
+            matchMemos.keys.removeAll { it.first == input.includeGuide }
+            beforeRemaining?.invoke()
+            return Result(emptyMap(), "Sports: no fixtures to match")
+        }
         val mode = input.includeGuide to input.events.all { it.source == EventSource.GUIDE }
-        if (input.events.isEmpty()) matchMemos.keys.removeAll { it.first == input.includeGuide }
         // Targeted current-airing and replay requests use their supplied programme observations.
         if (!incremental || input.replay)
             return matchInternal(input, checkpoint, focused, priority, beforeRemaining)
@@ -164,17 +168,24 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         }
         fun slot(e: SportsEvent): String = if (input.includeGuide && (e.id == focused || e.isPausedOngoingCricket(input.now)))
             "fixture:${e.id}" else "time:${(matchingStart(e, input.now) ?: e.startMs) / (30 * MINUTE)}"
-        val slots = input.events.groupBy(::slot)
+        // The catalogue spans whole weeks. Only games which can produce a result need
+        // memo keys and broadcast ambiguity checks. Keep far-future manual picks.
+        val candidates = input.events.filter { event ->
+            eligible(event) || (matchingStart(event, input.now)?.let { it >= input.now - 8 * HOUR } == true &&
+                (event.id in s.eventChannels || event.leagueId in s.leagueChannels ||
+                    (s.teamChannels.isNotEmpty() && event.sides.any { teamChannelKey(event.leagueId, it.team.id) in s.teamChannels })))
+        }
+        val slots = candidates.groupBy(::slot)
             .mapValues { (slot, events) ->
                 val inputs = events.map { matchingInputs(it) + eligible(it) }
                 saved?.slots?.get(slot)?.takeIf { it == inputs } ?: inputs
             }
         memo.slots = slots
-        val active = input.events.filter(::eligible)
+        val active = candidates.filter(::eligible)
         val broadcastTeams = active.flatMap { e -> e.broadcasts.map { networkKey(it) to e.sides.map { side -> side.team } } }
             .groupBy({ it.first }, { it.second }).mapValues { (_, teams) -> teams.distinct() }
         val untimed = active.filter { !it.hasTime }.map(::matchingInputs)
-        val keys = input.events.associate { e -> e.id to listOf(matchingInputs(e), slot(e), slots[slot(e)],
+        val keys = candidates.associate { e -> e.id to listOf(matchingInputs(e), slot(e), slots[slot(e)],
             e.broadcasts.map { broadcastTeams[networkKey(it)] }, untimed,
             s.eventChannels[e.id], s.leagueChannels[e.leagueId],
             e.sides.map { s.teamChannels[teamChannelKey(e.leagueId, it.team.id)] },
@@ -192,7 +203,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         } else matchInternal(input, checkpoint, focused, priority, beforeRemaining, due)
         checkpoint()
         // Cancellation never commits a partial pass. Keep empty results too.
-        val byId = input.events.associateBy { it.id }
+        val byId = candidates.associateBy { it.id }
         val nextMovingBoundary by lazy {
             val boundary = db.nextSportsBoundary(input.now - input.shiftMs)
             if (boundary == Long.MAX_VALUE) boundary else boundary + input.shiftMs
@@ -212,7 +223,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         }
         memo.fixtures.keys.retainAll(keys.keys)
         var remaining=limits.totalMatches
-        for(event in input.events.sortedWith(compareBy<SportsEvent> {
+        for(event in candidates.sortedWith(compareBy<SportsEvent> {
             when { it.id==focused->0; it.state==GameState.LIVE->1; it.startMs<=input.now+24*HOUR->2;
                 it.startMs<=input.now+48*HOUR->3; else->4 }
         }.thenBy { it.startMs })) {
@@ -240,11 +251,8 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             return qualities[key]
         }
         val tStart = System.currentTimeMillis()
-        val nd0 = nameData(input.channels, ::boundedCheckpoint)
-        val names = nd0.names
-        val tokenIndex = nd0.tokenIndex
-        val groups = input.channels.map { it.group }.distinct().associateWith(::norm)
-        val discNames = nd0.discNames
+        val nameIndex by lazy(LazyThreadSafetyMode.NONE) { nameData(input.channels, ::boundedCheckpoint) }
+        val groups = HashMap<String, String>()
         val discIds = input.events.filter { isDiscGolf(it) }.mapTo(HashSet()) { it.id }
         val eventById = input.events.associateBy { it.id }
         fun eventPriority(id: String): Int = when {
@@ -550,16 +558,16 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             }
             // Only channels whose name has one of the game's words can match: look at those, not
             // all of them (with tens of thousands of channels, every game against every channel took minutes).
-            forNamed(tokenIndex, t.anchorTokens(ev.id in noStart), names) { ch, nn ->
+            forNamed(nameIndex.tokenIndex, t.anchorTokens(ev.id in noStart), nameIndex.names) { ch, nn ->
                 boundedCheckpoint()
                 if (!channelSports.containsKey(ch.name)) {
                     channelSports[ch.name] = SportsTaxonomy.classifyProgramme(ch.name, null)?.let { SportsTaxonomy.sport(it.sportId) }
                 }
                 val channelSport = channelSports[ch.name]
                 if (conflictingSports(SportsCatalog.league(ev.leagueId)?.sport, channelSport) && !t.leagueInName(nn)) return@forNamed
-                if (!discEvent && ch.key in discNames) return@forNamed
+                if (!discEvent && ch.key in nameIndex.discNames) return@forNamed
                 if (t.inName(nn)) addName(ch.key, 95, "Channel name")
-                else if (t.teamChannel(nn, groups[ch.group].orEmpty())) addName(ch.key, 65, "Team channel; specific game unconfirmed")
+                else if (t.teamChannel(nn, groups.getOrPut(ch.group) { norm(ch.group) })) addName(ch.key, 65, "Team channel; specific game unconfirmed")
                 // A channel named for the event ("Tennis: Swiss Indoors Basel") or for the competition
                 // ("Sky Sports F1") when nothing else of its kind is on.
                 else if (ev.id in noStart) {
@@ -583,7 +591,12 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val guideAliases = if (input.replay) input.guideAssignments
             .filter { (key, assignment) -> key in byKey && !assignment.isNone }
             .entries.groupBy({ it.value }, { it.key }) else emptyMap()
-        networkEvents.flatMap { it.broadcasts }.map { networkKey(it) }.distinct().forEach { n ->
+        // Keep all fixtures in a due slot for broadcaster ambiguity and ranking, but
+        // skip database reads for slots whose fixtures are all being reused.
+        val networkSlots = networkEvents.groupBy { it.startMs / (30 * MINUTE) }.values.filter { slot ->
+            selected == null || slot.any { it.id in selected }
+        }
+        networkSlots.asSequence().flatten().flatMap { it.broadcasts }.map { networkKey(it) }.distinct().forEach { n ->
             checkpoint()
             val pats = (NETWORKS[n] ?: listOf(n)).map(BroadcastNames::canonical).filter { it.length >= 3 }.distinct()
             if (pats.isEmpty()) return@forEach
@@ -591,7 +604,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             val participants = networkEvents.filter { ev -> boundedCheckpoint(); ev.broadcasts.any { networkKey(it) == n } }
                 .flatMap { ev -> terms[ev.id]?.let { it.a + it.b }.orEmpty() }.distinct()
             val list = ArrayList<LiveChannel>()
-            forNamed(tokenIndex, pats.mapNotNull { it.trim().substringBefore(' ').takeIf { w -> w.isNotEmpty() } }.toSet(), names) { ch, nn ->
+            forNamed(nameIndex.tokenIndex, pats.mapNotNull { it.trim().substringBefore(' ').takeIf { w -> w.isNotEmpty() } }.toSet(), nameIndex.names) { ch, nn ->
                 boundedCheckpoint()
                 if ((pats.any { BroadcastNames.matches(it, ch.name, participants) } || BroadcastNames.matches(n, ch.name, participants)) && not.none { hasWord(nn, it) }) list += ch
             }
@@ -600,7 +613,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             candidates[n] = (list + aliases).distinctBy { it.key }
         }
         val quickNetworks = HashMap<Pair<String, List<SportsBroadcast>>, List<LiveChannel>>()
-        networkEvents.groupBy { it.startMs / (30 * MINUTE) }.values.sortedBy { it.minOf(::priority) }.forEach { slot ->
+        networkSlots.sortedBy { it.minOf(::priority) }.forEach { slot ->
             checkpoint()
             val at = slot.minOf { it.startMs } + 20 * MINUTE
             // Your own channel for a network counts even when no channel is named like it (Sky
@@ -685,7 +698,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val multi = teamEvents.filter { it.id in noStart }.joinToString(" | ") { ev ->
             val t = terms[ev.id]
             "${ev.title.take(32)}: looked for ${t?.leagueWords?.joinToString("/")}, " +
-                "channels named like that ${names.count { (_, nn) -> t?.leagueInName(nn) == true }}, matched ${out[ev.id]?.size ?: 0}"
+                "matched ${out[ev.id]?.size ?: 0}"
         }
         val tEnd = System.currentTimeMillis()
         val summary = "Sports: ${wanted.size} games and events in the next day or so · channels found for ${out.size} " +
@@ -707,11 +720,11 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
     private var guideChannelsDigest = ""
 
     private fun channelDigest(channels: Map<String, LiveChannel>): String {
-        if (guideChannels !== channels) {
+        if (guideChannels != channels) {
             guideChannelsDigest = SportsGuideCache.digest(channels.values.sortedBy { it.key }
                 .flatMap { listOf(it.key, it.name, it.group, it.groupId, it.tvgName.orEmpty()) })
-            guideChannels = channels
         }
+        guideChannels = channels
         return guideChannelsDigest
     }
 

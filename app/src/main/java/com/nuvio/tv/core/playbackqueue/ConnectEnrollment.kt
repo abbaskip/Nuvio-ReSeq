@@ -35,6 +35,12 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
     }.stateIn(io, SharingStarted.Eagerly, null)
 
     // The UI registers only after its ordinary profile selection and unlock gates have passed.
+    internal val devices = proof.asStateFlow()
+    internal fun unlockedProfile(): Int? {
+        val p = surface.value ?: return null
+        val states = pinStates.value ?: return null
+        return p.takeIf { states[p] != true || eligibleOwner()?.profile == p }
+    }
     internal fun enter(profile: Int) { surface.value = profile; backgroundOwner.value = null }
     internal fun leave(profile: Int, keepConnection: Boolean = false): Boolean {
         if (surface.value != profile) return false
@@ -46,6 +52,20 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
             deny()
         }
         return retained != null
+    }
+
+    internal suspend fun restoreApproved(expected: String, approved: (ConnectIdentity) -> Boolean): Boolean {
+        val owner = queues.owner() ?: return false
+        val locks = pinStates.value ?: return false
+        if (locks[owner.profile] == true || surface.value != null || email().isBlank() ||
+            ConnectPairing.digest(owner.issuer.trimEnd('/'),owner.account,owner.profile.toString()) != expected) return false
+        val issuer = owner.issuer.trimEnd('/')
+        val profile = owner.profile.toString()
+        val key = ConnectKeys.fingerprint(ConnectKeys.localCertificate(ConnectKeys.alias(issuer,owner.account,profile)))
+        val identity = ConnectIdentity(issuer,owner.account,profile,key,emptySet(),owner.generation,email())
+        val restored = lock.withLock { identity.copy(approvedKeys = readApprovals()[scopeKey(identity)].orEmpty()) }
+        if (!approved(restored) || queues.owner() != owner || surface.value != null || pinStates.value?.get(owner.profile) == true) return false
+        return backgroundOwner.compareAndSet(null,owner)
     }
 
     internal fun releaseBackground(): Boolean {

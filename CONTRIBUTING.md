@@ -178,3 +178,12 @@ Review time is reserved for bugs, regressions, stability, translations, document
 ## One issue per problem
 
 Please open separate issues for separate bugs/features. It makes tracking, fixing, and closing issues much faster.
+
+## Tracking on TV and mobile
+
+Use the shared registry and provider capabilities for every change to playback, settings, sync,
+history, Continue Watching, ratings, library, undo and errors. Cover Trakt, Simkl, MDBList,
+future providers, permission-approved player and library add-ons, local history and Nuvio Sync.
+Test each alone, together, denied, disconnected and failing. Keep read sources independent of
+writes. Never redistribute imports. Document capability gaps and ensure one failure cannot block
+other destinations. Apply these rules to tests, documentation and both clients.

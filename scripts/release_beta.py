@@ -375,8 +375,7 @@ def tag_push(
 
 
 def is_github_prerelease(release_tag: str) -> bool:
-    # ReSeq has one published channel, including beta-labelled versions.
-    return False
+    return "-" in release_tag.removeprefix("mobile-").split("+")[0]
 
 
 def create_github_release(

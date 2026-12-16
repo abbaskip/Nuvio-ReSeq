@@ -42,6 +42,19 @@ internal object ConnectFrames {
 @Serializable
 internal enum class RemoteOperation { SNAPSHOT, HEARTBEAT, ENQUEUE, PLAY_NEXT, REMOVE, MOVE, CLEAR, START, PLAY_NOW, STOP, NEXT, SET_PAUSED, SEEK, TUNE, CHOOSE_SOURCE, RETRY, UNPIN, RESUME_PREVIOUS, NAVIGATE }
 
+internal const val CROSS_APP = "cross-app-v1"
+@Serializable internal data class OtherApps(val favourites: List<RemoteSource>, val media: OtherMedia? = null)
+@Serializable internal data class OtherMedia(val token: String, val app: String, val title: String,
+    val playback: RemotePlayback, val next: Boolean, val previous: Boolean, val art: String? = null)
+
+internal interface OtherControls {
+    fun canConnect(peer: String): Boolean = true
+    fun allowed(peer: String): Boolean
+    fun status(): OtherApps
+    fun action(id: String, token: String?, position: Long?): Boolean
+    fun navigate(input: TvInput): Boolean
+}
+
 internal const val REMOTE_CONTROLS = "remote-controls-v1"
 internal fun connectServiceName(name: String): String {
     // A DNS-SD service instance is a single label of at most 63 UTF-8 bytes.
@@ -77,6 +90,7 @@ internal data class RemoteSnapshot(
     val playback: RemotePlayback = RemotePlayback(), val sources: List<RemoteSource> = emptyList(),
     val pending: Boolean = false, val failed: Boolean = false, val failedEntry: String? = null, val resumeTitle: String? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER) val canAdvance: Boolean? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val other: OtherApps? = null,
 )
 
 internal val RemoteSnapshot.showNext get() = !playback.live && !pending && instance != null &&
@@ -115,10 +129,11 @@ internal class ConnectDestination(
     private val now: () -> Long,
     private val player: RemotePlayer,
     private val deviceName: String = "ReSeq TV",
+    private val other: OtherControls? = null,
 ) {
     val epoch = UUID.randomUUID().toString()
     private data class Session(val key: String, val issuer: String, val subject: String, val profile: String,
-        val localKey: String, val generation: Long, val created: Long, var window: Long, var count: Int = 0, var controls: Boolean = false,
+        val localKey: String, val generation: Long, val created: Long, var window: Long, var count: Int = 0, var controls: Boolean = false, var extended: Boolean = false,
         val inputs: LinkedHashMap<String, Receipt> = linkedMapOf())
     private data class Receipt(val command: RemoteCommand, val reply: RemoteReply)
     private val sessions = mutableMapOf<String, Session>()
@@ -126,7 +141,7 @@ internal class ConnectDestination(
 
     @Synchronized fun attach(peer: String, major: Int): RemoteReply {
         val proof = directory() ?: return RemoteReply("denied")
-        if (major != CONNECT_MAJOR || !proof.permits(peer)) return RemoteReply("denied")
+        if (major != CONNECT_MAJOR || !proof.permits(peer) || other?.canConnect(peer) == false) return RemoteReply("denied")
         sessions.keys.toList().filterNot { valid(it, sessions[it]?.key.orEmpty()) }.forEach(::disconnect)
         if (sessions.size >= 4) return RemoteReply("busy")
         val id = UUID.randomUUID().toString()
@@ -135,7 +150,7 @@ internal class ConnectDestination(
     }
 
     @Synchronized fun observe(session: String, peer: String): RemoteReply =
-        if (valid(session, peer)) RemoteReply("changed", snapshot = snapshot(read(), 0, sessions[session]?.controls == true)) else RemoteReply("denied")
+        if (valid(session, peer)) RemoteReply("changed", snapshot = status(read(), 0, sessions.getValue(session))) else RemoteReply("denied")
 
     @Synchronized fun disconnect(session: String) {
         sessions.remove(session)
@@ -146,9 +161,14 @@ internal class ConnectDestination(
     private fun valid(id: String, peer: String): Boolean {
         val s = sessions[id] ?: return false
         val proof = directory() ?: return false
-        return s.key == peer && proof.permits(peer) && s.issuer == proof.issuer &&
+        return s.key == peer && proof.permits(peer) && other?.canConnect(peer) != false && s.issuer == proof.issuer &&
             s.subject == proof.subject && s.profile == proof.profile && s.localKey == proof.localKey && s.generation == proof.generation &&
             now() - s.created in 0 until 86_400_000L
+    }
+
+    private fun status(q: PlaybackQueue, offset: Int, session: Session): RemoteSnapshot {
+        val base = snapshot(q, offset, session.controls)
+        return if (session.extended && other?.allowed(session.key) == true) base.copy(other = other.status()) else base
     }
 
     @Synchronized fun command(peer: String, c: RemoteCommand): RemoteReply {
@@ -158,18 +178,27 @@ internal class ConnectDestination(
         if (now() - s.window >= 1000L) { s.window = now(); s.count = 0 }
         if (++s.count > 20) return RemoteReply("rate_limited")
         val q = read()
-        if (c.operation == RemoteOperation.HEARTBEAT) return RemoteReply("alive", snapshot = snapshot(q, 0, s.controls))
+        if (c.operation == RemoteOperation.HEARTBEAT) return RemoteReply("alive", snapshot = status(q, 0, s))
         if (c.operation == RemoteOperation.SNAPSHOT) {
             if (c.offset !in 0..q.entries.size || c.offset > 0 && c.revision != q.queueRevision) return RemoteReply("stale")
             val negotiate = c.entry == REMOTE_CONTROLS && c.offset == 0
             if (negotiate) s.controls = true
-            return RemoteReply("ok", snapshot = snapshot(q, c.offset, s.controls), deviceName = deviceName.takeIf { negotiate })
+            if (s.controls && c.entry == CROSS_APP) s.extended = true
+            return RemoteReply("ok", snapshot = status(q, c.offset, s), deviceName = deviceName.takeIf { negotiate })
         }
         if (c.operation == RemoteOperation.NAVIGATE) {
+            if (c.entry != null) {
+                if (!s.extended || other?.allowed(peer) != true) return RemoteReply("unavailable")
+                s.inputs[c.id]?.let { return if (it.command == c) it.reply else RemoteReply("collision") }
+                val reply = RemoteReply(if (other.action(c.entry, c.before, c.positionMs)) "applied" else "unavailable")
+                if (s.inputs.size >= 32) s.inputs.remove(s.inputs.keys.first())
+                s.inputs[c.id] = Receipt(c, reply)
+                return reply
+            }
             val input = c.input ?: return RemoteReply("invalid")
             if (!s.controls || runCatching { UUID.fromString(input.gesture).toString() }.getOrNull() != input.gesture) return RemoteReply("invalid")
             s.inputs[c.id]?.let { return if (it.command == c) it.reply else RemoteReply("collision") }
-            val reply = RemoteReply(if (player.navigate(c.session, input)) "applied" else "unavailable")
+            val reply = RemoteReply(if (player.navigate(c.session, input) || (s.extended && other?.allowed(peer) == true && other.navigate(input))) "applied" else "unavailable")
             if (s.inputs.size >= 32) s.inputs.remove(s.inputs.keys.first())
             s.inputs[c.id] = Receipt(c, reply)
             return reply
@@ -231,7 +260,7 @@ internal class ConnectDestination(
         receipts[key] = Receipt(c, reply)
         // A seek updates the TV timeline synchronously. Return that sample with its acknowledgment.
         return if (c.operation in setOf(RemoteOperation.SEEK, RemoteOperation.SET_PAUSED, RemoteOperation.NEXT, RemoteOperation.TUNE))
-            reply.copy(snapshot = snapshot(after, 0, s.controls)) else reply
+            reply.copy(snapshot = status(after, 0, s)) else reply
     }
 
     private fun snapshot(q: PlaybackQueue, offset: Int, controls: Boolean = false) = RemoteSnapshot(epoch, q.revision, q.queueRevision,

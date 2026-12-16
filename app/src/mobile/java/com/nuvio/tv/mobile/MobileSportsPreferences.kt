@@ -59,7 +59,7 @@ internal fun MobileSportsPreferences(vm: SportsViewModel, close: () -> Unit) {
                     if (!enabled || configured) vm.repo.updateSettings { it.copy(discoverGuideFixtures = enabled) }
                     else note = "Set up your AI provider first."
                 }
-                Label("Checks up to four unmatched guide listings per request, prioritising followed sports. Missing events use up to 3 requests per hour and 8 per day.")
+                Label("Automatic checks cover events you open or follow. Both guide features share 3 requests per hour and 8 per 24 hours.")
                 SectionTitle("Sports and competitions")
             }
             items(parent?.children ?: SportsTaxonomy.browseRoots, key = { it.id }) { node ->

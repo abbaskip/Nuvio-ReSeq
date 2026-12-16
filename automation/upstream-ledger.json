@@ -26943,6 +26943,297 @@
       "base": "06cb167282a6de0cc38d6b684875afa25240351a",
       "reviewed_files": {},
       "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
+    },
+    "79e35b957c6b5b7fc45252c83adfcf1300ea24d2": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. Derive custom subtitle font identifiers from content and resolve previous choices. ReSeq writes the new index before retiring old files, preserves duplicate aliases and tests interrupted index writes and retries.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/SubtitleFonts.kt": "100644 blob be18b62c44f13699e2dc7d46da11fee107876213",
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob 26617f22af42824e196e95465748654439c0d6a1",
+        "app/src/test/java/com/nuvio/tv/core/player/SubtitleFontIdTest.kt": "100644 blob b2a373a044b411179e3b02291b9a263088707264"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "eabb02416c852320f23a8237aae5ea3ece019ab9": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. Details HeroSection keeps the focused Play button intact on trailer return.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/HeroSection.kt": "100644 blob c92a023ce581dea03334f5ed224c13bc29dbaf37"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "80b69683d9602ff737cdb1f6768526802f4e9499": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. New Usenet settings follow the low-memory device tier; saved balanced and throughput choices continue to take precedence. Covered by the new profile defaults test.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetSettings.kt": "100644 blob cb5ac0b919e0f4e09aed70b0a04850d7ce40d4c8",
+        "app/src/test/java/com/nuvio/tv/core/usenet/UsenetSettingsTest.kt": null
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "7aed229843f8a0bca47a7472b2328ce4091a00f2": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. Avoid scrolling the Usenet settings list to the top on Up when another item should receive focus.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/UsenetSettingsScreen.kt": "100644 blob 12ae5af3c093858d79db62e0559fee575fe50fa7"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "0f7486f96b62526954001336e74910a779c14e0e": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. Load ASS sidecars through libass without restarting video; retain ReSeq playback state and source identity.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/libs/nuvio-libass-release.aar": "100644 blob a4bcd07b88fad4a10dd142b6c8f065534d37fe64",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 2ae2056b3486b1cfb48adeaf05b18a445a15be51",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTrackSelection.kt": "100644 blob 06a0fbd4f6adc84a753f4afd1ed200fd800ef635",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSidecarSubtitles.kt": "100644 blob eafa6537f174148030771e83f265682faa9f3ed9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLibassSubtitles.kt": "100644 blob 4cc9ac10db81123bc2c839b6f290d9e7096130f5"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "f6fd09bb2de65eaa72e68171aee403f2340d9c30": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. Reuse the indexed reference warmup and reduce per-candidate allocations in the integrated progressive alignment.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "d6a7d2b534986baa591647a4041962b6094beb69": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. Keep full PGS references in automatic subtitle alignment while renderer-side decoding follows the selected track.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/PgsPassthroughSubtitleParserFactory.kt": "100644 blob 554559a6b1eacd75d52d3f105c2c2b1a2640607d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob feb81073f3255259ee00cb92c0ddbe268d9d691c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncExtractorsFactory.kt": "100644 blob 0a9a12d3a72b60e1b5448ab39d9d33380a433561",
+        "app/src/test/java/com/nuvio/tv/core/player/PgsPassthroughSubtitleParserFactoryTest.kt": "100644 blob 91ae3dc5afbea1c5430a524ec87fc7140d51e118"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "1002768f2726484ffb5e3dba272b8e5cd5701abb": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. Reuse resolved URLs on progressive range opens, fall back after expiry and preserve cancellation. Cross-origin pinning also respects custom tracker/provider headers and per-request headers.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob bb2620bbb5448f4ede30a2983d6a9011dbdac2cf",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/RedirectPinningDataSource.kt": "100644 blob e6425f3256800a9c45855209770c4909731e5163",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/RedirectPinningDataSourceTest.kt": "100644 blob d7df40bac230cb80e22316745d2fa1463d7ac898"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "b1f7c5a899c844fa304add85bcf62d47f0b39cc1": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. Allow compatible HTTPS media on 426 to negotiate HTTP/2 once, retaining existing proxy header handling and permanent-error recovery.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerMediaSourceFactory.kt": "100644 blob bb2620bbb5448f4ede30a2983d6a9011dbdac2cf",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerPlaybackNetworking.kt": "100644 blob ba1ddd17466fe68c3a5be3b2680d82d50a92fef2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerErrorRecovery.kt": "100644 blob 98eb7906b04e3b5a8ce66d056e58ad344a724d2d",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/MpvPlaybackErrorPolicyTest.kt": "100644 blob 60944815db5525385455a22aa04f6d51a7d05d7f",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/ProxyHeadersProtocolTest.kt": "100644 blob ad3e7a76c567a50742de42f3995b231e943cf08e"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "c946062da6a49c9234d747b1df571c41b3278438": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. Keep the skip button visible with zero animation scale and preserve text scroll behavior.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/AutoScrollingText.kt": "100644 blob 754bb76c021a678584eec38fed62a5e5355f03ff",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SkipIntroButton.kt": "100644 blob d435edc571d07db35d2ea27bb852d3764bfebb02"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "ea0dd42ee1d939a965f959f4744ee0ce7fb6baa3": {
+      "outcome": "integrated",
+      "reason": "No independent merge resolution. SubtitleCharsetDetector recognizes Latin Serbian Windows-1250 subtitles; retains UTF detection and adds the charset fixture.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/SubtitleCharsetDetector.kt": "100644 blob 15735bfacd6309cdfed449edd3e5469237d7aa88",
+        "app/src/test/java/com/nuvio/tv/core/player/SubtitleCharsetDetectorTest.kt": "100644 blob 91b47ed0c7e9a6899e30c3bd26aba2b2df1f2625"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "1f3291a2aa744ea2bd2f4d421da308024405cb8d": {
+      "outcome": "integrated",
+      "reason": "ReSeq Media3 and MPV percent-position startup now defers display until the seek; preserve current MPV attempt identity and playback completion in f043099b9.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/NuvioMpvSurfaceView.kt": "100644 blob d2931644ecbfbb763127e6a7e0c1d0194bb37657",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 2ae2056b3486b1cfb48adeaf05b18a445a15be51",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob feb81073f3255259ee00cb92c0ddbe268d9d691c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob 1f1b9dbcf8aff3659bc2e68802a3cd57aa429f1b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpvEvents.kt": "100644 blob 0d1e9d8036ada362c4e5e7fbf41bcf9f62e4c900",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerObservers.kt": "100644 blob ec5780411b10571f185f89994eb5316c5a900fab"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "416109dc6c2958a8cbae74ddc0538fa5c519b229": {
+      "outcome": "integrated",
+      "reason": "ReSeq Media3 and MPV percent-position startup now defers display until the seek; preserve current MPV attempt identity and playback completion in f043099b9.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 2ae2056b3486b1cfb48adeaf05b18a445a15be51"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "b0968f458c2f9eaa7bc9ba565b08c60b5eb81434": {
+      "outcome": "integrated",
+      "reason": "ReSeq Media3 and MPV percent-position startup now defers display until the seek; preserve current MPV attempt identity and playback completion in f043099b9.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "c36dc92b25db4deb0ba0205d4200c40c7dc7662b": {
+      "outcome": "integrated",
+      "reason": "Classic Home updates its saved focus snapshot after a refresh moves the highlighted card. ReSeq already reads its observable row index directly in BackHandler.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ClassicHomeContent.kt": "100644 blob 117eda65d64e370ec40049647713ff02e21936cc"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "45d1678b9df0570f738e1c61048c2e75e98f0398": {
+      "outcome": "integrated",
+      "reason": "Portable PlayerMediaSourceFactoryTest checks a non-ASCII Referer survives URL encoding alongside a custom header. The production header change is recorded separately.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/player/BlurayPlaylistResolverHeadersInstrumentedTest.kt": null
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "77f115f4a7bc700ae285ccd4cce5b0646951bed0": {
+      "outcome": "integrated",
+      "reason": "Added settings variant journeys to the ReSeq profile generator. Its packaged profile and ReSeq-specific journey list are retained; upstream generated rules target a different binary.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/generated/baselineProfiles/baseline-prof.txt": "100644 blob 3c52e70c9e18ad07551644bf81a54e491b4a2bcb",
+        "baselineprofile/README.md": "100644 blob 007ae5070c682bc8e3209e971f62fdbfc9698343",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/BaselineProfileGenerator.kt": "100644 blob 351845fcd31b61508f35d313a3c1eb0cd0adbacd",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/NuvioJourneys.kt": "100644 blob 00073a8b90772f99c46e72f1c339228bd0ec58d5",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/NuvioUi.kt": "100644 blob b64ab26d0f3b047f201db1d3f0c8bea06801f2a3",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/NuvioVariants.kt": "100644 blob 8e90f84c27b9d0214884e60dda33366c414dbe30"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "d3658d5076bf859851fe333b6d2799fbd55c0069": {
+      "outcome": "integrated",
+      "reason": "Added settings variant journeys to the ReSeq profile generator. Its packaged profile and ReSeq-specific journey list are retained; upstream generated rules target a different binary.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "a8d4659a9a8d51067beea901e149a8f5c08f79ac": {
+      "outcome": "declined",
+      "reason": "ReSeq still declares and uses the Title search filters setting in values/usenet_sources.xml, so those translations remain applicable.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/res/values-ar/usenet_sources.xml": "100644 blob 6f2daedc8158d009c3d4da94dec70712ead10a9a",
+        "app/src/main/res/values-b+sr+Latn/usenet_sources.xml": "100644 blob fd9988b3588444568d1ebaf1460fd4795b3c346a",
+        "app/src/main/res/values-hu/usenet_sources.xml": "100644 blob 3b5331a21a904c253192dd10e061d0197b9aa43a",
+        "app/src/main/res/values-vi/usenet_sources.xml": "100644 blob 0f2dca0ae6ce2db78f6fe5a5272beb8806bacfd6"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "f3c24fa5d61db3b21fc4247566b42cd9f2ebafb6": {
+      "outcome": "integrated",
+      "reason": "ProfileManager serializes local deletes with remote replacements and finishes cleanup on its IO dispatcher, including ReSeq Calendar cache and playback queue. Added readiness, dispatcher and cancellation fixtures.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/profile/ProfileManager.kt": "100644 blob 7fec549029d5cd82063e215adf189040d6519bd8",
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerRemovedProfileDataTest.kt": "100644 blob 515931bf65c410781de7aedc501c558f804567eb"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "eeefea870f0eba07edf2ce8d7b5818664bccb08b": {
+      "outcome": "integrated",
+      "reason": "ProfileManager serializes local deletes with remote replacements and finishes cleanup on its IO dispatcher, including ReSeq Calendar cache and playback queue. Added readiness, dispatcher and cancellation fixtures.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/profile/ProfileManager.kt": "100644 blob 7fec549029d5cd82063e215adf189040d6519bd8",
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerRemovedProfileDataTest.kt": "100644 blob 515931bf65c410781de7aedc501c558f804567eb"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "765c954ca5f54119bec3e2aba427c0a27409d85a": {
+      "outcome": "integrated",
+      "reason": "ProfileManager serializes local deletes with remote replacements and finishes cleanup on its IO dispatcher, including ReSeq Calendar cache and playback queue. Added readiness, dispatcher and cancellation fixtures.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/profile/ProfileManager.kt": "100644 blob 7fec549029d5cd82063e215adf189040d6519bd8",
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerRemovedProfileDataTest.kt": "100644 blob 515931bf65c410781de7aedc501c558f804567eb"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "079d8793309551c95b82c7b6dc9c91b169264663": {
+      "outcome": "integrated",
+      "reason": "ProfileManager serializes local deletes with remote replacements and finishes cleanup on its IO dispatcher, including ReSeq Calendar cache and playback queue. Added readiness, dispatcher and cancellation fixtures.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/profile/ProfileSelectionViewModel.kt": "100644 blob e42b494cbc6cb372f07477ea0dc90f3b842528e2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/ProfileSettingsViewModel.kt": "100644 blob 8c2eeeeb427b868c5f254e01c0e315e806618092",
+        "app/src/test/java/com/nuvio/tv/ui/screens/profile/ProfileDeleteRemoteStepsTest.kt": "100644 blob 78b323ad722451241ce57ee325a773640e27b069"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "f41a903f5f1e310abdbb5da8643bbd045cf1d3df": {
+      "outcome": "integrated",
+      "reason": "ProfileManager serializes local deletes with remote replacements and finishes cleanup on its IO dispatcher, including ReSeq Calendar cache and playback queue. Added readiness, dispatcher and cancellation fixtures.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/profile/ProfileManager.kt": "100644 blob 7fec549029d5cd82063e215adf189040d6519bd8",
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerActiveProfileReadyTest.kt": "100644 blob 06af5a072142b839375f04c3c437166f3696ea43"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "aae646c3cc129c708085bdf0c6fd372c70787f7e": {
+      "outcome": "equivalent",
+      "reason": "No independent conflict-resolution diff in this ancestry merge; the actual side-branch commits have separate review records.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
+    },
+    "63adfb03a148e5374a14c1d760e661b9cb987772": {
+      "outcome": "equivalent",
+      "reason": "No independent conflict-resolution diff in this ancestry merge; the actual side-branch commits have separate review records.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob a9b78c851d1f9e6f0a506b17ff504fd6a990f190"
+      },
+      "reviewed_head": "57a01a6cc1488d3264e2f574861fe3f5eb4127aa"
     }
   }
 }

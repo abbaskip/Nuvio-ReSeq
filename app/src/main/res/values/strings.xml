@@ -3577,7 +3577,7 @@
     <string name="stream_resume_from_percent">Resume from %1$d%%</string>
     <string name="about_check_for_updates">Check for updates</string>
     <string name="about_update_check_frequency">App update check frequency</string>
-    <string name="about_update_check_frequency_summary">Choose how often Nuvio checks for a new version.</string>
+    <string name="about_update_check_frequency_summary">Checks continue while ReSeq is your launcher. Always checks at startup and every 12 hours.</string>
     <string name="about_update_check_always">Always</string>
     <string name="about_update_check_daily">Daily</string>
     <string name="about_update_check_two_days">2 Days</string>

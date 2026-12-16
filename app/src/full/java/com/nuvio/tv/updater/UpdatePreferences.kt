@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
@@ -29,6 +30,7 @@ private val Context.updateDataStore: DataStore<Preferences> by preferencesDataSt
 )
 
 internal data class DownloadedUpdate(val tag: String, val path: String, val size: Long?, val digest: String?)
+internal data class RecordedCheck(val timeMs: Long, val release: AppUpdate?, val beta: Boolean, val ignoredTag: String?)
 
 @Singleton
 class UpdatePreferences @Inject constructor(
@@ -115,16 +117,27 @@ class UpdatePreferences @Inject constructor(
         dataStore.edit { it[frequencyKey] = value.name }
     }
 
-    suspend fun cachedCheck(frequency: UpdateCheckFrequency): Result<AppUpdate>? {
-        val prefs = dataStore.data.first()
-        if (frequency.isDue(prefs[lastCheckAtKey] ?: 0L, System.currentTimeMillis())) return null
+    // Observe a single DataStore snapshot so a channel change never pairs an old APK with the new channel.
+    internal val recordedCheck: Flow<RecordedCheck?> = dataStore.data.map(::readCheck).distinctUntilChanged()
+
+    private fun readCheck(prefs: Preferences): RecordedCheck? {
+        val time = prefs[lastCheckAtKey] ?: return null
         val encoded = prefs[checkedReleaseKey] ?: return null
         val release = try {
             Json.decodeFromString<AppUpdate?>(encoded)
         } catch (_: IllegalArgumentException) {
             return null
         }
-        return if (release != null) Result.success(release) else Result.failure(NoEligibleUpdateException())
+        return RecordedCheck(time, release, prefs[betaKey] ?: VersionUtils.isPrerelease(com.nuvio.tv.BuildConfig.VERSION_NAME),
+            prefs[ignoredTagKey])
+    }
+
+    suspend fun cachedCheck(frequency: UpdateCheckFrequency, scheduled: Boolean = false): Result<AppUpdate>? {
+        val check = recordedCheck.first() ?: return null
+        val now = System.currentTimeMillis()
+        val due = if (scheduled) frequency.remainingMs(check.timeMs, now) == 0L else frequency.isDue(check.timeMs, now)
+        if (due) return null
+        return check.release?.let { Result.success(it) } ?: Result.failure(NoEligibleUpdateException())
     }
 
     suspend fun recordCheck(release: AppUpdate?) {

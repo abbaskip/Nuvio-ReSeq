@@ -193,9 +193,20 @@ fun AboutSettingsContent(
                                         if (updateState.isChecking) R.string.update_checking
                                         else R.string.about_check_for_updates_subtitle
                                     ),
-                                    enabled = !updateState.isChecking,
+                                    enabled = !updateState.isChecking && !updateState.isDownloading,
                                     onClick = { updater.checkForUpdates(force = true, showNoUpdateFeedback = true) }
                                 )
+                                // A launcher may never get an idle installation window. Keep the download
+                                // accessible even if the user has already dismissed the Home banner.
+                                if (updateState.downloadedApkPath != null && updateState.isUpdateAvailable) {
+                                    SettingsActionRow(
+                                        title = stringResource(R.string.update_install),
+                                        subtitle = stringResource(R.string.update_download_complete),
+                                        value = updateState.update?.tag,
+                                        enabled = !updateState.isChecking && !updateState.isDownloading,
+                                        onClick = updater::installUpdateOrRequestPermission
+                                    )
+                                }
                                 SettingsActionRow(title = "Update channel", value = if (updateState.beta) "Beta" else "Stable",
                                     subtitle = "Beta includes release candidates and stable builds. Stable waits for a newer final release.",
                                     onClick = updater::switchChannel)

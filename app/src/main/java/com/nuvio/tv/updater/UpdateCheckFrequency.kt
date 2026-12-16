@@ -19,9 +19,15 @@ enum class UpdateCheckFrequency(@StringRes val label: Int, private val days: Int
             else -> TimeUnit.DAYS.toMillis(days.toLong())
         }
 
+    // "Always" checks at launch, but a launcher may remain open for days.
+    internal fun remainingMs(lastCheckMs: Long, nowMs: Long): Long? {
+        val interval = backgroundIntervalMs ?: return null
+        if (lastCheckMs <= 0 || lastCheckMs > nowMs) return 0L
+        return (interval - (nowMs - lastCheckMs)).coerceAtLeast(0L)
+    }
+
     fun isDue(lastCheckMs: Long, nowMs: Long): Boolean = when (this) {
         ALWAYS -> true
-        NEVER -> false
-        else -> lastCheckMs <= 0 || lastCheckMs > nowMs || nowMs - lastCheckMs >= TimeUnit.DAYS.toMillis(days.toLong())
+        else -> remainingMs(lastCheckMs, nowMs) == 0L
     }
 }

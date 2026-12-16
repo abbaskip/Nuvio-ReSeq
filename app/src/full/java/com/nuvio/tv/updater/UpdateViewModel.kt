@@ -58,6 +58,7 @@ class UpdateViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(UpdateUiState())
     val uiState: StateFlow<UpdateUiState> = _uiState.asStateFlow()
     private var updateCheckJob: Job? = null
+    private val initialization: Job
 
     init {
         viewModelScope.launch {
@@ -69,7 +70,7 @@ class UpdateViewModel @Inject constructor(
                 _uiState.update { if (it.update == update) it.copy(downloadedApkPath = path) else it }
             }
         }
-        viewModelScope.launch {
+        initialization = viewModelScope.launch {
             val channel = updatePreferences.beta.first()
             _uiState.update { it.copy(beta = channel) }
             val enabled = updatePreferences.updateBannerEnabled.first()
@@ -91,7 +92,26 @@ class UpdateViewModel @Inject constructor(
         }
     }
 
+    /** Called from the TV activity on resume, including returns from other launcher apps. */
+    internal suspend fun monitorWhileResumed() {
+        if (BuildConfig.IS_DEBUG_BUILD || BuildConfig.FLAVOR != "full") return
+        initialization.join()
+        monitorTvUpdates(
+            checks = updatePreferences.recordedCheck,
+            ui = uiState,
+            onResult = { check ->
+                val release = check.release
+                if (release != uiState.value.update) {
+                    val path = release?.let { downloadStore.downloadedFileFor(it)?.absolutePath }
+                    _uiState.update { it.withRecordedCheck(check, BuildConfig.VERSION_NAME, path) }
+                }
+            },
+            requestCheck = { UpdateJobService.scheduleCheckNow(context) }
+        )
+    }
+
     fun checkForUpdates(force: Boolean, showNoUpdateFeedback: Boolean) {
+        if (_uiState.value.isDownloading) return
         if (!force && _uiState.value.checkFrequency == UpdateCheckFrequency.NEVER) return
 
         updateCheckJob?.cancel()

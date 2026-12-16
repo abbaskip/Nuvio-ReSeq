@@ -64,8 +64,12 @@ class UpdateCheckFrequencyTest {
         val release = AppUpdate("v2", "Update", "Release notes", null, "test.apk", "https://example.invalid/test.apk", null)
         preferences.recordCheck(release)
         assertEquals(release, repository.getLatestUpdate()?.getOrThrow())
+        assertEquals(release, preferences.recordedCheck.first()?.release)
+        preferences.setCheckFrequency(UpdateCheckFrequency.ALWAYS)
+        assertEquals(release, repository.getLatestUpdate(scheduled = true)?.getOrThrow())
         coVerify(exactly = 1) { api.getReleases(any(), any(), any()) }
         repository.setBeta(false)
+        assertNull(preferences.recordedCheck.first())
         assertFalse(preferences.beta.first())
         assertNull(preferences.cachedCheck(UpdateCheckFrequency.WEEKLY))
         repository.setBeta(true)

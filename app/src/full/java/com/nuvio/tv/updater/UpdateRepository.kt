@@ -39,11 +39,11 @@ class UpdateRepository @Inject constructor(
     suspend fun setBeta(value: Boolean) = checkMutex.withLock { preferences.setBeta(value) }
 
     /** A null result means automatic checks are disabled. Manual checks always contact the release server. */
-    suspend fun getLatestUpdate(force: Boolean = false): Result<AppUpdate>? = checkMutex.withLock {
+    suspend fun getLatestUpdate(force: Boolean = false, scheduled: Boolean = false): Result<AppUpdate>? = checkMutex.withLock {
         if (!force) {
             val frequency = preferences.checkFrequency.first()
             if (frequency == UpdateCheckFrequency.NEVER) return@withLock null
-            preferences.cachedCheck(frequency)?.let { return@withLock it }
+            preferences.cachedCheck(frequency, scheduled)?.let { return@withLock it }
         }
         val result = fetchLatestUpdate()
         if (result.isSuccess || result.exceptionOrNull() is NoEligibleUpdateException) {

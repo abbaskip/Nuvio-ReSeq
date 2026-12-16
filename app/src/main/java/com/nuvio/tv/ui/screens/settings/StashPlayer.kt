@@ -33,7 +33,7 @@ import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
 import com.nuvio.tv.ui.screens.ambient.LocalAmbientIdleController
 import kotlinx.coroutines.delay
 
-/** No Nuvio playback session, tracking, external player intents or history. */
+/** Only signal that playback is busy. No metadata enters tracking, external player intents or history. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 internal fun StashPlayer(client: StashClient, stream: String?, onBack: () -> Unit) {
@@ -56,13 +56,17 @@ internal fun StashPlayer(client: StashClient, stream: String?, onBack: () -> Uni
                 .build()
         }
         DisposableEffect(player) {
+            val busy = com.nuvio.tv.core.player.PlayerSessionTracker.open()
             player.addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) { failed = true }
             })
             player.setMediaItem(MediaItem.fromUri(stream))
             player.prepare()
             player.play()
-            onDispose { player.release() }
+            onDispose {
+                busy.close()
+                player.release()
+            }
         }
         LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { player.pause() }
         val ambient = LocalAmbientIdleController.current

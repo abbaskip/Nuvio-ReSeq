@@ -78,7 +78,9 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         createChannelMap(db)
         db.execSQL("CREATE INDEX programs_ch_start ON programs(ch, start)")
         db.execSQL("CREATE INDEX programs_stop ON programs(stop)")
-        db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start)")
+        // Cover the entire time test with the start index. Older single-column indexes
+        // still answer the same queries and are replaced at the next normal guide save.
+        db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start,stop)")
         db.execSQL("CREATE TABLE auto (ch TEXT PRIMARY KEY, source TEXT NOT NULL, xmltv TEXT NOT NULL)")
         db.execSQL("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)")
         createStageTables(db)
@@ -89,7 +91,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         // Version 2: an index on start time, so "the hours around now" is read directly instead
         // of going through every future listing (which took minutes on big guides).
         if (oldVersion < 2) {
-            runCatching { db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start)") }
+            runCatching { db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start,stop)") }
                 .onFailure {
                     db.execSQL("DROP TABLE IF EXISTS programs")
                     db.execSQL("DROP TABLE IF EXISTS auto")
@@ -201,7 +203,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             }
             db.execSQL("CREATE INDEX IF NOT EXISTS programs_ch_start ON programs(ch, start)")
             db.execSQL("CREATE INDEX IF NOT EXISTS programs_stop ON programs(stop)")
-            db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start,stop)")
             putFingerprint(db, fingerprint, parts)
             db.setTransactionSuccessful()
         } finally {
@@ -763,7 +765,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 "LEFT JOIN schedule_channels a ON p.shared=1 AND a.ref=p.ch WHERE p.shared=0 OR a.ch IS NOT NULL)" else GUIDE_LISTINGS
             val searchArgs = if (indexed) listOf(query) + args else args
             val prefix = if (indexed) "WITH sports_hits AS (SELECT docid FROM program_search WHERE program_search MATCH ?) " else ""
-            val ordering=if(indexed) " ORDER BY branch,start,programme_row,alias_row" else ""
+            val ordering=" ORDER BY branch,start,programme_row,alias_row"
             val sql=prefix+"SELECT ch,start,stop,title,descr,cat FROM $listings WHERE start>=? AND start<? AND stop>? AND ($conds)"+
                 ordering+" LIMIT ${limit-out.size}"
             readableDatabase.rawQuery(sql, searchArgs.toTypedArray(), cancellation).use { c ->
@@ -803,7 +805,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         val results = ArrayList<Pair<String, EpgProgram>>()
         val seen = HashSet<Pair<String, Long>>()
         readableDatabase.rawQuery(
-            "SELECT ch, start, stop, title FROM $GUIDE_LISTINGS WHERE start < ? AND stop > ? ORDER BY start",
+            "SELECT ch, start, stop, title FROM $GUIDE_LISTINGS WHERE start < ? AND stop > ? ORDER BY start,branch,programme_row,alias_row",
             arrayOf(toMs.toString(), fromMs.toString())
         ).use { cursor ->
             while (results.size < limit && cursor.moveToNext()) {
@@ -1220,7 +1222,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             }
             db.execSQL("CREATE INDEX IF NOT EXISTS programs_ch_start ON programs(ch, start)")
             db.execSQL("CREATE INDEX IF NOT EXISTS programs_stop ON programs(stop)")
-            db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start,stop)")
             putFingerprint(db, fingerprint, parts)
             db.setTransactionSuccessful()
         } finally {
@@ -1348,7 +1350,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
             db.execSQL("CREATE INDEX ${prefix}_ch_start ON guide_next(ch,start)")
             db.execSQL("CREATE INDEX ${prefix}_stop ON guide_next(stop)")
-            db.execSQL("CREATE INDEX ${prefix}_start ON guide_next(start)")
+            db.execSQL("CREATE INDEX ${prefix}_start ON guide_next(start,stop)")
             val representatives = HashMap<EpgAssignment, String>()
             for (batch in choice.asSequence().chunked(512)) {
                 checkpoint()
@@ -1486,6 +1488,9 @@ private const val PROGRAM_COLUMNS = "ch TEXT NOT NULL, start INTEGER NOT NULL, s
 
 // Old installations and per-channel overrides have direct rows. Each shared XMLTV listing
 // is exposed under every playlist channel assigned to its schedule.
-private const val GUIDE_LISTINGS = "(SELECT ch,start,stop,title,descr,cat,ep,icon,year,people FROM programs WHERE shared=0 " +
-    "UNION ALL SELECT a.ch,p.start,p.stop,p.title,p.descr,p.cat,p.ep,p.icon,p.year,p.people " +
+// Limited searches must break equal-start ties in original listing order, even when
+// SQLite visits shorter programmes first via the covering index.
+private const val GUIDE_LISTINGS = "(SELECT ch,start,stop,title,descr,cat,ep,icon,year,people," +
+    "0 AS branch,rowid AS programme_row,NULL AS alias_row FROM programs WHERE shared=0 " +
+    "UNION ALL SELECT a.ch,p.start,p.stop,p.title,p.descr,p.cat,p.ep,p.icon,p.year,p.people,1,p.rowid,a.rowid " +
     "FROM schedule_channels a JOIN programs p ON p.ch=a.ref AND p.shared=1)"

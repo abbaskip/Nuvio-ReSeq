@@ -11,11 +11,10 @@ internal object CurrentGuideSearch {
     private const val MAX_CHARS = 1_250_000
 
     fun ids(guide: SQLiteDatabase, from: Long, until: Long, minStop: Long, queries: List<String>): List<Long>? {
-        // Intersect the two covering time indexes before fetching any programme text.
-        // Shared schedules remain one physical document regardless of channel count.
+        // A bounded start range also checks stop in the same index on refreshed guides.
+        // Fetch only surviving rows in physical order, without walking every future stop.
         val sql = "SELECT rowid,title,descr FROM programs WHERE rowid IN (" +
-            "SELECT rowid FROM programs WHERE start>=? AND start<? INTERSECT " +
-            "SELECT rowid FROM programs WHERE stop>?) LIMIT ${MAX_ROWS + 1}"
+            "SELECT rowid FROM programs WHERE start>=? AND start<? AND stop>? LIMIT ${MAX_ROWS + 1})"
         val args = arrayOf(from.toString(), until.toString(), minStop.toString())
         try {
             guide.rawQuery(sql, args).use { rows ->

@@ -28,6 +28,32 @@ class GuideBatchTest {
         android.util.Log.i("GuideStorageTest", "Shared airings: reference ${next-start} ms, grouped ${end-next} ms")
     }
 
+    @Test fun changingTheTimeIndexPreservesBoundariesAndEqualStartOrder() = runBlocking {
+        val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
+        try {
+            EpgDatabase(context).use { db ->
+                val first = EpgProgram(10, 40, "Football")
+                val second = EpgProgram(10, 30, "Football")
+                db.replaceAll("test", linkedMapOf("long" to listOf(first), "short" to listOf(second),
+                    "ended" to listOf(EpgProgram(0, 20, "Football")),
+                    "later" to listOf(EpgProgram(21, 50, "Football"))), emptyMap())
+                val sql = db.writableDatabase
+                val columns = sql.rawQuery("PRAGMA index_info(programs_start)", null).use { c ->
+                    buildList { while (c.moveToNext()) add(c.getString(2)) }
+                }
+                assertEquals(listOf("start", "stop"), columns)
+                suspend fun verify() {
+                    assertEquals(listOf(1L, 2L), CurrentGuideSearch.ids(sql, 0, 21, 20, listOf("football")))
+                    assertEquals(listOf("long" to first), db.searchTitles("Football", setOf("long", "short"), 20, 21, 1))
+                }
+                verify()
+                sql.execSQL("DROP INDEX programs_start")
+                sql.execSQL("CREATE INDEX programs_start ON programs(start)")
+                verify()
+            }
+        } finally { context.deleteDatabase("livetv_guide.db") }
+    }
+
     @Test fun currentGuideMatchesTheFullIndexAndKeepsChannelOrder() {
         val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
         try {

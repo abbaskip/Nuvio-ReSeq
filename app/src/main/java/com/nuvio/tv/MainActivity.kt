@@ -852,7 +852,7 @@ open class MainActivity : ComponentActivity() {
                     ) {
                         startupDestination = StartupDestination.Setup
                         AuthQrSignInScreen(
-                            onBackPress = { finish() },
+                            onBackPress = { if (!getSharedPreferences("local_tv_controls_v2", MODE_PRIVATE).getBoolean("home",false)) finish() },
                             onContinue = {
                                 lifecycleScope.launch {
                                     val shouldRunRemoteOnboardingSync =
@@ -995,6 +995,19 @@ open class MainActivity : ComponentActivity() {
                         else -> Screen.LayoutSelection.route
                     }
                     val navController = rememberNavController()
+                    LaunchedEffect(homeRequests) {
+                        if (homeRequests > 0 && layoutChosen) {
+                            if (navController.currentDestination?.route == Screen.Home.route) {
+                                navigateToDrawerRoute(navController, Screen.Home.route, Screen.Home.route)
+                            } else if (!navController.popBackStack(Screen.Home.route, false)) {
+                                navController.navigate(Screen.Home.route) {
+                                    popUpTo(navController.graph.startDestinationId)
+                                    launchSingleTop = true
+                                }
+                            }
+                            homeRequests = 0
+                        }
+                    }
                     val navViewModelStoreOwner = rememberNavSessionViewModelStoreOwner(navController)
                     var optimisticRoute by remember { mutableStateOf<String?>(null) }
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -1274,7 +1287,9 @@ open class MainActivity : ComponentActivity() {
                         }
                     }
                     val handleExitApp: () -> Unit = {
-                        if (!confirmExitEnabled || backPressedOnce) {
+                        if (BuildConfig.FLAVOR == "full" && getSharedPreferences("local_tv_controls_v2", MODE_PRIVATE).getBoolean("home", false)) {
+                            homeRequests++
+                        } else if (!confirmExitEnabled || backPressedOnce) {
                             finishAffinity()
                             finishAndRemoveTask()
                             if (confirmExitEnabled) {
@@ -1413,7 +1428,7 @@ open class MainActivity : ComponentActivity() {
                         }
                     }
                     val showSplash = shouldShowStartupSplash(
-                        enabled = startupSplashEnabled,
+                        enabled = startupSplashEnabled && !getSharedPreferences("local_tv_controls_v2", MODE_PRIVATE).getBoolean("home",false),
                         complete = startupLoadingState.complete,
                         destination = startupDestination
                     )
@@ -1441,6 +1456,10 @@ open class MainActivity : ComponentActivity() {
                             modifier = Modifier.graphicsLayer { alpha = splashAlpha }
                         )
                     }
+                    if (BuildConfig.FLAVOR == "full" && startupDestination in listOf(StartupDestination.Loading,StartupDestination.Setup) &&
+                        getSharedPreferences("local_tv_controls_v2", MODE_PRIVATE).getBoolean("home",false)) {
+                        com.nuvio.tv.launcher.RecoveryActions()
+                    }
                     }
                 }
                 }
@@ -1461,6 +1480,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (BuildConfig.FLAVOR == "full") com.nuvio.tv.launcher.HomeMode.startup.onResume()
         if (databaseCompatibilityBlocked) return
         ambientIdleController.dismiss()
         if (::jankStats.isInitialized) jankStats.isTrackingEnabled = true
@@ -1480,8 +1500,14 @@ open class MainActivity : ComponentActivity() {
         }
     }
 
+    private var homeRequests by mutableStateOf(0)
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.action == com.nuvio.tv.launcher.HomeMode.GO && com.nuvio.tv.BuildConfig.FLAVOR == "full") {
+            homeRequests++
+            return
+        }
         if (databaseCompatibilityBlocked) return
         setIntent(intent)
         captureDeepLinkIntent(intent)

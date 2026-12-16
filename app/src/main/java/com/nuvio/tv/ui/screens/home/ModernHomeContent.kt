@@ -172,14 +172,35 @@ fun ModernHomeContent(
         effectiveExpandEnabled ||
             (effectiveAutoplayEnabled &&
                 trailerPlaybackTarget != FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD)
-    val presentation = modernPresentation
+    val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
+    val focusedShortcut = remember { mutableStateOf<com.nuvio.tv.launcher.TvTile?>(null) }
+    val presentation = remember(modernPresentation, deviceRows) {
+        if (deviceRows.none { it.first >= -1 }) return@remember modernPresentation
+        val original = modernPresentation.rows.list
+        val prefix = original.takeWhile {
+            it.key == MODERN_CONTINUE_WATCHING_ROW_KEY || it.key == MODERN_UPCOMING_ROW_KEY
+        }.size
+        // Keep lazy indices, D-pad boundaries and saved row keys in the same coordinate system.
+        val inserts = deviceRows.filter { it.first >= -1 }.groupBy { (slot, _) ->
+            if (slot < 0) 0 else prefix + slot.coerceAtMost(original.size - prefix)
+        }
+        val rows = buildList {
+            for (index in 0..original.size) {
+                inserts[index]?.forEach { (_, feed) ->
+                    add(HeroCarouselRow("device:" + feed.key, feed.title, -3, com.nuvio.tv.ui.util.StableList()))
+                }
+                original.getOrNull(index)?.let { add(it) }
+            }
+        }
+        modernPresentation.copy(rows = rows.asStable(), lookups = buildCarouselRowLookups(rows))
+    }
     val carouselRows = presentation.rows
 
     val hasCollections = remember(uiState.homeRows) {
         uiState.homeRows.any { it is HomeRow.CollectionRow }
     }
     val hasCatalogs = uiState.catalogRows.isNotEmpty()
-    if (hasCollections && !hasCatalogs && uiState.installedAddonsCount > 0 && uiState.isLoading) {
+    if (deviceRows.isEmpty() && hasCollections && !hasCatalogs && uiState.installedAddonsCount > 0 && uiState.isLoading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             LoadingIndicator()
         }
@@ -698,18 +719,9 @@ fun ModernHomeContent(
     val landscapeCatalogCardHeight = landscapeCatalogCardWidth / 1.77f
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
     val continueWatchingStyle = uiState.continueWatchingCardStyle
-    val continueWatchingScale = 1.34f
-    val continueWatchingCardWidth = when (continueWatchingStyle) {
-        ContinueWatchingCardStyle.POSTER -> portraitCatalogCardWidth
-        // Wide still scales with the poster width setting so it matches the rest of the row.
-        ContinueWatchingCardStyle.WIDE -> portraitBaseWidth * 2.1f
-        ContinueWatchingCardStyle.CARD -> portraitBaseWidth * 1.24f * continueWatchingScale
-    }
-    val continueWatchingCardHeight = when (continueWatchingStyle) {
-        ContinueWatchingCardStyle.POSTER -> portraitCatalogCardHeight
-        ContinueWatchingCardStyle.WIDE -> continueWatchingCardWidth * WIDE_CARD_HEIGHT_RATIO
-        ContinueWatchingCardStyle.CARD -> continueWatchingCardWidth / 1.77f
-    }
+    val watchingSize = uiState.modernWatchingSize()
+    val continueWatchingCardWidth = watchingSize.width
+    val continueWatchingCardHeight = watchingSize.height
 
     val localConfiguration = LocalConfiguration.current
     val screenWidth = localConfiguration.screenWidthDp.dp
@@ -741,8 +753,11 @@ fun ModernHomeContent(
                 }
             }
 
-            val resolvedHeroState = remember(activeCarouselItemState, enrichedPreviews, enrichingItemId, heroItem, uiState.heroEnrichmentEnabled, uiState.homeImdbRatingsVisibility, failedEnrichmentIds) {
+            val resolvedHeroState = remember(deviceRows, activeCarouselItemState, enrichedPreviews, enrichingItemId, heroItem, uiState.heroEnrichmentEnabled, uiState.homeImdbRatingsVisibility, failedEnrichmentIds) {
                 derivedStateOf {
+                    if (activeRowKey.value?.startsWith("device:") == true) {
+                        return@derivedStateOf Triple(null, null, false)
+                    }
                     val activeCarouselItem = activeCarouselItemState.value
                     val activeItemId = activeCarouselItem?.metaPreview?.id
                     val enrichingId = enrichingItemId.value
@@ -1107,40 +1122,53 @@ fun ModernHomeContent(
             fullscreenHeroTrailerPlaying.value = isHeroTrailerPlayingFullscreenState.value
             stopHeroTrailer.value = onTrailerEndedLambda
 
-            ModernHeroSection(
-                heroSceneState = heroSceneStateLambda,
-                isFullScreen = isFullScreenLambda,
-                heroMediaWidthPx = heroMediaWidthPx,
-                heroMediaHeightPx = heroMediaHeightPx,
-                modifier = heroMediaModifier,
-                onTrailerEnded = onTrailerEndedLambda,
-                onFirstFrameRendered = onFirstFrameRenderedLambda
-            )
-
-            val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight) {
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = rowHorizontalPadding, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.none + rowsViewportHeight + NuvioTheme.spacing.lg)
-                    .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
+            val deviceFeed by remember(deviceRows) {
+                derivedStateOf {
+                    val active = activeRowKey.value
+                    deviceRows.firstOrNull { "device:" + it.second.key == active }?.second
+                }
             }
+            val feed = deviceFeed
+            if (feed != null) {
+                com.nuvio.tv.launcher.DeviceHero(feed, focusedShortcut, rowHorizontalPadding,
+                    Modifier.align(Alignment.TopStart).fillMaxWidth().height(screenHeight - rowsViewportHeight))
+            } else {
+                ModernHeroSection(
+                    heroSceneState = heroSceneStateLambda,
+                    isFullScreen = isFullScreenLambda,
+                    heroMediaWidthPx = heroMediaWidthPx,
+                    heroMediaHeightPx = heroMediaHeightPx,
+                    modifier = heroMediaModifier,
+                    onTrailerEnded = onTrailerEndedLambda,
+                    onFirstFrameRendered = onFirstFrameRenderedLambda
+                )
 
-            HeroTitleBlock(
-                previewProvider = {
-                    val state = heroSceneStateLambda()
-                    if (isRapidHorizontalNav.value || state.enrichmentActive) null
-                    else state.preview
-                },
-                enrichmentActive = {
-                    if (isRapidHorizontalNav.value) false
-                    else heroSceneStateLambda().enrichmentActive
-                },
-                portraitMode = !useLandscapePosters,
-                showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
-                mdbListShowOnHero = uiState.mdbListShowOnHero,
-                mdbListRatingOrder = uiState.mdbListRatingOrder,
-                descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                modifier = heroMetadataModifier
-            )
+                val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight) {
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = rowHorizontalPadding, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.none + rowsViewportHeight + NuvioTheme.spacing.lg)
+                        .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
+                }
+
+                HeroTitleBlock(
+                    previewProvider = {
+                        val state = heroSceneStateLambda()
+                        if (isRapidHorizontalNav.value || state.enrichmentActive) null
+                        else state.preview
+                    },
+                    enrichmentActive = {
+                        if (isRapidHorizontalNav.value) false
+                        else heroSceneStateLambda().enrichmentActive
+                    },
+                    portraitMode = !useLandscapePosters,
+                    showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
+                    mdbListShowOnHero = uiState.mdbListShowOnHero,
+                    mdbListRatingOrder = uiState.mdbListRatingOrder,
+                    descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
+                    modifier = heroMetadataModifier
+                )
+
+            }
 
             val latestOnFocusedRowKeyChanged by rememberUpdatedState(onFocusedRowKeyChanged)
             val onActiveRowKeyChangeLambda = remember {
@@ -1187,6 +1215,7 @@ fun ModernHomeContent(
             val stableOnPreloadAdjacentItem = remember(onPreloadAdjacentItem) { { item: MetaPreview -> onPreloadAdjacentItem(item) } }
 
             ModernHomeRowsList(
+                onShortcutFocused = { focusedShortcut.value = it },
                 carouselRows = carouselRows,
                 verticalRowListState = verticalRowListState,
                 focusedItemByRow = stableFocusedItemByRow,
@@ -1338,4 +1367,24 @@ private fun ModernHeroSection(
 @Composable
 private fun IsolatedReadScope(content: @Composable () -> Unit) {
     content()
+}
+
+internal fun HomeUiState.modernWatchingSize(): androidx.compose.ui.unit.DpSize {
+    val continueWatchingStyle = continueWatchingCardStyle
+    val portraitBaseWidth = posterCardWidthDp.dp
+    val portraitCatalogCardWidth = portraitBaseWidth * 0.84f * 1.08f
+    val portraitCatalogCardHeight = posterCardHeightDp.dp * 0.84f * 1.08f
+    val continueWatchingScale = 1.34f
+    val continueWatchingCardWidth = when (continueWatchingStyle) {
+        ContinueWatchingCardStyle.POSTER -> portraitCatalogCardWidth
+        // Wide still scales with the poster width setting so it matches the rest of the row.
+        ContinueWatchingCardStyle.WIDE -> portraitBaseWidth * 2.1f
+        ContinueWatchingCardStyle.CARD -> portraitBaseWidth * 1.24f * continueWatchingScale
+    }
+    val continueWatchingCardHeight = when (continueWatchingStyle) {
+        ContinueWatchingCardStyle.POSTER -> portraitCatalogCardHeight
+        ContinueWatchingCardStyle.WIDE -> continueWatchingCardWidth * WIDE_CARD_HEIGHT_RATIO
+        ContinueWatchingCardStyle.CARD -> continueWatchingCardWidth / 1.77f
+    }
+    return androidx.compose.ui.unit.DpSize(continueWatchingCardWidth, continueWatchingCardHeight)
 }

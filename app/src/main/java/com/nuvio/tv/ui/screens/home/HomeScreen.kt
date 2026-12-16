@@ -78,6 +78,7 @@ private const val HOME_STABLE_GATE_TIMEOUT_MS = 5_000L
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToDetail: (String, String, String) -> Unit,
+    onPlayRecommendation: ((com.nuvio.tv.launcher.RecommendationTarget) -> Unit)? = null,
     onEpisodeDetails: (String, String, EpisodeCoordinates?) -> Unit = { id, type, _ ->
         onNavigateToDetail(id, type, "")
     },
@@ -287,9 +288,24 @@ fun HomeScreen(
         }
     }
 
+    val deviceProfile by viewModel.profileManager.activeProfileId.collectAsStateWithLifecycle()
+    val deviceApps = com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable, onPlayRecommendation)
+    CompositionLocalProvider(com.nuvio.tv.launcher.LocalApps provides deviceApps) {
     Column(modifier = Modifier.fillMaxSize()) {
+        val topTileSize = when (uiState.homeLayout) {
+            HomeLayout.MODERN -> uiState.modernWatchingSize()
+            HomeLayout.GRID -> gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle)
+            HomeLayout.CLASSIC -> classicWatchingSize(posterCardStyle.width, posterCardStyle.height,
+                uiState.continueWatchingCardStyle, com.nuvio.tv.ui.components.LocalLandscapePosterMode.current)
+        }
+        com.nuvio.tv.launcher.AppRows(-2, base = topTileSize)
+        if (showStartupLoader || !hasAnyContent || (uiState.error != null && uiState.catalogRows.isEmpty())) {
+            deviceApps.rows.firstOrNull { it.second.key == "apps" && it.first != -2 }?.let {
+                com.nuvio.tv.launcher.TileRow(it.second, deviceApps, base = topTileSize)
+            }
+        }
         if (!showStartupLoader) LiveTvHomeRow(above = true)
-        CompositionLocalProvider(LocalLiveTvHintHere provides true) {
+        if (uiState.homeLayout != HomeLayout.MODERN) CompositionLocalProvider(LocalLiveTvHintHere provides true) {
             LiveTvHomeHint(modifier = Modifier.padding(start = 36.dp, top = 8.dp))
         }
         Box(
@@ -450,6 +466,11 @@ fun HomeScreen(
                 }
             }
 
+            if (uiState.homeLayout == HomeLayout.MODERN && !showHomeLoader) {
+                CompositionLocalProvider(LocalLiveTvHintHere provides true) {
+                    LiveTvHomeHint(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 22.dp))
+                }
+            }
             if (showHomeLoader) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -482,6 +503,7 @@ fun HomeScreen(
                 }
             }
         }
+    }
     }
 
     val selectedPoster = posterOptionsTarget

@@ -372,8 +372,10 @@ internal class CalendarLocalListings @Inject constructor(
             val fixtureGuide = CalendarFixtureBroadcasts(canonical.filterNot { it.id in mapped }, ::league, byId)
             val broadcasts = mutableMapOf<String, MutableMap<Long, MutableList<Pair<String, EpgProgram>>>>()
             val extra = mutableListOf<SportsEvent>()
+            val liveProgrammes = com.nuvio.tv.livetv.data.boundedCache<EpgProgram, Boolean>(1024)
             val liveAirings = usable.filter { it.source == EventSource.GUIDE }.mapNotNull { air ->
-                val hits = air.guideHits.filter { (key, programme) -> key in names && SportsEventListings.liveCompetition(programme) }
+                val hits = air.guideHits.filter { (key, programme) -> key in names &&
+                    liveProgrammes.getOrPut(programme) { SportsEventListings.liveCompetition(programme) } }
                 when { hits.isEmpty() -> null; hits.size == air.guideHits.size -> air; else -> air.copy(guideHits = hits) }
             }
             // A simulcast can carry a followed name or reminder on just one channel.

@@ -83,6 +83,7 @@ class SportsRepository @Inject constructor(
     private val matcher = SportsMatcher(guideDb, File(context.cacheDir, "sports-guide"), incremental = true)
     private val tvNowMatcher = SportsMatcher(guideDb, incremental = true)
     private var tvNowMatchIds = emptySet<String>()
+    private var lastTeamSearch: List<Any?>? = null
     @Volatile private var tvNowFixtureMatches = emptyMap<String, List<ChannelMatch>>()
     private val sportsCache = SportsDiskCache.directory(context.filesDir, context.cacheDir)
     private val dir get() = sportsCache.apply { mkdirs() }
@@ -1691,6 +1692,23 @@ class SportsRepository @Inject constructor(
                 if (!publishedFirst) Log.d(TAG, "First guide matches: ${early.size}/${fixtures.size} live fixtures in ${System.currentTimeMillis() - startedAt} ms")
                 publishedFirst = true
             }
+        }
+        // New fixtures need not wait for a whole-guide scan to see a confirmed channel.
+        // Keep the preview bounded and use the same time, visibility and confidence gates.
+        val teamSearch = listOf(SportsCurrentGuide.fixtureKeys(fixtures), liveRepo.guideGeneration.value, shift)
+        if (teamSearch != lastTeamSearch && fixtures.isNotEmpty() && backgroundAllowed.value &&
+            !PlayerSessionTracker.hasOpenTrailer) {
+            sportsCatching {
+                val resident = tvNowMatcher.visibleFixturePrograms(fixtures, liveRepo.programs.value, shift, now, checkpoint)
+                publishCandidates(resident.filter { it.first in channels }.take(512))
+                checkpoint()
+                if (!publishedFirst) {
+                    val quick = tvNowMatcher.currentTeams(fixtures, shift, now, checkpoint)
+                    checkpoint()
+                    publishCandidates(quick.filter { it.first in channels })
+                }
+                lastTeamSearch = teamSearch
+            }.onFailure { Log.w(TAG, "Early current fixture check failed", it) }
         }
         val snapshot = tvNowMatcher.tvNowSnapshot(activeLeagues(s, f), f.words, channels, shift, now, fixtures,
             onFixturePrograms = ::publishCandidates, settings = s, quality = user.channelQuality, checkCancelled = checkpoint)

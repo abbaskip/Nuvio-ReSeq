@@ -16,6 +16,16 @@ class EpgSearchIndexTest {
     private val context = RuntimeEnvironment.getApplication()
     private val db = EpgDatabase(context)
 
+    @Test fun teamPreviewRespectsExclusiveStopsAndDoesNotReplaceBroadDiscovery() {
+        db.replaceAll("preview", mapOf("a" to listOf(EpgProgram(100,200,"Boston"),
+            EpgProgram(200,300,"Boston v Toronto")), "b" to listOf(EpgProgram(100,300,"Cricket"))), emptyMap())
+        assertEquals("Boston v Toronto", db.currentTeamProgrammes(200, listOf("boston"))["a"]!!.single().title)
+        assertTrue(db.currentTeamProgrammes(300, listOf("boston")).isEmpty())
+        val found = mutableListOf<String>()
+        db.visitSportsPrograms(0,201,200,listOf("boston","cricket")) { _, p -> found += p.title }
+        assertEquals(setOf("Boston v Toronto","Cricket"), found.toSet())
+    }
+
     @Test fun wideGuideQueryPreservesOrderAndReportsEachMatchingRowOnlyOnce() {
         val words = (0..160).map { "competition" + it.toString().padStart(3, '0') }
         db.replaceAll("wide", mapOf("a" to listOf(

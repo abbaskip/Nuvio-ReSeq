@@ -486,6 +486,29 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     }
 
     /** Sports discovery uses the classifier's complete vocabulary, with bounded cursor retention. */
+    /** A short first pass for newly live teams. Full discovery still checks every alias,
+     * all terms and compatibility spellings, and replaces these provisional candidates. */
+    internal fun currentTeamProgrammes(now: Long, words: List<String>): Map<String, List<EpgProgram>> {
+        val terms = SportsSearchVocabulary.minimalCover(words).take(24)
+        if (terms.isEmpty()) return emptyMap()
+        val revision = contentRevision() ?: return emptyMap()
+        val query = terms.joinToString(" OR ") { "\"" + it.replace("\"", "\"\"") + "\"" }
+        val sql = "SELECT CASE WHEN p.shared=0 THEN p.ch ELSE a.ch END,p.start,p.stop,p.title,p.descr,p.cat " +
+            "FROM program_search JOIN programs p ON p.rowid=program_search.docid " +
+            "LEFT JOIN schedule_channels a INDEXED BY schedule_ref ON p.shared=1 AND a.ref=p.ch " +
+            "WHERE program_search MATCH ? AND p.start>=? AND p.start<=? AND p.stop>? " +
+            "AND (p.shared=0 OR a.ch IS NOT NULL) LIMIT 512"
+        val found = mutableMapOf<String, MutableList<EpgProgram>>()
+        val args = arrayOf(query, (now - 30 * 3_600_000L).toString(), now.toString(), now.toString())
+        readableDatabase.rawQuery(sql, args).use { c ->
+            while (c.moveToNext()) {
+                found.getOrPut(c.getString(0)) { mutableListOf() }.add(
+                    EpgProgram(c.getLong(1), c.getLong(2), c.getString(3), c.getString(4), c.getString(5)))
+            }
+        }
+        return if (contentRevision() == revision) found else emptyMap()
+    }
+
     private data class CurrentListings(
         val revision: String, val words: List<String>, val from: Long, val until: Long, val minStop: Long,
         val rows: List<Pair<String, EpgProgram>>
@@ -546,41 +569,32 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             val queries = groups.map { group ->
                 group.joinToString(" OR ") { "\"" + it.replace("\"","\"\"") + "\"" }
             }
-            var programme=0L;var alias=0L
+            // Keep the expensive search cursor narrow. Android re-executes a query
+            // when descriptions or thousands of aliases overflow a CursorWindow.
+            // A page of integer IDs fits even on TVs with small cursor windows.
             val ids = queries.joinToString(" UNION ") {
                 "SELECT p.rowid FROM program_search JOIN programs p ON p.rowid=program_search.docid " +
-                    "WHERE program_search MATCH ? AND program_search.docid>=? AND p.start>=? AND p.start<? AND p.stop>?"
+                    "WHERE program_search MATCH ? AND program_search.docid>? AND p.start>=? AND p.start<? AND p.stop>?"
+            } + " ORDER BY 1 LIMIT 16000"
+            fun checkRevision() {
+                if (contentRevision() != revision)
+                    throw kotlinx.coroutines.CancellationException("Guide changed during Sports discovery")
             }
-            // Seek both indexes so even a schedule with 50k aliases has bounded cursor pages.
-            val sql="SELECT p.rowid,COALESCE(a.rowid,0),CASE WHEN p.shared=0 THEN p.ch ELSE a.ch END,"+
-                "p.start,p.stop,p.title,p.descr,p.cat FROM programs p " +
-                "LEFT JOIN schedule_channels a INDEXED BY schedule_ref ON p.shared=1 AND a.ref=p.ch " +
-                "AND a.rowid>CASE WHEN p.rowid=? THEN ? ELSE 0 END " +
-                "WHERE p.rowid IN ($ids) AND (p.rowid>? OR p.shared=1) " +
-                "AND (p.shared=0 OR a.ch IS NOT NULL) ORDER BY p.rowid LIMIT 4000"
-            while(true) {
-                var count=0
-                val args = buildList {
-                    add(programme.toString())
-                    add(alias.toString())
-                    for (query in queries) {
-                        add(query)
-                        add(programme.toString())
-                        add(fromMs.toString())
-                        add(toMs.toString())
-                        add(minStopMs.toString())
-                    }
-                    add(programme.toString())
+            var last = 0L
+            while (true) {
+                val args = queries.flatMap { query ->
+                    listOf(query, last.toString(), fromMs.toString(), toMs.toString(), minStopMs.toString())
                 }
-                readableDatabase.rawQuery(sql,args.toTypedArray()).use { c ->
-                    while(c.moveToNext()) {
-                        programme=c.getLong(0);alias=c.getLong(1);count++
-                        visit(c.getString(2),EpgProgram(c.getLong(3),c.getLong(4),c.getString(5),
-                            if(c.isNull(6)) null else c.getString(6),if(c.isNull(7)) null else c.getString(7)))
-                    }
+                val page = ArrayList<Long>()
+                readableDatabase.rawQuery(ids, args.toTypedArray()).use { c ->
+                    while (c.moveToNext()) page += c.getLong(0)
                 }
-                if(contentRevision()!=revision) throw kotlinx.coroutines.CancellationException("Guide changed during Sports discovery")
-                if(count<4000) break
+                checkRevision()
+                for (batch in page.chunked(300)) {
+                    expandSportsChannels(batch, visit, ::checkRevision)
+                }
+                if (page.size < 16_000) break
+                last = page.last()
             }
         }
         read(phrases)
@@ -608,6 +622,42 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
         if(extra.isNotEmpty()) read(extra)
         if (key != null && remaining > 0 && contentRevision() == revision) compatibilityTerms[key] = collected
+    }
+
+    private fun expandSportsChannels(
+        ids: List<Long>, visit: (String, EpgProgram) -> Unit, checkRevision: () -> Unit
+    ) {
+        // Seek by both row IDs. A single physical listing can have 50k aliases.
+        val keys = ids.map(Long::toString)
+        val placeholders = keys.joinToString(",") { "?" }
+        val sql = "SELECT p.rowid,COALESCE(a.rowid,0),CASE WHEN p.shared=0 THEN p.ch ELSE a.ch END," +
+            "p.start,p.stop,p.title,p.descr,p.cat FROM programs p " +
+            "LEFT JOIN schedule_channels a INDEXED BY schedule_ref ON p.shared=1 AND a.ref=p.ch " +
+            "AND a.rowid>CASE WHEN p.rowid=? THEN ? ELSE 0 END " +
+            "WHERE p.rowid IN ($placeholders) AND p.rowid>=? AND (p.rowid>? OR p.shared=1) " +
+            "AND (p.shared=0 OR a.ch IS NOT NULL) ORDER BY p.rowid LIMIT 4000"
+        var programme = 0L
+        var alias = 0L
+        var listing: EpgProgram? = null
+        while (true) {
+            val at = programme.toString()
+            val args = listOf(at, alias.toString()) + keys + listOf(at, at)
+            var count = 0
+            readableDatabase.rawQuery(sql, args.toTypedArray()).use { c ->
+                while (c.moveToNext()) {
+                    val id = c.getLong(0)
+                    if (programme != id) {
+                        listing = EpgProgram(c.getLong(3), c.getLong(4), c.getString(5), c.getString(6), c.getString(7))
+                        programme = id
+                    }
+                    alias = c.getLong(1)
+                    visit(c.getString(2), checkNotNull(listing))
+                    count++
+                }
+            }
+            checkRevision()
+            if (count < 4000) return
+        }
     }
 
     fun findByWords(

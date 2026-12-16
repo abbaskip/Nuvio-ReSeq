@@ -144,13 +144,23 @@ class PrivateHomeTvTest {
                 NuvioTheme { PrivateWindow({}) { PrivateBrowser(session, {}, usenet) { _, _ -> error("Edit") } } }
             }
             fun find(label: String): SemanticsNodeInteraction {
-                compose.waitUntil(15_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
+                try {
+                    compose.waitUntil(15_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
+                } catch (e: ComposeTimeoutException) {
+                    throw AssertionError("Missing $label, queries $queries, roots " +
+                        compose.onAllNodes(isRoot()).printToString(), e)
+                }
                 return compose.onNodeWithText(label)
             }
-            find("Sample show").performClick()
+            fun select(target: SemanticsNodeInteraction) {
+                target.performSemanticsAction(SemanticsActions.RequestFocus)
+                target.assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
+                compose.waitForIdle()
+            }
+            select(find("Sample show"))
             val second = find("Second")
             assertTrue(queries.isEmpty())
-            second.performClick()
+            select(second)
             find("Lab · Sample.Show.S01E02.1080p").assertIsDisplayed()
             releaseStream.countDown()
             find("Play sample").assertIsDisplayed()

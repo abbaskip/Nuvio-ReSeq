@@ -4,7 +4,7 @@ import com.nuvio.tv.data.mapper.toDomain
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.data.remote.dto.MetaPreviewDto
 import com.nuvio.tv.data.remote.dto.StreamDto
-import com.nuvio.tv.data.remote.dto.VideoDto
+import com.nuvio.tv.data.remote.dto.MetaDto
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
 import java.io.Closeable
@@ -51,13 +51,13 @@ internal class PrivateAddonClient : Closeable {
         return api.getCatalog(url).content().metas.filterNotNull().filter { !it.id.isNullOrBlank() }
     }
 
-    suspend fun videos(addon: Addon, type: String, id: String): List<VideoDto> {
-        if (addon.resources.none { it.name == "meta" }) return emptyList()
-        return api.getMeta(endpoint(addon.baseUrl, "meta", type, id)).content().meta?.videos.orEmpty()
+    suspend fun details(addon: Addon, type: String, id: String): MetaDto? {
+        if (addon.resources.none { it.name == "meta" }) return null
+        return api.getMeta(endpoint(addon.baseUrl, "meta", type, id)).content().meta
     }
 
-    suspend fun streams(addon: Addon, type: String, id: String): List<PrivateStream> =
-        playableStreams(api.getStreams(endpoint(addon.baseUrl, "stream", type, id)).content().streams.orEmpty())
+    suspend fun streams(addon: Addon, type: String, id: String): List<StreamDto> =
+        api.getStreams(endpoint(addon.baseUrl, "stream", type, id)).content().streams.orEmpty()
 
     override fun close() {
         // Dialog disposal runs on Main. Even closing an idle TLS socket can write
@@ -69,7 +69,13 @@ internal class PrivateAddonClient : Closeable {
     }
 }
 
-internal class PrivateStream(val label: String, val url: String, val headers: Map<String, String>, val filename: String?)
+internal class PrivateStream(val label: String, val url: String, val headers: Map<String, String>)
+
+// File hints can still identify a scene when the stream itself needs an external player.
+internal fun privateFilename(streams: List<StreamDto>): String? = streams.firstNotNullOfOrNull { stream ->
+    (stream.behaviorHints?.filename ?: stream.clientResolve?.filename)
+        ?.substringAfterLast('/')?.substringAfterLast('\\')?.takeIf { it.isNotBlank() && '?' !in it }
+}
 
 internal fun playableStreams(streams: List<StreamDto>): List<PrivateStream> = streams.mapNotNull { stream ->
     val url = stream.url?.toHttpUrlOrNull() ?: return@mapNotNull null
@@ -79,8 +85,7 @@ internal fun playableStreams(streams: List<StreamDto>): List<PrivateStream> = st
         return@mapNotNull null
     val label = listOfNotNull(stream.name, stream.title ?: stream.description)
         .joinToString(" · ").lineSequence().first().take(120)
-    PrivateStream(label, url.toString(), headers, stream.behaviorHints?.filename
-        ?.substringAfterLast('/')?.substringAfterLast('\\')?.takeIf { it.isNotBlank() && '?' !in it })
+    PrivateStream(label, url.toString(), headers)
 }
 
 internal suspend fun <T> privateRequest(block: suspend () -> T): T? = try {

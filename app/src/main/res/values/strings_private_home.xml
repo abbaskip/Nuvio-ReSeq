@@ -40,4 +40,9 @@
     <string name="private_usenet_open">Opening Usenet stream…</string>
     <string name="private_seek_back">Back 10 seconds</string>
     <string name="private_seek_forward">Forward 10 seconds</string>
+    <string name="private_auto_on">Usenet · Auto</string>
+    <string name="private_auto_off">Usenet · Manual</string>
+    <string name="private_auto_info">Opening a title sends search terms from its details or filename to enabled Usenet indexers. Switch to Manual for this session to stop automatic searches.</string>
+    <string name="private_auto_loading">Searching Usenet…</string>
+    <string name="private_auto_results">Usenet</string>
 </resources>

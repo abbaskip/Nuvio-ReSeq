@@ -15,6 +15,7 @@ class ConnectProtocolTest {
     private val calls = mutableListOf<String>()
     private var nextEpisode: QueueMedia? = null
     private var approved = false
+    private var external: OtherMedia? = null
     private val receiver = ConnectDestination({ state }, { change -> change(state).also { state = it } }, { directory }, { now },
         object : RemotePlayer {
             override fun nextEpisode(instance: String) = nextEpisode
@@ -26,8 +27,12 @@ class ConnectProtocolTest {
             override fun seek(instance: String, positionMs: Long) = calls.add("seek=$positionMs")
         }, other = object : OtherControls {
             override fun allowed(peer: String) = approved && peer == "phone"
-            override fun status() = OtherApps(listOf(RemoteSource("example","Example")))
-            override fun action(id: String, token: String?, position: Long?) = calls.add(id)
+            override fun status() = OtherApps(listOf(RemoteSource("example","Example")), external)
+            override fun action(id: String, token: String?, position: Long?): Boolean {
+                if (id.startsWith("app:")) return calls.add(id)
+                if (token == null || token != external?.token) return false
+                return calls.add("$id:$position")
+            }
             override fun navigate(input: TvInput) = false
         })
     @Test fun crossAppControlRequiresIndependentGrantAndNegotiationAndHonoursRevocation() {
@@ -50,6 +55,36 @@ class ConnectProtocolTest {
         assertEquals(listOf("app:example"), calls)
         assertSame(before,state)
     }
+    @Test fun phoneTransportFramesAddressOnlyTheDisplayedExternalSession() {
+        val phone = attach("phone")
+        val original = state
+        approved = true
+        external = OtherMedia("token-a", "Player", "Fixture", RemotePlayback(true, 2_000, 120_000, true, true), true, false)
+        fun exchange(command: RemoteCommand): RemoteReply {
+            fun wire(text: String): String {
+                val bytes = ByteArrayOutputStream()
+                ConnectFrames.write(bytes, text)
+                return ConnectFrames.read(ByteArrayInputStream(bytes.toByteArray()))
+            }
+            val decoded = ConnectFrames.json.decodeFromString<RemoteCommand>(wire(ConnectFrames.json.encodeToString(command)))
+            val reply = receiver.command("phone", decoded)
+            return ConnectFrames.json.decodeFromString<RemoteReply>(wire(ConnectFrames.json.encodeToString(reply)))
+        }
+        exchange(cmd(phone,RemoteOperation.SNAPSHOT).copy(entry = REMOTE_CONTROLS))
+        val media = exchange(cmd(phone,RemoteOperation.SNAPSHOT).copy(entry = CROSS_APP)).snapshot!!.other!!.media!!
+        assertEquals(external, media)
+        fun control(action: String, position: Long? = null) = cmd(phone,RemoteOperation.NAVIGATE)
+            .copy(entry = action, before = media.token, positionMs = position)
+        val pause = control("pause")
+        repeat(2) { assertEquals("applied", exchange(pause).result) }
+        assertEquals("applied", exchange(control("seek",32_000)).result)
+        assertEquals("applied", exchange(control("play")).result)
+        external = media.copy(token = "token-b")
+        assertEquals("unavailable", exchange(control("next")).result)
+        assertEquals(listOf("pause:null","seek:32000","play:null"), calls)
+        assertSame(original, state)
+    }
+
     private fun attach(key: String) = requireNotNull(receiver.attach(key, CONNECT_MAJOR).session)
     private fun cmd(session: String, op: RemoteOperation) = RemoteCommand(session = session, epoch = receiver.epoch,
         id = UUID.randomUUID().toString(), operation = op, revision = state.queueRevision, stateRevision = state.revision, instance = state.current?.instance)

@@ -11,6 +11,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.profile.ProfileCipher
+import com.nuvio.tv.core.usenet.*
+import com.nuvio.tv.data.privatehome.PrivateUsenet
 import fi.iki.elonen.NanoHTTPD
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -100,6 +102,61 @@ class PrivateHomeTvTest {
             assertEquals(listOf("/manifest.json", "/catalog/movie/top.json", "/stream/movie/one.json", "/silence.wav"),
                 paths.distinct())
         } finally {
+            source.stop()
+        }
+    }
+
+    @Test fun onlySelectedEpisodeSearchesWhileAddonIsStillLoading() {
+        val queries = CopyOnWriteArrayList<String>()
+        val releaseStream = java.util.concurrent.CountDownLatch(1)
+        val source = object : NanoHTTPD("127.0.0.1", 0) {
+            override fun serve(session: IHTTPSession): Response {
+                val data = when (session.uri) {
+                    "/manifest.json" -> """{"id":"test","name":"Fixture","version":"1","resources":["meta","stream"],"catalogs":[{"id":"top","type":"series","name":"Test row"}]}"""
+                    "/catalog/series/top.json" -> """{"metas":[{"id":"one","type":"series","name":"Sample show"}]}"""
+                    "/meta/series/one.json" -> """{"meta":{"id":"one","type":"series","name":"Sample show","videos":[{"id":"a","title":"First"},{"id":"b","title":"Second","season":1,"episode":2}]}}"""
+                    "/stream/series/b.json" -> {
+                        releaseStream.await(25, java.util.concurrent.TimeUnit.SECONDS)
+                        """{"streams":[{"name":"Play sample","url":"http://127.0.0.1:$listeningPort/sample"}]}"""
+                    }
+                    "/api" -> if (session.parameters["t"]?.firstOrNull() == "caps") {
+                        """<caps><searching><search available="yes" supportedParams="q"/></searching></caps>"""
+                    } else {
+                        queries.add(session.parameters["q"]?.firstOrNull().orEmpty())
+                        """<rss><channel><item><title>Sample.Show.S01E02.1080p</title><enclosure type="application/x-nzb" url="http://127.0.0.1:$listeningPort/get?id=1" length="100"/></item></channel></rss>"""
+                    }
+                    else -> "{}"
+                }
+                return newFixedLengthResponse(data)
+            }
+        }
+        source.start()
+        try {
+            val base = "http://127.0.0.1:${source.listeningPort}"
+            val session = PrivateSession("1111", listOf(base))
+            val indexer = UsenetIndexer(name = "Lab", apiUrl = "$base/api", apiKey = "sample")
+            val config = UsenetSourceConfiguration(enabled = true, providers = listOf(UsenetProvider()), indexers = listOf(indexer))
+            val usenet = PrivateUsenet(config, UsenetConfiguration(), NewznabClient(object : NewznabStateStorage {
+                override fun load(): String? = null
+                override fun save(value: String) = Unit
+            }))
+            compose.setContent {
+                NuvioTheme { PrivateWindow({}) { PrivateBrowser(session, {}, usenet) { _, _ -> error("Edit") } } }
+            }
+            fun find(label: String): SemanticsNodeInteraction {
+                compose.waitUntil(15_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
+                return compose.onNodeWithText(label)
+            }
+            find("Sample show").performClick()
+            val second = find("Second")
+            assertTrue(queries.isEmpty())
+            second.performClick()
+            find("Lab · Sample.Show.S01E02.1080p").assertIsDisplayed()
+            releaseStream.countDown()
+            find("Play sample").assertIsDisplayed()
+            assertEquals(listOf("Sample show S01E02"), queries.toList())
+        } finally {
+            releaseStream.countDown()
             source.stop()
         }
     }

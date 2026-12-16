@@ -28,6 +28,9 @@ import coil3.compose.AsyncImage
 import coil3.network.ConnectivityChecker
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.nuvio.tv.R
+import com.nuvio.tv.core.usenet.UsenetRelease
+import com.nuvio.tv.data.remote.dto.MetaDto
+import kotlinx.coroutines.CompletableDeferred
 import com.nuvio.tv.data.local.PrivateChange
 import com.nuvio.tv.data.privatehome.*
 import com.nuvio.tv.data.remote.dto.MetaPreviewDto
@@ -83,6 +86,7 @@ internal fun PrivateBrowser(
     }
     val first = remember { FocusRequester() }
     var edit by remember { mutableStateOf<Edit?>(null) }
+    var automatic by remember { mutableStateOf(true) }
     var selection by remember { mutableStateOf<Selection?>(null) }
     val sources = session.urls.map { base -> key(base) { remember { Source(base) } } }
     for (source in sources) {
@@ -100,6 +104,9 @@ internal fun PrivateBrowser(
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.private_home), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+            if (usenet != null) Button(onClick = { automatic = !automatic }) {
+                Text(stringResource(if (automatic) R.string.private_auto_on else R.string.private_auto_off))
+            }
             Button(onClick = { edit = Edit(PrivateChange.ADD) }, modifier = Modifier.focusRequester(first)) {
                 Text(stringResource(R.string.private_add))
             }
@@ -107,6 +114,8 @@ internal fun PrivateBrowser(
         }
         Text(stringResource(R.string.private_session_info), style = MaterialTheme.typography.bodySmall,
             color = NuvioTheme.colors.TextSecondary)
+        if (automatic && usenet != null) Text(stringResource(R.string.private_auto_info),
+            style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
         if (sources.isEmpty()) Text(stringResource(R.string.private_empty))
         key(session.urls) {
             LazyColumn(
@@ -150,7 +159,7 @@ internal fun PrivateBrowser(
             edit = null
         }
     }
-    selection?.let { PrivateChoices(client, it, usenet) { selection = null } }
+    selection?.let { PrivateChoices(client, it, usenet, automatic) { selection = null } }
 }
 
 @Composable
@@ -249,66 +258,129 @@ private fun PrivateEdit(client: PrivateAddonClient, pending: Edit, close: () -> 
 }
 
 @Composable
-private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, usenet: PrivateUsenet?, close: () -> Unit) {
-    var searching by remember { mutableStateOf(false) }
-    var videos by remember { mutableStateOf(emptyList<VideoDto>()) }
+private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, usenet: PrivateUsenet?,
+    automatic: Boolean, close: () -> Unit) {
+    var meta by remember { mutableStateOf<MetaDto?>(null) }
+    var loaded by remember { mutableStateOf(false) }
     var episode by remember { mutableStateOf<VideoDto?>(null) }
-    var streams by remember { mutableStateOf(emptyList<PrivateStream>()) }
-    var playing by remember { mutableStateOf<PrivateStream?>(null) }
-    var loading by remember { mutableStateOf(true) }
-    val first = remember { FocusRequester() }
-    val showEpisodes = videos.size > 1 && episode == null
+    val videos = meta?.videos.orEmpty()
     fun back() {
         if (episode != null) episode = null else close()
     }
     PrivateWindow(::back) {
-        LaunchedEffect(episode) {
-            loading = true
-            val id = requireNotNull(selected.item.id)
-            if (episode == null && videos.isEmpty()) {
-                videos = privateRequest { client.videos(selected.addon, selected.type, id) }.orEmpty()
-            }
-            val video = episode ?: videos.singleOrNull()
-            if (video != null || videos.isEmpty()) {
-                streams = playableStreams(video?.streams.orEmpty()).ifEmpty {
-                    privateRequest { client.streams(selected.addon, selected.type, video?.id ?: id) }.orEmpty()
-                }
-            }
-            loading = false
-            first.requestFocusAfterFrames()
+        LaunchedEffect(selected) {
+            meta = privateRequest { client.details(selected.addon, selected.type, requireNotNull(selected.item.id)) }
+            loaded = true
         }
-        Column(Modifier.width(600.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.width(if (automatic && usenet != null) 780.dp else 600.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(selected.item.name.orEmpty(), style = MaterialTheme.typography.headlineSmall, maxLines = 2)
-            val noStreams = !showEpisodes && streams.isEmpty()
-            if (loading) Text(stringResource(R.string.private_loading))
-            else if (noStreams) Text(stringResource(R.string.private_no_streams))
-            else LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (showEpisodes) itemsIndexed(videos) { i, video ->
-                    Button(onClick = { episode = video }, modifier = Modifier.fillMaxWidth()
-                        .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
-                        Text(video.title ?: video.name ?: stringResource(R.string.private_episode, i + 1), maxLines = 2)
+            when {
+                !loaded -> Text(stringResource(R.string.private_loading))
+                videos.size > 1 && episode == null -> {
+                    val first = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
+                    LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        itemsIndexed(videos) { i, video ->
+                            Button(onClick = { episode = video }, modifier = Modifier.fillMaxWidth()
+                                .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
+                                Text(video.title ?: video.name ?: stringResource(R.string.private_episode, i + 1), maxLines = 2)
+                            }
+                        }
                     }
-                } else itemsIndexed(streams) { i, stream ->
+                }
+                else -> PrivateResults(client, selected, meta, episode ?: videos.singleOrNull(), usenet, automatic)
+            }
+            Button(onClick = ::back) { Text(stringResource(R.string.action_back)) }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Selection, meta: MetaDto?,
+    video: VideoDto?, usenet: PrivateUsenet?, automatic: Boolean) {
+    var streams by remember { mutableStateOf<List<PrivateStream>?>(null) }
+    var releases by remember { mutableStateOf<List<UsenetRelease>?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var searching by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf<PrivateStream?>(null) }
+    var opening by remember { mutableStateOf<UsenetRelease?>(null) }
+    var openFailed by remember { mutableStateOf(false) }
+    var hint by remember { mutableStateOf<String?>(null) }
+    val filename = remember { CompletableDeferred<String?>() }
+    val first = remember { FocusRequester() }
+    val auto = automatic && usenet != null
+    LaunchedEffect(Unit) {
+        val id = video?.id ?: requireNotNull(selected.item.id)
+        val embedded = video?.streams.orEmpty()
+        hint = privateFilename(embedded)
+        streams = playableStreams(embedded).ifEmpty {
+            val remote = privateRequest { client.streams(selected.addon, selected.type, id) }.orEmpty()
+            hint = privateFilename(remote) ?: hint
+            playableStreams(remote)
+        }
+        filename.complete(hint)
+    }
+    LaunchedEffect(usenet, auto) {
+        if (auto) {
+            val results = privateRequest { usenet.automatic(selected.item, meta, video) { filename.await() } }
+            failed = results == null
+            releases = results.orEmpty()
+        }
+    }
+    val hasStreams = !streams.isNullOrEmpty()
+    val hasFiles = !releases.isNullOrEmpty()
+    val ready = hasStreams || hasFiles || (streams != null && (!auto || releases != null))
+    LaunchedEffect(ready) {
+        if (ready && (hasStreams || hasFiles || usenet != null)) first.requestFocusAfterFrames()
+    }
+    Row(Modifier.fillMaxWidth().weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f)) {
+            if (auto) Text(selected.addon.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            if (!hasStreams) Text(stringResource(if (streams == null) R.string.private_loading else R.string.private_no_streams))
+            else LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                itemsIndexed(streams.orEmpty()) { i, stream ->
                     Button(onClick = { playing = stream }, modifier = Modifier.fillMaxWidth()
                         .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
                         Text(stream.label.ifBlank { stringResource(R.string.private_stream, i + 1) }, maxLines = 2)
                     }
                 }
             }
-            if (usenet != null && !showEpisodes && !loading) {
-                Button(onClick = { searching = true }, modifier = if (noStreams) Modifier.focusRequester(first) else Modifier) {
-                    Text(stringResource(R.string.private_usenet_search))
+        }
+        if (auto) Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.private_auto_results), style = MaterialTheme.typography.titleMedium)
+            if (!hasFiles) Text(stringResource(when {
+                releases == null -> R.string.private_auto_loading
+                failed -> R.string.private_usenet_failed
+                else -> R.string.private_usenet_empty
+            }))
+            else LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                itemsIndexed(releases.orEmpty()) { i, result ->
+                    Button(onClick = { openFailed = false; opening = result }, modifier = Modifier.fillMaxWidth()
+                        .then(if (i == 0 && !hasStreams) Modifier.focusRequester(first) else Modifier)) {
+                        Text(result.indexerName + " · " + result.title, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
-            Button(onClick = ::back, modifier = if (!loading && noStreams && usenet == null) Modifier.focusRequester(first) else Modifier) {
-                Text(stringResource(R.string.action_back))
-            }
-        }
-        playing?.let { IsolatedPlayer(client.http, it.url, it.headers, secure = true) { playing = null } }
-        if (searching && usenet != null) {
-            PrivateUsenetDialog(client, usenet, selected.item.name, episode ?: videos.singleOrNull(),
-                streams.firstNotNullOfOrNull { it.filename }) { searching = false }
         }
     }
+    if (usenet != null) {
+        Button(onClick = { searching = true }, modifier = if (!hasStreams && !hasFiles) Modifier.focusRequester(first) else Modifier) {
+            Text(stringResource(R.string.private_usenet_search))
+        }
+        if (openFailed) Text(stringResource(R.string.private_play_error))
+        opening?.let { release ->
+            PrivateWindow({ opening = null }) {
+                Text(stringResource(R.string.private_usenet_open))
+                PrivateReleasePlayer(client, usenet, release, video) {
+                    openFailed = it
+                    opening = null
+                }
+            }
+        }
+        if (searching) PrivateUsenetDialog(client, usenet, selected.item.name, video,
+            hint) { searching = false }
+    }
+    playing?.let { IsolatedPlayer(client.http, it.url, it.headers, secure = true) { playing = null } }
 }

@@ -74,6 +74,28 @@ class NewznabClientTest {
         }
     }
 
+    @Test fun automaticSceneSearchRetriesOnlyAfterRejectingWrongDate() = runBlocking {
+        MockWebServer().use { server ->
+            val storage = MemoryStorage()
+            val config = UsenetSourceConfiguration(enabled = true, providers = listOf(UsenetProvider()),
+                indexers = listOf(server.indexer()))
+            val usenet = com.nuvio.tv.data.privatehome.PrivateUsenet(config, UsenetConfiguration(), NewznabClient(storage))
+            val asked = server.answer { url ->
+                MockResponse().setBody(when {
+                    url.queryParameter("t") == "caps" -> altHubCaps
+                    url.queryParameter("q") == "BlueSky 24.02.29" -> server.page("BlueSky.24.02.28.Long.Road.2160p", 1)
+                    else -> server.page("BlueSky.20240229.Zoe.Fox.1080p", 2)
+                })
+            }
+            val item = com.nuvio.tv.data.remote.dto.MetaPreviewDto(id = "opaque", name = "Long Road",
+                studio = "Blue Sky", released = "2024-02-29")
+            val result = usenet.automatic(item, null, null) { "BlueSky.24.02.29.Zoe.Fox.1080p.mp4" }
+            assertEquals("BlueSky.20240229.Zoe.Fox.1080p", result.single().title)
+            assertEquals(listOf("BlueSky 24.02.29", "BlueSky Zoe Fox"), asked.mapNotNull { it.queryParameter("q") })
+            assertFalse(storage.value.orEmpty().contains("BlueSky"))
+        }
+    }
+
     @Test fun `forced query sends only the episode title request even with full TV ID support`() = runBlocking {
         MockWebServer().use { server ->
             val asked = server.answer { url ->

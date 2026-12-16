@@ -42,7 +42,6 @@ internal fun PrivateUsenetDialog(
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<UsenetRelease?>(null) }
-    var playing by remember { mutableStateOf<String?>(null) }
     val search = remember { FocusRequester() }
     val first = remember { FocusRequester() }
     val input = remember { FocusRequester() }
@@ -114,22 +113,31 @@ internal fun PrivateUsenetDialog(
             }
         }
         selected?.let { release ->
-            LaunchedEffect(release) {
-                val url = privateRequest { usenet.open(release, video) }
-                if (url == null) {
-                    message = R.string.private_play_error
-                    selected = null
-                    return@LaunchedEffect
-                }
-                try {
-                    playing = url
-                    awaitCancellation()
-                } finally {
-                    playing = null
-                    UsenetPlayback.release(url)
-                }
+            PrivateReleasePlayer(client, usenet, release, video) { failed ->
+                if (failed) message = R.string.private_play_error
+                selected = null
             }
-            playing?.let { IsolatedPlayer(client.http, it, secure = true) { selected = null } }
         }
     }
+}
+
+@Composable
+internal fun PrivateReleasePlayer(client: PrivateAddonClient, usenet: PrivateUsenet,
+    release: UsenetRelease, video: VideoDto?, done: (Boolean) -> Unit) {
+    var playing by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(release) {
+        val url = privateRequest { usenet.open(release, video) }
+        if (url == null) {
+            done(true)
+            return@LaunchedEffect
+        }
+        try {
+            playing = url
+            awaitCancellation()
+        } finally {
+            playing = null
+            UsenetPlayback.release(url)
+        }
+    }
+    playing?.let { IsolatedPlayer(client.http, it, secure = true) { done(false) } }
 }

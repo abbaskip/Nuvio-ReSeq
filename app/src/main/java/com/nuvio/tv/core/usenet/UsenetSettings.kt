@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.usenet
 
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import android.content.Context
 import com.nuvio.tv.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -91,6 +92,11 @@ class UsenetSettings @Inject constructor(@ApplicationContext private val context
     }
 
     companion object {
+        internal fun resolveProfile(stored: String?, lowRam: Boolean): String =
+            stored?.takeIf { it in listOf("low-memory", "balanced", "throughput") }
+                ?: if (lowRam) "low-memory" else "balanced"
+
+        @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
         fun read(context: Context): UsenetConfiguration {
             val prefs = context.getSharedPreferences("usenet_performance", Context.MODE_PRIVATE)
             val maxMissingArticles = prefs.getInt("maxMissingArticles", 5).coerceIn(1, 50)
@@ -98,7 +104,7 @@ class UsenetSettings @Inject constructor(@ApplicationContext private val context
             // An explicitly saved blank must stay automatic, without reviving the old override.
             val legacyAgent = prefs.getString("userAgent", null)?.takeIf(::isValidUserAgent).orEmpty()
             return UsenetConfiguration(
-                profile = prefs.getString("profile", "balanced")?.takeIf { it in listOf("low-memory", "balanced", "throughput") } ?: "balanced",
+                profile = resolveProfile(prefs.getString("profile", null), MemoryBudget.isLowRamTier),
                 readAhead = prefs.getInt("readAhead", 0).coerceIn(0, 512),
                 maxConnections = prefs.getInt("maxConnections", 0).coerceIn(0, 4096),
                 prewarmOnLaunch = prefs.getBoolean("prewarmOnLaunch", false),

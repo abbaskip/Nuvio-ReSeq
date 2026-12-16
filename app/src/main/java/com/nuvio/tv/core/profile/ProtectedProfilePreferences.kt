@@ -14,21 +14,17 @@ import javax.crypto.spec.GCMParameterSpec
 class ProtectedProfilePreferences(
     context: Context,
     name: String,
-    private val keyAlias: String
+    keyAlias: String
 ) {
     private val preferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+    private val protection = ProfileCipher(keyAlias)
     private val lock = Any()
 
     fun read(profileId: Int): String? = synchronized(lock) {
         val key = "profile.$profileId"
         val value = preferences.getString(key, null) ?: return@synchronized null
         try {
-            val parts = value.split('.', limit = 2)
-            require(parts.size == 2)
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, decode(parts[0])))
-            cipher.updateAAD("$keyAlias:$key".toByteArray(Charsets.UTF_8))
-            cipher.doFinal(decode(parts[1])).toString(Charsets.UTF_8)
+            protection.decrypt(profileId, value)
         } catch (_: Exception) {
             if (!preferences.edit().remove(key).commit()) throw IOException("Unable to clear protected credentials")
             null
@@ -41,17 +37,33 @@ class ProtectedProfilePreferences(
         if (value == null) {
             editor.remove(key)
         } else {
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.ENCRYPT_MODE, secretKey())
-            cipher.updateAAD("$keyAlias:$key".toByteArray(Charsets.UTF_8))
-            val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
-            editor.putString(key, "${encode(cipher.iv)}.${encode(encrypted)}")
+            editor.putString(key, protection.encrypt(profileId, value))
         }
         if (!editor.commit()) throw IOException("Unable to save protected credentials")
     }
 
     fun clear() = synchronized(lock) {
         if (!preferences.edit().clear().commit()) throw IOException("Unable to clear protected credentials")
+    }
+}
+
+/** Allows a protected value to participate in a single atomic profile DataStore edit. */
+internal class ProfileCipher(private val keyAlias: String) {
+    fun encrypt(profileId: Int, value: String): String {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey())
+        cipher.updateAAD("$keyAlias:profile.$profileId".toByteArray(Charsets.UTF_8))
+        val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        return "${encode(cipher.iv)}.${encode(encrypted)}"
+    }
+
+    fun decrypt(profileId: Int, value: String): String {
+        val parts = value.split('.', limit = 2)
+        require(parts.size == 2)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, decode(parts[0])))
+        cipher.updateAAD("$keyAlias:profile.$profileId".toByteArray(Charsets.UTF_8))
+        return cipher.doFinal(decode(parts[1])).toString(Charsets.UTF_8)
     }
 
     private fun secretKey(): SecretKey {

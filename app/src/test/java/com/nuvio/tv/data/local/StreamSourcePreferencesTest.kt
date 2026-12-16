@@ -29,6 +29,83 @@ class StreamSourcePreferencesTest {
     private val factory = mockk<ProfileDataStoreFactory> { every { get(any(), any()) } answers { stores.getOrPut(firstArg<Int>() to secondArg<String>(), ::MemoryStore) } }
     private fun store() = AddonPreferences(factory, manager)
 
+    // Substitute an opaque token for the Android KeyStore in local JVM tests.
+    private val cipher = mockk<com.nuvio.tv.core.profile.ProfileCipher> {
+        val values = mutableMapOf<Pair<Int, String>, String>()
+        every { encrypt(any(), any()) } answers {
+            val token = "protected-${values.size}"
+            values[firstArg<Int>() to token] = secondArg()
+            token
+        }
+        every { decrypt(any(), any()) } answers { values.getValue(firstArg<Int>() to secondArg<String>()) }
+    }
+
+    @Test fun `private move excludes all public lists and survives stale sync and recreation`() = runTest {
+        val regular = "https://regular.example.test"
+        val hidden = "https://other.example.test/Config?key=secret"
+        val manifest = hidden.replace("?", "/manifest.json?")
+        val prefs = store()
+        prefs.setAddonOrder(listOf(regular, hidden))
+        prefs.setUserSetNames(mapOf(hidden to "hidden label"))
+        prefs.setStreamSourceOrder(listOf(regular, hidden))
+        val stale = prefs.exportStreamSourceSelections(1)
+        val home = PrivateHomeStore(prefs, cipher)
+        assertEquals(listOf(hidden), home.access(1, "1234", true, PrivateChange.ADD, manifest))
+        assertFalse(prefs.addAddon(manifest))
+        prefs.setAddonOrder(listOf(manifest, regular))
+        prefs.setUserSetNames(mapOf(hidden to "hidden label"))
+        prefs.setAddonEnabledStates(mapOf(hidden to true))
+        prefs.importStreamSourceSelections(1, stale)
+        assertEquals(listOf(regular), store().installedAddonUrls.first())
+        assertTrue(store().addonEnabledStates.first().isEmpty())
+        assertTrue(store().userSetNames.first().isEmpty())
+        assertEquals(listOf(com.nuvio.tv.core.streams.streamSourceKey(regular)), store().mixedStreamSources.first().first)
+        val raw = stores.values.single().data.value.asMap().values.toString()
+        assertFalse(raw.contains("secret"))
+        assertFalse(raw.contains("hidden label"))
+        assertEquals(listOf(hidden), PrivateHomeStore(store(), cipher).access(1, "1234"))
+        assertTrue(home.access(1, "1234", change = PrivateChange.RESTORE, url = hidden).isEmpty())
+        assertEquals(listOf(regular, hidden), store().installedAddonUrls.first())
+    }
+
+    @Test fun `wrong PIN setup bypass and sharing profiles cannot read or republish private sources`() = runTest {
+        val prefs = store()
+        val home = PrivateHomeStore(prefs, cipher)
+        val url = "https://hidden.example.test"
+        home.access(1, "4521", true, PrivateChange.ADD, url)
+        assertTrue(runCatching { home.access(1, "1111", setup = true) }.isFailure)
+        repeat(5) {
+            val result = runCatching { home.access(1, "9999", change = PrivateChange.RESTORE, url = url) }
+            assertTrue(result.exceptionOrNull() is WrongPrivatePin)
+        }
+        assertTrue(runCatching { home.access(1, "4521") }.exceptionOrNull() is PrivatePinLocked)
+        active.value = 2
+        assertFalse(home.configured(2))
+        profiles.value = profiles.value.map { if (it.id == 2) it.copy(usesPrimaryAddons = true) else it }
+        assertTrue(runCatching { home.access(1, "4521") }.isFailure)
+        assertTrue(runCatching { home.configured(2) }.isFailure)
+        assertFalse(url in prefs.installedAddonUrls.first())
+    }
+
+    @Test fun `failed encryption rolls back and private removal cannot republish the URL`() = runTest {
+        val prefs = store()
+        val home = PrivateHomeStore(prefs, cipher)
+        val url = "https://example.test/source"
+        prefs.addAddon(url)
+        val broken = mockk<com.nuvio.tv.core.profile.ProfileCipher> {
+            every { encrypt(any(), any()) } throws java.io.IOException()
+        }
+        assertTrue(runCatching {
+            PrivateHomeStore(prefs, broken).access(1, "3210", true, PrivateChange.ADD, url)
+        }.isFailure)
+        assertTrue(url in prefs.installedAddonUrls.first())
+        assertFalse(home.configured(1))
+        home.access(1, "3210", true, PrivateChange.ADD, url)
+        assertTrue(home.access(1, "3210", change = PrivateChange.REMOVE, url = url).isEmpty())
+        prefs.setAddonOrder(listOf(url))
+        assertFalse(url in prefs.installedAddonUrls.first())
+    }
+
     @Test fun `source backup contains opaque addon identities rather than configured URLs`() = runTest {
         val prefs = store()
         prefs.setStreamSourceOrder(listOf("https://addons.example.test/config?key=synthetic-private-setting", "iptv-playlist:p1"))

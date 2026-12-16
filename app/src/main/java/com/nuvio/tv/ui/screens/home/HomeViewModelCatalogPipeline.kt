@@ -135,6 +135,26 @@ internal fun HomeViewModel.observeInstalledAddonsPipeline() {
         }
             .distinctUntilChanged()
             .collectLatest { addons ->
+                // Never carry a removed source (including a move to Private Home) through
+                // the usual stale-while-reloading path, even if all remaining loads fail.
+                if (addonsCache.any { old -> addons.none { it.baseUrl == old.baseUrl } }) {
+                    catalogLoadGeneration++
+                    cancelInFlightCatalogLoads()
+                    catalogUpdateJob?.cancel()
+                    heroEnrichmentJob?.cancel()
+                    clearCatalogData()
+                    _fullCatalogRows.value = emptyList()
+                    _modernHomePresentation.value = ModernHomePresentationState()
+                    _enrichedPreviews.value = emptyMap()
+                    _lastEnrichedPreview.value = null
+                    _uiState.update {
+                        it.copy(
+                            catalogRows = emptyList(), heroItems = emptyList(), gridItems = emptyList(),
+                            homeRows = emptyList(), selectedItemId = null,
+                            modernHomePresentation = ModernHomePresentationState()
+                        )
+                    }
+                }
                 addonsCache = addons
                 loadAllCatalogsPipeline(addons)
             }

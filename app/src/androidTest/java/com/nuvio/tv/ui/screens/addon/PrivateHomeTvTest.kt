@@ -1,0 +1,135 @@
+package com.nuvio.tv.ui.screens.addon
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.nuvio.tv.core.player.PlayerSessionTracker
+import com.nuvio.tv.core.profile.ProfileCipher
+import fi.iki.elonen.NanoHTTPD
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.concurrent.CopyOnWriteArrayList
+import com.nuvio.tv.ui.theme.NuvioTheme
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PrivateHomeTvTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun protectedValueCannotBeOpenedAsAnotherProfile() {
+        val cipher = ProfileCipher("com.nuvio.tv.privatehome.instrumentation")
+        val encrypted = cipher.encrypt(1, "sample-source")
+        assertFalse(encrypted.contains("sample-source"))
+        assertEquals("sample-source", cipher.decrypt(1, encrypted))
+        assertTrue(runCatching { cipher.decrypt(2, encrypted) }.isFailure)
+    }
+
+    @Test fun localCataloguePlaysInAnIsolatedSessionAndClosesWithoutEvents() {
+        val paths = CopyOnWriteArrayList<String>()
+        val source = object : NanoHTTPD("127.0.0.1", 0) {
+            override fun serve(session: IHTTPSession): Response {
+                paths.add(session.uri)
+                val json = when (session.uri) {
+                    "/manifest.json" -> """{"id":"test","name":"Fixture","version":"1","resources":["stream","player"],"catalogs":[{"id":"top","type":"movie","name":"Test row"}]}"""
+                    "/catalog/movie/top.json" -> """{"metas":[{"id":"one","type":"movie","name":"Sample clip"}]}"""
+                    "/stream/movie/one.json" -> """{"streams":[{"name":"Play sample","url":"http://127.0.0.1:$listeningPort/silence.wav"}]}"""
+                    "/silence.wav" -> {
+                        val wav = ByteBuffer.allocate(16044).order(ByteOrder.LITTLE_ENDIAN)
+                            .put("RIFF".toByteArray()).putInt(16036).put("WAVEfmt ".toByteArray())
+                            .putInt(16).putShort(1).putShort(1).putInt(8000).putInt(16000)
+                            .putShort(2).putShort(16).put("data".toByteArray()).putInt(16000).array()
+                        return newFixedLengthResponse(Response.Status.OK, "audio/wav", wav.inputStream(), wav.size.toLong())
+                    }
+                    else -> "{}"
+                }
+                return newFixedLengthResponse(Response.Status.OK, "application/json", json)
+            }
+        }
+        source.start()
+        try {
+            val visible = mutableStateOf(true)
+            val session = PrivateSession("1111", listOf("http://127.0.0.1:${source.listeningPort}"))
+            compose.setContent {
+                NuvioTheme {
+                    if (visible.value) PrivateWindow({ visible.value = false }) {
+                        PrivateBrowser(session, { visible.value = false }) { _, _ -> error("Unexpected edit") }
+                    }
+                }
+            }
+            fun choose(label: String) {
+                compose.waitUntil(30_000) {
+                    compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()
+                }
+                val target = compose.onNodeWithText(label)
+                target.performSemanticsAction(SemanticsActions.RequestFocus)
+                target.assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
+                compose.waitForIdle()
+            }
+            choose("Sample clip")
+            choose("Play sample")
+            compose.waitUntil(15_000) { "/silence.wav" in paths }
+            assertTrue(PlayerSessionTracker.hasOpenSession)
+            compose.runOnIdle { visible.value = false }
+            compose.waitForIdle()
+            assertFalse(PlayerSessionTracker.hasOpenSession)
+            assertEquals(listOf("/manifest.json", "/catalog/movie/top.json", "/stream/movie/one.json", "/silence.wav"),
+                paths.distinct())
+        } finally {
+            source.stop()
+        }
+    }
+
+    @Test fun remoteMustConfirmNewPinBeforeOpeningAndCanLockAgain() {
+        var authentications = 0
+        compose.setContent {
+            NuvioTheme {
+                var session by remember { mutableStateOf<PrivateSession?>(null) }
+                val close = { session = null }
+                PrivateWindow(close) {
+                    val current = session
+                    if (current == null) {
+                        PrivateGate(
+                            moving = null,
+                            configured = { authentications != 0 },
+                            authenticate = { pin, create ->
+                                assertEquals("1111", pin)
+                                assertTrue(create)
+                                authentications++
+                                emptyList()
+                            },
+                            close = close,
+                            open = { session = it }
+                        )
+                    } else {
+                        PrivateBrowser(current, close) { _, _ -> error("Unexpected edit") }
+                    }
+                }
+            }
+        }
+        fun press(key: Key) {
+            compose.onNode(isFocused()).performKeyInput { pressKey(key) }
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText("1").assertIsFocused()
+        repeat(4) { press(Key.DirectionCenter) }
+        compose.onNodeWithText("Enter the same PIN again").assertIsDisplayed()
+        assertEquals(0, authentications)
+        repeat(4) { press(Key.DirectionCenter) }
+        compose.onNodeWithText("Add privately").assertIsFocused()
+        press(Key.DirectionRight)
+        compose.onNodeWithText("Lock and exit").assertIsFocused()
+        press(Key.DirectionCenter)
+        compose.onNodeWithText("Enter your Private Home PIN").assertIsDisplayed()
+        compose.onNodeWithText("Add privately").assertDoesNotExist()
+        assertEquals(1, authentications)
+    }
+}

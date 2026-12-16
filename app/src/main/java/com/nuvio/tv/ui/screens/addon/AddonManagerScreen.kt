@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.graphics.SolidColor
@@ -203,6 +204,9 @@ fun AddonManagerScreen(
     onNavigateToCollections: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var privateHomeOpen by remember { mutableStateOf(false) }
+    var moveToPrivate by remember { mutableStateOf<Addon?>(null) }
+    val privateHomeFocus = remember { FocusRequester() }
     val trackingGrants by viewModel.trackingGrants.collectAsState(initial = emptySet())
     val addonToggleFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     val addonRemoveFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
@@ -690,12 +694,24 @@ fun AddonManagerScreen(
                     )
             }
 
+            if (!viewModel.isReadOnly) {
+                AddonActionCard(
+                    title = stringResource(R.string.private_home),
+                    subtitle = stringResource(R.string.private_home_hint),
+                    icon = Icons.Default.Lock,
+                    modifier = Modifier.focusRequester(privateHomeFocus),
+                    onClick = { privateHomeOpen = true }
+                )
+            }
+
                     val firstAddonToggleRequester = if (!viewModel.isReadOnly) {
                         uiState.installedAddons.firstOrNull()?.baseUrl?.let(::toggleFocusRequesterFor)
                     } else {
                         null
                     }
-                    RefreshAddonsEntryCard(
+                    AddonActionCard(
+                        title = stringResource(R.string.addon_refresh_action),
+                        icon = Icons.Default.Refresh,
                         subtitle = refreshAddonsSubtitle,
                         onClick = {
                             viewModel.requestAddonSyncNow()
@@ -751,6 +767,10 @@ fun AddonManagerScreen(
                     pendingDeleteFocusRestore = null
                     addonUrlPendingDeletion = addon.baseUrl
                 },
+                onMakePrivate = {
+                    moveToPrivate = addon
+                    privateHomeOpen = true
+                },
                 onEnabledChange = { enabled -> viewModel.setAddonEnabled(addon.baseUrl, enabled) },
                 trackingAllowed = addon.hasTrackingConsent(trackingGrants),
                 onTrackingChange = { allowed -> viewModel.setTrackingAllowed(addon, allowed) },
@@ -769,6 +789,18 @@ fun AddonManagerScreen(
             forceBackward = addonOrderMovingIndex > 0,
             forceForward = addonOrderMovingIndex in 0 until uiState.installedAddons.lastIndex
         )
+
+        if (privateHomeOpen) {
+            PrivateHomeDialog(
+                moving = moveToPrivate,
+                onMoved = { viewModel.onInstallUrlChange("") },
+                onClose = {
+                    privateHomeOpen = false
+                    moveToPrivate = null
+                    runCatching { privateHomeFocus.requestFocus() }
+                }
+            )
+        }
 
         if (uiState.isQrModeActive || uiState.pendingChange != null) {
             if (uiState.isQrModeActive) {
@@ -1103,7 +1135,9 @@ private fun CollectionsEntryCard(
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun RefreshAddonsEntryCard(
+private fun AddonActionCard(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     subtitle: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -1138,7 +1172,7 @@ private fun RefreshAddonsEntryCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Default.Refresh,
+                    imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(28.dp),
                     tint = if (isFocused) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary
@@ -1146,7 +1180,7 @@ private fun RefreshAddonsEntryCard(
                 Spacer(modifier = Modifier.width(NuvioTheme.spacing.lg))
                 Column {
                     Text(
-                        text = stringResource(R.string.addon_refresh_action),
+                        text = title,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, textDirection = TextDirection.Content),
                         color = NuvioTheme.colors.TextPrimary,
                     )
@@ -1158,7 +1192,7 @@ private fun RefreshAddonsEntryCard(
                 }
             }
             Icon(
-                imageVector = Icons.Default.Refresh,
+                imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = NuvioTheme.colors.TextSecondary
@@ -1571,6 +1605,7 @@ private fun AddonCard(
     onStartMove: () -> Unit,
     onConfirmMove: () -> Unit,
     onRemove: () -> Unit,
+    onMakePrivate: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     trackingAllowed: Boolean,
     onTrackingChange: (Boolean) -> Unit,
@@ -1638,6 +1673,7 @@ private fun AddonCard(
                 onStartMove = onStartMove,
                 onConfirmMove = onConfirmMove,
                 onRemove = onRemove,
+                onMakePrivate = onMakePrivate,
                 onEnabledChange = onEnabledChange,
                 trackingAllowed = trackingAllowed,
                 onTrackingChange = onTrackingChange,
@@ -1660,6 +1696,7 @@ private fun AddonCardContent(
     onStartMove: () -> Unit = {},
     onConfirmMove: () -> Unit = {},
     onRemove: () -> Unit = {},
+    onMakePrivate: () -> Unit = {},
     onEnabledChange: (Boolean) -> Unit = {},
     trackingAllowed: Boolean = false,
     onTrackingChange: (Boolean) -> Unit = {},
@@ -1780,6 +1817,13 @@ private fun AddonCardContent(
                                 imageVector = Icons.Default.Reorder,
                                 contentDescription = stringResource(R.string.cd_reorder)
                             )
+                        }
+                    }
+                    if (!builtIn) {
+                        Button(onClick = onMakePrivate, enabled = actionsEnabled && !isMoving) {
+                            Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.private_move))
                         }
                     }
                     val removeButtonModifier = if (removeFocusRequester != null) {

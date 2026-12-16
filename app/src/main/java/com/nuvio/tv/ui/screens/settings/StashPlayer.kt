@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.media3.common.AudioAttributes
@@ -37,21 +38,37 @@ import kotlinx.coroutines.delay
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 internal fun StashPlayer(client: StashClient, stream: String?, onBack: () -> Unit) {
+    IsolatedPlayer(client.http, stream, onBack = onBack)
+}
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+internal fun IsolatedPlayer(
+    http: okhttp3.OkHttpClient,
+    stream: String?,
+    headers: Map<String, String> = emptyMap(),
+    secure: Boolean = false,
+    onBack: () -> Unit
+) {
     var failed by remember { mutableStateOf(false) }
     if (failed || stream == null) {
-        NuvioDialog(onDismiss = onBack, title = stringResource(R.string.stash_playback_error)) {
+        NuvioDialog(onDismiss = onBack, title = stringResource(if (secure) R.string.private_play_error else R.string.stash_playback_error)) {
             SettingsDialogActionRow {
                 SettingsDialogActionButton(stringResource(R.string.action_back), onBack)
             }
         }
         return
     }
-    Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = onBack, properties = DialogProperties(
+        usePlatformDefaultWidth = false,
+        decorFitsSystemWindows = false,
+        securePolicy = if (secure) SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit
+    )) {
         AmbientDialogEffect(onBack)
         val context = LocalContext.current
         val player = remember(stream) {
             ExoPlayer.Builder(context)
-                .setMediaSourceFactory(DefaultMediaSourceFactory(OkHttpDataSource.Factory(client.http)))
+                .setMediaSourceFactory(DefaultMediaSourceFactory(OkHttpDataSource.Factory(http).setDefaultRequestProperties(headers)))
                 .setAudioAttributes(AudioAttributes.DEFAULT, true)
                 .build()
         }

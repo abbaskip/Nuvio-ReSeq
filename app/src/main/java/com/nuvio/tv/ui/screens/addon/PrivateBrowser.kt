@@ -1,0 +1,303 @@
+@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class, coil3.annotation.ExperimentalCoilApi::class)
+
+package com.nuvio.tv.ui.screens.addon
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Button
+import androidx.tv.material3.Card
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import coil3.ImageLoader
+import coil3.compose.AsyncImage
+import coil3.network.ConnectivityChecker
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import com.nuvio.tv.R
+import com.nuvio.tv.data.local.PrivateChange
+import com.nuvio.tv.data.privatehome.*
+import com.nuvio.tv.data.remote.dto.MetaPreviewDto
+import com.nuvio.tv.data.remote.dto.VideoDto
+import com.nuvio.tv.domain.model.Addon
+import com.nuvio.tv.domain.model.CatalogDescriptor
+import com.nuvio.tv.domain.model.supportsExtra
+import com.nuvio.tv.ui.screens.account.InputField
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
+import com.nuvio.tv.ui.screens.settings.IsolatedPlayer
+import com.nuvio.tv.ui.theme.NuvioTheme
+import kotlinx.coroutines.launch
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
+private class Shelf(val catalog: CatalogDescriptor) {
+    var items by mutableStateOf(emptyList<MetaPreviewDto>())
+    var more by mutableStateOf(true)
+    var failed by mutableStateOf(false)
+    var offset by mutableIntStateOf(0)
+}
+
+private class Source(val base: String) {
+    var addon by mutableStateOf<Addon?>(null)
+    var failed by mutableStateOf(false)
+    var attempt by mutableIntStateOf(0)
+    var shelves by mutableStateOf(emptyList<Shelf>())
+}
+
+private class Selection(val addon: Addon, val type: String, val item: MetaPreviewDto)
+private class Edit(val action: PrivateChange, val source: Source? = null)
+
+@Composable
+internal fun PrivateBrowser(
+    session: PrivateSession,
+    close: () -> Unit,
+    change: suspend (PrivateChange, String) -> Unit
+) {
+    val context = LocalContext.current
+    val client = remember { PrivateAddonClient() }
+    val images = remember {
+        ImageLoader.Builder(context).diskCache(null).components {
+            add(OkHttpNetworkFetcherFactory(
+                callFactory = { client.http }, connectivityChecker = { ConnectivityChecker.ONLINE }
+            ))
+        }.build()
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            images.shutdown()
+            client.close()
+        }
+    }
+    val first = remember { FocusRequester() }
+    var edit by remember { mutableStateOf<Edit?>(null) }
+    var selection by remember { mutableStateOf<Selection?>(null) }
+    val sources = session.urls.map { base -> key(base) { remember { Source(base) } } }
+    for (source in sources) {
+        LaunchedEffect(source, source.attempt) {
+            source.failed = false
+            val addon = privateRequest { client.manifest(source.base) }
+            source.addon = addon
+            source.failed = addon == null
+            source.shelves = addon?.catalogs.orEmpty()
+                .filterNot { it.isSearchOnlyCatalog() || "search" in it.extraRequired }
+                .map(::Shelf)
+        }
+    }
+    LaunchedEffect(session.urls) { first.requestFocusAfterFrames() }
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.private_home), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+            Button(onClick = { edit = Edit(PrivateChange.ADD) }, modifier = Modifier.focusRequester(first)) {
+                Text(stringResource(R.string.private_add))
+            }
+            Button(onClick = close) { Text(stringResource(R.string.private_close)) }
+        }
+        Text(stringResource(R.string.private_session_info), style = MaterialTheme.typography.bodySmall,
+            color = NuvioTheme.colors.TextSecondary)
+        if (sources.isEmpty()) Text(stringResource(R.string.private_empty))
+        key(session.urls) {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(vertical = 10.dp)
+            ) {
+                sources.forEachIndexed { index, source ->
+                    item {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            val label = source.addon?.name ?: if (source.failed) {
+                                stringResource(R.string.private_unavailable) + " · " + (index + 1)
+                            } else stringResource(R.string.private_loading)
+                            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (source.failed) Button(onClick = { source.attempt++ }) { Text(stringResource(R.string.action_retry)) }
+                            Button(onClick = { edit = Edit(PrivateChange.RESTORE, source) }) {
+                                Text(stringResource(R.string.private_restore))
+                            }
+                            Button(onClick = { edit = Edit(PrivateChange.REMOVE, source) }) {
+                                Text(stringResource(R.string.private_remove))
+                            }
+                        }
+                    }
+                    val addon = source.addon ?: return@forEachIndexed
+                    if (source.shelves.isEmpty()) item { Text(stringResource(R.string.private_no_catalogs)) }
+                    items(source.shelves) { shelf ->
+                        key(shelf) {
+                            PrivateRow(client, images, addon, shelf) { item ->
+                                selection = Selection(addon, item.type ?: shelf.catalog.apiType, item)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    edit?.let { pending ->
+        PrivateEdit(client, pending, { edit = null }) { url ->
+            change(pending.action, url)
+            edit = null
+        }
+    }
+    selection?.let { PrivateChoices(client, it) { selection = null } }
+}
+
+@Composable
+private fun PrivateRow(
+    client: PrivateAddonClient, images: ImageLoader, addon: Addon, shelf: Shelf, select: (MetaPreviewDto) -> Unit
+) {
+    var request by remember { mutableIntStateOf(0) }
+    var loading by remember { mutableStateOf(false) }
+    LaunchedEffect(request) {
+        if (request == 0 && shelf.items.isNotEmpty()) return@LaunchedEffect
+        loading = true
+        val page = privateRequest { client.page(addon, shelf.catalog, shelf.offset) }
+        shelf.failed = page == null
+        if (page != null) {
+            val combined = (shelf.items + page).distinctBy { it.id }
+            shelf.more = shelf.catalog.supportsExtra("skip") && combined.size > shelf.items.size
+            shelf.offset += page.size
+            shelf.items = combined
+        }
+        loading = false
+    }
+    Column {
+        Text(shelf.catalog.name, style = MaterialTheme.typography.titleMedium)
+        LazyRow(contentPadding = PaddingValues(10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            items(shelf.items) { item ->
+                Card(onClick = { select(item) }, modifier = Modifier.width(124.dp)) {
+                    val poster = (item.poster ?: item.background)?.toHttpUrlOrNull()
+                    AsyncImage(
+                        model = poster?.toString(), imageLoader = images, contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(164.dp).background(NuvioTheme.colors.BackgroundCard)
+                    )
+                    Text(item.name.orEmpty(), Modifier.fillMaxWidth().padding(8.dp),
+                        style = MaterialTheme.typography.bodySmall, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            item {
+                when {
+                    loading -> Text(stringResource(R.string.private_loading))
+                    shelf.failed || shelf.more -> Button(onClick = { request++ }) {
+                        Text(stringResource(if (shelf.failed) R.string.action_retry else R.string.private_more))
+                    }
+                    shelf.items.isEmpty() -> Text(stringResource(R.string.private_no_items))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrivateEdit(client: PrivateAddonClient, pending: Edit, close: () -> Unit, save: suspend (String) -> Unit) {
+    PrivateWindow(close) {
+        val adding = pending.action == PrivateChange.ADD
+        val restore = pending.action == PrivateChange.RESTORE
+        val action = when (pending.action) {
+            PrivateChange.ADD -> R.string.private_add
+            PrivateChange.RESTORE -> R.string.private_restore
+            PrivateChange.REMOVE -> R.string.private_remove
+        }
+        val first = remember { FocusRequester() }
+        var input by remember { mutableStateOf("") }
+        var busy by remember { mutableStateOf(false) }
+        var failed by remember { mutableStateOf(false) }
+        val scope = rememberCoroutineScope()
+        LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
+        Column(Modifier.width(540.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Text(pending.source?.addon?.name ?: stringResource(action), style = MaterialTheme.typography.headlineSmall)
+            if (adding) {
+                InputField(input, { input = it }, stringResource(R.string.private_url),
+                    keyboardType = KeyboardType.Password, isPassword = true, modifier = Modifier.focusRequester(first))
+            } else {
+                Text(stringResource(if (restore) R.string.private_restore_info else R.string.private_remove_info))
+            }
+            if (failed) Text(stringResource(if (adding) R.string.private_bad_url else R.string.private_failed))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Button(onClick = close, modifier = if (adding) Modifier else Modifier.focusRequester(first)) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                Button(enabled = !busy && (!adding || input.isNotBlank()), onClick = {
+                    busy = true
+                    scope.launch {
+                        failed = privateRequest {
+                            val base = pending.source?.base ?: input.trim().replaceFirst("stremio://", "https://")
+                                .replace(Regex("/manifest[.]json/?(?=[?]|$)", RegexOption.IGNORE_CASE), "")
+                                .trimEnd('/')
+                            if (adding) client.manifest(base)
+                            save(base)
+                        } == null
+                        busy = false
+                    }
+                }) { Text(stringResource(if (busy) R.string.private_loading else action)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, close: () -> Unit) {
+    var videos by remember { mutableStateOf(emptyList<VideoDto>()) }
+    var episode by remember { mutableStateOf<VideoDto?>(null) }
+    var streams by remember { mutableStateOf(emptyList<PrivateStream>()) }
+    var playing by remember { mutableStateOf<PrivateStream?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    val first = remember { FocusRequester() }
+    val showEpisodes = videos.size > 1 && episode == null
+    fun back() {
+        if (episode != null) episode = null else close()
+    }
+    PrivateWindow(::back) {
+        LaunchedEffect(episode) {
+            loading = true
+            val id = requireNotNull(selected.item.id)
+            if (episode == null && videos.isEmpty()) {
+                videos = privateRequest { client.videos(selected.addon, selected.type, id) }.orEmpty()
+            }
+            val video = episode ?: videos.singleOrNull()
+            if (video != null || videos.isEmpty()) {
+                streams = playableStreams(video?.streams.orEmpty()).ifEmpty {
+                    privateRequest { client.streams(selected.addon, selected.type, video?.id ?: id) }.orEmpty()
+                }
+            }
+            loading = false
+            first.requestFocusAfterFrames()
+        }
+        Column(Modifier.width(600.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(selected.item.name.orEmpty(), style = MaterialTheme.typography.headlineSmall, maxLines = 2)
+            val noStreams = !showEpisodes && streams.isEmpty()
+            if (loading) Text(stringResource(R.string.private_loading))
+            else if (noStreams) Text(stringResource(R.string.private_no_streams))
+            else LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (showEpisodes) itemsIndexed(videos) { i, video ->
+                    Button(onClick = { episode = video }, modifier = Modifier.fillMaxWidth()
+                        .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
+                        Text(video.title ?: video.name ?: stringResource(R.string.private_episode, i + 1), maxLines = 2)
+                    }
+                } else itemsIndexed(streams) { i, stream ->
+                    Button(onClick = { playing = stream }, modifier = Modifier.fillMaxWidth()
+                        .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
+                        Text(stream.label.ifBlank { stringResource(R.string.private_stream, i + 1) }, maxLines = 2)
+                    }
+                }
+            }
+            Button(onClick = ::back, modifier = if (!loading && noStreams) Modifier.focusRequester(first) else Modifier) {
+                Text(stringResource(R.string.action_back))
+            }
+        }
+        playing?.let { IsolatedPlayer(client.http, it.url, it.headers, secure = true) { playing = null } }
+    }
+}

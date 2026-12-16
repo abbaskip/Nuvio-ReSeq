@@ -450,6 +450,14 @@ fun SearchScreen(
             submitCurrentQuery(trimmedNextQuery)
         }
     }
+    val handleQueryCleared: () -> Unit = {
+        backToFieldLatched = false
+        focusResults = false
+        pendingFocusMoveToResultsQuery = null
+        pendingFocusMoveSawSearching = false
+        pendingFocusMoveHadExistingSearchRows = false
+        viewModel.onEvent(SearchEvent.ClearQuery)
+    }
     val submitRecentSearch: (String) -> Unit = { recentQuery ->
         val trimmedRecentQuery = recentQuery.trim()
         if (trimmedRecentQuery.isNotEmpty()) {
@@ -688,6 +696,7 @@ fun SearchScreen(
                     },
                     onVoiceFocusChanged = { focused -> if (focused) lastInputWasVoice = true },
                     onQueryChanged = handleQueryChanged,
+                    onQueryCleared = handleQueryCleared,
                     onSubmit = { editedQuery ->
                         submitCurrentQuery(editedQuery.trim())
                     },
@@ -1225,6 +1234,7 @@ private fun SearchInputField(
     onSearchFieldFocusChanged: (Boolean) -> Unit,
     onVoiceFocusChanged: (Boolean) -> Unit,
     onQueryChanged: (String) -> Unit,
+    onQueryCleared: () -> Unit,
     onSubmit: (String) -> Unit,
     showVoiceSearch: Boolean,
     isVoiceListening: Boolean,
@@ -1417,6 +1427,7 @@ private fun SearchInputField(
                     canFocus = isScreenActive
                 }
                 .onFocusChanged { focusState ->
+
                     onSearchFieldFocusChanged(focusState.isFocused)
                 }
                 .onPreviewKeyEvent { keyEvent ->
@@ -1495,7 +1506,11 @@ private fun SearchInputField(
                 onClick = {
                     // Clearing drops this button from the row, so hand focus back first.
                     runCatching { searchFocusRequester.requestFocus() }
-                    editQuery(TextFieldValue(""))
+                    pendingEdit?.cancel()
+                    pendingEdit = null
+                    editValue = TextFieldValue("")
+                    queryEchoes.sent("")
+                    onQueryCleared()
                 },
                 modifier = Modifier
                     .onFocusChanged { isClearButtonFocused = it.isFocused }

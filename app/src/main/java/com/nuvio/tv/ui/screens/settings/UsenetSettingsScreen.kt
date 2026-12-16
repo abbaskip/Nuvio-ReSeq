@@ -117,6 +117,8 @@ internal fun UsenetSettingsContent(
                         editLocalRanking = if (touch) sourcesViewModel::startLocalRankingEditor else null,
                         phoneSetupOpen = phoneSetup != null,
                         indexerStatuses = indexerStatuses,
+                        globalSearchAgent = playback.searchAgent,
+                        globalDownloadAgent = playback.downloadAgent,
                         initialFocusRequester = initialFocusRequester,
                         expanded = expanded,
                         onToggleSection = toggle,

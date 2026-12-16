@@ -3819,8 +3819,8 @@
     "105490c2d9d8bd8cc51cb062024b0f4e39b92e04": {
       "outcome": "declined",
       "reason": "Forced Exo completion is explicitly declined; it would mark playback complete with a stalled renderer.",
-      "run": "20261209T150101Z-c89f7e",
-      "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
       "requires_decision": false,
       "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
       "previous_review": {
@@ -3833,82 +3833,98 @@
         "previous_review": {
           "outcome": "declined",
           "reason": "Forced Exo completion is explicitly declined; it would mark playback complete with a stalled renderer.",
-          "run": "20261207T070310Z-0abd6a",
-          "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+          "run": "20261209T150101Z-c89f7e",
+          "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
           "requires_decision": false,
           "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
           "previous_review": {
             "outcome": "declined",
             "reason": "Forced Exo completion is explicitly declined; it would mark playback complete with a stalled renderer.",
-            "run": "20261206T150457Z-8bc7b2",
-            "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+            "run": "20261207T070310Z-0abd6a",
+            "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
             "requires_decision": false,
             "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
             "previous_review": {
               "outcome": "declined",
-              "reason": "The maintainer declined forced completion. Synthesizing a player end when the video renderer stalls would count incomplete playback in ReSeq tracking, Continue Watching and mix advancement.",
-              "run": "20261130T215141Z-be5d39",
-              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+              "reason": "Forced Exo completion is explicitly declined; it would mark playback complete with a stalled renderer.",
+              "run": "20261206T150457Z-8bc7b2",
+              "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
               "requires_decision": false,
               "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
               "previous_review": {
-                "run": "20261108T221656Z-e8f1f6",
-                "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-                "outcome": "irrelevant",
-                "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
-                "historical_review_before_maintainer_disposition": {
+                "outcome": "declined",
+                "reason": "The maintainer declined forced completion. Synthesizing a player end when the video renderer stalls would count incomplete playback in ReSeq tracking, Continue Watching and mix advancement.",
+                "run": "20261130T215141Z-be5d39",
+                "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+                "requires_decision": false,
+                "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
+                "previous_review": {
                   "run": "20261108T221656Z-e8f1f6",
                   "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-                  "outcome": "held",
-                  "reason": "Forced natural end triggers tracking and next episode while audio is ended and reported duration has elapsed. Validate a long video tail, inaccurate durations and NNTP seeks before adopting it."
+                  "outcome": "irrelevant",
+                  "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
+                  "historical_review_before_maintainer_disposition": {
+                    "run": "20261108T221656Z-e8f1f6",
+                    "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+                    "outcome": "held",
+                    "reason": "Forced natural end triggers tracking and next episode while audio is ended and reported duration has elapsed. Validate a long video tail, inaccurate durations and NNTP seeks before adopting it."
+                  },
+                  "requires_decision": false,
+                  "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026."
                 },
-                "requires_decision": false,
-                "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026."
+                "reviewed_files": {
+                  "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
+                  "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
+                  "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob e70a6d8cd75390b5777c303ab936f525224b953d",
+                  "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d",
+                  "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048"
+                },
+                "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
               },
               "reviewed_files": {
-                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob 7352f1f9e27750b3853dfbd983adedf09326b8ba",
-                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 7179b91791d1de090e50a4a64283373574a34e7e",
-                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob e70a6d8cd75390b5777c303ab936f525224b953d",
-                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 7125a0bf4d420e94e41df619ce0f0bea137cf01d",
-                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob d2e71198960e690d803984d175ff11f45bad3048"
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob f8156baa5380574218087d054e9c9d82be241222",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob a06946f86dab6afbf758ca23b3b6e90eae5fe834",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob 377579750b390552446bc5ae341e3e48e06620c8",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob a3e9865d8c8421032b388111996d35845f39d222",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob b579eb1921ddc0bce0582cee106812908924d365"
               },
-              "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
+              "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
             },
             "reviewed_files": {
-              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob f8156baa5380574218087d054e9c9d82be241222",
-              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob a06946f86dab6afbf758ca23b3b6e90eae5fe834",
-              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob 377579750b390552446bc5ae341e3e48e06620c8",
+              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob ebf45097a5f2c8557cd80b26ded61d69b9d4ecff",
+              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 3c5c956c9a2c62f6f77c5062d03a7cc62b6c61ad",
+              "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob db9583e13ef7804a43d78bc50fe3afa7431bf5df",
               "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob a3e9865d8c8421032b388111996d35845f39d222",
               "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob b579eb1921ddc0bce0582cee106812908924d365"
             },
-            "reviewed_head": "50805aa814090da486044d2e51c17ff3efcde162"
+            "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
           },
           "reviewed_files": {
-            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob ebf45097a5f2c8557cd80b26ded61d69b9d4ecff",
-            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 3c5c956c9a2c62f6f77c5062d03a7cc62b6c61ad",
+            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob d20fbc009eb06a63b2b59e27065cc3c471f8eac2",
+            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob c217d2979efe2a9ebe4c2a341370ec7347c57f09",
             "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob db9583e13ef7804a43d78bc50fe3afa7431bf5df",
-            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob a3e9865d8c8421032b388111996d35845f39d222",
-            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob b579eb1921ddc0bce0582cee106812908924d365"
+            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 8005d34e5705e958df60f081fe688a4d63f73d0c",
+            "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob 6ad379f7f62d9cfe7897bbcc4b9c5bc077ec8670"
           },
-          "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
+          "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
         },
         "reviewed_files": {
           "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob d20fbc009eb06a63b2b59e27065cc3c471f8eac2",
           "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob c217d2979efe2a9ebe4c2a341370ec7347c57f09",
           "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob db9583e13ef7804a43d78bc50fe3afa7431bf5df",
-          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 8005d34e5705e958df60f081fe688a4d63f73d0c",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 1cb3f02cb2ac5ef5abef66920edee98e4fa9cf07",
           "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob 6ad379f7f62d9cfe7897bbcc4b9c5bc077ec8670"
         },
-        "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
+        "reviewed_head": "3be4e45ce31fadd7d5994411c809507042aafffc"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob d20fbc009eb06a63b2b59e27065cc3c471f8eac2",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob c217d2979efe2a9ebe4c2a341370ec7347c57f09",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob b32751692b357b04c68877b6443524a0e6e91c3c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 4cdd18d65a62174c8207ee6b096c007cc2e23e81",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerMpv.kt": "100644 blob db9583e13ef7804a43d78bc50fe3afa7431bf5df",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob 1cb3f02cb2ac5ef5abef66920edee98e4fa9cf07",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob bcdde4cab72b78e5e36c24cb5c251fc5a8559692",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob 6ad379f7f62d9cfe7897bbcc4b9c5bc077ec8670"
       },
-      "reviewed_head": "3be4e45ce31fadd7d5994411c809507042aafffc"
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
     },
     "fe8dd2e444ae44a93e36c7adfc550e7ace12a487": {
       "outcome": "equivalent",
@@ -21829,37 +21845,55 @@
     },
     "39609959148300cc75e5d9c61256be17fb6b9dde": {
       "outcome": "declined",
-      "reason": "ReSeq already handles updates with the system installer and an APK-only fallback. Upstream changes foreground/manual installer behaviour without a separate needed fix.",
-      "run": "20261209T150101Z-c89f7e",
-      "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
+      "reason": "ReSeq\u2019s launcher-aware TV updater already supports optional automatic installs with startup profiles, preserves a system-installer fallback and defers during playback/recording. An additional prompt on the foreground installation path duplicates those controls.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
       "previous_review": {
         "outcome": "declined",
         "reason": "ReSeq already handles updates with the system installer and an APK-only fallback. Upstream changes foreground/manual installer behaviour without a separate needed fix.",
-        "run": "20261207T070310Z-0abd6a",
-        "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+        "run": "20261209T150101Z-c89f7e",
+        "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
         "previous_review": {
           "outcome": "declined",
           "reason": "ReSeq already handles updates with the system installer and an APK-only fallback. Upstream changes foreground/manual installer behaviour without a separate needed fix.",
-          "run": "20261206T150457Z-8bc7b2",
-          "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+          "run": "20261207T070310Z-0abd6a",
+          "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
           "previous_review": {
             "outcome": "declined",
-            "partial_reuse": "Reused viewport-relative D-pad scrolling for release notes and large-text layout for the existing unknown-sources explanation. ReSeq keeps its installer and confirmation flow.",
-            "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
-            "run": "20261202T150130Z-79f90a",
-            "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+            "reason": "ReSeq already handles updates with the system installer and an APK-only fallback. Upstream changes foreground/manual installer behaviour without a separate needed fix.",
+            "run": "20261206T150457Z-8bc7b2",
+            "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+            "previous_review": {
+              "outcome": "declined",
+              "partial_reuse": "Reused viewport-relative D-pad scrolling for release notes and large-text layout for the existing unknown-sources explanation. ReSeq keeps its installer and confirmation flow.",
+              "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
+              "run": "20261202T150130Z-79f90a",
+              "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+              "reviewed_files": {
+                "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
+                "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017",
+                "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
+                "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob 52b64836233f786dd840e9f55663392f97459859",
+                "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 02bc92587456346323b4e5de2d0e9512c5593fa9",
+                "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 449d480ef2c6ca942a03a0fdefc3b39c35b26189",
+                "app/src/main/res/values/strings.xml": "100644 blob b15077299843334a3a168e286def3fa3b4c9a15f",
+                "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
+                "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
+              },
+              "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+            },
             "reviewed_files": {
               "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
               "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017",
               "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
-              "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob 52b64836233f786dd840e9f55663392f97459859",
-              "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 02bc92587456346323b4e5de2d0e9512c5593fa9",
-              "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 449d480ef2c6ca942a03a0fdefc3b39c35b26189",
-              "app/src/main/res/values/strings.xml": "100644 blob b15077299843334a3a168e286def3fa3b4c9a15f",
+              "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
+              "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob b79e04312eef3b174b27e1259fa7ae9eef41041c",
+              "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob d974e377cb767c15ebb5d9f8ce4c1a16e14bd75d",
+              "app/src/main/res/values/strings.xml": "100644 blob 8e8dad7c9892fb5cc6d8f30e264bbf43596a0949",
               "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
               "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
             },
-            "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+            "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
           },
           "reviewed_files": {
             "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
@@ -21867,38 +21901,38 @@
             "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
             "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
             "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob b79e04312eef3b174b27e1259fa7ae9eef41041c",
-            "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob d974e377cb767c15ebb5d9f8ce4c1a16e14bd75d",
-            "app/src/main/res/values/strings.xml": "100644 blob 8e8dad7c9892fb5cc6d8f30e264bbf43596a0949",
+            "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 6f72c7d0923718be14a1e30d268b277fd6c08277",
+            "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
             "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
             "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
           },
-          "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+          "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
         },
         "reviewed_files": {
-          "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
-          "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017",
+          "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 7f90836179c2082beae320a3cbe0771ff98336c4",
+          "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob 1b10a77d7cf3bab9f62ada74f6c8790e38ebc66a",
           "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
           "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
-          "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob b79e04312eef3b174b27e1259fa7ae9eef41041c",
-          "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 6f72c7d0923718be14a1e30d268b277fd6c08277",
-          "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
+          "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob c2ad15d52240f3faeb50aa1f6980697793282647",
+          "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob e0b29c44b29cb9619f042f885d71422d076e42d4",
+          "app/src/main/res/values/strings.xml": "100644 blob afbc646a3fcb1788b2dda4a731f9467ee5b378e7",
           "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
           "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
         },
-        "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
+        "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
       },
       "reviewed_files": {
-        "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 7f90836179c2082beae320a3cbe0771ff98336c4",
-        "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob 1b10a77d7cf3bab9f62ada74f6c8790e38ebc66a",
+        "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob d73b0a693295af0d3977b99879cc7e35031221a7",
+        "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob a04f8887f93c61e675f23fe5b7d5985c1a61da9b",
         "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
         "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
-        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob c2ad15d52240f3faeb50aa1f6980697793282647",
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob d2131f804b31420c4f263a5c3417de67937cff92",
         "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob e0b29c44b29cb9619f042f885d71422d076e42d4",
-        "app/src/main/res/values/strings.xml": "100644 blob afbc646a3fcb1788b2dda4a731f9467ee5b378e7",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b",
         "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
         "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
       },
-      "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
     },
     "a64f5d130bb9cc649b955ae6246af36f8bf1f160": {
       "outcome": "declined",
@@ -23849,50 +23883,66 @@
     "bfaeb77e903752f423f473f5588a9437e05a25af": {
       "outcome": "declined",
       "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
-      "run": "20261209T150101Z-c89f7e",
-      "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
       "previous_review": {
         "outcome": "declined",
         "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
-        "run": "20261207T070310Z-0abd6a",
-        "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+        "run": "20261209T150101Z-c89f7e",
+        "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
         "previous_review": {
           "outcome": "declined",
           "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
-          "run": "20261207T051223Z-33e9b4",
+          "run": "20261207T070310Z-0abd6a",
           "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+          "previous_review": {
+            "outcome": "declined",
+            "reason": "The maintainer chose the existing weekly public Calendar feed. Add-on episode schedules, cascading empty add-on responses and refreshing those schedules on a Continue Watching cache clear add work to a source ReSeq does not use.",
+            "run": "20261207T051223Z-33e9b4",
+            "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+            "reviewed_files": {
+              "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
+              "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
+              "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 60d8af4912ba7514e365d8878aa83c6045cdb8c4",
+              "app/src/main/java/com/nuvio/tv/ui/screens/settings/NetworkSettingsScreen.kt": "100644 blob d5812e8ace2b31b814f25802a6395b4cc7f7d581",
+              "app/src/main/res/values-pl/strings.xml": "100644 blob 7da74d584e399d3f69765341109bf7160ff2f62c",
+              "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
+              "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null
+            },
+            "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+          },
           "reviewed_files": {
             "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
             "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
-            "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 60d8af4912ba7514e365d8878aa83c6045cdb8c4",
+            "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 1c3762f0247a1c777a7c22c5adacd9083f1f0f32",
             "app/src/main/java/com/nuvio/tv/ui/screens/settings/NetworkSettingsScreen.kt": "100644 blob d5812e8ace2b31b814f25802a6395b4cc7f7d581",
             "app/src/main/res/values-pl/strings.xml": "100644 blob 7da74d584e399d3f69765341109bf7160ff2f62c",
             "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
             "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null
           },
-          "reviewed_head": "aa74067274bd8e610733ad077aadac1b2ecad72f"
+          "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
         },
         "reviewed_files": {
           "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
           "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
           "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 1c3762f0247a1c777a7c22c5adacd9083f1f0f32",
           "app/src/main/java/com/nuvio/tv/ui/screens/settings/NetworkSettingsScreen.kt": "100644 blob d5812e8ace2b31b814f25802a6395b4cc7f7d581",
-          "app/src/main/res/values-pl/strings.xml": "100644 blob 7da74d584e399d3f69765341109bf7160ff2f62c",
-          "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
+          "app/src/main/res/values-pl/strings.xml": "100644 blob 5ad7f053d508dd274ce0b2e9d9055e65ba8dd266",
+          "app/src/main/res/values/strings.xml": "100644 blob afbc646a3fcb1788b2dda4a731f9467ee5b378e7",
           "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null
         },
-        "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
+        "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
         "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarRepository.kt": "100644 blob 26fe1663c745c6c98390e35e8a4e114dee6351b9",
         "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSources.kt": "100644 blob 1c3762f0247a1c777a7c22c5adacd9083f1f0f32",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/NetworkSettingsScreen.kt": "100644 blob d5812e8ace2b31b814f25802a6395b4cc7f7d581",
-        "app/src/main/res/values-pl/strings.xml": "100644 blob 5ad7f053d508dd274ce0b2e9d9055e65ba8dd266",
-        "app/src/main/res/values/strings.xml": "100644 blob afbc646a3fcb1788b2dda4a731f9467ee5b378e7",
+        "app/src/main/res/values-pl/strings.xml": "100644 blob c2c5b4790a3cb1f5cc9a9d1c0773cdf96ebb48b5",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b",
         "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null
       },
-      "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
     },
     "7907e296474b7c224b0aebc6feb3b792d82d59f1": {
       "outcome": "integrated",
@@ -26357,6 +26407,117 @@
         "app/libs/lib-nuvio-engine-android-0.1.8.aar": null
       },
       "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+    },
+    "04a28c491942adc1f16f643d939968a800847283": {
+      "outcome": "integrated",
+      "reason": "Ported the LightweightCard draw/focus node, image invalidation and preference read optimisations; kept ReSeq\u2019s bitmap value for an unset preference. Includes focus geometry, ring and invalidation tests.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "194c869784f89eb259f03bcfea0f0c6261e96600": {
+      "outcome": "integrated",
+      "reason": "Ported the LightweightCard draw/focus node, image invalidation and preference read optimisations; kept ReSeq\u2019s bitmap value for an unset preference. Includes focus geometry, ring and invalidation tests.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/home/HomeSmoothnessInstrumentedTest.kt": "100644 blob 75b4d173d53c6267b79bba8ac962313de4094eb2",
+        "app/src/main/java/com/nuvio/tv/core/image/ImageInvalidationBus.kt": "100644 blob 577b773fefd7b97c0ab57dd09dc17989831aa02d",
+        "app/src/main/java/com/nuvio/tv/core/image/RememberImageRevalidationKey.kt": "100644 blob 3ed1a932e404c6a13cf5b1a3dc9cff9ccff1203f",
+        "app/src/main/java/com/nuvio/tv/data/local/ImagePerformancePreferences.kt": "100644 blob f704a0d5370df1fdd0431a730c6f5124369c9a87",
+        "app/src/main/java/com/nuvio/tv/ui/components/HeroMetaBadges.kt": "100644 blob 402741d8bac7395f3b5fc0b52d36c105f51b7be4",
+        "app/src/main/java/com/nuvio/tv/ui/components/LibraryMarker.kt": "100644 blob 8f7d4af267bc1411766a236be113604dfa1a7253",
+        "app/src/main/java/com/nuvio/tv/ui/components/LightweightCard.kt": "100644 blob 5b11dfdef7c07771baa04931386b051e8ece4111",
+        "app/src/main/java/com/nuvio/tv/ui/components/PlaceholderShimmer.kt": "100644 blob 1fecba11d3d70a69c8bc8116ab61c906a5708081",
+        "app/src/main/java/com/nuvio/tv/ui/components/StartupSplashScreen.kt": "100644 blob 6711cbed31c250669bb5ff3dc99f3b580a7d1e04",
+        "app/src/main/java/com/nuvio/tv/ui/components/WatchedMarker.kt": "100644 blob 426c4e1d8079b09610fc06c07d6b572c7c575fcd",
+        "app/src/test/java/com/nuvio/tv/core/image/ImageInvalidationBusTest.kt": "100644 blob 20ae37b99007470f313b3d476898c7acf8d22e32"
+      },
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "f6ecd31ce51b099c4e77148da172b8565094fe47": {
+      "outcome": "integrated",
+      "reason": "Ported the LightweightCard draw/focus node, image invalidation and preference read optimisations; kept ReSeq\u2019s bitmap value for an unset preference. Includes focus geometry, ring and invalidation tests.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "8cd00a46e713b213fc0a4cbb6b8f37d257cd968c": {
+      "outcome": "integrated",
+      "reason": "Ported the LightweightCard draw/focus node, image invalidation and preference read optimisations; kept ReSeq\u2019s bitmap value for an unset preference. Includes focus geometry, ring and invalidation tests.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/ImagePerformancePreferences.kt": "100644 blob f704a0d5370df1fdd0431a730c6f5124369c9a87",
+        "app/src/main/java/com/nuvio/tv/ui/components/LightweightCard.kt": "100644 blob 5b11dfdef7c07771baa04931386b051e8ece4111",
+        "app/src/main/java/com/nuvio/tv/ui/components/StartupSplashScreen.kt": "100644 blob 6711cbed31c250669bb5ff3dc99f3b580a7d1e04"
+      },
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "ce76007786af9218934afa8e82f283c77861079e": {
+      "outcome": "integrated",
+      "reason": "Ported the LightweightCard draw/focus node, image invalidation and preference read optimisations; kept ReSeq\u2019s bitmap value for an unset preference. Includes focus geometry, ring and invalidation tests.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "a20315cba2e68825ae39addc96bffedfc9f40f82": {
+      "outcome": "integrated",
+      "reason": "Ported the LightweightCard draw/focus node, image invalidation and preference read optimisations; kept ReSeq\u2019s bitmap value for an unset preference. Includes focus geometry, ring and invalidation tests.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/components/LightweightCardFocusRingInstrumentedTest.kt": "100644 blob 5509a4feaf53cd4c45901fcb3da7bab2ddf57a20",
+        "app/src/main/java/com/nuvio/tv/ui/components/LightweightCard.kt": "100644 blob 5b11dfdef7c07771baa04931386b051e8ece4111"
+      },
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "b8b0cd8a643d62dcdbbfa1f991d0e8005c0fb932": {
+      "outcome": "integrated",
+      "reason": "Keep the focus target outside the scaled draw layer; includes focus geometry instrumentation in the run branch.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/components/LightweightCardFocusGeometryInstrumentedTest.kt": "100644 blob cf9bc0a93cadf78d39fb20d96e328ed870ae96a3",
+        "app/src/main/java/com/nuvio/tv/ui/components/LightweightCard.kt": "100644 blob 5b11dfdef7c07771baa04931386b051e8ece4111"
+      },
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "9f0f65c1a851bcf2db48548a162d2422eaefe9f7": {
+      "outcome": "integrated",
+      "reason": "The explicit clear action retires the submitted query and old results. Keep ReSeq frame-coalesced edits and its current cursor to prevent a keyboard refocus from erasing typed text; upstream deletion regression included.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchEvent.kt": "100644 blob 44d89166eb41f37ba7870716f0d198f49938ac0c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchScreen.kt": "100644 blob 34c0db96629ff739bc65045e86522b1a36fb8ce2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchViewModel.kt": "100644 blob 35104279effef9f312dad1728d56b8514cdc84a3",
+        "app/src/test/java/com/nuvio/tv/ui/screens/search/SearchViewModelSuggestionsTest.kt": "100644 blob 3f301d2bc488220c4f59226c85be2946e5e7bbe3"
+      },
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "b99497371d0cdf7efa61e75f1e08ae061bcabbc4": {
+      "outcome": "integrated",
+      "reason": "The explicit clear action retires the submitted query and old results. Keep ReSeq frame-coalesced edits and its current cursor to prevent a keyboard refocus from erasing typed text; upstream deletion regression included.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchScreen.kt": "100644 blob 34c0db96629ff739bc65045e86522b1a36fb8ce2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchViewModel.kt": "100644 blob 35104279effef9f312dad1728d56b8514cdc84a3",
+        "app/src/test/java/com/nuvio/tv/ui/screens/search/SearchViewModelSuggestionsTest.kt": "100644 blob 3f301d2bc488220c4f59226c85be2946e5e7bbe3"
+      },
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+    },
+    "8cee08ad935caf27adbca3458669222b8a554ce9": {
+      "outcome": "integrated",
+      "reason": "The explicit clear action retires the submitted query and old results. Keep ReSeq frame-coalesced edits and its current cursor to prevent a keyboard refocus from erasing typed text; upstream deletion regression included.",
+      "run": "20261214T071452Z-9130b6",
+      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reviewed_files": {},
+      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
     }
   }
 }

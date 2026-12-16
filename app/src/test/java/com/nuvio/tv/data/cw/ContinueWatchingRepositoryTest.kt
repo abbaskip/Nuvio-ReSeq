@@ -345,6 +345,82 @@ class ContinueWatchingRepositoryTest {
         }
     }
 
+    @Test fun invalidationRetainsMetadataInputsButAnUndoRejectsTheirLease() = runTest {
+        val owner = repository()
+        val first = p(1).copy(position = 100)
+        val last = p(2, 5_000).copy(position = 100)
+        seeds.value = listOf(last)
+        loaded.value = true
+        owner.refreshProjection()
+        val original = owner.settledProgress.first()
+        owner.invalidate(1, setOf("show"))
+        val reordered = owner.settledProgress.first()
+        assertEquals(original.seeds, reordered.seeds)
+        assertNull(owner.nextUpLease(original.lease, true))
+        assertNotNull(owner.nextUpLease(reordered.lease, true))
+        seeds.value = listOf(first)
+        owner.historyRemoved(1, "show", setOf(1 to 2))
+        assertNull(owner.nextUpLease(reordered.lease, false))
+        val corrected = owner.settledProgress.first()
+        assertEquals(listOf(first), corrected.seeds)
+        assertNotNull(owner.nextUpLease(corrected.lease, false))
+    }
+
+    @Test fun lateInputsCannotBorrowTheRevisionOfANewerPause() = runTest {
+        val owner = repository()
+        val first = p(1, 1_000).copy(position = 100)
+        seeds.value = listOf(first)
+        loaded.value = true
+        owner.refreshProjection()
+        val cached = owner.settledProgress.first()
+        val pause = p(2, 7_000)
+        owner.committedProgress(1, listOf(pause))
+        val lease = requireNotNull(owner.nextUpLease(cached.lease, true))
+        assertEquals(cached.lease.revision, lease.revision)
+        owner.enrich(lease, inProgress = listOf(pause.cached().copy(name = "stale metadata")))
+        assertEquals(pause, owner.snapshot().members.getValue("show").progress)
+        assertEquals(pause.name, owner.snapshot().inProgress.single().name)
+    }
+
+    @Test fun undoCombinedDeviceWatchIgnoresDelayedLatestSeedAndRebuildsFromOlderEpisode() = runTest {
+        source.value = WatchProgressSource.NUVIO_SYNC
+        every { progress.hasActiveTrackingProgressProvider() } returns false
+        val owner = repository()
+        val earlier = p(1, 1_000).copy(position = 100, deviceWatchEventId = "first")
+        val combined = p(2, 10_000).copy(position = 100, deviceWatchEventId = "double",
+            tvdbContext = com.nuvio.tv.domain.model.TvdbPlaybackContext(
+                123, "dvd", 42, 1, 2, listOf(42, 43), "show:1:2"))
+        val unrelated = p(4, 8_000).copy(contentId = "other", videoId = "other:1:4")
+        owner.committedProgress(1, listOf(earlier, combined, unrelated))
+        val before = owner.snapshot()
+        // Both tracker views still contain the undone event. No later flow emission is required.
+        seeds.value = listOf(combined)
+        remote.value = listOf(unrelated)
+        every { progress.getAllEpisodeProgress("show", 1) } returns flowOf(
+            mapOf((1 to 1) to earlier, (1 to 2) to combined))
+        owner.deviceWatchRemoved(1, com.nuvio.tv.data.local.DeviceWatchEvent(
+            "double", combined, 9_000, 10_000, removed = true))
+
+        val settled = owner.settledProgress.first()
+        assertEquals(listOf(earlier), settled.seeds)
+        assertEquals(earlier, owner.snapshot().members.getValue("show").progress)
+        assertEquals(unrelated, owner.snapshot().members.getValue("other").progress)
+        val offer = earlier.seriesChoice().copy(videoId = "show:1:2", season = 1, episode = 2, chooseEpisode = false)
+        owner.enrich(settled.lease, nextUp = listOf(offer))
+        owner.enrich(before.lease, nextUp = listOf(offer.copy(episode = 3, videoId = "show:1:3")))
+        loaded.value = true
+        val restart = repository()
+        repeat(2) { restart.refreshProjection() }
+        val restarted = restart.snapshot()
+        assertEquals(offer, restarted.nextUp.single())
+        assertEquals(unrelated, restarted.members.getValue("other").progress)
+        assertTrue(restarted.completed["show"].orEmpty().values.none { it.at == combined.lastWatched })
+        val rewatch = combined.copy(lastWatched = 20_000, deviceWatchEventId = "new-play")
+        seeds.value = listOf(rewatch)
+        restart.refreshProjection()
+        assertEquals(rewatch, restart.snapshot().members.getValue("show").progress)
+    }
+
     @Test fun `removing the only watched episode drops the card and rejects its stale replay`() = runTest {
         val owner = repository()
         owner.snapshot()

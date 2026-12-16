@@ -36,7 +36,7 @@ class CwProjectionStoreTest {
         val state = CwMembershipReducer.progress(store.read(1, "TRAKT"), listOf(furthest, recent))
         store.write(state)
         val owner = ContinueWatchingRepository(context, profiles, settings, Provider { error("No tracker refresh expected") })
-        suspend fun lease(preferFurthest: Boolean) = requireNotNull(owner.nextUpLease(owner.snapshot(), preferFurthest))
+        suspend fun lease(preferFurthest: Boolean) = requireNotNull(owner.nextUpLease(owner.snapshot().lease, preferFurthest))
         fun offer(seed: WatchProgress, episode: Int) = seed.seriesChoice().copy(episode = episode,
             videoId = "show:1:$episode", chooseEpisode = false)
         val five = offer(recent, 5)

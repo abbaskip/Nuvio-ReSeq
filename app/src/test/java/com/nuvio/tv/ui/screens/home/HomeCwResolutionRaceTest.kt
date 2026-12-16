@@ -38,7 +38,9 @@ class HomeCwResolutionRaceTest {
             every { projection } returns MutableStateFlow(stored)
             every { observeProjection() } returns flow { firstEmission.await(); emit(stored); awaitCancellation() }
             coEvery { snapshot() } returns stored
-            coEvery { nextUpLease(stored, true) } returns stored.lease.copy(nextUpGeneration = 1)
+            coEvery { nextUpLease(any(), true) } coAnswers {
+                firstArg<CwLease>().takeIf { CwMembershipReducer.accepts(stored, it) }?.copy(nextUpGeneration = 1)
+            }
             every { settledProgress } returns flowOf(ContinueWatchingRepository.SettledProgress(stored.lease,
                 stored.members.values.mapNotNull { it.progress }, emptyList(), emptyList()))
             coEvery { enrich(any(), any(), any(), any()) } returns stored
@@ -136,6 +138,29 @@ class HomeCwResolutionRaceTest {
             assertEquals(items.map { it.contentId }.toSet(), withTimeout(5_000) { observedAtResolution.await() }.toSet())
             withTimeout(5_000) { publicHome.first { it.continueWatchingItems.size == 3 } }
         } finally { observer.cancel(); vm.viewModelScope.coroutineContext.job.cancelAndJoin() }
+    }
+
+    @Test fun restartedPipelineDoesNotEnrichPreUndoInputsWithTheNewHistoryVersion(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val earlier = WatchProgress("show", "series", "Show", null, null, null,
+            "show:1:1", 1, 1, "Pilot", 40_000, 100_000, now - 10_000)
+        val undone = earlier.copy(videoId = "show:1:2", episode = 2, lastWatched = now)
+        val stored = CwMembershipReducer.progress(CwProjection(profileId = 1, source = "TRAKT", epoch = 2), listOf(earlier))
+        val resolved = CompletableDeferred<Unit>()
+        val vm = home(stored, CompletableDeferred(Unit), resolved)
+        val owner = vm.continueWatchingRepository
+        val inputs = MutableStateFlow(ContinueWatchingRepository.SettledProgress(
+            stored.lease.copy(epoch = 1), listOf(undone), emptyList(), emptyList()))
+        every { owner.settledProgress } returns inputs
+        val firstRead = CompletableDeferred<Unit>()
+        coEvery { owner.snapshot() } coAnswers { firstRead.complete(Unit); stored }
+        vm.setHomeContentActive(true)
+        vm.loadContinueWatchingPipeline()
+        withTimeout(5_000) { firstRead.await() }
+        inputs.value = inputs.value.copy(lease = stored.lease, items = listOf(earlier))
+        withTimeout(10_000) { resolved.await() }
+        coVerify(exactly = 0) { owner.enrich(any(), match { rows -> rows.any { it.videoId == undone.videoId } }, any(), any()) }
+        coVerify(exactly = 1) { owner.enrich(any(), match { rows -> rows.any { it.videoId == earlier.videoId } }, any(), false) }
     }
 
     @Test fun genuinelyEmptyProjectionResolvesOnlyWhenItPublishes() = runBlocking {

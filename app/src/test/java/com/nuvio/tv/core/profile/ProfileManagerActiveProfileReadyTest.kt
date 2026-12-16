@@ -40,7 +40,7 @@ class ProfileManagerActiveProfileReadyTest {
             assertEquals(2, subscriptions)
 
             advanceUntilIdle()
-            val resolved = manager.resolvedActiveProfileId.value
+            val resolved = manager.loadedProfileId.value
             val active = manager.activeProfileId.value
             assertTrue("exactly one holds persisted (resolved=$resolved, active=$active)", (resolved == persisted) != (active == persisted))
             assertFalse("ready before both hold persisted (resolved=$resolved, active=$active)", manager.activeProfileReady.value)
@@ -49,7 +49,7 @@ class ProfileManagerActiveProfileReadyTest {
             advanceUntilIdle()
             assertTrue(manager.activeProfileReady.value)
             assertEquals(persisted, manager.activeProfileId.value)
-            assertEquals(persisted, manager.resolvedActiveProfileId.value)
+            assertEquals(persisted, manager.loadedProfileId.value)
         }
     }
 }

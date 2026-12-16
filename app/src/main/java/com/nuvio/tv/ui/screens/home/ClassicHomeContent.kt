@@ -818,7 +818,12 @@ fun ClassicHomeContent(
                             ?.getOrNull(storedIdx)
                             ?.let { currentItemKeys.indexOf(it) }
                             ?.takeIf { it >= 0 && it != storedIdx }
-                            ?.let { rowFocusedItemIndex[catalogKey] = it }
+                            ?.let { relocatedIndex ->
+                                rowFocusedItemIndex[catalogKey] = relocatedIndex
+                                if (currentFocusSnapshot.rowKey == catalogKey) {
+                                    currentFocusSnapshot.itemIndex = relocatedIndex
+                                }
+                            }
                     }
                     previousRowItemKeys[catalogKey] = currentItemKeys
                     // Match by saved row key first, fall back to index

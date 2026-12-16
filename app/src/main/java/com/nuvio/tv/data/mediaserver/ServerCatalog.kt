@@ -15,19 +15,11 @@ import com.nuvio.tv.domain.repository.AddonRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.withTimeoutOrNull
-
-data class ServerDetailsLoadedEvent(
-    val profileId: Int,
-    val details: ServerItemDetails
-)
 
 data class ServerLibraryRef(
     val connection: ServerConnection,
@@ -52,17 +44,7 @@ class ServerCatalog @Inject constructor(
     private val repository: ServerRepository,
     private val addonRepository: AddonRepository
 ) {
-    private val detailsLoadedChannel = Channel<ServerDetailsLoadedEvent>(
-        capacity = DETAILS_BUFFER,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
-
-    /**
-     * Single-collector stream of loaded server item details paired with the profile that
-     * [ServerRepository] ran the details call under. Backed by a [Channel] via [receiveAsFlow],
-     * so each event is delivered once to a single consumer (not broadcast or replayed).
-     */
-    val detailsLoaded: Flow<ServerDetailsLoadedEvent> = detailsLoadedChannel.receiveAsFlow()
+    val detailsLoaded = MutableSharedFlow<ServerItemDetails>(extraBufferCapacity = DETAILS_BUFFER)
 
     val addons: Flow<List<Addon>> = repository.uiState
         .map { state -> state.enabledConnections.mapNotNull(::addonFor) }
@@ -177,9 +159,8 @@ class ServerCatalog @Inject constructor(
         catalog(row.addonBaseUrl, row.addonId, row.addonName, row.catalogId, row.catalogName, row.apiType, skip, row.extraArgs)
 
     suspend fun details(ref: ServerItemRef): ServerItemDetails =
-        repository.callWithProfile(ref.connectionId) { provider, session -> provider.details(session, ref.itemId) }
-            .also { (profileId, details) -> detailsLoadedChannel.trySend(ServerDetailsLoadedEvent(profileId, details)) }
-            .second
+        repository.call(ref.connectionId) { provider, session -> provider.details(session, ref.itemId) }
+            .also { detailsLoaded.tryEmit(it) }
 
     private fun addonFor(connection: ServerConnection): Addon? {
         val provider = repository.provider(connection) ?: return null
@@ -231,19 +212,22 @@ class ServerCatalog @Inject constructor(
 
     private suspend fun resumePage(connection: ServerConnection, skip: Int): Page {
         if (skip > 0) return Page(emptyList(), null)
-        val rawItems = repository.call(connection.id) { provider, session -> provider.resumeItems(session, PAGE_SIZE) }
-        return Page(rawItems.map(presenter(connection)), null)
+        val presenter = presenter(connection)
+        val items = repository.call(connection.id) { provider, session -> provider.resumeItems(session, PAGE_SIZE) }
+            .map(presenter)
+        return Page(items, null)
     }
 
     private suspend fun searchPage(connection: ServerConnection, contentType: String, query: String?, skip: Int): Page {
         val kind = ServerMediaKind.fromContentType(contentType)
         if (query == null || kind == null || skip > 0) return Page(emptyList(), null)
         val libraries = connection.selectedLibraries(kind)
-        val rawItems = repository.call(connection.id) { provider, session ->
+        val presenter = presenter(connection)
+        val items = repository.call(connection.id) { provider, session ->
             if (!provider.supports(ServerCapability.SEARCH)) throw ServerException(ServerFailure.UNSUPPORTED)
             provider.search(session, kind, libraries, query, SEARCH_LIMIT)
-        }
-        return Page(rawItems.map(presenter(connection)), null)
+        }.map(presenter)
+        return Page(items, null)
     }
 
     private fun ServerMediaKind.searchLabel(): Int =
@@ -262,9 +246,6 @@ class ServerCatalog @Inject constructor(
 
     private suspend fun presenter(connection: ServerConnection): (ServerTitle) -> MetaPreview {
         if (!connection.useCatalogMetadata) return ServerTitle::preview
-        withTimeoutOrNull(CATALOG_METADATA_ADDONS_WAIT_MS) {
-            addonRepository.installedAddonsLoaded.first { it }
-        }
         val addons = addonRepository.getInstalledAddons().first().enabledAddons()
         return { title -> title.catalogPreview(addons) }
     }
@@ -274,8 +255,7 @@ class ServerCatalog @Inject constructor(
     companion object {
         const val PAGE_SIZE = 50
         private const val SEARCH_LIMIT = 30
-        private const val DETAILS_BUFFER = 64
-        private const val CATALOG_METADATA_ADDONS_WAIT_MS = 3_000L
+        private const val DETAILS_BUFFER = 16
         private const val RESUME_ID = "resume"
         private const val COLLECTION_PREFIX = "collection:"
         private const val SEARCH_PREFIX = "search."

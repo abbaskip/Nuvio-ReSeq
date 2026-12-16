@@ -11,6 +11,14 @@ import java.util.Base64
 
 class PlayerMediaSourceFactoryTest {
 
+    @Test fun nonAsciiRefererKeepsItsEncodedPathAndCustomHeaders() {
+        val headers = PlayerMediaSourceFactory.sanitizeHeaders(
+            mapOf("Referer" to "https://example.test/caf\u00e9", "X-Playback" to "fixture")
+        )
+        assertEquals("https://example.test/caf%C3%A9", headers["Referer"])
+        assertEquals("fixture", headers["X-Playback"])
+    }
+
     @Test fun parallelRangesRespectStreamTransport() {
         val session = "http://127.0.0.1:8765/usenet/01234567-89ab-cdef-0123-456789abcdef/video.mkv"
         val local = "http://127.0.0.1:8765/other/video.mkv"

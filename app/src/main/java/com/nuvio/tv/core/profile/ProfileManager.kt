@@ -60,7 +60,7 @@ class ProfileManager internal constructor(
      */
     private val profileListMutex = Mutex()
 
-    val resolvedActiveProfileId: StateFlow<Int?> = profileDataStore.activeProfileId
+    internal val loadedProfileId: StateFlow<Int?> = profileDataStore.activeProfileId
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     /** Persisted selection, with no synthetic primary-profile emission during startup. */
@@ -74,7 +74,7 @@ class ProfileManager internal constructor(
      * its own, so readiness waits for [activeProfileId] itself: a reader that waits for it and then
      * reads [activeProfileId] never gets the default profile 1 on a cold start. Stays true after.
      */
-    val activeProfileReady: StateFlow<Boolean> = combine(resolvedActiveProfileId, activeProfileId) { resolved, active ->
+    val activeProfileReady: StateFlow<Boolean> = combine(loadedProfileId, activeProfileId) { resolved, active ->
         resolved != null && resolved == active
     }
         .filter { it }
@@ -200,8 +200,6 @@ class ProfileManager internal constructor(
         deleteProfileDataAsync(id)
         queueStore?.get()?.removeProfile(id)
     }
-
-    internal fun isProfileDeleted(id: Int) = factory.isProfileDeleted(id)
 
     suspend fun updateProfile(profile: UserProfile): Boolean {
         if (profiles.value.none { it.id == profile.id }) return false

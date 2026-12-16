@@ -1,5 +1,6 @@
 package com.nuvio.tv.launcher
 
+import android.media.MediaDescription
 import android.media.MediaMetadata
 import android.media.session.*
 import android.os.*
@@ -16,10 +17,15 @@ import com.nuvio.tv.core.playbackqueue.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.UUID
 
+private fun MediaDescription?.sameItem(other: MediaDescription?): Boolean =
+    this?.mediaId == other?.mediaId && this?.title?.toString() == other?.title?.toString() &&
+        this?.subtitle?.toString() == other?.subtitle?.toString()
+
 @dagger.hilt.android.AndroidEntryPoint
 class TvSessions : NotificationListenerService() {
     @javax.inject.Inject lateinit var tracking: dagger.Lazy<ExternalTracking>
     companion object {
+        internal fun refresh() { active?.select() }
         internal val now = MutableStateFlow<OtherMedia?>(null)
         internal val connected = MutableStateFlow(false)
         @Volatile private var active: TvSessions? = null
@@ -27,7 +33,9 @@ class TvSessions : NotificationListenerService() {
             val service = active ?: return false
             val shown = now.value?.takeIf { it.token == token } ?: return false
             val controller = service.controller ?: return false
-            if (service.token != token || controller.metadata?.description?.mediaId != service.metadata?.description?.mediaId) return false
+            val current = controller.metadata?.description
+            val last = service.metadata?.description
+            if (service.token != token || !current.sameItem(last)) return false
             val controls = controller.transportControls
             return runCatching {
                 when (action) {
@@ -50,13 +58,27 @@ class TvSessions : NotificationListenerService() {
     @Volatile private var token = ""
     @Volatile private var metadata: MediaMetadata? = null
     private val listener = MediaSessionManager.OnActiveSessionsChangedListener { select() }
+    // Android can publish a session before its first playable state. State changes alone
+    // do not necessarily trigger OnActiveSessionsChangedListener.
+    private val observed = mutableMapOf<MediaSession.Token, MediaController>()
     private val callback = object : MediaController.Callback() {
-        override fun onSessionDestroyed() { clear(); select() }
+        override fun onSessionDestroyed() = select()
         override fun onPlaybackStateChanged(state: PlaybackState?) = select()
-        override fun onMetadataChanged(metadata: MediaMetadata?) { token = UUID.randomUUID().toString(); update() }
+        override fun onMetadataChanged(metadata: MediaMetadata?) = select()
+    }
+    private fun observe(sessions: List<MediaController>) {
+        val tokens = sessions.mapTo(mutableSetOf()) { it.sessionToken }
+        for (key in observed.keys - tokens) {
+            observed.remove(key)?.unregisterCallback(callback)
+        }
+        for (session in sessions) {
+            if (session.sessionToken in observed) continue
+            runCatching { session.registerCallback(callback, handler) }
+                .onSuccess { observed[session.sessionToken] = session }
+        }
     }
     override fun onListenerConnected() {
-        if (active === this) return
+        if (active === this) return select()
         active = this
         runCatching { manager.addOnActiveSessionsChangedListener(listener, component, handler) }
             .onSuccess { connected.value = true; select() }.onFailure { release() }
@@ -65,11 +87,11 @@ class TvSessions : NotificationListenerService() {
     override fun onDestroy() { release(); super.onDestroy() }
     private fun release() {
         runCatching { manager.removeOnActiveSessionsChangedListener(listener) }
+        observe(emptyList())
         if (active === this) { active = null; connected.value = false; clear() }
     }
     private fun clear() {
         handler.removeCallbacks(tick)
-        controller?.unregisterCallback(callback)
         if (controller != null) tracking.get().reset()
         controller = null
         now.value = null
@@ -77,15 +99,15 @@ class TvSessions : NotificationListenerService() {
     }
     private fun select() {
         if (active !== this) return
-        val selected = runCatching { manager.getActiveSessions(component) }.getOrNull().orEmpty()
-            .filter { it.playbackState?.state in listOf(PlaybackState.STATE_PLAYING,PlaybackState.STATE_PAUSED) }
+        val sessions = runCatching { manager.getActiveSessions(component) }.getOrNull().orEmpty()
+        observe(sessions)
+        val selected = sessions.filter { it.playbackState?.state in listOf(PlaybackState.STATE_PLAYING,PlaybackState.STATE_PAUSED) }
             .sortedByDescending { it.playbackState?.state == PlaybackState.STATE_PLAYING }.firstOrNull()
             ?.takeUnless { it.packageName == packageName }
         if (selected?.sessionToken != controller?.sessionToken) {
             clear()
-            controller = selected
+            controller = selected?.let { observed[it.sessionToken] ?: it }
             token = UUID.randomUUID().toString()
-            selected?.registerCallback(callback, handler)
         }
         update()
     }
@@ -94,8 +116,13 @@ class TvSessions : NotificationListenerService() {
         handler.removeCallbacks(tick)
         val session = controller ?: return
         val state = session.playbackState ?: return clear()
-        metadata = session.metadata
-        val desc = metadata?.description
+        val next = session.metadata
+        val desc = next?.description
+        val previous = metadata?.description
+        if (!desc.sameItem(previous)) {
+            token = UUID.randomUUID().toString()
+        }
+        metadata = next
         val duration = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0L) ?: 0L
         val playing = state.state == PlaybackState.STATE_PLAYING
         val advance = if (playing && state.lastPositionUpdateTime > 0 && state.position >= 0)
@@ -120,6 +147,10 @@ class TvSessions : NotificationListenerService() {
 }
 
 @Composable internal fun NowPlayingStrip() {
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        TvSessions.refresh()
+        onPauseOrDispose { }
+    }
     val item by TvSessions.now.collectAsStateWithLifecycle()
     val media = item ?: return
     val state = media.playback

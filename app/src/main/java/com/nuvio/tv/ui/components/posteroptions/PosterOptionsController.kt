@@ -455,23 +455,27 @@ class PosterOptionsController @Inject constructor(
         if (currentlyWatched != (watchedAt == null)) return
 
         // Optimistic UI update — badge changes immediately
-        val currentIds = watchedSeriesStateHolder.fullyWatchedSeriesIds.value
-        val optimisticIds = if (currentlyWatched) currentIds - item.id else currentIds + item.id
-        watchedSeriesStateHolder.update(optimisticIds)
+        val profile = watchedSeriesStateHolder.updateIds { ids ->
+            if (currentlyWatched) ids - item.id else ids + item.id
+        }
 
         _state.update { it.copy(isWatchedPending = true) }
         scope.launch {
-            val canonical = ensureCanonical() ?: return@launch
             runCatching {
+                val canonical = checkNotNull(ensureCanonical()) { "Series unavailable" }
                 if (currentlyWatched) {
                     unmarkSeriesWatched(canonical)
                 } else {
                     markSeriesWatched(canonical, requireNotNull(watchedAt))
                 }
             }.onFailure { error ->
-                Log.w(TAG, "Failed to toggle series watched for ${canonical.id}: ${error.message}")
+                Log.w(TAG, "Failed to toggle series watched for ${item.id}: ${error.message}")
                 // Revert optimistic update on failure
-                watchedSeriesStateHolder.update(currentIds)
+                if (profile != null) {
+                    watchedSeriesStateHolder.updateIds(profile) { ids ->
+                        if (currentlyWatched) ids + item.id else ids - item.id
+                    }
+                }
             }
             _state.update { it.copy(isWatchedPending = false) }
         }

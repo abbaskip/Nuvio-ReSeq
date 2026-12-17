@@ -42,12 +42,14 @@ class WatchedSeriesStateHolderProfileTest {
     fun setUp() {
         val stores = ConcurrentHashMap<Pair<Int, String>, MemoryPreferences>()
         factory = mockk {
+            every { isProfileDeleted(any()) } returns false
             every { get(any(), any()) } answers {
                 stores.computeIfAbsent(firstArg<Int>() to secondArg<String>()) { MemoryPreferences() }
             }
         }
         val profileManager = mockk<ProfileManager> {
             every { activeProfileId } returns activeProfileFlow
+            every { activeProfileReady } returns MutableStateFlow(true)
         }
         holder = WatchedSeriesStateHolder(factory, profileManager)
     }
@@ -69,12 +71,15 @@ class WatchedSeriesStateHolderProfileTest {
         }
         val restarted = WatchedSeriesStateHolder(factory, mockk {
             every { activeProfileId } returns activeProfileFlow
+            every { activeProfileReady } returns MutableStateFlow(true)
         })
         restarted.loadFromDisk()
         org.junit.Assert.assertTrue(restarted.isSeedValidationFresh("show", "finale"))
         org.junit.Assert.assertFalse(restarted.isSeedValidationFresh("show", "rewatch"))
+        activeProfileFlow.value = 2
         holder.loadFromDisk(2)
         org.junit.Assert.assertFalse(holder.isSeedValidationFresh("show", "finale"))
+        activeProfileFlow.value = 1
         holder.loadFromDisk(1)
         org.junit.Assert.assertTrue(holder.isSeedValidationFresh("show", "finale"))
     }

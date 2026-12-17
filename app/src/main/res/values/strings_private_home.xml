@@ -1,5 +1,6 @@
 <resources>
     <string name="private_home">Private Home</string>
+    <string name="private_search_title">Search private add-ons</string>
     <string name="private_home_hint">Open with a PIN. Use Make private on a source below to move it here.</string>
     <string name="private_move">Make private</string>
     <string name="private_confirm_move">Move %1$s to Private Home?</string>

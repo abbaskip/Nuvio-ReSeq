@@ -61,7 +61,7 @@ private class Source(val base: String) {
     var shelves by mutableStateOf(emptyList<Shelf>())
 }
 
-private class Selection(val addon: Addon, val type: String, val item: MetaPreviewDto)
+private class Selection(val addon: Addon, val type: String, val item: MetaPreviewDto, val detailsFirst: Boolean = false)
 private class Edit(val action: PrivateChange, val source: Source? = null)
 
 @Composable
@@ -90,6 +90,7 @@ internal fun PrivateBrowser(
     var edit by remember { mutableStateOf<Edit?>(null) }
     var automatic by remember { mutableStateOf(true) }
     var selection by remember { mutableStateOf<Selection?>(null) }
+    var searching by remember { mutableStateOf(false) }
     val sources = session.urls.map { base -> key(base) { remember { Source(base) } } }
     for (source in sources) {
         LaunchedEffect(source, source.attempt) {
@@ -103,9 +104,13 @@ internal fun PrivateBrowser(
         }
     }
     val touch = LocalTouchSettings.current
+    val searchAddons = sources.mapNotNull(Source::addon).filter { addon -> addon.catalogs.any { it.supportsExtra("search") } }
     LaunchedEffect(session.urls) { if (!touch) first.requestFocusAfterFrames() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val actions: @Composable () -> Unit = {
+            if (searchAddons.isNotEmpty()) {
+                PrivateButton(onClick = { searching = true }) { Text(stringResource(R.string.nav_search)) }
+            }
             if (usenet != null) PrivateButton(onClick = { automatic = !automatic }) {
                 Text(stringResource(if (automatic) R.string.private_auto_on else R.string.private_auto_off))
             }
@@ -179,19 +184,25 @@ internal fun PrivateBrowser(
             edit = null
         }
     }
+    if (searching) {
+        PrivateCatalogSearch(client, images, searchAddons, { searching = false }) { addon, catalog, item ->
+            selection = Selection(addon, item.type ?: catalog.apiType, item, detailsFirst = true)
+        }
+    }
     selection?.let { PrivateChoices(client, it, usenet, automatic) { selection = null } }
 }
 
 @Composable
 private fun PrivateRow(
-    client: PrivateAddonClient, images: ImageLoader, addon: Addon, shelf: Shelf, select: (MetaPreviewDto) -> Unit
+    client: PrivateAddonClient, images: ImageLoader, addon: Addon, shelf: Shelf,
+    search: String? = null, select: (MetaPreviewDto) -> Unit
 ) {
     var request by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(false) }
     LaunchedEffect(request) {
         if (request == 0 && shelf.items.isNotEmpty()) return@LaunchedEffect
         loading = true
-        val page = privateRequest { client.page(addon, shelf.catalog, shelf.offset) }
+        val page = privateRequest { client.page(addon, shelf.catalog, shelf.offset, search) }
         shelf.failed = page == null
         if (page != null) {
             val combined = (shelf.items + page).distinctBy { it.id }
@@ -225,6 +236,48 @@ private fun PrivateRow(
                         Text(stringResource(if (shelf.failed) R.string.action_retry else R.string.private_more))
                     }
                     entries.isEmpty() -> Text(stringResource(R.string.private_no_items))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrivateCatalogSearch(
+    client: PrivateAddonClient, images: ImageLoader, addons: List<Addon>, close: () -> Unit,
+    select: (Addon, CatalogDescriptor, MetaPreviewDto) -> Unit
+) {
+    PrivateWindow(close) {
+        var input by remember { mutableStateOf("") }
+        var submitted by remember { mutableStateOf("") }
+        val focus = remember { FocusRequester() }
+        val touch = LocalTouchSettings.current
+        LaunchedEffect(Unit) { if (!touch) focus.requestFocusAfterFrames() }
+        fun submit() { submitted = input.trim() }
+        val results = remember(addons, submitted) {
+            if (submitted.isEmpty()) emptyList() else addons.map { addon ->
+                addon to addon.catalogs.filter { it.supportsExtra("search") }.map(::Shelf)
+            }
+        }
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.private_search_title), Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineSmall)
+                PrivateButton(onClick = close) { Text(stringResource(R.string.action_back)) }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                LibraryInput(input, { input = it.take(200) }, stringResource(R.string.private_search_title),
+                    onImeAction = ::submit, modifier = Modifier.widthIn(max = 600.dp).focusRequester(focus))
+                PrivateButton(onClick = ::submit, enabled = input.isNotBlank()) { Text(stringResource(R.string.nav_search)) }
+            }
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                for ((addon, shelves) in results) {
+                    item { Text(addon.name, style = MaterialTheme.typography.titleLarge) }
+                    items(shelves) { shelf ->
+                        key(shelf) {
+                            PrivateRow(client, images, addon, shelf, submitted) { item -> select(addon, shelf.catalog, item) }
+                        }
+                    }
                 }
             }
         }
@@ -285,9 +338,12 @@ private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, usen
     var meta by remember { mutableStateOf<MetaDto?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var episode by remember { mutableStateOf<VideoDto?>(null) }
+    var showSources by remember { mutableStateOf(!selected.detailsFirst) }
     val videos = meta?.videos.orEmpty()
     fun back() {
-        if (episode != null) episode = null else close()
+        if (episode != null) episode = null
+        else if (selected.detailsFirst && showSources) showSources = false
+        else close()
     }
     PrivateWindow(::back) {
         LaunchedEffect(selected) {
@@ -296,9 +352,18 @@ private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, usen
         }
         Column(Modifier.width(if (automatic && usenet != null) 780.dp else 600.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(selected.item.name.orEmpty(), style = MaterialTheme.typography.headlineSmall, maxLines = 2)
+            Text(meta?.name?.takeIf { it.isNotBlank() } ?: selected.item.name.orEmpty(),
+                style = MaterialTheme.typography.headlineSmall, maxLines = 2)
+            if (episode == null) PrivateTitleDetails(selected.item, meta)
             when {
                 !loaded -> Text(stringResource(R.string.private_loading))
+                !showSources -> {
+                    val first = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
+                    PrivateButton(onClick = { showSources = true }, modifier = Modifier.focusRequester(first)) {
+                        Text(stringResource(R.string.sources_title))
+                    }
+                }
                 videos.size > 1 && episode == null -> {
                     val first = remember { FocusRequester() }
                     LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
@@ -317,6 +382,18 @@ private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, usen
             PrivateButton(onClick = ::back) { Text(stringResource(R.string.action_back)) }
         }
     }
+}
+
+@Composable
+private fun PrivateTitleDetails(item: MetaPreviewDto, meta: MetaDto?) {
+    val release = listOf(meta?.releaseInfo, item.releaseInfo, meta?.released?.take(10), item.released?.take(10))
+        .firstOrNull { !it.isNullOrBlank() }
+    val runtime = meta?.runtime?.takeIf { it.isNotBlank() } ?: item.runtime
+    val genres = meta?.genres?.takeIf { it.isNotEmpty() } ?: item.genres.orEmpty()
+    val summary = (listOfNotNull(release, runtime) + genres.take(4)).filter { it.isNotBlank() }.joinToString(" · ")
+    if (summary.isNotEmpty()) Text(summary, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+    val description = meta?.description?.takeIf { it.isNotBlank() } ?: item.description.orEmpty()
+    if (description.isNotBlank()) Text(description, maxLines = 5, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable

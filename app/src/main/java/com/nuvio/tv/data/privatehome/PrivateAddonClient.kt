@@ -7,8 +7,10 @@ import com.nuvio.tv.data.remote.dto.StreamDto
 import com.nuvio.tv.data.remote.dto.MetaDto
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
+import com.nuvio.tv.domain.model.supportsExtra
 import java.io.Closeable
 import java.io.IOException
+import java.net.URLEncoder
 import kotlinx.coroutines.CancellationException
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -28,12 +30,13 @@ internal class PrivateAddonClient : Closeable {
         .addConverterFactory(MoshiConverterFactory.create())
         .build().create(AddonApi::class.java)
 
-    private fun endpoint(base: String, vararg segments: String): String {
+    private fun endpoint(base: String, vararg segments: String, encodedExtra: String? = null): String {
         val url = base.toHttpUrl().newBuilder()
         segments.forEachIndexed { i, segment ->
             require(segment.isNotBlank() && segment != "." && segment != "..")
-            url.addPathSegment(if (i == segments.lastIndex) "$segment.json" else segment)
+            url.addPathSegment(if (i == segments.lastIndex && encodedExtra == null) "$segment.json" else segment)
         }
+        if (encodedExtra != null) url.addEncodedPathSegment("$encodedExtra.json")
         return url.build().toString()
     }
 
@@ -44,10 +47,13 @@ internal class PrivateAddonClient : Closeable {
 
     suspend fun manifest(base: String) = api.getManifest(endpoint(base, "manifest")).content().toDomain(base)
 
-    suspend fun page(addon: Addon, catalog: CatalogDescriptor, skip: Int): List<MetaPreviewDto> {
-        val segments = mutableListOf("catalog", catalog.apiType, catalog.id)
-        if (skip > 0) segments.add("skip=$skip")
-        val url = endpoint(addon.baseUrl, *segments.toTypedArray())
+    suspend fun page(addon: Addon, catalog: CatalogDescriptor, skip: Int, search: String? = null): List<MetaPreviewDto> {
+        require(search == null || search.isNotBlank() && catalog.supportsExtra("search"))
+        val extra = listOfNotNull(
+            search?.let { "search=" + URLEncoder.encode(it, "UTF-8").replace("+", "%20") },
+            "skip=$skip".takeIf { skip > 0 }
+        ).joinToString("&").ifEmpty { null }
+        val url = endpoint(addon.baseUrl, "catalog", catalog.apiType, catalog.id, encodedExtra = extra)
         return api.getCatalog(url).content().metas.filterNotNull().filter { !it.id.isNullOrBlank() }
     }
 

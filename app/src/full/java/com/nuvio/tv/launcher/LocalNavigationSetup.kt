@@ -55,6 +55,7 @@ internal fun LocalNavigationSetup(close: (allowed: Boolean) -> Unit) {
                     Text("Open Settings → System → About. Press OK on Android TV OS build seven times to enable Developer options.")
                     if (wireless) {
                         Text("In Developer options, enable Wireless debugging. Note the port next to the IP address. Choose Pair device with pairing code and note the separate pairing port and six-digit code, then return here.")
+                        Text("Some TVs close pairing when you leave Settings. If the code stops working, try Network debugging. If your TV has neither option, use the computer setup from the ReSeq TV guide.")
                     } else {
                         Text("In Developer options, turn on Network debugging. Some TVs call it ADB debugging or USB debugging. Return here, select Enable ReSeq navigation, and approve Android’s debugging prompt. Leave “Always allow” unchecked.")
                     }

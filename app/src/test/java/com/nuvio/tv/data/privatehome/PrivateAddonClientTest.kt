@@ -82,4 +82,28 @@ class PrivateAddonClientTest {
             StreamDto(url = "content://other")
         )).isEmpty())
     }
+
+    @Test fun `private search encodes a query and keeps detail lookup with the result source`() = runBlocking {
+        MockWebServer().use { privateSource ->
+            MockWebServer().use { otherSource ->
+                val manifest = """{"id":"fixture","name":"Private","version":"1","resources":["meta"],"catalogs":[{"id":"find","type":"movie","name":"Find","extraRequired":["search"],"extraSupported":["skip"]}]}"""
+                privateSource.enqueue(MockResponse().setBody(manifest))
+                otherSource.enqueue(MockResponse().setBody(manifest))
+                privateSource.enqueue(MockResponse().setBody("""{"metas":[{"id":"fixture/one","name":"Result"}]}"""))
+                privateSource.enqueue(MockResponse().setBody("""{"meta":{"id":"fixture/one","type":"movie","name":"Result","description":"Private synopsis"}}"""))
+                PrivateAddonClient().use { client ->
+                    val selected = client.manifest(privateSource.url("/private?key=a%2Fb").toString())
+                    client.manifest(otherSource.url("/other").toString())
+                    val catalog = selected.catalogs.single()
+                    val result = client.page(selected, catalog, 12, "Café / A+B & C").single()
+                    assertEquals("Private synopsis", client.details(selected, catalog.apiType, result.id!!)!!.description)
+                    assertEquals(1, otherSource.requestCount)
+                    assertEquals("/private/manifest.json?key=a%2Fb", privateSource.takeRequest().path)
+                    assertEquals("/private/catalog/movie/find/search=Caf%C3%A9%20%2F%20A%2BB%20%26%20C&skip=12.json?key=a%2Fb",
+                        privateSource.takeRequest().path)
+                    assertEquals("/private/meta/movie/fixture%2Fone.json?key=a%2Fb", privateSource.takeRequest().path)
+                }
+            }
+        }
+    }
 }

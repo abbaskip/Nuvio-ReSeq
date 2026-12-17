@@ -26,6 +26,8 @@ If App info has no **Allow restricted settings** entry, open **ReSeq → Setting
 2. In **Developer options**, enable **Network debugging** or **ADB debugging**. Return to ReSeq, choose **Enable ReSeq navigation**, and approve Android’s debugging prompt if it appears. If your TV only offers **Wireless debugging** with pairing, choose the pairing-code option in ReSeq and follow its instructions for the two ports and pairing code.
 3. ReSeq confirms when navigation connects. If Android asks you to finish in Accessibility, use the shortcut to turn on **ReSeq TV navigation**. You can turn debugging off afterwards.
 
+Some TVs stop pairing when you leave Wireless debugging. If this happens, try Network debugging, or use the computer setup when your TV has no usable on-device connection.
+
 ## Set up from a computer
 
 The included helper needs Python 3.9 or later, Android SDK Platform Tools, and an ADB connection you authorised on your own TV. Keep the helper beside the trusted TV release’s SHA256SUMS.txt file. Confirm the serial with \`adb devices\`. Replace SERIAL below with the entry for your TV.

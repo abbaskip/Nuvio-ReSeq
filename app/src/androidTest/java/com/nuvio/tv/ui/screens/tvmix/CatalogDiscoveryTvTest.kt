@@ -111,7 +111,20 @@ class CatalogDiscoveryTvTest {
     }
 
     @Test fun settingsOpensExistingProfileKeyControls() {
-        compose.setContent { NuvioTheme { ContentDiscoverySettingsContent({}, {}, true, null) } }
+        compose.setContent {
+            NuvioTheme {
+                ContentDiscoverySettingsContent(
+                    onNavigateToAddons = {},
+                    onNavigateToPlugins = {},
+                    onNavigateToCatalogOrder = {},
+                    onNavigateToCollections = {},
+                    showPlugins = true,
+                    showCatalogOrder = true,
+                    showCollections = true,
+                    initialFocusRequester = null
+                )
+            }
+        }
         press("AI provider and key")
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Grok").fetchSemanticsNodes().isNotEmpty() }
         press("Grok")

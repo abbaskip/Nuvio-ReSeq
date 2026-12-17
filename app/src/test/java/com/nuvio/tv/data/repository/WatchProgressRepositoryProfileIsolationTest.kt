@@ -37,7 +37,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class WatchProgressRepositoryProfileIsolationTest {
-    @Test fun `an open Details observer shares readiness with later observers and stops on a profile switch`() = kotlinx.coroutines.runBlocking {
+    @Test fun `an open Details observer shares readiness with later observers and stops on a profile switch`(): Unit = kotlinx.coroutines.runBlocking {
         val subscriptions = java.util.concurrent.atomic.AtomicInteger()
         val loaded = MutableStateFlow(true)
         val provider = mockk<TrackingProgressProvider>(relaxed = true) {

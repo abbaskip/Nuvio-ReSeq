@@ -261,12 +261,12 @@ private fun PrivateCatalogSearch(
         }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.private_search_title), Modifier.weight(1f),
+                Text(stringResource(R.string.private_home), Modifier.weight(1f),
                     style = MaterialTheme.typography.headlineSmall)
                 PrivateButton(onClick = close) { Text(stringResource(R.string.action_back)) }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                LibraryInput(input, { input = it.take(200) }, stringResource(R.string.private_search_title),
+                LibraryInput(input, { input = it.take(200) }, stringResource(R.string.search_placeholder),
                     onImeAction = ::submit, modifier = Modifier.widthIn(max = 600.dp).focusRequester(focus))
                 PrivateButton(onClick = ::submit, enabled = input.isNotBlank()) { Text(stringResource(R.string.nav_search)) }
             }

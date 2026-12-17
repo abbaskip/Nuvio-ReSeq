@@ -191,7 +191,7 @@ internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
                             )
                         } else {
                             val fraction = (displayed.toFloat() / duration).coerceIn(0f, 1f)
-                            val label = stringResource(R.string.isolated_seek_timeline)
+                            val label = stringResource(R.string.cd_seek_bar)
                             Box(Modifier.weight(1f).height(if (timeline == null) 4.dp else 10.dp)
                                 .background(Color.White.copy(alpha = 0.30f), CircleShape).semantics {
                                     contentDescription = label
@@ -212,8 +212,13 @@ internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
                     }
                 }
                 if (!touch && seekable && duration > 0) {
-                    Text(stringResource(if (timeline == null) R.string.isolated_seek_controls else R.string.isolated_seek_active),
-                        color = Color.White)
+                    val seekBar = stringResource(R.string.cd_seek_bar)
+                    if (timeline == null) Text("↑ $seekBar", color = Color.White)
+                    else Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        Text("← → $seekBar", color = Color.White)
+                        Text("OK ${stringResource(R.string.action_apply)}", color = Color.White)
+                        Text("↓ ${stringResource(R.string.action_cancel)}", color = Color.White)
+                    }
                 }
             }
         }

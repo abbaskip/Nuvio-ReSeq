@@ -1,6 +1,5 @@
 <resources>
     <string name="private_home">Private Home</string>
-    <string name="private_search_title">Search private add-ons</string>
     <string name="private_home_hint">Open with a PIN. Use Make private on a source below to move it here.</string>
     <string name="private_move">Make private</string>
     <string name="private_confirm_move">Move %1$s to Private Home?</string>
@@ -41,9 +40,6 @@
     <string name="private_usenet_open">Opening Usenet stream…</string>
     <string name="private_seek_back">Back 10 seconds</string>
     <string name="private_seek_forward">Forward 10 seconds</string>
-    <string name="isolated_seek_timeline">Playback timeline</string>
-    <string name="isolated_seek_controls">Left or right skips 10 seconds. Press Up to seek farther.</string>
-    <string name="isolated_seek_active">Left or right to move · OK to seek · Down to cancel</string>
     <string name="private_auto_on">Usenet · Auto</string>
     <string name="private_auto_off">Usenet · Manual</string>
     <string name="private_auto_info">Opening a title sends search terms from its details or filename to enabled Usenet indexers. Switch to Manual for this session to stop automatic searches.</string>

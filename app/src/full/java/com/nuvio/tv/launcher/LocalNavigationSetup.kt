@@ -56,7 +56,7 @@ internal fun LocalNavigationSetup(close: (allowed: Boolean) -> Unit) {
                     if (wireless) {
                         Text("In Developer options, enable Wireless debugging. Note the port next to the IP address. Choose Pair device with pairing code and note the separate pairing port and six-digit code, then return here.")
                     } else {
-                        Text("In Developer options, enable Network debugging or ADB debugging, then return here. Select Enable ReSeq navigation and approve Android’s debugging prompt when it appears. Leave “Always allow” unchecked.")
+                        Text("In Developer options, turn on Network debugging. Some TVs call it ADB debugging or USB debugging. Return here, select Enable ReSeq navigation, and approve Android’s debugging prompt. Leave “Always allow” unchecked.")
                     }
                     TextButton({ context.tvSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) }, enabled = !running) {
                         Text("Open Developer options")

@@ -27651,28 +27651,87 @@
       "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "9f361215e5675c1a23160c26484850df285372d4": {
-      "outcome": "held",
-      "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Removed bulk add-on prefetch for fully watched titles that bypass mapping in ReSeq, while still mapping active series history and rewatches where required by selected TVDB order. Profile-specific cached offers still render on cold launch. Added eligibility/dedup fixture.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 1b772a78190933469633ab52e345539e1bdf151f",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProgressProvider.kt": "100644 blob d35eeaa21b26da571db8723cafd8c3ed237cda05",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingProgressProviderTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktWatchedPagesTest.kt": "100644 blob e155e14e3cb35d5622cdd679aeeaa2e41f43e0b7"
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "67e6f181f987ad7b0ee31d7ab80c13bce0fd9917": {
-      "outcome": "held",
-      "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "equivalent",
+      "reason": "ReSeq already reads movie and episode playback through separate timed caches in TraktProgressService, and ContinueWatchingRepository persists its profile/source projection separately from the network history. Kept the existing persisted offers and dated undo instead of installing a second TraktSyncStorage.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 1b772a78190933469633ab52e345539e1bdf151f",
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSnapshotProjection.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncModels.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncRepository.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncStorage.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSnapshotProjectionTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncRepositoryTest.kt": null
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "2d1f2a135ad7d97537f3d2729b3fb618e4b214f8": {
-      "outcome": "held",
-      "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "The upstream disk mapping is keyed by profile and episode coordinates, with an age limit. It does not invalidate on a changed TVDB order or altered add-on metadata. ReSeq already persists resolved Continue Watching offers; reusing saved numbering guesses for fresh history could put the wrong episode on a card. Live resolution remains keyed by profile/order.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/di/TrackingModule.kt": "100644 blob 9428de903e7e22270b01ba26b315881234ef2885",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob e5ef34a577d5ad8fc6dd866a08d4aa7da4bac163",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingStorage.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProgressProvider.kt": "100644 blob d35eeaa21b26da571db8723cafd8c3ed237cda05",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingProgressProviderTest.kt": null
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "e8aab51668011b684bcec769182226121a058bf8": {
-      "outcome": "held",
-      "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Removed bulk add-on prefetch for fully watched titles that bypass mapping in ReSeq, while still mapping active series history and rewatches where required by selected TVDB order. Profile-specific cached offers still render on cold launch. Added eligibility/dedup fixture.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 1b772a78190933469633ab52e345539e1bdf151f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchScreen.kt": "100644 blob 34c0db96629ff739bc65045e86522b1a36fb8ce2",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktWatchedPagesTest.kt": "100644 blob e155e14e3cb35d5622cdd679aeeaa2e41f43e0b7"
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "7ab44b738a6bd45b9afefa2dfc9da523f9b2bc0c": {
       "outcome": "integrated",
@@ -28325,40 +28384,171 @@
       "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "48d985dd15e06a23491fc1c742e68774e4f3df10": {
-      "outcome": "held",
-      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted cold-start improvements by coalescing simultaneous identical catalog pages only, with profile/URL/saved-type separation, cancellation and immediate refresh after completion. ServerCatalog waits for genuine add-on manifests. Kept ReSeq stored CW first frame, collection loading and eager Simkl anime preference; deliberately avoid speculative catalog calls before profile/Home readiness. Additional fixture covers duplicate requests and cancellation.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/home/StartupSplashOverlayInstrumentedTest.kt": null,
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 0784a1e551a63d15c12e2fd4083b7ff2cc45379c",
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob f4bdccb83557dda3799a96f920806e8d4be3b13f",
+        "app/src/main/java/com/nuvio/tv/core/sync/androidtv/AndroidTvChannelSyncService.kt": "100644 blob b99d61342d08d6e34af60b2231b5a07309d34850",
+        "app/src/main/java/com/nuvio/tv/data/local/ContinueWatchingEnrichmentCache.kt": "100644 blob e61da63c372f3e6aeb23ea579bdbdd1d6a8ebb06",
+        "app/src/main/java/com/nuvio/tv/data/local/ProfileDataStoreFactory.kt": "100644 blob 533b354b48ac4b143096615407f30138da25aa98",
+        "app/src/main/java/com/nuvio/tv/data/repository/AddonRepositoryImpl.kt": "100644 blob f0a5ea59910f41c29ebad9cba07723d19e1e7d3a",
+        "app/src/main/java/com/nuvio/tv/data/repository/CatalogRepositoryImpl.kt": "100644 blob 9f6c8ea996430734496aa40eafd7a0f975a2c5e7",
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 8376c32163a57537bf686705f3f3781517441a1b",
+        "app/src/main/java/com/nuvio/tv/domain/repository/AddonRepository.kt": "100644 blob b7737a6ed49edcbbc6f33ebe71579ef4eca5723b",
+        "app/src/main/java/com/nuvio/tv/domain/repository/CatalogRepository.kt": "100644 blob d09374ded9c70bff9f55f356e65ed02b01d941b9",
+        "app/src/main/java/com/nuvio/tv/domain/repository/WatchProgressRepository.kt": "100644 blob 1053a56f08d88bed31cd96186ba8a90041f7f3c7",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeCatalogPrefetcher.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob 8f316077b07927132f30e0ef31616fd9511499fa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 81e2d051280551af3abe7ab3079534e28117905b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogUtils.kt": "100644 blob e30e052f89f60ab2c9b7d30e7bb539bb746f85ac",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 35baf104d2d33d6193fe7bb2bc406948a22e274b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelMdbListBatchPrefetch.kt": "100644 blob e0a5d9fab4ecc0b3a24a79a3b2b82ffbb936897b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 63d3b2bffa3ff0e8ec350c156d88db44ca306df4",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerCatalogTest.kt": "100644 blob 82b7b87b41213be68c287201650324bdb838fafc",
+        "app/src/test/java/com/nuvio/tv/data/repository/CatalogPageRequestsTest.kt": "100644 blob 48d6cf5ccb48a3c95eeefc64cc9e2251bef20cec",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeColdStartProjectionTest.kt": "100644 blob 7b98fd80aa779a720e5bbb8990ca83974238b535",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeSmoothnessStartupTest.kt": null
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "41a4d944623680bbbe2e60b68775ec0c2b94d3eb": {
-      "outcome": "held",
-      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted cold-start improvements by coalescing simultaneous identical catalog pages only, with profile/URL/saved-type separation, cancellation and immediate refresh after completion. ServerCatalog waits for genuine add-on manifests. Kept ReSeq stored CW first frame, collection loading and eager Simkl anime preference; deliberately avoid speculative catalog calls before profile/Home readiness. Additional fixture covers duplicate requests and cancellation.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob f4bdccb83557dda3799a96f920806e8d4be3b13f",
+        "app/src/main/java/com/nuvio/tv/data/repository/CatalogRepositoryImpl.kt": "100644 blob 9f6c8ea996430734496aa40eafd7a0f975a2c5e7",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerCatalogTest.kt": "100644 blob 82b7b87b41213be68c287201650324bdb838fafc",
+        "app/src/test/java/com/nuvio/tv/data/repository/CatalogPageRequestsTest.kt": "100644 blob 48d6cf5ccb48a3c95eeefc64cc9e2251bef20cec",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeColdStartProjectionTest.kt": "100644 blob 7b98fd80aa779a720e5bbb8990ca83974238b535"
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "e9f549e6045e8c226751ab25b2bb7662da45e068": {
-      "outcome": "held",
-      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted cold-start improvements by coalescing simultaneous identical catalog pages only, with profile/URL/saved-type separation, cancellation and immediate refresh after completion. ServerCatalog waits for genuine add-on manifests. Kept ReSeq stored CW first frame, collection loading and eager Simkl anime preference; deliberately avoid speculative catalog calls before profile/Home readiness. Additional fixture covers duplicate requests and cancellation.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob f4bdccb83557dda3799a96f920806e8d4be3b13f",
+        "app/src/main/java/com/nuvio/tv/core/profile/ProfileManager.kt": "100644 blob 36f58c6189c5e398d142aba88a0dd2780e1a155a",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerCatalog.kt": "100644 blob 995e7c2d50dfc6d6fcea2cc3da9d9b001907b1dc",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerRepository.kt": "100644 blob 0dabb7b938c61f5982fbf702f2771aa1f6222b01",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjection.kt": "100644 blob 5c83a95dfed5cf02cc2daa340a383f6ab109ec65",
+        "app/src/main/java/com/nuvio/tv/data/repository/AddonRepositoryImpl.kt": "100644 blob f0a5ea59910f41c29ebad9cba07723d19e1e7d3a",
+        "app/src/main/java/com/nuvio/tv/data/repository/CatalogRepositoryImpl.kt": "100644 blob 9f6c8ea996430734496aa40eafd7a0f975a2c5e7",
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 8376c32163a57537bf686705f3f3781517441a1b",
+        "app/src/main/java/com/nuvio/tv/domain/repository/CatalogRepository.kt": "100644 blob d09374ded9c70bff9f55f356e65ed02b01d941b9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/ambient/AmbientSlideLoader.kt": "100644 blob 0dbb8fd5948ebf87c579a3e2cc84ea029b90b01f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeCatalogPrefetcher.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob 8f316077b07927132f30e0ef31616fd9511499fa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 81e2d051280551af3abe7ab3079534e28117905b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogUtils.kt": "100644 blob e30e052f89f60ab2c9b7d30e7bb539bb746f85ac",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 35baf104d2d33d6193fe7bb2bc406948a22e274b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelMdbListBatchPrefetch.kt": "100644 blob e0a5d9fab4ecc0b3a24a79a3b2b82ffbb936897b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 63d3b2bffa3ff0e8ec350c156d88db44ca306df4",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerCatalogTest.kt": "100644 blob 82b7b87b41213be68c287201650324bdb838fafc",
+        "app/src/test/java/com/nuvio/tv/data/repository/CatalogPageRequestsTest.kt": "100644 blob 48d6cf5ccb48a3c95eeefc64cc9e2251bef20cec",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeColdStartProjectionTest.kt": "100644 blob 7b98fd80aa779a720e5bbb8990ca83974238b535"
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "445fbe3b886f242a3db673048d20d9d6c378ecb1": {
-      "outcome": "held",
-      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted cold-start improvements by coalescing simultaneous identical catalog pages only, with profile/URL/saved-type separation, cancellation and immediate refresh after completion. ServerCatalog waits for genuine add-on manifests. Kept ReSeq stored CW first frame, collection loading and eager Simkl anime preference; deliberately avoid speculative catalog calls before profile/Home readiness. Additional fixture covers duplicate requests and cancellation.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/CatalogRepositoryImpl.kt": "100644 blob 9f6c8ea996430734496aa40eafd7a0f975a2c5e7",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerCatalogTest.kt": "100644 blob 82b7b87b41213be68c287201650324bdb838fafc",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f",
+        "app/src/test/java/com/nuvio/tv/data/repository/AddonManifestPlaceholderTest.kt": "100644 blob 1141a728aa017964664420b2a686643be26aa75b",
+        "app/src/test/java/com/nuvio/tv/data/repository/CatalogPageRequestsTest.kt": "100644 blob 48d6cf5ccb48a3c95eeefc64cc9e2251bef20cec",
+        "app/src/test/java/com/nuvio/tv/data/repository/CatalogRepositoryPrefetchTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProfileIsolationTest.kt": "100644 blob d1f22cf449e95541dc5865eb05fbf3fe66c730e4",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeColdStartProjectionTest.kt": "100644 blob 7b98fd80aa779a720e5bbb8990ca83974238b535",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeSmoothnessStartupTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeStartupReviewFixesTest.kt": null
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "dcb5b578c38d395809245be6a46503d40408cd1d": {
-      "outcome": "held",
-      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted cold-start improvements by coalescing simultaneous identical catalog pages only, with profile/URL/saved-type separation, cancellation and immediate refresh after completion. ServerCatalog waits for genuine add-on manifests. Kept ReSeq stored CW first frame, collection loading and eager Simkl anime preference; deliberately avoid speculative catalog calls before profile/Home readiness. Additional fixture covers duplicate requests and cancellation.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 0784a1e551a63d15c12e2fd4083b7ff2cc45379c",
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob f4bdccb83557dda3799a96f920806e8d4be3b13f",
+        "app/src/main/java/com/nuvio/tv/data/repository/CatalogRepositoryImpl.kt": "100644 blob 9f6c8ea996430734496aa40eafd7a0f975a2c5e7",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 81e2d051280551af3abe7ab3079534e28117905b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelPresentationPipeline.kt": "100644 blob 63d3b2bffa3ff0e8ec350c156d88db44ca306df4",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerCatalogTest.kt": "100644 blob 82b7b87b41213be68c287201650324bdb838fafc",
+        "app/src/test/java/com/nuvio/tv/data/repository/CatalogPageRequestsTest.kt": "100644 blob 48d6cf5ccb48a3c95eeefc64cc9e2251bef20cec",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeColdStartProjectionTest.kt": "100644 blob 7b98fd80aa779a720e5bbb8990ca83974238b535"
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "2721592fddf1ccac53882da361caaa2ab20ef838": {
-      "outcome": "held",
-      "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted cold-start improvements by coalescing simultaneous identical catalog pages only, with profile/URL/saved-type separation, cancellation and immediate refresh after completion. ServerCatalog waits for genuine add-on manifests. Kept ReSeq stored CW first frame, collection loading and eager Simkl anime preference; deliberately avoid speculative catalog calls before profile/Home readiness. Additional fixture covers duplicate requests and cancellation.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "This cold-start pipeline changes when Home reads catalogs, Simkl preference holders and provider data. ReSeq 2.0 adds observeContinueWatchingProjection, launcher rows and queued TV Mix updates. Keep the four source-ordering tests for the rebased pipeline after the active cold-launch fixes reach dev.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/CatalogRepositoryImpl.kt": "100644 blob 9f6c8ea996430734496aa40eafd7a0f975a2c5e7",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerCatalogTest.kt": "100644 blob 82b7b87b41213be68c287201650324bdb838fafc",
+        "app/src/test/java/com/nuvio/tv/data/repository/CatalogPageRequestsTest.kt": "100644 blob 48d6cf5ccb48a3c95eeefc64cc9e2251bef20cec",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeColdStartProjectionTest.kt": "100644 blob 7b98fd80aa779a720e5bbb8990ca83974238b535"
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "ffe25f5d97e1c2ace2cf264364992b0ac9d7d9e5": {
       "outcome": "integrated",
@@ -28856,16 +29046,40 @@
       "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "e760fb4b33aa821c7daeafbee78b99de00d4cc45": {
-      "outcome": "held",
-      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted to one shared provider choice and one readiness observation per active profile. Details observers join the current readiness, and a switch masks old results. Preserve the ReSeq rule that a temporarily disconnected tracker cannot expose another tracker or local history. Dedicated profile-switch and late subscriber fixtures.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 8376c32163a57537bf686705f3f3781517441a1b",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProfileIsolationTest.kt": "100644 blob d1f22cf449e95541dc5865eb05fbf3fe66c730e4"
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "caa0be6b6c2aad4812fb985043ee7e5f2566e7db": {
-      "outcome": "held",
-      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted to one shared provider choice and one readiness observation per active profile. Details observers join the current readiness, and a switch masks old results. Preserve the ReSeq rule that a temporarily disconnected tracker cannot expose another tracker or local history. Dedicated profile-switch and late subscriber fixtures.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 8376c32163a57537bf686705f3f3781517441a1b",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProfileIsolationTest.kt": "100644 blob d1f22cf449e95541dc5865eb05fbf3fe66c730e4"
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "c2d3d83386f3f138c03cdea1bedc500946b9b140": {
       "outcome": "integrated",
@@ -29122,10 +29336,23 @@
       "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "e4e217839e5e208d989760db4714f687728b6f69": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted to one shared provider choice and one readiness observation per active profile. Details observers join the current readiness, and a switch masks old results. Preserve the ReSeq rule that a temporarily disconnected tracker cannot expose another tracker or local history. Dedicated profile-switch and late subscriber fixtures.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 8376c32163a57537bf686705f3f3781517441a1b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProfileIsolationTest.kt": "100644 blob d1f22cf449e95541dc5865eb05fbf3fe66c730e4"
+      },
+      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "1c710d37e1456d0fa7cc2fa059b6a5f4979ad4ae": {
       "outcome": "declined",

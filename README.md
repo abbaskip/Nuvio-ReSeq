@@ -8,7 +8,9 @@ ReSeq brings your streaming apps, media servers, add-ons and live TV together on
 
 **Bring your own sources.** ReSeq includes catalogue information and subtitles. To play a title or channel, connect a service, server or playlist you have permission to use.
 
-**Android TV** · [TV releases including betas](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=Nuvio+ReSeq+2.0) · [Latest stable TV release](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) · [All releases](https://github.com/abbaskip/Nuvio-ReSeq/releases)
+## Downloads
+
+**Android TV and Google TV** · [Latest stable TV release and checksums](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) · [All releases, including betas](https://github.com/abbaskip/Nuvio-ReSeq/releases)
 
 <!-- mobile-downloads:start -->
 **Android phones and tablets** · [ReSeq Mobile 2.0.0 release notes and checksums](https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/mobile-v2.0.0) · [All mobile releases](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=ReSeq+Mobile)
@@ -35,11 +37,11 @@ Install the [universal APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/dow
 
 ## Install and update
 
-1. On the [releases page](https://github.com/abbaskip/Nuvio-ReSeq/releases), open a **Nuvio ReSeq 2.0** TV release. Choose the **universal APK** if unsure. A smaller architecture-specific APK must match the TV's Android operating system. Some 64-bit boxes run 32-bit Android.
+1. Open the [latest stable TV release](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) and choose the **universal APK** if unsure. A smaller architecture-specific APK must match the TV's Android operating system. Some 64-bit boxes run 32-bit Android.
 2. Transfer the APK to your TV (Android 7 or later). Open it with a file manager or installer. If Android asks, allow that app to **Install unknown apps**, install ReSeq and remove the permission when done. You can compare the download with the release's **SHA256SUMS.txt**.
 3. To update, install the signed TV APK **over the existing app**. Uninstalling or clearing storage removes local settings and sign-ins. ReSeq TV uses `io.github.abbaskip.nuvioreseq` and can coexist with Nuvio and ReSeq Mobile.
 
-In **Settings → About**, use **Check for updates** or set the check frequency. **Update channel → Stable** waits for a newer final release. **Beta** also includes betas and release candidates. Changing channels won't downgrade the TV. If 2.0 is in beta, the stable download can still be 1.x.
+In **Settings → About**, use **Check for updates** or set the check frequency. **Update channel → Stable** waits for a newer final release. **Beta** also includes betas and release candidates. Changing channels won't downgrade the TV.
 
 For automatic updates, choose a check frequency other than **Never**, then enable the download or install option offered on your device. Grant **Allow ReSeq to install updates** if prompted and choose whether to receive a notification. Android may still ask you to confirm. If you use ReSeq as Home and a download is waiting, return to **About → Install**.
 
@@ -71,7 +73,7 @@ On the **primary profile**, open **Settings → Profiles → Manage Profiles** t
 2. In Android's Accessibility settings, select **ReSeq TV navigation** and confirm. Return to ReSeq and check the connection. If Android later disables the service, the primary profile can reopen setup from Home.
 3. Enable only the function you want. The Home override redirects Home by filtering keys or detecting when the stock launcher opens. **Phone navigation via Accessibility** is a separate choice for [ReSeq Connect](#reseq-connect). The service cannot retrieve screen contents.
 
-If the switch turns itself off, open **ReSeq app info**. On a trusted install, look under **More → Allow restricted settings**, then retry step 2. Some TVs reserve Home or restrict accessibility services. See the [TV navigation guide](docs/tv-accessibility.md) for the optional release-checking helper on TVs with no menu option. You still confirm the service yourself.
+If the switch turns itself off, open **ReSeq app info**. On a trusted install, look under **More → Allow restricted settings**, then retry step 2. If your TV has no such entry, open **Settings → Launcher → ReSeq TV navigation → Allow from this TV** and follow the prompts. See the [TV navigation guide](docs/tv-accessibility.md) for supported setup paths.
 
 ### Restore the previous launcher
 
@@ -118,13 +120,13 @@ Open the connection, turn on **Enabled** and choose **Libraries**. Selected movi
 1. On the same local network as the server, choose **Settings → Content & Discovery → Media servers → Stash (LAN)**. Enter the LAN hostname or local IP with scheme and port, for example `https://media.home.arpa:9999`. Use your server's actual address and prefer HTTPS.
 2. Select **Username and password**, **API key** (from Stash's **Settings → Security**) or **No sign-in** if your server permits it. Choose **Connect**. ReSeq keeps the connection on this device for the current profile.
 3. Choose **Open Stash library**. Browse **Scenes**, **Performers**, **Studios** or **Tags**. Search within a section and use **Next** or **Previous** to page through it. On a scene, press **OK** for the summary, credits and playback options, or **hold OK** to play directly.
-4. Press **OK** to pause or resume, **Left/Right** to seek ten seconds when supported and **Up/Down** to show controls. You can also control playback from a [paired phone](#reseq-connect). The phone sees a session labelled **Stash**. Scenes stay out of the playback queue. Use **Connection** to edit or remove the saved login. Removing it leaves the server files intact.
+4. Press **OK** to pause or resume and **Left/Right** to skip ten seconds when supported. Press **Up** for the seek timeline, move left or right and press **OK** to jump. Holding left or right moves faster. The timeline can show in-memory previews on compatible videos when **Seek Thumbnails** is enabled. You can also control playback from a [paired phone](#reseq-connect). The phone sees a session labelled **Stash**. Scenes stay out of the playback queue. Use **Connection** to edit or remove the saved login. Removing it leaves the server files intact.
 
 ### Private Home
 
 In **Content & Discovery → Addons → Private Home**, set and confirm a four-digit PIN. Choose **Add privately** for a new manifest. **Make private** on an existing source removes it from the regular list, **including profiles sharing that list**. Earlier history and tracker entries remain.
 
-Browse and play direct streams inside Private Home. Private playback skips ReSeq history, Continue Watching and tracker updates. External players and torrents are disabled here. Providers still receive requests. If Direct Usenet is ready, opening a title can send a search to your indexers. Choose **Usenet · Manual** before opening titles to stop automatic searches for this session. See [private searches](docs/private-home-usenet.md).
+Browse or search add-ons that support search inside Private Home. Open a result to see the details provided by the add-on, then choose **Sources** for playback options. The TV player uses the same seek controls and previews described under [Stash](#stash). Private playback skips ReSeq history, Continue Watching and tracker updates. External players and torrents are disabled here. Providers still receive requests. If Direct Usenet is ready, opening a title can send a search to your indexers. Choose **Usenet · Manual** before opening titles to stop automatic searches for this session. See [private searches](docs/private-home-usenet.md).
 
 Use **Lock and exit** when finished. **Make public** returns the add-on to regular discovery and sync. A Private Home PIN is separate from the profile PIN and IPTV parental controls.
 
@@ -520,6 +522,12 @@ Use Android Studio, JDK 21 and the Android SDK. Copy `local.example.properties` 
 ```
 
 Debug builds have a separate package ID. Signed releases require a private keystore and the `NUVIO_RELEASE_STORE_FILE`, `NUVIO_RELEASE_KEY_ALIAS`, `NUVIO_RELEASE_STORE_PASSWORD` and `NUVIO_RELEASE_KEY_PASSWORD` environment variables (or ignored local properties). Public ReSeq APKs use a permanent release certificate. Build configuration embedded in an APK is extractable. Never supply personal account tokens or confidential backend credentials.
+
+For a signed TV update, use the previous signed TV APK as the reference and verify the new APK’s package, signing certificate and version code against that release before installing it over the existing app. See the [build pipeline](docs/BUILD_PIPELINE.md) for release validation.
+
+```sh
+python scripts/release_build_inputs.py build full --reference-apk path/to/previous-release.apk
+```
 
 For optional Google Drive support, enable the Drive API and create a **TVs and Limited Input devices** OAuth client. Supply `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` through ignored local properties or environment variables. This device flow does not use an Android package/signature OAuth registration. Users connect their own Google account. No individual API registration is required. ReSeq uses the limited `drive.file` permission. Google branding verification is pending, so Google may display an unverified-app notice or apply access limits. See [Google's device-flow documentation](https://developers.google.com/identity/protocols/oauth2/limited-input-device). Keep downloaded client configuration outside Git. Installed-app configuration is extractable from an APK.
 

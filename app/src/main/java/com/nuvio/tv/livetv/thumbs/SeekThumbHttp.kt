@@ -10,8 +10,11 @@ import okhttp3.Request
 
 private val crossOriginHeaders = setOf("host", "connection", "accept", "accept-encoding", "range", "user-agent")
 
-internal val thumbnailHttp = OkHttpClient.Builder()
-    .callTimeout(8, TimeUnit.SECONDS)
+internal val thumbnailHttp = newThumbnailClient(OkHttpClient(), timeoutSeconds = 8)
+
+internal fun newThumbnailClient(base: OkHttpClient, timeoutSeconds: Long) = base.newBuilder()
+    .cache(null)
+    .callTimeout(timeoutSeconds, TimeUnit.SECONDS)
     .retryOnConnectionFailure(false)
     .addNetworkInterceptor { chain ->
         val request = chain.request()
@@ -26,7 +29,11 @@ internal val thumbnailHttp = OkHttpClient.Builder()
 
 /** Native file readers can forward custom headers on redirects. Use origin-scoped HTTP byte
  * ranges for these links. Retain one small block for the retriever's nearby reads. */
-internal class SeekThumbHttpFile(url: String, private val headers: Map<String, String>) : MediaDataSource() {
+internal class SeekThumbHttpFile(
+    url: String,
+    private val headers: Map<String, String>,
+    private val http: OkHttpClient = thumbnailHttp
+) : MediaDataSource() {
     private val origin = url.toHttpUrl()
     private var block = ByteArray(0)
     private var start = 0L
@@ -57,7 +64,7 @@ internal class SeekThumbHttpFile(url: String, private val headers: Map<String, S
             header("Range", "bytes=$position-$last")
             header("Accept-Encoding", "identity")
         }.build()
-        thumbnailHttp.newCall(request).execute().use { response ->
+        http.newCall(request).execute().use { response ->
             val range = response.header("Content-Range")?.let(contentRange::matchEntire)
             val first = range?.groupValues?.get(1)?.toLongOrNull()
             val end = range?.groupValues?.get(2)?.toLongOrNull()

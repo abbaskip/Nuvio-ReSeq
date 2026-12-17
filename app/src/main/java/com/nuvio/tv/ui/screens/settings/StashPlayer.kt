@@ -117,7 +117,9 @@ internal fun IsolatedPlayer(
                 },
                 onRelease = { it.player = null }
             )
-            IsolatedPlayerControls(player, onBack)
+            IsolatedPlayerControls(player, onBack) { position ->
+                IsolatedSeekPreview(http, stream, headers, player.videoFormat, position)
+            }
             remote?.invoke(player)
         }
     }

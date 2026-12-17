@@ -43,7 +43,7 @@ import kotlinx.coroutines.delay
 
 /** A single remote focus target remains available even while the controls are hidden. */
 @Composable
-internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
+internal fun IsolatedPlayerControls(player: Player, close: () -> Unit, preview: @Composable (Long) -> Unit) {
     val touch = LocalTouchSettings.current
     val focus = remember { FocusRequester() }
     var scrub by remember(player) { mutableStateOf<Float?>(null) }
@@ -164,6 +164,8 @@ internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
                 .padding(horizontal = if (touch) 12.dp else 48.dp, vertical = if (touch) 10.dp else 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val previewPosition = timeline ?: scrub?.let { (it * duration).toLong() }
+                if (previewPosition != null) preview(previewPosition)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     if (seekable) TransportIcon(Icons.Default.Replay10, R.string.private_seek_back) { seek(-10_000) }
                     val pause = player.playWhenReady && player.playbackState != Player.STATE_ENDED

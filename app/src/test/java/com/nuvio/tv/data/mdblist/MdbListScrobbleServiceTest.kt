@@ -104,6 +104,27 @@ class MdbListScrobbleServiceTest {
     }
 
     @Test
+    fun `the answer of MDBList decides whether the playback was watched`() {
+        val target = MdbListMutationTarget(MdbListItemType.MOVIE, mdbListTestMovie().media)
+        val paused = MdbListHttpResponse(200, """{"action":"pause","progress":92,"paused_at":"2026-09-06T01:00:00Z"}""")
+        val scrobbled = MdbListHttpResponse(200, """{"action":"scrobble","progress":85,"watched_at":"2026-09-06T01:00:00Z"}""")
+
+        assertFalse(decodeMdbListScrobbleReceipt(paused, target, TrackingScrobbleAction.STOP, 0, 90f).isWatched)
+        assertFalse(decodeMdbListScrobbleReceipt(paused, target, TrackingScrobbleAction.PAUSE, 0, 90f).isWatched)
+        assertTrue(decodeMdbListScrobbleReceipt(scrobbled, target, TrackingScrobbleAction.STOP, 0, 90f).isWatched)
+    }
+
+    @Test
+    fun `a stop MDBList skips after a recent watch leaves the snapshot as it was`() {
+        val target = MdbListMutationTarget(MdbListItemType.MOVIE, mdbListTestMovie().media)
+        val skipped = MdbListHttpResponse(200, """{"action":"skip","progress":40.0,"message":"Item recently marked as watched, ignoring stop event","watched_at":"2026-09-06T01:00:00Z"}""")
+        val receipt = decodeMdbListScrobbleReceipt(skipped, target, TrackingScrobbleAction.STOP, 0, 80f)
+        val snapshot = MdbListSyncSnapshot(42)
+        assertFalse(receipt.isWatched)
+        assertTrue(snapshot.applyScrobble(receipt) === snapshot)
+    }
+
+    @Test
     fun `server resolved episode coordinates and IDs are applied to local history`() {
         val target = MdbListMutationTarget(MdbListItemType.EPISODE, mdbListTestMovie().media, 1, 12)
         val response = MdbListHttpResponse(200, """{
@@ -219,6 +240,31 @@ class MdbListScrobbleServiceTest {
             com.nuvio.tv.core.tracking.TrackingWatchEvent("own", row, time - 60_000, time + 2_000, completionExpected = false)))
         assertEquals("{\"id\":7}", harness.http.engine.requests.last().body)
         assertEquals(history, harness.repository.currentSnapshot()?.watched)
+    }
+
+    @Test
+    fun `the call carries the threshold and a stop below it stays paused progress`() = runTest {
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        harness.http.reply(body = """{"id":7,"action":"pause","progress":85,"paused_at":"2026-09-06T01:00:00Z"}""")
+
+        service(harness).scrobble(harness.repository.currentScope(), TrackingScrobbleAction.STOP, event(85.0), 90)
+
+        assertEquals(mapOf("min_progress" to "90"), harness.http.engine.requests.single().query)
+        assertTrue(harness.repository.currentSnapshot()!!.watched.isEmpty())
+        assertEquals(85f, harness.repository.currentSnapshot()!!.playback.single().progress, 0f)
+    }
+
+    @Test
+    fun `a paused receipt above the local bar leaves the same playback eligible for completion`() = runTest {
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        val service = service(harness)
+        val scope = harness.repository.currentScope()
+        harness.http.reply(body = """{"action":"pause","progress":85,"paused_at":"2026-09-06T01:00:00Z"}""")
+        assertFalse(service.scrobble(scope, TrackingScrobbleAction.STOP, event(85.0), 80))
+        harness.http.reply(body = """{"action":"scrobble","progress":95,"watched_at":"2026-09-06T01:05:00Z"}""")
+        assertTrue(service.scrobble(scope, TrackingScrobbleAction.STOP, event(95.0), 80))
+        assertEquals(1, harness.repository.currentSnapshot()!!.watched.size)
+        assertTrue(harness.repository.currentSnapshot()!!.playback.isEmpty())
     }
 
     private fun service(harness: MdbListSyncTestHarness) = MdbListScrobbleService(harness.http.api, harness.repository)

@@ -96,9 +96,10 @@ class TrackingSourceController @Inject constructor(
 
     private suspend fun applyWatchProgressSource(source: WatchProgressSource, profileId: Int) {
         settingsDataStore.setWatchProgressSource(source, profileId)
+        val provider = source.providerId?.let(progressProviders::provider)
+        if (provider != null) watchedSeriesStateHolder.clearStoredIds(profileId)
         if (profileManager.activeProfileId.value != profileId) return
         continueWatchingEnrichmentCache.repository.snapshot() // Switch namespaces; retain the old source projection.
-        val provider = source.providerId?.let(progressProviders::provider)
         if (provider != null) {
             if (provider.clearsLocalProgressOnSelection) {
                 watchProgressPreferences.clearAllPreservingNonTraktIds(profileId, preserveTvdbProgress = true) { contentId ->
@@ -106,8 +107,10 @@ class TrackingSourceController @Inject constructor(
                 }
             }
             watchedItemsPreferences.clearAllKeepingPendingProviderMarks(profileId)
-            watchedSeriesStateHolder.update(emptySet())
-            provider.refresh(TrackingRefreshIntent.USER_INITIATED)
+            watchedSeriesStateHolder.clearStoredIds(profileId)
+            if (profileManager.activeProfileId.value == profileId) {
+                provider.refresh(TrackingRefreshIntent.USER_INITIATED)
+            }
         } else if (source == WatchProgressSource.NUVIO_SYNC) {
             repopulateWatchedItemsFromNuvioSync(profileId)
             if (profileManager.activeProfileId.value == profileId) {

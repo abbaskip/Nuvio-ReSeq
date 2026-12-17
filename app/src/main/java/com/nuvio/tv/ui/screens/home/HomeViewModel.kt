@@ -356,6 +356,7 @@ class HomeViewModel @Inject constructor(
     internal var libraryTabsObserverJob: Job? = null
     internal var activePosterListPickerInput: LibraryEntryInput? = null
     internal var pendingPosterListPickerChanges: ListMembershipChanges? = null
+    internal var pendingPosterLibraryToggle: LibraryEntryInput? = null
     @Volatile
     internal var externalMetaPrefetchEnabled: Boolean = false
     @Volatile
@@ -389,6 +390,7 @@ class HomeViewModel @Inject constructor(
     internal var tvMixes: List<com.nuvio.tv.domain.model.TvMix> = emptyList()
 
     init {
+        HeroBackdropState.reset()
         observeContinueWatchingProjection()
         tvMixStore?.let { store -> viewModelScope.launch { store.mixes.collectLatest { mixes ->
             tvMixes = mixes
@@ -459,6 +461,7 @@ class HomeViewModel @Inject constructor(
             profileManager.activeProfileId.collect { newId ->
                 if (newId != previousProfileId) {
                     previousProfileId = newId
+                    HeroBackdropState.reset()
                     // Cancel old pipeline — prevents racing writes from stale coroutines.
                     cwPipelineJob?.cancel()
                     cwPipelineJob = null

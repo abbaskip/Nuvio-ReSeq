@@ -57,8 +57,10 @@ internal class UsenetSidecar(private val context: Context) {
     private val startupReader = Executors.newCachedThreadPool { task ->
         Thread(task, "Usenet sidecar IO").apply { isDaemon = true }
     }
-    private var process: Process? = null
-    private var processProfile: String? = null
+    @Volatile private var process: Process? = null
+    @Volatile private var processProfile: String? = null
+    private var sampledChild: java.lang.ref.WeakReference<Process>? = null
+    private var sampledPid: Int? = null
     private var endpoint: String? = null
     private var token: String? = null
     private var idleStop: Job? = null
@@ -158,7 +160,7 @@ internal class UsenetSidecar(private val context: Context) {
                 stats.providerName(endpoint) ?: runCatching { java.net.URI(endpoint).host }.getOrNull()
             }
         }
-        override fun transferStats(): UsenetTransferStats? = report()?.let { nativeTransferStats(it, providerNames) }
+        override fun transferStats(): UsenetTransferStats? = report()?.let { nativeTransferStats(it, providerNames).copy(engineMemory = engineMemory()) }
         override fun isIdle(): Boolean {
             if (System.nanoTime() - lastActivity < TimeUnit.HOURS.toNanos(2)) return false
             val current = report()?.optJSONObject("store")?.optLong("requests") ?: return false
@@ -334,7 +336,7 @@ internal class UsenetSidecar(private val context: Context) {
         val bootstrap = JSONObject().apply {
             put("token", secret)
             put("nzbCacheDir", File(context.cacheDir, "usenet-nzb").absolutePath)
-            put("memoryMiB", when (cfg.profile) { "low-memory" -> 96; "throughput" -> 224; else -> 144 })
+            put("memoryMiB", memoryTargetMiB(cfg.profile))
             // Go cannot consistently locate Android's APEX trust store across
             // OS versions. Export the system trust manager's public CA certs.
             val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
@@ -408,7 +410,39 @@ internal class UsenetSidecar(private val context: Context) {
         }
     }
 
+    // Only the stats sampler asks for RSS. Resolve the app's own child once per engine lifetime.
+    @Synchronized private fun engineMemory(): UsenetEngineMemory? {
+        val child = process ?: return null
+        val profile = processProfile ?: return null
+        if (!isRunning(child)) return null
+        if (sampledChild?.get() !== child) {
+            sampledChild = java.lang.ref.WeakReference(child)
+            sampledPid = File("/proc").list()?.asSequence()?.mapNotNull(String::toIntOrNull)?.firstOrNull { pid ->
+                runCatching {
+                    val base = File("/proc/$pid")
+                    File(base, "cmdline").readText().substringBefore('\u0000').substringAfterLast('/') == "libnuvio_usenet.so" &&
+                        File(base, "status").useLines { lines -> lines.any {
+                            it.startsWith("PPid:") && it.substringAfter(':').trim().toIntOrNull() == android.os.Process.myPid()
+                        } }
+                }.getOrDefault(false)
+            }
+        }
+        val pid = sampledPid ?: return null
+        val rss = runCatching { parseVmRssKb(File("/proc/$pid/status").readText()) }.getOrNull() ?: return null
+        if (process !== child || !isRunning(child)) return null
+        return UsenetEngineMemory(rss / 1024, memoryTargetMiB(profile), profile)
+    }
+
     companion object {
+        internal fun memoryTargetMiB(profile: String): Int = when (profile) {
+            "low-memory" -> 96
+            "throughput" -> 224
+            else -> 144
+        }
+
+        internal fun parseVmRssKb(status: String): Long? = status.lineSequence()
+            .firstOrNull { it.startsWith("VmRSS:") }
+            ?.removePrefix("VmRSS:")?.trim()?.removeSuffix("kB")?.trim()?.toLongOrNull()
         private fun isRunning(child: Process): Boolean = try { child.exitValue(); false } catch (_: IllegalThreadStateException) { true }
         internal fun drainQuietly(input: InputStream) {
             try {
@@ -418,3 +452,5 @@ internal class UsenetSidecar(private val context: Context) {
         }
     }
 }
+
+internal data class UsenetEngineMemory(val rssMiB: Long, val targetMiB: Int, val profile: String)

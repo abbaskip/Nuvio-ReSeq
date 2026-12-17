@@ -262,7 +262,7 @@ class TvdbTrackingResolverTest {
                 tmdbService, mdbList = dagger.Lazy { harness.repository })
             val adapter = MdbListTrackingScrobbler(harness.http.store, harness.repository,
                 MdbListScrobbleService(harness.http.api, harness.repository),
-                MdbListEpisodeMappingService(mockk(), api, tmdbService, profiles, store))
+                MdbListEpisodeMappingService(mockk(), api, tmdbService, profiles, store), mockk<com.nuvio.tv.data.local.TraktSettingsDataStore> { every { mdbListWatchedThresholdPercent } returns kotlinx.coroutines.flow.flowOf(80) })
             val registry = mockk<TrackingProviderRegistry> { every { connectedScrobblers() } returns listOf(adapter) }
             val coordinator = TrackingScrobbleCoordinator(registry, resolver)
             suspend fun stopAt(percent: Double) {
@@ -317,7 +317,7 @@ class TvdbTrackingResolverTest {
             tmdb, tmdbService, mdbList = dagger.Lazy { harness.repository })
         val adapter = MdbListTrackingScrobbler(harness.http.store, harness.repository,
             MdbListScrobbleService(harness.http.api, harness.repository),
-            MdbListEpisodeMappingService(mockk(), tmdb, tmdbService, profiles, store))
+            MdbListEpisodeMappingService(mockk(), tmdb, tmdbService, profiles, store), mockk<com.nuvio.tv.data.local.TraktSettingsDataStore> { every { mdbListWatchedThresholdPercent } returns kotlinx.coroutines.flow.flowOf(80) })
         val coordinator = TrackingScrobbleCoordinator(mockk { every { connectedScrobblers() } returns listOf(adapter) }, resolver)
         harness.http.reply(body = """{"ids":{"imdb":"tt0386676","tvdb":73244,"tmdb":2316}}""")
         harness.http.reply(404)

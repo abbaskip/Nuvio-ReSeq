@@ -275,4 +275,17 @@
     <string name="usenet_sort_ties">Sort remaining ties</string>
     <string name="usenet_sort_oldest">Oldest first</string>
     <string name="usenet_filter_category">Category</string>
+    <string name="usenet_indexer_advanced_description">Title matching, categories, timeout and User-Agents</string>
+    <string name="usenet_indexer_categories_hint">Newznab category numbers, separated by commas. Leave blank to search %1$s for movies and %2$s for TV. Add an indexer’s own categories when it files some releases outside them.</string>
+    <string name="usenet_indexer_categories_invalid">Use category numbers separated by commas, such as 2000,2100.</string>
+    <string name="usenet_indexer_download_user_agent_description">Sent when downloading this indexer’s NZBs. Leave it on the global setting unless this indexer asks for a different one.</string>
+    <string name="usenet_indexer_movie_categories">Movie categories</string>
+    <string name="usenet_indexer_search_user_agent_description">Sent to this indexer for searches, capability checks and tests. Leave it on the global setting unless this indexer asks for a different one.</string>
+    <string name="usenet_indexer_timeout">Request timeout</string>
+    <string name="usenet_indexer_timeout_default">Default (%1$d s)</string>
+    <string name="usenet_indexer_timeout_description">How long each request to this indexer may take before it counts as failed.</string>
+    <string name="usenet_indexer_tv_categories">TV categories</string>
+    <string name="usenet_seconds">%1$d s</string>
+    <string name="usenet_user_agent_global">Global setting (%1$s)</string>
+    <string name="usenet_user_agent_use_global">Use global setting</string>
 </resources>

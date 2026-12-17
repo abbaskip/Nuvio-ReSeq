@@ -429,12 +429,22 @@ class WatchProgressRepositoryImpl @Inject constructor(
 
     // A temporarily disconnected/loading selection must never fall back to another
     // history. Authentication belongs to the selected provider's readiness barrier.
-    private val activeProgressProviderState = profileManager.resolvedActiveProfileId
-        .flatMapLatest(traktSettingsDataStore::resolvedWatchProgressSource)
-        .map { it.providerId?.let(trackingProgressProviders::provider) }.distinctUntilChanged()
+    private val resolvedProfileProvider = profileManager.resolvedActiveProfileId.flatMapLatest { profile ->
+        traktSettingsDataStore.resolvedWatchProgressSource(profile).map { source ->
+            profile to source.providerId?.let(trackingProgressProviders::provider)
+        }
+    }.distinctUntilChanged().shareIn(syncScope, SharingStarted.Eagerly, replay = 1)
+
+    private val activeProgressProviderState = resolvedProfileProvider.map { it.second }.distinctUntilChanged()
         .onEach { activeProgressProviderId = it?.providerId }
-        // Subscribe only after the persisted source is known; no provisional local source.
         .shareIn(syncScope, SharingStarted.Eagerly, replay = 1)
+
+    private val remoteReadiness = resolvedProfileProvider.flatMapLatest { (profile, provider) ->
+        if (provider == null) flowOf(profile to true)
+        else combine(provider.isAuthenticated, provider.remoteProgressLoaded) { connected, loaded ->
+            profile to (connected && loaded)
+        }
+    }.distinctUntilChanged().shareIn(syncScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
 
     init {
         syncScope.launch { acknowledgeReportedProviderMarks() }
@@ -466,7 +476,9 @@ class WatchProgressRepositoryImpl @Inject constructor(
 
     private fun profileProgressProviderFlow(profileId: Int): Flow<TrackingProgressProvider?> =
         profileManager.activeProfileId.flatMapLatest { activeProfileId ->
-            if (activeProfileId == profileId) activeProgressProviderFlow() else flowOf(null)
+            if (activeProfileId == profileId) traktSettingsDataStore.resolvedWatchProgressSource(profileId)
+                .map { it.providerId?.let(trackingProgressProviders::provider) }.distinctUntilChanged()
+            else flowOf(null)
         }
 
     private suspend fun activeProgressProvider(): TrackingProgressProvider? =
@@ -494,11 +506,15 @@ class WatchProgressRepositoryImpl @Inject constructor(
     private suspend fun connectedProgressProviders(): List<TrackingProgressProvider> =
         trackingProgressProviders.providers().filter { provider -> provider.isAuthenticated.first() }
 
-    override fun observeRemoteProgressLoaded(): Flow<Boolean> {
-        return activeProgressProviderFlow().flatMapLatest { provider ->
-            if (provider == null) flowOf(true) else combine(provider.isAuthenticated, provider.remoteProgressLoaded) { connected, loaded -> connected && loaded }
+    override fun observeRemoteProgressLoaded(): Flow<Boolean> =
+        combine(profileManager.resolvedActiveProfileId, remoteReadiness) { active, readiness ->
+            readiness.first == active && readiness.second
         }.distinctUntilChanged()
-    }
+
+    override fun observeRemoteProgressLoaded(profileId: Int): Flow<Boolean> =
+        combine(profileManager.resolvedActiveProfileId, remoteReadiness) { active, readiness ->
+            active == profileId && readiness.first == profileId && readiness.second
+        }.distinctUntilChanged()
 
     private fun deviceProgress(profileId: Int, source: TrackingProviderId): Flow<List<WatchProgress>> {
         val recent = watchProgressPreferences.observeDeviceProgress(profileId, source.name)
@@ -600,10 +616,13 @@ class WatchProgressRepositoryImpl @Inject constructor(
         }.distinctUntilChanged()
 
     override fun watchedEpisodeTimes(contentId: String): Flow<Map<Pair<Int, Int>, Long>> =
-        activeProgressProviderFlow().flatMapLatest { provider ->
-            val watched = if (provider == null) watchedItemsPreferences.getWatchedEpisodesWithTimestamps(contentId)
+        profileManager.resolvedActiveProfileId.flatMapLatest { watchedEpisodeTimes(contentId, it) }
+
+    override fun watchedEpisodeTimes(contentId: String, profileId: Int): Flow<Map<Pair<Int, Int>, Long>> =
+        profileProgressProviderFlow(profileId).flatMapLatest { provider ->
+            val watched = if (provider == null) flowOf(emptyMap<Pair<Int, Int>, Long>())
                 else kotlinx.coroutines.flow.flow { emit(provider.watchedShowEpisodes()[contentId].orEmpty().associateWith { 0L }) }
-            combine(watched, watchedItems, getAllEpisodeProgress(contentId)) { known, rows, progress ->
+            combine(watched, provider?.watchedItems ?: watchedItemsPreferences.observeAllItems(profileId), getAllEpisodeProgress(contentId, profileId)) { known, rows, progress ->
                 val times = known.toMutableMap()
                 rows.filter { it.contentId == contentId && it.season != null && it.episode != null }.forEach {
                     times[it.season!! to it.episode!!] = maxOf(times[it.season!! to it.episode!!] ?: 0, it.watchedAt)
@@ -1075,9 +1094,16 @@ class WatchProgressRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean) {
+    override suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean) =
+        storeProgressBatch(progressList, syncRemote, profileManager.activeProfileId.value)
+
+    override suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean, profileId: Int) {
+        if (profileManager.isProfileDeleted(profileId)) return
+        storeProgressBatch(progressList, syncRemote, profileId)
+    }
+
+    private suspend fun storeProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean, profileId: Int) {
         if (progressList.isEmpty()) return
-        val profileId = profileManager.activeProfileId.value
         val progressList = if (tvdbTracking == null) progressList else progressList.map { tvdbTracking.identifyProgress(profileId, it) }
         if (syncRemote) {
             mutationStore.queueProgressUpserts(

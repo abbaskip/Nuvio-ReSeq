@@ -74,6 +74,10 @@ import kotlin.math.abs
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Fully watched shows bypass add-on numbering in mapEpisodeHistoryItem. */
+internal fun traktHistoryMappingPrefetchIds(contentIds: List<String>, fullyWatched: Set<String>): List<String> =
+    contentIds.filter { it.isNotBlank() && it !in fullyWatched }.distinct()
+
 internal fun traktRefreshEvents(signals: Flow<Unit>): Flow<Unit> = signals.onStart { emit(Unit) }
 
 @Singleton
@@ -1670,72 +1674,27 @@ class TraktProgressService @Inject constructor(
         }
     }
 
-    private suspend fun fetchWatchedMoviePages(): List<TraktWatchedMovieItemDto>? {
-        val items = mutableListOf<TraktWatchedMovieItemDto>()
-        var page = 1
-        while (page <= WATCHED_MAX_PAGES) {
-            trace("watched-movies fetch: requesting /sync/watched/movies page=$page limit=$WATCHED_PAGE_LIMIT")
-            val response = traktAuthService.executeAuthorizedRequest { authHeader ->
-                traktApi.getWatched(
-                    authorization = authHeader,
-                    type = "movies",
-                    page = page,
-                    limit = WATCHED_PAGE_LIMIT
-                )
-            } ?: run {
-                trace("watched-movies fetch: request returned null on page=$page")
-                return null
-            }
-            if (!response.isSuccessful) {
-                trace("watched-movies fetch: non-success code=${response.code()} page=$page")
-                return null
-            }
-            val pageItems = response.body().orEmpty()
-            if (pageItems.isEmpty()) break
-            items.addAll(pageItems)
-            val pageCount = response.headers()["X-Pagination-Page-Count"]?.toIntOrNull()
-            if (pageCount != null && page >= pageCount) break
-            page += 1
-        }
-        if (page > WATCHED_MAX_PAGES) {
-            Log.w(TAG, "fetchWatchedMoviePages: exceeded max pages")
-            return null
-        }
-        return items
+    private val watchedPagePermits = kotlinx.coroutines.sync.Semaphore(4)
+
+    private suspend fun fetchWatchedMoviePages() = readWatchedPages("movies") { auth, page ->
+        traktApi.getWatched(auth, type = "movies", page = page, limit = WATCHED_PAGE_LIMIT)
     }
 
-    private suspend fun fetchWatchedShowPages(): List<TraktWatchedShowItemDto>? {
-        val items = mutableListOf<TraktWatchedShowItemDto>()
-        var page = 1
-        while (page <= WATCHED_MAX_PAGES) {
-            trace("watched-shows fetch: requesting /sync/watched/shows page=$page limit=$WATCHED_PAGE_LIMIT")
-            val response = traktAuthService.executeAuthorizedRequest { authHeader ->
-                traktApi.getWatchedShows(
-                    authorization = authHeader,
-                    extended = WATCHED_SHOWS_EXTENDED,
-                    page = page,
-                    limit = WATCHED_PAGE_LIMIT
-                )
-            } ?: run {
-                trace("watched-shows fetch: request returned null on page=$page")
-                return null
-            }
-            if (!response.isSuccessful) {
-                trace("watched-shows fetch: non-success code=${response.code()} page=$page")
-                return null
-            }
-            val pageItems = response.body().orEmpty()
-            if (pageItems.isEmpty()) break
-            items.addAll(pageItems)
-            val pageCount = response.headers()["X-Pagination-Page-Count"]?.toIntOrNull()
-            if (pageCount != null && page >= pageCount) break
-            page += 1
+    private suspend fun fetchWatchedShowPages() = readWatchedPages("shows") { auth, page ->
+        traktApi.getWatchedShows(auth, extended = WATCHED_SHOWS_EXTENDED, page = page, limit = WATCHED_PAGE_LIMIT)
+    }
+
+    private suspend fun <T> readWatchedPages(
+        domain: String,
+        request: suspend (String, Int) -> retrofit2.Response<List<T>>
+    ): List<T>? = fetchTraktWatchedPages(WATCHED_MAX_PAGES) { page ->
+        trace("watched-$domain fetch: requesting page=$page limit=$WATCHED_PAGE_LIMIT")
+        val response = watchedPagePermits.withPermit {
+            traktAuthService.executeAuthorizedRequest { auth -> request(auth, page) }
         }
-        if (page > WATCHED_MAX_PAGES) {
-            Log.w(TAG, "fetchWatchedShowPages: exceeded max pages")
-            return null
+        if (response?.isSuccessful != true) null else {
+            response.body().orEmpty() to response.headers()["X-Pagination-Page-Count"]?.toIntOrNull()
         }
-        return items
     }
 
     private suspend fun setMovieWatchedInCache(contentId: String, watched: Boolean) {
@@ -2023,9 +1982,10 @@ class TraktProgressService @Inject constructor(
             // Pre-fetch addon episode data for all unique shows so the mapping
             // phase hits warm caches instead of waiting on per-show network calls.
             if (candidateItems.isNotEmpty()) {
-                val uniqueShowIds = candidateItems
-                    .mapNotNull { normalizeContentId(it.show?.ids).takeIf { id -> id.isNotBlank() } }
-                    .distinct()
+                val uniqueShowIds = traktHistoryMappingPrefetchIds(
+                    candidateItems.map { normalizeContentId(it.show?.ids) },
+                    watchedSeriesStateHolder.fullyWatchedSeriesIds.value
+                )
                 traktEpisodeMappingService.prefetchAddonEpisodes(uniqueShowIds, concurrency = MAPPING_CONCURRENCY)
 
                 // Map candidates in parallel to speed up videoId resolution.
@@ -2036,7 +1996,8 @@ class TraktProgressService @Inject constructor(
                                 mappingSemaphore.withPermit {
                                     mapEpisodeHistoryItem(item, applyAddonRemap = true)
                                 }
-                            } catch (_: Exception) { null }
+                            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                            catch (_: Exception) { null }
                         }
                     }.awaitAll()
                 }
@@ -2365,7 +2326,7 @@ class TraktProgressService @Inject constructor(
      * Mark multiple episodes as watched on Trakt in a single API call.
      * Groups episodes by show and sends one POST /sync/history request.
      */
-    suspend fun markSeasonWatchedBatch(progressList: List<WatchProgress>, watchedAtMillis: Long? = null) {
+    suspend fun markSeasonWatchedBatch(progressList: List<WatchProgress>, watchedAtMillis: Long? = null, nativeNumbering: Boolean = false) {
         val progressList = if (watchedAtMillis == null) progressList else progressList.map { it.copy(lastWatched = watchedAtMillis) }
         if (progressList.isEmpty()) return
         val first = progressList.first()
@@ -2416,7 +2377,7 @@ class TraktProgressService @Inject constructor(
         val addedEpisodes = responseBody?.added?.episodes ?: 0
         val nothingAdded = addedEpisodes == 0 && progressList.isNotEmpty()
         var committed = if (!hasNotFound && addedEpisodes == progressList.size) progressList else emptyList()
-        if (hasNotFound || nothingAdded) {
+        if (!nativeNumbering && (hasNotFound || nothingAdded)) {
             val remappedList = progressList.mapNotNull { progress ->
                 if (progress.traktEpisodeId != null) return@mapNotNull null
                 val season = progress.season ?: return@mapNotNull null

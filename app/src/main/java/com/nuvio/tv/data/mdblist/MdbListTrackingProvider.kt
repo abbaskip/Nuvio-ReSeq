@@ -2,7 +2,10 @@ package com.nuvio.tv.data.mdblist
 
 import android.util.Log
 import com.nuvio.tv.core.profile.ProfileManager
-import com.nuvio.tv.core.tracking.TRACKING_COMPLETION_BAR_PERCENT
+import kotlinx.coroutines.flow.first
+import com.nuvio.tv.data.local.TraktSettingsDataStore
+import com.nuvio.tv.data.simkl.simklPlaybackHadSession
+import com.nuvio.tv.data.simkl.simklCompletionThresholdPercent
 import com.nuvio.tv.core.tracking.TRACKING_SCROBBLE_DIAGNOSTIC_TAG
 import com.nuvio.tv.core.tracking.TrackingCapability
 import com.nuvio.tv.core.tracking.TrackingHistoryItem
@@ -51,7 +54,8 @@ class MdbListTrackingScrobbler @Inject constructor(
     private val auth: MdbListAuthStore,
     private val sync: MdbListSyncRepository,
     private val service: MdbListScrobbleService,
-    private val episodeMappings: MdbListEpisodeMappingService
+    private val episodeMappings: MdbListEpisodeMappingService,
+    private val settings: TraktSettingsDataStore
 ) : TrackingScrobbler {
     override val providerId = TrackingProviderId.MDBLIST
 
@@ -60,6 +64,8 @@ class MdbListTrackingScrobbler @Inject constructor(
      * stop when it is interrupted and resumed; the player's run id lets the repeat be dropped
      * without touching a later, separate viewing.
      */
+    override val acceptsSessionlessScrobbles = true
+
     private val completions = com.nuvio.tv.core.tracking.PlaybackCompletions()
 
     override suspend fun scrobble(action: TrackingScrobbleAction, event: TrackingScrobbleEvent) {
@@ -70,14 +76,27 @@ class MdbListTrackingScrobbler @Inject constructor(
             Log.d(TRACKING_SCROBBLE_DIAGNOSTIC_TAG, "mdblist adapter skipped action=${action.wireValue} reason=not_authenticated")
             return
         }
+        val completionThresholdPercent = simklCompletionThresholdPercent(
+            userThresholdPercent = settings.mdbListWatchedThresholdPercent.first(),
+            contentEndPercent = event.contentEndPercent
+        )
+        if (event.sessionless && !simklPlaybackHadSession(
+                hasPlaybackSession = event.hasPlaybackSession,
+                startProgressPercent = event.startProgressPercent,
+                completionThresholdPercent = completionThresholdPercent
+            )
+        ) {
+            Log.d(TRACKING_SCROBBLE_DIAGNOSTIC_TAG, "mdblist adapter skipped action=${action.wireValue} reason=sessionless_above_threshold")
+            return
+        }
         val completesPlayback = event.allowCompletion && action == TrackingScrobbleAction.STOP &&
-            event.progressPercent >= TRACKING_COMPLETION_BAR_PERCENT
+            event.progressPercent >= completionThresholdPercent
         sync.ensureLoaded()
         suspend fun write(): Boolean {
             return try {
                 val media = episodeMappings.toMdbListNumbering(event.media, sync.currentProjection().mediaIndex)
                 if (sync.currentScope() != scope) return false
-                service.scrobble(scope, action, event.copy(media = media))
+                service.scrobble(scope, action, event.copy(media = media), completionThresholdPercent.toInt())
             } catch (error: Throwable) {
                 Log.w(TRACKING_SCROBBLE_DIAGNOSTIC_TAG, "mdblist adapter failed action=${action.wireValue} error=${error.javaClass.simpleName} ${event.scrobbleDiagnosticSummary()}", error)
                 throw error

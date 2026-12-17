@@ -166,7 +166,7 @@ internal fun PlaybackQueueDialog(onDismiss: () -> Unit, vm: PlaybackQueueViewMod
         ) {
             error?.let { message -> item { Text(message, color = colors.Error) } }
             if (queue == null) {
-                item { Text("Opening this profile’s queue…", color = colors.TextSecondary) }
+                item { Text("Opening this profileâ€™s queueâ€¦", color = colors.TextSecondary) }
                 return@LazyColumn
             }
             item {
@@ -184,7 +184,7 @@ internal fun PlaybackQueueDialog(onDismiss: () -> Unit, vm: PlaybackQueueViewMod
                 item { SettingsDialogActionButton("Resume " + previous.media.label(), { play { it.resumePrevious() } }) }
             }
             queue.continuation?.let { ctx ->
-                item { Text("Continues · " + ctx.anchor.title + " (" + ctx.action.mode.name.lowercase() + ")",
+                item { Text("Continues Â· " + ctx.anchor.title + " (" + ctx.action.mode.name.lowercase() + ")",
                     color = colors.TextSecondary) }
             }
             if (queue.continuation != null && queue.completedInstance != null && queue.pending == null) {
@@ -215,7 +215,7 @@ internal fun PlaybackQueueDialog(onDismiss: () -> Unit, vm: PlaybackQueueViewMod
                         })
                     }
                 }
-                item { Text("Up next · " + queue.entries.size, color = colors.TextSecondary,
+                item { Text("Up next Â· " + queue.entries.size, color = colors.TextSecondary,
                     style = MaterialTheme.typography.labelLarge) }
             }
             itemsIndexed(queue.entries, key = { _, entry -> entry.id }) { index, entry ->

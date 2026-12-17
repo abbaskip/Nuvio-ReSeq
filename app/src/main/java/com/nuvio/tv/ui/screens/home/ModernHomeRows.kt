@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.Brush
@@ -497,7 +498,8 @@ internal fun ModernRowSection(
     onBackdropInteraction: () -> Unit,
     onExpandedCatalogFocusKeyChange: (String?) -> Unit,
     sharedPlaceholderShimmerOffsetState: State<Float>?,
-    itemFocusRequesters: StableRef<MutableMap<Int, FocusRequester>> = StableRef(mutableMapOf())
+    itemFocusRequesters: StableRef<MutableMap<Int, FocusRequester>> = StableRef(mutableMapOf()),
+    modifier: Modifier = Modifier,
 ) {
     // Unwrap StableRef wrappers
     @Suppress("NAME_SHADOWING") val focusedItemByRow = focusedItemByRow.value
@@ -529,17 +531,31 @@ internal fun ModernRowSection(
     // Lent to the card, not the slot: slot 0 would hand the key to whatever lands there.
     val pinnedItemKey = remember(rowKey) { mutableStateOf<String?>(null) }
     if (firstIsPlaceholder && !pinSpent.value) pinFirstCard.value = true
-    if (pinFirstCard.value && !firstIsPlaceholder && pinnedItemKey.value == null) {
-        pinnedItemKey.value = row.items.list.firstOrNull()?.key
-    }
     // Released once the ring has left the row: swapping the node earlier is visible for nothing.
-    if (pinFirstCard.value && !firstIsPlaceholder && !isActiveRow()) {
+    // Release inactive rows synchronously without subscribing to activeRowKey so card 0 composes
+    // directly under item.key; observe via snapshotFlow only while this row is active.
+    if (pinFirstCard.value && !firstIsPlaceholder && Snapshot.withoutReadObservation { !isActiveRow() }) {
         pinFirstCard.value = false
         pinnedItemKey.value = null
         pinSpent.value = true
     }
+    if (pinFirstCard.value && !firstIsPlaceholder && pinnedItemKey.value == null) {
+        pinnedItemKey.value = row.items.list.firstOrNull()?.key
+    }
+    if (pinFirstCard.value && !firstIsPlaceholder) {
+        LaunchedEffect(rowKey, isActiveRow) {
+            snapshotFlow { isActiveRow() }
+                .collect { active ->
+                    if (!active) {
+                        pinFirstCard.value = false
+                        pinnedItemKey.value = null
+                        pinSpent.value = true
+                    }
+                }
+        }
+    }
     Column(
-        modifier = Modifier.then(
+        modifier = modifier.then(
             if (blockingFocusExit.value) {
                 Modifier.focusProperties {
                     up = FocusRequester.Cancel
@@ -931,10 +947,7 @@ internal fun ModernRowSection(
                     .recompositionHighlighter()
                     .focusRequester(rowFocusRequester)
                     .focusRestorer {
-                        val savedIdx = rowFocusedIndex.value
-                        itemFocusRequesters[savedIdx]
-                            ?: itemFocusRequesters[0]
-                            ?: FocusRequester.Default
+                        itemFocusRequesters.getOrPut(rowFocusedIndex.value) { FocusRequester() }
                     }
                     .focusGroup(),
                 contentPadding = PaddingValues(horizontal = rowStartPadding),

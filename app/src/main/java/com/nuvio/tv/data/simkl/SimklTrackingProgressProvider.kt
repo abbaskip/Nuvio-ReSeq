@@ -46,7 +46,8 @@ class SimklTrackingProgressProvider @Inject constructor(
     }.onStart { syncRepository.refresh(TrackingRefreshIntent.AUTOMATIC) }
         .distinctUntilChanged()
     override val remoteProgressLoaded = syncRepository.state.map { state ->
-        state.hasLoaded && state.errorMessage == null
+        // Loading a profile with no saved snapshot also sets hasLoaded, before the first sync.
+        state.hasLoaded && state.snapshot.lastCheckedAtEpochMs != null && state.errorMessage == null
     }.distinctUntilChanged()
     override val nextUpSeeds = combine(
         syncRepository.projection,

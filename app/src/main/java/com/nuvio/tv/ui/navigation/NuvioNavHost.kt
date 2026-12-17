@@ -556,6 +556,18 @@ private fun PlaybackNavHost(
                             )
                         )
                     },
+                    onNextUpDetails = { info ->
+                        navController.navigate(Screen.Detail.createRoute(
+                            info.contentId, info.contentType,
+                            heroBackdropUrl = HeroBackdropState.consumeAndClear()
+                        ))
+                        navController.currentBackStackEntry?.savedStateHandle?.set("nextUpFocus", android.os.Bundle().apply {
+                            putString("videoId", info.videoId)
+                            putInt("season", info.tvdbContext?.season ?: info.displaySeason ?: info.season)
+                            putInt("episode", info.tvdbContext?.episode ?: info.displayEpisode ?: info.episode)
+                            info.tvdbEpisodeId?.let { putLong("tvdbId", it) }
+                        })
+                    },
                     onEpisodeDetails = { id, type, focus ->
                         navController.navigate(Screen.Detail.createRoute(id, type, returnFocusSeason = focus?.season,
                             returnFocusEpisode = focus?.episode, returnToHomeOnBack = true))
@@ -680,8 +692,15 @@ private fun PlaybackNavHost(
             val playOnLoad = detailArgs?.getString("playOnLoad")?.toBooleanStrictOrNull() == true
             val manualSelection = detailArgs?.getString("manualSelection")?.toBooleanStrictOrNull() == true
             DetailChildHost(parentNavController = navController) { childNav ->
+            val nextUpFocus by savedState.getStateFlow<android.os.Bundle?>("nextUpFocus", null).collectAsState()
             val guideBundle by savedState.getStateFlow<android.os.Bundle?>("guideAiring", null).collectAsState()
             MetaDetailsScreen(
+                nextUpFocus = remember(nextUpFocus) { nextUpFocus?.let { entry ->
+                    com.nuvio.tv.ui.screens.detail.NextUpEpisodeFocus(
+                        entry.getString("videoId"), entry.getInt("season"), entry.getInt("episode"),
+                        entry.getLong("tvdbId").takeIf { it > 0 }
+                    )
+                } },
                 guideListing = remember(guideBundle) { guideBundle?.let { com.nuvio.tv.livetv.ui.GuideLookup.from(it) } },
                 returnFocusSeason = returnFocusSeason,
                 returnFocusEpisode = returnFocusEpisode,
@@ -692,6 +711,7 @@ private fun PlaybackNavHost(
                 playOnLoad = playOnLoad,
                 playOnLoadManually = manualSelection,
                 onReturnFocusConsumed = {
+                    savedState.set<android.os.Bundle?>("nextUpFocus", null)
                     savedState["returnFocusSeason"] = null
                     savedState["returnFocusEpisode"] = null
                     savedState["returnFocusAllowSeasonAdvance"] = true
@@ -1740,6 +1760,8 @@ private fun PlaybackNavHost(
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToAddons = { navController.navigate(Screen.AddonManager.route) },
                 onNavigateToPlugins = { navController.navigate(Screen.Plugins.route) },
+                onNavigateToCatalogOrder = { navController.navigate(Screen.CatalogOrder.route) },
+                onNavigateToCollections = { navController.navigate(Screen.Collections.route) },
                 onNavigateToAuthQrSignIn = { navController.navigate(Screen.AuthQrSignIn.route) },
                 onNavigateToManageProfiles = { navController.navigate(Screen.ManageProfiles.route) },
                 onNavigateToSupportersContributors = {

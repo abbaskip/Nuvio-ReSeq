@@ -44,6 +44,11 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -377,7 +382,7 @@ internal fun ModernHomeRowsList(
                 if (row.key.startsWith("device:")) {
                     val feed = apps.rows.firstOrNull { it.second.key == row.key.removePrefix("device:") }?.second
                         ?: return@itemsIndexed
-                    val requester = rowFocusRequesters.getOrPut(row.key) { FocusRequester() }
+                    val requester = remember(row.key, rowFocusRequesters) { rowFocusRequesters.getOrPut(row.key) { FocusRequester() } }
                     androidx.compose.foundation.layout.Box(Modifier.focusRequester(requester).onFocusChanged {
                         if (it.hasFocus) {
                             onActiveRowKeyChange(row.key)
@@ -445,7 +450,14 @@ internal fun ModernHomeRowsList(
                         }
                     }
                 }
+                val rowBottom = remember(row.key) { mutableFloatStateOf(Float.MAX_VALUE) }
                 ModernRowSection(
+                    modifier = Modifier.onPlaced { rowBottom.floatValue = it.positionInParent().y + it.size.height }
+                        .graphicsLayer {
+                            val visible = (rowBottom.floatValue / 160.dp.toPx()).coerceIn(0f, 1f)
+                            alpha = if (isActiveRowLambda()) 1f else visible * visible
+                            compositingStrategy = CompositingStrategy.ModulateAlpha
+                        },
                     row = row,
                     isActiveRow = isActiveRowLambda,
                     rowFocusRequester = rowFocusRequesters.getOrPut(row.key) { FocusRequester() },

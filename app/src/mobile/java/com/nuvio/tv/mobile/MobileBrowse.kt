@@ -141,7 +141,7 @@ internal fun MobileLibrary(open: (MetaPreview, String?, VideoAction) -> Unit, co
     Column(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SectionTitle("Library") }
-            if (state.listManagement != null && state.isTrackingAuthenticated) Action("Manage lists", onClick = vm::onOpenManageLists)
+            if (state.listManagement != null && state.isSourceAvailable) Action("Manage lists", onClick = vm::onOpenManageLists)
             Action("Filter and sort") { filters = true }
         }
         DownloadsLink(downloads)
@@ -155,7 +155,7 @@ internal fun MobileLibrary(open: (MetaPreview, String?, VideoAction) -> Unit, co
             item { LibraryShortcut("Cloud files", Icons.Default.Cloud, cloud) }
             item { LibraryShortcut("Server libraries", Icons.Default.Storage, servers) }
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) { items(state.listTabs) { tab -> Action(tab.title, selected = tab.key == state.selectedListKey) { vm.onSelectListTab(tab.key) } } }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) { items(state.listTabs) { tab -> Action(tab.localizedTitle(), selected = tab.key == state.selectedListKey) { vm.onSelectListTab(tab.key) } } }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(vertical = 4.dp)) { items(state.availableTypeTabs) { tab -> Action(tab.label, selected = tab == state.selectedTypeTab) { vm.onSelectTypeTab(tab) } } }
         if (state.visibleItems.isEmpty()) Label(state.errorMessage ?: if (state.isLoading) "Loading library…" else
             if (state.allItems.isEmpty()) "Save a movie or series from its details to find it here." else "No titles match these filters.",

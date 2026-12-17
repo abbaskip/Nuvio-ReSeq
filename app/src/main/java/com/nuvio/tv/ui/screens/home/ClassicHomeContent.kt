@@ -97,6 +97,7 @@ fun ClassicHomeContent(
     trailerPreviewAudioUrls: Map<String, String>,
     onNavigateToDetail: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
+    onContinueWatchingDetails: (ContinueWatchingItem) -> Unit = { item -> onNavigateToDetail(item.contentId(), item.contentType(), "") },
     onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit = {},
     onContinueWatchingPlayManually: (ContinueWatchingItem) -> Unit = {},
     showContinueWatchingManualPlayOption: Boolean = false,
@@ -642,19 +643,7 @@ fun ClassicHomeContent(
                     onStartFromBeginning = onContinueWatchingStartFromBeginning,
                     showManualPlayOption = showContinueWatchingManualPlayOption,
                     onPlayManually = onContinueWatchingPlayManually,
-                    onDetailsClick = { item ->
-                        onNavigateToDetail(
-                            when (item) {
-                                is ContinueWatchingItem.InProgress -> item.progress.contentId
-                                is ContinueWatchingItem.NextUp -> item.info.contentId
-                            },
-                            when (item) {
-                                is ContinueWatchingItem.InProgress -> item.progress.contentType
-                                is ContinueWatchingItem.NextUp -> item.info.contentType
-                            },
-                            ""
-                        )
-                    },
+                    onDetailsClick = onContinueWatchingDetails,
                     onMarkWatched = onMarkContinueWatchingWatched,
                     onRemoveItem = { item ->
                         val contentId = when (item) {
@@ -730,19 +719,7 @@ fun ClassicHomeContent(
                     onStartFromBeginning = onContinueWatchingStartFromBeginning,
                     showManualPlayOption = showContinueWatchingManualPlayOption,
                     onPlayManually = onContinueWatchingPlayManually,
-                    onDetailsClick = { item ->
-                        onNavigateToDetail(
-                            when (item) {
-                                is ContinueWatchingItem.InProgress -> item.progress.contentId
-                                is ContinueWatchingItem.NextUp -> item.info.contentId
-                            },
-                            when (item) {
-                                is ContinueWatchingItem.InProgress -> item.progress.contentType
-                                is ContinueWatchingItem.NextUp -> item.info.contentType
-                            },
-                            ""
-                        )
-                    },
+                    onDetailsClick = onContinueWatchingDetails,
                     onMarkWatched = onMarkContinueWatchingWatched,
                     onRemoveItem = { item ->
                         val contentId = when (item) {
@@ -818,7 +795,12 @@ fun ClassicHomeContent(
                             ?.getOrNull(storedIdx)
                             ?.let { currentItemKeys.indexOf(it) }
                             ?.takeIf { it >= 0 && it != storedIdx }
-                            ?.let { rowFocusedItemIndex[catalogKey] = it }
+                            ?.let { relocatedIndex ->
+                                rowFocusedItemIndex[catalogKey] = relocatedIndex
+                                if (currentFocusSnapshot.rowKey == catalogKey) {
+                                    currentFocusSnapshot.itemIndex = relocatedIndex
+                                }
+                            }
                     }
                     previousRowItemKeys[catalogKey] = currentItemKeys
                     // Match by saved row key first, fall back to index

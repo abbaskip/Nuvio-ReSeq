@@ -210,6 +210,7 @@
     <string name="detail_added_to_library">Added to library</string>
     <string name="cd_in_library">In library</string>
     <string name="detail_removed_from_library">Removed from library</string>
+    <string name="library_added_to_status">Added to %1$s</string>
     <string name="detail_episode_marked_watched">Episode marked as watched</string>
     <string name="detail_episode_marked_unwatched">Episode marked as unwatched</string>
     <string name="detail_lists_updated">Lists updated</string>
@@ -3575,6 +3576,27 @@
     <string name="autosync_status_no_fit">May not match</string>
     <string name="autosync_status_no_reference">No embedded subtitles</string>
     <string name="autosync_status_failed">Failed</string>
+    <string name="autosync_status_disabled">Turned off</string>
+    <string name="subtitle_sync_panel_title">Subtitle sync</string>
+    <string name="subtitle_sync_force_audio">Sync to audio</string>
+    <string name="subtitle_sync_force_audio_desc">Ignore the embedded subtitles and match this subtitle to the dialogue</string>
+    <string name="subtitle_sync_use_embedded">Sync to embedded subtitles</string>
+    <string name="subtitle_sync_use_embedded_desc">Go back to the timing matched with the subtitles in the video</string>
+    <string name="subtitle_sync_disable">Turn off auto sync</string>
+    <string name="subtitle_sync_disable_desc">Show this subtitle with its original timing</string>
+    <string name="subtitle_sync_enable">Turn on auto sync</string>
+    <string name="subtitle_sync_enable_desc">Sync this subtitle again</string>
+    <string name="subtitle_sync_stat_source">Synced to</string>
+    <string name="subtitle_sync_source_embedded">Embedded subtitles</string>
+    <string name="subtitle_sync_source_audio">Audio</string>
+    <string name="subtitle_sync_stat_offset">Current shift</string>
+    <string name="subtitle_sync_stat_offset_kept">Measured shift (not applied)</string>
+    <string name="subtitle_sync_stat_speed">Speed correction</string>
+    <string name="subtitle_sync_stat_segments">Parts with different shifts</string>
+    <string name="subtitle_sync_stat_coverage">Matched lines</string>
+    <string name="subtitle_sync_stat_user_delay">Your delay</string>
+    <string name="player_subtitles_turned_on">Subtitles on</string>
+    <string name="player_subtitles_turned_off">Subtitles off</string>
     <string name="stream_resume_from_time">Resume from %1$s</string>
     <string name="stream_resume_from_percent">Resume from %1$d%%</string>
     <string name="about_check_for_updates">Check for updates</string>
@@ -3656,4 +3678,5 @@
     <string name="rewatch_prompt_dismiss">No</string>
     <string name="rc6_tracker_registration_notice">ReSeq now uses its own connections to Trakt, Simkl and MDBList. If you use any of these trackers, open Settings and sign in to each one again to keep your watch history in sync.</string>
     <string name="episodes_watch_history">Watch history</string>
+    <string name="autosync_status_partial">Partially synced</string>
 </resources>

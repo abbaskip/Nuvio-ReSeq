@@ -32,15 +32,28 @@ class MdbListScrobbleService @Inject constructor(
         return true
     }
 
-    suspend fun scrobble(scope: MdbListAuthScope, action: TrackingScrobbleAction, event: TrackingScrobbleEvent): Boolean {
+    /** True only when the receipt confirms a watch, so a later stop may complete a server pause. */
+    suspend fun scrobble(
+        scope: MdbListAuthScope,
+        action: TrackingScrobbleAction,
+        event: TrackingScrobbleEvent,
+        completionThresholdPercent: Int = MdbListProgressProjection.COMPLETION_PERCENT.toInt()
+    ): Boolean {
         if (!event.progressPercent.isFinite() || event.media.ids.toMdbListIds() == null) return false
         return sync.write(scope, setOf(MdbListSyncBucket.WATCHED, MdbListSyncBucket.PLAYBACK)) { snapshot ->
             val projection = sync.currentProjection().takeIf { it !== MdbListProgressProjection.Empty }
             val target = snapshot.mutationTarget(event.media, projection) ?: return@write snapshot to false
             if (target.type == MdbListItemType.SHOW || !target.scrobbleCoordinatesResolved) return@write snapshot to false
-            val response = api.post("/scrobble/${action.wireValue}", target.scrobbleBody(event.progressPercent.coerceIn(0.0, 100.0)).toString(), scope)
-            val receipt = decodeMdbListScrobbleReceipt(response, target, action, System.currentTimeMillis())
-            snapshot.applyScrobble(receipt, projection?.mediaIndex) to true
+            val response = api.post(
+                "/scrobble/${action.wireValue}",
+                target.scrobbleBody(event.progressPercent.coerceIn(0.0, 100.0)).toString(),
+                scope,
+                query = mapOf(MDBLIST_MIN_PROGRESS_QUERY_KEY to completionThresholdPercent.toString())
+            )
+            val receipt = decodeMdbListScrobbleReceipt(
+                response, target, action, System.currentTimeMillis(), completionThresholdPercent.toFloat()
+            )
+            snapshot.applyScrobble(receipt, projection?.mediaIndex) to receipt.isWatched
         }
     }
 
@@ -98,3 +111,5 @@ class MdbListScrobbleService @Inject constructor(
         }
     }
 }
+
+internal const val MDBLIST_MIN_PROGRESS_QUERY_KEY = "min_progress"

@@ -2,6 +2,11 @@ package com.nuvio.tv.mobile
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
+import com.nuvio.tv.data.simkl.SIMKL_WATCHED_THRESHOLD_MIN_PERCENT
+import com.nuvio.tv.data.simkl.SIMKL_WATCHED_THRESHOLD_MAX_PERCENT
+import kotlin.math.roundToInt
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -10,7 +15,8 @@ import com.nuvio.tv.ui.screens.settings.*
 
 @Composable
 internal fun MobileMdbListSettings(mdb: MDBListSettingsViewModel = hiltViewModel(),
-    tracker: MdbListTrackerViewModel = hiltViewModel()) {
+    tracker: MdbListTrackerViewModel = hiltViewModel(),
+    tracking: TrackingSettingsViewModel = hiltViewModel()) {
     val state by mdb.uiState.collectAsStateWithLifecycle()
     val account by tracker.uiState.collectAsStateWithLifecycle()
     val lists by tracker.libraryLists.collectAsStateWithLifecycle()
@@ -25,6 +31,19 @@ internal fun MobileMdbListSettings(mdb: MDBListSettingsViewModel = hiltViewModel
     SectionTitle("MDBList")
     if (account.isConnected) {
         account.username?.let { Label(it) }
+        val settings by tracking.uiState.collectAsStateWithLifecycle()
+        var threshold by remember(settings.mdbListWatchedThresholdPercent) {
+            mutableIntStateOf(settings.mdbListWatchedThresholdPercent)
+        }
+        Label(stringResource(R.string.settings_tracking_completion_title) + " · " +
+            stringResource(R.string.settings_tracking_completion_value, threshold.toString()))
+        androidx.compose.material3.Slider(
+            value = threshold.toFloat(), onValueChange = { threshold = it.roundToInt() },
+            valueRange = SIMKL_WATCHED_THRESHOLD_MIN_PERCENT.toFloat()..SIMKL_WATCHED_THRESHOLD_MAX_PERCENT.toFloat(),
+            steps = SIMKL_WATCHED_THRESHOLD_MAX_PERCENT - SIMKL_WATCHED_THRESHOLD_MIN_PERCENT - 1,
+            onValueChangeFinished = { tracking.setMdbListWatchedThresholdPercent(threshold) }
+        )
+
         Action(if (account.isSyncing) "Syncing…" else "Sync MDBList") { if (!account.isSyncing) tracker.onSyncNow() }
         lists.lists.forEach { option -> TogglePreference(option.name, option.visible) {
             if (lists.pendingKey == null) tracker.onToggleLibraryList(option)

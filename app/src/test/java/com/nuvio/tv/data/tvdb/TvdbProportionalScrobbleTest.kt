@@ -336,7 +336,7 @@ class TvdbProportionalScrobbleTest {
             mockk(relaxed = true)))
         coEvery { progress.refreshNow() } returns Unit
         val tracker = TraktTrackingScrobbler(TraktScrobbleService(trakt, auth, progress, profiles), mapping)
-        val history = TraktTrackingHistoryWriter(progress, profiles)
+        val history = TraktTrackingHistoryWriter(progress, mapping, profiles)
         fun scrobble(action: String, body: TraktScrobbleRequestDto): Response<TraktScrobbleResponseDto> {
             events += listOf(action, body.show?.ids, body.episode, body.progress).joinToString("|")
             return Response.success(TraktScrobbleResponseDto(action))

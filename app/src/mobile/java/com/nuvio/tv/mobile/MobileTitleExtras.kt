@@ -106,7 +106,7 @@ internal fun FullscreenTrailer(
                 if (failed || error != null || (url == null && !loading)) {
                     Label(error ?: "The trailer could not be played.")
                     Action("Retry") { failed = false; retrySource() }
-                } else Label("Loading trailer…")
+                } else Label("Loading trailerâ€¦")
             }
         }
     }

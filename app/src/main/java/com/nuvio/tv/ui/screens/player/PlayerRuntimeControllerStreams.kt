@@ -2149,13 +2149,14 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean) {
             // finishes, so the waiting code below resumes without polling.
             val searchSettled = CompletableDeferred<Unit>()
 
+            val preferredGroup = currentStreamBingeGroup.takeIf { playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode }
+            fun orderedCandidates(data: List<AddonStreams>): List<Stream> {
+                val groups = StreamAutoPlaySelector.orderAddonStreams(data, installedAddonOrder, preferredServerNames)
+                return StreamAutoPlaySelector.orderNextEpisodeCandidates(groups.flatMap { it.streams }, preferredGroup, currentAddonName)
+            }
+
             fun trySelectStream(data: List<AddonStreams>): Stream? {
-                val orderedStreams = StreamAutoPlaySelector.orderAddonStreams(
-                    data,
-                    installedAddonOrder,
-                    preferredServerNames
-                )
-                val allStreams = orderedStreams.flatMap { it.streams }
+                val allStreams = orderedCandidates(data)
                 return StreamAutoPlaySelector.selectAutoPlayStream(
                     sourceSettings = playerSettings,
                     streams = allStreams,
@@ -2177,12 +2178,7 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean) {
 
             fun tryBingeGroupOnly(data: List<AddonStreams>): Stream? {
                 if (currentStreamBingeGroup == null || !playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode) return null
-                val orderedStreams = StreamAutoPlaySelector.orderAddonStreams(
-                    data,
-                    installedAddonOrder,
-                    preferredServerNames
-                )
-                val allStreams = orderedStreams.flatMap { it.streams }
+                val allStreams = orderedCandidates(data)
                 // Early: binge group + filename match (most precise)
                 val nextFilename = com.nuvio.tv.core.player.FilenameEpisodeMatcher.buildNextFilename(
                     filename = currentFilename.orEmpty(),
@@ -2228,8 +2224,7 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean) {
                     nextEpisode = nextVideo.episode ?: 0
                 ) ?: currentFilename?.takeIf { it.isNotBlank() }
                     ?: return null
-                val orderedStreams = StreamAutoPlaySelector.orderAddonStreams(data, installedAddonOrder, preferredServerNames)
-                return StreamAutoPlaySelector.automaticStreams(orderedStreams.flatMap { it.streams }, playerSettings, installedAddonOrder.toSet()).firstOrNull { stream ->
+                return StreamAutoPlaySelector.automaticStreams(orderedCandidates(data), playerSettings, installedAddonOrder.toSet()).firstOrNull { stream ->
                     !stream.isExternal() &&
                         com.nuvio.tv.core.player.FilenameEpisodeMatcher.matches(
                             stream.behaviorHints?.filename, nextFilename
@@ -2261,7 +2256,10 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean) {
                                 val candidate = when {
                                     timeoutElapsed -> trySelectStream(result.data)
                                     playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode ->
-                                        tryBingeGroupOnly(result.data)
+                                        tryBingeGroupOnly(result.data)?.takeIf {
+                                            currentAddonName.isNullOrBlank() || it.addonName == currentAddonName ||
+                                                timeoutSeconds <= 0
+                                        }
                                     else -> null
                                 }
                                 if (candidate != null) recordSelection(candidate)

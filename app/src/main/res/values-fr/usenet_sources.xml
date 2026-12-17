@@ -265,4 +265,17 @@
     <string name="usenet_sort_ties">Trier les égalités restantes</string>
     <string name="usenet_sort_oldest">Plus ancien en premier</string>
     <string name="usenet_filter_category">Catégorie</string>
+    <string name="usenet_indexer_advanced_description">Correspondance des titres, catégories, délai d’expiration et User-Agents</string>
+    <string name="usenet_indexer_categories_hint">Numéros de catégories Newznab, séparés par des virgules. Laissez vide pour rechercher %1$s pour les films et %2$s pour les séries. Ajoutez les catégories propres à un indexeur lorsqu’il classe certaines releases en dehors des catégories par défaut.</string>
+    <string name="usenet_indexer_categories_invalid">Utilisez des numéros de catégories séparés par des virgules, par exemple 2000,2100.</string>
+    <string name="usenet_indexer_download_user_agent_description">Envoyé lors du téléchargement des NZB de cet indexeur. Conservez le paramètre global, sauf si cet indexeur en demande un autre.</string>
+    <string name="usenet_indexer_movie_categories">Catégories de films</string>
+    <string name="usenet_indexer_search_user_agent_description">Envoyé à cet indexeur pour les recherches, les vérifications de capacités et les tests. Conservez le paramètre global, sauf si cet indexeur en demande un autre.</string>
+    <string name="usenet_indexer_timeout">Délai d’expiration des requêtes</string>
+    <string name="usenet_indexer_timeout_default">Par défaut (%1$d s)</string>
+    <string name="usenet_indexer_timeout_description">Durée maximale que peut prendre chaque requête vers cet indexeur avant d’être considérée comme échouée.</string>
+    <string name="usenet_indexer_tv_categories">Catégories de séries</string>
+    <string name="usenet_seconds">%1$d s</string>
+    <string name="usenet_user_agent_global">Paramètre global (%1$s)</string>
+    <string name="usenet_user_agent_use_global">Utiliser le paramètre global</string>
 </resources>

@@ -53,6 +53,15 @@ object StreamAutoPlaySelector {
         return directDebridEntries + orderedAddons + pluginEntries
     }
 
+    /** Keep exact release matches together; within them prefer the previously playing add-on. */
+    internal fun orderNextEpisodeCandidates(streams: List<Stream>, bingeGroup: String?, previousAddon: String?): List<Stream> {
+        if (bingeGroup.isNullOrBlank()) return streams
+        return streams.sortedWith(compareBy<Stream>(
+            { it.behaviorHints?.bingeGroup != bingeGroup },
+            { it.behaviorHints?.bingeGroup == bingeGroup && previousAddon != null && it.addonName != previousAddon }
+        ))
+    }
+
     internal fun isPlayable(stream: Stream): Boolean {
         // External URL streams (e.g. error pages, web links) are not playable.
         if (stream.isExternal()) return false
@@ -189,7 +198,9 @@ object StreamAutoPlaySelector {
                     .toList()
 
                 val excludeRegex = if (exclusionWords.isNotEmpty()) {
-                    Regex("\\b(${exclusionWords.joinToString("|")})\\b", RegexOption.IGNORE_CASE)
+                    runCatching {
+                        Regex("\\b(${exclusionWords.joinToString("|")})\\b", RegexOption.IGNORE_CASE)
+                    }.getOrNull()
                 } else null
 
                 // Selection is ordered. Stop once a matching, playable source is found.

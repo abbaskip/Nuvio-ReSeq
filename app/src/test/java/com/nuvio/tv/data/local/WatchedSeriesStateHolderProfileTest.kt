@@ -27,6 +27,7 @@ class WatchedSeriesStateHolderProfileTest {
 
     private lateinit var factory: ProfileDataStoreFactory
     private lateinit var holder: WatchedSeriesStateHolder
+    private val profileReady = MutableStateFlow(false)
     private val activeProfileFlow = MutableStateFlow(1)
 
     // Exercise the holder's committed preferences and per-profile reloads without
@@ -42,18 +43,21 @@ class WatchedSeriesStateHolderProfileTest {
     fun setUp() {
         val stores = ConcurrentHashMap<Pair<Int, String>, MemoryPreferences>()
         factory = mockk {
+            every { isProfileDeleted(any()) } returns false
             every { get(any(), any()) } answers {
                 stores.computeIfAbsent(firstArg<Int>() to secondArg<String>()) { MemoryPreferences() }
             }
         }
         val profileManager = mockk<ProfileManager> {
             every { activeProfileId } returns activeProfileFlow
+            every { activeProfileReady } returns profileReady
         }
         holder = WatchedSeriesStateHolder(factory, profileManager)
     }
 
     @Test
     fun changedSeedIgnoresFreshValidationForThePreviousEpisode() = runTest {
+        profileReady.value = true
         holder.loadFromDisk()
         holder.updateWithValidation(setOf("show"), setOf("show"), nextUpSeeds = mapOf("show" to "finale"))
         org.junit.Assert.assertTrue(holder.isSeedValidationFresh("show", "finale"))
@@ -69,12 +73,15 @@ class WatchedSeriesStateHolderProfileTest {
         }
         val restarted = WatchedSeriesStateHolder(factory, mockk {
             every { activeProfileId } returns activeProfileFlow
+            every { activeProfileReady } returns profileReady
         })
         restarted.loadFromDisk()
         org.junit.Assert.assertTrue(restarted.isSeedValidationFresh("show", "finale"))
         org.junit.Assert.assertFalse(restarted.isSeedValidationFresh("show", "rewatch"))
+        activeProfileFlow.value = 2
         holder.loadFromDisk(2)
         org.junit.Assert.assertFalse(holder.isSeedValidationFresh("show", "finale"))
+        activeProfileFlow.value = 1
         holder.loadFromDisk(1)
         org.junit.Assert.assertTrue(holder.isSeedValidationFresh("show", "finale"))
     }
@@ -83,6 +90,7 @@ class WatchedSeriesStateHolderProfileTest {
     fun `loading another profile replaces the previous profile's series`() = runTest {
         factory.get(1, "watched_series_cache").edit { it[stringSetPreferencesKey("fully_watched_ids")] = setOf("tt0000001") }
 
+        profileReady.value = true
         holder.loadFromDisk(profileId = 1)
         assertEquals(setOf("tt0000001"), holder.fullyWatchedSeriesIds.value)
 

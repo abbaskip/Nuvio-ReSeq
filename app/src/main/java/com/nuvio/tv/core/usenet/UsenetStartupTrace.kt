@@ -30,7 +30,7 @@ internal data class ProviderArticleStats(
 internal data class UsenetTransferStats(
     val fetchedArticles: Long, val decodedBytes: Long, val firstReadMs: Long?,
     val providers: List<ProviderArticleStats> = emptyList(), val filledArticles: Long = 0,
-    val streamFailure: String? = null
+    val streamFailure: String? = null, val engineMemory: UsenetEngineMemory? = null
 )
 
 /** Only fixed stage labels and numeric counters reach logcat. Never include exception text. */

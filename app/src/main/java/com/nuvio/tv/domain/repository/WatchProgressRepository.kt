@@ -74,8 +74,11 @@ interface WatchProgressRepository {
      * Emits true when the remote progress source has completed its initial load.
      */
     fun observeRemoteProgressLoaded(): Flow<Boolean>
+    fun observeRemoteProgressLoaded(profileId: Int): Flow<Boolean> = observeRemoteProgressLoaded()
 
     suspend fun confirmSelectedDeviceProgress() {}
+
+    fun watchedEpisodeTimes(contentId: String, profileId: Int): Flow<Map<Pair<Int, Int>, Long>> = watchedEpisodeTimes(contentId)
 
     fun watchedEpisodeTimes(contentId: String): Flow<Map<Pair<Int, Int>, Long>> =
         kotlinx.coroutines.flow.combine(watchedItems, getAllEpisodeProgress(contentId)) { watched, progress ->
@@ -145,6 +148,7 @@ interface WatchProgressRepository {
      * Save or update multiple watch progress entries in a single batch.
      */
     suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean = true)
+    suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean, profileId: Int)
     
     /** Returns true when all connected destinations have acknowledged the removal. */
     suspend fun removeEpisodePartialWatch(contentId: String, video: com.nuvio.tv.domain.model.Video, resume: WatchProgress): Boolean

@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.home
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
 import com.nuvio.tv.domain.model.EpisodeCoordinates
+import com.nuvio.tv.core.tracking.providerId
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.ReportDrawnWhen
@@ -12,6 +13,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,7 +21,6 @@ import com.nuvio.tv.livetv.home.LiveTvHomeRow
 import com.nuvio.tv.livetv.home.LiveTvHomeHint
 import com.nuvio.tv.livetv.home.LocalLiveTvHintHere
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -44,8 +45,6 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.domain.model.HomeLayout
-import com.nuvio.tv.domain.model.LibraryListTab
-import com.nuvio.tv.domain.model.LibrarySourceMode
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.isSeriesLikeType
 import com.nuvio.tv.ui.components.ErrorState
@@ -58,7 +57,7 @@ import com.nuvio.tv.ui.components.PosterCardStyle
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.posteroptions.PosterListPickerDialog
-import com.nuvio.tv.core.tracking.LOCAL_LIBRARY_LIST_KEY
+import com.nuvio.tv.ui.components.posteroptions.PosterOptionsDialog
 import com.nuvio.tv.core.tracking.supportsMembershipFor
 import com.nuvio.tv.data.local.StartupAuthNotice
 import com.nuvio.tv.ui.components.posteroptions.TrackingRemovalConfirmationDialog
@@ -82,6 +81,7 @@ fun HomeScreen(
     onEpisodeDetails: (String, String, EpisodeCoordinates?) -> Unit = { id, type, _ ->
         onNavigateToDetail(id, type, "")
     },
+    onNextUpDetails: (NextUpInfo) -> Unit = { onNavigateToDetail(it.contentId, it.contentType, "") },
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit = { item ->
         onNavigateToDetail(
             when (item) {
@@ -190,16 +190,21 @@ fun HomeScreen(
     val clickAction = androidx.compose.runtime.rememberUpdatedState(uiState.continueWatchingClickAction)
     val linkContext = androidx.compose.ui.platform.LocalContext.current
     var resumeChoice by remember { mutableStateOf<ContinueWatchingItem.InProgress?>(null) }
-    val onContinueWatchingClickStable = remember(viewModel, onContinueWatchingClick, onEpisodeDetails, onNavigateToDetailStable) {
+    val openWatchingDetails: (ContinueWatchingItem) -> Unit = remember(viewModel, onNextUpDetails, onNavigateToDetailStable) {
+        { item ->
+            if (item is ContinueWatchingItem.NextUp) {
+                viewModel.beginTrailerHandoff(item.info.contentId)
+                onNextUpDetails(item.info)
+            } else onNavigateToDetailStable(item.contentId(), item.contentType(), "")
+        }
+    }
+    val onContinueWatchingClickStable = remember(viewModel, onContinueWatchingClick, onEpisodeDetails, openWatchingDetails) {
         { item: ContinueWatchingItem ->
             if (item is ContinueWatchingItem.InProgress && com.nuvio.tv.launcher.ProviderLinks.resume(
                     linkContext,viewModel.profileManager.activeProfileId.value,item.progress) != null) {
                 resumeChoice = item
             } else if (clickAction.value.opensDetails(item)) {
-                when (item) {
-                    is ContinueWatchingItem.InProgress -> onNavigateToDetailStable(item.progress.contentId, item.progress.contentType, "")
-                    is ContinueWatchingItem.NextUp -> onNavigateToDetailStable(item.info.contentId, item.info.contentType, "")
-                }
+                openWatchingDetails(item)
             } else checkingEpisode = { viewModel.checkTvdbPlayback(item, onContinueWatchingClick, onEpisodeDetails) }
         }
     }
@@ -467,6 +472,7 @@ fun HomeScreen(
                                     posterCardStyle = posterCardStyle,
                                     onNavigateToDetail = onNavigateToDetailStable,
                                     onContinueWatchingClick = onContinueWatchingClickStable,
+                                    onContinueWatchingDetails = openWatchingDetails,
                                     onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginningStable,
                                     onContinueWatchingPlayManually = onContinueWatchingPlayManuallyStable,
                                     showContinueWatchingManualPlayOption = effectiveAutoplayEnabled,
@@ -482,6 +488,7 @@ fun HomeScreen(
                                     posterCardStyle = posterCardStyle,
                                     onNavigateToDetail = onNavigateToDetailStable,
                                     onContinueWatchingClick = onContinueWatchingClickStable,
+                                    onContinueWatchingDetails = openWatchingDetails,
                                     onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginningStable,
                                     onContinueWatchingPlayManually = onContinueWatchingPlayManuallyStable,
                                     showContinueWatchingManualPlayOption = effectiveAutoplayEnabled,
@@ -496,6 +503,7 @@ fun HomeScreen(
                                     uiState = uiState,
                                     onNavigateToDetail = onNavigateToDetailStable,
                                     onContinueWatchingClick = onContinueWatchingClickStable,
+                                    onContinueWatchingDetails = openWatchingDetails,
                                     onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginningStable,
                                     onContinueWatchingPlayManually = onContinueWatchingPlayManuallyStable,
                                     showContinueWatchingManualPlayOption = effectiveAutoplayEnabled,
@@ -560,7 +568,6 @@ fun HomeScreen(
             title = item.name,
             isInLibrary = uiState.posterLibraryMembership[statusKey] == true,
             isLibraryPending = statusKey in uiState.posterLibraryPending,
-            showManageLists = uiState.librarySourceMode != LibrarySourceMode.LOCAL,
             isWatched = movieWatchedStatus[statusKey] == true,
             isWatchedPending = statusKey in uiState.movieWatchedPending,
             onDismiss = { posterOptionsTarget = null },
@@ -569,11 +576,11 @@ fun HomeScreen(
                 posterOptionsTarget = null
             },
             onToggleLibrary = {
-                if (uiState.librarySourceMode != LibrarySourceMode.LOCAL) {
-                    viewModel.openPosterListPicker(item, selectedPoster.addonBaseUrl)
-                } else {
-                    viewModel.togglePosterLibrary(item, selectedPoster.addonBaseUrl)
-                }
+                viewModel.togglePosterLibrary(item, selectedPoster.addonBaseUrl)
+                posterOptionsTarget = null
+            },
+            onManageLists = {
+                viewModel.openPosterListPicker(item, selectedPoster.addonBaseUrl)
                 posterOptionsTarget = null
             },
             onToggleWatched = {
@@ -588,24 +595,20 @@ fun HomeScreen(
     }
 
     if (uiState.showPosterListPicker) {
-        val localTab = LibraryListTab(
-            key = LOCAL_LIBRARY_LIST_KEY,
-            title = stringResource(R.string.trakt_library_source_nuvio),
-            type = LibraryListTab.Type.WATCHLIST
-        )
         val contentType = uiState.posterListPickerContentType.orEmpty()
         val destinationTabs = uiState.libraryListTabs.filter { tab ->
             tab.supportsMembershipFor(contentType)
         }
         PosterListPickerDialog(
             title = uiState.posterListPickerTitle ?: stringResource(R.string.detail_lists_fallback),
-            tabs = listOf(localTab) + destinationTabs,
+            tabs = destinationTabs,
             membership = uiState.posterListPickerMembership,
             isPending = uiState.posterListPickerPending,
             error = uiState.posterListPickerError,
             onToggle = { key -> viewModel.togglePosterListPickerMembership(key) },
             onSave = { viewModel.savePosterListPickerMembership() },
-            onDismiss = { viewModel.dismissPosterListPicker() }
+            onDismiss = { viewModel.dismissPosterListPicker() },
+            preferredSourceId = uiState.librarySourceMode.providerId?.storageId
         )
     }
 
@@ -635,6 +638,7 @@ private fun ClassicHomeRoute(
     posterCardStyle: PosterCardStyle,
     onNavigateToDetail: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
+    onContinueWatchingDetails: (ContinueWatchingItem) -> Unit,
     onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit,
     onContinueWatchingPlayManually: (ContinueWatchingItem) -> Unit,
     showContinueWatchingManualPlayOption: Boolean,
@@ -654,6 +658,7 @@ private fun ClassicHomeRoute(
         trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
         onNavigateToDetail = onNavigateToDetail,
         onContinueWatchingClick = onContinueWatchingClick,
+        onContinueWatchingDetails = onContinueWatchingDetails,
         onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
         onContinueWatchingPlayManually = onContinueWatchingPlayManually,
         showContinueWatchingManualPlayOption = showContinueWatchingManualPlayOption,
@@ -692,6 +697,7 @@ private fun GridHomeRoute(
     posterCardStyle: PosterCardStyle,
     onNavigateToDetail: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
+    onContinueWatchingDetails: (ContinueWatchingItem) -> Unit,
     onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit,
     onContinueWatchingPlayManually: (ContinueWatchingItem) -> Unit,
     showContinueWatchingManualPlayOption: Boolean,
@@ -712,6 +718,7 @@ private fun GridHomeRoute(
         scrollToTopTrigger = scrollToTopTrigger,
         onNavigateToDetail = onNavigateToDetail,
         onContinueWatchingClick = onContinueWatchingClick,
+        onContinueWatchingDetails = onContinueWatchingDetails,
         onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
         onContinueWatchingPlayManually = onContinueWatchingPlayManually,
         showContinueWatchingManualPlayOption = showContinueWatchingManualPlayOption,
@@ -744,6 +751,7 @@ private fun ModernHomeRoute(
     uiState: HomeUiState,
     onNavigateToDetail: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
+    onContinueWatchingDetails: (ContinueWatchingItem) -> Unit,
     onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit,
     onContinueWatchingPlayManually: (ContinueWatchingItem) -> Unit,
     showContinueWatchingManualPlayOption: Boolean,
@@ -796,6 +804,7 @@ private fun ModernHomeRoute(
         trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
         onNavigateToDetail = onNavigateToDetail,
         onContinueWatchingClick = onContinueWatchingClick,
+        onContinueWatchingDetails = onContinueWatchingDetails,
         onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
         onContinueWatchingPlayManually = onContinueWatchingPlayManually,
         showContinueWatchingManualPlayOption = showContinueWatchingManualPlayOption,

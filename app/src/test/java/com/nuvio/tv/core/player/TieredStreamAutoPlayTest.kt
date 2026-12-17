@@ -39,6 +39,19 @@ class TieredStreamAutoPlayTest {
         behaviorHints = null, addonName = addon, addonLogo = null,
     )
 
+    @Test
+    fun watchedAddonBreaksTiesWithinBingeGroupAndApprovedTier() {
+        val previous = stream("Backup", "2160p").copy(behaviorHints = StreamBehaviorHints(null, "pack", null, null))
+        val other = stream("Approved", "2160p").copy(behaviorHints = previous.behaviorHints)
+        val batch = StreamAutoPlaySnapshot(listOf(other, previous), complete = true)
+        fun select(names: Set<String>, group: String?) =
+            TieredStreamAutoPlay(settings.copy(streamAutoPlaySelectedAddons = names), addons,
+                preferredBingeGroup = group, previousAddon = "Backup").evaluate(batch, 0).stream
+        assertEquals(previous, select(setOf("Approved", "Backup"), "pack"))
+        assertEquals(other, select(setOf("Approved"), "pack"))
+        assertEquals(other, select(setOf("Approved", "Backup"), null))
+    }
+
     @Test fun playlistCanBeSelectedIndependentlyAtEachTier() {
         val iptv = stream("Playlist", "2160p").copy(iptvPlaylistId = "fixture")
         val other = stream("Backup")

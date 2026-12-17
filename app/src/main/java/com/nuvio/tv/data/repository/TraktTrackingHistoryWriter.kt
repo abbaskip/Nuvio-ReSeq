@@ -15,6 +15,7 @@ import javax.inject.Singleton
 @Singleton
 class TraktTrackingHistoryWriter @Inject constructor(
     private val service: TraktProgressService,
+    private val episodeMapping: TraktEpisodeMappingService,
     private val profileManager: ProfileManager
 ) : TrackingHistoryWriter {
     override val providerId = TrackingProviderId.TRAKT
@@ -26,14 +27,15 @@ class TraktTrackingHistoryWriter @Inject constructor(
         if (profileId != profileManager.activeProfileId.value) return TrackingMutationResult(0)
         val groups = items.map { item ->
             val explicitTime = item.watchedAtEpochMs.takeIf { item.userSelectedWatchTime }
-            item.media.toWatchProgress(item.watchedAtEpochMs) to explicitTime
+            item.media.forHistoryWrite().toWatchProgress(item.watchedAtEpochMs) to explicitTime
         }.groupBy({ (progress, time) -> progress.contentId to time }, { it.first })
         for ((key, group) in groups) {
+            check(profileManager.activeProfileId.value == profileId) { "Trakt profile changed during mapping" }
             if (group.size > 1 && group.all { it.season != null && it.episode != null }) {
-                service.markSeasonWatchedBatch(group, key.second)
+                service.markSeasonWatchedBatch(group, key.second, nativeNumbering = true)
             } else {
                 group.forEach { item ->
-                    service.markAsWatched(item, item.name.takeIf(String::isNotBlank), null)
+                    service.markAsWatched(item, item.name.takeIf(String::isNotBlank), null, nativeNumbering = true)
                 }
             }
         }
@@ -42,9 +44,10 @@ class TraktTrackingHistoryWriter @Inject constructor(
 
     override suspend fun addOfflineWatch(profileId: Int, item: TrackingHistoryItem): TrackingMutationResult {
         if (profileManager.activeProfileId.value != profileId || item.isWholeSeriesMark) return TrackingMutationResult(0)
-        val row = item.media.toWatchProgress(requireNotNull(item.watchedAtEpochMs))
+        val row = item.media.forHistoryWrite().toWatchProgress(requireNotNull(item.watchedAtEpochMs))
+        check(profileManager.activeProfileId.value == profileId) { "Trakt profile changed during mapping" }
         service.markAsWatched(row, item.media.title, item.media.year,
-            nativeNumbering = item.media.episode?.numberingProvider == "trakt", requireAdded = true)
+            nativeNumbering = true, requireAdded = true)
         return TrackingMutationResult(1)
     }
 
@@ -53,7 +56,8 @@ class TraktTrackingHistoryWriter @Inject constructor(
         items: Collection<TrackingMediaReference>
     ): TrackingMutationResult {
         if (profileId != profileManager.activeProfileId.value) return TrackingMutationResult(0)
-        items.groupBy(TrackingMediaReference::stableKey).values.forEach { group ->
+        items.map { it.forHistoryWrite() }.groupBy(TrackingMediaReference::stableKey).values.forEach { group ->
+            check(profileManager.activeProfileId.value == profileId) { "Trakt profile changed during mapping" }
             val first = group.first()
             val episodes = group.mapNotNull { media ->
                 media.episode?.season?.let { season -> season to media.episode.number }
@@ -74,6 +78,20 @@ class TraktTrackingHistoryWriter @Inject constructor(
             }
         }
         return TrackingMutationResult(items.size)
+    }
+
+    private suspend fun TrackingMediaReference.forHistoryWrite(): TrackingMediaReference {
+        val reference = episode ?: return this
+        val season = reference.season ?: return this
+        if (reference.numberingProvider == "trakt") return this
+        val resolution = episodeMapping.resolveTraktEpisode(contentId(), catalog?.contentType ?: "series",
+            catalog?.videoId, season, reference.number, reference.title)
+        val mapped = when (resolution) {
+            TraktEpisodeResolution.Unavailable -> throw java.io.IOException("Could not verify Trakt episode numbering")
+            TraktEpisodeResolution.Unchanged -> reference
+            is TraktEpisodeResolution.Mapped -> reference.copy(season = resolution.entry.season, number = resolution.entry.episode)
+        }
+        return copy(episode = mapped.copy(numberingProvider = "trakt"))
     }
 
     private fun TrackingMediaReference.toWatchProgress(watchedAtEpochMs: Long?): WatchProgress {

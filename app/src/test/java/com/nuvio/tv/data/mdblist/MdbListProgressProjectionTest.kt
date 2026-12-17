@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.mdblist
 
+import com.nuvio.tv.domain.model.WatchProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,6 +18,17 @@ class MdbListProgressProjectionTest {
     }
 
     @Test
+    fun `episode without its own runtime does not take the runtime of the whole show`() {
+        val playback = mdbListTestPlayback(3f).copy(
+            type = MdbListItemType.EPISODE, season = 1, episode = 6,
+            media = mdbListTestMovie().media.copy(runtimeMinutes = 414)
+        )
+        assertEquals(0L, projection(playback = listOf(playback)).progress.single().duration)
+        val withRuntime = playback.copy(runtimeMinutes = 60)
+        assertEquals(3_600_000L, projection(playback = listOf(withRuntime)).progress.single().duration)
+    }
+
+    @Test
     fun `unknown runtime retains percentage progress and resume remains available`() {
         val progress = projection(playback = listOf(mdbListTestPlayback(30f))).progress.single()
         assertEquals(0L, progress.duration)
@@ -25,15 +37,12 @@ class MdbListProgressProjectionTest {
     }
 
     @Test
-    fun `eighty percent is completed and never projected as paused progress`() {
-        for (percent in listOf(0f, 1.99f, 2f, 79.99f, 80f, 99f, 100f)) {
-            val projection = projection(playback = listOf(mdbListTestPlayback(percent)))
-            assertEquals(percent < 80f, projection.progress.isNotEmpty())
-            if (percent < 80f) assertEquals(percent >= 2f, projection.progress.single().isInProgress())
+    fun `paused progress stays in progress at any percentage until MDBList records the watch`() {
+        for (percent in listOf(0f, 0.99f, 1.99f, 2f, 79.99f, 80f, 86f, 99f, 100f)) {
+            val progress = projection(playback = listOf(mdbListTestPlayback(percent))).progress.single()
+            assertEquals(percent >= WatchProgress.STARTED_THRESHOLD * 100f, progress.isInProgress())
+            assertFalse(progress.isCompleted())
         }
-        val progress = projection(playback = listOf(mdbListTestPlayback(79f))).progress.single().copy(progressPercent = 80f)
-        assertTrue(progress.isCompleted())
-        assertFalse(progress.isInProgress())
     }
 
     @Test

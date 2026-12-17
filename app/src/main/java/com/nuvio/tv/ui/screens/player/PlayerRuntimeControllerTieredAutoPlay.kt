@@ -102,6 +102,7 @@ internal suspend fun PlayerRuntimeController.playNextEpisodeWithTiers(
             installedAddonNames = installedAddonOrder.toSet(),
             preferredBingeGroup = currentStreamBingeGroup.takeIf { settings.streamAutoPlayPreferBingeGroupForNextEpisode },
             bingeGroupOnly = bingeGroupOnly,
+            previousAddon = currentAddonName.takeIf { !pickerInitiallyVisible && settings.streamAutoPlayPreferBingeGroupForNextEpisode },
             canSelect = { !isPartyControlLocked },
             onProgress = { decision ->
                 if (decision.showPicker) {

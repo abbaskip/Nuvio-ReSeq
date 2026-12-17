@@ -4108,4 +4108,5 @@
     <string name="autosync_status_partial">Delvis synkroniserad</string>
     <string name="home_checking_episode">Kontrollerar avsnittet…</string>
     <string name="playback_queue_title">Uppspelningskö</string>
+    <string name="library_added_to_status">Tillagd i %1$s</string>
 </resources>

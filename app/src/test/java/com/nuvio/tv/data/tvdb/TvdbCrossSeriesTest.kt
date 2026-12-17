@@ -141,10 +141,10 @@ class TvdbCrossSeriesTest {
             item.showIds.trakt == 210181 && item.showIds.imdb == "tt32436778" && item.showIds.tvdb == null && item.season == 1 && item.number == 1 }, 50f) }
         confirmVerified(mapper)
         val history = mockk<TraktProgressService>(relaxed = true)
-        val writer = TraktTrackingHistoryWriter(history, profiles)
+        val writer = TraktTrackingHistoryWriter(history, mapper, profiles)
         writer.addToHistory(1, listOf(TrackingHistoryItem(destination, 1)))
         coVerify(exactly = 1) { history.markAsWatched(match { it.contentId == "tt32436778" && it.season == 1 &&
-            it.episode == 1 && it.traktEpisodeId == 10918421 }, any(), any()) }
+            it.episode == 1 && it.traktEpisodeId == 10918421 }, any(), any(), nativeNumbering = true) }
         writer.removeFromHistory(1, listOf(destination))
         coVerify(exactly = 1) { history.removeFromHistory("tt32436778", "tt32436778:1:1", 1, 1, mappingResolved = true) }
         coVerify(exactly = 0) { api.addHistory(any(), any()) }

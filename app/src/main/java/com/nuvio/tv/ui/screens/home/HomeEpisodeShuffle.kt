@@ -61,12 +61,14 @@ private data class HomeShuffleInputs(
 internal fun HomeViewModel.createShuffleHomeState(
     projectionDispatcher: CoroutineDispatcher = Dispatchers.Default
 ): StateFlow<HomeUiState> {
+    val activeProfile = combine(profileManager.activeProfileId, episodeShuffleStore.profiles, ::activeShuffleProfile)
+        .distinctUntilChanged()
     val inputs = homeContentActive.flatMapLatest { active ->
         flow<HomeShuffleInputs?> {
             if (active) coroutineScope {
-                val finished = finishedShuffleSeeds().stateIn(this, SharingStarted.Eagerly, 0 to emptyList())
+                val finished = finishedShuffleSeeds(activeProfile).stateIn(this, SharingStarted.Eagerly, 0 to emptyList())
                 requestHomeShuffleMetadata(finished, this)
-                emitAll(observeShuffleInputs(finished, projectionDispatcher))
+                emitAll(observeShuffleInputs(finished, projectionDispatcher, activeProfile))
             } else emit(null)
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -92,11 +94,15 @@ internal fun HomeViewModel.createShuffleHomeState(
     }.filterNotNull().stateIn(viewModelScope, SharingStarted.Eagerly, _uiState.value)
 }
 
+internal fun activeShuffleProfile(activeId: Int, stored: EpisodeShuffleProfile): EpisodeShuffleProfile =
+    if (stored.profileId == activeId) stored else EpisodeShuffleProfile(activeId)
+
 private fun HomeViewModel.observeShuffleInputs(
     finished: StateFlow<Pair<Int, List<WatchProgress>>>,
-    projectionDispatcher: CoroutineDispatcher
+    projectionDispatcher: CoroutineDispatcher,
+    profiles: Flow<EpisodeShuffleProfile>
 ): Flow<HomeShuffleInputs> = combine(
-    episodeShuffleStore.profiles,
+    profiles,
     combine(watchProgressRepository.watchedItems, watchProgressRepository.allProgress) { watched, progress ->
         val keys = watched.mapNotNull { item ->
             item.season?.let { season -> item.episode?.let { item.contentId to (season to it) } }
@@ -228,13 +234,13 @@ private fun HomeViewModel.withTvdbLabels(state: HomeUiState, profile: EpisodeShu
         upcomingItems = state.upcomingItems.map(::project))
 }
 
-private fun HomeViewModel.finishedShuffleSeeds() = combine(
+private fun HomeViewModel.finishedShuffleSeeds(profiles: Flow<EpisodeShuffleProfile>) = combine(
     combine(continueWatchingRepository.projection, traktSettingsDataStore.watchProgressSource) { state, source ->
         state?.takeIf { it.source == source.name }
     },
     traktSettingsDataStore.continueWatchingDaysCap,
     traktSettingsDataStore.dismissedNextUpKeys,
-    episodeShuffleStore.profiles,
+    profiles,
     combine(watchProgressRepository.allProgress, watchProgressRepository.watchedItems) { items, watched -> items to watched }
 ) { projection, daysCap, dismissed, profile, history ->
     // Shuffle changes presentation, never membership: a raw tracker replay must not

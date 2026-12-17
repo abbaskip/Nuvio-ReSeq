@@ -3602,4 +3602,5 @@
     <string name="autosync_status_partial">Delimično sinhronizovano</string>
     <string name="home_checking_episode">Provera epizode…</string>
     <string name="playback_queue_title">Red za reprodukciju</string>
+    <string name="library_added_to_status">Dodato u %1$s</string>
 </resources>

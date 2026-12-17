@@ -2356,4 +2356,5 @@
     <string name="autosync_status_partial">Delno usklajeno</string>
     <string name="home_checking_episode">Preverjanje epizode…</string>
     <string name="playback_queue_title">Čakalna vrsta predvajanja</string>
+    <string name="library_added_to_status">Dodano v %1$s</string>
 </resources>

@@ -3396,4 +3396,5 @@
     <string name="autosync_status_partial">আংশিকভাবে সিঙ্ক হয়েছে</string>
     <string name="home_checking_episode">পর্ব যাচাই করা হচ্ছে…</string>
     <string name="playback_queue_title">প্লেব্যাকের সারি</string>
+    <string name="library_added_to_status">%1$s-এ যোগ করা হয়েছে</string>
 </resources>

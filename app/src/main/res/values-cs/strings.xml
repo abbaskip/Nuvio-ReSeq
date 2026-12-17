@@ -3017,4 +3017,5 @@
     <string name="autosync_status_partial">Částečně synchronizováno</string>
     <string name="home_checking_episode">Kontrola epizody…</string>
     <string name="playback_queue_title">Fronta přehrávání</string>
+    <string name="library_added_to_status">Přidáno do %1$s</string>
 </resources>

@@ -17,6 +17,24 @@ import org.junit.Test
  * here, while the trackers that report a "watching now" state of their own take it.
  */
 class TraktTrackingScrobblerTest {
+    @Test
+    fun unavailableEpisodeMappingSendsNoHistoryOrScrobble() = runTest {
+        val mapper = mockk<TraktEpisodeMappingService> {
+            coEvery { resolveTraktEpisode(any(), any(), any(), any(), any(), any()) } returns TraktEpisodeResolution.Unavailable
+        }
+        val scrobble = mockk<TraktScrobbleService>(relaxed = true)
+        val history = mockk<TraktProgressService>(relaxed = true)
+        val media = TrackingMediaReference(kind = TrackingMediaKind.SHOW, ids = TrackingExternalIds(imdb = "tt0303461"),
+            episode = com.nuvio.tv.core.tracking.TrackingEpisode(1, 6))
+        TraktTrackingScrobbler(scrobble, mapper).scrobble(TrackingScrobbleAction.START, TrackingScrobbleEvent(media, 10.0))
+        val writer = TraktTrackingHistoryWriter(history, mapper, com.nuvio.tv.profileManagerMock())
+        val add = runCatching { writer.addToHistory(1, listOf(com.nuvio.tv.core.tracking.TrackingHistoryItem(media))) }
+        val remove = runCatching { writer.removeFromHistory(1, listOf(media)) }
+        org.junit.Assert.assertTrue(add.exceptionOrNull() is java.io.IOException)
+        org.junit.Assert.assertTrue(remove.exceptionOrNull() is java.io.IOException)
+        io.mockk.confirmVerified(scrobble, history)
+    }
+
     @Test fun `estimated partial pause uses the non-completing endpoint including zero progress`() = runTest {
         val service = mockk<TraktScrobbleService>(relaxed = true)
         val mapper = mockk<TraktEpisodeMappingService>()

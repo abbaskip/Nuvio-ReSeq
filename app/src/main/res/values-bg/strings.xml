@@ -3583,4 +3583,5 @@
     <string name="autosync_status_partial">Частично синхронизирано</string>
     <string name="home_checking_episode">Проверка на епизода…</string>
     <string name="playback_queue_title">Опашка за възпроизвеждане</string>
+    <string name="library_added_to_status">Добавено в %1$s</string>
 </resources>

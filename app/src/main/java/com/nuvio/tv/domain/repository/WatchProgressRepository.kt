@@ -74,8 +74,11 @@ interface WatchProgressRepository {
      * Emits true when the remote progress source has completed its initial load.
      */
     fun observeRemoteProgressLoaded(): Flow<Boolean>
+    fun observeRemoteProgressLoaded(profileId: Int): Flow<Boolean> = observeRemoteProgressLoaded()
 
     suspend fun confirmSelectedDeviceProgress() {}
+
+    fun watchedEpisodeTimes(contentId: String, profileId: Int): Flow<Map<Pair<Int, Int>, Long>> = watchedEpisodeTimes(contentId)
 
     fun watchedEpisodeTimes(contentId: String): Flow<Map<Pair<Int, Int>, Long>> =
         kotlinx.coroutines.flow.combine(watchedItems, getAllEpisodeProgress(contentId)) { watched, progress ->

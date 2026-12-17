@@ -2880,4 +2880,5 @@
     <string name="autosync_status_partial">Delvist synkroniseret</string>
     <string name="home_checking_episode">Tjekker episode…</string>
     <string name="playback_queue_title">Afspilningskø</string>
+    <string name="library_added_to_status">Føjet til %1$s</string>
 </resources>

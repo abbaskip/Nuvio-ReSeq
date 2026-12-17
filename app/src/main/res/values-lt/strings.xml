@@ -3513,4 +3513,5 @@
     <string name="autosync_status_partial">Iš dalies sinchronizuota</string>
     <string name="home_checking_episode">Tikrinama serija…</string>
     <string name="playback_queue_title">Atkūrimo eilė</string>
+    <string name="library_added_to_status">Pridėta prie %1$s</string>
 </resources>

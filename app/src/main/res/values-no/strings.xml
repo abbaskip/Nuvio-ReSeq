@@ -1303,4 +1303,5 @@
     <string name="autosync_status_partial">Delvis synkronisert</string>
     <string name="home_checking_episode">Sjekker episode…</string>
     <string name="playback_queue_title">Avspillingskø</string>
+    <string name="library_added_to_status">Lagt til i %1$s</string>
 </resources>

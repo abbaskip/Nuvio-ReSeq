@@ -3657,4 +3657,5 @@
     <string name="autosync_status_partial">סונכרן חלקית</string>
     <string name="home_checking_episode">הפרק נבדק…</string>
     <string name="playback_queue_title">תור ההפעלה</string>
+    <string name="library_added_to_status">נוסף אל %1$s</string>
 </resources>

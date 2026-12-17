@@ -13,6 +13,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeEpisodeShuffleTest {
+    @Test
+    fun aProfileSwitchDropsShuffleSettingsUntilTheNewProfileLoads() {
+        val old = com.nuvio.tv.data.local.EpisodeShuffleProfile(1)
+        org.junit.Assert.assertSame(old, activeShuffleProfile(1, old))
+        assertEquals(com.nuvio.tv.data.local.EpisodeShuffleProfile(2), activeShuffleProfile(2, old))
+    }
+
     @Test fun `shuffle fallback cannot resurrect removed members or cross profiles`() {
         val p = WatchProgress("show", "series", "Show", null, null, null, "show:1:1", 1, 1, null, 100, 100, 1_000)
         val before = com.nuvio.tv.data.cw.CwMembershipReducer.progress(

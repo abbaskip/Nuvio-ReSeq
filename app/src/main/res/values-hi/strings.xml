@@ -1178,4 +1178,5 @@
     <string name="autosync_status_partial">आंशिक रूप से सिंक हुआ</string>
     <string name="home_checking_episode">एपिसोड की जाँच हो रही है…</string>
     <string name="playback_queue_title">प्लेबैक कतार</string>
+    <string name="library_added_to_status">%1$s में जोड़ा गया</string>
 </resources>

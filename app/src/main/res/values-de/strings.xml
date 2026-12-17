@@ -2452,4 +2452,5 @@
     <string name="autosync_status_partial">Teilweise synchronisiert</string>
     <string name="home_checking_episode">Folge wird geprüft…</string>
     <string name="playback_queue_title">Wiedergabewarteschlange</string>
+    <string name="library_added_to_status">Zu %1$s hinzugefügt</string>
 </resources>

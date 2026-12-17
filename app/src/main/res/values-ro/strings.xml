@@ -3491,4 +3491,5 @@
     <string name="autosync_status_partial">Sincronizare parțială</string>
     <string name="home_checking_episode">Se verifică episodul…</string>
     <string name="playback_queue_title">Coadă de redare</string>
+    <string name="library_added_to_status">Adăugat la %1$s</string>
 </resources>

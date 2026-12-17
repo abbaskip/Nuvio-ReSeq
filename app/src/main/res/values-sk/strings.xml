@@ -3672,4 +3672,5 @@
     <string name="subtitle_sync_use_embedded_desc">Vrátiť sa na časovanie zhodné s titulkami vo videu</string>
     <string name="home_checking_episode">Kontroluje sa epizóda…</string>
     <string name="playback_queue_title">Poradie prehrávania</string>
+    <string name="library_added_to_status">Pridané do %1$s</string>
 </resources>

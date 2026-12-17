@@ -3580,4 +3580,5 @@
     <string name="stream_info_dolby_vision">Dolby Vision</string>
     <string name="home_checking_episode">Verificando o episódio…</string>
     <string name="playback_queue_title">Fila de reprodução</string>
+    <string name="library_added_to_status">Adicionado a %1$s</string>
 </resources>

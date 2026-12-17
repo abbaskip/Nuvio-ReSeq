@@ -3587,4 +3587,5 @@
     <string name="autosync_status_partial">Gedeeltelijk gesynchroniseerd</string>
     <string name="home_checking_episode">Aflevering controleren…</string>
     <string name="playback_queue_title">Afspeelwachtrij</string>
+    <string name="library_added_to_status">Toegevoegd aan %1$s</string>
 </resources>

@@ -3297,4 +3297,5 @@
     <string name="autosync_status_partial">Частично синхронизировано</string>
     <string name="home_checking_episode">Проверка серии…</string>
     <string name="playback_queue_title">Очередь воспроизведения</string>
+    <string name="library_added_to_status">Добавлено в %1$s</string>
 </resources>

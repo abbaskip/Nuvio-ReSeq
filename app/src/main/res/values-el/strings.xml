@@ -3517,4 +3517,5 @@
     <string name="autosync_status_partial">Μερικός συγχρονισμός</string>
     <string name="home_checking_episode">Έλεγχος επεισοδίου…</string>
     <string name="playback_queue_title">Ουρά αναπαραγωγής</string>
+  <string name="library_added_to_status">Προστέθηκε: %1$s</string>
 </resources>

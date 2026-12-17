@@ -466,7 +466,9 @@ class WatchProgressRepositoryImpl @Inject constructor(
 
     private fun profileProgressProviderFlow(profileId: Int): Flow<TrackingProgressProvider?> =
         profileManager.activeProfileId.flatMapLatest { activeProfileId ->
-            if (activeProfileId == profileId) activeProgressProviderFlow() else flowOf(null)
+            if (activeProfileId == profileId) traktSettingsDataStore.resolvedWatchProgressSource(profileId)
+                .map { it.providerId?.let(trackingProgressProviders::provider) }.distinctUntilChanged()
+            else flowOf(null)
         }
 
     private suspend fun activeProgressProvider(): TrackingProgressProvider? =
@@ -499,6 +501,16 @@ class WatchProgressRepositoryImpl @Inject constructor(
             if (provider == null) flowOf(true) else combine(provider.isAuthenticated, provider.remoteProgressLoaded) { connected, loaded -> connected && loaded }
         }.distinctUntilChanged()
     }
+
+    override fun observeRemoteProgressLoaded(profileId: Int): Flow<Boolean> =
+        profileManager.resolvedActiveProfileId.flatMapLatest { active ->
+            if (active != profileId) flowOf(false)
+            else traktSettingsDataStore.resolvedWatchProgressSource(profileId).flatMapLatest { source ->
+                val provider = source.providerId?.let(trackingProgressProviders::provider)
+                if (provider == null) flowOf(true)
+                else combine(provider.isAuthenticated, provider.remoteProgressLoaded) { connected, loaded -> connected && loaded }
+            }
+        }.distinctUntilChanged()
 
     private fun deviceProgress(profileId: Int, source: TrackingProviderId): Flow<List<WatchProgress>> {
         val recent = watchProgressPreferences.observeDeviceProgress(profileId, source.name)
@@ -600,10 +612,13 @@ class WatchProgressRepositoryImpl @Inject constructor(
         }.distinctUntilChanged()
 
     override fun watchedEpisodeTimes(contentId: String): Flow<Map<Pair<Int, Int>, Long>> =
-        activeProgressProviderFlow().flatMapLatest { provider ->
-            val watched = if (provider == null) watchedItemsPreferences.getWatchedEpisodesWithTimestamps(contentId)
+        profileManager.resolvedActiveProfileId.flatMapLatest { watchedEpisodeTimes(contentId, it) }
+
+    override fun watchedEpisodeTimes(contentId: String, profileId: Int): Flow<Map<Pair<Int, Int>, Long>> =
+        profileProgressProviderFlow(profileId).flatMapLatest { provider ->
+            val watched = if (provider == null) flowOf(emptyMap<Pair<Int, Int>, Long>())
                 else kotlinx.coroutines.flow.flow { emit(provider.watchedShowEpisodes()[contentId].orEmpty().associateWith { 0L }) }
-            combine(watched, watchedItems, getAllEpisodeProgress(contentId)) { known, rows, progress ->
+            combine(watched, provider?.watchedItems ?: watchedItemsPreferences.observeAllItems(profileId), getAllEpisodeProgress(contentId, profileId)) { known, rows, progress ->
                 val times = known.toMutableMap()
                 rows.filter { it.contentId == contentId && it.season != null && it.episode != null }.forEach {
                     times[it.season!! to it.episode!!] = maxOf(times[it.season!! to it.episode!!] ?: 0, it.watchedAt)
@@ -1076,10 +1091,15 @@ class WatchProgressRepositoryImpl @Inject constructor(
     }
 
     override suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean) =
-        saveProgressBatch(progressList, syncRemote, profileManager.activeProfileId.value)
+        storeProgressBatch(progressList, syncRemote, profileManager.activeProfileId.value)
 
     override suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean, profileId: Int) {
-        if (progressList.isEmpty() || profileManager.isProfileDeleted(profileId)) return
+        if (profileManager.isProfileDeleted(profileId)) return
+        storeProgressBatch(progressList, syncRemote, profileId)
+    }
+
+    private suspend fun storeProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean, profileId: Int) {
+        if (progressList.isEmpty()) return
         val progressList = if (tvdbTracking == null) progressList else progressList.map { tvdbTracking.identifyProgress(profileId, it) }
         if (syncRemote) {
             mutationStore.queueProgressUpserts(

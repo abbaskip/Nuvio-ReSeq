@@ -69,7 +69,7 @@ class TraktTrackingScrobbler @Inject constructor(
         val episodeReference = episode ?: return null
         val season = episodeReference.season ?: return null
         val contentId = catalog?.contentId ?: ids.imdb ?: ids.tmdb?.let { "tmdb:$it" }
-        val mapped = if (episodeReference.numberingProvider == "trakt") null else episodeMappingService.resolveEpisodeMapping(
+        val resolution = if (episodeReference.numberingProvider == "trakt") TraktEpisodeResolution.Unchanged else episodeMappingService.resolveTraktEpisode(
             contentId = contentId,
             contentType = catalog?.contentType ?: "series",
             videoId = catalog?.videoId,
@@ -77,6 +77,8 @@ class TraktTrackingScrobbler @Inject constructor(
             episode = episodeReference.number,
             episodeTitle = episodeReference.title
         )
+        if (resolution == TraktEpisodeResolution.Unavailable) return null
+        val mapped = (resolution as? TraktEpisodeResolution.Mapped)?.entry
         return TraktScrobbleItem.Episode(
             showTitle = title,
             showYear = year,

@@ -3071,4 +3071,5 @@
     <string name="autosync_status_partial">Sinkronizuar pjesërisht</string>
     <string name="home_checking_episode">Po kontrollohet episodi…</string>
     <string name="playback_queue_title">Radha e luajtjes</string>
+    <string name="library_added_to_status">U shtua te %1$s</string>
 </resources>

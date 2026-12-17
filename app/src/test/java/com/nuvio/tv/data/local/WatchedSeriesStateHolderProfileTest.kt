@@ -27,6 +27,7 @@ class WatchedSeriesStateHolderProfileTest {
 
     private lateinit var factory: ProfileDataStoreFactory
     private lateinit var holder: WatchedSeriesStateHolder
+    private val profileReady = MutableStateFlow(false)
     private val activeProfileFlow = MutableStateFlow(1)
 
     // Exercise the holder's committed preferences and per-profile reloads without
@@ -49,13 +50,14 @@ class WatchedSeriesStateHolderProfileTest {
         }
         val profileManager = mockk<ProfileManager> {
             every { activeProfileId } returns activeProfileFlow
-            every { activeProfileReady } returns MutableStateFlow(true)
+            every { activeProfileReady } returns profileReady
         }
         holder = WatchedSeriesStateHolder(factory, profileManager)
     }
 
     @Test
     fun changedSeedIgnoresFreshValidationForThePreviousEpisode() = runTest {
+        profileReady.value = true
         holder.loadFromDisk()
         holder.updateWithValidation(setOf("show"), setOf("show"), nextUpSeeds = mapOf("show" to "finale"))
         org.junit.Assert.assertTrue(holder.isSeedValidationFresh("show", "finale"))
@@ -71,7 +73,7 @@ class WatchedSeriesStateHolderProfileTest {
         }
         val restarted = WatchedSeriesStateHolder(factory, mockk {
             every { activeProfileId } returns activeProfileFlow
-            every { activeProfileReady } returns MutableStateFlow(true)
+            every { activeProfileReady } returns profileReady
         })
         restarted.loadFromDisk()
         org.junit.Assert.assertTrue(restarted.isSeedValidationFresh("show", "finale"))
@@ -88,6 +90,7 @@ class WatchedSeriesStateHolderProfileTest {
     fun `loading another profile replaces the previous profile's series`() = runTest {
         factory.get(1, "watched_series_cache").edit { it[stringSetPreferencesKey("fully_watched_ids")] = setOf("tt0000001") }
 
+        profileReady.value = true
         holder.loadFromDisk(profileId = 1)
         assertEquals(setOf("tt0000001"), holder.fullyWatchedSeriesIds.value)
 

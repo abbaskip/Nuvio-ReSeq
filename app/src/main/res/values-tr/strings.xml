@@ -3627,4 +3627,5 @@
     <string name="autosync_status_partial">Kısmen eşitlendi</string>
     <string name="home_checking_episode">Bölüm kontrol ediliyor…</string>
     <string name="playback_queue_title">Oynatma kuyruğu</string>
+    <string name="library_added_to_status">%1$s listesine eklendi</string>
 </resources>

@@ -26520,16 +26520,39 @@
       "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
     },
     "94bc66ffce0bffaee168635623137b9067f1a15c": {
-      "outcome": "held",
-      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 2 preserve ReSeq translation, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "equivalent",
+      "reason": "The French play-without-audio action and missing DRM explanation already use ReSeq wording. Its tracker settings do not render the suggested Trakt episode-rating description. There is no missing French control.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 2 preserve ReSeq translation, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob e62f61a98a061f400764cb82fa39d7e1bbe3055e",
+        "app/src/main/res/values-fr/strings.xml": "100644 blob dcd59642e20efe8efa4607f6916977d2d5b39955",
+        "app/src/main/res/values-fr/strings_ratings.xml": "100644 blob c5a9886ef97120363fee227774258cff4432b8cd"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "2d34181b4027b3b1a1c8798081d5bab254fc215c": {
-      "outcome": "held",
-      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 2 preserve ReSeq translation, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "equivalent",
+      "reason": "The French play-without-audio action and missing DRM explanation already use ReSeq wording. Its tracker settings do not render the suggested Trakt episode-rating description. There is no missing French control.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 2 preserve ReSeq translation, 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob e62f61a98a061f400764cb82fa39d7e1bbe3055e",
+        "app/src/main/res/values-fr/strings.xml": "100644 blob dcd59642e20efe8efa4607f6916977d2d5b39955"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "1d675ed05ee614f529a5d5ddbf57a6708ad20e8e": {
       "outcome": "integrated",
@@ -26676,10 +26699,21 @@
       "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
     },
     "292ad098a89aecdebf5365bb54d71c5132c447d4": {
-      "outcome": "held",
-      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "These Slovak and Vietnamese resources describe an upstream Trakt episode-rating preference with no corresponding ReSeq control. Recheck when the settings screen gains this preference.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob e62f61a98a061f400764cb82fa39d7e1bbe3055e",
+        "app/src/main/res/values-vi/strings_ratings.xml": "100644 blob 25eb312dd1cb13a8b05250f7be4b1461600b081b"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "53da486d9170e821141610b8606a19889a24e287": {
       "outcome": "integrated",
@@ -26731,16 +26765,38 @@
       "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
     },
     "3762c319f7c6ef44cc2357bc27920f757967c3ce": {
-      "outcome": "held",
-      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 3 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "These three French labels describe upstream Content & Discovery settings sections. The corresponding section and add-on subtitle keys do not exist in ReSeq settings, which has its own layout and wording.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 3 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob dcd59642e20efe8efa4607f6916977d2d5b39955",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "e45391e6d36cfd709baa87cd2e1ea082cf6932ed": {
-      "outcome": "held",
-      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 3 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "These three French labels describe upstream Content & Discovery settings sections. The corresponding section and add-on subtitle keys do not exist in ReSeq settings, which has its own layout and wording.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 3 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/res/values-fr/strings.xml": "100644 blob dcd59642e20efe8efa4607f6916977d2d5b39955",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "db29ec4a2e11f3fd1b760733d2ecb0968c4f15ec": {
       "outcome": "integrated",
@@ -26840,10 +26896,21 @@
       "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
     },
     "3fcf8074c5e821b7fdca071fee5cd71c358efa05": {
-      "outcome": "held",
-      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "These Slovak and Vietnamese resources describe an upstream Trakt episode-rating preference with no corresponding ReSeq control. Recheck when the settings screen gains this preference.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob e62f61a98a061f400764cb82fa39d7e1bbe3055e",
+        "app/src/main/res/values-sk/strings_ratings.xml": "100644 blob 3fa6c255388fcc3c65495c94c676a4d14ca798a4"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "aef3a33b61d8f8a3a277721b34f91ed6ed59237f": {
       "outcome": "integrated",
@@ -26868,10 +26935,22 @@
       "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
     },
     "a7fe337be47e5aca52354eaa6f92e1e78aa3116f": {
-      "outcome": "held",
-      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 2 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "The Slovak future-airing label and episode-count plural are unused in the ReSeq Calendar. CalendarViews renders its own programme and episode information, with no matching default resource for either string.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 2 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarViews.kt": "100644 blob bd07e66bcd482f64410ac23899b7c13c4f4f7fa2",
+        "app/src/main/res/values-sk/strings.xml": "100644 blob 0717c05587274ce8a4a8a2ff38fb38bd8e93a0bb",
+        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "88e103264292da71cff9aae9afe315f22e46e011": {
       "outcome": "integrated",
@@ -27358,28 +27437,76 @@
       "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
     },
     "f72856cac965f0a627aa5bf1efb2268386708a1e": {
-      "outcome": "held",
-      "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "Upstream moves a continuously animated launch wordmark and spinner into a SurfaceView and owns its fade. ReSeq renders the selected profile image and static brand in StartupSplashScreen with one outer fade. There are no per-frame Lottie draws to move. Adding an independent surface would obscure the profile background and adds a GPU compatibility path. Rechecked the Android legacy GPU follow-up.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob 983e485143b341341f8c28911eade1c7951fae95",
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimation.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimationPlayer.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/components/StartupSplashScreen.kt": "100644 blob 6711cbed31c250669bb5ff3dc99f3b580a7d1e04"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "961c35bdbf4803d502ecf1f44aafaabeeb6facdf": {
-      "outcome": "held",
-      "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "Upstream moves a continuously animated launch wordmark and spinner into a SurfaceView and owns its fade. ReSeq renders the selected profile image and static brand in StartupSplashScreen with one outer fade. There are no per-frame Lottie draws to move. Adding an independent surface would obscure the profile background and adds a GPU compatibility path. Rechecked the Android legacy GPU follow-up.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob d2131f804b31420c4f263a5c3417de67937cff92",
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimation.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimationPlayer.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/components/StartupSplashScreen.kt": "100644 blob 6711cbed31c250669bb5ff3dc99f3b580a7d1e04"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "c919d2de48796d6debe7c76626447ca3951d6812": {
-      "outcome": "held",
-      "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "Upstream moves a continuously animated launch wordmark and spinner into a SurfaceView and owns its fade. ReSeq renders the selected profile image and static brand in StartupSplashScreen with one outer fade. There are no per-frame Lottie draws to move. Adding an independent surface would obscure the profile background and adds a GPU compatibility path. Rechecked the Android legacy GPU follow-up.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimationPlayer.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/components/StartupSplashScreen.kt": "100644 blob 6711cbed31c250669bb5ff3dc99f3b580a7d1e04"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "270d67b12220411fdd57817c2f5ee4b156f41a99": {
-      "outcome": "held",
-      "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "Upstream moves a continuously animated launch wordmark and spinner into a SurfaceView and owns its fade. ReSeq renders the selected profile image and static brand in StartupSplashScreen with one outer fade. There are no per-frame Lottie draws to move. Adding an independent surface would obscure the profile background and adds a GPU compatibility path. Rechecked the Android legacy GPU follow-up.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LaunchAnimationPlayer assumes the upstream animation asset and surface lifecycle. ReSeq has a switchable startup splash and its 2.0 cold-launch path is under active testing. Compare first interactive frame, skip behavior and resume with the settled launcher implementation.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob d2131f804b31420c4f263a5c3417de67937cff92",
+        "app/src/main/java/com/nuvio/tv/ui/components/StartupSplashScreen.kt": "100644 blob 6711cbed31c250669bb5ff3dc99f3b580a7d1e04"
+      },
+      "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "b6d0e068fc3996676b6141d88e0e7cb38462518a": {
       "outcome": "held",

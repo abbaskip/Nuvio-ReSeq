@@ -3610,4 +3610,5 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="autosync_status_partial">Sincronización parcial</string>
     <string name="home_checking_episode">Comprobando el episodio…</string>
     <string name="playback_queue_title">Cola de reproducción</string>
+    <string name="library_added_to_status">Añadido a %1$s</string>
 </resources>

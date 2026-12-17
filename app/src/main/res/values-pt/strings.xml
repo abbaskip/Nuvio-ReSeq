@@ -123,4 +123,5 @@
     <string name="autosync_status_partial">Sincronização parcial</string>
     <string name="home_checking_episode">A verificar o episódio…</string>
     <string name="playback_queue_title">Fila de reprodução</string>
+    <string name="library_added_to_status">Adicionado a %1$s</string>
 </resources>

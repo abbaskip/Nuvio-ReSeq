@@ -3579,4 +3579,5 @@
     <string name="autosync_status_partial">Djelomično sinkronizirano</string>
     <string name="home_checking_episode">Provjera epizode…</string>
     <string name="playback_queue_title">Red čekanja za reprodukciju</string>
+    <string name="library_added_to_status">Dodano u %1$s</string>
 </resources>

@@ -3582,4 +3582,5 @@
     <string name="subtitle_sync_use_embedded_desc">Visszatérés a videóban lévő feliratokhoz illesztett időzítéshez</string>
     <string name="home_checking_episode">Epizód ellenőrzése…</string>
     <string name="playback_queue_title">Lejátszási sor</string>
+    <string name="library_added_to_status">Hozzáadva: %1$s</string>
 </resources>

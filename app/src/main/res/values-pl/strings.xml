@@ -3735,4 +3735,5 @@
     <string name="autosync_status_partial">Częściowo zsynchronizowano</string>
     <string name="home_checking_episode">Sprawdzanie odcinka…</string>
     <string name="playback_queue_title">Kolejka odtwarzania</string>
+    <string name="library_added_to_status">Dodano do %1$s</string>
 </resources>

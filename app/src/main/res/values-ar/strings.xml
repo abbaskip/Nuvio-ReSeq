@@ -3680,4 +3680,5 @@
     <string name="autosync_status_partial">تمت المزامنة جزئيًا</string>
     <string name="home_checking_episode">جارٍ التحقق من الحلقة…</string>
     <string name="playback_queue_title">قائمة انتظار التشغيل</string>
+    <string name="library_added_to_status">تمت الإضافة إلى %1$s</string>
 </resources>

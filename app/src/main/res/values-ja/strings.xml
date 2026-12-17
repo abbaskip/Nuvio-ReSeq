@@ -3609,4 +3609,5 @@
     <string name="autosync_status_partial">一部同期済み</string>
     <string name="home_checking_episode">エピソードを確認中…</string>
     <string name="playback_queue_title">再生キュー</string>
+    <string name="library_added_to_status">%1$s に追加しました</string>
 </resources>

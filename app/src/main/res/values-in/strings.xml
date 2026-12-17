@@ -3617,4 +3617,5 @@
     <string name="autosync_status_partial">Disinkronkan sebagian</string>
     <string name="home_checking_episode">Memeriksa episode…</string>
     <string name="playback_queue_title">Antrean pemutaran</string>
+    <string name="library_added_to_status">Ditambahkan ke %1$s</string>
 </resources>

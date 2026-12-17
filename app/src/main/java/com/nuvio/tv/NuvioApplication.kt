@@ -38,6 +38,7 @@ import com.nuvio.tv.data.mediaserver.plex.PlexArtworkInterceptor
 import com.nuvio.tv.data.mediaserver.plex.PlexArtworkSigner
 import com.nuvio.tv.data.mediaserver.silo.SiloArtworkInterceptor
 import com.nuvio.tv.data.mediaserver.silo.SiloArtworkRefresher
+import com.nuvio.tv.data.repository.LibraryStatusAutomation
 import com.nuvio.tv.data.simkl.SimklAnimeIdPreferenceHolder
 import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import com.nuvio.tv.launcher.preloadLauncherApps
@@ -63,6 +64,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var serverUserStateProjection: ServerUserStateProjection
     @Inject lateinit var plexArtworkSigner: Lazy<PlexArtworkSigner>
     @Inject lateinit var siloArtworkRefresher: Lazy<SiloArtworkRefresher>
+    @Inject lateinit var libraryStatusAutomation: Lazy<LibraryStatusAutomation>
 
     companion object {
         /**
@@ -111,6 +113,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         continueWatching.start()
         if (BuildConfig.FLAVOR == "full") androidTvChannelSyncService.start()
         serverUserStateProjection.start()
+        libraryStatusAutomation.get().start()
         // Load locale synchronously so it's available before Activity.attachBaseContext.
         // SharedPreferences reads are fast (cached in memory after first access).
         val tag = getSharedPreferences("app_locale", Context.MODE_PRIVATE)

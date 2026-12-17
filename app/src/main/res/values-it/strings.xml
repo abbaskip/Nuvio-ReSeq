@@ -3603,4 +3603,5 @@
     <string name="autosync_status_partial">Sincronizzazione parziale</string>
     <string name="home_checking_episode">Verifica dell’episodio…</string>
     <string name="playback_queue_title">Coda di riproduzione</string>
+    <string name="library_added_to_status">Aggiunto a %1$s</string>
 </resources>

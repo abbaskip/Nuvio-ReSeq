@@ -9,6 +9,135 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GuideBatchTest {
+    @Test fun currentBoundaryUsesMatchingStartsExclusiveStopsAndAgeLimit() {
+        val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
+        try {
+            EpgDatabase(context).use { db ->
+                val window = 30 * 3_600_000L
+                val now = window + 1000
+                db.replaceAll("bounds", linkedMapOf(
+                    "unrelated" to listOf(EpgProgram(now + 1, now + 10, "Cooking")),
+                    "upcoming" to listOf(EpgProgram(now + 20, now + 50, "Football")),
+                    "current" to listOf(EpgProgram(now - 30, now + 30, "Football")),
+                    "long" to listOf(EpgProgram(now - window + 9, now + 90, "Football"))
+                ), emptyMap())
+                val words = listOf("Football")
+                db.visitSportsPrograms(now - window, now + 1, now, words) { _, _ -> }
+                assertEquals(now + 10, db.nextCurrentSportsBoundary(now, words))
+                assertEquals(now + 20, db.nextCurrentSportsBoundary(now + 10, words))
+                assertEquals(now + 30, db.nextCurrentSportsBoundary(now + 20, words))
+                assertEquals(now + 50, db.nextCurrentSportsBoundary(now + 30, words))
+                assertEquals(now + 300_001, db.nextCurrentSportsBoundary(now + 50, words))
+                assertEquals(now + 1, db.nextCurrentSportsBoundary(now, listOf("Cooking")))
+            }
+        } finally { context.deleteDatabase("livetv_guide.db") }
+    }
+
+    @Test fun sharedAiringsKeepEveryChannelWhenSearchingForLiveTeams() {
+        val terms = List(48) { "team ${it + 100}" }
+        val airings = List(600) { i ->
+            EpgProgram(10, 20, "Live TV $i", "The latest news, weather and sport. " +
+                if (i % 5 == 0) "Team ${100 + i % terms.size} vs United" else "A different programme")
+        }.flatMap { programme -> List(6) { programme } }
+        val start = android.os.SystemClock.elapsedRealtime()
+        val expected = airings.filter { p ->
+            terms.any { p.title.contains(it, true) || p.description?.contains(it, true) == true }
+        }
+        val next = android.os.SystemClock.elapsedRealtime()
+        val search = com.nuvio.tv.livetv.sports.FixtureTextSearch(terms)
+        val actual = airings.filter(search::matches)
+        val end = android.os.SystemClock.elapsedRealtime()
+        assertEquals(720, expected.size)
+        assertEquals(expected, actual)
+        android.util.Log.i("GuideStorageTest", "Shared airings: reference ${next-start} ms, grouped ${end-next} ms")
+    }
+
+    @Test fun changingTheTimeIndexPreservesBoundariesAndEqualStartOrder() = runBlocking {
+        val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
+        try {
+            EpgDatabase(context).use { db ->
+                val first = EpgProgram(10, 40, "Football")
+                val second = EpgProgram(10, 30, "Football")
+                db.replaceAll("test", linkedMapOf("long" to listOf(first), "short" to listOf(second),
+                    "ended" to listOf(EpgProgram(0, 20, "Football")),
+                    "later" to listOf(EpgProgram(21, 50, "Football"))), emptyMap())
+                val sql = db.writableDatabase
+                assertTrue(CurrentGuideSearch.coversStop(sql))
+                suspend fun verify() {
+                    assertEquals(listOf(1L, 2L), CurrentGuideSearch.ids(sql, 0, 21, 20, listOf("football")))
+                    assertEquals(listOf("long" to first), db.searchTitles("Football", setOf("long", "short"), 20, 21, 1))
+                }
+                verify()
+                sql.execSQL("DROP INDEX programs_start")
+                sql.execSQL("CREATE INDEX programs_start ON programs(start)")
+                sql.execSQL("CREATE TABLE staged(start INTEGER,stop INTEGER)")
+                sql.execSQL("CREATE INDEX next_programs_start ON staged(start,stop)")
+                assertFalse(CurrentGuideSearch.coversStop(sql))
+                verify()
+                sql.execSQL("DROP TABLE staged")
+                sql.execSQL("DROP INDEX programs_start")
+                sql.execSQL("CREATE INDEX next_programs_start ON programs(start,stop)")
+                assertTrue(CurrentGuideSearch.coversStop(sql))
+                verify()
+            }
+        } finally { context.deleteDatabase("livetv_guide.db") }
+    }
+
+    @Test fun currentGuideMatchesTheFullIndexAndKeepsChannelOrder() {
+        val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
+        try {
+            EpgDatabase(context).use { db ->
+                val words = com.nuvio.tv.livetv.sports.SportsTaxonomy.nodes
+                    .flatMap { it.aliases.map { alias -> alias.term } }.distinct()
+                val now = 40 * 3_600_000L
+                db.replaceAll("test", (0 until 900).associate { channel ->
+                    "ch$channel" to List(80) { hour ->
+                        val start = hour * 3_600_000L
+                        val title = if ((channel + hour) % 4 == 0) words[(channel + hour * 97) % words.size]
+                            else "The world of cooking"
+                        EpgProgram(start, start + 3_600_000L, title,
+                            "Episode $hour featuring team$channel in this season of series" + (channel * 80 + hour))
+                    }
+                }, emptyMap())
+                fun lookup(until: Long) = buildList {
+                    db.visitSportsPrograms(now - 30 * 3_600_000L, until, now, words) { channel, program ->
+                        add(channel to program)
+                    }
+                }
+                // No fixture starts in the extra millisecond. This forces a full-index reference read.
+                val start = android.os.SystemClock.elapsedRealtime()
+                val full = lookup(now + 2)
+                val cold = android.os.SystemClock.elapsedRealtime()
+                val current = lookup(now + 1)
+                val end = android.os.SystemClock.elapsedRealtime()
+                assertTrue(full.isNotEmpty())
+                assertEquals(full,current)
+                assertEquals(full,lookup(now + 1))
+                val repeat = android.os.SystemClock.elapsedRealtime()
+                val teams = (100..299).map { "team$it" }
+                val sql = db.readableDatabase
+                val expected = teams.map { anchor ->
+                    sql.rawQuery("SELECT term FROM search_words WHERE term LIKE ?", arrayOf("%$anchor%")).use { c ->
+                        buildList { while (c.moveToNext()) add(c.getString(0)) }
+                    }
+                }
+                val expanded = android.os.SystemClock.elapsedRealtime()
+                val packed = sql.rawQuery("SELECT term FROM search_words", null).use { c ->
+                    requireNotNull(GuideWordList.pack { if (c.moveToNext()) c.getString(0) else null })
+                }
+                val actual = teams.map { anchor -> buildList<String> {
+                    packed.visit(anchor) { add(it); true }
+                } }
+                val finish = android.os.SystemClock.elapsedRealtime()
+                assertEquals(expected, actual)
+                val channels = teams.chunked(10).flatMap { db.findByWords(now, now + 1, now, it) }.map { it.first }
+                assertEquals((100..299).map { "ch$it" }.toSet(), channels.toSet())
+                android.util.Log.i("GuideStorageTest", "72k rows, ${full.size} hits. Full ${cold-start} ms, " +
+                    "current ${end-cold} ms, repeat ${repeat-end} ms. Teams ${expanded-repeat} / ${finish-expanded} ms")
+            }
+        } finally { context.deleteDatabase("livetv_guide.db") }
+    }
+
     @Test fun upgradingAStoredVersionThreeGuideKeepsListingsUntilTheNextSuccessfulSave(): Unit = runBlocking {
         val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
         val path = context.getDatabasePath("livetv_guide.db")

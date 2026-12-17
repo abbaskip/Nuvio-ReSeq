@@ -9,6 +9,7 @@ import com.nuvio.tv.domain.model.EpisodeShuffleSettings
 import com.nuvio.tv.domain.model.TvMix
 import io.mockk.every
 import io.mockk.mockk
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -23,9 +24,13 @@ class DrivePlaybackProfileTest {
             transform(data.value).also { data.value = it }
     }
 
-    private val stores = mutableMapOf<Pair<Int, String>, Store>()
+    // Layout preferences start IO collectors immediately. Match the real factory's
+    // atomic get-or-create even while the test writes to a different profile.
+    private val stores = ConcurrentHashMap<Pair<Int, String>, Store>()
     private val factory = mockk<ProfileDataStoreFactory> {
-        every { get(any(), any()) } answers { stores.getOrPut(firstArg<Int>() to secondArg<String>(), ::Store) }
+        every { get(any(), any()) } answers {
+            stores.computeIfAbsent(firstArg<Int>() to secondArg<String>()) { Store() }
+        }
     }
     private val active = MutableStateFlow(2)
     private val profiles = mockk<ProfileManager> { every { activeProfileId } returns active }
@@ -54,6 +59,7 @@ class DrivePlaybackProfileTest {
         val preview = playbackProfilesFromBackup(backup)
         assertEquals(listOf("Main", "Living room"), preview.map { it.name })
         assertTrue(preview.first().mixes.isEmpty())
+        assertEquals(listOf("sitcom"), preview.last().mixes.map { it.id })
         repeat(2) { preview.last().copyTo(2, mixes, shuffle) }
         assertEquals(setOf("sitcom", "local"), mixes.observe(2).first().map { it.id }.toSet())
         assertEquals(setOf("tvdb:42", "tt123"), shuffle.exportSelections(2).keys)

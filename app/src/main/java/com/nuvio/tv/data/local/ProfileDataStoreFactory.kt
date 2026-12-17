@@ -16,7 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -213,25 +214,32 @@ class ProfileDataStoreFactory @Inject constructor(
             produceFile = { context.preferencesDataStoreFile(fileName) }
         )
 
-        // Wrap store to persist a shadow copy after each successful read.
-        // The shadow copy is written once on first data emission (app start),
-        // ensuring a consistent backup exists before any corruption can occur.
-        val wrappedStore = ShadowCopyDataStore(store, fileName, scope, this)
+        val wrappedStore = ShadowCopyDataStore(store, scope) { writeShadowCopy(fileName) }
 
         val scoped = ScopedDataStore(wrappedStore, scope, job)
         cache[fileName] = scoped
         return scoped
     }
 
-    internal fun writeShadowCopy(fileName: String, preferences: Preferences) {
-        val sourceFile = File(File(context.filesDir, "datastore"), "$fileName.preferences_pb")
-        val backupFile = File(File(context.filesDir, "datastore"), "$fileName.preferences_pb.bak")
-        try {
-            if (sourceFile.exists() && sourceFile.length() > 0) {
-                sourceFile.copyTo(backupFile, overwrite = true)
+    private fun writeShadowCopy(fileName: String): Boolean {
+        val directory = File(context.filesDir, "datastore")
+        val source = File(directory, "$fileName.preferences_pb")
+        val backup = File(directory, "$fileName.preferences_pb.bak")
+        // Keep the last complete copy readable if a write fails or the process stops.
+        // The profile suffix also lets normal profile cleanup remove an interrupted copy.
+        val pending = File(directory, ".pending-$fileName.preferences_pb.bak")
+        return try {
+            if (!source.isFile) return false
+            // A committed clear may serialize to zero bytes. It must replace the old backup too.
+            source.inputStream().use { input ->
+                pending.outputStream().use { output -> input.copyTo(output) }
             }
+            check(pending.renameTo(backup)) { "Cannot replace preferences backup" }
+            true
         } catch (e: Exception) {
+            pending.delete()
             Log.w("ProfileDataStoreFactory", "Failed to write shadow copy for $fileName: ${e.message}")
+            false
         }
     }
 
@@ -255,50 +263,38 @@ class ProfileDataStoreFactory @Inject constructor(
 }
 
 
-/**
- * Thin wrapper around a DataStore that writes a shadow copy of the underlying
- * preferences file after the first successful read and after each edit.
- * This ensures a known-good backup exists for corruption recovery.
- */
-private class ShadowCopyDataStore(
+/** All readers share the first successful emission. Only one writer per store may
+ * copy its committed file. A burst of edits needs at most one more pass, which
+ * always reads the latest file instead of replaying a queue of old preferences. */
+internal class ShadowCopyDataStore(
     private val delegate: DataStore<Preferences>,
-    private val fileName: String,
-    private val scope: CoroutineScope,
-    private val factory: ProfileDataStoreFactory
+    scope: CoroutineScope,
+    writeCopy: () -> Boolean
 ) : DataStore<Preferences> {
+    private val requested = AtomicBoolean()
+    private val writes = Channel<Unit>(Channel.CONFLATED)
 
-    @Volatile
-    private var shadowWritten = false
-    private val shadowCopyInFlight = AtomicBoolean(false)
-
-    override val data: kotlinx.coroutines.flow.Flow<Preferences>
-        get() = delegate.data.also {
-            if (!shadowWritten && shadowCopyInFlight.compareAndSet(false, true)) {
-                scope.launch(Dispatchers.IO) {
-                    try {
-                        val prefs = delegate.data.first()
-                        if (prefs != emptyPreferences()) {
-                            factory.writeShadowCopy(fileName, prefs)
-                            shadowWritten = true
-                        }
-                    } catch (_: Exception) {
-                    } finally {
-                        if (!shadowWritten) {
-                            shadowCopyInFlight.set(false)
-                        }
-                    }
-                }
+    init {
+        scope.launch {
+            for (signal in writes) {
+                // The first signal may have resumed a waiting receiver before its
+                // dispatcher ran. Include any edit already buffered before we read.
+                writes.tryReceive()
+                requested.set(writeCopy())
             }
         }
+    }
 
-    override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences {
-        val result = delegate.updateData(transform)
-        scope.launch(Dispatchers.IO) {
-            try {
-                factory.writeShadowCopy(fileName, result)
-                shadowWritten = true
-            } catch (_: Exception) { }
+    override val data = delegate.data.onEach { prefs ->
+        if (!requested.get() && prefs.asMap().isNotEmpty() && requested.compareAndSet(false, true)) {
+            writes.trySend(Unit)
         }
+    }
+
+    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+        val result = delegate.updateData(transform)
+        requested.set(true)
+        writes.trySend(Unit)
         return result
     }
 }

@@ -10,6 +10,29 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LauncherStartupTest {
+    @Test fun aSlowBootCanUseTheServiceOnceAfterAndroidBlockedTheReceiver() {
+        val startup = HomeStartup()
+        assertTrue(startup.onBootCompleted(true, true, false, 75_000))
+        assertTrue(startup.onServiceConnected(true, true, 80_000))
+        assertFalse(startup.onServiceConnected(true, true, 81_000))
+        val stale = HomeStartup()
+        assertTrue(stale.onBootCompleted(true, true, false, 75_000))
+        assertFalse(stale.onServiceConnected(true, true, 135_000))
+        val opened = HomeStartup()
+        assertTrue(opened.onBootCompleted(true, true, false, 75_000))
+        opened.onResume()
+        assertFalse(opened.onServiceConnected(true, true, 80_000))
+    }
+
+    @Test fun onlyOfferRepairForAnOptedInInactiveOverride() {
+        assertTrue(needsHomeRepair(true, true, false, false, false))
+        assertFalse(needsHomeRepair(false, true, false, false, false))
+        assertFalse(needsHomeRepair(true, false, false, false, false))
+        assertFalse(needsHomeRepair(true, true, true, false, false))
+        assertFalse(needsHomeRepair(true, true, false, true, false))
+        assertFalse(needsHomeRepair(true, true, false, false, true))
+    }
+
     @Test fun serviceCanCatchMissedHomeWindowButBootCannotReopenAfterResume() {
         val startup = HomeStartup()
         assertTrue(startup.onServiceConnected(true, true, 30_000))

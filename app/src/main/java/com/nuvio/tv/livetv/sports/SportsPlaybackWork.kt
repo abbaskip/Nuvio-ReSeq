@@ -121,12 +121,13 @@ internal suspend inline fun <T> sportsCatching(block: () -> T): Result<T> {
 internal suspend fun <T> Call.consumeSportsResponse(consume: (Response) -> T): T =
     consumeCancellableResponse(consume)
 
-/** Pacing owns a worker: it cannot park a guide/import worker or the current-airing read lane. */
+/** Pacing must never park a guide/import worker or an opened game's lookup. */
 internal object SportsWork {
-    val bulk: kotlinx.coroutines.CoroutineDispatcher by lazy {
-        java.util.concurrent.Executors.newSingleThreadExecutor { task ->
-            Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND - 1); task.run() },
-                "nuvio-sports-bulk").apply { isDaemon=true }
-        }.asCoroutineDispatcher()
-    }
+    private fun worker(name: String) = java.util.concurrent.Executors.newSingleThreadExecutor { task ->
+        Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND - 1); task.run() },
+            name).apply { isDaemon = true }
+    }.asCoroutineDispatcher()
+
+    val bulk by lazy { worker("nuvio-sports-bulk") }
+    val current by lazy { worker("nuvio-sports-current") }
 }

@@ -52,6 +52,68 @@ class EpgSearchIndexTest {
         db.replaceAll("guide", mapOf("b" to listOf(EpgProgram(300,400,"Cricket"))), emptyMap())
         assertEquals(1, db.findByWords(0,500,0,listOf("crick")).size)
     }
+    @Test fun currentIndexUsesTheSamePhysicalRowsAsThePersistentIndex() {
+        val titles = listOf("Équipe Française", "Cricket highlights", "東京", "Pre-game",
+            "Preakness", "Team 7", "Team 77", "Ｃｒｉｃｋｅｔ", "Other")
+        db.replaceAll("mixed", (0..1499).associate { i ->
+            "channel$i" to listOf(EpgProgram(i.toLong(), i + 100L, titles[i % titles.size],
+                if (i % 4 == 0) "Cricket: live" else null))
+        }, emptyMap())
+        val sql = db.readableDatabase
+        val queries = listOf("\"equipe francaise\" OR \"pre game\" OR \"東京\" OR \"team 7\"",
+            "\"cricket\" OR \"東京\" OR \"team 7\"")
+        val expected = sql.rawQuery("SELECT p.rowid FROM programs p JOIN program_search ON p.rowid=program_search.docid " +
+            "WHERE program_search MATCH ? AND p.start>=100 AND p.start<500 AND p.stop>300 ORDER BY p.rowid",
+            arrayOf(queries.joinToString(" OR "))).use { rows ->
+            buildList { while (rows.moveToNext()) add(rows.getLong(0)) }
+        }
+        assertTrue(expected.isNotEmpty())
+        assertEquals(expected, CurrentGuideSearch.ids(sql, 100, 500, 300, queries))
+        val words = (0..150).map { "filler$it" } + listOf("cricket","pre game","team 7","東京","equipe francaise")
+        fun read(until: Long, stop: Long) = buildList {
+            db.visitSportsPrograms(100,until,stop,words) { key, p -> add(key to p) }
+        }
+        // The 1 ms current window and the regular multi-ms path contain the same starts.
+        for (now in listOf(300L, 350L, 500L)) {
+            val regular = read(now+2,now).filter { it.second.startMs <= now }
+            assertEquals(regular, read(now+1,now))
+        }
+    }
+
+    @Test fun oversizedCurrentIndexFallsBackWithoutPublishingAPartialList() {
+        val large = "filler ".repeat(8_000)
+        val rows = (0..25).associate { i -> "ch$i" to listOf(EpgProgram(10,100,"Cricket $i", large)) }
+        db.replaceAll("large",rows,emptyMap())
+        assertNull(CurrentGuideSearch.ids(db.readableDatabase,0,51,50,listOf("cricket")))
+        val found = mutableListOf<String>()
+        db.visitSportsPrograms(0,51,50,(0..100).map { "missing$it" }+"cricket") { ch,_ -> found+=ch }
+        assertEquals(rows.keys.toList(),found)
+    }
+
+    @Test fun teamSearchMatchesLiteralSqlAcrossMultipleAnchorsAndReplacement() {
+        val words = listOf("ALPHA", "fin_al", "100%", "ché", "東京abc", "Spain", "Liverpool")
+        val titles = listOf("alphalpha","Semi fin_al", "100% real", "touché", "東京ABC","Spain","Liverpool","Other")
+        val programmes = titles.mapIndexed { i, title -> "ch$i" to listOf(EpgProgram(10, 100, title, if (i==7) "Spain" else null)) }.toMap()
+        db.replaceAll("teams", programmes, emptyMap())
+        for (description in listOf(true,false)) {
+            val expected = words.flatMap { db.findByWords(0, 100, 50, listOf(it), description) }.toSet()
+            assertEquals(expected,db.findByWords(0,100,50,words,description).toSet())
+        }
+        db.replaceAll("teams",mapOf("new" to listOf(EpgProgram(10,100,"AlphaOne"))),emptyMap())
+        assertEquals("new", db.findByWords(0,100,50,words).single().first)
+    }
+
+    @Test fun packedTermsDoNotMatchAcrossWordsOrRepeatOccurrences() {
+        val values = listOf("crick", "et", "cricketcricket", "東京cricket").iterator()
+        val packed = requireNotNull(GuideWordList.pack { if (values.hasNext()) values.next() else null })
+        val found = mutableListOf<String>()
+        assertTrue(packed.visit("CrIcKeT") { found += it; true })
+        assertEquals(listOf("cricketcricket","東京cricket"),found)
+        assertFalse(packed.visit("crick") { false })
+        assertNull(GuideWordList.pack { "LegacyCase" })
+        assertNull(GuideWordList.pack { "word".repeat(1024) })
+    }
+
     @After fun close() { db.close(); context.deleteDatabase("livetv_guide.db") }
     @Test fun `full disk still reads the committed guide without a postings disk cache`() {
         db.writableDatabase.disableWriteAheadLogging()

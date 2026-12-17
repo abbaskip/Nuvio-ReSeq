@@ -78,7 +78,9 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         createChannelMap(db)
         db.execSQL("CREATE INDEX programs_ch_start ON programs(ch, start)")
         db.execSQL("CREATE INDEX programs_stop ON programs(stop)")
-        db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start)")
+        // Cover the entire time test with the start index. Older single-column indexes
+        // still answer the same queries and are replaced at the next normal guide save.
+        db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start,stop)")
         db.execSQL("CREATE TABLE auto (ch TEXT PRIMARY KEY, source TEXT NOT NULL, xmltv TEXT NOT NULL)")
         db.execSQL("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)")
         createStageTables(db)
@@ -89,7 +91,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         // Version 2: an index on start time, so "the hours around now" is read directly instead
         // of going through every future listing (which took minutes on big guides).
         if (oldVersion < 2) {
-            runCatching { db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start)") }
+            runCatching { db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start,stop)") }
                 .onFailure {
                     db.execSQL("DROP TABLE IF EXISTS programs")
                     db.execSQL("DROP TABLE IF EXISTS auto")
@@ -201,7 +203,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             }
             db.execSQL("CREATE INDEX IF NOT EXISTS programs_ch_start ON programs(ch, start)")
             db.execSQL("CREATE INDEX IF NOT EXISTS programs_stop ON programs(stop)")
-            db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start,stop)")
             putFingerprint(db, fingerprint, parts)
             db.setTransactionSuccessful()
         } finally {
@@ -515,12 +517,31 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     )
     @Volatile private var currentListings: CurrentListings? = null
 
+    /**
+     * Only the postings for this exact current-airing query can change its results.
+     * The cached lookahead covers starts strictly before until. The lower start bound is
+     * inclusive, so an unusually long listing ages out one millisecond after 30 hours.
+     */
+    internal fun nextCurrentSportsBoundary(now: Long, words: List<String>): Long {
+        val window = 30 * 3_600_000L
+        val cached = currentListings
+        if (cached == null || cached.words != words || now < cached.minStop || now >= cached.until ||
+            now - window < cached.from || cached.revision != contentRevision()) return nextSportsBoundary(now)
+        var next = cached.until
+        for ((_, p) in cached.rows) {
+            if (p.stopMs <= now || p.startMs < now - window) continue
+            next = if (p.startMs > now) minOf(next, p.startMs)
+                else minOf(next, p.stopMs, p.startMs + window + 1)
+        }
+        return next
+    }
+
     fun visitSportsPrograms(fromMs:Long,toMs:Long,minStopMs:Long,words:Collection<String>,visit:(String,EpgProgram)->Unit) {
         // Current TV requests advance every 30 seconds. Preserve posting order and reapply
         // all three time bounds on every tick, including exact starts and exclusive stops.
         if (toMs != minStopMs + 1 || fromMs >= minStopMs || toMs > Long.MAX_VALUE - 300_000L)
-            return visitIndexedAliases(fromMs,toMs,minStopMs,words,visit)
-        val revision = contentRevision() ?: return visitIndexedAliases(fromMs,toMs,minStopMs,words,visit)
+            return visitIndexedAliases(fromMs,toMs,minStopMs,words,visit = visit)
+        val revision = contentRevision() ?: return visitIndexedAliases(fromMs,toMs,minStopMs,words,visit = visit)
         val terms = words.toList()
         val cached = currentListings
         if (cached != null && revision == cached.revision && terms == cached.words &&
@@ -535,7 +556,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         val rows = ArrayList<Pair<String, EpgProgram>>()
         val shared = HashMap<EpgProgram, EpgProgram>()
         var remaining = 1_000_000
-        visitIndexedAliases(fromMs, until, minStopMs, terms) { channel, p ->
+        visitIndexedAliases(fromMs, until, minStopMs, terms, current = true) { channel, p ->
             if (p.startMs < toMs) visit(channel, p)
             if (remaining > 0) {
                 val programme = shared.getOrPut(p) {
@@ -556,12 +577,30 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     private val compatibilityTerms = boundedCache<Pair<String, Set<String>>, List<String>>(3)
     private val anchorTerms = boundedCache<Pair<String, String>, List<String>>(256)
     private val anchorPattern = Regex("[A-Za-z0-9]+")
+    @Volatile private var searchDictionary: Pair<String, GuideWordList?>? = null
 
-    private fun visitIndexedAliases(fromMs:Long,toMs:Long,minStopMs:Long,words:Collection<String>,visit:(String,EpgProgram)->Unit) {
+    // LIKE '%team%' cannot seek on the primary key. Reuse the token list across
+    // time slots, but never transfer it across guide commits or cache a partial read.
+    private fun dictionaryFor(revision: String, cancellation: android.os.CancellationSignal?): GuideWordList? {
+        searchDictionary?.takeIf { it.first == revision }?.let { return it.second }
+        val started = android.os.SystemClock.elapsedRealtime()
+        val words = readableDatabase.rawQuery("SELECT term FROM search_words", null, cancellation).use { cursor ->
+            GuideWordList.pack { if (cursor.moveToNext()) cursor.getString(0) else null }
+        }
+        cancellation?.throwIfCanceled()
+        if (contentRevision() != revision) throw kotlinx.coroutines.CancellationException("Guide changed during team search")
+        android.util.Log.d("Sports", "Guide team dictionary: packed=${words != null} in " +
+            "${android.os.SystemClock.elapsedRealtime() - started} ms")
+        searchDictionary = revision to words
+        return words
+    }
+
+    private fun visitIndexedAliases(fromMs:Long,toMs:Long,minStopMs:Long,words:Collection<String>,
+        current: Boolean = false, visit:(String,EpgProgram)->Unit) {
         val phrases=SportsSearchVocabulary.minimalCover(words)
         if(phrases.isEmpty()) return
         val revision=contentRevision()
-        fun read(terms:List<String>) {
+        fun read(terms:List<String>, live: Boolean = false) {
             // One very wide FTS4 OR expression repeatedly compares all its posting lists.
             // Union only row IDs in this time window before expanding shared schedules.
             // Bound both the number of compound SELECTs and the bind count on older TVs.
@@ -580,6 +619,19 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 if (contentRevision() != revision)
                     throw kotlinx.coroutines.CancellationException("Guide changed during Sports discovery")
             }
+            // Broad live discovery would otherwise probe every day of the guide for
+            // every phrase. Narrow searches and compatibility batches use the main index.
+            if (live && queries.size > 1) {
+                val started = android.os.SystemClock.elapsedRealtime()
+                val ids = CurrentGuideSearch.ids(readableDatabase, fromMs, toMs, minStopMs, queries)
+                android.util.Log.d("Sports", "Guide time window: ${ids?.size ?: "full index"} in " +
+                    "${android.os.SystemClock.elapsedRealtime() - started} ms")
+                ids?.let { page ->
+                    checkRevision()
+                    for (batch in page.chunked(300)) expandSportsChannels(batch, visit, ::checkRevision)
+                    return
+                }
+            }
             var last = 0L
             while (true) {
                 val args = queries.flatMap { query ->
@@ -597,13 +649,13 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 last = page.last()
             }
         }
-        read(phrases)
+        read(phrases, live = current)
         // Taxonomy used NFKD before this index existed. Retain full-width/ligature aliases too;
         // stream the exceptional dictionary entries instead of keeping a second term catalogue.
         val tokens=phrases.flatMap(SportsSearchVocabulary::compatibilityWords).toSet()
         val key = revision?.let { it to tokens }
         key?.let { compatibilityTerms[it] }?.let { terms ->
-            terms.chunked(64).forEach(::read)
+            terms.chunked(64).forEach { read(it) }
             return
         }
         val collected = ArrayList<String>()
@@ -687,7 +739,10 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             val anchors = part.map { word -> anchorPattern.findAll(word).maxByOrNull { it.value.length }?.value }
             val terms = LinkedHashSet<String>()
             var completeTerms=true
-            if (anchors.all { it != null }) for (anchor in anchors.filterNotNull().distinct()) {
+            val distinct = anchors.filterNotNull().distinct()
+            val dictionary = if (revision != null && distinct.size >= 4 && null !in anchors)
+                dictionaryFor(revision, cancellation) else null
+            if (null !in anchors) for (anchor in distinct) {
                 cancellation?.throwIfCanceled()
                 val key = revision?.let { it to anchor }
                 val cached = key?.let { anchorTerms[it] }
@@ -697,7 +752,13 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     continue
                 }
                 val expanded = ArrayList<String>()
-                readableDatabase.rawQuery("SELECT term FROM search_words WHERE term LIKE ? ESCAPE '\\'",
+                if (dictionary != null) {
+                    completeTerms = dictionary.visit(anchor) { term ->
+                        expanded += term
+                        terms += term
+                        terms.size <= 1024
+                    }
+                } else readableDatabase.rawQuery("SELECT term FROM search_words WHERE term LIKE ? ESCAPE '\\'",
                     arrayOf(like(anchor)), cancellation).use { c ->
                     while(c.moveToNext()) {
                         val term = c.getString(0)
@@ -723,7 +784,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 "LEFT JOIN schedule_channels a ON p.shared=1 AND a.ref=p.ch WHERE p.shared=0 OR a.ch IS NOT NULL)" else GUIDE_LISTINGS
             val searchArgs = if (indexed) listOf(query) + args else args
             val prefix = if (indexed) "WITH sports_hits AS (SELECT docid FROM program_search WHERE program_search MATCH ?) " else ""
-            val ordering=if(indexed) " ORDER BY branch,start,programme_row,alias_row" else ""
+            val ordering=" ORDER BY branch,start,programme_row,alias_row"
             val sql=prefix+"SELECT ch,start,stop,title,descr,cat FROM $listings WHERE start>=? AND start<? AND stop>? AND ($conds)"+
                 ordering+" LIMIT ${limit-out.size}"
             readableDatabase.rawQuery(sql, searchArgs.toTypedArray(), cancellation).use { c ->
@@ -763,7 +824,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         val results = ArrayList<Pair<String, EpgProgram>>()
         val seen = HashSet<Pair<String, Long>>()
         readableDatabase.rawQuery(
-            "SELECT ch, start, stop, title FROM $GUIDE_LISTINGS WHERE start < ? AND stop > ? ORDER BY start",
+            "SELECT ch, start, stop, title FROM $GUIDE_LISTINGS WHERE start < ? AND stop > ? ORDER BY start,branch,programme_row,alias_row",
             arrayOf(toMs.toString(), fromMs.toString())
         ).use { cursor ->
             while (results.size < limit && cursor.moveToNext()) {
@@ -1180,7 +1241,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             }
             db.execSQL("CREATE INDEX IF NOT EXISTS programs_ch_start ON programs(ch, start)")
             db.execSQL("CREATE INDEX IF NOT EXISTS programs_stop ON programs(stop)")
-            db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS programs_start ON programs(start,stop)")
             putFingerprint(db, fingerprint, parts)
             db.setTransactionSuccessful()
         } finally {
@@ -1308,7 +1369,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
             db.execSQL("CREATE INDEX ${prefix}_ch_start ON guide_next(ch,start)")
             db.execSQL("CREATE INDEX ${prefix}_stop ON guide_next(stop)")
-            db.execSQL("CREATE INDEX ${prefix}_start ON guide_next(start)")
+            db.execSQL("CREATE INDEX ${prefix}_start ON guide_next(start,stop)")
             val representatives = HashMap<EpgAssignment, String>()
             for (batch in choice.asSequence().chunked(512)) {
                 checkpoint()
@@ -1446,6 +1507,9 @@ private const val PROGRAM_COLUMNS = "ch TEXT NOT NULL, start INTEGER NOT NULL, s
 
 // Old installations and per-channel overrides have direct rows. Each shared XMLTV listing
 // is exposed under every playlist channel assigned to its schedule.
-private const val GUIDE_LISTINGS = "(SELECT ch,start,stop,title,descr,cat,ep,icon,year,people FROM programs WHERE shared=0 " +
-    "UNION ALL SELECT a.ch,p.start,p.stop,p.title,p.descr,p.cat,p.ep,p.icon,p.year,p.people " +
+// Limited searches must break equal-start ties in original listing order, even when
+// SQLite visits shorter programmes first via the covering index.
+private const val GUIDE_LISTINGS = "(SELECT ch,start,stop,title,descr,cat,ep,icon,year,people," +
+    "0 AS branch,rowid AS programme_row,NULL AS alias_row FROM programs WHERE shared=0 " +
+    "UNION ALL SELECT a.ch,p.start,p.stop,p.title,p.descr,p.cat,p.ep,p.icon,p.year,p.people,1,p.rowid,a.rowid " +
     "FROM schedule_channels a JOIN programs p ON p.ch=a.ref AND p.shared=1)"

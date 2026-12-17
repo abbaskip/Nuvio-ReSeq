@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import android.content.Context
 import io.mockk.every
+import io.mockk.excludeRecords
 import io.mockk.mockk
 import io.mockk.spyk
 import org.junit.Assert.assertEquals
@@ -142,33 +143,35 @@ class NuvioExoPlayerPerformanceHelperTest {
         val activityManager = mockk<android.app.ActivityManager>()
         
         every { context.getSystemService(Context.ACTIVITY_SERVICE) } returns activityManager
+        var reads = 0
         every { activityManager.getMemoryInfo(any()) } answers {
+            reads++
             val memInfo = firstArg<android.app.ActivityManager.MemoryInfo>()
             memInfo.totalMem = 4 * gb
         }
 
-        val field = NuvioExoPlayerPerformanceHelper::class.java.getDeclaredField("cachedDevicePhysicalRamBytes")
-        field.isAccessible = true
-        
+        // Recording 100,000 mock calls and their stack traces exhausts the default test heap.
+        excludeRecords {
+            context.getSystemService(Context.ACTIVITY_SERVICE)
+            activityManager.getMemoryInfo(any())
+        }
+
         val iterations = 50_000
-        
-        // 1. Uncached Benchmark (force bypass cache)
         val startTimeUncached = System.nanoTime()
-        for (i in 0 until iterations) {
-            field.set(NuvioExoPlayerPerformanceHelper, 0L) // Reset cache
+        repeat(iterations) {
+            NuvioExoPlayerPerformanceHelper.clearCache()
             NuvioExoPlayerPerformanceHelper.getDevicePhysicalRamBytes(context)
         }
         val durationUncached = System.nanoTime() - startTimeUncached
 
-        // 2. Cached Benchmark (cache active)
-        field.set(NuvioExoPlayerPerformanceHelper, 0L)
-        NuvioExoPlayerPerformanceHelper.getDevicePhysicalRamBytes(context) // Populate cache
-        
+        NuvioExoPlayerPerformanceHelper.clearCache()
+        assertEquals(4 * gb, NuvioExoPlayerPerformanceHelper.getDevicePhysicalRamBytes(context))
         val startTimeCached = System.nanoTime()
-        for (i in 0 until iterations) {
+        repeat(iterations) {
             NuvioExoPlayerPerformanceHelper.getDevicePhysicalRamBytes(context)
         }
         val durationCached = System.nanoTime() - startTimeCached
+        assertEquals(iterations + 1, reads)
 
         val speedup = durationUncached.toDouble() / durationCached.toDouble()
         

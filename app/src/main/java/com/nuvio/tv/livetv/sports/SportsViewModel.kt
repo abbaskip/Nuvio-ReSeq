@@ -8,7 +8,7 @@ import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.delay
@@ -94,10 +94,14 @@ class SportsViewModel @Inject constructor(
         val feed = combine(events, known, now, ::SportsDisplayFeed)
         val channels = combine(hasChannels, repo.channelsMatched, repo.scheduleLoaded) { has, matched, loaded -> Triple(has, matched, loaded) }
         val selection = combine(requests, playingKey) { request, key -> request to key }
+        // Conflate before building the page. A single score update can publish events, known
+        // games and channel matches in quick succession.
         return combine(feed, pageFilters, matches, channels, selection) { display, filters, matches, (has, matched, loaded), (request, key) ->
-            SportsPageLists.build(request, filters, display, matches, repo.dayStart(request.day),
-                repo.dayStart(request.day + 1), has, matched, key, loaded)
-        }.flowOn(Dispatchers.Default).buffer(kotlinx.coroutines.channels.Channel.CONFLATED)
+            {
+                SportsPageLists.build(request, filters, display, matches, repo.dayStart(request.day),
+                    repo.dayStart(request.day + 1), has, matched, key, loaded)
+            }
+        }.conflate().map { build -> build() }.flowOn(Dispatchers.Default).conflate()
     }
 
     /** Tunes Live TV to the channel (the screen then opens it full screen). */

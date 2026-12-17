@@ -46,15 +46,20 @@ class SportsBoundedMatchingTest {
         val ch=channel(1)
         val db=mockk<EpgDatabase> {
             every { contentRevision() } answers { revision }
-            every { nextSportsBoundary(any()) } returns p.stopMs
+            every { nextCurrentSportsBoundary(any(), any()) } returns p.stopMs
             every { visitSportsPrograms(any(),any(),any(),any(),any()) } answers {
                 lastArg<(String,EpgProgram)->Unit>()(ch.key,p)
             }
         }
         val matcher=SportsMatcher(db,incremental=true)
-        fun snapshot(at:Long)=matcher.tvNowSnapshot(SportsCatalog.all,emptyList(),mapOf(ch.key to ch),0,at,listOf(event))
+        var partials = 0
+        fun snapshot(at:Long)=matcher.tvNowSnapshot(SportsCatalog.all,emptyList(),mapOf(ch.key to ch),0,at,listOf(event),
+            onFixturePrograms = { partials++ })
         val first=snapshot(now)
+        val afterScan = partials
+        assertTrue(afterScan > 0)
         assertSame(first,snapshot(now+1))
+        assertEquals(afterScan, partials)
         assertTrue(first.fixturePrograms.isNotEmpty())
         snapshot(p.stopMs)
         revision="2"; snapshot(p.stopMs+1)

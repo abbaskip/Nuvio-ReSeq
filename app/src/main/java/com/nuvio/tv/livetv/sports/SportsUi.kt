@@ -76,7 +76,18 @@ internal fun endEstimate(ev: SportsEvent): Long {
 
 /** A followed team plays, a league you follow, a name you follow, or a reminder you set. */
 internal fun isMine(ev: SportsEvent, f: SportsFollows, league: League? = null): Boolean =
-    f.followsLeague(ev.leagueId, league) || (ev.word != null && f.words.any { it.equals(ev.word, ignoreCase = true) }) ||
+    f.followsLeague(ev.leagueId, league) || followsEvent(ev, f, league)
+
+/** A single projection can include thousands of fixtures from the same few leagues. */
+internal fun followsForPage(follows: SportsFollows): (SportsEvent) -> Boolean {
+    val leagues = HashMap<String, Boolean>()
+    return { ev ->
+        leagues.getOrPut(ev.leagueId) { follows.followsLeague(ev.leagueId) } || followsEvent(ev, follows, null)
+    }
+}
+
+private fun followsEvent(ev: SportsEvent, f: SportsFollows, league: League?): Boolean =
+    (ev.word != null && f.words.any { it.equals(ev.word, ignoreCase = true) }) ||
         f.teams.any { it.playsIn(ev, league) } ||
         f.reminders.any { it.eventId == ev.id }
 

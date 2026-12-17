@@ -33,9 +33,11 @@ object BackgroundWork {
         guideNavigation.awaitIdle()
     }
 
+    internal val navigating: Boolean get() = System.nanoTime() - lastNavigationNanos in 0..250_000_000L
+
     /** Called between small batches on a worker, never from the UI thread. */
     fun yieldToNavigation() {
-        if (System.nanoTime() - lastNavigationNanos in 0..250_000_000L) Thread.yield()
+        if (navigating) Thread.yield()
     }
 
     /** Full player sessions hold bulk work while Home trailers share first loads. */

@@ -6,6 +6,43 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SportsCurrentGuideTest {
+    @Test fun fixtureSearchPreservesLiteralCaseAndFieldBoundariesForEveryChannel() {
+        val words = listOf("u.s.", "İzmir", "España", "Ken", "ςίγμα", "🏀 USA", "a+b",
+            "MLS", "north star", "123", "A|B", "日本語", "𐐀bc", "USA v AUS")
+        val search = FixtureTextSearch(words)
+        fun check(title: String, desc: String?) {
+            val p = EpgProgram(10, 30, title, desc)
+            val expected = words.any { title.contains(it,true) || desc?.contains(it,true) == true }
+            repeat(3) { assertEquals("$title / $desc", expected, search.matches(p)) }
+        }
+        for (term in words) {
+            check("Tennis", "Replay of " + term.uppercase())
+            check(term.lowercase() + " Finals", null)
+            check(term.take(2), term.drop(2))
+        }
+        check("North", "Star")
+        check("North-star", "Football highlights")
+        check("Unknown", null)
+        check("", "")
+        assertFalse(FixtureTextSearch(emptyList()).matches(programme))
+        assertTrue(FixtureTextSearch(listOf("x")).matches(EpgProgram(1, 2, "X")))
+    }
+
+    @Test fun packedPrefixesNeverConfirmDifferentWordsWithTheSamePrefixOrHash() {
+        val random = kotlin.random.Random(557)
+        fun text(length: Int) = buildString {
+            repeat(length) { append(" abcDEFghijKLMnoPQRstuvWXyz.0123ßǅıσŊ".random(random)) }
+        }
+        val words = List(220) { text(random.nextInt(3, 18)) } + "champions"
+        val search = FixtureTextSearch(words)
+        repeat(600) { i ->
+            val title = if (i % 4 == 0) "championship" else text(17)
+            val description = if (i % 3 == 0) text(78) + words.random(random) else text(120)
+            val expected = words.any { title.contains(it, true) || description.contains(it, true) }
+            assertEquals("row $i", expected, search.matches(EpgProgram(1, 2, title, description)))
+        }
+    }
+
     @Test fun quickProviderRefreshRetainsTheGuideOwnersResultsWithoutBuildingAnotherCopy() {
         val guide = airing()
         val list = listOf(match())

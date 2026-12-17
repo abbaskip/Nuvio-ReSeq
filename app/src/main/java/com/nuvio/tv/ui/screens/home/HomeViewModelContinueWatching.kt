@@ -353,8 +353,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
             val debug = CwDebugSession()
             val pipelineProfileId = profileManager.activeProfileId.value
             val projection = continueWatchingRepository.snapshot()
-            if (snapshot.lease.profileId != projection.profileId || snapshot.lease.source != projection.source) return@coroutineScope
-            val pipelineLease = continueWatchingRepository.nextUpLease(projection, snapshot.nextUpFromFurthestEpisode)
+            val pipelineLease = continueWatchingRepository.nextUpLease(snapshot.lease, snapshot.nextUpFromFurthestEpisode)
                 ?: return@coroutineScope
             val pendingEpisodes = projection.members.filterValues { it.nextUp?.chooseEpisode == true }.keys
             if (pipelineLease.profileId != pipelineProfileId) return@coroutineScope

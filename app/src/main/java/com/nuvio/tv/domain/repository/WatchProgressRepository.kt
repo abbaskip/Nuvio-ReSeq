@@ -145,6 +145,7 @@ interface WatchProgressRepository {
      * Save or update multiple watch progress entries in a single batch.
      */
     suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean = true)
+    suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean, profileId: Int)
     
     /** Returns true when all connected destinations have acknowledged the removal. */
     suspend fun removeEpisodePartialWatch(contentId: String, video: com.nuvio.tv.domain.model.Video, resume: WatchProgress): Boolean

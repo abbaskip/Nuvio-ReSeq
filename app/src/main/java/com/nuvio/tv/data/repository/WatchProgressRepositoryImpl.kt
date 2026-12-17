@@ -1075,9 +1075,11 @@ class WatchProgressRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean) {
-        if (progressList.isEmpty()) return
-        val profileId = profileManager.activeProfileId.value
+    override suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean) =
+        saveProgressBatch(progressList, syncRemote, profileManager.activeProfileId.value)
+
+    override suspend fun saveProgressBatch(progressList: List<WatchProgress>, syncRemote: Boolean, profileId: Int) {
+        if (progressList.isEmpty() || profileManager.isProfileDeleted(profileId)) return
         val progressList = if (tvdbTracking == null) progressList else progressList.map { tvdbTracking.identifyProgress(profileId, it) }
         if (syncRemote) {
             mutationStore.queueProgressUpserts(

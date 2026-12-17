@@ -62,6 +62,7 @@ scripts/fixtures/*
 !scripts/ci_pipeline.py
 !scripts/mobile_parity.py
 !scripts/mobile_release_scope.py
+!scripts/mobile_validation_revisions.py
 !scripts/mobile_release_smoke.sh
 !scripts/mobile_smoke.py
 !scripts/ci.gradle

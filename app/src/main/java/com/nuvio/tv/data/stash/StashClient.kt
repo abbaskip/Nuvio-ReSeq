@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.stash
 
+import com.nuvio.tv.core.network.consumeCancellableResponse
 import java.io.IOException
 import java.net.Inet6Address
 import java.net.InetAddress
@@ -103,7 +104,22 @@ internal class StashItem(
 }
 
 @Serializable private class Envelope(val data: Data? = null, val errors: List<Error>? = null)
-@Serializable private class Data(val results: StashPage? = null)
+@Serializable private class Data(val results: StashPage? = null, val findScene: StashDetails? = null)
+
+@Serializable
+internal class StashDetails(
+    val id: String,
+    val details: String? = null,
+    val date: String? = null,
+    val director: String? = null,
+    val studio: Credit? = null,
+    val performers: List<Credit> = emptyList(),
+    val tags: List<Credit> = emptyList(),
+    val files: List<FileInfo> = emptyList()
+) {
+    @Serializable class Credit(val name: String)
+    @Serializable class FileInfo(val duration: Double? = null, val width: Int? = null, val height: Int? = null)
+}
 @Serializable private class Error(val message: String = "")
 
 internal class StashAuthFailure : IOException()
@@ -210,12 +226,25 @@ internal class StashClient(connection: StashConnection) {
         }.fragment(null).build().toString()
     }
 
-    suspend fun browse(query: StashQuery): StashPage = withContext(Dispatchers.IO) {
+    suspend fun browse(query: StashQuery): StashPage = request(query.body()).results ?: throw StashResponseFailure()
+
+    // Keep the initial grid lightweight. Load credits for one selected scene only.
+    suspend fun details(id: String): StashDetails {
+        val body = buildJsonObject {
+            put("query", "query SceneDetails(\$id: ID!) { findScene(id: \$id) { " +
+                "id details date director studio { name } performers { name } tags { name } " +
+                "files { duration width height } } }")
+            putJsonObject("variables") { put("id", id) }
+        }
+        return request(body.toString()).findScene?.takeIf { it.id == id } ?: throw StashResponseFailure()
+    }
+
+    private suspend fun request(body: String): Data = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(base.resolve("graphql")!!)
-            .post(query.body().toRequestBody("application/json".toMediaType())).build()
+            .post(body.toRequestBody("application/json".toMediaType())).build()
         val call = http.newCall(request)
         call.timeout().timeout(18, TimeUnit.SECONDS)
-        call.execute().use { response ->
+        call.consumeCancellableResponse { response ->
             if (response.code == 401 || response.code == 403) throw StashAuthFailure()
             if (!response.isSuccessful) throw StashResponseFailure()
             val source = response.body.source()
@@ -229,7 +258,7 @@ internal class StashClient(connection: StashConnection) {
                 if (result.errors.any { it.message.contains("auth", true) }) throw StashAuthFailure()
                 throw StashResponseFailure()
             }
-            result.data?.results ?: throw StashResponseFailure()
+            result.data ?: throw StashResponseFailure()
         }
     }
 }

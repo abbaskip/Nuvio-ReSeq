@@ -88,10 +88,14 @@ internal fun StashBrowser(
         }
     }
     var folder by remember { mutableStateOf<StashFolder?>(null) }
+    var details by remember { mutableStateOf<StashItem?>(null) }
     var scene by remember { mutableStateOf<StashItem?>(null) }
-    StashListing(client, images, initialPage, null, onManage, onClose, { folder = it }, { scene = it })
+    StashListing(client, images, initialPage, null, onManage, onClose, { folder = it }, { details = it }, { scene = it })
     folder?.let {
-        StashListing(client, images, null, it, onManage, { folder = null }, {}, { scene = it })
+        StashListing(client, images, null, it, onManage, { folder = null }, {}, { details = it }, { scene = it })
+    }
+    details?.let { item ->
+        StashDetailsPage(client, images, item, onPlay = { scene = item }, onBack = { details = null })
     }
     scene?.let {
         StashPlayer(client, client.mediaUrl(it.paths?.stream)) { scene = null }
@@ -107,6 +111,7 @@ private fun StashListing(
     onManage: () -> Unit,
     onBack: () -> Unit,
     onFolder: (StashFolder) -> Unit,
+    onDetails: (StashItem) -> Unit,
     onPlay: (StashItem) -> Unit
 ) {
     var query by remember { mutableStateOf(StashQuery(folder = folder)) }
@@ -206,9 +211,10 @@ private fun StashListing(
                                 Card(
                                     modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
                                     onClick = {
-                                        if (scenes) onPlay(item)
+                                        if (scenes) onDetails(item)
                                         else onFolder(StashFolder(query.section, item.id, item.label))
-                                    }
+                                    },
+                                    onLongClick = if (scenes) ({ onPlay(item) }) else null
                                 ) {
                                     if (scenes) {
                                         AsyncImage(
@@ -244,6 +250,10 @@ private fun StashListing(
                             R.string.stash_page, offset + 1, offset + result.items.size, result.count
                         ),
                         color = NuvioTheme.colors.TextSecondary, modifier = Modifier.weight(1f)
+                    )
+                    if (query.section == StashSection.SCENES) Text(
+                        stringResource(R.string.stash_scene_hint), color = NuvioTheme.colors.TextSecondary,
+                        style = MaterialTheme.typography.bodySmall
                     )
                     SettingsDialogActionButton(
                         stringResource(R.string.stash_next), { load(query.copy(page = query.page + 1)) },

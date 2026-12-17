@@ -13,6 +13,21 @@ import javax.inject.Singleton
 @Singleton
 class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val context: Context,
     internal val enrollment: ConnectEnrollment, private val queues: PlaybackQueueRepository, private val player: QueuePlayerTransport) {
+    private class Attachment(val owner: QueueScope, val overlay: RemoteOverlay)
+    private val attachment = java.util.concurrent.atomic.AtomicReference<Attachment?>()
+
+    internal fun attachOverlay(overlay: RemoteOverlay): Closeable {
+        val owner = queues.owner() ?: return Closeable {}
+        val current = Attachment(owner, overlay)
+        attachment.set(current)
+        player.changes.tryEmit(Unit)
+        return Closeable {
+            if (attachment.compareAndSet(current, null)) player.changes.tryEmit(Unit)
+        }
+    }
+
+    internal fun overlayChanged() { player.changes.tryEmit(Unit) }
+
     @Volatile internal var tuneChannel: ((String) -> Boolean)? = null
     @Volatile internal var approvalsVisible = false
     @Volatile internal var navigation: TvNavigation? = null
@@ -60,6 +75,7 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
         val destination = ConnectDestination(::read, { change ->
             runBlocking { requireNotNull(queues.update(owner, change)) }
         }, enrollment::current, SystemClock::elapsedRealtime, object : RemotePlayer by player.controls {
+            override fun overlay() = attachment.get()?.takeIf { visible && it.owner == owner }?.overlay
             override fun tune(channel: String) = tuneChannel?.invoke(channel) == true
             override fun navigate(session: String, input: TvInput) = !approvalsVisible && navigation?.submit(session, input) == true
             override fun releaseKeys(session: String) { navigation?.release(session) }

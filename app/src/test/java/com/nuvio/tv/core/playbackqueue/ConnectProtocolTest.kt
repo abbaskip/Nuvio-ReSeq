@@ -16,8 +16,10 @@ class ConnectProtocolTest {
     private var nextEpisode: QueueMedia? = null
     private var approved = false
     private var external: OtherMedia? = null
+    private var overlay: RemoteOverlay? = null
     private val receiver = ConnectDestination({ state }, { change -> change(state).also { state = it } }, { directory }, { now },
         object : RemotePlayer {
+            override fun overlay() = overlay
             override fun nextEpisode(instance: String) = nextEpisode
             override fun navigate(session: String, input: TvInput) = calls.add(input.key.name)
             override fun sources(ticket: String) = listOf(RemoteSource("choice", "Source 1"))
@@ -35,6 +37,49 @@ class ConnectProtocolTest {
             }
             override fun navigate(input: TvInput) = false
         })
+    @Test fun temporaryVideoUsesItsOwnCommandsWithoutChangingTheQueue() {
+        val phone = attach("phone")
+        val old = cmd(phone, RemoteOperation.STOP)
+        val original = state
+        approved = true
+        external = OtherMedia("old", "Background", "Other", RemotePlayback(true), false, false)
+        receiver.command("phone", cmd(phone, RemoteOperation.SNAPSHOT).copy(entry = REMOTE_CONTROLS))
+        receiver.command("phone", cmd(phone, RemoteOperation.SNAPSHOT).copy(entry = CROSS_APP))
+        val temporary = object : RemoteOverlay {
+            override val row = RemoteRow("random", "Stash", null, null)
+            override var playback = RemotePlayback(true, 0, 100000, true, true)
+            override fun stop(): Boolean { overlay = null; return calls.add("stop-temp") }
+            override fun setPaused(paused: Boolean): Boolean {
+                playback = playback.copy(playing = !paused)
+                return calls.add("paused=$paused")
+            }
+            override fun seek(positionMs: Long): Boolean {
+                playback = playback.copy(position = positionMs)
+                return calls.add("seek-temp")
+            }
+        }
+        overlay = temporary
+        val current = receiver.observe(phone, "phone").snapshot!!
+        assertEquals(temporary.row, current.current)
+        assertNull(current.other?.media)
+        assertFalse(current.showNext)
+        assertEquals("stale", receiver.command("phone", old).result)
+        fun command(op: RemoteOperation) = cmd(phone, op).copy(instance = current.instance)
+        val pause = command(RemoteOperation.SET_PAUSED).copy(paused = true)
+        assertFalse(receiver.command("phone", pause).snapshot!!.playback.playing)
+        assertEquals("applied", receiver.command("phone", pause).result)
+        val seek = command(RemoteOperation.SEEK).copy(positionMs = 23000)
+        assertEquals(23000L, receiver.command("phone", seek).snapshot!!.playback.position)
+        temporary.playback = temporary.playback.copy(canSeek = false)
+        assertEquals("unavailable", receiver.command("phone", seek.copy(id = UUID.randomUUID().toString())).result)
+        assertEquals("unavailable", receiver.command("phone", command(RemoteOperation.NEXT)).result)
+        assertEquals("applied", receiver.command("phone", command(RemoteOperation.STOP)).result)
+        assertEquals("stale", receiver.command("phone", command(RemoteOperation.STOP)).result)
+        assertEquals(original.current!!.instance, receiver.observe(phone, "phone").snapshot!!.instance)
+        assertSame(original, state)
+        assertEquals(listOf("paused=true", "seek-temp", "stop-temp"), calls)
+    }
+
     @Test fun crossAppControlRequiresIndependentGrantAndNegotiationAndHonoursRevocation() {
         val phone = attach("phone")
         val request = cmd(phone, RemoteOperation.NAVIGATE).copy(entry = "app:example")

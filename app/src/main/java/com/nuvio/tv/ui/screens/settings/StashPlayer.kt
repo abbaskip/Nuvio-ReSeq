@@ -34,11 +34,14 @@ import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
 import com.nuvio.tv.ui.screens.ambient.LocalAmbientIdleController
 import kotlinx.coroutines.delay
 
-/** Only signal that playback is busy. No metadata enters tracking, external player intents or history. */
+/** The paired remote gets a neutral label and transport state. No scene metadata leaves Stash. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 internal fun StashPlayer(client: StashClient, stream: String?, onBack: () -> Unit) {
-    IsolatedPlayer(client.http, stream, onBack = onBack)
+    val connect: com.nuvio.tv.ui.components.ConnectViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    IsolatedPlayer(client.http, stream, remote = { player ->
+        StashRemoteControls(player, connect.receiver, onBack)
+    }, onBack = onBack)
 }
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
@@ -48,6 +51,7 @@ internal fun IsolatedPlayer(
     stream: String?,
     headers: Map<String, String> = emptyMap(),
     secure: Boolean = false,
+    remote: (@Composable (Player) -> Unit)? = null,
     onBack: () -> Unit
 ) {
     var failed by remember { mutableStateOf(false) }
@@ -101,16 +105,15 @@ internal fun IsolatedPlayer(
                         this.player = player
                         keepScreenOn = true
                         setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                        if (secure) {
-                            useController = false
-                            isFocusable = false
-                            descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
-                        } else requestFocus()
+                        useController = false
+                        isFocusable = false
+                        descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
                     }
                 },
                 onRelease = { it.player = null }
             )
-            if (secure) IsolatedPlayerControls(player, onBack)
+            IsolatedPlayerControls(player, onBack)
+            remote?.invoke(player)
         }
     }
 }

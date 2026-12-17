@@ -16,6 +16,33 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StashClientTest {
+    @Test fun onlyTheSelectedSceneRequestsCreditsAndUsesTheExistingSession() = runBlocking {
+        MockWebServer().use { server ->
+            val client = StashClient(StashConnection(server.url("/stash/").toString(), apiKey = "fixture-key"))
+            assertFalse(StashQuery().body().contains("performers"))
+            server.enqueue(MockResponse().setBody("""{"data":{"findScene":{"id":"one","details":"A sample",
+                "studio":{"name":"Studio A"},"performers":[{"name":"A"},{"name":"B"}],"date":"2026-01-01",
+                "tags":[{"name":"Demo"}],"files":[{"duration":123.5,"width":1920,"height":1080}]}}}"""))
+            val scene = client.details("one")
+            val request = server.takeRequest()
+            assertEquals("/stash/graphql", request.path)
+            assertEquals("fixture-key", request.getHeader("ApiKey"))
+            val body = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
+            assertEquals("one", body["variables"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+            assertTrue(body["query"]!!.jsonPrimitive.content.contains("findScene"))
+            assertEquals("A sample", scene.details)
+            assertEquals(listOf("A", "B"), scene.performers.map { it.name })
+            assertEquals("Studio A", scene.studio?.name)
+            assertEquals(1080, scene.files.single().height)
+            server.enqueue(MockResponse().setBody("""{"data":{"findScene":{"id":"two"}}}"""))
+            val empty = client.details("two")
+            assertTrue(empty.performers.isEmpty())
+            assertNull(empty.details)
+            server.enqueue(MockResponse().setBody("""{"data":{"findScene":{"id":"other"}}}"""))
+            assertTrue(runCatching { client.details("two") }.exceptionOrNull() is StashResponseFailure)
+        }
+    }
+
     @Test fun savedConnectionsSupportOldApiKeysAndNewPasswords() {
         val old = Json.decodeFromString<StashConnection>("""{"address":"http://nas/","apiKey":"old"}""")
         assertEquals("old", old.apiKey)

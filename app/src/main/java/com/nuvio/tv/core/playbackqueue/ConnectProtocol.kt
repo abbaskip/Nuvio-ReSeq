@@ -104,7 +104,17 @@ internal data class RemoteReply(val result: String, val session: String? = null,
 internal data class RemotePlayback(val playing: Boolean = false, val position: Long = 0, val duration: Long = 0,
     val canPause: Boolean = false, val canSeek: Boolean = false, val live: Boolean = false)
 
+/** Ephemeral on-screen playback, independent of the saved queue and its continuation. */
+internal interface RemoteOverlay {
+    val row: RemoteRow
+    val playback: RemotePlayback
+    fun stop(): Boolean
+    fun setPaused(paused: Boolean): Boolean
+    fun seek(positionMs: Long): Boolean
+}
+
 internal interface RemotePlayer {
+    fun overlay(): RemoteOverlay? = null
     fun nextEpisode(instance: String): QueueMedia? = null
     fun navigate(session: String, input: TvInput): Boolean = false
     fun releaseKeys(session: String) = Unit
@@ -168,7 +178,11 @@ internal class ConnectDestination(
 
     private fun status(q: PlaybackQueue, offset: Int, session: Session): RemoteSnapshot {
         val base = snapshot(q, offset, session.controls)
-        return if (session.extended && other?.allowed(session.key) == true) base.copy(other = other.status()) else base
+        if (!session.extended || other?.allowed(session.key) != true) return base
+        val apps = other.status()
+        // Mobile gives third-party media precedence when present. Keep its app shortcuts
+        // but never route the foreground player's buttons to an older external session.
+        return base.copy(other = if (player.overlay() != null) apps.copy(media = null) else apps)
     }
 
     @Synchronized fun command(peer: String, c: RemoteCommand): RemoteReply {
@@ -206,9 +220,27 @@ internal class ConnectDestination(
         val key = c.session to c.id
         receipts[key]?.let { return if (it.command == c) it.reply else RemoteReply("collision") }
         if (receipts.size >= 4096) return RemoteReply("reconnect")
+        // Transport commands for a temporary player must never run a queue transaction.
+        // In particular, stopping it must not clear a pending source or mark a film stopped.
+        val overlay = player.overlay()
+        if (overlay != null && c.operation !in setOf(RemoteOperation.ENQUEUE, RemoteOperation.PLAY_NEXT,
+                RemoteOperation.REMOVE, RemoteOperation.MOVE, RemoteOperation.CLEAR)) {
+            val result = when {
+                c.instance != overlay.row.id || c.revision != q.queueRevision ||
+                    (c.operation == RemoteOperation.STOP && c.stateRevision != q.revision) -> "stale"
+                c.operation == RemoteOperation.SET_PAUSED && c.paused != null && overlay.setPaused(c.paused) -> "applied"
+                c.operation == RemoteOperation.SEEK && c.positionMs != null && c.positionMs >= 0 &&
+                    overlay.playback.canSeek && overlay.seek(c.positionMs) -> "applied"
+                c.operation == RemoteOperation.STOP && overlay.stop() -> "applied"
+                else -> "unavailable"
+            }
+            val reply = RemoteReply(result, revision = q.revision)
+            receipts[key] = Receipt(c, reply)
+            return reply.copy(snapshot = status(q, 0, s))
+        }
         var result = "applied"
         val after = update { latest ->
-            val current = player.liveInstance() ?: latest.current?.instance
+            val current = player.overlay()?.row?.id ?: player.liveInstance() ?: latest.current?.instance
             if (c.operation !in setOf(RemoteOperation.ENQUEUE, RemoteOperation.PLAY_NEXT) &&
                 (c.revision != latest.queueRevision || c.instance != current ||
                     (c.operation in setOf(RemoteOperation.PLAY_NOW, RemoteOperation.NEXT, RemoteOperation.STOP, RemoteOperation.TUNE, RemoteOperation.CHOOSE_SOURCE,
@@ -263,13 +295,22 @@ internal class ConnectDestination(
             reply.copy(snapshot = status(after, 0, s)) else reply
     }
 
-    private fun snapshot(q: PlaybackQueue, offset: Int, controls: Boolean = false) = RemoteSnapshot(epoch, q.revision, q.queueRevision,
+    private fun snapshot(q: PlaybackQueue, offset: Int, controls: Boolean = false): RemoteSnapshot {
+        val items = q.entries.drop(offset).take(50).map { row(it.id, it.action.media) }
+        player.overlay()?.let { overlay ->
+            return RemoteSnapshot(epoch, q.revision, q.queueRevision, overlay.row.id, overlay.row,
+                null, null, true, q.entries.size, offset, items, overlay.playback,
+                canAdvance = if (controls) false else null)
+        }
+        return RemoteSnapshot(epoch, q.revision, q.queueRevision,
         player.liveInstance() ?: q.current?.instance, player.liveRow() ?: q.current?.let { row(it.instance, it.media) } ?: player.liveInstance()?.let { RemoteRow(it, player.liveTitle().orEmpty(), null, null) }, q.continuation?.action?.mode?.name,
         q.continuation?.generation, q.parked, q.entries.size, offset,
-        q.entries.drop(offset).take(50).map { row(it.id, it.action.media) }, player.sample(player.liveInstance() ?: q.current?.instance),
+        items, player.sample(player.liveInstance() ?: q.current?.instance),
         q.pending?.takeUnless { it.failed }?.let { player.sources(it.token) }.orEmpty(),
         q.pending != null, q.pending?.failed == true, q.pending?.takeIf { it.failed }?.entryId, q.suspended?.media?.title?.take(160),
         if (controls) q.current?.let { q.canAdvanceFromPhone(it.instance, player.nextEpisode(it.instance)) } == true && player.liveInstance() == null else null)
+
+    }
 
     private fun row(id: String, media: QueueMedia) = RemoteRow(id, media.title.take(160), media.season, media.episode, media.episodeTitle)
 }

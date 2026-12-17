@@ -26,4 +26,10 @@
     <string name="stash_previous">Previous</string>
     <string name="stash_page">%1$d–%2$d of %3$d</string>
     <string name="stash_playback_error">This video could not be played directly from Stash.</string>
+    <string name="stash_scene_hint">OK for details  ·  Hold OK to play</string>
+    <string name="stash_summary">Summary</string>
+    <string name="stash_cast">Cast</string>
+    <string name="stash_director">Director</string>
+    <string name="stash_details_empty">No summary or credits available.</string>
+    <string name="stash_no_stream">No playable stream available.</string>
 </resources>

@@ -117,6 +117,10 @@ internal fun PrivateBrowser(
         if (automatic && usenet != null) Text(stringResource(R.string.private_auto_info),
             style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
         if (sources.isEmpty()) Text(stringResource(R.string.private_empty))
+        // Capture each section before building the lazy intervals. A manifest can
+        // finish between measurement and item composition. Reading mutable shelves
+        // inside the provider could give the two passes different item counts.
+        val sections = sources.map { source -> source.addon to source.shelves }
         key(session.urls) {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -140,9 +144,10 @@ internal fun PrivateBrowser(
                             }
                         }
                     }
-                    val addon = source.addon ?: return@forEachIndexed
-                    if (source.shelves.isEmpty()) item { Text(stringResource(R.string.private_no_catalogs)) }
-                    items(source.shelves) { shelf ->
+                    val (loaded, shelves) = sections[index]
+                    val addon = loaded ?: return@forEachIndexed
+                    if (shelves.isEmpty()) item { Text(stringResource(R.string.private_no_catalogs)) }
+                    items(shelves) { shelf ->
                         key(shelf) {
                             PrivateRow(client, images, addon, shelf) { item ->
                                 selection = Selection(addon, item.type ?: shelf.catalog.apiType, item)
@@ -183,9 +188,10 @@ private fun PrivateRow(
     }
     Column {
         Text(shelf.catalog.name, style = MaterialTheme.typography.titleMedium)
+        val entries = shelf.items
         LazyRow(contentPadding = PaddingValues(10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            items(shelf.items) { item ->
+            items(entries) { item ->
                 Card(onClick = { select(item) }, modifier = Modifier.width(124.dp)) {
                     val poster = (item.poster ?: item.background)?.toHttpUrlOrNull()
                     AsyncImage(
@@ -203,7 +209,7 @@ private fun PrivateRow(
                     shelf.failed || shelf.more -> Button(onClick = { request++ }) {
                         Text(stringResource(if (shelf.failed) R.string.action_retry else R.string.private_more))
                     }
-                    shelf.items.isEmpty() -> Text(stringResource(R.string.private_no_items))
+                    entries.isEmpty() -> Text(stringResource(R.string.private_no_items))
                 }
             }
         }
@@ -329,8 +335,10 @@ private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Sel
             releases = results.orEmpty()
         }
     }
-    val hasStreams = !streams.isNullOrEmpty()
-    val hasFiles = !releases.isNullOrEmpty()
+    val streamRows = streams.orEmpty()
+    val releaseRows = releases.orEmpty()
+    val hasStreams = streamRows.isNotEmpty()
+    val hasFiles = releaseRows.isNotEmpty()
     val ready = hasStreams || hasFiles || (streams != null && (!auto || releases != null))
     LaunchedEffect(ready) {
         if (ready && (hasStreams || hasFiles || usenet != null)) first.requestFocusAfterFrames()
@@ -340,7 +348,7 @@ private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Sel
             if (auto) Text(selected.addon.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             if (!hasStreams) Text(stringResource(if (streams == null) R.string.private_loading else R.string.private_no_streams))
             else LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                itemsIndexed(streams.orEmpty()) { i, stream ->
+                itemsIndexed(streamRows) { i, stream ->
                     Button(onClick = { playing = stream }, modifier = Modifier.fillMaxWidth()
                         .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
                         Text(stream.label.ifBlank { stringResource(R.string.private_stream, i + 1) }, maxLines = 2)
@@ -356,7 +364,7 @@ private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Sel
                 else -> R.string.private_usenet_empty
             }))
             else LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                itemsIndexed(releases.orEmpty()) { i, result ->
+                itemsIndexed(releaseRows) { i, result ->
                     Button(onClick = { openFailed = false; opening = result }, modifier = Modifier.fillMaxWidth()
                         .then(if (i == 0 && !hasStreams) Modifier.focusRequester(first) else Modifier)) {
                         Text(result.indexerName + " · " + result.title, maxLines = 3, overflow = TextOverflow.Ellipsis)

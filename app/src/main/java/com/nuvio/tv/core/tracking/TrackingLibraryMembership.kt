@@ -8,6 +8,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
 
+const val LOCAL_LIBRARY_LIST_KEY = "local" // Saved all-movies selection in FlickPick.
 const val LOCAL_LIBRARY_ALL_KEY = "local:all"
 const val LOCAL_LIBRARY_STATUS_GROUP = "local:status"
 

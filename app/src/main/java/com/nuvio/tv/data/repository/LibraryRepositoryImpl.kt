@@ -11,6 +11,7 @@ import com.nuvio.tv.core.tracking.TrackingListManager
 import com.nuvio.tv.core.tracking.TrackingLibraryProviderRegistry
 import com.nuvio.tv.core.tracking.TrackingMembershipApplyResult
 import com.nuvio.tv.core.tracking.TrackingProviderId
+import com.nuvio.tv.core.tracking.LOCAL_LIBRARY_LIST_KEY
 import com.nuvio.tv.core.tracking.LOCAL_LIBRARY_ALL_KEY
 import com.nuvio.tv.core.tracking.TrackingListStatus
 import com.nuvio.tv.core.tracking.localLibraryListTabs
@@ -139,7 +140,11 @@ class LibraryRepositoryImpl @Inject constructor(
 
     override suspend fun movieListItems(tab: LibraryListTab, profileId: Int): List<LibraryEntry> {
         check(profileManager.activeProfileId.value == profileId)
-        val items = if (tab.key == LOCAL_LIBRARY_LIST_KEY) localLibraryItems().first() else {
+        val items = if (tab.key == LOCAL_LIBRARY_LIST_KEY || tab.key == LOCAL_LIBRARY_ALL_KEY) {
+            localLibraryItems().first()
+        } else if (localLibraryStatusTabs.any { it.key == tab.key }) {
+            localLibraryItems().first().filter { tab.key in it.listKeys }
+        } else {
             val owner = TrackingProviderId.fromStorage(tab.trackingProviderId)?.let(trackingProviders::provider)
                 ?: trackingProviders.providers().first { it.recognizesListKey(tab.key) }
             check(owner.isAuthenticated.first())

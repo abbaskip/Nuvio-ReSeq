@@ -1057,6 +1057,7 @@ internal fun HomeViewModel.reconcilePosterStatusObserversPipeline(rows: List<Cat
     // This piggybacks on the meta lookups CW already performs — no extra network calls.
     if (allSeriesItemsByKey.isNotEmpty()) {
         seriesWatchedObserverJob?.cancel()
+        val badgeProfile = profileManager.activeProfileId.value
         seriesWatchedObserverJob = viewModelScope.launch {
             combine(
                 fullyWatchedSeriesIds.fullyWatchedSeriesIds,
@@ -1072,7 +1073,7 @@ internal fun HomeViewModel.reconcilePosterStatusObserversPipeline(rows: List<Cat
                     reconcileFullyWatchedFromLocalItems(
                         fullyWatched = fullyWatched,
                         watchedItems = watchedItems,
-                        seriesContentIds = allSeriesItemsByKey.values
+                        seriesContentIds = allSeriesItemsByKey.values, profileId = badgeProfile
                     )
                 }
                 val seriesStatus = buildMap {
@@ -1105,10 +1106,11 @@ internal fun HomeViewModel.reconcilePosterStatusObserversPipeline(rows: List<Cat
     }
 }
 
-private fun HomeViewModel.reconcileFullyWatchedFromLocalItems(
+internal fun HomeViewModel.reconcileFullyWatchedFromLocalItems(
     fullyWatched: Set<String>,
     watchedItems: List<WatchedItem>,
-    seriesContentIds: Iterable<String>
+    seriesContentIds: Iterable<String>,
+    profileId: Int = profileManager.activeProfileId.value
 ): Set<String> {
     val watchedEpisodesByContentId = watchedItems
         .filter { it.season != null && it.episode != null }
@@ -1128,11 +1130,9 @@ private fun HomeViewModel.reconcileFullyWatchedFromLocalItems(
         }
     }
     if (cacheResolvedIds.isEmpty()) return fullyWatched
-    val mergedHolderIds = (fullyWatched - cacheResolvedIds) + cacheResolvedFullyWatched
-    if (mergedHolderIds != fullyWatchedSeriesIds.fullyWatchedSeriesIds.value) {
-        fullyWatchedSeriesIds.updateWithValidation(mergedHolderIds, cacheResolvedIds)
-    }
-    return mergedHolderIds
+    return fullyWatchedSeriesIds.updateIdsWithValidation(cacheResolvedIds, profileId = profileId) { ids ->
+        (ids - cacheResolvedIds) + cacheResolvedFullyWatched
+    } ?: emptySet()
 }
 
 /**

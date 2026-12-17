@@ -189,8 +189,7 @@ class TraktProgressServiceRefreshTest {
         return service
     }
 
-    @Test fun `mobile cold start needs watched shows as well as playback before rebuilding saved cards`() = runBlocking {
-        org.junit.Assume.assumeTrue(com.nuvio.tv.BuildConfig.FLAVOR == "mobile")
+    @Test fun `cold start retries an unconfirmed watched history even when last activities are unchanged`() = runBlocking {
         // The service starts its first sync in its constructor.
         watchedShowsReply = Response.error(503, "".toResponseBody())
         val service = createService()
@@ -198,7 +197,6 @@ class TraktProgressServiceRefreshTest {
         org.junit.Assert.assertTrue("Unexpected refresh result: $error", error is java.io.IOException)
         assertEquals(false, service.observeRemoteProgressLoaded().first())
         watchedShowsReply = Response.success(emptyList())
-        lastActivitiesFails = true
         service.refreshForContinueWatching()
         assertEquals(true, service.observeRemoteProgressLoaded().first())
     }

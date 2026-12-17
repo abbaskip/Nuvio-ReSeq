@@ -189,7 +189,6 @@ class TraktProgressServiceFailureTest {
 
     @Test
     fun `committed tracker unwatch updates the canonical history read by selected order Home`() = runBlocking {
-        val service = createService()
         val show = "tt0000003"
         // Native E3 (display E5) was watched most recently. E7 was watched first.
         val episodes = listOf(7, 4, 3).mapIndexed { index, number ->
@@ -199,11 +198,11 @@ class TraktProgressServiceFailureTest {
         coEvery { traktApi.getShowProgressWatched(any(), any()) } answers {
             Response.success(TraktShowProgressResponseDto(seasons = listOf(TraktShowSeasonProgressDto(1, tracker.value))))
         }
-        coEvery { traktApi.getWatchedShows(any(), any(), any(), any()) } answers {
+        val service = createService(watchedShowsProvider = {
             val watched = tracker.value.map { TraktWatchedShowEpisodeDto(it.number, 1, it.lastWatchedAt) }
-            Response.success(listOf(TraktWatchedShowItemDto(show = TraktShowDto(ids = TraktIdsDto(imdb = show)),
-                seasons = listOf(TraktWatchedShowSeasonDto(1, watched)))), okhttp3.Headers.headersOf("X-Pagination-Page-Count", "1"))
-        }
+            listOf(TraktWatchedShowItemDto(show = TraktShowDto(ids = TraktIdsDto(imdb = show)),
+                seasons = listOf(TraktWatchedShowSeasonDto(1, watched))))
+        })
         coEvery { traktApi.removeHistory(any(), any()) } answers {
             tracker.value = tracker.value.filterNot { it.number == 3 }
             Response.success(TraktHistoryRemoveResponseDto(deleted = TraktHistoryRemoveCountDto(episodes = 1)))
@@ -350,7 +349,8 @@ class TraktProgressServiceFailureTest {
     }
 
     private fun createService(episodePlayback: List<TraktPlaybackItemDto> = emptyList(),
-        watchedShows: List<TraktWatchedShowItemDto> = emptyList()): TraktProgressService {
+        watchedShows: List<TraktWatchedShowItemDto> = emptyList(),
+        watchedShowsProvider: () -> List<TraktWatchedShowItemDto> = { watchedShows }): TraktProgressService {
         coEvery { traktApi.getLastActivities(any()) } returns Response.success(
             TraktLastActivitiesResponseDto(
                 movies = TraktLastActivitiesMediaDto(watchedAt = "2026-01-01T00:00:00.000Z"),
@@ -374,8 +374,9 @@ class TraktProgressServiceFailureTest {
             listOf(TraktHiddenItemDto(show = TraktShowDto(ids = TraktIdsDto(trakt = 2, imdb = DROPPED_SHOW_ID))))
         )
         coEvery { traktApi.getWatched(any(), any(), any(), any(), any()) } returns Response.success(emptyList())
-        coEvery { traktApi.getWatchedShows(any(), any(), any(), any()) } returns
-            Response.success(watchedShows, okhttp3.Headers.headersOf("X-Pagination-Page-Count", "1"))
+        coEvery { traktApi.getWatchedShows(any(), any(), any(), any()) } answers {
+            Response.success(watchedShowsProvider(), okhttp3.Headers.headersOf("X-Pagination-Page-Count", "1"))
+        }
 
         val authService = mockk<TraktAuthService>()
         every { authService.isCircuitClosed() } returns true

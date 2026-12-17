@@ -264,6 +264,7 @@ class TraktProgressService @Inject constructor(
     private val metadataMutex = Mutex()
     private val watchedMoviesMutex = Mutex()
     private val watchedShowSeedsMutex = Mutex()
+    private val watchedPagePermits = Semaphore(4)
     private val episodeProgressMutex = Mutex()
     private val inFlightMetadataKeys = mutableSetOf<String>()
     private val inFlightEpisodeProgressKeys = mutableSetOf<String>()
@@ -1276,7 +1277,7 @@ class TraktProgressService @Inject constructor(
             val progressDeferred = async { fetchAllProgressSnapshot(force = force || progressRecheckDue) }
             val seedsDeferred = if (needSeedsRefresh) {
                 async {
-                    try { getWatchedShowSeedsSnapshot(forceRefresh = refetchWatched || hasLoadedWatchedShowSeeds) }
+                    try { getWatchedShowSeedsSnapshot(forceRefresh = force || hasLoadedWatchedShowSeeds) }
                     catch (error: CancellationException) { throw error }
                     catch (error: Exception) { Log.w(TAG, "Keeping watched shows after a failed refresh", error) }
                 }
@@ -1673,8 +1674,6 @@ class TraktProgressService @Inject constructor(
             trace("watched-shows cache refreshed: size=${fetched.size}")
         }
     }
-
-    private val watchedPagePermits = kotlinx.coroutines.sync.Semaphore(4)
 
     private suspend fun fetchWatchedMoviePages() = readWatchedPages("movies") { auth, page ->
         traktApi.getWatched(auth, type = "movies", page = page, limit = WATCHED_PAGE_LIMIT)

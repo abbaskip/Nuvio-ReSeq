@@ -94,6 +94,16 @@ class PrivateHomeTvTest {
             compose.waitUntil(5_000) {
                 compose.onAllNodesWithText("0:1", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
+            controls.performKeyInput {
+                pressKey(Key.DirectionUp)
+                pressKey(Key.DirectionRight)
+                pressKey(Key.DirectionRight)
+            }
+            compose.onNodeWithText("Left or right to move · OK to seek · Down to cancel").assertIsDisplayed()
+            compose.onNodeWithText("0:3", substring = true).assertIsDisplayed()
+            controls.performKeyInput { pressKey(Key.DirectionCenter) }
+            compose.onNodeWithText("Left or right to move · OK to seek · Down to cancel").assertDoesNotExist()
+            compose.onNodeWithContentDescription("Play").assertIsDisplayed()
             controls.performKeyInput { pressKey(Key.DirectionCenter) }
             compose.onNodeWithContentDescription("Pause").assertIsDisplayed()
             compose.runOnIdle { visible.value = false }

@@ -185,8 +185,8 @@ android {
         minSdk = 24
         targetSdk = 36
         buildConfigField("boolean", "STABILITY_FIXTURES", stabilityFixtures.toString())
-        versionCode = 10122
-        versionName = "2.0.0" + (localBetaNumber?.let { ".local.$it" } ?: "")
+        versionCode = 10123
+        versionName = "2.0.1" + (localBetaNumber?.let { ".local.$it" } ?: "")
 
         buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
         buildConfigField("String", "INTRODB_API_URL", "\"${localProperties.getProperty("INTRODB_API_URL", "")}\"")
@@ -703,6 +703,8 @@ dependencies {
     // CS3 packages call the 0.2.4 nextElementSibling() ABI directly.
     add("fullImplementation", libs.ksoup)
     add("fullImplementation", libs.conscrypt.android)
+    add("fullImplementation", "com.github.MuntashirAkon:libadb-android:3.1.1")
+    add("fullImplementation", "org.bouncycastle:bcpkix-jdk15to18:1.81")
     // StreamPlay and other recent CS3 packages call runBlockingK. 1.11 also retains the older ABI.
     add("fullImplementation", "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // Downloaded CloudStream settings fragments use Material Views (including bottom sheets).

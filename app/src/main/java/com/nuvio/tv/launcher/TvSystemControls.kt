@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.BuildConfig
 import kotlinx.coroutines.launch
 
 internal const val GOOGLE_HOME_TILE = "google_home_panel"
@@ -61,9 +62,18 @@ internal fun NavigationSetup(repair: Boolean = false, close: () -> Unit) {
     val c = LocalContext.current
     val connected by TvKeys.connected.collectAsStateWithLifecycle()
     var restricted by remember { mutableStateOf(c.isRestricted()) }
+    var useLocalSetup by remember { mutableStateOf(false) }
     LifecycleResumeEffect(c) {
         restricted = c.isRestricted()
         onPauseOrDispose {}
+    }
+    if (useLocalSetup) {
+        LocalNavigationSetup { allowed ->
+            useLocalSetup = false
+            restricted = c.isRestricted()
+            if (allowed) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        }
+        return
     }
     AlertDialog(
         onDismissRequest = close,
@@ -82,6 +92,11 @@ internal fun NavigationSetup(repair: Boolean = false, close: () -> Unit) {
                     val info = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", c.packageName, null))
                     if (!c.openTv(info)) c.tvSettings(Settings.ACTION_APPLICATION_SETTINGS)
                 }) { Text("ReSeq app info") }
+                if (BuildConfig.FLAVOR == "full" && Build.VERSION.SDK_INT >= 33 &&
+                    c.packageName == "io.github.abbaskip.nuvioreseq"
+                ) {
+                    TextButton({ useLocalSetup = true }) { Text("Allow from this TV") }
+                }
             }
         } },
         confirmButton = {

@@ -18,7 +18,15 @@ If Android later turns the service off, the owner profile offers to restore it o
 
 If the switch immediately turns off, open **ReSeq app info**. If offered, choose **More → Allow restricted settings** only for a release you trust. Retry step 2. See [Android’s guidance about restricted settings](https://support.google.com/android/answer/12623953). Ask the administrator for help on a managed device.
 
-## For owners of TVs without the menu option
+## Allow from this TV
+
+If App info has no **Allow restricted settings** entry, open **ReSeq → Settings → Launcher → ReSeq TV navigation → Allow from this TV**. On supported TVs this works with just the remote and the ReSeq app.
+
+1. Go to **Settings → System → About** and press OK on **Android TV OS build** seven times to enable Developer options.
+2. In **Developer options**, enable **Network debugging** or **ADB debugging**. Return to ReSeq, choose **Allow for ReSeq**, and approve Android’s debugging prompt if it appears. If your TV only offers **Wireless debugging** with pairing, choose the pairing-code option in ReSeq and follow its instructions for the two ports and pairing code.
+3. Open Accessibility and turn on **ReSeq TV navigation**. You can turn debugging off afterwards.
+
+## Set up from a computer
 
 The included helper needs Python 3.9 or later, Android SDK Platform Tools, and an ADB connection you authorised on your own TV. Keep the helper beside the trusted TV release’s SHA256SUMS.txt file. Confirm the serial with \`adb devices\`. Replace SERIAL below with the entry for your TV.
 

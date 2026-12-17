@@ -26999,10 +26999,21 @@
       "reviewed_head": "18bf5a9e5e22a4dfa64c3e944fc66d3fd6427f3d"
     },
     "b4bbd6706b96d649efa1b651aadf276b5e271757": {
-      "outcome": "held",
-      "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Imported matching Greek, Hungarian, French and Vietnamese resource values from the upstream locale deltas and Library status series. Ported only existing default keys with matching format parameters; preserved fork-only resources and existing distinct translations.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Compared resource keys, current English text and local translations, including subsequent upstream edits. 1 default absent or different. ReSeq keeps localized wording where its default or rendered feature differs.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a",
+        "app/src/main/res/values-vi/strings.xml": "100644 blob 64c15928be1260942ca4b5c6310f3025b1552186"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "feadc775d474659d56157fbd9769ca0a46042ea7": {
       "outcome": "integrated",
@@ -27509,28 +27520,135 @@
       "reviewed_head": "087b2537a5a0f90f3e440093007be68d0e92dfcf"
     },
     "b6d0e068fc3996676b6141d88e0e7cb38462518a": {
-      "outcome": "held",
-      "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted sync paging with bounded concurrent reads, stable ordering and whole-snapshot failure handling (TraktWatchedPagesTest). Retained ReSeq canonical TVDB writes, scoped profile state, dated removal/undo and account statistics. Replacing those writers with the upstream engine would drop those guarantees.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/di/TrackingModule.kt": "100644 blob 9428de903e7e22270b01ba26b315881234ef2885",
+        "app/src/main/java/com/nuvio/tv/data/remote/api/TraktApi.kt": "100644 blob 20efd8288726f876cf62337ce67939a4b0062643",
+        "app/src/main/java/com/nuvio/tv/data/remote/dto/trakt/TraktMediaDtos.kt": "100644 blob d04ce9684079134c82e7ae267183183c0e2c7efb",
+        "app/src/main/java/com/nuvio/tv/data/remote/dto/trakt/TraktSyncDtos.kt": "100644 blob 0526b0a7ae7276f9f98e696b93de473be75a9753",
+        "app/src/main/java/com/nuvio/tv/data/repository/AddonEpisodeListService.kt": "100644 blob 45090556e7668ab515d2aeaa237c507833e6ed25",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMapping.kt": "100644 blob 5ae43c513fd80c574c3fc84148c5d656533ec104",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob e5ef34a577d5ad8fc6dd866a08d4aa7da4bac163",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktLibraryService.kt": "100644 blob 683801bd704b9eade70c2fc51f9f4587dce2e058",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 80dd07020fe09f7cfd0adcb2243e9b064f83d372",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktScrobbleService.kt": "100644 blob 2de1241f69a0b38f7b10aa46c35f3e196a79eaae",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingHistoryWriter.kt": "100644 blob 471f8b28470fb060f724121b0e63ed40945a6a6d",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProgressProvider.kt": "100644 blob d35eeaa21b26da571db8723cafd8c3ed237cda05",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProvider.kt": "100644 blob ae074e01f4530fe942eceef7b762073c7a5729f3",
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktHistoryService.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktMutationReceipt.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktRatings.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktRefreshPolicy.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSnapshotProjection.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktStatsService.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncEngine.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncModels.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncRemote.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncRepository.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncStorage.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingProviderDialogs.kt": "100644 blob 2b5b0db68dc98277f641b7129246d943deaf9a7a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob 17a1c0f9a781563fcdec5899358c9d9f547fc1ac",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TraktViewModel.kt": "100644 blob 9a9cb3d7836491fef94de055ed5cd977155f4ae5",
+        "app/src/main/res/values-pl/strings_ratings.xml": "100644 blob 085f07d1fdc20c689cce5fb187805eb4cb9ac45c",
+        "app/src/main/res/values/strings_ratings.xml": "100644 blob 6092242909408c0c24199620e8fd15e2f4cd9a60",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktEpisodeAirDateMappingTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktEpisodeMappingServiceTest.kt": "100644 blob 59a0f39c2405b75634f9be6eb3a4f2a3dc3cb615",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktLibraryServiceDiskCacheTest.kt": "100644 blob 025f4a7f6e2ee28a8e0e824a3511c0425613f892",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktLibraryServiceTest.kt": "100644 blob d1584a9bce48fc90a1d106daa748ef2f5a3ecfe5",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktProgressServiceFailureTest.kt": "100644 blob ed3dc59bbcc8c1ee94d48e16d37599cb940f1edf",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktProgressServiceRefreshTest.kt": "100644 blob f6bae4c84d052dba487fd327c7aec1b2a1b8ee12",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingScrobblerTest.kt": "100644 blob f0b7356d6a2a09af4a983c2965ea424705657d33",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktWatchedPagesTest.kt": "100644 blob 9fa8218993ac110cca58ba289c5f01db97d8616f",
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktApiSyncRemoteTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktHistoryServiceTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktMutationReceiptTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktRatingsTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSnapshotProjectionTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncEngineTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncRepositoryTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncTestFixtures.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "66acd39ecd0c8b9f79a3f97ec2792b526002ae9f": {
-      "outcome": "held",
-      "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "declined",
+      "reason": "ReSeq Account Stats uses the Trakt account endpoint for actual watched time and a short-lived cache. Upstream estimates episode minutes using the show runtime times play count; variable-runtime episodes and missing runtimes would reduce accuracy.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 80dd07020fe09f7cfd0adcb2243e9b064f83d372",
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktStatsService.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncEngine.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncModels.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncRemote.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingProviderDialogs.kt": "100644 blob 2b5b0db68dc98277f641b7129246d943deaf9a7a",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob 17a1c0f9a781563fcdec5899358c9d9f547fc1ac",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TraktViewModel.kt": "100644 blob 9a9cb3d7836491fef94de055ed5cd977155f4ae5",
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktApiSyncRemoteTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktHistoryServiceTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktMutationReceiptTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktRatingsTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSnapshotProjectionTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktStatsTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncEngineTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncRepositoryTest.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "cd68a892268d7d07054683e573854b21a28518bc": {
-      "outcome": "held",
-      "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted sync paging with bounded concurrent reads, stable ordering and whole-snapshot failure handling (TraktWatchedPagesTest). Retained ReSeq canonical TVDB writes, scoped profile state, dated removal/undo and account statistics. Replacing those writers with the upstream engine would drop those guarantees.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 80dd07020fe09f7cfd0adcb2243e9b064f83d372",
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncEngine.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncRemote.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingScrobblerTest.kt": "100644 blob f0b7356d6a2a09af4a983c2965ea424705657d33",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktWatchedPagesTest.kt": "100644 blob 9fa8218993ac110cca58ba289c5f01db97d8616f",
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktApiSyncRemoteTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncEngineTest.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "e006f729f6c403a0472002d5f63c6345be666dd6": {
-      "outcome": "held",
-      "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted sync paging with bounded concurrent reads, stable ordering and whole-snapshot failure handling (TraktWatchedPagesTest). Retained ReSeq canonical TVDB writes, scoped profile state, dated removal/undo and account statistics. Replacing those writers with the upstream engine would drop those guarantees.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 80dd07020fe09f7cfd0adcb2243e9b064f83d372",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingScrobblerTest.kt": "100644 blob f0b7356d6a2a09af4a983c2965ea424705657d33",
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktWatchedPagesTest.kt": "100644 blob 9fa8218993ac110cca58ba289c5f01db97d8616f"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "9f361215e5675c1a23160c26484850df285372d4": {
       "outcome": "held",
@@ -27557,94 +27675,336 @@
       "base": "06cb167282a6de0cc38d6b684875afa25240351a"
     },
     "7ab44b738a6bd45b9afefa2dfc9da523f9b2bc0c": {
-      "outcome": "held",
-      "reason": "Upstream distinguishes unchanged numbering from an unavailable map in Trakt history and rating writes. TraktProgressService currently returns null for a known explicit Trakt episode ID as well as an unavailable lookup. Port the three-way result without rejecting valid TVDB/Trakt IDs; a split-episode fixture and unavailable-map write fixture are needed.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted the unknown-number Trakt write refusal and whole-batch preflight on ReSeq canonical TVDB/Trakt identities. Profile checked at dispatch. Trakt scrobbler and cross-series tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream distinguishes unchanged numbering from an unavailable map in Trakt history and rating writes. TraktProgressService currently returns null for a known explicit Trakt episode ID as well as an unavailable lookup. Port the three-way result without rejecting valid TVDB/Trakt IDs; a split-episode fixture and unavailable-map write fixture are needed.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob e5ef34a577d5ad8fc6dd866a08d4aa7da4bac163",
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktHistoryService.kt": null,
+        "app/src/main/java/com/nuvio/tv/data/trakt/TraktRatings.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingScrobblerTest.kt": "100644 blob f0b7356d6a2a09af4a983c2965ea424705657d33",
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktHistoryServiceTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/trakt/TraktRatingsTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/tvdb/TvdbCrossSeriesTest.kt": "100644 blob 620237d92ab357345bd6b987a98d95b6ec585183"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "4161e9682b35043b8105383791c34543109ee06f": {
-      "outcome": "held",
-      "reason": "Upstream distinguishes unchanged numbering from an unavailable map in Trakt history and rating writes. TraktProgressService currently returns null for a known explicit Trakt episode ID as well as an unavailable lookup. Port the three-way result without rejecting valid TVDB/Trakt IDs; a split-episode fixture and unavailable-map write fixture are needed.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted the unknown-number Trakt write refusal and whole-batch preflight on ReSeq canonical TVDB/Trakt identities. Profile checked at dispatch. Trakt scrobbler and cross-series tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream distinguishes unchanged numbering from an unavailable map in Trakt history and rating writes. TraktProgressService currently returns null for a known explicit Trakt episode ID as well as an unavailable lookup. Port the three-way result without rejecting valid TVDB/Trakt IDs; a split-episode fixture and unavailable-map write fixture are needed.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingScrobblerTest.kt": "100644 blob f0b7356d6a2a09af4a983c2965ea424705657d33",
+        "app/src/test/java/com/nuvio/tv/data/tvdb/TvdbCrossSeriesTest.kt": "100644 blob 620237d92ab357345bd6b987a98d95b6ec585183"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "30679a2f2786cf225c4b37191bcc89cdf833d239": {
-      "outcome": "held",
-      "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted in f795bc994. The previous add-on breaks exact binge/filename ties within the permitted tier and existing timeout. Manual picker and immediate/fallback tiers retain priority. All 34 tiered autoplay cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/player/StreamAutoPlaySelector.kt": "100644 blob a706fb482d6bb245224b9c028ecb2f68e3aa4014",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob 3098f62fe13a86778f9b4c4462c7bf7794dec03e",
+        "app/src/test/java/com/nuvio/tv/core/player/StreamAutoPlaySelectorTest.kt": "100644 blob ded2ba4419d588c7400204325e47ec331b0cf45c",
+        "app/src/test/java/com/nuvio/tv/core/player/TieredStreamAutoPlayTest.kt": "100644 blob 370262319f316d652eeaa23df33e99b0fa72868a"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "10f645cc6631d8ec13c5bb290eddd54084fb90e1": {
-      "outcome": "held",
-      "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted in f795bc994. The previous add-on breaks exact binge/filename ties within the permitted tier and existing timeout. Manual picker and immediate/fallback tiers retain priority. All 34 tiered autoplay cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob 3098f62fe13a86778f9b4c4462c7bf7794dec03e",
+        "app/src/test/java/com/nuvio/tv/core/player/TieredStreamAutoPlayTest.kt": "100644 blob 370262319f316d652eeaa23df33e99b0fa72868a"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "b8dee2d9cc2ee94f91c2316684fe1b8b32545eb9": {
-      "outcome": "held",
-      "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted in f795bc994. The previous add-on breaks exact binge/filename ties within the permitted tier and existing timeout. Manual picker and immediate/fallback tiers retain priority. All 34 tiered autoplay cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStreams.kt": "100644 blob 3098f62fe13a86778f9b4c4462c7bf7794dec03e",
+        "app/src/test/java/com/nuvio/tv/core/player/TieredStreamAutoPlayTest.kt": "100644 blob 370262319f316d652eeaa23df33e99b0fa72868a"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "d20867d35ca2c7bfff327f56fe5e8bc96b278979": {
-      "outcome": "held",
-      "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted in f795bc994. The previous add-on breaks exact binge/filename ties within the permitted tier and existing timeout. Manual picker and immediate/fallback tiers retain priority. All 34 tiered autoplay cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The series prefers the last add-on within a binge group until the autoplay timeout. ReSeq already uses binge-group, filename, explicit source tiers and TV Mix. Test ranking within an eligible tier including a delayed matching add-on and expired timeout before borrowing the intra-tier preference. The raw selection replacement remains held.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/core/player/TieredStreamAutoPlayTest.kt": "100644 blob 370262319f316d652eeaa23df33e99b0fa72868a"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "4e62bf5ace036869f738b4e043f104b95b495ed3": {
-      "outcome": "held",
-      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Implemented shared Library statuses, status filters, source-specific picker, quick add and watch-driven transitions. Preserve older server snapshots, TV Mix and queue actions, and FlickPick local list selections. Library status/reducer and tracking tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/sync/LibrarySyncService.kt": "100644 blob e3184de72f592e498f33ffc1ad368e26c7c518f7",
+        "app/src/main/java/com/nuvio/tv/data/local/LibraryPreferences.kt": "100644 blob 76870a7369baf6564f2b30d4ed3d8549f4bb8bd1",
+        "app/src/main/java/com/nuvio/tv/data/remote/supabase/SupabaseLibrarySyncRemoteDataSource.kt": "100644 blob 38bf2ffb2f1e13bb43d1e7e3bc112de237ee1427",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob 914654f03f7073407426dc143724ea8517038348",
+        "app/src/main/java/com/nuvio/tv/domain/model/LibrarySyncModels.kt": "100644 blob 56897c314f962c41dc565d9fe467a9c2057a4a22",
+        "app/src/main/java/com/nuvio/tv/domain/model/LibrarySyncReducer.kt": "100644 blob d82f8715dbf89117f0109e5291a6e31ed03400de",
+        "app/src/main/java/com/nuvio/tv/domain/model/SavedLibraryItem.kt": "100644 blob 2b38639a539062a543cccbdc2456be0bd0794605",
+        "app/src/test/java/com/nuvio/tv/core/sync/LibrarySyncServiceTest.kt": "100644 blob c70bd3ac12b4c6ebd3fec27322427a475bc1b244",
+        "app/src/test/java/com/nuvio/tv/data/remote/supabase/SupabaseLibrarySyncContractTest.kt": "100644 blob 1749162e8fba205ed4e73ae4eb3ba08095a63d20",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibraryStatusRulesTest.kt": "100644 blob a96c3ebcb3f71ecdb3f7fe8be0abd305e2079c01",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibrarySyncReducerTest.kt": "100644 blob 346e919b669cf9d4c7d1279fedbe6c767629d6cc"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "b8e04f28cf2eb38a1ce46f1c76e1769adef4f94c": {
-      "outcome": "held",
-      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Implemented shared Library statuses, status filters, source-specific picker, quick add and watch-driven transitions. Preserve older server snapshots, TV Mix and queue actions, and FlickPick local list selections. Library status/reducer and tracking tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/library/LibraryListDialogsTest.kt": "100644 blob 6774098edca11dd224eaec558a2cf73fd716f8e2",
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingLibraryMembership.kt": "100644 blob 1ee513962a159204c014e8d1394504a2afbd27f4",
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingWrites.kt": "100644 blob 3be8e50e7266b096e53a4bd80d6cf6c6a8f6b03f",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob 914654f03f7073407426dc143724ea8517038348",
+        "app/src/main/java/com/nuvio/tv/data/simkl/SimklLibraryProjection.kt": "100644 blob f27d39a68306164c423e76059704534851904f65",
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a",
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryModels.kt": "100644 blob 427ac803d1c25865272b98d8e69fb0168672df7b",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsController.kt": "100644 blob 5f449804bafddb18a1c7f1622b654f3369a5ee04",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsDialog.kt": "100644 blob e87f6625883ea6bcc1c3ad330da4cf7d9c39a008",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsState.kt": "100644 blob ab4a820ee5ddb5df57e88b17b07d72ffe67d9fe6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 1716c0f73ba2bc212b0c6ec2ed91960981ad39e4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeUiState.kt": "100644 blob 9da8caed4f27e786786897a44868322857fb3884",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelLibraryActions.kt": "100644 blob 3eeb3f690e62afe615ade8e7bbef68c1f4180c68",
+        "app/src/main/java/com/nuvio/tv/ui/screens/library/LibraryScreen.kt": "100644 blob 3380cfb5422611f0d37fa45afc3ad0c3ce4084b9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/library/LibraryViewModel.kt": "100644 blob 9646357b56c52c8f72f5d2f45370643b7cf82b30",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingLibraryMembershipTest.kt": "100644 blob ec8fae34e05484399464f401e75a125b43416183",
+        "app/src/test/java/com/nuvio/tv/data/repository/LibraryRepositoryTrackingTest.kt": "100644 blob bc5fa97b48f4b33fedff3e1c21b8da47459b240c",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibraryStatusRulesTest.kt": "100644 blob a96c3ebcb3f71ecdb3f7fe8be0abd305e2079c01",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibrarySyncReducerTest.kt": "100644 blob 346e919b669cf9d4c7d1279fedbe6c767629d6cc",
+        "app/src/test/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsControllerShowTest.kt": "100644 blob bc7bed03e8a89f7c813bcff0272f02dac121d532"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "d896e6f3518089e09cc7c415ff5ef353f3385777": {
-      "outcome": "held",
-      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Implemented shared Library statuses, status filters, source-specific picker, quick add and watch-driven transitions. Preserve older server snapshots, TV Mix and queue actions, and FlickPick local list selections. Library status/reducer and tracking tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob f4bdccb83557dda3799a96f920806e8d4be3b13f",
+        "app/src/main/java/com/nuvio/tv/data/local/LibraryPreferences.kt": "100644 blob 76870a7369baf6564f2b30d4ed3d8549f4bb8bd1",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob 914654f03f7073407426dc143724ea8517038348",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryStatusAutomation.kt": "100644 blob cf76927296abe27ece46d8f049750f5b3fce5ec9",
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryStatusRules.kt": "100644 blob 4fb4c2acf3d1e4ad3e9fa414a305956629947cdf",
+        "app/src/main/java/com/nuvio/tv/domain/repository/LibraryRepository.kt": "100644 blob 6745355862cc2ffff21434689cffe719ac3b4526",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibraryStatusRulesTest.kt": "100644 blob a96c3ebcb3f71ecdb3f7fe8be0abd305e2079c01",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibrarySyncReducerTest.kt": "100644 blob 346e919b669cf9d4c7d1279fedbe6c767629d6cc"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "b0b3b9400e45c7285f609a60cb084fd78ac951ad": {
-      "outcome": "held",
-      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Implemented shared Library statuses, status filters, source-specific picker, quick add and watch-driven transitions. Preserve older server snapshots, TV Mix and queue actions, and FlickPick local list selections. Library status/reducer and tracking tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/library/LibraryListDialogsTest.kt": "100644 blob 6774098edca11dd224eaec558a2cf73fd716f8e2",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob 914654f03f7073407426dc143724ea8517038348",
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterListPickerDialog.kt": "100644 blob e67ee5e3e8f7fa5bfa38390d1102b54e76361eaf",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsDialog.kt": "100644 blob e87f6625883ea6bcc1c3ad330da4cf7d9c39a008",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 1716c0f73ba2bc212b0c6ec2ed91960981ad39e4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibraryStatusRulesTest.kt": "100644 blob a96c3ebcb3f71ecdb3f7fe8be0abd305e2079c01",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibrarySyncReducerTest.kt": "100644 blob 346e919b669cf9d4c7d1279fedbe6c767629d6cc"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "ede40f195aeece27c02b6edd6a9286a9c75edc7a": {
-      "outcome": "held",
-      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Implemented shared Library statuses, status filters, source-specific picker, quick add and watch-driven transitions. Preserve older server snapshots, TV Mix and queue actions, and FlickPick local list selections. Library status/reducer and tracking tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingLibraryMembership.kt": "100644 blob 1ee513962a159204c014e8d1394504a2afbd27f4",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob 914654f03f7073407426dc143724ea8517038348",
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a",
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryStatusRules.kt": "100644 blob 4fb4c2acf3d1e4ad3e9fa414a305956629947cdf",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/res/values/strings.xml": "100644 blob 45856e2d6b18e554546cf2b9f8cdfc4a801f81b7",
+        "app/src/test/java/com/nuvio/tv/data/repository/LibraryRepositoryTrackingTest.kt": "100644 blob bc5fa97b48f4b33fedff3e1c21b8da47459b240c",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibraryStatusRulesTest.kt": "100644 blob a96c3ebcb3f71ecdb3f7fe8be0abd305e2079c01",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibrarySyncReducerTest.kt": "100644 blob 346e919b669cf9d4c7d1279fedbe6c767629d6cc"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "9eef5f86537a3d6d58ab065fd0c697ba0308dfcc": {
-      "outcome": "held",
-      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Implemented shared Library statuses, status filters, source-specific picker, quick add and watch-driven transitions. Preserve older server snapshots, TV Mix and queue actions, and FlickPick local list selections. Library status/reducer and tracking tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob 914654f03f7073407426dc143724ea8517038348",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsController.kt": "100644 blob 5f449804bafddb18a1c7f1622b654f3369a5ee04",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsDialog.kt": "100644 blob e87f6625883ea6bcc1c3ad330da4cf7d9c39a008",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsState.kt": "100644 blob ab4a820ee5ddb5df57e88b17b07d72ffe67d9fe6",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeUiState.kt": "100644 blob 9da8caed4f27e786786897a44868322857fb3884",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob 8f316077b07927132f30e0ef31616fd9511499fa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelLibraryActions.kt": "100644 blob 3eeb3f690e62afe615ade8e7bbef68c1f4180c68",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibraryStatusRulesTest.kt": "100644 blob a96c3ebcb3f71ecdb3f7fe8be0abd305e2079c01",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibrarySyncReducerTest.kt": "100644 blob 346e919b669cf9d4c7d1279fedbe6c767629d6cc",
+        "app/src/test/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsControllerShowTest.kt": "100644 blob bc7bed03e8a89f7c813bcff0272f02dac121d532"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "ed5f7c9de79c45dcbd2edd27af5fae92a91ef274": {
-      "outcome": "held",
-      "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Implemented shared Library statuses, status filters, source-specific picker, quick add and watch-driven transitions. Preserve older server snapshots, TV Mix and queue actions, and FlickPick local list selections. Library status/reducer and tracking tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "LibraryStatusRules, quick-add and the picker depend on per-item status/timestamps in the Supabase snapshot and delta contract. Verify backwards-compatible persistence against ReSeq fixtures and suppress automatic watch-activity writes for private playback. Preserve one-press add and existing provider lists.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob 914654f03f7073407426dc143724ea8517038348",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibraryStatusRulesTest.kt": "100644 blob a96c3ebcb3f71ecdb3f7fe8be0abd305e2079c01",
+        "app/src/test/java/com/nuvio/tv/domain/model/LibrarySyncReducerTest.kt": "100644 blob 346e919b669cf9d4c7d1279fedbe6c767629d6cc"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "df4f3317a4ba730974dcf10d201a4080aacaaf62": {
-      "outcome": "held",
-      "reason": "Details entry focus carries an optional upstream video ID/season/number. ReSeq also has TVDB alternate and combined episodes and separate playback-return focus. Bind the entry to the CW projection identity, then test both entry and return in alternate order without scrolling to an unrelated season.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted in 86f7faec0 and ab051d95f. Pass the offered Next Up episode to Details via the existing route and prefer its TVDB id on alternate orders. Details selection suite passed all 29 cases.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Details entry focus carries an optional upstream video ID/season/number. ReSeq also has TVDB alternate and combined episodes and separate playback-return focus. Bind the entry to the CW projection identity, then test both entry and return in alternate order without scrolling to an unrelated season.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt": "100644 blob 8aa90d1aab455037e81826bacfc07c81edd2c9ce",
+        "app/src/main/java/com/nuvio/tv/ui/navigation/Screen.kt": "100644 blob 388ddf5eb54ab08cec14269fb658a3367c43f91f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 1716c0f73ba2bc212b0c6ec2ed91960981ad39e4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ClassicHomeContent.kt": "100644 blob 0c93a5bf52ee850485c7e78791a80d9aaeca60de",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/GridHomeContent.kt": "100644 blob 6141d59a33b65e3c45fbabd91b6f254d58741e6b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 0d6540889ba4105e9969a6b77915c69955664959",
+        "app/src/test/java/com/nuvio/tv/ui/navigation/DetailEntryEpisodeFocusRouteTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/DetailSeasonSelectionTest.kt": "100644 blob d44af89bc49e009fcf3cb46f7438a559bd738f6d"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "e51d8028b00f485b7f9571cced6e5b081dfd34b8": {
-      "outcome": "held",
-      "reason": "Details entry focus carries an optional upstream video ID/season/number. ReSeq also has TVDB alternate and combined episodes and separate playback-return focus. Bind the entry to the CW projection identity, then test both entry and return in alternate order without scrolling to an unrelated season.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted in 86f7faec0 and ab051d95f. Pass the offered Next Up episode to Details via the existing route and prefer its TVDB id on alternate orders. Details selection suite passed all 29 cases.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Details entry focus carries an optional upstream video ID/season/number. ReSeq also has TVDB alternate and combined episodes and separate playback-return focus. Bind the entry to the CW projection identity, then test both entry and return in alternate order without scrolling to an unrelated season.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt": "100644 blob 8aa90d1aab455037e81826bacfc07c81edd2c9ce",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 1716c0f73ba2bc212b0c6ec2ed91960981ad39e4",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ClassicHomeContent.kt": "100644 blob 0c93a5bf52ee850485c7e78791a80d9aaeca60de",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 0d6540889ba4105e9969a6b77915c69955664959",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/DetailSeasonSelectionTest.kt": "100644 blob d44af89bc49e009fcf3cb46f7438a559bd738f6d"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "4b4d0201e7e52b9ab67e75b5e4dbd2579ff95c31": {
       "outcome": "integrated",
@@ -27791,10 +28151,31 @@
       "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
     },
     "4b8e1af2f7fb31a542a8d65155abfab442157c0d": {
-      "outcome": "held",
-      "reason": "Profile delete scheduling, reused-ID marking, cache files and readiness landed in ProfileManager. Remaining server projection changes need a profile-targeted local-only saveProgressBatch contract; ReSeq takes only progressList and syncRemote. The active Home/CW team is changing the projection.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile delete scheduling, reused-ID marking, cache files and readiness landed in ProfileManager. Remaining server projection changes need a profile-targeted local-only saveProgressBatch contract; ReSeq takes only progressList and syncRemote. The active Home/CW team is changing the projection.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/profile/ProfileManager.kt": "100644 blob 36f58c6189c5e398d142aba88a0dd2780e1a155a",
+        "app/src/main/java/com/nuvio/tv/core/sync/androidtv/AndroidTvChannelSyncService.kt": "100644 blob b99d61342d08d6e34af60b2231b5a07309d34850",
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjection.kt": "100644 blob 5c83a95dfed5cf02cc2daa340a383f6ab109ec65",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerActiveProfileReadyTest.kt": "100644 blob a2cbe63b4c668fc254ea066e5cade7d4cd8db729",
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerRemovedProfileDataTest.kt": "100644 blob 945181f44f593b919b505508823f7c7e44ff6a32",
+        "app/src/test/java/com/nuvio/tv/core/sync/ContinueWatchingSnapshotEvictionTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/sync/androidtv/AndroidTvChannelSyncServiceProfileTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "8f94b1b5e8ffe7e8ad1206ce6e3d2f129c1a95db": {
       "outcome": "equivalent",
@@ -27830,40 +28211,118 @@
       "reviewed_head": "a19366c32d9560b6e95f8f1e010cf6af4572f8ae"
     },
     "8e0e8a9f4d5e2021ad25cf532f847db8289f1caa": {
-      "outcome": "held",
-      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Only the currently pinned Modern row observes its first-card key; inactive rows release the pin synchronously. Compiled on TV.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 0d6540889ba4105e9969a6b77915c69955664959",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 94abf22c808935723eee3192b6ee7235a5576225"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "c0e1bc25bcb5eb098a6b4b177fa1a6841bcc133b": {
-      "outcome": "held",
-      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Classic focus fixes plus the Modern two persistent artwork slots and retry/revisit logic, adapted in c47b9abf6. A null artwork request resets the slots. Preserve immediate catalog artwork, card labels, profile cleanup and existing trailer controller. Slot transition fixtures ported.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 86bb9f58059f200306d22c8404b520481abde2a9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 94abf22c808935723eee3192b6ee7235a5576225",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHomeHeroBackdropSlotTest.kt": "100644 blob ead675e7640379da211c057b4c0aac384e7e0178"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "76f5d3b46ef8177eae02778b5b4b55e1f1f61041": {
-      "outcome": "held",
-      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Classic focus fixes plus the Modern two persistent artwork slots and retry/revisit logic, adapted in c47b9abf6. A null artwork request resets the slots. Preserve immediate catalog artwork, card labels, profile cleanup and existing trailer controller. Slot transition fixtures ported.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 86bb9f58059f200306d22c8404b520481abde2a9",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHomeHeroBackdropSlotTest.kt": "100644 blob ead675e7640379da211c057b4c0aac384e7e0178"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "f570ae8d9e6702a9fc5b143fddbf87414af0c3f1": {
-      "outcome": "held",
-      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Classic focus fixes plus the Modern two persistent artwork slots and retry/revisit logic, adapted in c47b9abf6. A null artwork request resets the slots. Preserve immediate catalog artwork, card labels, profile cleanup and existing trailer controller. Slot transition fixtures ported.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/CatalogRowSection.kt": "100644 blob 54966b7dec60aef09c9d60baa0a22bf84268e1b9",
+        "app/src/main/java/com/nuvio/tv/ui/components/ContentCard.kt": "100644 blob e66c944ee7f16c3f8e4bbf535ca1566df0f07603",
+        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob 16f924a93586374fa29f9a72af3cf7aee2c8228e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ClassicFocusGradientBackdrop.kt": "100644 blob 44b71e23dd463c3c8ca67e49a2b77a8feca6c191",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ClassicHomeContent.kt": "100644 blob 0c93a5bf52ee850485c7e78791a80d9aaeca60de",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob 0d6540889ba4105e9969a6b77915c69955664959",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 86bb9f58059f200306d22c8404b520481abde2a9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeModels.kt": "100644 blob ebae41053427dcd1d176d7452ea98830e3862bcb",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 94abf22c808935723eee3192b6ee7235a5576225",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRowsList.kt": "100644 blob 0d05718da937f149a6f6c5ede6b96f938140b20d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeStores.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHomeHeroBackdropSlotTest.kt": "100644 blob ead675e7640379da211c057b4c0aac384e7e0178",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHomeStoresTest.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "2a0a41a8e15cb3d3e1c96bbaa79d7b1130e18d4e": {
-      "outcome": "held",
-      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Classic focus fixes plus the Modern two persistent artwork slots and retry/revisit logic, adapted in c47b9abf6. A null artwork request resets the slots. Preserve immediate catalog artwork, card labels, profile cleanup and existing trailer controller. Slot transition fixtures ported.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 86bb9f58059f200306d22c8404b520481abde2a9",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHomeHeroBackdropSlotTest.kt": "100644 blob ead675e7640379da211c057b4c0aac384e7e0178"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "127cadcb3652b37d630920996116f05f86eb7fe8": {
-      "outcome": "held",
-      "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Classic focus fixes plus the Modern two persistent artwork slots and retry/revisit logic, adapted in c47b9abf6. A null artwork request resets the slots. Preserve immediate catalog artwork, card labels, profile cleanup and existing trailer controller. Slot transition fixtures ported.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Classic focus relocation and stale-scene fixes were isolated. Modern two-slot backdrop, card-label call sites and releasing the focus pin during row movement overlap the release team\u2019s 2.0 launcher/Private Home traversal and active restart tests. Rebase the remaining scroll-fanout changes and verify restoration, mid-fade retry, and an inactive row becoming active.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 86bb9f58059f200306d22c8404b520481abde2a9",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHomeHeroBackdropSlotTest.kt": "100644 blob ead675e7640379da211c057b4c0aac384e7e0178"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "48d985dd15e06a23491fc1c742e68774e4f3df10": {
       "outcome": "held",
@@ -27902,142 +28361,499 @@
       "base": "06cb167282a6de0cc38d6b684875afa25240351a"
     },
     "ffe25f5d97e1c2ace2cf264364992b0ac9d7d9e5": {
-      "outcome": "held",
-      "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted outgoing Modern sidebar pill as a visual-only transition, removing all click and focus targets on the route change. Retained instant classic drawer removal because its live items hold D-pad focus.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 0784a1e551a63d15c12e2fd4083b7ff2cc45379c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 86bb9f58059f200306d22c8404b520481abde2a9"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "32b3eabe29e4d49f58d9c75aa5d55b0ff8c8a4db": {
-      "outcome": "held",
-      "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted outgoing Modern sidebar pill as a visual-only transition, removing all click and focus targets on the route change. Retained instant classic drawer removal because its live items hold D-pad focus.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 86bb9f58059f200306d22c8404b520481abde2a9"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "d4a5bbcb81e9d2b991fbe0a8b0eed163ff9ab991": {
-      "outcome": "held",
-      "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Integrated draw-layer Modern row fading under the hero while maintaining active row contrast and focus. Compiled on TV.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRowsList.kt": "100644 blob 0d05718da937f149a6f6c5ede6b96f938140b20d"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "cdd06f1948f964418f331f0bf4f072a814800671": {
-      "outcome": "held",
-      "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Integrated draw-layer Modern row fading under the hero while maintaining active row contrast and focus. Compiled on TV.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Sidebar presence and fading rows under the hero change focus bounds/visual timing on the same Home-to-Details journey under active 2.0 qualification. Adapt to both Launcher and Private Home row types, preserving existing Back and sidebar interaction and reduced-motion behavior.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeScreen.kt": "100644 blob d7fd9b8f6803a8ddc4e32e35f30891c2c0899e37"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "99244ae5ace36a70cf57f7fed3279f194f27e3a0": {
-      "outcome": "held",
-      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/sync/StartupSyncService.kt": "100644 blob 2a0dff965b79c3008ac0d91211b39316d8f6d319",
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/ContinueWatchingEnrichmentCache.kt": "100644 blob e61da63c372f3e6aeb23ea579bdbdd1d6a8ebb06",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjection.kt": "100644 blob 5c83a95dfed5cf02cc2daa340a383f6ab109ec65",
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 45674c584bb499353410a7e61bbe45f595e37015",
+        "app/src/main/java/com/nuvio/tv/domain/repository/WatchProgressRepository.kt": "100644 blob 1053a56f08d88bed31cd96186ba8a90041f7f3c7",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliation.kt": "100644 blob c1824f0f0c204beca5e30bdbd0e078d16ed611f2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob 8f316077b07927132f30e0ef31616fd9511499fa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 35baf104d2d33d6193fe7bb2bc406948a22e274b",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "53f288da99844de6ca4c62b7695af44c4f32d4e7": {
-      "outcome": "held",
-      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/test/java/com/nuvio/tv/core/sync/ContinueWatchingSnapshotEvictionTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerCwSnapshotTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProfileIsolationTest.kt": "100644 blob 44974dd1c3d1634b7f946bba8ebc24659d819e1b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeProfileSwitchIsolationTest.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "3df7b1e1763079e2c43eb7afbec5b0a9c7c876ac": {
-      "outcome": "held",
-      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/profile/ProfileManager.kt": "100644 blob 36f58c6189c5e398d142aba88a0dd2780e1a155a",
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/ContinueWatchingEnrichmentCache.kt": "100644 blob e61da63c372f3e6aeb23ea579bdbdd1d6a8ebb06",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerRepository.kt": "100644 blob 0dabb7b938c61f5982fbf702f2771aa1f6222b01",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjection.kt": "100644 blob 5c83a95dfed5cf02cc2daa340a383f6ab109ec65",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsController.kt": "100644 blob 5f449804bafddb18a1c7f1622b654f3369a5ee04",
+        "app/src/main/java/com/nuvio/tv/ui/navigation/NavSessionViewModelStore.kt": "100644 blob 9be1042bd933b1144756beac7068ab268afd4911",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ContinueWatchingNextUpReconciliation.kt": "100644 blob c1824f0f0c204beca5e30bdbd0e078d16ed611f2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HeroBackdropState.kt": "100644 blob 226302e7d4790b3c7227a30221a541f54f812694",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeLibraryPremieres.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModel.kt": "100644 blob 8f316077b07927132f30e0ef31616fd9511499fa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 81e2d051280551af3abe7ab3079534e28117905b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 35baf104d2d33d6193fe7bb2bc406948a22e274b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelLibraryActions.kt": "100644 blob 3eeb3f690e62afe615ade8e7bbef68c1f4180c68",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt": "100644 blob 86bb9f58059f200306d22c8404b520481abde2a9",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "0cbdbf02f3ec8bce085728ea0c5285423bba1f5f": {
-      "outcome": "held",
-      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerRemovedProfileDataTest.kt": "100644 blob 945181f44f593b919b505508823f7c7e44ff6a32",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerCwSnapshotTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeProfileSwitchIsolationTest.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "3227c85cdcc6f28595ab913b3ec2b7405bfcd8df": {
-      "outcome": "held",
-      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerRepository.kt": "100644 blob 0dabb7b938c61f5982fbf702f2771aa1f6222b01",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HeroBackdropState.kt": "100644 blob 226302e7d4790b3c7227a30221a541f54f812694",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 35baf104d2d33d6193fe7bb2bc406948a22e274b",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "8e4072d09e5a1971a5a6e28df1c971001ff130b2": {
-      "outcome": "held",
-      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarRepository.kt": null,
+        "app/src/main/java/com/nuvio/tv/core/profile/ProfileManager.kt": "100644 blob 36f58c6189c5e398d142aba88a0dd2780e1a155a",
+        "app/src/main/java/com/nuvio/tv/core/sync/StartupSyncService.kt": "100644 blob 2a0dff965b79c3008ac0d91211b39316d8f6d319",
+        "app/src/main/java/com/nuvio/tv/core/sync/androidtv/AndroidTvChannelSyncService.kt": "100644 blob b99d61342d08d6e34af60b2231b5a07309d34850",
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/ContinueWatchingEnrichmentCache.kt": "100644 blob e61da63c372f3e6aeb23ea579bdbdd1d6a8ebb06",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerRepository.kt": "100644 blob 0dabb7b938c61f5982fbf702f2771aa1f6222b01",
+        "app/src/main/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjection.kt": "100644 blob 5c83a95dfed5cf02cc2daa340a383f6ab109ec65",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeLibraryPremieres.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/NetworkSettingsScreen.kt": "100644 blob d5812e8ace2b31b814f25802a6395b4cc7f7d581",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeSmoothnessStartupTest.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "d3d3d0b7683c5627473a48592783ee3ba917a5b5": {
-      "outcome": "held",
-      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerActiveProfileReadyTest.kt": "100644 blob a2cbe63b4c668fc254ea066e5cade7d4cd8db729",
+        "app/src/test/java/com/nuvio/tv/core/sync/ContinueWatchingSnapshotEvictionTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/sync/androidtv/AndroidTvChannelSyncServiceProfileTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/local/ContinueWatchingEnrichmentCacheProfileTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerRepositoryProfileStateTest.kt": "100644 blob 599a0d3a88a705d64c1202ea9b43937828e9928d",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeLibraryPremieresStartupTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeProfileSwitchIsolationTest.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "023e7f9145fa26692501dc6908ebc50a6e9824a9": {
-      "outcome": "held",
-      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/test/java/com/nuvio/tv/ProfileTestFixtures.kt": "100644 blob 9649da544c6a1536a9ba10df79e28ba286d80f86",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarRepositoryTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerActiveProfileReadyTest.kt": "100644 blob a2cbe63b4c668fc254ea066e5cade7d4cd8db729",
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerRemovedProfileDataTest.kt": "100644 blob 945181f44f593b919b505508823f7c7e44ff6a32",
+        "app/src/test/java/com/nuvio/tv/core/sync/ContinueWatchingSnapshotEvictionTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/sync/androidtv/AndroidTvChannelSyncServiceProfileTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerCwSnapshotTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/local/ContinueWatchingEnrichmentCacheProfileTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerRepositoryProfileStateTest.kt": "100644 blob 599a0d3a88a705d64c1202ea9b43937828e9928d",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProfileIsolationTest.kt": "100644 blob 44974dd1c3d1634b7f946bba8ebc24659d819e1b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeLibraryPremieresStartupTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeProfileSwitchIsolationTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/profile/ProfileDeleteRemoteStepsTest.kt": "100644 blob 78b323ad722451241ce57ee325a773640e27b069"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "60b3bd00b4c45c8a1893b46ce7ce344302bfbe68": {
-      "outcome": "held",
-      "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Adapted profile isolation across server import, tracking clear, badge load/rollback, shuffle and navigation-session artwork. Profile deletion and launcher readiness already ported. ContinueWatchingRepository owns its own profile/source-keyed store, so kept it instead of the upstream enrichment file. Server projection, shuffle and source-isolation fixtures exercise these paths.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Profile deletion, launcher readiness, server collector recovery and retained hero URLs were adapted independently. The remaining server import needs a profile-targeted progress write, and old saveNextUpSnapshot(profileId) was replaced by scoped CW projections and leases. Port the profile-switch tests against the 2.0 repository after the current Home/CW work settles; cover delayed events, switch-away/back and ID reuse.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeEpisodeShuffle.kt": "100644 blob feb1650db507fc8b92efcdd1f897014dabe1de9b",
+        "app/src/test/java/com/nuvio/tv/data/mediaserver/ServerUserStateProjectionTest.kt": "100644 blob fdf6f670e758008e97b104cdad7cb08985723c1f"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "3ff52fe0bc9217128f20888bd334f180a60bafc3": {
-      "outcome": "held",
-      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Integrated the holder retry, self-load, serialized writes, disk-clear invalidation and dispatch tests. ReSeq also persists validated Next Up seed identities alongside expiry. 22 upstream liveness cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderLivenessTest.kt": "100644 blob ebcc884dc92ce6616973d89df9a6db471801b57f",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeStartupReviewFixesTest.kt": null
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "dc02cd3d9f805a84fc9f3567e2a2525649ef29c4": {
-      "outcome": "held",
-      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Integrated the holder retry, self-load, serialized writes, disk-clear invalidation and dispatch tests. ReSeq also persists validated Next Up seed identities alongside expiry. 22 upstream liveness cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerCwSnapshotTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderLivenessTest.kt": "100644 blob ebcc884dc92ce6616973d89df9a6db471801b57f",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderSelfLoadTest.kt": null
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "f02b45807afa197dda349915b19ef51c05980682": {
-      "outcome": "held",
-      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Integrated the holder retry, self-load, serialized writes, disk-clear invalidation and dispatch tests. ReSeq also persists validated Next Up seed identities alongside expiry. 22 upstream liveness cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderLivenessTest.kt": "100644 blob ebcc884dc92ce6616973d89df9a6db471801b57f",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "2f5100952517360a21c61c849468f99717ecdec8": {
-      "outcome": "held",
-      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Integrated the holder retry, self-load, serialized writes, disk-clear invalidation and dispatch tests. ReSeq also persists validated Next Up seed identities alongside expiry. 22 upstream liveness cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderLivenessTest.kt": "100644 blob ebcc884dc92ce6616973d89df9a6db471801b57f"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "2c28ba95568f331a6a508c6a0f5c09e91c866217": {
-      "outcome": "held",
-      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Integrated the holder retry, self-load, serialized writes, disk-clear invalidation and dispatch tests. ReSeq also persists validated Next Up seed identities alongside expiry. 22 upstream liveness cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderLivenessTest.kt": "100644 blob ebcc884dc92ce6616973d89df9a6db471801b57f"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "1ebf50ebb9702cd0ef47a5d94921f004ec8710f7": {
-      "outcome": "held",
-      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Integrated the holder retry, self-load, serialized writes, disk-clear invalidation and dispatch tests. ReSeq also persists validated Next Up seed identities alongside expiry. 22 upstream liveness cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderLivenessTest.kt": "100644 blob ebcc884dc92ce6616973d89df9a6db471801b57f"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "32e98ffa0424995556cde00148ea792e7f96eb86": {
-      "outcome": "held",
-      "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Integrated the holder retry, self-load, serialized writes, disk-clear invalidation and dispatch tests. ReSeq also persists validated Next Up seed identities alongside expiry. 22 upstream liveness cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The upstream WatchedSeriesStateHolder serializes active-profile loads and disk clears. ReSeq also persists validated_next_up_seeds and reset-version metadata. Retain those on switch/retry and test that a stale load cannot put seeds or badges into another profile, including a rapid switch away and back.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderLivenessTest.kt": "100644 blob ebcc884dc92ce6616973d89df9a6db471801b57f",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob d1e78735e3bba16223f17d7e6e90221ad32484d6",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesTestFixtures.kt": "100644 blob a733fe70d641f51225acced40cfbfd5041ff2740"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "583501a720caf393360455c6968eff74547f78ce": {
-      "outcome": "held",
-      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Clear stored ids for the disconnecting profile before and after the provider clears; refresh only the current profile. Three isolation cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerBadgeIsolationTest.kt": "100644 blob c879722001ad80a2b64c55c4c2fb5df92d7f3263",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerCwSnapshotTest.kt": null
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "7a703d401fd04b5e8153cc35d492ecc8e85bf2b8": {
-      "outcome": "held",
-      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Clear stored ids for the disconnecting profile before and after the provider clears; refresh only the current profile. Three isolation cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerBadgeIsolationTest.kt": "100644 blob c879722001ad80a2b64c55c4c2fb5df92d7f3263",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerCwSnapshotTest.kt": null
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "415711685d5a6c9d8aed569118f2a78502a90f3c": {
-      "outcome": "held",
-      "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Clear stored ids for the disconnecting profile before and after the provider clears; refresh only the current profile. Three isolation cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "Upstream clears a specific profile\u2019s badge IDs before/after a provider clear and debounces disconnect per profile. ReSeq TrackingSourceController manages a CW projection lease instead of old saveInProgressSnapshot/saveNextUpSnapshot. Port the two-store clear and disconnect test to the current lease so a provider switch cannot erase the new account\u2019s history.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/tracking/TrackingSourceController.kt": "100644 blob 7d2d973b219d1803343701c433a99307b0ad9155",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerBadgeIsolationTest.kt": "100644 blob c879722001ad80a2b64c55c4c2fb5df92d7f3263",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerCwSnapshotTest.kt": null
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "e760fb4b33aa821c7daeafbee78b99de00d4cc45": {
       "outcome": "held",
@@ -28052,88 +28868,496 @@
       "base": "06cb167282a6de0cc38d6b684875afa25240351a"
     },
     "c2d3d83386f3f138c03cdea1bedc500946b9b140": {
-      "outcome": "held",
-      "reason": "PosterOptionsController currently rolls back a failed optimistic toggle with the original set. Upstream restores just the touched series under the holder lock. Apply the profile-scoped updateIds primitive with the seed-preserving holder so a failed TVDB mark cannot overwrite another concurrent series toggle.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Poster options revert only the changed series for the originating profile. Independent badge writes survive failures. Two new rollback cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "PosterOptionsController currently rolls back a failed optimistic toggle with the original set. Upstream restores just the touched series under the holder lock. Apply the profile-scoped updateIds primitive with the seed-preserving holder so a failed TVDB mark cannot overwrite another concurrent series toggle.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsController.kt": "100644 blob 5f449804bafddb18a1c7f1622b654f3369a5ee04",
+        "app/src/test/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsControllerSeriesRollbackTest.kt": "100644 blob 58988ebd3e99413c7daaeb964dce7bcd169394ba"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "d55ba679e6bc36161347dd8f88dcc609de0d3b86": {
-      "outcome": "held",
-      "reason": "PosterOptionsController currently rolls back a failed optimistic toggle with the original set. Upstream restores just the touched series under the holder lock. Apply the profile-scoped updateIds primitive with the seed-preserving holder so a failed TVDB mark cannot overwrite another concurrent series toggle.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Poster options revert only the changed series for the originating profile. Independent badge writes survive failures. Two new rollback cases passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "PosterOptionsController currently rolls back a failed optimistic toggle with the original set. Upstream restores just the touched series under the holder lock. Apply the profile-scoped updateIds primitive with the seed-preserving holder so a failed TVDB mark cannot overwrite another concurrent series toggle.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsController.kt": "100644 blob 5f449804bafddb18a1c7f1622b654f3369a5ee04",
+        "app/src/test/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsControllerSeriesRollbackTest.kt": "100644 blob 58988ebd3e99413c7daaeb964dce7bcd169394ba"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "8ab5b7e0441211e91b5bfe0f23e7c300e4251ba1": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSync.kt": "100644 blob 93c073bdecb03a444a9b3bcfe0e4db3abe337e66",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "d34a14cf76a682de4784e827ffb4cbe553ea3550": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/DetailEpisodeSources.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSync.kt": "100644 blob 93c073bdecb03a444a9b3bcfe0e4db3abe337e66",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/DetailEpisodeSourcesTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "4633df812d649212b52a44c322398cdd6ccb1e55": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSync.kt": "100644 blob 93c073bdecb03a444a9b3bcfe0e4db3abe337e66",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "1201fc62337ccac29bbf79a5c0e9252ab5fabed7": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSync.kt": "100644 blob 93c073bdecb03a444a9b3bcfe0e4db3abe337e66",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "19a80aca77ba203858228f49b25885f06eacb444": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModelProfileTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "eaf7524432adeaf53e6d6198f96ef3d9af252bad": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "Details precomputation waits for the originating profile\u2019s resolved provider and reads that profile\u2019s local watched/progress. A profile/content recheck before publishing protects TVDB-aware Next Up.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/TraktSettingsDataStore.kt": "100644 blob 74296efb131747a73d5cf29f90798f897d5fcec9",
+        "app/src/main/java/com/nuvio/tv/data/repository/WatchProgressRepositoryImpl.kt": "100644 blob 45674c584bb499353410a7e61bbe45f595e37015",
+        "app/src/main/java/com/nuvio/tv/domain/repository/WatchProgressRepository.kt": "100644 blob 1053a56f08d88bed31cd96186ba8a90041f7f3c7",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSync.kt": "100644 blob 93c073bdecb03a444a9b3bcfe0e4db3abe337e66",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProfileIsolationTest.kt": "100644 blob 44974dd1c3d1634b7f946bba8ebc24659d819e1b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModelProfileTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncCompletenessTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "01d20b86474e51aab9048c5416b223be20c611d6": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSync.kt": "100644 blob 93c073bdecb03a444a9b3bcfe0e4db3abe337e66",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncCompletenessTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "eda73ea09152a9318894846550b5e85a8d16c8f4": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModelProfileTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "ea50205526168aea2522ecf15de7eadba5b4637b": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/test/java/com/nuvio/tv/core/tracking/TrackingSourceControllerCwSnapshotTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderLivenessTest.kt": "100644 blob ebcc884dc92ce6616973d89df9a6db471801b57f",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderSelfLoadTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesTestFixtures.kt": "100644 blob a733fe70d641f51225acced40cfbfd5041ff2740",
+        "app/src/test/java/com/nuvio/tv/data/repository/WatchProgressRepositoryProfileIsolationTest.kt": "100644 blob 44974dd1c3d1634b7f946bba8ebc24659d819e1b",
+        "app/src/test/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsControllerSeriesRollbackTest.kt": "100644 blob 58988ebd3e99413c7daaeb964dce7bcd169394ba",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/DetailEpisodeSourcesTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModelProfileTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncCompletenessTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "b707156ca4b795d22ae8c9d45996a9456d1eb5e6": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSync.kt": "100644 blob 93c073bdecb03a444a9b3bcfe0e4db3abe337e66",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "26e2b9e94124212380acaa468088735f413adff5": {
-      "outcome": "held",
-      "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      "outcome": "integrated",
+      "reason": "One Details badge job per profile and title, waits for corresponding provider/episodes, handles late data and stale expirations. Retains TVDB-aware watched and rewatch state. Nine job tests passed.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "previous_review": {
+        "outcome": "held",
+        "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+      },
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 51048bf0fbf9630dbe235469fb987d95ad362e47",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob a6be764824d0dd046c4081ae1099535221e84491",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSync.kt": "100644 blob 93c073bdecb03a444a9b3bcfe0e4db3abe337e66",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob 8eb43194b608ab781265514d5b56989b6e8d38ab"
+      },
+      "reviewed_head": "c47b9abf6c5e16503ccbf59c273289b7eb8a9b53"
     },
     "e4e217839e5e208d989760db4714f687728b6f69": {
       "outcome": "held",
       "reason": "The final Details badge job waits for the resolved provider and correctly handles delayed or partial results. Its authoritative episode set in upstream is season/episode based. Port to selected TVDB/rewatch identity and ReSeq revalidation deadlines, then run profile-switch, late provider and split-episode fixtures. Simkl readiness itself has a separate implemented record.",
       "run": "20261214T071452Z-9130b6",
       "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+    },
+    "1c710d37e1456d0fa7cc2fa059b6a5f4979ad4ae": {
+      "outcome": "declined",
+      "reason": "These switch the Lottie launch animation between SurfaceView and in-window drawing. ReSeq launches with static profile and brand artwork; adding the animation to use this workaround would change startup and allocate an unnecessary surface.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob f4bdccb83557dda3799a96f920806e8d4be3b13f",
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimation.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "c96b3cbe8c3c80b51d9e394a533ef01ddce42dbb": {
+      "outcome": "declined",
+      "reason": "These switch the Lottie launch animation between SurfaceView and in-window drawing. ReSeq launches with static profile and brand artwork; adding the animation to use this workaround would change startup and allocate an unnecessary surface.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob f4bdccb83557dda3799a96f920806e8d4be3b13f",
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimation.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimationGpu.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "32defcb0c87f9e036aafccd75559af651e56b17e": {
+      "outcome": "declined",
+      "reason": "These switch the Lottie launch animation between SurfaceView and in-window drawing. ReSeq launches with static profile and brand artwork; adding the animation to use this workaround would change startup and allocate an unnecessary surface.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob f4bdccb83557dda3799a96f920806e8d4be3b13f",
+        "app/src/main/java/com/nuvio/tv/ui/components/LaunchAnimationGpu.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "3699d78faad95875a41e363bd45291a1163bbfb7": {
+      "outcome": "declined",
+      "reason": "These switch the Lottie launch animation between SurfaceView and in-window drawing. ReSeq launches with static profile and brand artwork; adding the animation to use this workaround would change startup and allocate an unnecessary surface.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/NuvioApplication.kt": "100644 blob f4bdccb83557dda3799a96f920806e8d4be3b13f"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "748c5aca464c63673b33532e4de4d3a6636700f3": {
+      "outcome": "declined",
+      "reason": "ReSeq Calendar explicitly includes all Library series plus series watched in the preceding 60 days, with a separate Calendar-only hide. Excluding Library shows by tracker status would remove followed shows contrary to that rule.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/calendar/CalendarTargets.kt": null,
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSeries.kt": "100644 blob efc326c9286341505ab0aa0c1f2aca923e74983f",
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarPremieresTest.kt": null,
+        "app/src/test/java/com/nuvio/tv/core/calendar/CalendarTargetsTest.kt": null
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "adb778d440f778dfc7000215229441fbd7aa5bf4": {
+      "outcome": "declined",
+      "reason": "ReSeq Calendar explicitly includes all Library series plus series watched in the preceding 60 days, with a separate Calendar-only hide. Excluding Library shows by tracker status would remove followed shows contrary to that rule.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/livetv/calendar/CalendarSeries.kt": "100644 blob efc326c9286341505ab0aa0c1f2aca923e74983f"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "e52632387e4f3895beaa46cecb34d7741fa301d8": {
+      "outcome": "declined",
+      "reason": "Upstream version number is independent of the published ReSeq TV/mobile update channels. Changing it would alter ReSeq upgrade ordering.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/build.gradle.kts": "100644 blob 983e485143b341341f8c28911eade1c7951fae95"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "c09eb30864aecb218d44e1f0f7e2232f2cc6fe67": {
+      "outcome": "integrated",
+      "reason": "Imported matching Greek, Hungarian, French and Vietnamese resource values from the upstream locale deltas and Library status series. Ported only existing default keys with matching format parameters; preserved fork-only resources and existing distinct translations.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a",
+        "app/src/main/res/values-el/strings.xml": "100644 blob 57cd3178025ed5f0931a4911f5a7214748b82d80",
+        "app/src/main/res/values-el/strings_ratings.xml": "100644 blob 086f11a519c3c2b63f0e4555d8812e1cfb4c7973",
+        "app/src/main/res/values-el/usenet_sources.xml": "100644 blob 1c9e143c7007aa00b03fe02d449f284cec9ddaea"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "c23b2279b0b92bfbc4feebb91ec90b876f0caf00": {
+      "outcome": "integrated",
+      "reason": "Imported matching Greek, Hungarian, French and Vietnamese resource values from the upstream locale deltas and Library status series. Ported only existing default keys with matching format parameters; preserved fork-only resources and existing distinct translations.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "c78f2680812137c132c40b4a9e535c3110dc9b77": {
+      "outcome": "integrated",
+      "reason": "Imported matching Greek, Hungarian, French and Vietnamese resource values from the upstream locale deltas and Library status series. Ported only existing default keys with matching format parameters; preserved fork-only resources and existing distinct translations.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a",
+        "app/src/main/res/values-hu/strings.xml": "100644 blob a67c135abbc2f3c35e24f74e33ba92d6d4854e9f",
+        "app/src/main/res/values-hu/usenet_sources.xml": "100644 blob 934c25885becf1367f81d02d346d25d7ad7d8dbc"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "858575ea927d9a5c23744a27125d65f4c336679f": {
+      "outcome": "integrated",
+      "reason": "Imported matching Greek, Hungarian, French and Vietnamese resource values from the upstream locale deltas and Library status series. Ported only existing default keys with matching format parameters; preserved fork-only resources and existing distinct translations.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "ee3a394b7d2766bd41668b0d740d87a8172e2cac": {
+      "outcome": "integrated",
+      "reason": "Imported matching Greek, Hungarian, French and Vietnamese resource values from the upstream locale deltas and Library status series. Ported only existing default keys with matching format parameters; preserved fork-only resources and existing distinct translations.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a",
+        "app/src/main/res/values-fr/strings.xml": "100644 blob 768014c591f69d7964e0cf52d82d9347b07b1600"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "88c00d26621c9f9fed77ce9147065bb94afea257": {
+      "outcome": "integrated",
+      "reason": "Imported matching Greek, Hungarian, French and Vietnamese resource values from the upstream locale deltas and Library status series. Ported only existing default keys with matching format parameters; preserved fork-only resources and existing distinct translations.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/LibraryListTabLocalization.kt": "100644 blob 05defef91807c6a66f7a41fa52b55cda98a62b3a"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "54f96260ef3d63b1fcfc65eeb4fe704d8fb00531": {
+      "outcome": "integrated",
+      "reason": "Native Usenet diagnostics now show engine RSS and target plus provider byte activity in ReSeq\u2019s existing overlay. Locate only this app\u2019s child and keep first BODY latency, per-provider counters and stall monitor. Process visibility and access failures omit the optional RSS row.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetSidecar.kt": "100644 blob c97081a0a67e4e578af143c1d3e28f4f9d577e62",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerDebugStatsOverlay.kt": "100644 blob f689d2127d2a4ddcb05ed03fe1e6f689d909ee62",
+        "app/src/test/java/com/nuvio/tv/core/usenet/UsenetEngineMemoryTest.kt": "100644 blob 50e33a45a6d0bf26d58cd1be42db99d3ff87f1ba"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "48b83996d57d8fa44c27dfd936f8ed2b1c3317c5": {
+      "outcome": "integrated",
+      "reason": "Native Usenet diagnostics now show engine RSS and target plus provider byte activity in ReSeq\u2019s existing overlay. Locate only this app\u2019s child and keep first BODY latency, per-provider counters and stall monitor. Process visibility and access failures omit the optional RSS row.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/usenet/UsenetSidecar.kt": "100644 blob c97081a0a67e4e578af143c1d3e28f4f9d577e62",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerDebugStatsOverlay.kt": "100644 blob f689d2127d2a4ddcb05ed03fe1e6f689d909ee62",
+        "app/src/test/java/com/nuvio/tv/core/usenet/UsenetEngineMemoryTest.kt": "100644 blob 50e33a45a6d0bf26d58cd1be42db99d3ff87f1ba"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "f343c42b387292aee8248ea78021ad5a6cc10cd2": {
+      "outcome": "integrated",
+      "reason": "Ported MDBList per-profile completion setting and min_progress, provider-confirmed paused progress and authoritative server receipts. Retained ReSeq dated pause removal, TVDB coordinates, started threshold, scope recheck and playback deduplication.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/di/MdbListModule.kt": "100644 blob 9479b9bbb179a9c8be80c85e499b03cda1892a41",
+        "app/src/main/java/com/nuvio/tv/data/local/TraktSettingsDataStore.kt": "100644 blob 74296efb131747a73d5cf29f90798f897d5fcec9",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListProgressProjection.kt": "100644 blob abf3568c5b21e2b5da2d847e53801872847a56c4",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListScrobbleReceipt.kt": "100644 blob 97aa00ce6316099fdf29714ad2b228a58b830829",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListScrobbleService.kt": "100644 blob 96cdd169fe84c1283d183e812f1fcd137386dc14",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListSyncRepository.kt": "100644 blob 454560e3ce81762673414057858ab19f662e65cd",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListTrackingProgressProvider.kt": "100644 blob b762c3ca4dd05927a034b6847548d9ea70813e92",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListTrackingProvider.kt": "100644 blob 16e4d35c68c5fd1c6ed2d95f07b37337f3ebf388",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob 17a1c0f9a781563fcdec5899358c9d9f547fc1ac",
+        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsViewModel.kt": "100644 blob cd8b801523c330702165d26bc6ef6ec9bb3669dc",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListProgressProjectionTest.kt": "100644 blob aeaf42c692a8f1199ff1f72d28b60c42e8ef9b76",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListScrobbleServiceTest.kt": "100644 blob 57cbfab6e84186b338836cfa2b257cfcd3099ff0",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListTrackingProgressProviderTest.kt": "100644 blob 426b7cf6dad6a70f8e600b30ca2e7f0348cac72c",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListTrackingScrobblerTest.kt": "100644 blob 7344cb70c5cd0956ce3b7e443b1313a46e19e883",
+        "app/src/test/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsViewModelTest.kt": "100644 blob 2dc32419a327cb2492f8879acc1cb4b8d061aae0"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "da8dc1bc6046b880378ef4f0ef5a96dc176bc804": {
+      "outcome": "integrated",
+      "reason": "Ported MDBList per-profile completion setting and min_progress, provider-confirmed paused progress and authoritative server receipts. Retained ReSeq dated pause removal, TVDB coordinates, started threshold, scope recheck and playback deduplication.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/di/MdbListModule.kt": "100644 blob 9479b9bbb179a9c8be80c85e499b03cda1892a41",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListProgressProjection.kt": "100644 blob abf3568c5b21e2b5da2d847e53801872847a56c4",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListSyncRepository.kt": "100644 blob 454560e3ce81762673414057858ab19f662e65cd",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListTrackingProvider.kt": "100644 blob 16e4d35c68c5fd1c6ed2d95f07b37337f3ebf388",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListProgressProjectionTest.kt": "100644 blob aeaf42c692a8f1199ff1f72d28b60c42e8ef9b76",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListScrobbleServiceTest.kt": "100644 blob 57cbfab6e84186b338836cfa2b257cfcd3099ff0"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "28513839e8c2894c500cc417fe71ed1aec675208": {
+      "outcome": "integrated",
+      "reason": "Ported MDBList per-profile completion setting and min_progress, provider-confirmed paused progress and authoritative server receipts. Retained ReSeq dated pause removal, TVDB coordinates, started threshold, scope recheck and playback deduplication.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListScrobbleReceipt.kt": "100644 blob 97aa00ce6316099fdf29714ad2b228a58b830829",
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListTrackingProvider.kt": "100644 blob 16e4d35c68c5fd1c6ed2d95f07b37337f3ebf388",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListProgressProjectionTest.kt": "100644 blob aeaf42c692a8f1199ff1f72d28b60c42e8ef9b76",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListScrobbleServiceTest.kt": "100644 blob 57cbfab6e84186b338836cfa2b257cfcd3099ff0",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListTrackingScrobblerTest.kt": "100644 blob 7344cb70c5cd0956ce3b7e443b1313a46e19e883"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "9cec047b411cf8bbbfad2302454878fcbdad6860": {
+      "outcome": "integrated",
+      "reason": "Ported MDBList per-profile completion setting and min_progress, provider-confirmed paused progress and authoritative server receipts. Retained ReSeq dated pause removal, TVDB coordinates, started threshold, scope recheck and playback deduplication.",
+      "run": "20261217T025418Z-3d26e6",
+      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListTrackingProvider.kt": "100644 blob 16e4d35c68c5fd1c6ed2d95f07b37337f3ebf388",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListProgressProjectionTest.kt": "100644 blob aeaf42c692a8f1199ff1f72d28b60c42e8ef9b76",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListScrobbleServiceTest.kt": "100644 blob 57cbfab6e84186b338836cfa2b257cfcd3099ff0"
+      },
+      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     }
   }
 }

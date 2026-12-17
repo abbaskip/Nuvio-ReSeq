@@ -598,6 +598,7 @@ internal fun LiveDialog(
     }
 }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 internal fun LivePlayerSurface(
     player: Player?,

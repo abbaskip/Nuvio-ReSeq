@@ -18,6 +18,7 @@ internal val LocalLiveVideoTargets = staticCompositionLocalOf<LiveVideoTargets?>
 internal class LiveVideoTargets {
     private val targets = mutableListOf<Target>()
 
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     inner class Target(val view: PlayerView, val player: Player, val attached: () -> Unit) :
         SurfaceHolder.Callback, View.OnLayoutChangeListener {
         private val holder = (view.videoSurfaceView as? SurfaceView)?.holder

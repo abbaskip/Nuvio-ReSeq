@@ -1,6 +1,16 @@
 name: ReSeq Mobile signed release
 
 on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Mobile release run whose only failed job was touch-test
+        required: true
+        type: string
+      release_sha:
+        description: Exact release commit whose signed APKs will be tested
+        required: true
+        type: string
   push:
     branches: ['release/mobile-v*-alpha.*', 'release/mobile-v*-beta.*', 'release/mobile-v[0-9]+.[0-9]+.[0-9]+']
 
@@ -9,6 +19,7 @@ permissions:
 
 jobs:
   restore-tests:
+    if: github.event_name == 'push'
     name: Prepare mobile acceptance fixtures
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -98,6 +109,7 @@ jobs:
           ./gradlew :app:testMobileDebugUnitTest --tests 'com.nuvio.tv.mobile.*' --tests 'com.nuvio.tv.livetv.sync.*' --tests '*ContinueWatchingRepositoryTest' --tests '*TraktProgressServiceRefreshTest' --tests '*LiveTvGroupPreferencesTest' --tests '*TieredStreamAutoPlayTest' --init-script scripts/ci.gradle -PuseLocalFfmpegDecoder=false -Pkotlin.compiler.execution.strategy=in-process --max-workers=2 --console=plain
 
   signed-inputs:
+    if: github.event_name == 'push'
     uses: ./.github/workflows/signed-input-handoff.yml
     permissions:
       contents: write
@@ -195,8 +207,52 @@ jobs:
         if: always()
         run: rm -f local.properties
 
+  previous-run:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      trailers: ${{ steps.scope.outputs.trailers }}
+      providers: ${{ steps.scope.outputs.providers }}
+      smoke: ${{ steps.scope.outputs.smoke }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Verify original release, immutable artifacts and successful prerequisite jobs
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          api="repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN"
+          run=$(gh api "$api")
+          jq -e --arg sha "$RELEASE_SHA" '.head_sha == $sha and .status == "completed" and .conclusion == "failure" and .event == "push" and .path == ".github/workflows/mobile-alpha.yml" and (.head_branch | startswith("release/mobile-v"))' <<< "$run"
+          branch=$(jq -r .head_branch <<< "$run")
+          test "$(git rev-parse "origin/$branch")" = "$RELEASE_SHA"
+          jobs=$(gh api "$api/jobs?per_page=100")
+          jq -e '[.jobs[] | select(.conclusion != "success") | [.name,.conclusion]] == [["touch-test","failure"]] and ([.jobs[].name] | index("build") != null and index("signed-inputs / handoff") != null and (index("Mobile release checks") != null or index("Mobile regression results") != null))' <<< "$jobs"
+          previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and (.tag_name | startswith("mobile-v"))) | .tag_name' | sed -n '1p')
+          test -n "$previous"
+          git merge-base --is-ancestor "$previous" "$RELEASE_SHA"
+          git diff --name-only "$previous" "$RELEASE_SHA" > "$RUNNER_TEMP/mobile-changes"
+          git show "${RELEASE_SHA}:scripts/mobile_release_scope.py" > "$RUNNER_TEMP/original-scope.py"
+          python3 "$RUNNER_TEMP/original-scope.py" "$RUNNER_TEMP/mobile-changes" >> "$GITHUB_OUTPUT"
+          echo "Testing release $RELEASE_SHA from $SOURCE_RUN with harness $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
   touch-test:
-    needs: [build, restore-tests]
+    needs: [build, restore-tests, previous-run]
+    if: >-
+      always() && !cancelled() &&
+      ((needs.build.result == 'success' && needs.restore-tests.result == 'success') ||
+      needs.previous-run.result == 'success')
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -205,11 +261,15 @@ jobs:
         with:
           name: mobile-release-apks
           path: build/mobile-downloads
+          run-id: ${{ inputs.source_run || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v6
-        if: needs.restore-tests.outputs.trailers == 'true'
+        if: (needs.restore-tests.outputs.trailers || needs.previous-run.outputs.trailers) == 'true'
         with:
           name: mobile-trailer-fixture
           path: build/trailer-fixture
+          run-id: ${{ inputs.source_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Verify downloaded bytes and enable emulator acceleration
         run: |
           (cd build/mobile-downloads && sha256sum -c SHA256SUMS.txt)
@@ -218,9 +278,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         env:
-          TEST_TRAILERS: ${{ needs.restore-tests.outputs.trailers }}
-          TEST_PROVIDERS: ${{ needs.restore-tests.outputs.providers }}
-          SMOKE_SCOPE: ${{ needs.restore-tests.outputs.smoke }}
+          TEST_TRAILERS: ${{ needs.restore-tests.outputs.trailers || needs.previous-run.outputs.trailers }}
+          TEST_PROVIDERS: ${{ needs.restore-tests.outputs.providers || needs.previous-run.outputs.providers }}
+          SMOKE_SCOPE: ${{ needs.restore-tests.outputs.smoke || needs.previous-run.outputs.smoke }}
         with:
           api-level: 34
           target: default

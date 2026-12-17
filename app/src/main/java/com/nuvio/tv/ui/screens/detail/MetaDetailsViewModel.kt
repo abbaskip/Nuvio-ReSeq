@@ -1153,12 +1153,14 @@ class MetaDetailsViewModel @Inject constructor(
     }
 
     private suspend fun applyMetaWithEnrichment(meta: Meta) {
+        val profileId = profileManager.resolvedActiveProfileId.first()
         if (!isServerItem) loadMoreLikeThisAsync(meta)
         val enriched = if (isServerItem) meta else enrichMeta(meta)
 
+        if (profileManager.activeProfileId.value != profileId) return
         syncEffectiveContentId(enriched)
         val cachedNextToWatch = metaDetailsSessionState.getNextToWatch(
-            profileId = profileManager.activeProfileId.value,
+            profileId = profileId,
             progressSource = traktSettingsDataStore.watchProgressSource.value.name,
             contentId = _effectiveContentId.value,
             contentType = enriched.apiType
@@ -1183,22 +1185,25 @@ class MetaDetailsViewModel @Inject constructor(
         }
 
         // Wait for remote progress provider (Simkl/Trakt) to finish initial load.
-        watchProgressRepository.observeRemoteProgressLoaded().first { it }
+        val (activeProfile, _) = combine(
+            profileManager.resolvedActiveProfileId,
+            watchProgressRepository.observeRemoteProgressLoaded(profileId),
+            ::Pair
+        ).first { (active, ready) -> active != profileId || ready }
+        if (activeProfile != profileId) return
 
         // After remote is loaded, getAllEpisodeProgress may start with an onStart{emptyMap()}
         // then emit real data. Take the first non-empty emission, or fallback to empty after timeout.
-        val progressDeferred = viewModelScope.async {
-            val flow = watchProgressRepository.getAllEpisodeProgress(contentId)
-            // Try to get a non-empty result within 150ms; fall back to whatever is available.
-            withTimeoutOrNull(150L) {
-                flow.first { it.isNotEmpty() }
-            } ?: flow.first()
+        val (progress, localWatched) = coroutineScope {
+            val episodes = async {
+                val flow = watchProgressRepository.getAllEpisodeProgress(contentId, profileId)
+                withTimeoutOrNull(150L) { flow.first { it.isNotEmpty() } } ?: flow.first()
+            }
+            val watched = watchedItemsPreferences.getWatchedEpisodesForContent(contentId, profileId).first()
+            episodes.await() to watched
         }
-        val watchedDeferred = viewModelScope.async {
-            watchedItemsPreferences.getWatchedEpisodesForContent(contentId).first()
-        }
-        val progressMap = reconcileTvdbProgress(enriched, progressDeferred.await())
-        val localWatched = watchedDeferred.await()
+        val progressMap = reconcileTvdbProgress(enriched, progress)
+        if (profileManager.activeProfileId.value != profileId || _effectiveContentId.value != contentId) return
         val watchedEpisodes = if (enriched.episodeOrder?.effectiveType != null)
             progressMap.filterValues { it.isCompleted() }.keys else localWatched
         val precomputedNextToWatch = computeNextToWatch(enriched, progressMap, watchedEpisodes)

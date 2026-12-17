@@ -251,4 +251,5 @@
     <string name="usenet_seconds">%1$d mp</string>
     <string name="usenet_user_agent_global">Globális beállítás (%1$s)</string>
     <string name="usenet_user_agent_use_global">Globális beállítás használata</string>
+    <string name="usenet_stream_formatter_description">Az egyes találatok a szokásos részletek helyett a Csatlakoztatott szolgáltatások → Formázás sablonjaival jelennek meg, ahogy a Debrid-forrásoknál.</string>
 </resources>

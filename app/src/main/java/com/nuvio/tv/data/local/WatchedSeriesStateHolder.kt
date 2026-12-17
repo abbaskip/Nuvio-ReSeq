@@ -87,7 +87,7 @@ class WatchedSeriesStateHolder internal constructor(
     )
 
     /**
-     * The in-memory badge ids and revalidation deadlines (contentId → epochMs when a re-check is
+     * The in-memory badge ids and revalidation deadlines (contentId â†’ epochMs when a re-check is
      * needed), with the profile they belong to, replaced as one value. [profileId] is null when
      * nothing is held; [loaded] is true once [profileId]'s persisted state has been merged in.
      */
@@ -225,9 +225,12 @@ class WatchedSeriesStateHolder internal constructor(
     /** Drops what memory holds for a profile other than [profileId]. */
     @Synchronized
     private fun releaseMemoryOfOtherProfile(profileId: Int) {
+        if (!isActive(profileId)) return
         val owner = memory.value.profileId
         if (owner != null && owner != profileId) {
-            stateGeneration += 1L
+            // A delayed switch notification can overlap an explicit read for the new owner.
+            // Dropping the old owner's memory does not invalidate that new owner's disk read.
+            if (loadingProfileId != profileId) stateGeneration += 1L
             memory.value = Memory()
         }
     }
@@ -501,7 +504,7 @@ class WatchedSeriesStateHolder internal constructor(
     }
 
     /**
-     * Clear in-memory state only — does NOT touch DataStore on disk. Drops only memory that belongs to a
+     * Clear in-memory state only â€” does NOT touch DataStore on disk. Drops only memory that belongs to a
      * profile other than the active one: a no-op while memory is empty or the active profile's, so it never
      * discards the holder's own load of the active profile (e.g. when a Home that outlived a switch calls it).
      */

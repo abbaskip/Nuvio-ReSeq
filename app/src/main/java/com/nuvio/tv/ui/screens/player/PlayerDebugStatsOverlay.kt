@@ -119,6 +119,8 @@ internal fun PlayerDebugStatsOverlay(
             }
         }
 
+        var previousStatsUrl: String? = null
+        var previousBytes = emptyMap<Int, Long?>()
         while (true) {
             // Player fields must be read on this thread; everything else blocks, so it goes to IO.
             val player = viewModel.exoPlayer
@@ -149,6 +151,9 @@ internal fun PlayerDebugStatsOverlay(
                     add(counter("NNTP decoded", android.text.format.Formatter.formatShortFileSize(context, transfer.decodedBytes)))
                     transfer.firstReadMs?.let { add(counter("First range wait", "$it ms")) }
                     if (transfer.filledArticles > 0) add(counter("NNTP filled", transfer.filledArticles.toString()))
+                    transfer.engineMemory?.let { memory ->
+                        add(counter("NNTP engine", "${memory.rssMiB} MiB RSS · ${memory.targetMiB} MiB target (${memory.profile})"))
+                    }
                     for (provider in transfer.providers) {
                         val reply = provider.firstReplyMs?.let { " · first BODY reply $it ms" }.orEmpty()
                         val bytes = provider.bytes?.let { " · " + android.text.format.Formatter.formatShortFileSize(context, it) }.orEmpty()
@@ -157,11 +162,16 @@ internal fun PlayerDebugStatsOverlay(
                         val completion = if (attempted > 0)
                             String.format(Locale.US, " · %.1f%%", 100.0 * provider.hits / attempted) else ""
                         val name = provider.displayName?.let { "$it · " }.orEmpty()
-                        add(counter("NNTP #${provider.number}", "$name${provider.hits} read · ${provider.missing} missing · ${provider.failures} errors$completion$bytes$reply$average"))
+                        val previous = previousBytes[provider.number]
+                        val active = streamUrl == previousStatsUrl && previous != null && (provider.bytes ?: 0L) > previous
+                        val indicator = if (active) " ●" else ""
+                        add(counter("NNTP #${provider.number}$indicator", "$name${provider.hits} read · ${provider.missing} missing · ${provider.failures} errors$completion$bytes$reply$average"))
                     }
                 }
                 addAll(withContext(Dispatchers.IO) { sampler.sample(snapshot) })
             }
+            previousStatsUrl = streamUrl
+            previousBytes = transferStats?.providers?.associate { it.number to it.bytes }.orEmpty()
             delay(1000L)
         }
     }

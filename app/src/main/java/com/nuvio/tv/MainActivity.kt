@@ -2190,6 +2190,11 @@ private fun ModernSidebarScaffold(
     val animationEasing = if (sidebarVisible) FastOutSlowInEasing else FastOutLinearInEasing
 
     val sidebarSlideX = NuvioTheme.spacing.none
+    val sidebarPresence by animateFloatAsState(
+        targetValue = if (showSidebar) 1f else 0f,
+        animationSpec = tween(if (showSidebar) NuvioMotion.tokens.durations.medium else 520, easing = FastOutSlowInEasing),
+        label = "sidebarPresence"
+    )
     val sidebarSurfaceAlpha by animateFloatAsState(
         targetValue = if (isSidebarExpanded) 1f else 0f,
         animationSpec = tween(durationMillis = if (isSidebarExpanded) 280 else 200, easing = animationEasing),
@@ -2360,11 +2365,12 @@ private fun ModernSidebarScaffold(
             }
         }
 
-        if (showSidebar && (sidebarVisible || sidebarShowExpandedPanel)) {
+        val interactiveSidebar = showSidebar && (sidebarVisible || sidebarShowExpandedPanel)
+        if (interactiveSidebar || (!showSidebar && sidebarPresence > 0.01f)) {
             val panelShape = RoundedCornerShape(sidebarTokens.panelRadius)
             val showExpandedPanel = isSidebarExpanded || sidebarShowExpandedPanel
 
-            Box(
+            if (interactiveSidebar) Box(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .width(openSidebarWidth)
@@ -2485,12 +2491,14 @@ private fun ModernSidebarScaffold(
                         }
                         .graphicsLayer {
                             val progress = sidebarExpandProgress
-                            alpha = 1f - progress
+                            alpha = (1f - progress) * sidebarPresence
+                            translationX = -(1f - sidebarPresence) * 80.dp.toPx()
                             val s = 0.9f + (0.1f * (1f - progress))
                             scaleX = s
                             scaleY = s
                             transformOrigin = TransformOrigin(0f, 0f)
                         },
+                    interactive = interactiveSidebar,
                     onExpand = {
                         isSidebarExpanded = true
                         sidebarCollapsePending = false
@@ -2511,6 +2519,7 @@ private fun CollapsedSidebarPill(
     blurEnabled: Boolean,
     hazeState: HazeState? = null,
     modifier: Modifier = Modifier,
+    interactive: Boolean,
     onExpand: () -> Unit
 ) {
     val pillShape = RoundedCornerShape(NuvioRadii.tokens.full)
@@ -2530,7 +2539,7 @@ private fun CollapsedSidebarPill(
     Row(
         modifier = modifier
             .focusProperties { canFocus = false }
-            .clickable(onClick = onExpand)
+            .then(if (interactive) Modifier.clickable(onClick = onExpand) else Modifier.clearAndSetSemantics { })
             .semantics {
                 role = Role.Button
                 contentDescription = label

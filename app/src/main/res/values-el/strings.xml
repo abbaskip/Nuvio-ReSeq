@@ -710,7 +710,7 @@
   <string name="playback_exo_chapters_sub">Ανάγνωση των κεφαλαίων των αρχείων MKV για σήμανσή τους στη γραμμή προόδου και μετάβαση μεταξύ τους.</string>
   <string name="audio_trailer_section">Τρέιλερ</string>
   <string name="audio_autoplay_trailers">Αυτόματη αναπαραγωγή τρέιλερ</string>
-  <string name="audio_autoplay_trailers_sub">Αυτόματη αναπαραγωγή τρέιλερ στην οθόνη λεπτομερειών μετά από περίοδο αδράνειας</string>
+  <string name="audio_autoplay_trailers_sub">Αυτόματη αναπαραγωγή τρέιλερ στην οθόνη λεπτομερειών και στην οθόνη μετά την αναπαραγωγή</string>
   <string name="audio_trailer_delay">Καθυστέρηση τρέιλερ</string>
   <string name="audio_section">Ήχος</string>
   <string name="audio_lang_default">Προεπιλογή (αρχείο πολυμέσου)</string>
@@ -1270,7 +1270,7 @@
   <string name="tmdb_trailers_title">Τρέιλερ</string>
   <string name="tmdb_trailers_subtitle">Υποψήφια τρέιλερ από βίντεο TMDB για την ενότητα τρέιλερ λεπτομερειών</string>
   <string name="tmdb_more_like_this_title">Παρόμοια</string>
-  <string name="tmdb_more_like_this_subtitle">Backdrop προτάσεων TMDB στην οθόνη λεπτομερειών</string>
+  <string name="tmdb_more_like_this_subtitle">Backdrop προτάσεων TMDB στην οθόνη λεπτομερειών και στην οθόνη μετά την αναπαραγωγή</string>
   <string name="tmdb_collections_title">Συλλογές</string>
   <string name="tmdb_collections_subtitle">Συλλογές ταινιών TMDB με σειρά κυκλοφορίας</string>
   <string name="tmdb_language_dialog_title">Γλώσσα TMDB</string>
@@ -1327,9 +1327,9 @@
   <string name="trakt_comments_now_shown">Οι κριτικές Trakt εμφανίζονται πλέον στις σελίδες μεταδεδομένων</string>
   <string name="trakt_comments_now_hidden">Οι κριτικές Trakt είναι πλέον κρυφές στις σελίδες μεταδεδομένων</string>
   <string name="trakt_more_like_this_source_title">Πηγή Παρόμοια</string>
-  <string name="trakt_more_like_this_source_subtitle">Επιλέξτε από πού προέρχονται οι προτάσεις στις σελίδες λεπτομερειών</string>
+  <string name="trakt_more_like_this_source_subtitle">Επιλέξτε από πού προέρχονται οι προτάσεις στις σελίδες λεπτομερειών και μετά την αναπαραγωγή</string>
   <string name="trakt_more_like_this_source_dialog_title">Πηγή Παρόμοια</string>
-  <string name="trakt_more_like_this_source_dialog_subtitle">Επιλέξτε την πηγή προτάσεων στις σελίδες λεπτομερειών.</string>
+  <string name="trakt_more_like_this_source_dialog_subtitle">Επιλέξτε την πηγή προτάσεων στις σελίδες λεπτομερειών και μετά την αναπαραγωγή.</string>
   <string name="trakt_more_like_this_source_trakt">Trakt</string>
   <string name="trakt_more_like_this_source_tmdb">TMDB</string>
   <string name="trakt_more_like_this_source_simkl">Simkl</string>

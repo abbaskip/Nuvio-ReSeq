@@ -339,6 +339,7 @@ internal fun ModernHeroMediaLayer(
     val shouldPlay by remember { derivedStateOf { shouldPlayHeroTrailer() } }
     val trailerRendered by remember { derivedStateOf { heroTrailerFirstFrameRendered() } }
     val transitionProgressState = remember { Animatable(0f) }
+    val trailerVisible by remember { derivedStateOf { transitionProgressState.value > 0f } }
     var trailerBackdrop by remember { mutableStateOf<String?>(null) }
     var releasingTrailer by remember { mutableStateOf(false) }
     val backgroundTrailerController = LocalBackgroundTrailerController.current

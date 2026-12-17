@@ -141,7 +141,7 @@ internal fun MobileLibrary(open: (MetaPreview, String?, VideoAction) -> Unit, co
     Column(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SectionTitle("Library") }
-            if (state.listManagement != null && state.isTrackingAuthenticated) Action("Manage lists", onClick = vm::onOpenManageLists)
+            if (state.listManagement != null && state.isSourceAvailable) Action("Manage lists", onClick = vm::onOpenManageLists)
             Action("Filter and sort") { filters = true }
         }
         DownloadsLink(downloads)

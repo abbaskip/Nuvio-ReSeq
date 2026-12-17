@@ -193,10 +193,27 @@ private data class PeopleTabItem(
     val focusRequester: FocusRequester
 )
 
+data class NextUpEpisodeFocus(val videoId: String?, val season: Int, val episode: Int, val tvdbId: Long?) {
+    internal fun resolve(videos: List<Video>): Video? {
+        val episodes = videos.filter { it.season != null && it.episode != null }
+        fun matchesOrder(video: Video): Boolean {
+            val display = video.episodeIdentity?.displayed
+            return (display?.season ?: video.season) == season && (display?.episode ?: video.episode) == episode
+        }
+        // Split or combined episodes can share a provider ID. Prefer the exact displayed occurrence.
+        val candidates = tvdbId?.let { id -> episodes.filter { it.episodeIdentity?.tvdbEpisodeId == id } }.orEmpty()
+        return candidates.firstOrNull(::matchesOrder) ?: candidates.singleOrNull()
+            ?: episodes.firstOrNull { it.id == videoId && matchesOrder(it) }
+            ?: (if (tvdbId == null) episodes.singleOrNull { it.id == videoId } else null)
+            ?: episodes.firstOrNull { matchesOrder(it) && (tvdbId == null || it.episodeIdentity == null) }
+    }
+}
+
 private data class DetailReturnEpisodeFocusRequest(
     val season: Int?,
     val episode: Int?,
-    val allowSeasonAdvance: Boolean = true
+    val allowSeasonAdvance: Boolean = true,
+    val entry: NextUpEpisodeFocus? = null
 )
 
 private fun resolveDetailReturnEpisodeFocusTarget(
@@ -421,6 +438,7 @@ private fun applyDither(bmp: android.graphics.Bitmap) {
 fun MetaDetailsScreen(
     viewModel: MetaDetailsViewModel = hiltViewModel(),
     guideListing: com.nuvio.tv.livetv.ui.GuideLookup? = null,
+    nextUpFocus: NextUpEpisodeFocus? = null,
     returnFocusSeason: Int? = null,
     returnFocusEpisode: Int? = null,
     returnFocusAllowSeasonAdvance: Boolean = true,
@@ -971,7 +989,8 @@ fun MetaDetailsScreen(
                     detailReturnEpisodeFocusRequest = DetailReturnEpisodeFocusRequest(
                         season = returnFocusSeason ?: guideNext?.nextSeason?.takeUnless { guideFocused },
                         episode = returnFocusEpisode ?: guideNext?.nextEpisode?.takeUnless { guideFocused },
-                        allowSeasonAdvance = returnFocusAllowSeasonAdvance
+                        allowSeasonAdvance = returnFocusAllowSeasonAdvance,
+                        entry = nextUpFocus.takeIf { returnFocusSeason == null && airing == null }
                     ),
                     onDetailReturnEpisodeFocusConsumed = {
                         guideFocused = true
@@ -1945,6 +1964,7 @@ private fun MetaDetailsContent(
         detailReturnEpisodeFocusRequest?.season,
         detailReturnEpisodeFocusRequest?.episode,
         detailReturnEpisodeFocusRequest?.allowSeasonAdvance,
+        detailReturnEpisodeFocusRequest?.entry,
         returnEpisodeFocusDismissed,
         selectedSeason,
         nextToWatch?.nextSeason,
@@ -1957,10 +1977,10 @@ private fun MetaDetailsContent(
             return@LaunchedEffect
         }
         val request = detailReturnEpisodeFocusRequest
-        if (request?.season == null || request.episode == null) {
+        if (request == null || (request.entry == null && (request.season == null || request.episode == null))) {
             return@LaunchedEffect
         }
-        val targetEpisode = resolveDetailReturnEpisodeFocusTarget(
+        val targetEpisode = if (request.entry != null) request.entry.resolve(meta.videos) else resolveDetailReturnEpisodeFocusTarget(
             meta = meta,
             request = request
         )
@@ -2015,6 +2035,15 @@ private fun MetaDetailsContent(
             }
         }
 
+        if (request.entry != null) {
+            val season = targetEpisode.episodeIdentity?.displayed?.season ?: targetEpisode.season
+            if (season != null && season in seasons && season != selectedSeason) {
+                applyReturnFocusStep(ReturnFocusStep.SelectSeason(season))
+            } else if (episodesForSeason.any { it.id == targetEpisode.id }) {
+                applyReturnFocusStep(ReturnFocusStep.RestoreEpisode(targetEpisode.id, consumeRequest = true))
+            }
+            return@LaunchedEffect
+        }
         applyReturnFocusStep(
             resolveReturnFocusStep(
                 playedSeason = targetEpisode.season,

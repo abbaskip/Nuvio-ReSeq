@@ -582,6 +582,27 @@ class DetailSeasonSelectionTest {
         hasWaitedForSeasonAdvance = hasWaitedForSeasonAdvance
     )
 
+    @Test
+    fun `Next Up identifies the TVDB episode when a split feature shares its video ID`() {
+        fun split(number: Int, id: Long) = episode("combined", 1, 1).copy(
+            episodeIdentity = com.nuvio.tv.domain.model.EpisodeIdentity(
+                id, 10, "dvd", com.nuvio.tv.domain.model.EpisodeCoordinates(2, number), null
+            )
+        )
+        val first = split(3, 100)
+        val second = split(4, 101)
+        assertEquals(second, NextUpEpisodeFocus("combined", 2, 4, 101).resolve(listOf(first, second)))
+        assertNull(NextUpEpisodeFocus("combined", 2, 4, 102).resolve(listOf(first, second)))
+    }
+
+    @Test
+    fun `ordinary Next Up resolves video ID before coordinates and falls back when the ID changed`() {
+        val one = episode("one", 1, 1)
+        val two = episode("two", 1, 2)
+        assertEquals(two, NextUpEpisodeFocus("two", 1, 1, null).resolve(listOf(one, two)))
+        assertEquals(two, NextUpEpisodeFocus("old-id", 1, 2, null).resolve(listOf(one, two)))
+    }
+
     private fun episode(id: String, season: Int, number: Int) = Video(
         id = id,
         title = "S$season E$number",

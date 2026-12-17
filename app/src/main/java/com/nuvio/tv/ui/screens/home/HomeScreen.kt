@@ -82,6 +82,7 @@ fun HomeScreen(
     onEpisodeDetails: (String, String, EpisodeCoordinates?) -> Unit = { id, type, _ ->
         onNavigateToDetail(id, type, "")
     },
+    onNextUpDetails: (NextUpInfo) -> Unit = { onNavigateToDetail(it.contentId, it.contentType, "") },
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit = { item ->
         onNavigateToDetail(
             when (item) {
@@ -190,16 +191,21 @@ fun HomeScreen(
     val clickAction = androidx.compose.runtime.rememberUpdatedState(uiState.continueWatchingClickAction)
     val linkContext = androidx.compose.ui.platform.LocalContext.current
     var resumeChoice by remember { mutableStateOf<ContinueWatchingItem.InProgress?>(null) }
-    val onContinueWatchingClickStable = remember(viewModel, onContinueWatchingClick, onEpisodeDetails, onNavigateToDetailStable) {
+    val openWatchingDetails: (ContinueWatchingItem) -> Unit = remember(viewModel, onNextUpDetails, onNavigateToDetailStable) {
+        { item ->
+            if (item is ContinueWatchingItem.NextUp) {
+                viewModel.beginTrailerHandoff(item.info.contentId)
+                onNextUpDetails(item.info)
+            } else onNavigateToDetailStable(item.contentId(), item.contentType(), "")
+        }
+    }
+    val onContinueWatchingClickStable = remember(viewModel, onContinueWatchingClick, onEpisodeDetails, openWatchingDetails) {
         { item: ContinueWatchingItem ->
             if (item is ContinueWatchingItem.InProgress && com.nuvio.tv.launcher.ProviderLinks.resume(
                     linkContext,viewModel.profileManager.activeProfileId.value,item.progress) != null) {
                 resumeChoice = item
             } else if (clickAction.value.opensDetails(item)) {
-                when (item) {
-                    is ContinueWatchingItem.InProgress -> onNavigateToDetailStable(item.progress.contentId, item.progress.contentType, "")
-                    is ContinueWatchingItem.NextUp -> onNavigateToDetailStable(item.info.contentId, item.info.contentType, "")
-                }
+                openWatchingDetails(item)
             } else checkingEpisode = { viewModel.checkTvdbPlayback(item, onContinueWatchingClick, onEpisodeDetails) }
         }
     }
@@ -467,6 +473,7 @@ fun HomeScreen(
                                     posterCardStyle = posterCardStyle,
                                     onNavigateToDetail = onNavigateToDetailStable,
                                     onContinueWatchingClick = onContinueWatchingClickStable,
+                                    onContinueWatchingDetails = openWatchingDetails,
                                     onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginningStable,
                                     onContinueWatchingPlayManually = onContinueWatchingPlayManuallyStable,
                                     showContinueWatchingManualPlayOption = effectiveAutoplayEnabled,
@@ -482,6 +489,7 @@ fun HomeScreen(
                                     posterCardStyle = posterCardStyle,
                                     onNavigateToDetail = onNavigateToDetailStable,
                                     onContinueWatchingClick = onContinueWatchingClickStable,
+                                    onContinueWatchingDetails = openWatchingDetails,
                                     onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginningStable,
                                     onContinueWatchingPlayManually = onContinueWatchingPlayManuallyStable,
                                     showContinueWatchingManualPlayOption = effectiveAutoplayEnabled,
@@ -496,6 +504,7 @@ fun HomeScreen(
                                     uiState = uiState,
                                     onNavigateToDetail = onNavigateToDetailStable,
                                     onContinueWatchingClick = onContinueWatchingClickStable,
+                                    onContinueWatchingDetails = openWatchingDetails,
                                     onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginningStable,
                                     onContinueWatchingPlayManually = onContinueWatchingPlayManuallyStable,
                                     showContinueWatchingManualPlayOption = effectiveAutoplayEnabled,
@@ -635,6 +644,7 @@ private fun ClassicHomeRoute(
     posterCardStyle: PosterCardStyle,
     onNavigateToDetail: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
+    onContinueWatchingDetails: (ContinueWatchingItem) -> Unit,
     onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit,
     onContinueWatchingPlayManually: (ContinueWatchingItem) -> Unit,
     showContinueWatchingManualPlayOption: Boolean,
@@ -654,6 +664,7 @@ private fun ClassicHomeRoute(
         trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
         onNavigateToDetail = onNavigateToDetail,
         onContinueWatchingClick = onContinueWatchingClick,
+        onContinueWatchingDetails = onContinueWatchingDetails,
         onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
         onContinueWatchingPlayManually = onContinueWatchingPlayManually,
         showContinueWatchingManualPlayOption = showContinueWatchingManualPlayOption,
@@ -692,6 +703,7 @@ private fun GridHomeRoute(
     posterCardStyle: PosterCardStyle,
     onNavigateToDetail: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
+    onContinueWatchingDetails: (ContinueWatchingItem) -> Unit,
     onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit,
     onContinueWatchingPlayManually: (ContinueWatchingItem) -> Unit,
     showContinueWatchingManualPlayOption: Boolean,
@@ -712,6 +724,7 @@ private fun GridHomeRoute(
         scrollToTopTrigger = scrollToTopTrigger,
         onNavigateToDetail = onNavigateToDetail,
         onContinueWatchingClick = onContinueWatchingClick,
+        onContinueWatchingDetails = onContinueWatchingDetails,
         onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
         onContinueWatchingPlayManually = onContinueWatchingPlayManually,
         showContinueWatchingManualPlayOption = showContinueWatchingManualPlayOption,
@@ -744,6 +757,7 @@ private fun ModernHomeRoute(
     uiState: HomeUiState,
     onNavigateToDetail: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
+    onContinueWatchingDetails: (ContinueWatchingItem) -> Unit,
     onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit,
     onContinueWatchingPlayManually: (ContinueWatchingItem) -> Unit,
     showContinueWatchingManualPlayOption: Boolean,
@@ -796,6 +810,7 @@ private fun ModernHomeRoute(
         trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
         onNavigateToDetail = onNavigateToDetail,
         onContinueWatchingClick = onContinueWatchingClick,
+        onContinueWatchingDetails = onContinueWatchingDetails,
         onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
         onContinueWatchingPlayManually = onContinueWatchingPlayManually,
         showContinueWatchingManualPlayOption = showContinueWatchingManualPlayOption,

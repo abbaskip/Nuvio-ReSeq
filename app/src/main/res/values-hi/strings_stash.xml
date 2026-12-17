@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">खुले स्टैश लाइब्रेरी</string>
+    <string name="stash_description">अपने स्थानीय नेटवर्क पर स्टैश सर्वर को Nuvio से अलग से ब्राउज़ करें।</string>
+    <string name="stash_setup">इस प्रोफ़ाइल के लिए इस डिवाइस पर संग्रहीत. HTTPS का उपयोग अपने LAN के माध्यम से साइन-इन को एन्क्रिप्ट करने के लिए करें.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">उपयोगकर्ता और पासवर्ड</string>
+    <string name="stash_key">आग की कुंजी</string>
+    <string name="stash_no_sign_in">कोई हस्ताक्षर नहीं</string>
+    <string name="stash_key_hint">स्टैश सेटिंग्स से सुरक्षित</string>
+    <string name="stash_invalid">स्टैश पोर्ट के साथ एक स्थानीय आईपी पता या LAN होस्ट नाम दर्ज करें।</string>
+    <string name="stash_auth_error">अपने स्टैश साइन-इन विवरण की जांच करें और फिर से कोशिश करें।</string>
+    <string name="stash_response_error">स्टैश लाइब्रेरी नहीं पढ़ सकती. सर्वर पता और साइन इन विधि की जांच करें.</string>
+    <string name="stash_storage_error">बचाए गए स्टैश कनेक्शन तक पहुंच नहीं पाई।</string>
+    <string name="stash_forget">इस प्रोफ़ाइल से इस कनेक्शन को हटा दें. सर्वर पर फ़ाइलें असंगत रहेंगी.</string>
+    <string name="stash_manage">कनेक्शन</string>
+    <string name="stash_scenes">दृश्य</string>
+    <string name="stash_performers">प्रदर्शनकारियों</string>
+    <string name="stash_studios">स्टूडियो</string>
+    <string name="stash_tags">टैग</string>
+    <string name="stash_search">खोज</string>
+    <string name="stash_search_hint">%1$s में खोजें</string>
+    <string name="stash_clear">स्पष्ट खोज</string>
+    <string name="stash_empty">इस अनुभाग में कोई परिणाम नहीं है।</string>
+    <string name="stash_next">अगला</string>
+    <string name="stash_previous">पिछला</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">यह वीडियो स्टैश से सीधे नहीं खेला जा सकता था।</string>
+    <string name="stash_scene_hint">विवरण के लिए ठीक है · खेलने के लिए ठीक रखें</string>
+    <string name="stash_summary">संक्षेप में</string>
+    <string name="stash_cast">कास्ट</string>
+    <string name="stash_director">डायरेक्टर</string>
+    <string name="stash_details_empty">कोई संक्षेप या क्रेडिट उपलब्ध नहीं है।</string>
+    <string name="stash_no_stream">कोई गेमिंग स्ट्रीम उपलब्ध नहीं है।</string>
+    <string name="stash_connect">स्टैश से जुड़ें</string>
+    <string name="stash_touch_hint">विवरण के लिए टैप करें · खेलना जारी रखें</string>
+</resources>

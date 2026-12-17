@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Otvorena knjižnica Stash</string>
+    <string name="stash_description">Pretražite Stash server na lokalnoj mreži odvojeno od Nuvio-a.</string>
+    <string name="stash_setup">Sačuvano na ovom uređaju za ovaj profil. Koristite HTTPS za šifriranje prijave preko vašeg LAN-a.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">korisničko ime i lozinka</string>
+    <string name="stash_key">ugljen ključ</string>
+    <string name="stash_no_sign_in">Nema sign-in</string>
+    <string name="stash_key_hint">Stash postavke pod sigurnošću</string>
+    <string name="stash_invalid">Upišite lokalnu IP adresu ili LAN domaćinstvo sa Stash portom.</string>
+    <string name="stash_auth_error">Provjerite detalje vašeg Stash sign-in i pokušajte ponovo.</string>
+    <string name="stash_response_error">Ne možete pročitati knjižnicu Stash. provjerite adresu servera i način prijavljivanja.</string>
+    <string name="stash_storage_error">Ne može pristupiti sačuvani Stash povezanost.</string>
+    <string name="stash_forget">Izbrisati ovu vezu iz ovog profila? datoteke na serveru će ostati ne dodirnu.</string>
+    <string name="stash_manage">povezanost</string>
+    <string name="stash_scenes">Scene</string>
+    <string name="stash_performers">izvršitelji</string>
+    <string name="stash_studios">studija</string>
+    <string name="stash_tags">Tagovi</string>
+    <string name="stash_search">Pretraga</string>
+    <string name="stash_search_hint">Pronađite u %1$s</string>
+    <string name="stash_clear">Jasna pretraživanja</string>
+    <string name="stash_empty">Nema rezultata u ovom odjeljku.</string>
+    <string name="stash_next">sledeće</string>
+    <string name="stash_previous">Prethodni</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Ovaj video se ne može igrati izravno iz Stash.</string>
+    <string name="stash_scene_hint">OK za detalje · Držite OK za igranje</string>
+    <string name="stash_summary">sažetak</string>
+    <string name="stash_cast">Uloge</string>
+    <string name="stash_director">Režiser</string>
+    <string name="stash_details_empty">Nema sažetka ili dostupnih kredita.</string>
+    <string name="stash_no_stream">Nema dostupnih igranja.</string>
+    <string name="stash_connect">Priključite se Stash</string>
+    <string name="stash_touch_hint">Kliknite za detalje · Igrajte</string>
+</resources>

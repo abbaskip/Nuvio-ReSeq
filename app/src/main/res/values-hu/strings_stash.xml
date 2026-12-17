@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Nyílt Stash Könyvtár</string>
+    <string name="stash_description">Keresse meg a Stash szervert a helyi hálózaton külön-külön a Nuvio-tól.</string>
+    <string name="stash_setup">Használja a HTTPS-t, hogy titkosítsa a bejelentkezést a LAN-n keresztül.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Felhasználói név és jelszó</string>
+    <string name="stash_key">API-kulcs</string>
+    <string name="stash_no_sign_in">Nincs aláírás</string>
+    <string name="stash_key_hint">Stash beállítások a Biztonság alatt</string>
+    <string name="stash_invalid">Írja be a helyi IP-címet vagy a LAN-tárhelyet a Stash port segítségével.</string>
+    <string name="stash_auth_error">Ellenőrizze a Stash bejelentkezési adatait, és próbálja meg újra.</string>
+    <string name="stash_response_error">Nem tudod elolvasni a Stash könyvtárat. Ellenőrizze a szerver címét és a bejelentkezési módot.</string>
+    <string name="stash_storage_error">Nem tudta elérni a mentett Stash kapcsolatot.</string>
+    <string name="stash_forget">Távolítsa el ezt a kapcsolatot ebből a profilból? A szerveren található fájlok nem érhetők el.</string>
+    <string name="stash_manage">Kapcsolat</string>
+    <string name="stash_scenes">színpadok</string>
+    <string name="stash_performers">előadók</string>
+    <string name="stash_studios">Stúdió</string>
+    <string name="stash_tags">Tagok</string>
+    <string name="stash_search">Keresés</string>
+    <string name="stash_search_hint">Keresés %1$s</string>
+    <string name="stash_clear">Keresés törlése</string>
+    <string name="stash_empty">Nincs eredmény ebben a szakaszban.</string>
+    <string name="stash_next">Következő</string>
+    <string name="stash_previous">Előző</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Ez a videó nem játszható közvetlenül a Stash.</string>
+    <string name="stash_scene_hint">OK a részletekért · Tartsa OK játszani</string>
+    <string name="stash_summary">Összefoglaló</string>
+    <string name="stash_cast">Szereplők</string>
+    <string name="stash_director">Rendező</string>
+    <string name="stash_details_empty">Nincs összefoglaló vagy rendelkezésre álló kredit.</string>
+    <string name="stash_no_stream">Nincs hozzáférhető lejátszható áram.</string>
+    <string name="stash_connect">Kapcsolódás Stash</string>
+    <string name="stash_touch_hint">Nyomja meg a részleteket · Tartsa a játékot</string>
+</resources>

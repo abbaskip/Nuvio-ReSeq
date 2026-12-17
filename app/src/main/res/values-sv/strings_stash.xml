@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Öppet stash bibliotek</string>
+    <string name="stash_description">Surfa på en Stash-server på ditt lokala nätverk separat från Nuvio.</string>
+    <string name="stash_setup">Spara på den här enheten för denna profil. Använd HTTPS för att kryptera inloggningen över din LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Användarnamn och lösenord</string>
+    <string name="stash_key">API-nyckel</string>
+    <string name="stash_no_sign_in">Ingen sign-in</string>
+    <string name="stash_key_hint">Från Stash-inställningar under Säkerhet</string>
+    <string name="stash_invalid">Ange en lokal IP-adress eller LAN-hostnamn med Stash-porten.</string>
+    <string name="stash_auth_error">Kolla in dina Stash sign-in-detaljer och försök igen.</string>
+    <string name="stash_response_error">Kan inte läsa Stash-biblioteket. kontrollera serveradressen och inloggningsmetoden.</string>
+    <string name="stash_storage_error">Kan inte komma åt den sparade Stash-anslutningen.</string>
+    <string name="stash_forget">Ta bort den här länken från denna profil? filer på servern kommer att förbli oöverträffade.</string>
+    <string name="stash_manage">Förbindelse</string>
+    <string name="stash_scenes">Scenerna</string>
+    <string name="stash_performers">Förverkare</string>
+    <string name="stash_studios">Studier</string>
+    <string name="stash_tags">Taggar</string>
+    <string name="stash_search">Sök</string>
+    <string name="stash_search_hint">Sök efter %1$s</string>
+    <string name="stash_clear">Rensa sökningen</string>
+    <string name="stash_empty">Inga resultat i detta avsnitt.</string>
+    <string name="stash_next">Nästa</string>
+    <string name="stash_previous">Tidigare</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Denna video kunde inte spelas direkt från Stash.</string>
+    <string name="stash_scene_hint">OK för detaljer · Håll OK för att spela</string>
+    <string name="stash_summary">Sammanfattning</string>
+    <string name="stash_cast">Rollista</string>
+    <string name="stash_director">Regissör</string>
+    <string name="stash_details_empty">Inga sammanfattningar eller krediter tillgängliga.</string>
+    <string name="stash_no_stream">Inga spelbara ström tillgängliga.</string>
+    <string name="stash_connect">Anslut till Stash</string>
+    <string name="stash_touch_hint">Tryck på för detaljer · Håll spelet</string>
+</resources>

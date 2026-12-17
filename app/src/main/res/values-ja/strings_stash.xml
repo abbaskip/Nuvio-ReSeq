@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">オープンスタッシュ図書館</string>
+    <string name="stash_description">地元のネットワーク上のStashサーバーをNuvioから別々にブラウジングします。</string>
+    <string name="stash_setup">このプロフィールのためにこのデバイスに保存されます. HTTPS を使用して、LAN を介してサインインを暗号化します。</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">ユーザー名とパスワード</string>
+    <string name="stash_key">火の鍵</string>
+    <string name="stash_no_sign_in">サインインなし</string>
+    <string name="stash_key_hint">セキュリティ下のスタッシュ設定から</string>
+    <string name="stash_invalid">Stash ポートで地元の IP アドレスまたは LAN ホスト名を入力します。</string>
+    <string name="stash_auth_error">Stash サインインの詳細をチェックし、再度試してみてください。</string>
+    <string name="stash_response_error">Stash ライブラリを読むことはできません. サーバーアドレスとサインイン方法をチェックします。</string>
+    <string name="stash_storage_error">保存されたスタッシュ接続にアクセスできませんでした。</string>
+    <string name="stash_forget">このプロフィールからこの接続を削除する? サーバー上のファイルは触れずに残ります。</string>
+    <string name="stash_manage">つながり</string>
+    <string name="stash_scenes">シーン</string>
+    <string name="stash_performers">パフォーマンス</string>
+    <string name="stash_studios">スタジオ</string>
+    <string name="stash_tags">タグ</string>
+    <string name="stash_search">検索</string>
+    <string name="stash_search_hint">検索結果 %1$s</string>
+    <string name="stash_clear">検索をクリア</string>
+    <string name="stash_empty">このセクションに結果はありません。</string>
+    <string name="stash_next">次</string>
+    <string name="stash_previous">前の</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">このビデオはスタッシュから直接再生できませんでした。</string>
+    <string name="stash_scene_hint">詳細についてはOK · プレイするにはOKを保持する</string>
+    <string name="stash_summary">概要</string>
+    <string name="stash_cast">キャスト</string>
+    <string name="stash_director">監督</string>
+    <string name="stash_details_empty">概要やクレジットはありません。</string>
+    <string name="stash_no_stream">プレイ可能なストリームはありません。</string>
+    <string name="stash_connect">スタッシュに接続</string>
+    <string name="stash_touch_hint">詳細をタップする · 遊び続ける</string>
+</resources>

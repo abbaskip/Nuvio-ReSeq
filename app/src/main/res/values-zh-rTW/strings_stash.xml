@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">開放式圖書館</string>
+    <string name="stash_description">在您的本地網絡上單獨從Nuvio瀏覽一個Stash服務器。</string>
+    <string name="stash_setup">在此設備上存儲爲此個人資料. 使用 HTTPS 通過您的 LAN 加密登錄。</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">用戶名和密碼</string>
+    <string name="stash_key">火柴鑰匙</string>
+    <string name="stash_no_sign_in">沒有簽名</string>
+    <string name="stash_key_hint">從 Stash 設置在安全下</string>
+    <string name="stash_invalid">通過 Stash 端口輸入本地 IP 地址或 LAN 主機名稱。</string>
+    <string name="stash_auth_error">查看您的 Stash 登錄詳細信息,然後再次嘗試。</string>
+    <string name="stash_response_error">無法閱讀 Stash 圖書館. 查看服務器地址和登錄方法。</string>
+    <string name="stash_storage_error">無法訪問存儲的 Stash 連接。</string>
+    <string name="stash_forget">將此連接從此個人資料中刪除? 服務器上的文件將保持不觸摸。</string>
+    <string name="stash_manage">連接</string>
+    <string name="stash_scenes">場景</string>
+    <string name="stash_performers">表演者</string>
+    <string name="stash_studios">工作室</string>
+    <string name="stash_tags">標籤</string>
+    <string name="stash_search">搜尋</string>
+    <string name="stash_search_hint">在 %1$s 中搜索</string>
+    <string name="stash_clear">清除搜尋</string>
+    <string name="stash_empty">此部分沒有結果。</string>
+    <string name="stash_next">下一集</string>
+    <string name="stash_previous">上一篇</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">這個視頻不能直接從Stash播放。</string>
+    <string name="stash_scene_hint">OK for details · 保持OK玩</string>
+    <string name="stash_summary">總結</string>
+    <string name="stash_cast">演員</string>
+    <string name="stash_director">導演</string>
+    <string name="stash_details_empty">沒有概述或信用可用。</string>
+    <string name="stash_no_stream">沒有可播放的流量。</string>
+    <string name="stash_connect">連接到Stash</string>
+    <string name="stash_touch_hint">點擊詳細信息 · 保持遊戲</string>
+</resources>

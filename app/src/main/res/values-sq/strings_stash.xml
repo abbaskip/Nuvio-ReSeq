@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Libri i hapur i Stash</string>
+    <string name="stash_description">Shfletoni një server Stash në rrjetin tuaj lokal të veçantë nga Nuvio.</string>
+    <string name="stash_setup">Shpëtuar në këtë pajisje për këtë profil. Përdorni HTTPS për të enkriptuar regjistrimin nëpër LAN tuaj.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Emri i përdoruesit dhe fjalëkalimi</string>
+    <string name="stash_key">Zjarrfikës Key</string>
+    <string name="stash_no_sign_in">Asnjë nënshkrim</string>
+    <string name="stash_key_hint">Nga cilësimet Stash nën Sigurinë</string>
+    <string name="stash_invalid">Shkruani një adresë IP lokale ose emrin e hostit LAN me portin Stash.</string>
+    <string name="stash_auth_error">Kontrolloni detajet e regjistrimit tuaj Stash dhe provoni përsëri.</string>
+    <string name="stash_response_error">Nuk mund të lexoni bibliotekën Stash. Kontrolloni adresën e serverit dhe metodën e regjistrimit.</string>
+    <string name="stash_storage_error">Nuk mund të hyjë në lidhjen e ruajtur Stash.</string>
+    <string name="stash_forget">Hiqni këtë lidhje nga ky profil? Faqet në server do të mbeten të pa prekura.</string>
+    <string name="stash_manage">Lidhje</string>
+    <string name="stash_scenes">Skenë</string>
+    <string name="stash_performers">Performancë</string>
+    <string name="stash_studios">Studimet</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Kërko</string>
+    <string name="stash_search_hint">Kërko në %1$s</string>
+    <string name="stash_clear">Pastro kërkimin</string>
+    <string name="stash_empty">Nuk ka rezultate në këtë seksion.</string>
+    <string name="stash_next">Tjetra</string>
+    <string name="stash_previous">I mëparshëm</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Kjo video nuk mund të luhet drejtpërdrejt nga Stash.</string>
+    <string name="stash_scene_hint">OK për detajet · Mbani OK për të luajtur</string>
+    <string name="stash_summary">Përmbledhje</string>
+    <string name="stash_cast">Aktorët</string>
+    <string name="stash_director">Regjisori</string>
+    <string name="stash_details_empty">Nuk ka përmbledhje apo kredite të disponueshme.</string>
+    <string name="stash_no_stream">Nuk ka stream të luajtur në dispozicion.</string>
+    <string name="stash_connect">Lidhje me Stash</string>
+    <string name="stash_touch_hint">Shtypni për detaje · Mbani për të luajtur</string>
+</resources>

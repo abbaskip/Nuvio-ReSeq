@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Open Stash Kütüphanesi</string>
+    <string name="stash_description">Nuvio\'dan ayrı olarak yerel ağınızda bir Stash sunucusu tarayın.</string>
+    <string name="stash_setup">Bu profil için bu cihazda kaydedildi.HTTPS kullanarak LAN üzerinden giriş şifreleme.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Kullanıcı Adı ve Şifre</string>
+    <string name="stash_key">API anahtarı</string>
+    <string name="stash_no_sign_in">Hiçbir imza</string>
+    <string name="stash_key_hint">Güvenlik altında Stash ayarları</string>
+    <string name="stash_invalid">Stash portu ile yerel bir IP adresi veya LAN barındırma adı girin.</string>
+    <string name="stash_auth_error">Stash kayıt detaylarını kontrol edin ve tekrar deneyin.</string>
+    <string name="stash_response_error">Stash kütüphanesini okumadım.Server adresini ve giriş yöntemini kontrol edin.</string>
+    <string name="stash_storage_error">Kaydetilmiş Stash bağlantısına erişemezsiniz.</string>
+    <string name="stash_forget">Bu profilden bu bağlantıyı kaldırın? sunucuda bulunan dosyalar dokunulmaz kalır.</string>
+    <string name="stash_manage">Bağlantı</string>
+    <string name="stash_scenes">sahneler</string>
+    <string name="stash_performers">performans</string>
+    <string name="stash_studios">Stüdyolar</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Arama</string>
+    <string name="stash_search_hint">%1$s içinde arama yapın</string>
+    <string name="stash_clear">Aramayı temizle</string>
+    <string name="stash_empty">Bu bölümde sonuç yok.</string>
+    <string name="stash_next">Sıradaki</string>
+    <string name="stash_previous">Önceki</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Bu video doğrudan Stash\'ten oynanamazdı.</string>
+    <string name="stash_scene_hint">Detaylar için OK · Oynamak için OK tutun</string>
+    <string name="stash_summary">Özetle</string>
+    <string name="stash_cast">Oyuncu kadrosu</string>
+    <string name="stash_director">Yönetmen</string>
+    <string name="stash_details_empty">Hiçbir özet veya kredi mevcut değildir.</string>
+    <string name="stash_no_stream">oynanabilir akış mevcut değildir.</string>
+    <string name="stash_connect">Stash ile bağlantı</string>
+    <string name="stash_touch_hint">Detaylar için tıklayın · Oyunu tutun</string>
+</resources>

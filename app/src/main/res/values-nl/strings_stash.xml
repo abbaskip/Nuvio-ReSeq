@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Open Stash bibliotheek</string>
+    <string name="stash_description">Browseer een Stash-server op uw lokale netwerk apart van Nuvio.</string>
+    <string name="stash_setup">Opgeslagen op dit apparaat voor dit profiel. Gebruik HTTPS om de log-in via uw LAN te versleutelen.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Gebruikersnaam en wachtwoord</string>
+    <string name="stash_key">API-sleutel</string>
+    <string name="stash_no_sign_in">Geen sign-in</string>
+    <string name="stash_key_hint">Van Stash-instellingen onder Veiligheid</string>
+    <string name="stash_invalid">Voer een lokale IP-adres of LAN-hostnaam in met de Stash-poort.</string>
+    <string name="stash_auth_error">Controleer uw Stash sign-in details en probeer het opnieuw.</string>
+    <string name="stash_response_error">Kan de Stash-bibliotheek niet lezen. check the server address and sign-in method.</string>
+    <string name="stash_storage_error">Ik kon niet toegang krijgen tot de gered Stash-verbinding.</string>
+    <string name="stash_forget">Verwijder deze verbinding van dit profiel? bestanden op de server blijven niet aangeraakt.</string>
+    <string name="stash_manage">verbinding</string>
+    <string name="stash_scenes">scènes</string>
+    <string name="stash_performers">vertegenwoordigers</string>
+    <string name="stash_studios">Studies</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Zoeken</string>
+    <string name="stash_search_hint">Zoek in %1$s</string>
+    <string name="stash_clear">Zoekopdracht wissen</string>
+    <string name="stash_empty">Geen resultaten in deze sectie.</string>
+    <string name="stash_next">Volgende</string>
+    <string name="stash_previous">Vorige</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Deze video kan niet direct van Stash worden gespeeld.</string>
+    <string name="stash_scene_hint">OK voor details · Houd OK om te spelen</string>
+    <string name="stash_summary">Samenvatting</string>
+    <string name="stash_cast">Castje</string>
+    <string name="stash_director">Regisseur</string>
+    <string name="stash_details_empty">Geen samenvatting of kredieten beschikbaar.</string>
+    <string name="stash_no_stream">Geen speelbare stroom beschikbaar.</string>
+    <string name="stash_connect">verbinding met stash</string>
+    <string name="stash_touch_hint">Klik op voor details · Spelen blijven</string>
+</resources>

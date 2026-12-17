@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Thư viện Open Stash</string>
+    <string name="stash_description">Tải về một máy chủ Stash trên mạng địa phương của bạn riêng biệt từ Nuvio.</string>
+    <string name="stash_setup">Lưu trên thiết bị này cho hồ sơ này. Sử dụng HTTPS để mã hóa đăng nhập qua LAN của bạn.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Tên người dùng và mật khẩu</string>
+    <string name="stash_key">Mã khóa API</string>
+    <string name="stash_no_sign_in">Không đăng ký</string>
+    <string name="stash_key_hint">Từ cài đặt Stash dưới Security</string>
+    <string name="stash_invalid">Nhập địa chỉ IP hoặc tên lưu trữ LAN với cổng Stash.</string>
+    <string name="stash_auth_error">Kiểm tra chi tiết đăng ký Stash của bạn và thử lại.</string>
+    <string name="stash_response_error">Không thể đọc thư viện Stash. kiểm tra địa chỉ máy chủ và phương pháp đăng nhập.</string>
+    <string name="stash_storage_error">Không thể truy cập kết nối Stash được tiết kiệm.</string>
+    <string name="stash_forget">Xóa kết nối này từ hồ sơ này? Các tệp trên máy chủ sẽ không bị chạm.</string>
+    <string name="stash_manage">Kết nối</string>
+    <string name="stash_scenes">Kịch bản</string>
+    <string name="stash_performers">diễn viên</string>
+    <string name="stash_studios">studio</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Tìm kiếm</string>
+    <string name="stash_search_hint">Tìm kiếm trong %1$s</string>
+    <string name="stash_clear">Xóa tìm kiếm</string>
+    <string name="stash_empty">Không có kết quả trong phần này.</string>
+    <string name="stash_next">Kế tiếp</string>
+    <string name="stash_previous">trước đây</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Video này không thể được chơi trực tiếp từ Stash.</string>
+    <string name="stash_scene_hint">OK cho các chi tiết · Giữ OK để chơi</string>
+    <string name="stash_summary">Tổng hợp</string>
+    <string name="stash_cast">Diễn viên</string>
+    <string name="stash_director">Đạo diễn</string>
+    <string name="stash_details_empty">Không có tổng hợp hoặc tín dụng có sẵn.</string>
+    <string name="stash_no_stream">Không có Stream có sẵn.</string>
+    <string name="stash_connect">Kết nối với Stash</string>
+    <string name="stash_touch_hint">Nhấn để biết chi tiết · Giữ để chơi</string>
+</resources>

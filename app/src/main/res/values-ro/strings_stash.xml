@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Biblioteca Open Stash</string>
+    <string name="stash_description">Explorați un server Stash pe rețeaua locală separat de Nuvio.</string>
+    <string name="stash_setup">Salvat pe acest dispozitiv pentru acest profil. Utilizați HTTPS pentru a cripta înregistrarea prin LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Numele de utilizator și parola</string>
+    <string name="stash_key">Cheie API</string>
+    <string name="stash_no_sign_in">Nu semnează</string>
+    <string name="stash_key_hint">De la setările Stash sub Securitate</string>
+    <string name="stash_invalid">Introduceți o adresă IP locală sau un nume de găzduire LAN cu portul Stash.</string>
+    <string name="stash_auth_error">Verificați detaliile de înregistrare Stash și încercați din nou.</string>
+    <string name="stash_response_error">Nu puteți citi biblioteca Stash. Verificați adresa serverului și metoda de înregistrare.</string>
+    <string name="stash_storage_error">Nu puteți accesa conexiunea Stash salvată.</string>
+    <string name="stash_forget">Îndepărtați această conexiune din acest profil? fișierele de pe server vor rămâne necorespunzătoare.</string>
+    <string name="stash_manage">conexiune</string>
+    <string name="stash_scenes">Scene</string>
+    <string name="stash_performers">realizatori</string>
+    <string name="stash_studios">Studiu</string>
+    <string name="stash_tags">Taguri</string>
+    <string name="stash_search">Căutare</string>
+    <string name="stash_search_hint">Căutare în %1$s</string>
+    <string name="stash_clear">Șterge căutarea</string>
+    <string name="stash_empty">Nu există rezultate în această secțiune.</string>
+    <string name="stash_next">Urm.</string>
+    <string name="stash_previous">Anterior</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Acest videoclip nu a putut fi jucat direct de la Stash.</string>
+    <string name="stash_scene_hint">OK pentru detalii · Păstrați OK pentru a juca</string>
+    <string name="stash_summary">Rezumatul</string>
+    <string name="stash_cast">Distribuție</string>
+    <string name="stash_director">Regizor</string>
+    <string name="stash_details_empty">Nu există rezumat sau credite disponibile.</string>
+    <string name="stash_no_stream">Nu există niciun flux jucabil disponibil.</string>
+    <string name="stash_connect">Conectarea la Stash</string>
+    <string name="stash_touch_hint">Cumpărați pentru detalii · Păstrați jocul</string>
+</resources>

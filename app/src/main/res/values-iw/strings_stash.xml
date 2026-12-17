@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">ספריית סטאש פתוחה</string>
+    <string name="stash_description">לחפש שרת סטאש ברשת המקומית שלך בנפרד מ-Nuvio.</string>
+    <string name="stash_setup">שמור על מכשיר זה עבור פרופיל זה.Use HTTPS to encrypt sign-in over your LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">שם משתמש וסיסמה</string>
+    <string name="stash_key">מפתח API</string>
+    <string name="stash_no_sign_in">אין חתימה</string>
+    <string name="stash_key_hint">מתוך הגדרות סטאש תחת אבטחה</string>
+    <string name="stash_invalid">הקלד כתובת IP מקומית או שם מארח LAN עם הפורט סטאש.</string>
+    <string name="stash_auth_error">בדוק את פרטי ההרשמה של Stash שלך ולנסות שוב.</string>
+    <string name="stash_response_error">לא יכול לקרוא את ספריית סטאש.בדוק את כתובת השרת ואת שיטת ההרשמה.</string>
+    <string name="stash_storage_error">לא ניתן היה לגשת לחיבור סטאש שנשמר.</string>
+    <string name="stash_forget">להסיר את החיבור הזה מהפרופיל הזה?קבצים על השרת יישארו ללא מגע.</string>
+    <string name="stash_manage">חיבור</string>
+    <string name="stash_scenes">סצנות</string>
+    <string name="stash_performers">ביצועים</string>
+    <string name="stash_studios">סטודיו</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">חיפוש</string>
+    <string name="stash_search_hint">חיפושים בתוך %1$s</string>
+    <string name="stash_clear">ניקוי חיפוש</string>
+    <string name="stash_empty">אין תוצאות בסעיף זה.</string>
+    <string name="stash_next">הבא</string>
+    <string name="stash_previous">הקודם</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">וידאו זה לא יכול להיות משחק ישירות מ Stash.</string>
+    <string name="stash_scene_hint">בסדר לפרטים · שמור בסדר לשחק</string>
+    <string name="stash_summary">סיכום</string>
+    <string name="stash_cast">שחקנים</string>
+    <string name="stash_director">בימוי</string>
+    <string name="stash_details_empty">אין סיכום או אשראי זמינים.</string>
+    <string name="stash_no_stream">אין זרם משחק זמין.</string>
+    <string name="stash_connect">חיבור לסטאש</string>
+    <string name="stash_touch_hint">לחצו על פרטים · להמשיך לשחק</string>
+</resources>

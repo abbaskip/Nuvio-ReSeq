@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Ανοικτή Βιβλιοθήκη Stash</string>
+    <string name="stash_description">Περιηγηθείτε σε έναν διακομιστή Stash στο τοπικό σας δίκτυο ξεχωριστά από το Nuvio.</string>
+    <string name="stash_setup">Αποθηκεύτηκε σε αυτή τη συσκευή για αυτό το προφίλ. Χρησιμοποιήστε το HTTPS για να κρυπτογραφήσετε τη σύνδεση μέσω του LAN σας.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Χρήστη και κωδικό πρόσβασης</string>
+    <string name="stash_key">Κλειδί API</string>
+    <string name="stash_no_sign_in">ΟΧΙ ΣΗΜΕΡΑ</string>
+    <string name="stash_key_hint">Από τις ρυθμίσεις Stash κάτω από την Ασφάλεια</string>
+    <string name="stash_invalid">Εισάγετε μια τοπική διεύθυνση IP ή ονομασία φιλοξενίας LAN με την πύλη Stash.</string>
+    <string name="stash_auth_error">Ελέγξτε τις λεπτομέρειες εγγραφής του Stash και δοκιμάστε ξανά.</string>
+    <string name="stash_response_error">Δεν μπορείτε να διαβάσετε τη βιβλιοθήκη Stash. ελέγξτε τη διεύθυνση του διακομιστή και τη μέθοδο εγγραφής.</string>
+    <string name="stash_storage_error">Δεν θα μπορούσε να έχει πρόσβαση στην αποθηκευμένη σύνδεση Stash.</string>
+    <string name="stash_forget">Απομακρύνετε αυτή τη σύνδεση από αυτό το προφίλ; Τα αρχεία στον διακομιστή θα παραμείνουν άγγιχτα.</string>
+    <string name="stash_manage">Σύνδεση</string>
+    <string name="stash_scenes">σκηνές</string>
+    <string name="stash_performers">Εκτελεστές</string>
+    <string name="stash_studios">Σπουδές</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Αναζήτηση</string>
+    <string name="stash_search_hint">Αναζήτηση σε %1$s</string>
+    <string name="stash_clear">Εκκαθάριση αναζήτησης</string>
+    <string name="stash_empty">Δεν υπάρχουν αποτελέσματα σε αυτό το τμήμα.</string>
+    <string name="stash_next">Επόμενο</string>
+    <string name="stash_previous">Προηγούμενο</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Αυτό το βίντεο δεν θα μπορούσε να παίξει απευθείας από το Stash.</string>
+    <string name="stash_scene_hint">OK για λεπτομέρειες · Κρατήστε OK για να παίξετε</string>
+    <string name="stash_summary">Συνοπτικά</string>
+    <string name="stash_cast">Ηθοποιοί</string>
+    <string name="stash_director">Σκηνοθέτης</string>
+    <string name="stash_details_empty">Καμία συνοπτική ή διαθέσιμες πιστώσεις.</string>
+    <string name="stash_no_stream">Δεν υπάρχει playable stream διαθέσιμο.</string>
+    <string name="stash_connect">Συνδεθείτε στο Stash</string>
+    <string name="stash_touch_hint">Κάντε κλικ στις λεπτομέρειες · Κρατήστε το παιχνίδι</string>
+</resources>

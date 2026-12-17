@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Открытая библиотека Stash</string>
+    <string name="stash_description">Просматривайте Stash-сервер на своей локальной сети отдельно от Nuvio.</string>
+    <string name="stash_setup">Сохранено на этом устройстве для этого профиля. используйте HTTPS для шифрования входа через ваш LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Пользовательское имя и пароль</string>
+    <string name="stash_key">Ключ огня</string>
+    <string name="stash_no_sign_in">Никакой подписки</string>
+    <string name="stash_key_hint">От настройки Stash под Безопасность</string>
+    <string name="stash_invalid">Введите локальный IP-адрес или LAN-хостинговое имя с портом Stash.</string>
+    <string name="stash_auth_error">Проверьте ваши подробности регистрации Stash и попробуйте снова.</string>
+    <string name="stash_response_error">Вы не можете прочитать библиотеку Stash. Проверьте адрес сервера и метод входа.</string>
+    <string name="stash_storage_error">Вы не можете получить доступ к сохранившейся связью Stash.</string>
+    <string name="stash_forget">Удалите эту связь с этого профиля? файлы на сервере останутся не дотянутыми.</string>
+    <string name="stash_manage">соединение</string>
+    <string name="stash_scenes">Сценарий</string>
+    <string name="stash_performers">исполнитель</string>
+    <string name="stash_studios">Студии</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Поиск</string>
+    <string name="stash_search_hint">Поиск в %1$s</string>
+    <string name="stash_clear">Очистить поиск</string>
+    <string name="stash_empty">Никаких результатов в этом разделе.</string>
+    <string name="stash_next">Далее</string>
+    <string name="stash_previous">Предыдущий</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Это видео нельзя было сыграть непосредственно из Stash.</string>
+    <string name="stash_scene_hint">OK для деталей · Дайте OK для игры</string>
+    <string name="stash_summary">Совокупность</string>
+    <string name="stash_cast">Актёрский состав</string>
+    <string name="stash_director">Режиссер</string>
+    <string name="stash_details_empty">Никаких резюме или кредитов нет.</string>
+    <string name="stash_no_stream">Играемого потока нет.</string>
+    <string name="stash_connect">Свяжитесь с Stash</string>
+    <string name="stash_touch_hint">Нажмите на детали · Дайте игру</string>
+</resources>

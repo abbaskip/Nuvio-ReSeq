@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">مكتبة Stash Open</string>
+    <string name="stash_description">تصفح خادم Stash على شبكتك المحلية بشكل منفصل عن Nuvio.</string>
+    <string name="stash_setup">استخدم HTTPS لتشفير تسجيل الدخول عبر LAN الخاص بك.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">اسم المستخدم وكلمة المرور</string>
+    <string name="stash_key">مفتاح API</string>
+    <string name="stash_no_sign_in">لا توقيع</string>
+    <string name="stash_key_hint">من إعدادات Stash تحت الأمن</string>
+    <string name="stash_invalid">أدخل عنوان IP محلي أو اسم استضافة LAN باستخدام منفذ Stash.</string>
+    <string name="stash_auth_error">تحقق من تفاصيل تسجيل الدخول Stash الخاصة بك ومحاولة مرة أخرى.</string>
+    <string name="stash_response_error">لا أستطيع قراءة مكتبة Stash.تحقق من عنوان الخادم وطريقة تسجيل الدخول.</string>
+    <string name="stash_storage_error">لا يمكن الوصول إلى اتصال Stash المحفوظ.</string>
+    <string name="stash_forget">إزالة هذا الاتصال من هذا الملف الشخصي؟ ستظل الملفات على الخادم غير ملموسة.</string>
+    <string name="stash_manage">الاتصال</string>
+    <string name="stash_scenes">المشهد</string>
+    <string name="stash_performers">أداء</string>
+    <string name="stash_studios">استوديو</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">بحث</string>
+    <string name="stash_search_hint">البحث في %1$s</string>
+    <string name="stash_clear">مسح البحث</string>
+    <string name="stash_empty">لا توجد نتائج في هذا القسم</string>
+    <string name="stash_next">التالي</string>
+    <string name="stash_previous">السابق</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">لم يتم تشغيل هذا الفيديو مباشرة من Stash.</string>
+    <string name="stash_scene_hint">OK للتفاصيل · الحفاظ على OK للعب</string>
+    <string name="stash_summary">ملخص</string>
+    <string name="stash_cast">طاقم العمل</string>
+    <string name="stash_director">المخرج</string>
+    <string name="stash_details_empty">لا توجد ملخصات أو قروض متوفرة.</string>
+    <string name="stash_no_stream">لا توجد تدفق قابل للعب متوفر.</string>
+    <string name="stash_connect">الاتصال بـ Stash</string>
+    <string name="stash_touch_hint">اضغط على التفاصيل · الحفاظ على اللعب</string>
+</resources>

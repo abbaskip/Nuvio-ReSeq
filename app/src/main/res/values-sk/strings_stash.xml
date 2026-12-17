@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Otvorená knižnica Stash</string>
+    <string name="stash_description">Prehliadajte server Stash na vašej miestnej sieti oddelene od Nuvio.</string>
+    <string name="stash_setup">Uložené na tomto zariadení pre tento profil. Použite HTTPS na šifrovanie prihlásenia cez LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Užívateľské meno a heslo</string>
+    <string name="stash_key">Kľúč API</string>
+    <string name="stash_no_sign_in">Žiadne sign-in</string>
+    <string name="stash_key_hint">Od Stash nastavenia pod bezpečnosťou</string>
+    <string name="stash_invalid">Zadajte miestnu IP adresu alebo hostiteľské meno LAN pomocou portu Stash.</string>
+    <string name="stash_auth_error">Skontrolujte svoje Stash sign-in podrobnosti a skúste znova.</string>
+    <string name="stash_response_error">Nemohol by si prečítať knižnicu Stash. skontrolujte adresu servera a metódu prihlásenia.</string>
+    <string name="stash_storage_error">Nemohol prístup k zachovanému pripojeniu Stash.</string>
+    <string name="stash_forget">Odstrániť túto prepojenie z tohto profilu? súbory na serveri zostanú nepozorované.</string>
+    <string name="stash_manage">pripojenie</string>
+    <string name="stash_scenes">Scény</string>
+    <string name="stash_performers">Výtvarník</string>
+    <string name="stash_studios">Štúdiá</string>
+    <string name="stash_tags">Tagy</string>
+    <string name="stash_search">Hľadať</string>
+    <string name="stash_search_hint">Vyhľadávanie v %1$s</string>
+    <string name="stash_clear">Vymazať vyhľadávanie</string>
+    <string name="stash_empty">Žiadne výsledky v tejto sekcii.</string>
+    <string name="stash_next">Ďalšie</string>
+    <string name="stash_previous">Predchádzajúci</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Toto video sa nemohlo hrať priamo z Stash.</string>
+    <string name="stash_scene_hint">OK pre detaily · Držte OK hrať</string>
+    <string name="stash_summary">Zhrnutie</string>
+    <string name="stash_cast">Obsadenie</string>
+    <string name="stash_director">Režisér</string>
+    <string name="stash_details_empty">Žiadny súhrn ani úvery k dispozícii.</string>
+    <string name="stash_no_stream">Žiadny prehrávaný stream nie je k dispozícii.</string>
+    <string name="stash_connect">Pripojte sa k Stash</string>
+    <string name="stash_touch_hint">Kliknite na podrobnosti · Hrať</string>
+</resources>

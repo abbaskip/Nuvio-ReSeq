@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Бібліотека Open Stash</string>
+    <string name="stash_description">Переглядайте сервер Stash у вашій локальній мережі окремо від Nuvio.</string>
+    <string name="stash_setup">Збережено на цьому пристрої для цього профілю. Використовуйте HTTPS для шифрування входу через ваш LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Користувач і пароль</string>
+    <string name="stash_key">Ключ вогню</string>
+    <string name="stash_no_sign_in">Ніякого підпису</string>
+    <string name="stash_key_hint">Від сташ-налаштувань під безпекою</string>
+    <string name="stash_invalid">Введіть місцеву IP-адресу або назву хостингу LAN за допомогою порта Stash.</string>
+    <string name="stash_auth_error">Перевірте деталі реєстрації Stash і спробуйте знову.</string>
+    <string name="stash_response_error">Не можна прочитати бібліотеку Stash. Перевірте адресу сервера і метод входу.</string>
+    <string name="stash_storage_error">Ви не змогли отримати доступ до збереженого зв\'язку Stash.</string>
+    <string name="stash_forget">Зняти цю зв\'язок з цього профілю? Файли на сервері залишаться без дотику.</string>
+    <string name="stash_manage">Зв\'язок</string>
+    <string name="stash_scenes">Сценарій</string>
+    <string name="stash_performers">Виконавець</string>
+    <string name="stash_studios">Студії</string>
+    <string name="stash_tags">Теги</string>
+    <string name="stash_search">Пошук</string>
+    <string name="stash_search_hint">Пошук в %1$s</string>
+    <string name="stash_clear">Яскраве пошук</string>
+    <string name="stash_empty">У цьому розділі немає результатів.</string>
+    <string name="stash_next">Далі</string>
+    <string name="stash_previous">попередня</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Цей відео не можна було грати безпосередньо з Stash.</string>
+    <string name="stash_scene_hint">ОК для деталей · Дотримуйте ОК для гри</string>
+    <string name="stash_summary">резюме</string>
+    <string name="stash_cast">У ролях</string>
+    <string name="stash_director">Режисер</string>
+    <string name="stash_details_empty">Немає резюме або кредитів.</string>
+    <string name="stash_no_stream">Без грального потоку немає.</string>
+    <string name="stash_connect">Зв\'язок з Stash</string>
+    <string name="stash_touch_hint">Натисніть для деталей · Дотримуйтесь гри</string>
+</resources>

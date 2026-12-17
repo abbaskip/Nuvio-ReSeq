@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Librería Open Stash</string>
+    <string name="stash_description">Explora un servidor Stash en su red local separadamente de Nuvio.</string>
+    <string name="stash_setup">Salvo en este dispositivo para este perfil. Utilice HTTPS para cifrar la entrada a través de su LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Nombre de usuario y contraseña</string>
+    <string name="stash_key">Claves de fuego</string>
+    <string name="stash_no_sign_in">No hay signo</string>
+    <string name="stash_key_hint">De las configuraciones de Stash bajo Seguridad</string>
+    <string name="stash_invalid">Introduce una dirección IP local o nombre de host LAN con el puerto Stash.</string>
+    <string name="stash_auth_error">Véase los detalles de la inscripción de Stash y intente de nuevo.</string>
+    <string name="stash_response_error">No puede leer la biblioteca Stash. Véase la dirección del servidor y el método de inscripción.</string>
+    <string name="stash_storage_error">No podía acceder a la conexión de Stash salvada.</string>
+    <string name="stash_forget">Eliminar esta conexión de este perfil?Los archivos en el servidor permanecerán intactos.</string>
+    <string name="stash_manage">La conexión</string>
+    <string name="stash_scenes">Escenas</string>
+    <string name="stash_performers">Performante</string>
+    <string name="stash_studios">Estudios</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Buscar</string>
+    <string name="stash_search_hint">Buscar en %1$s</string>
+    <string name="stash_clear">Borrar búsqueda</string>
+    <string name="stash_empty">No hay resultados en esta sección.</string>
+    <string name="stash_next">Siguiente</string>
+    <string name="stash_previous">Anterior</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Este video no podía ser jugado directamente desde Stash.</string>
+    <string name="stash_scene_hint">OK para los detalles · Mantenga OK para jugar</string>
+    <string name="stash_summary">Resumen</string>
+    <string name="stash_cast">Elenco</string>
+    <string name="stash_director">Director</string>
+    <string name="stash_details_empty">No hay resumen ni créditos disponibles.</string>
+    <string name="stash_no_stream">No hay flujo playable disponible.</string>
+    <string name="stash_connect">Conexión a Stash</string>
+    <string name="stash_touch_hint">Póngase en detalle · Mantenga el juego</string>
+</resources>

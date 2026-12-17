@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Perpustakaan Open Stash</string>
+    <string name="stash_description">Melayari server Stash di jaringan lokal Anda secara terpisah dari Nuvio.</string>
+    <string name="stash_setup">Simpan pada perangkat ini untuk profil ini. gunakan HTTPS untuk menyulitkan login melalui LAN Anda.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Nama Pengguna dan Password</string>
+    <string name="stash_key">Kunci api</string>
+    <string name="stash_no_sign_in">Tidak ada sign-in</string>
+    <string name="stash_key_hint">Dari Stash Settings di bawah Keselamatan</string>
+    <string name="stash_invalid">Masukkan alamat IP lokal atau nama host LAN dengan port Stash.</string>
+    <string name="stash_auth_error">Periksa detail pendaftaran Stash Anda dan coba lagi.</string>
+    <string name="stash_response_error">Tidak dapat membaca perpustakaan Stash. periksa alamat server dan metode login.</string>
+    <string name="stash_storage_error">Tidak dapat mengakses koneksi Stash yang disimpan.</string>
+    <string name="stash_forget">Menghapus koneksi ini dari profil ini? file pada server akan tetap tidak terjebak.</string>
+    <string name="stash_manage">sambungan</string>
+    <string name="stash_scenes">Adegan</string>
+    <string name="stash_performers">Pelaksana</string>
+    <string name="stash_studios">Studi</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Pencarian</string>
+    <string name="stash_search_hint">Pencarian dalam %1$s</string>
+    <string name="stash_clear">Kosongkan pencarian</string>
+    <string name="stash_empty">Tidak ada hasil dalam bagian ini.</string>
+    <string name="stash_next">Lanjut</string>
+    <string name="stash_previous">Sebelumnya</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Video ini tidak bisa dimainkan langsung dari Stash.</string>
+    <string name="stash_scene_hint">OK untuk detail · Tetap OK untuk bermain</string>
+    <string name="stash_summary">Kesimpulannya</string>
+    <string name="stash_cast">Pemain</string>
+    <string name="stash_director">Sutradara</string>
+    <string name="stash_details_empty">Tidak ada resume atau kredit yang tersedia.</string>
+    <string name="stash_no_stream">Tidak ada streaming yang tersedia.</string>
+    <string name="stash_connect">Menghubungkan dengan Stash</string>
+    <string name="stash_touch_hint">Klik untuk detail · Tetap bermain</string>
+</resources>

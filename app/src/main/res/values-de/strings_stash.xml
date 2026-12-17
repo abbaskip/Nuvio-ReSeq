@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Open Stash Bibliothek</string>
+    <string name="stash_description">Besuchen Sie einen Stash-Server auf Ihrem lokalen Netzwerk separat von Nuvio.</string>
+    <string name="stash_setup">Speichert auf diesem Gerät für diesen Profil. Verwenden Sie HTTPS, um die Anmeldung über Ihr LAN zu verschlüsseln.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Benutzername und Passwort</string>
+    <string name="stash_key">Feuer Schlüssel</string>
+    <string name="stash_no_sign_in">keine Sign-in</string>
+    <string name="stash_key_hint">Von Stash-Einstellungen unter Sicherheit</string>
+    <string name="stash_invalid">Geben Sie eine lokale IP-Adresse oder LAN-Hostname mit dem Stash-Port ein.</string>
+    <string name="stash_auth_error">Überprüfen Sie Ihre Stash Sign-in-Details und versuchen Sie es erneut.</string>
+    <string name="stash_response_error">Sie können die Stash-Bibliothek nicht lesen. Überprüfen Sie die Server-Adresse und die Anmeldungsmethode.</string>
+    <string name="stash_storage_error">Sie konnten die gespeicherte Stash-Verbindung nicht zugreifen.</string>
+    <string name="stash_forget">Entfernen Sie diese Verbindung aus diesem Profil? Dateien auf dem Server bleiben unberührt.</string>
+    <string name="stash_manage">Verbindung</string>
+    <string name="stash_scenes">Szenen</string>
+    <string name="stash_performers">Vertreter</string>
+    <string name="stash_studios">Studien</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Suchen</string>
+    <string name="stash_search_hint">Suche nach %1$s</string>
+    <string name="stash_clear">klare Suche</string>
+    <string name="stash_empty">Keine Ergebnisse in diesem Abschnitt.</string>
+    <string name="stash_next">Nächste</string>
+    <string name="stash_previous">Vorheriger</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Dieses Video konnte nicht direkt von Stash gespielt werden.</string>
+    <string name="stash_scene_hint">OK für Details · Halten Sie OK zum Spielen</string>
+    <string name="stash_summary">Zusammenfassung</string>
+    <string name="stash_cast">Besetzung</string>
+    <string name="stash_director">Regisseur</string>
+    <string name="stash_details_empty">Keine Zusammenfassung oder Kredite zur Verfügung.</string>
+    <string name="stash_no_stream">Kein spielbarer Stream verfügbar.</string>
+    <string name="stash_connect">Verbindung zu Stash</string>
+    <string name="stash_touch_hint">Tippen Sie auf Details · Spielen Sie weiter</string>
+</resources>

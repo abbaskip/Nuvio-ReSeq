@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Libreria di Open Stash</string>
+    <string name="stash_description">Cerca un server Stash sulla tua rete locale separatamente da Nuvio.</string>
+    <string name="stash_setup">Utilizzare HTTPS per crittografare la registrazione attraverso la tua LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Nome utente e password</string>
+    <string name="stash_key">Chiave API</string>
+    <string name="stash_no_sign_in">Nessuna firma</string>
+    <string name="stash_key_hint">Dalle impostazioni Stash sotto la sicurezza</string>
+    <string name="stash_invalid">Inserisci un indirizzo IP locale o un host LAN con il port Stash.</string>
+    <string name="stash_auth_error">Verificare i dettagli di iscrizione Stash e provare di nuovo.</string>
+    <string name="stash_response_error">Non è possibile leggere la libreria Stash. Verificare l\'indirizzo del server e il metodo di iscrizione.</string>
+    <string name="stash_storage_error">Non è possibile accedere alla connessione Stash salvata.</string>
+    <string name="stash_forget">Rimuovere questa connessione da questo profilo? i file sul server rimarranno non toccati.</string>
+    <string name="stash_manage">connessione</string>
+    <string name="stash_scenes">Scene</string>
+    <string name="stash_performers">Performatori</string>
+    <string name="stash_studios">Studio</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Cerca</string>
+    <string name="stash_search_hint">Ricerca in %1$s</string>
+    <string name="stash_clear">Cancella ricerca</string>
+    <string name="stash_empty">Nessun risultato in questa sezione.</string>
+    <string name="stash_next">Prossimo</string>
+    <string name="stash_previous">Precedente</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Questo video non può essere giocato direttamente da Stash.</string>
+    <string name="stash_scene_hint">OK per i dettagli · Mantenere OK per giocare</string>
+    <string name="stash_summary">Raccontato</string>
+    <string name="stash_cast">Interpreti</string>
+    <string name="stash_director">Regista</string>
+    <string name="stash_details_empty">Nessun sintesi o crediti disponibili.</string>
+    <string name="stash_no_stream">Non è disponibile alcun streaming giocabile.</string>
+    <string name="stash_connect">Connessione a Stash</string>
+    <string name="stash_touch_hint">Tap per i dettagli · Mantenere a giocare</string>
+</resources>

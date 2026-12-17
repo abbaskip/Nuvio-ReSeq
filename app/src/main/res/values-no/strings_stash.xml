@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Åpne Stash bibliotek</string>
+    <string name="stash_description">Surf en Stash-server på ditt lokale nettverk separat fra Nuvio.</string>
+    <string name="stash_setup">Spares på denne enheten for denne profilen. Bruk HTTPS for å kryptere innlogging over LAN-enheten din.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Brukernavn og passord</string>
+    <string name="stash_key">Brannnykk</string>
+    <string name="stash_no_sign_in">Ingen sign-in</string>
+    <string name="stash_key_hint">Fra Stash innstillinger under sikkerhet</string>
+    <string name="stash_invalid">Skriv inn en lokal IP-adresse eller LAN-hostnavne med Stash-porten.</string>
+    <string name="stash_auth_error">Sjekk ut dine Stash sign-in-detaljer og prøv igjen.</string>
+    <string name="stash_response_error">Du kan ikke lese Stash-biblioteket. sjekk serveradressen og sign-in-metoden.</string>
+    <string name="stash_storage_error">Kan ikke få tilgang til den sparte Stash-tilkoblingen.</string>
+    <string name="stash_forget">Fjern denne koblingen fra denne profilen? filer på serveren vil forbli ukjente.</string>
+    <string name="stash_manage">Forbindelse</string>
+    <string name="stash_scenes">Scener</string>
+    <string name="stash_performers">Gjennomførere</string>
+    <string name="stash_studios">Studier</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">Søk</string>
+    <string name="stash_search_hint">Søk i %1$s</string>
+    <string name="stash_clear">Klar søk</string>
+    <string name="stash_empty">Ingen resultater i dette avsnittet.</string>
+    <string name="stash_next">Neste</string>
+    <string name="stash_previous">Tidligere</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Denne videoen kan ikke spilles direkte fra Stash.</string>
+    <string name="stash_scene_hint">OK for detaljer · Hold OK for å spille</string>
+    <string name="stash_summary">Samlinger</string>
+    <string name="stash_cast">Kast</string>
+    <string name="stash_director">Regissør</string>
+    <string name="stash_details_empty">Ingen sammendrag eller kreditter tilgjengelig.</string>
+    <string name="stash_no_stream">Ingen spillbar strøm tilgjengelig.</string>
+    <string name="stash_connect">Koble til Stash</string>
+    <string name="stash_touch_hint">Trykk for detaljer · Hold å spille</string>
+</resources>

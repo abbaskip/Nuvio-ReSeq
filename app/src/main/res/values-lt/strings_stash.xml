@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Atviros stash bibliotekos</string>
+    <string name="stash_description">Peržiūrėkite „Stash“ serverį savo vietinėje tinkle atskirai nuo „Nuvio“.</string>
+    <string name="stash_setup">Naudokite HTTPS šifruoti prisijungti per LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Vartotojo vardas ir slaptažodis</string>
+    <string name="stash_key">ugnies raktas</string>
+    <string name="stash_no_sign_in">Nėra sign-in</string>
+    <string name="stash_key_hint">Iš „Stash“ nustatymų pagal saugumą</string>
+    <string name="stash_invalid">Įveskite vietinį IP adresą arba LAN namų pavadinimą su „Stash“ uoste.</string>
+    <string name="stash_auth_error">Patikrinkite savo „Stash“ registracijos duomenis ir pabandykite dar kartą.</string>
+    <string name="stash_response_error">Neįmanoma perskaityti Stash bibliotekos. patikrinkite serverio adresą ir prisijungimo metodą.</string>
+    <string name="stash_storage_error">Negalėjo pasiekti išsaugoto „Stash“ ryšio.</string>
+    <string name="stash_forget">Ištrinkite šį ryšį iš šio profilo? failai serveryje lieka nepažeisti.</string>
+    <string name="stash_manage">ryšys</string>
+    <string name="stash_scenes">scenos</string>
+    <string name="stash_performers">Performatorių</string>
+    <string name="stash_studios">studijos</string>
+    <string name="stash_tags">Žymės</string>
+    <string name="stash_search">Paieška</string>
+    <string name="stash_search_hint">Ieškoti %1$s</string>
+    <string name="stash_clear">Išvalyti paiešką</string>
+    <string name="stash_empty">Šiame skyriuje nėra rezultatų.</string>
+    <string name="stash_next">Kitas</string>
+    <string name="stash_previous">Ankstesnis</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Šis vaizdo įrašas negalėjo būti žaidžiamas tiesiogiai iš Stash.</string>
+    <string name="stash_scene_hint">OK už detales · Laikykite OK žaisti</string>
+    <string name="stash_summary">Apibendrinimas</string>
+    <string name="stash_cast">Aktoriai</string>
+    <string name="stash_director">Režisierius</string>
+    <string name="stash_details_empty">Jokių apibendrinimų ar kreditų nėra.</string>
+    <string name="stash_no_stream">Nėra žaismingo srauto.</string>
+    <string name="stash_connect">Prisijunkite prie Stash</string>
+    <string name="stash_touch_hint">Paspauskite už detales · Žaisti toliau</string>
+</resources>

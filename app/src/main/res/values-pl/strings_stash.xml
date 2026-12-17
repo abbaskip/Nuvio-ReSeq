@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Otwarta biblioteka Stash</string>
+    <string name="stash_description">Przeglądaj serwer Stash w sieci lokalnej oddzielnie od Nuvio.</string>
+    <string name="stash_setup">Użyj HTTPS do szyfrowania logowania przez LAN.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">Nazwa użytkownika i hasło</string>
+    <string name="stash_key">Klucz API</string>
+    <string name="stash_no_sign_in">Bez podpisania</string>
+    <string name="stash_key_hint">Z ustawień Stash pod bezpieczeństwem</string>
+    <string name="stash_invalid">Wprowadź lokalną adres IP lub nazwę hostingu LAN za pomocą portu Stash.</string>
+    <string name="stash_auth_error">Sprawdź szczegóły rejestracji Stash i spróbuj ponownie.</string>
+    <string name="stash_response_error">Nie można przeczytać biblioteki Stash. sprawdź adres serwera i metodę zalogowania się.</string>
+    <string name="stash_storage_error">Nie można uzyskać dostępu do przechowywanej połączenia Stash.</string>
+    <string name="stash_forget">Usunąć to połączenie z tego profilu? pliki na serwerze pozostaną nie dotknięte.</string>
+    <string name="stash_manage">Źródło połączenia</string>
+    <string name="stash_scenes">Sceny</string>
+    <string name="stash_performers">Wykonawcy</string>
+    <string name="stash_studios">studia</string>
+    <string name="stash_tags">Tagi</string>
+    <string name="stash_search">Wyszukiwanie</string>
+    <string name="stash_search_hint">Wyszukiwanie w %1$s</string>
+    <string name="stash_clear">Wyczyść wyszukiwanie</string>
+    <string name="stash_empty">Nie ma wyników w tej sekcji.</string>
+    <string name="stash_next">Następny</string>
+    <string name="stash_previous">Poprzedni</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">Wideo nie mogło być odtwarzane bezpośrednio od Stash.</string>
+    <string name="stash_scene_hint">OK dla szczegółów · Trzymaj się OK do gry</string>
+    <string name="stash_summary">Podsumowanie</string>
+    <string name="stash_cast">Obsada</string>
+    <string name="stash_director">Reżyser</string>
+    <string name="stash_details_empty">Brak podsumowania lub kredytów dostępnych.</string>
+    <string name="stash_no_stream">Nie ma dostępnych strumieni.</string>
+    <string name="stash_connect">Połączenie do Stash</string>
+    <string name="stash_touch_hint">Kliknij dla szczegółów · Trzymaj się gry</string>
+</resources>

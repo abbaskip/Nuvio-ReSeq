@@ -1,0 +1,37 @@
+<resources>
+    <string name="stash_name">Stash (LAN)</string>
+    <string name="stash_open">Open Stash Library திறப்பு</string>
+    <string name="stash_description">உங்கள் உள்ளூர் நெட்வொர்க் ஒரு Stash சேவையகத்தை Nuvio இருந்து தனிப்பட்ட முறையில் சுற்றி.</string>
+    <string name="stash_setup">இந்த கணினியில் சேமிக்கப்பட்டது.HTTPS பயன்படுத்தி உங்கள் LAN மூலம் உள்நுழைய குறியீடு.</string>
+    <string name="stash_address_hint">http://192.168.1.10:9999</string>
+    <string name="stash_password_sign_in">பயனர் பெயர் &amp; Password</string>
+    <string name="stash_key">நெருப்பு Key</string>
+    <string name="stash_no_sign_in">இல்லை sign-in</string>
+    <string name="stash_key_hint">Stash அமைப்புகள் பாதுகாப்பு கீழ்</string>
+    <string name="stash_invalid">Stash port இல் ஒரு உள்ளூர் IP முகவரியை அல்லது LAN ஹோஸ்டிங் பெயரை உள்ளிடவும்.</string>
+    <string name="stash_auth_error">உங்கள் Stash பதிவு விவரங்களை பாருங்கள் மற்றும் மீண்டும் முயற்சி.</string>
+    <string name="stash_response_error">Stash Library பார்க்க முடியாது.Server address and sign-in method check.</string>
+    <string name="stash_storage_error">சேமிக்கப்பட்ட ஸ்டேஷ இணைப்பை அணுக முடியவில்லை.</string>
+    <string name="stash_forget">இந்த இணைப்பு இந்த கணினியில் இருந்து நீக்க?இந்த சேவையகத்தில் உள்ள கோப்புகள் அழுத்தப்படாமல் இருக்கின்றன.</string>
+    <string name="stash_manage">தொடர்பு</string>
+    <string name="stash_scenes">நிகழ்ச்சி</string>
+    <string name="stash_performers">செயற்பாடு</string>
+    <string name="stash_studios">ஆய்வுகள்</string>
+    <string name="stash_tags">Tags</string>
+    <string name="stash_search">தேடல்</string>
+    <string name="stash_search_hint">தேடல் உள்ள %1$s</string>
+    <string name="stash_clear">தெளிவான தேடல்</string>
+    <string name="stash_empty">இந்த பகுதியில் எந்த முடிவுகளும் இல்லை</string>
+    <string name="stash_next">அடுத்த</string>
+    <string name="stash_previous">முந்தைய</string>
+    <string name="stash_page">%1$d–%2$d / %3$d</string>
+    <string name="stash_playback_error">இந்த வீடியோ ஸ்டாஸ் இருந்து நேரடியாக விளையாட முடியாது.</string>
+    <string name="stash_scene_hint">OK for details · விளையாட சரியாக இருங்கள்</string>
+    <string name="stash_summary">கூடுதல்</string>
+    <string name="stash_cast">நடிகர்கள்</string>
+    <string name="stash_director">இயக்குனர்</string>
+    <string name="stash_details_empty">* விடைத்தாளில் தேர்வு எண், பெயர் அல்லது வேறு குறியீடு எழுதக் கூடாது.</string>
+    <string name="stash_no_stream">Playable stream கிடைக்கவில்லை.</string>
+    <string name="stash_connect">தொடர்பு Stash</string>
+    <string name="stash_touch_hint">கிளிக் செய்யவும் Details · Play</string>
+</resources>

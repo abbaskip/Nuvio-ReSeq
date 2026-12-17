@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -9,10 +11,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -33,6 +38,10 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
 import com.nuvio.tv.ui.screens.ambient.LocalAmbientIdleController
 import kotlinx.coroutines.delay
+
+internal val LocalIsolatedCastControl = staticCompositionLocalOf<
+    (@Composable (okhttp3.OkHttpClient, String, Map<String, String>, Player) -> Unit)?
+> { null }
 
 /** The paired remote gets a neutral label and transport state. No scene metadata leaves Stash. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
@@ -119,6 +128,11 @@ internal fun IsolatedPlayer(
             )
             IsolatedPlayerControls(player, onBack) { position ->
                 IsolatedSeekPreview(http, stream, headers, player.videoFormat, position)
+            }
+            LocalIsolatedCastControl.current?.let { control ->
+                androidx.compose.foundation.layout.Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(8.dp)) {
+                    control(http, stream, headers, player)
+                }
             }
             remote?.invoke(player)
         }

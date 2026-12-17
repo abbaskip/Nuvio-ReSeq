@@ -160,6 +160,9 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
     internal fun ProvidePlaybackServices(content: @Composable () -> Unit) {
         CompositionLocalProvider(
             LocalCasting provides casting,
+            com.nuvio.tv.ui.screens.settings.LocalIsolatedCastControl provides { http, url, headers, player ->
+                MobileIsolatedCastButton(http, url, headers, player, casting)
+            },
             LocalTrailerNetwork provides trailerNetwork,
             LocalTrailerPlayerPool provides trailerPlayerPool,
             content = content

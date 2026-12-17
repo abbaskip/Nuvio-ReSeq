@@ -254,6 +254,8 @@ private fun StashListing(
                                     }
                                     Text(
                                         item.label, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis,
+                                        color = if (touch) NuvioTheme.colors.TextPrimary else androidx.tv.material3.LocalContentColor.current,
+                                        minLines = if (touch && scenes) 2 else 1,
                                         modifier = Modifier.fillMaxWidth().padding(10.dp),
                                         style = MaterialTheme.typography.bodyMedium
                                     )

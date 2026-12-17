@@ -88,20 +88,79 @@ import com.google.android.gms.cast.MediaTrack
         ConnectDeviceRow(state.device?.let { "Chromecast · $it" } ?: "Cast with Chromecast", Icons.Default.Cast) {
             picker = false
             native?.disconnect()
-            casting.initialize().addOnCompleteListener(activity) { task ->
-                val fragments = activity.supportFragmentManager
-                val tag = "reseq-cast-dialog"
-                if (fragments.isStateSaved || fragments.findFragmentByTag(tag) != null) return@addOnCompleteListener
-                val selector = if (task.isSuccessful) task.result.mergedSelector else null
-                if (selector == null) {
-                    Toast.makeText(activity, "Couldn’t start Google Cast. Check Google Play services and try again.", Toast.LENGTH_LONG).show()
-                    return@addOnCompleteListener
+            showChromecastRoutes(activity, casting)
+        }
+    }
+}
+
+private fun showChromecastRoutes(activity: FragmentActivity, casting: MobileCasting, onDismiss: () -> Unit = {}) {
+    val fragments = activity.supportFragmentManager
+    val tag = "reseq-cast-dialog"
+    casting.initialize().addOnCompleteListener(activity) { task ->
+        if (fragments.isStateSaved || fragments.findFragmentByTag(tag) != null) {
+            onDismiss()
+            return@addOnCompleteListener
+        }
+        val selector = if (task.isSuccessful) task.result.mergedSelector else null
+        if (selector == null) {
+            Toast.makeText(activity, "Couldn’t start Google Cast. Check Google Play services and try again.", Toast.LENGTH_LONG).show()
+            onDismiss()
+            return@addOnCompleteListener
+        }
+        val selected = MediaRouter.getInstance(activity).selectedRoute
+        val dialog = if (!selected.isDefaultOrBluetooth && selected.matchesSelector(selector))
+            MediaRouteControllerDialogFragment()
+        else MediaRouteChooserDialogFragment().apply { routeSelector = selector }
+        dialog.showNow(fragments, tag)
+        if (dialog is MediaRouteChooserDialogFragment) {
+            dialog.lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+                override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) { onDismiss() }
+            })
+        }
+    }
+}
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+internal fun MobileIsolatedCastButton(http: okhttp3.OkHttpClient, url: String, headers: Map<String, String>,
+    player: androidx.media3.common.Player, casting: MobileCasting) {
+    val activity = LocalActivity.current as? FragmentActivity ?: return
+    val native = LocalDestinationRouting.current?.controller
+    val state by casting.state.collectAsStateWithLifecycle()
+    var requested by remember(url) { mutableStateOf(false) }
+    var sending by remember(url) { mutableStateOf(false) }
+    var mounted by remember(player) { mutableStateOf(true) }
+    DisposableEffect(player) { onDispose { mounted = false } }
+    val active = state.item?.isolated == true && casting.isIsolatedPlaying(url)
+    fun load() {
+        requested = false
+        sending = true
+        casting.load(CastSource(url, "ReSeq playback", headers,
+            mime = player.currentMediaItem?.localConfiguration?.mimeType, isolatedHttp = http),
+            position = player.currentPosition) { if (mounted) player.pause() }
+    }
+    LaunchedEffect(requested, state.device) { if (requested && state.device != null) load() }
+    LaunchedEffect(sending, state.error, active) {
+        if (sending && (state.error != null || active)) {
+            state.error?.let { Toast.makeText(activity, it, Toast.LENGTH_LONG).show() }
+            sending = false
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (active) PlayerIcon(if (state.playing) "Pause" else "Play",
+            if (state.playing) Icons.Default.Pause else Icons.Default.PlayArrow, onClick = casting::toggle)
+        PlayerIcon("Chromecast", if (active) Icons.Default.CastConnected else Icons.Default.Cast) {
+            if (!sending && !requested) when {
+                active -> showChromecastRoutes(activity, casting)
+                state.device != null -> load()
+                else -> {
+                    native?.disconnect()
+                    requested = true
+                    showChromecastRoutes(activity, casting) {
+                        // A route selection dismisses the dialog before Cast reports the session.
+                        if (MediaRouter.getInstance(activity).selectedRoute.isDefaultOrBluetooth) requested = false
+                    }
                 }
-                val selected = MediaRouter.getInstance(activity).selectedRoute
-                val dialog = if (!selected.isDefaultOrBluetooth && selected.matchesSelector(selector))
-                    MediaRouteControllerDialogFragment()
-                else MediaRouteChooserDialogFragment().apply { routeSelector = selector }
-                dialog.showNow(fragments, tag)
             }
         }
     }

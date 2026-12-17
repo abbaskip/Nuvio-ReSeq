@@ -5,12 +5,16 @@ on:
     inputs:
       source_run:
         description: Mobile release run whose only failed job was touch-test
-        required: true
+        required: false
         type: string
       release_sha:
         description: Exact release commit whose signed APKs will be tested
-        required: true
+        required: false
         type: string
+      build_in_ci:
+        description: Sign and validate a new mobile release on GitHub and create its draft
+        type: boolean
+        default: false
   push:
     branches: ['release/mobile-v*-alpha.*', 'release/mobile-v*-beta.*', 'release/mobile-v[0-9]+.[0-9]+.[0-9]+']
 
@@ -19,7 +23,7 @@ permissions:
 
 jobs:
   restore-tests:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || inputs.build_in_ci
     name: Prepare mobile acceptance fixtures
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -118,6 +122,7 @@ jobs:
 
   build:
     needs: signed-inputs
+    if: ${{ !cancelled() && (inputs.build_in_ci || needs.signed-inputs.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
@@ -133,11 +138,33 @@ jobs:
           python3 -c "from pathlib import Path; from scripts.upstream_sync import assert_release_allowed; assert_release_allowed(Path('.'))"
           python3 scripts/ci_app_config.py --output local.properties
       - uses: actions/download-artifact@v6
+        if: ${{ !inputs.build_in_ci }}
         with:
           name: signed-inputs-mobile-${{ github.sha }}
           path: build/signed-inputs
       - name: Restore locally signed mobile release
+        if: ${{ !inputs.build_in_ci }}
         run: python3 scripts/release_build_inputs.py restore mobile
+      - name: Build with the established mobile signing key
+        if: inputs.build_in_ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE: ${{ secrets.NUVIO_RELEASE_KEYSTORE_BASE64 }}
+          NUVIO_RELEASE_KEY_ALIAS: ${{ secrets.NUVIO_RELEASE_KEY_ALIAS }}
+          NUVIO_RELEASE_KEY_PASSWORD: ${{ secrets.NUVIO_RELEASE_KEY_PASSWORD }}
+          NUVIO_RELEASE_STORE_PASSWORD: ${{ secrets.NUVIO_RELEASE_STORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE" && test -n "$NUVIO_RELEASE_KEY_ALIAS" && test -n "$NUVIO_RELEASE_KEY_PASSWORD" && test -n "$NUVIO_RELEASE_STORE_PASSWORD"
+          previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and (.tag_name | startswith("mobile-v"))) | .tag_name' | sed -n '1p')
+          test -n "$previous"
+          mkdir -p build/hosted-mobile-reference
+          gh release download "$previous" --pattern '*-arm64-v8a.apk' --dir build/hosted-mobile-reference
+          export NUVIO_RELEASE_STORE_FILE="$RUNNER_TEMP/mobile-release.jks"
+          trap 'rm -f "$NUVIO_RELEASE_STORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$NUVIO_RELEASE_STORE_FILE"
+          python3 scripts/release_build_inputs.py build mobile --reference-apk build/hosted-mobile-reference/*-arm64-v8a.apk \
+            --init-script scripts/ci.gradle --no-parallel --max-workers=1 --no-daemon \
+            '-Dorg.gradle.jvmargs=-Xmx7168m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8'
       - name: Verify packaged mobile services, identity, signer and native playback libraries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -208,7 +235,7 @@ jobs:
         run: rm -f local.properties
 
   previous-run:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.build_in_ci
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -296,3 +323,31 @@ jobs:
           path: build/mobile-smoke/*.png
           if-no-files-found: ignore
           retention-days: 14
+
+  draft:
+    needs: [regressions, build, touch-test]
+    if: ${{ !cancelled() && inputs.build_in_ci && needs.regressions.result == 'success' && needs.build.result == 'success' && needs.touch-test.result == 'success' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v6
+        with:
+          name: mobile-release-apks
+          path: build/mobile-downloads
+      - name: Stage the validated mobile release
+        run: |
+          tag=${GITHUB_REF_NAME#release/}
+          [[ "$tag" =~ ^mobile-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          python3 -c "from pathlib import Path; from scripts.upstream_sync import assert_release_allowed; assert_release_allowed(Path('.'))"
+          git fetch --no-tags origin refs/heads/dev
+          dev=$(git rev-parse 'FETCH_HEAD^{commit}')
+          git merge-base --is-ancestor "$dev" "$GITHUB_SHA" || git merge-base --is-ancestor "$GITHUB_SHA" "$dev"
+          (cd build/mobile-downloads && sha256sum --check SHA256SUMS.txt)
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Nuvio ReSeq Mobile ${tag#mobile-v}" \
+            --notes-file "releases/$tag.md" --draft --latest=false build/mobile-downloads/*.apk build/mobile-downloads/SHA256SUMS.txt

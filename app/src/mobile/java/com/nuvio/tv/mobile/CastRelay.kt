@@ -75,7 +75,19 @@ internal class CastRelay private constructor(private val source: CastSource, bin
         val replacements = values.iterator()
         return entry.base.resolve(DASH_NUMBER.replace(entry.pattern) { replacements.next() }.replace("\$\$", "\$"))
     }
-    private val client = OkHttpClient.Builder().apply {
+    private fun upstreamAddress(host: String, address: InetAddress): Boolean =
+        !address.isAnyLocalAddress && (!address.isLoopbackAddress || engineFile != null && host == root?.host) &&
+            !address.isLinkLocalAddress && !address.isMulticastAddress &&
+            (host == root?.host || !address.isSiteLocalAddress && (address.address.size != 16 || address.address[0].toInt() and 0xfe != 0xfc))
+
+    private val client = source.isolatedHttp?.let { isolated ->
+        isolated.newBuilder().dispatcher(Dispatcher()).connectionPool(ConnectionPool()).cache(null)
+            .followRedirects(false).followSslRedirects(false).dns { host ->
+                isolated.dns.lookup(host).filter { upstreamAddress(host, it) }
+                    .ifEmpty { throw java.net.UnknownHostException("Unreachable Cast media host") }
+            }.build()
+    }
+        ?: OkHttpClient.Builder().apply {
         if (engineFile != null) readTimeout(90, java.util.concurrent.TimeUnit.SECONDS)
     }.followRedirects(false).dns { host ->
         Dns.SYSTEM.lookup(host).filter { address ->
@@ -144,6 +156,9 @@ internal class CastRelay private constructor(private val source: CastSource, bin
         var url = start
         repeat(6) {
             require(receiverUrl(url.toString()) || engineFile != null && url == root)
+            if (source.isolatedHttp != null && (url.host.contains(':') || url.host.all { it.isDigit() || it == '.' })) {
+                require(upstreamAddress(url.host, InetAddress.getByName(url.host)))
+            }
             val req = Request.Builder().url(url).method(session.method.name, null)
             providerHeaders(url).forEach { (k,v) -> req.header(k,v) }
             session.headers["range"]?.let { req.header("Range", it) }
@@ -220,7 +235,8 @@ internal class CastRelay private constructor(private val source: CastSource, bin
             val mime = source.mime ?: PlayerMediaSourceFactory.inferMimeType(source.url, null)
                 ?: if (source.live) PlayerMediaSourceFactory.probeNetworkMimeType(source.url, headers)
                     ?: error("Unknown live stream format") else "video/mp4"
-            if (liveFormat == null && !forceRelay && source.headers.isEmpty() && engineFile == null && selectedFile == null) return CastEndpoint(source.url, mime)
+            if (liveFormat == null && !forceRelay && source.isolatedHttp == null && source.headers.isEmpty() &&
+                engineFile == null && selectedFile == null) return CastEndpoint(source.url, mime)
             val ts = liveFormat == null && source.live && mime.equals("video/mp2t", true)
             val bind = try { withContext(Dispatchers.IO) {
                 requireNotNull(receiver)
@@ -229,6 +245,7 @@ internal class CastRelay private constructor(private val source: CastSource, bin
             val shift = if (ts) LiveTvTimeshift(context) else null
             val server = CastRelay(source.copy(mime = mime, headers = headers), bind, requireNotNull(receiver), shift, engineFile, selectedFile)
             try {
+                if (source.isolatedHttp != null && engineFile == null) server.liveService = PhoneCastService.acquire(context)
                 if (liveFormat != null) {
                     check(source.live && source.iptv)
                     server.liveService = PhoneCastService.acquire(context)

@@ -46,12 +46,13 @@ internal data class CastSource(val url: String, val title: String, val headers: 
     val video: MobileVideo? = null, val live: Boolean = false, val iptv: Boolean = false, val mime: String? = null,
     val subtitles: List<MediaTrack> = emptyList(), val cloudToken: String? = null, val torrent: CastTorrent? = null,
     val download: File? = null, val fallbackUserAgent: String? = null, val hevcTransportStream: Boolean = false,
-    val audioMime: String? = null, val videoHeight: Int = 0)
+    val audioMime: String? = null, val videoHeight: Int = 0,
+    val isolatedHttp: okhttp3.OkHttpClient? = null)
 
 internal data class CastTorrent(val hash: String, val fileIndex: Int?, val filename: String?, val trackers: List<String>)
 
 @Keep internal data class CastItem(val token: String, val profile: Int, val title: String, val video: MobileVideo?,
-    val live: Boolean, val iptv: Boolean, val cloudToken: String? = null)
+    val live: Boolean, val iptv: Boolean, val cloudToken: String? = null, val isolated: Boolean = false)
 
 internal data class CastControls(val device: String? = null, val item: CastItem? = null, val playing: Boolean = false,
     val position: Long = 0, val duration: Long = 0, val tracks: List<MediaTrack> = emptyList(),
@@ -160,7 +161,8 @@ internal class MobileCasting @Inject constructor(@ApplicationContext private val
         val initialFormat = LiveCastFormat.COPY_VIDEO.takeIf {
             source.live && source.iptv && source.hevcTransportStream && source.headers.isNotEmpty()
         }
-        start(Attempt(source, phone, position, autoplay, onAccepted, liveFormat = initialFormat))
+        start(Attempt(source, phone, position, autoplay, onAccepted,
+            forceRelay = source.isolatedHttp != null, liveFormat = initialFormat))
     }
 
     private fun start(attempt: Attempt, advance: Boolean = false) {
@@ -168,7 +170,8 @@ internal class MobileCasting @Inject constructor(@ApplicationContext private val
         failureJob?.cancel()
         cancelPending()
         val source = attempt.source
-        val item = CastItem(UUID.randomUUID().toString(), profiles.activeProfileId.value, source.title, source.video, source.live, source.iptv, source.cloudToken)
+        val item = CastItem(UUID.randomUUID().toString(), profiles.activeProfileId.value, source.title, source.video,
+            source.live, source.iptv, source.cloudToken, isolated = source.isolatedHttp != null)
         nextAttempt = attempt
         pending = item
         val preparing = when (attempt.liveFormat) {
@@ -262,7 +265,9 @@ internal class MobileCasting @Inject constructor(@ApplicationContext private val
             relay = pendingRelay
             pendingRelay = null
             pending = null
-            prefs.edit().putString("item", gson.toJson(item)).apply()
+            prefs.edit().apply {
+                if (item.isolated) remove("item") else putString("item", gson.toJson(item))
+            }.apply()
             controls.update { it.copy(item = item, loading = false, error = null, preparation = null) }
             val callback = playingAttempt?.onAccepted
             playingAttempt?.onAccepted = null
@@ -424,6 +429,7 @@ internal class MobileCasting @Inject constructor(@ApplicationContext private val
         controls.update { it.copy(error = null, compatibilityAvailable = false) }
     }
     fun isCurrentTorrent(url: String?) = url != null && (torrents.state.value as? TorrentState.Streaming)?.localUrl == url
+    fun isIsolatedPlaying(url: String) = playingAttempt?.source?.let { it.isolatedHttp != null && it.url == url } == true
     fun toggle() { remote?.let { if (it.isPlaying) it.pause() else it.play() } }
     fun seek(ms: Long) {
         if (controls.value.item?.live == false) remote?.seek(MediaSeekOptions.Builder().setPosition(ms.coerceIn(0L, controls.value.duration)).build())

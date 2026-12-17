@@ -108,7 +108,12 @@ internal fun PrivateWindow(onClose: () -> Unit, content: @Composable () -> Unit)
                 if (LocalTouchSettings.current) Modifier.safeDrawingPadding().imePadding().padding(14.dp)
                 else Modifier.padding(32.dp)),
             contentAlignment = Alignment.Center
-        ) { content() }
+        ) {
+            if (LocalTouchSettings.current) {
+                CompositionLocalProvider(androidx.tv.material3.LocalContentColor provides NuvioTheme.colors.TextPrimary,
+                    content = content)
+            } else content()
+        }
     }
 }
 

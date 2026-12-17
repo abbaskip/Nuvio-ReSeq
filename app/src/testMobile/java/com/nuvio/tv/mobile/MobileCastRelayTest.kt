@@ -21,6 +21,34 @@ import java.util.concurrent.TimeUnit
 @org.robolectric.annotation.ConscryptMode(org.robolectric.annotation.ConscryptMode.Mode.OFF)
 @Config(manifest = Config.NONE, sdk = [28], application = Application::class)
 class MobileCastRelayTest {
+    @Test fun isolatedCastUsesTheSourceTransportAndAnOpaqueReceiverUrl() = runBlocking {
+        val address = InetAddress.getByName("127.0.0.1")
+        MockWebServer().use { upstream ->
+            upstream.start(address, 0)
+            upstream.enqueue(MockResponse().setResponseCode(206).setHeader("Content-Type", "video/mp4")
+                .setHeader("Content-Range", "bytes 0-2/9").setBody("abc"))
+            val transport = OkHttpClient.Builder().addInterceptor { chain ->
+                chain.proceed(chain.request().newBuilder().header("ApiKey", "fixture-key").build())
+            }.build()
+            val source = CastSource(upstream.url("/private/stream?secret=fixture").toString(), "ReSeq playback",
+                mime = "video/mp4", isolatedHttp = transport)
+            val endpoint = CastRelay.prepare(RuntimeEnvironment.getApplication(), source, address, Closeable {})
+            requireNotNull(endpoint.relay).use {
+                assertFalse(endpoint.url.contains("private"))
+                assertFalse(endpoint.url.contains("secret"))
+                OkHttpClient().newCall(Request.Builder().url(endpoint.url).header("Range", "bytes=0-2").build())
+                    .execute().use { response ->
+                        assertEquals(206, response.code)
+                        assertEquals("abc", response.body!!.string())
+                        assertNull(response.header("ApiKey"))
+                    }
+                val request = requireNotNull(upstream.takeRequest(3, TimeUnit.SECONDS))
+                assertEquals("fixture-key", request.getHeader("ApiKey"))
+                assertEquals("bytes=0-2", request.getHeader("Range"))
+            }
+        }
+    }
+
     @Test fun liveWindowKeepsAnAdvertisedHistoryAndAShortGracePeriodForTheTV() {
         val dir = java.nio.file.Files.createTempDirectory("live-cast-window").toFile()
         LiveCastWindow(dir).use { window ->

@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.addon
 
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,6 +16,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -108,7 +110,7 @@ internal fun PrivateBrowser(
     LaunchedEffect(session.urls) { if (!touch) first.requestFocusAfterFrames() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val actions: @Composable () -> Unit = {
-            if (searchAddons.isNotEmpty()) {
+            if (!touch && searchAddons.isNotEmpty()) {
                 PrivateButton(onClick = { searching = true }) { Text(stringResource(R.string.nav_search)) }
             }
             if (usenet != null) PrivateButton(onClick = { automatic = !automatic }) {
@@ -120,7 +122,12 @@ internal fun PrivateBrowser(
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.private_home), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-            if (!touch) actions()
+            if (touch) {
+                androidx.compose.material3.IconButton(onClick = { searching = true }) {
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Search,
+                        stringResource(R.string.nav_search), tint = NuvioTheme.colors.TextPrimary)
+                }
+            } else actions()
             PrivateButton(onClick = close) { Text(stringResource(R.string.private_close)) }
         }
         val notice: @Composable () -> Unit = {
@@ -170,7 +177,7 @@ internal fun PrivateBrowser(
                     items(shelves) { shelf ->
                         key(shelf) {
                             PrivateRow(client, images, addon, shelf) { item ->
-                                selection = Selection(addon, item.type ?: shelf.catalog.apiType, item)
+                                selection = Selection(addon, item.type ?: shelf.catalog.apiType, item, detailsFirst = touch)
                             }
                         }
                     }
@@ -212,13 +219,15 @@ private fun PrivateRow(
         }
         loading = false
     }
+    val touch = LocalTouchSettings.current
     Column {
         Text(shelf.catalog.name, style = MaterialTheme.typography.titleMedium)
         val entries = shelf.items
         LazyRow(contentPadding = PaddingValues(10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically) {
             items(entries) { item ->
-                LibraryCard(onClick = { select(item) }, modifier = Modifier.width(124.dp)) {
+                LibraryCard(onClick = { select(item) }, onLongClick = if (touch) ({ select(item) }) else null,
+                    modifier = Modifier.width(if (touch) 132.dp else 124.dp)) {
                     val poster = (item.poster ?: item.background)?.toHttpUrlOrNull()
                     AsyncImage(
                         model = poster?.toString(), imageLoader = images, contentDescription = null,
@@ -226,7 +235,8 @@ private fun PrivateRow(
                         modifier = Modifier.fillMaxWidth().height(164.dp).background(NuvioTheme.colors.BackgroundCard)
                     )
                     Text(item.name.orEmpty(), Modifier.fillMaxWidth().padding(8.dp),
-                        style = MaterialTheme.typography.bodySmall, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
+                        style = if (touch) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                        maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             item {
@@ -253,7 +263,11 @@ private fun PrivateCatalogSearch(
         val focus = remember { FocusRequester() }
         val touch = LocalTouchSettings.current
         LaunchedEffect(Unit) { if (!touch) focus.requestFocusAfterFrames() }
-        fun submit() { submitted = input.trim() }
+        val keyboard = LocalSoftwareKeyboardController.current
+        fun submit() {
+            submitted = input.trim()
+            if (touch) keyboard?.hide()
+        }
         val results = remember(addons, submitted) {
             if (submitted.isEmpty()) emptyList() else addons.map { addon ->
                 addon to addon.catalogs.filter { it.supportsExtra("search") }.map(::Shelf)
@@ -265,9 +279,11 @@ private fun PrivateCatalogSearch(
                     style = MaterialTheme.typography.headlineSmall)
                 PrivateButton(onClick = close) { Text(stringResource(R.string.action_back)) }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            if (addons.isEmpty()) {
+                Text(stringResource(R.string.search_error_no_catalogs), color = NuvioTheme.colors.TextSecondary)
+            } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 LibraryInput(input, { input = it.take(200) }, stringResource(R.string.search_placeholder),
-                    onImeAction = ::submit, modifier = Modifier.widthIn(max = 600.dp).focusRequester(focus))
+                    onImeAction = ::submit, modifier = Modifier.weight(1f, fill = touch).widthIn(max = 600.dp).focusRequester(focus))
                 PrivateButton(onClick = ::submit, enabled = input.isNotBlank()) { Text(stringResource(R.string.nav_search)) }
             }
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -393,7 +409,12 @@ private fun PrivateTitleDetails(item: MetaPreviewDto, meta: MetaDto?) {
     val summary = (listOfNotNull(release, runtime) + genres.take(4)).filter { it.isNotBlank() }.joinToString(" · ")
     if (summary.isNotEmpty()) Text(summary, style = MaterialTheme.typography.bodySmall, maxLines = 2)
     val description = meta?.description?.takeIf { it.isNotBlank() } ?: item.description.orEmpty()
-    if (description.isNotBlank()) Text(description, maxLines = 5, overflow = TextOverflow.Ellipsis)
+    if (description.isNotBlank()) {
+        if (LocalTouchSettings.current) Text(description,
+            Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState()),
+            style = MaterialTheme.typography.bodyMedium)
+        else Text(description, maxLines = 5, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 @Composable

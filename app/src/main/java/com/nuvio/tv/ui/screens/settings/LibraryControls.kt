@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
@@ -30,8 +31,10 @@ internal fun LibraryCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     if (LocalTouchSettings.current) {
-        Column(modifier.clip(RoundedCornerShape(12.dp)).background(NuvioTheme.colors.BackgroundCard)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick), content = content)
+        CompositionLocalProvider(androidx.tv.material3.LocalContentColor provides NuvioTheme.colors.TextPrimary) {
+            Column(modifier.clip(RoundedCornerShape(12.dp)).background(NuvioTheme.colors.BackgroundCard)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick), content = content)
+        }
     } else {
         androidx.tv.material3.Card(onClick = onClick, modifier = modifier, onLongClick = onLongClick, content = content)
     }

@@ -83,9 +83,11 @@ internal fun StashDetailsPage(client: StashClient, images: ImageLoader, item: St
         }
         if (touch) {
             Column(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)
-                .verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                .safeDrawingPadding().verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                Text(item.label, style = MaterialTheme.typography.headlineSmall, color = NuvioTheme.colors.TextPrimary)
                 cover(Modifier.fillMaxWidth())
-                description(Modifier.fillMaxWidth())
+                if (details == null && error == null) LoadingIndicator()
+                details?.let { SceneMetadata(it) }
             }
             return@Dialog
         }

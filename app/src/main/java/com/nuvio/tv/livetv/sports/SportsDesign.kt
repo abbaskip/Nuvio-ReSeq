@@ -219,7 +219,7 @@ internal fun TeamLogo(team: TeamInfo?, size: Dp) {
                         contentScale = ContentScale.Crop, onError = { flagFailed = true }, modifier = Modifier.fillMaxSize())
                 } else LiveText(
                     (team?.abbr?.ifBlank { null } ?: team?.name?.take(3) ?: "?").uppercase().take(4),
-                    color = if (c.luminance() > 0.55f) SportsLook.Ink else Color.White,
+                    color = team?.bigBashKit()?.ink ?: if (c.luminance() > 0.55f) SportsLook.Ink else Color.White,
                     size = (size.value * 0.26f).sp, weight = FontWeight.Black
                 )
             }
@@ -239,7 +239,7 @@ internal fun SportsBadge(text: String, background: Color, color: Color, modifier
 
 /** A score: fixed-width digits, dimmed when behind, and a short yellow flash when it changes. */
 @Composable
-internal fun ScoreLabel(score: String, dim: Boolean, size: TextUnit) {
+internal fun ScoreLabel(score: String, dim: Boolean, size: TextUnit, ink: Color = Color.White) {
     var last by remember { mutableStateOf(score) }
     var flash by remember { mutableStateOf(false) }
     LaunchedEffect(score) {
@@ -255,7 +255,7 @@ internal fun ScoreLabel(score: String, dim: Boolean, size: TextUnit) {
         text = score,
         style = SportsLook.ScoreStyle,
         fontSize = size,
-        color = if (dim && !flash) Color.White.copy(alpha = 0.5f) else Color.White,
+        color = if (dim && !flash) ink.copy(alpha = 0.5f) else ink,
         maxLines = 1,
         modifier = if (flash) Modifier.clip(shape).background(SportsLook.Flash.copy(alpha = 0.18f)).border(1.5.dp, SportsLook.Flash, shape).padding(horizontal = 5.dp)
         else Modifier.padding(horizontal = 5.dp)
@@ -279,12 +279,13 @@ internal fun TeamBand(
     /** Before the game: this team's place, form and chances, where the score goes later. */
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val c = teamBandColor(side.team)
+    val kit = side.team.bigBashKit()
+    val c = kit?.background ?: teamBandColor(side.team)
     val cricket = SportsCatalog.league(side.team.leagueId)?.sport == Sport.CRICKET
     Row(
         modifier
             .fillMaxWidth()
-            .background(Brush.horizontalGradient(0f to c.copy(alpha = 0.92f), 0.7f to c.copy(alpha = 0.28f), 1f to c.copy(alpha = 0.05f)))
+            .background(kit?.brush ?: Brush.horizontalGradient(0f to c.copy(alpha = 0.92f), 0.7f to c.copy(alpha = 0.28f), 1f to c.copy(alpha = 0.05f)))
             .padding(start = 9.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -294,13 +295,13 @@ internal fun TeamBand(
             if (cricket) {
                 com.nuvio.tv.ui.components.AutoResizeText(
                     side.team.fullName.ifBlank { side.team.name }.removeSuffix(" Men") + if (followed) " ★" else "",
-                    Color.White, Modifier.fillMaxWidth(),
+                    kit?.ink ?: Color.White, Modifier.fillMaxWidth(),
                     style = androidx.compose.ui.text.TextStyle(fontSize = name, lineHeight = name,
                         fontWeight = FontWeight.ExtraBold), minFontSize = 8.sp
                 )
                 if (showScore) {
                     com.nuvio.tv.ui.components.AutoResizeText(
-                        compactCricketScore(side), Color.White, Modifier.fillMaxWidth(),
+                        compactCricketScore(side), kit?.ink ?: Color.White, Modifier.fillMaxWidth(),
                         style = androidx.compose.ui.text.TextStyle(fontSize = name, lineHeight = name,
                             fontWeight = FontWeight.Bold), minFontSize = 7.sp
                     )

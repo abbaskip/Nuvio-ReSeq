@@ -26,6 +26,35 @@ internal class MyTeamsPage(val heroes: List<SportsEvent>, val rows: List<SportsR
 
 internal fun SportsRow.focusKey(index: Int): String? = events.getOrNull(index)?.let { "$key|${it.id}" }
 
+/** Kept outside the lazy rows so scrolling one off screen or opening a game doesn't lose its place. */
+internal class SportsRowCursor {
+    private val events = mutableMapOf<String, String>()
+    var rowKey: String? = null
+        private set
+    var heroId: String? = null
+
+    fun select(row: SportsRow, eventId: String) {
+        rowKey = row.key
+        events[row.key] = eventId
+    }
+
+    fun selectHero() { rowKey = null }
+
+    fun index(row: SportsRow): Int {
+        val id = events[row.key]
+        return row.events.indexOfFirst { it.id == id }.takeIf { it >= 0 } ?: row.startIndex
+    }
+
+    fun adjacent(rows: List<SportsRow>, from: Int, step: Int): Int? {
+        var i = from + step
+        while (i in rows.indices) {
+            if (rows[i].events.isNotEmpty()) return i
+            i += step
+        }
+        return null
+    }
+}
+
 /** Layout indices can still describe the previous row while fresh fixtures are being composed. */
 internal fun SportsRow.restoreFocusKey(visibleIndices: List<Int>, lastEventId: String?): String? {
     val visible = visibleIndices.filter { it in events.indices }

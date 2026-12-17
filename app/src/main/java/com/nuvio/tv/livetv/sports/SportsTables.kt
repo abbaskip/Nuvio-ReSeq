@@ -436,9 +436,10 @@ private fun StandingsLine(
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(8.dp)
-    val ink = Color.White
-    val sub = Color(0xFFC9CCD6)
     val team = TeamInfo(table.leagueId, row.id, row.shortName, row.name, row.abbr, null, row.color, row.altColor, row.logo)
+    val kit = team.bigBashKit()
+    val ink = kit?.ink ?: Color.White
+    val sub = kit?.ink ?: Color(0xFFC9CCD6)
     // The team's colour behind its name, fading out across the row (as on the game cards).
     val band = if (row.color != null || row.altColor != null) teamBandColor(team) else null
     Row(
@@ -449,6 +450,7 @@ private fun StandingsLine(
             .background(SportsLook.Card)
             .background(
                 when {
+                    kit != null -> kit.brush
                     band != null -> Brush.horizontalGradient(
                         0f to band.copy(alpha = if (marked) 0.95f else 0.75f), 0.55f to band.copy(alpha = 0.18f), 1f to Color.Transparent
                     )
@@ -472,7 +474,7 @@ private fun StandingsLine(
         // The zone's colour down the left edge (Champions League, relegation…), or the division leader's.
         Box(Modifier.width(3.dp).fillMaxHeight().background(row.zone?.let { Color(it.color) } ?: Color.Transparent))
         Row(Modifier.width(POS_W - 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            LiveText("${row.pos}", color = if (band != null) Color.White.copy(alpha = 0.85f) else SportsLook.Dim, size = 11.sp, weight = FontWeight.ExtraBold)
+            LiveText("${row.pos}", color = kit?.ink ?: if (band != null) Color.White.copy(alpha = 0.85f) else SportsLook.Dim, size = 11.sp, weight = FontWeight.ExtraBold)
             if (showChange) row.change?.let { c ->
                 LiveText(if (c > 0) "▲" else "▼", color = if (c > 0) Color(0xFF2E9E5B) else Color(0xFFE05A4F), size = 7.sp, modifier = Modifier.padding(start = 2.dp))
             }
@@ -682,22 +684,23 @@ internal fun TeamCard(
         onDismiss = onDismiss,
         width = 560.dp,
         header = {
-            val c = teamBandColor(team)
+            val kit = team.bigBashKit()
+            val c = kit?.background ?: teamBandColor(team)
             Row(
                 Modifier.fillMaxWidth().height(72.dp)
-                    .background(Brush.horizontalGradient(0f to c.copy(alpha = 0.95f), 0.75f to c.copy(alpha = 0.3f), 1f to Color.Transparent))
+                    .background(kit?.brush ?: Brush.horizontalGradient(0f to c.copy(alpha = 0.95f), 0.75f to c.copy(alpha = 0.3f), 1f to Color.Transparent))
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TeamLogo(team, 46.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    LiveText(team.fullName.ifBlank { team.name } + if (following) " ★" else "", size = 19.sp, weight = FontWeight.Black)
+                    LiveText(team.fullName.ifBlank { team.name } + if (following) " ★" else "", color = kit?.ink ?: Color.White, size = 19.sp, weight = FontWeight.Black)
                     val where = listOfNotNull(
                         if (hide) null else t?.placeText(team.id),
                         SportsCatalog.league(team.leagueId)?.name
                     ).distinct().joinToString(" · ")
-                    if (where.isNotBlank()) LiveText(where, color = Color.White.copy(alpha = 0.85f), size = 11.sp, weight = FontWeight.Bold)
+                    if (where.isNotBlank()) LiveText(where, color = kit?.ink ?: Color.White.copy(alpha = 0.85f), size = 11.sp, weight = FontWeight.Bold)
                 }
             }
         }

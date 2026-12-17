@@ -23,6 +23,24 @@ import okhttp3.Response
 internal fun sportsCatalogueAllowed(background: Flow<Boolean>, viewers: Flow<Int>): Flow<Boolean> =
     combine(background, viewers) { idle, count -> idle || count > 0 }.distinctUntilChanged()
 
+/** A large guide can take a full timer period to scan. Measure the break from completion,
+ * not from the previous timer tick. Opening TV Now can request fresh listings sooner. */
+internal class SportsGuideCadence {
+    private var finishedAt: Long? = null
+    private var lastScanOnTvNow = false
+
+    fun due(now: Long, preview: Boolean, tvNow: Boolean): Boolean {
+        val last = finishedAt ?: return true
+        if (!preview || (tvNow && !lastScanOnTvNow)) return true
+        return now - last >= if (tvNow) 30_000L else 300_000L
+    }
+
+    fun completed(now: Long, tvNow: Boolean) {
+        finishedAt = now
+        lastScanOnTvNow = tvNow
+    }
+}
+
 /** Per bulk scan. Called on the matching worker between batches, including during guide discovery. */
 internal class SportsMatchPacing(
     private val nanoTime: () -> Long = System::nanoTime,

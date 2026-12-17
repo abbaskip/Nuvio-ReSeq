@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
@@ -211,7 +212,6 @@ fun SportsScreen(
         hubMatches + (calendarFixture.id to verified)
     } else hubMatches
     var picker by rememberSaveable { mutableStateOf(false) }
-    var sportsPreferences by rememberSaveable { mutableStateOf(false) }
     var fixFor by remember { mutableStateOf<SportsEvent?>(null) }
     // A league's whole table, opened from a game page (Back goes back to the game).
     var tableReq by remember { mutableStateOf<TableRequest?>(null) }
@@ -225,7 +225,7 @@ fun SportsScreen(
     val rowsState = rememberLazyListState()
     val rowStates = remember { HashMap<String, androidx.compose.foundation.lazy.LazyListState>() }
     // The card last highlighted (not page state: moving the highlight mustn't redraw the page).
-    val rowFocus = remember { arrayOfNulls<String>(1) }
+    val rowCursor = remember(chip) { SportsRowCursor() }
     var rowsReturning by remember { mutableStateOf(false) }
 
     // ---- the video window: the shared player, shown where the page puts its slot
@@ -276,8 +276,7 @@ fun SportsScreen(
         // Back from watching a game: the highlight goes back on it.
         SportsLaunch.takeFocusEvent()?.let { if (openId == null) { returnTo = it; rowsReturning = true } }
         SportsLaunch.takeOpenEvent()?.let { openId = it }
-        if (SportsLaunch.takeOpenPicker()) picker = true
-        else if (viewModel.isFirstVisit()) sportsPreferences = true
+        if (SportsLaunch.takeOpenPicker() || viewModel.isFirstVisit()) picker = true
     }
 
     /** Full screen in Live TV (from the start when the game is over). */
@@ -434,8 +433,7 @@ fun SportsScreen(
                     pageFilters = projection?.filters,
                     rowsState = rowsState,
                     rowState = { key, start -> rowStates.getOrPut(key) { androidx.compose.foundation.lazy.LazyListState(start) } },
-                    lastRowFocus = rowFocus[0],
-                    onRowFocus = { rowFocus[0] = it },
+                    rowCursor = rowCursor,
                     rowsReturning = rowsReturning,
                     onRowsReturned = { rowsReturning = false },
                     matches = matches,
@@ -462,7 +460,7 @@ fun SportsScreen(
                     viewModel = viewModel,
                     onOpen = { ev -> openId = ev.id },
                     onQuickWatch = ::quickWatch,
-                    onPick = { sportsPreferences = true }
+                    onPick = { picker = true }
                 )
             }
         }
@@ -495,9 +493,6 @@ fun SportsScreen(
         }
         SportsMenuRow("Cancel") { previewOptions = false }
     }
-    if (sportsPreferences) ChooseSportsDialog(viewModel,
-        onTeams = { sportsPreferences = false; picker = true },
-        onClose = { sportsPreferences = false })
     fixFor?.let { ev -> FixChannelDialog(ev, matches[ev.id].orEmpty(), settings.hideScores, viewModel) { fixFor = null } }
 }
 
@@ -580,8 +575,7 @@ private fun SportsHub(
     pageFilters: SportsPageFilters?,
     rowsState: androidx.compose.foundation.lazy.LazyListState,
     rowState: (String, Int) -> androidx.compose.foundation.lazy.LazyListState,
-    lastRowFocus: String?,
-    onRowFocus: (String) -> Unit,
+    rowCursor: SportsRowCursor,
     rowsReturning: Boolean,
     onRowsReturned: () -> Unit,
     matches: Map<String, List<ChannelMatch>>,
@@ -615,6 +609,7 @@ private fun SportsHub(
     val sidebarOpen = com.nuvio.tv.LocalSidebarExpanded.current
     val firstChip = remember { FocusRequester() }
     val filtersState = rememberLazyListState()
+    val filtersFocus = remember { FocusRequester() }
     val menuScope = androidx.compose.runtime.rememberCoroutineScope()
     var filtersFocused by remember { mutableStateOf(false) }
     var daysFocused by remember { mutableStateOf(false) }
@@ -646,6 +641,10 @@ private fun SportsHub(
     LaunchedEffect(day) { showPickedDay() }
     fun dayTabReq(offset: Int) = dayTabReqs.getOrPut(offset) { FocusRequester() }
     val effectiveChip = pageFilters.displayChip(chip, follows)
+    DisposableEffect(viewModel, effectiveChip) {
+        viewModel.repo.tvNowVisible.value = effectiveChip == CHIP_TV_NOW
+        onDispose { viewModel.repo.tvNowVisible.value = false }
+    }
     val rowsSport: Sport? = effectiveChip.takeIf { it.startsWith(CHIP_SPORT) }?.let { c -> followedSports.firstOrNull { CHIP_SPORT + it.name == c } }
     val rowsPage = effectiveChip == CHIP_MINE || rowsSport != null
     val leagueView = effectiveChip.takeIf { it.startsWith(CHIP_LEAGUE) }?.removePrefix(CHIP_LEAGUE)
@@ -756,11 +755,11 @@ private fun SportsHub(
         }
     }
     val filters: @Composable (Modifier) -> Unit = { m ->
-        LazyRow(m.onFocusChanged { filtersFocused = it.hasFocus }.keepFocusWhileHeld(vertical = false), state = filtersState, horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)) {
+        LazyRow(m.focusRequester(filtersFocus).focusRestorer().onFocusChanged { filtersFocused = it.hasFocus }.keepFocusWhileHeld(vertical = false), state = filtersState, horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)) {
             // ↑ from the filters on All Events: the day you're looking at (on screen: it's the one picked).
             val upTo = if (!rowsPage && effectiveChip != CHIP_TV_NOW) Modifier.focusProperties {
                 up = if (tabsState.layoutInfo.visibleItemsInfo.any { it.key == day }) dayTabReq(day) else FocusRequester.Default
-            } else Modifier
+            } else if (rowsPage) Modifier.focusProperties { down = requesterFor("hero") } else Modifier
             item(key = CHIP_MINE) {
                 FilterIcon("★", "My Sports", effectiveChip == CHIP_MINE,
                     Modifier.focusRequester(firstChip).then(upTo).onPreviewKeyEvent { e ->
@@ -792,7 +791,7 @@ private fun SportsHub(
                 FilterIcon("▣", "TV Now", effectiveChip == CHIP_TV_NOW, upTo, withLabel = true) { pickChip(CHIP_TV_NOW) }
             }
             // Your leagues' tables.
-            item(key = "preferences") { FilterIcon("⚙", "Choose Sports", false, upTo, withLabel = true) { onPick() } }
+            item(key = "preferences") { FilterIcon("＋", "Choose Sports", false, upTo, withLabel = true) { onPick() } }
             item(key = CHIP_TABLES) { FilterIcon("🏆", "Tables", effectiveChip == CHIP_TABLES, upTo, withLabel = true) { pickChip(CHIP_TABLES) } }
             // Sports you follow: My Teams for that sport only.
             if (followedSports.size > 1) {
@@ -893,12 +892,12 @@ private fun SportsHub(
                 columnState = rowsState,
                 rowState = rowState,
                 requesterFor = requesterFor,
-                lastFocus = lastRowFocus,
-                onFocusKey = onRowFocus,
+                cursor = rowCursor,
+                filtersFocus = filtersFocus,
                 autoFocus = page != null && (!focusedOnce || rowsReturning),
                 returning = rowsReturning,
                 onReturned = { focusedOnce = true; onRowsReturned(); onReturned() },
-                jumpToHero = if (page != null) contentJump else 0,
+                entryRequest = if (page != null) contentJump else null,
                 onOpen = onOpen,
                 onQuickWatch = onQuickWatch,
                 onPick = onPick

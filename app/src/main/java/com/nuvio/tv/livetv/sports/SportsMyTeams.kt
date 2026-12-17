@@ -41,7 +41,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -56,7 +55,11 @@ import androidx.compose.ui.unit.sp
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.formatClock
 import com.nuvio.tv.ui.theme.NuvioTheme
-import kotlinx.coroutines.delay
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -126,14 +129,14 @@ internal fun MyTeamsRows(
     columnState: LazyListState,
     rowState: (String, Int) -> LazyListState,
     requesterFor: (String) -> FocusRequester,
-    lastFocus: String?,
-    onFocusKey: (String) -> Unit,
+    cursor: SportsRowCursor,
+    filtersFocus: FocusRequester,
     /** Put the highlight on the page (first visit, or back from a game); not when switching filters. */
     autoFocus: Boolean,
     returning: Boolean,
     onReturned: () -> Unit,
     /** Goes up each time My Sports (or a sport) is picked on the top bar: the page starts at Live & Upcoming. */
-    jumpToHero: Int = 0,
+    entryRequest: Int?,
     onOpen: (SportsEvent) -> Unit,
     onQuickWatch: (SportsEvent) -> Unit,
     onPick: () -> Unit
@@ -141,43 +144,70 @@ internal fun MyTeamsRows(
     fun playing(ev: SportsEvent) = playingKey != null && matches[ev.id]?.any { it.channel.key == playingKey } == true
     fun channelOf(ev: SportsEvent) = matches[ev.id]?.firstOrNull()?.channel?.name ?: ev.broadcasts.firstOrNull()
     val heroes = page.heroes
-    var heroIndex by remember { mutableStateOf(0) }
-    val heroAt = heroIndex.coerceIn(0, (heroes.size - 1).coerceAtLeast(0))
+    var heroId by remember(cursor) { mutableStateOf(cursor.heroId) }
+    val heroAt = heroes.indexOfFirst { it.id == heroId }.coerceAtLeast(0)
     val hero = heroes.getOrNull(heroAt)
     val heroReq = requesterFor("hero")
-    var focusedOnce by remember { mutableStateOf(false) }
-    val entryRow = page.rows.firstOrNull { it.events.isNotEmpty() }
-    val entryKey = entryRow?.focusKey(entryRow.startIndex)
-    LaunchedEffect(hero != null, page.rows.isNotEmpty(), entryKey) {
-        delay(140)
-        if (focusedOnce || !autoFocus) return@LaunchedEffect
-        // Still loading your teams' games: wait for them (the highlight would be lost otherwise).
-        if (hero == null && page.rows.isEmpty() && !follows.isEmpty) return@LaunchedEffect
-        focusedOnce = true
-        val back = if (returning) lastFocus?.let { requesterFor(it) } else null
-        if (back == null) {
-            // Fresh entry starts at the first populated row, even if another sport left the shared
-            // column scrolled down. Returning from a game keeps its previous card and position.
-            columnState.scrollToItem(0)
-            entryRow?.let { rowState(it.key, it.startIndex).scrollToItem(it.startIndex) }
-            delay(80)
+    val scope = rememberCoroutineScope()
+    val rows = page.rows
+    val first = cursor.adjacent(rows, -1, 1)
+
+    // Reveal the row before asking its LazyRow to compose an off-screen card. A requester
+    // can be detached while the scoreboard changes, even if the old layout still lists it.
+    suspend fun focusCard(rowIndex: Int, index: Int): Boolean {
+        val row = rows[rowIndex]
+        val key = row.focusKey(index) ?: return false
+        if (columnState.layoutInfo.visibleItemsInfo.none { it.key == row.key }) {
+            columnState.scrollToItem(rowIndex)
         }
-        val target = back ?: entryKey?.let { requesterFor(it) } ?: heroReq
-        onReturned()
-        runCatching { target.requestFocus() }
-            .onFailure { runCatching { heroReq.requestFocus() } }
+        val state = rowState(row.key, row.startIndex)
+        if (state.layoutInfo.visibleItemsInfo.none { it.key == row.events[index].id }) {
+            state.scrollToItem(index)
+        }
+        val req = requesterFor(key)
+        if (runCatching { req.requestFocus() }.getOrDefault(false)) return true
+        withFrameNanos { }
+        if (runCatching { req.requestFocus() }.getOrDefault(false)) return true
+        val visible = state.layoutInfo.visibleItemsInfo.map { it.index }
+        val fallback = row.restoreFocusKey(visible, row.events[index].id) ?: return false
+        return runCatching { requesterFor(fallback).requestFocus() }.getOrDefault(false)
     }
 
-    LaunchedEffect(jumpToHero) {
-        if (jumpToHero == 0 || returning) return@LaunchedEffect
-        columnState.scrollToItem(0)
-        entryRow?.let { rowState(it.key, it.startIndex).scrollToItem(it.startIndex) }
-        delay(160)
-        focusedOnce = true
-        val target = entryKey?.let { requesterFor(it) } ?: heroReq
-        runCatching { target.requestFocus() }
-            .onFailure { runCatching { heroReq.requestFocus() } }
+    // One entry per selection. A temporarily missing projection during a refresh isn't a
+    // new click, and returning from details mustn't race a second delayed entry request.
+    var handled by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(entryRequest, autoFocus, returning, first, hero != null, loading) {
+        if (entryRequest == null || handled == entryRequest || (!autoFocus && entryRequest == 0)) return@LaunchedEffect
+        if (first == null && hero == null && loading && !follows.isEmpty) return@LaunchedEffect
+        val previous = if (returning) rows.indexOfFirst { it.key == cursor.rowKey && it.events.isNotEmpty() } else -1
+        val target = when {
+            returning && cursor.rowKey == null -> null
+            previous >= 0 -> previous
+            else -> first
+        }
+        val found = target != null && focusCard(target, if (previous >= 0) cursor.index(rows[target]) else rows[target].startIndex)
+        if (!found) heroReq.requestFocus()
+        handled = entryRequest
+        onReturned()
     }
+
+    fun Modifier.rowNavigation(from: Int): Modifier = onPreviewKeyEvent { e ->
+        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+        val step = when (e.key) {
+            Key.DirectionDown -> 1
+            Key.DirectionUp -> -1
+            else -> return@onPreviewKeyEvent false
+        }
+        if (from < 0 && step == -1) return@onPreviewKeyEvent false
+        val next = cursor.adjacent(rows, from, step)
+        if (next != null) scope.launch { focusCard(next, cursor.index(rows[next])) }
+        else if (step < 0 && e.nativeKeyEvent.repeatCount == 0) heroReq.requestFocus()
+        true
+    }
+    val heroModifier = Modifier.focusRequester(heroReq)
+        .focusProperties { up = filtersFocus; previewFocus?.let { right = it } }
+        .onFocusChanged { if (it.isFocused) cursor.selectHero() }
+        .rowNavigation(-1)
 
     // Scrolling like Home's rows: the highlighted row's heading stays near the top (two rows show
     // whole), and in a row the highlighted game sits at the left edge (earlier games off screen).
@@ -226,11 +256,11 @@ internal fun MyTeamsRows(
                     channel = channelOf(hero),
                     playing = playing(hero),
                     reminded = follows.reminders.any { it.eventId == hero.id },
-                    modifier = Modifier.weight(1f).fillMaxHeight().focusRequester(heroReq)
-                        .focusProperties { previewFocus?.let { up = it } }
-                        .onFocusChanged { if (it.isFocused) onFocusKey("hero") },
-                    // Round and round: past the last game back to the first (and left from the first to the last).
-                    onStep = { d -> heroIndex = Math.floorMod(heroAt + d, heroes.size) },
+                    modifier = Modifier.weight(1f).fillMaxHeight().then(heroModifier),
+                    onStep = { d ->
+                        heroId = heroes[Math.floorMod(heroAt + d, heroes.size)].id
+                        cursor.heroId = heroId
+                    },
                     onClick = { onOpen(hero) },
                     onLongClick = { onQuickWatch(hero) }
                 )
@@ -249,13 +279,14 @@ internal fun MyTeamsRows(
                         size = 18.sp, weight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(10.dp))
-                    SportsAction("✎  Follow Teams & Leagues", modifier = Modifier.focusRequester(heroReq)
-                        .focusProperties { previewFocus?.let { right = it; up = it } }, onClick = onPick)
+                    SportsAction("✎  Follow Teams & Leagues", modifier = heroModifier, onClick = onPick)
                 }
             }
             if (videoOn) {
                 Spacer(Modifier.width(16.dp))
-                videoSlot(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
+                videoSlot(Modifier.fillMaxHeight().aspectRatio(16f / 9f)
+                    .focusProperties { left = heroReq; up = filtersFocus }
+                    .rowNavigation(-1))
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -265,7 +296,7 @@ internal fun MyTeamsRows(
                 modifier = Modifier.weight(1f).keepFocusWhileHeld(horizontal = false),
                 contentPadding = PaddingValues(bottom = 160.dp)
             ) {
-                items(page.rows, key = { it.key }) { row ->
+                itemsIndexed(rows, key = { _, row -> row.key }) { rowIndex, row ->
                     Column {
                         RowHeader(row, follows, row.team?.let { places[it.key] })
                         if (row.events.isEmpty()) {
@@ -275,21 +306,12 @@ internal fun MyTeamsRows(
                             )
                         } else {
                             val state = rowState(row.key, row.startIndex)
-                            // The card you left this row on, by game (not by position, which shifts).
-                            val lastOnRow = remember(row.key) { arrayOfNulls<String>(1) }
                             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides rowSpec) {
                                 LazyRow(
                                     state = state,
-                                    // Coming back to a row: the exact game you left it on; the first
-                                    // time: the game on now or next (not whichever is under the row above).
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .focusRestorer {
-                                            val visible = state.layoutInfo.visibleItemsInfo.map { it.index }
-                                            row.restoreFocusKey(visible, lastOnRow[0])?.let { requesterFor(it) }
-                                                ?: FocusRequester.Default
-                                        }
-                                        .focusGroup(),
+                                    // The page cursor owns restoration. A second restorer here
+                                    // overrides off-screen targets with the row's starting card.
+                                    modifier = Modifier.fillMaxWidth().focusGroup(),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     contentPadding = PaddingValues(start = 6.dp, end = 640.dp, top = 3.dp, bottom = 6.dp)
                                 ) {
@@ -305,7 +327,9 @@ internal fun MyTeamsRows(
                                             playing = playing(ev),
                                             modifier = Modifier
                                                 .focusRequester(requesterFor(key))
-                                                .onFocusChanged { if (it.isFocused) { lastOnRow[0] = ev.id; onFocusKey(key) } }
+                                                .onFocusChanged { if (it.isFocused) cursor.select(row, ev.id) }
+                                                .rowNavigation(rowIndex)
+                                                .focusProperties { if (i == row.events.lastIndex) right = FocusRequester.Cancel }
                                                 .steadyRowKeys(state, i, row.events.size) { j ->
                                                     row.focusKey(j)?.let { requesterFor(it) } ?: FocusRequester.Default
                                                 },
@@ -521,7 +545,7 @@ private fun HeroCard(
                 if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
                     androidx.compose.ui.input.key.Key.DirectionLeft -> if (count > 1) { onStep(-1); true } else false
-                    androidx.compose.ui.input.key.Key.DirectionRight -> if (count > 1) { onStep(1); true } else false
+                    androidx.compose.ui.input.key.Key.DirectionRight -> if (index < count - 1) { onStep(1); true } else false
                     else -> false
                 }
             }
@@ -537,9 +561,9 @@ private fun HeroCard(
             val a = teamBandColor(sides[0].team)
             val b = teamBandColor(sides[1].team)
             Row(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxHeight().background(Brush.horizontalGradient(0f to a.copy(alpha = 0.98f), 0.7f to a.copy(alpha = 0.75f), 1f to a.copy(alpha = 0.45f))))
+                Box(Modifier.weight(1f).fillMaxHeight().background(sides[0].team.bigBashKit()?.brush ?: Brush.horizontalGradient(0f to a.copy(alpha = 0.98f), 0.7f to a.copy(alpha = 0.75f), 1f to a.copy(alpha = 0.45f))))
                 Box(Modifier.width(2.dp).fillMaxHeight().background(Color.Black.copy(alpha = 0.35f)))
-                Box(Modifier.weight(1f).fillMaxHeight().background(Brush.horizontalGradient(0f to b.copy(alpha = 0.45f), 0.3f to b.copy(alpha = 0.75f), 1f to b.copy(alpha = 0.98f))))
+                Box(Modifier.weight(1f).fillMaxHeight().background(sides[1].team.bigBashKit()?.brush ?: Brush.horizontalGradient(0f to b.copy(alpha = 0.45f), 0.3f to b.copy(alpha = 0.75f), 1f to b.copy(alpha = 0.98f))))
             }
         } else if (look != null) {
             val c = bandColor(look.color)
@@ -565,13 +589,14 @@ private fun HeroCard(
             if (sides.size == 2 && sport == Sport.CRICKET) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                     sides.forEach { side ->
+                        val ink = side.team.bigBashKit()?.ink ?: Color.White
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                             TeamLogo(side.team, 32.dp)
                             Spacer(Modifier.width(8.dp))
                             Column(Modifier.weight(1f)) {
                                 com.nuvio.tv.ui.components.AutoResizeText(
                                     side.team.fullName.ifBlank { side.team.name }.removeSuffix(" Men"),
-                                    Color.White, Modifier.fillMaxWidth(),
+                                    ink, Modifier.fillMaxWidth(),
                                     style = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, lineHeight = 17.sp,
                                         fontWeight = FontWeight.Black), minFontSize = 10.sp
                                 )
@@ -579,7 +604,7 @@ private fun HeroCard(
                                     cricketInningsScores(side).forEach { innings ->
                                         com.nuvio.tv.ui.components.AutoResizeText(
                                             innings.runs + (innings.overs?.let { " ($it)" } ?: ""),
-                                            Color.White, Modifier.fillMaxWidth(),
+                                            ink, Modifier.fillMaxWidth(),
                                             style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, lineHeight = 15.sp,
                                                 fontWeight = FontWeight.Bold), minFontSize = 9.sp
                                         )

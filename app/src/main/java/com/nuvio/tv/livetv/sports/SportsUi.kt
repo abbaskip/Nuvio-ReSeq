@@ -1,13 +1,45 @@
 package com.nuvio.tv.livetv.sports
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import com.nuvio.tv.livetv.ui.formatClock
 
 // ------------------------------------------------------------------ colors
 
+/** The men's and women's Big Bash sides share colours, including when a feed omits badges. */
+internal class BigBashKit(val background: Color, val ink: Color) {
+    val brush = SolidColor(background)
+}
+
+private val bigBashKits = mapOf(
+    "sydney sixers" to BigBashKit(Color(0xFFFF3695), Color.Black),
+    "sydney thunder" to BigBashKit(Color(0xFFA6E537), Color.Black),
+    "brisbane heat" to BigBashKit(Color(0xFF006C68), Color.White),
+    "perth scorchers" to BigBashKit(Color(0xFFFF8200), Color.Black),
+    "adelaide strikers" to BigBashKit(Color(0xFF164ED7), Color.White),
+    "hobart hurricanes" to BigBashKit(Color(0xFF652D91), Color.White),
+    "melbourne renegades" to BigBashKit(Color(0xFFD50928), Color.White),
+    "melbourne stars" to BigBashKit(Color(0xFF007A3D), Color.White)
+)
+private val bashCompetition = Regex("""\b(?:w?bbl|big bash)\b""", RegexOption.IGNORE_CASE)
+private val squadSuffix = Regex("""(?: (?:w|m|women s|men s|womens?|mens?|w?bbl))+$""")
+
+internal fun TeamInfo.bigBashKit(league: League? = SportsCatalog.league(leagueId)): BigBashKit? {
+    if (league != null && league.sport != Sport.CRICKET) return null
+    val bash = leagueId == "tsdb/4461" || leagueId.endsWith(".bbl") || leagueId.endsWith(".wbbl") ||
+        (league != null && (bashCompetition.containsMatchIn(league.name) || bashCompetition.containsMatchIn(league.short)))
+    if (!bash) return null
+    fun resolve(label: String): BigBashKit? {
+        val plain = SportsTaxonomy.normalize(label).replace(squadSuffix, "")
+        return bigBashKits[plain] ?: bigBashKits.entries.firstOrNull { it.key.substringAfter(' ') == plain }?.value
+    }
+    return resolve(fullName) ?: resolve(name)
+}
+
 /** A team's color that reads on a dark screen: the alternate color when the main one is near white. */
 internal fun teamColor(t: TeamInfo?): Color {
+    t?.bigBashKit()?.let { return it.background }
     stateCricketColor(t)?.let { return Color(it) }
     SportsCricketColors.color(t)?.let { return Color(it) }
     val main = t?.color?.let { Color(it) }
@@ -128,6 +160,7 @@ internal fun stateCricketColor(t: TeamInfo?, league: League? = t?.let { SportsCa
 }
 
 internal fun teamBandColor(t: TeamInfo?): Color {
+    t?.bigBashKit()?.let { return it.background }
     val base = teamColor(t)
     return if (stateCricketColor(t) in setOf(0xFF6CACE4L, 0xFFFFC72CL))
         androidx.compose.ui.graphics.lerp(base, SportsLook.Ink, 0.5f) else bandColor(base)

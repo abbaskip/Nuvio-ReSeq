@@ -8,12 +8,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.tv.livetv.ui.LiveText
 
 @Composable
-internal fun ChooseSportsDialog(viewModel: SportsViewModel, onTeams: () -> Unit, calendarOptions: (@Composable () -> Unit)? = null, onClose: () -> Unit) {
+internal fun ChooseSportsDialog(viewModel: SportsViewModel, onTeams: (() -> Unit)? = null, calendarOptions: (@Composable () -> Unit)? = null, onClose: () -> Unit) {
     var geminiSetup by rememberSaveable { mutableStateOf(false) }
     if (geminiSetup) {
         SportsGeminiKeyDialog(viewModel.gemini.account, onClose)
@@ -43,7 +45,7 @@ internal fun ChooseSportsDialog(viewModel: SportsViewModel, onTeams: () -> Unit,
 @Composable
 private fun SportsPreferencesDialog(excluded: Set<String>, region: String, onRegion: (String) -> Unit, onToggle: (String) -> Unit,
     discoverFixtures: Boolean, onDiscoverFixtures: () -> Unit,
-    geminiMatching: Boolean, onToggleGemini: () -> Unit, onTeams: () -> Unit, onGemini: () -> Unit,
+    geminiMatching: Boolean, onToggleGemini: () -> Unit, onTeams: (() -> Unit)?, onGemini: () -> Unit,
     calendarOptions: (@Composable () -> Unit)?, onClose: () -> Unit) {
     var regionOpen by remember { mutableStateOf(false) }
     var parentId by remember { mutableStateOf<String?>(null) }
@@ -63,22 +65,30 @@ private fun SportsPreferencesDialog(excluded: Set<String>, region: String, onReg
         return
     }
     SportsDialog(onDismiss = { back() }, width = 760.dp) {
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LiveText(parent?.label ?: "Choose Sports", size = 22.sp)
-            LiveText("Everything is included unless switched off. Open a sport or category to exclude individual competitions.", size = 13.sp, maxLines = 3)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SportsPill(if (parent == null) "Done" else "Back", onClick = { back() })
-                if (parent == null) SportsPill("Follow Teams & Leagues", onClick = onTeams)
-                if (parent == null) SportsPill("AI provider and key", onClick = onGemini)
+        val first = remember { FocusRequester() }
+        LaunchedEffect(parentId) { first.requestFocus() }
+        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            LiveText(parent?.label ?: if (onTeams == null) "Sports filters & settings" else "Calendar sports", size = 22.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (parent == null && onTeams != null) {
+                    SportsPill("★  Follow Teams & Leagues", Modifier.focusRequester(first), selected = true, onClick = onTeams)
+                }
+                SportsPill(if (parent == null) "Done" else "Back",
+                    if (parent != null || onTeams == null) Modifier.focusRequester(first) else Modifier, onClick = { back() })
                 if (parent == null) SportsPill("Region", onClick = { regionOpen = true })
+                if (parent == null) SportsPill("AI provider and key", onClick = onGemini)
             }
             if (parent == null) {
                 calendarOptions?.invoke()
-                SportsPill("AI guide matching: " + if (geminiMatching) "On" else "Off", onClick = onToggleGemini)
-                SportsPill("Verify missing guide events: " + if (discoverFixtures) "On" else "Off", onClick = onDiscoverFixtures)
-                LiveText("Automatic checks cover events you open or follow. Both guide features share 3 requests per hour and 8 per 24 hours.", size = 12.sp, maxLines = 3)
-                LiveText("Guide checks and Ask AI share 12 requests per hour and 40 per 24 hours on this device. Provider limits and charges may also apply.", size = 12.sp, maxLines = 3)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SportsPill("AI guide matching: " + if (geminiMatching) "On" else "Off", onClick = onToggleGemini)
+                    SportsPill("Verify missing guide events: " + if (discoverFixtures) "On" else "Off", onClick = onDiscoverFixtures)
+                }
+                LiveText("Matching finds channels for known fixtures. Verification uses AI to check public schedules for live events listed only in your TV guide.", size = 12.sp, maxLines = 3)
+                LiveText("Automatic checks for events you open or follow share 3 requests per hour and 8 per 24 hours. Including Ask AI, the device limit is 12 per hour and 40 per 24 hours. Provider charges may apply.", size = 12.sp, maxLines = 3)
             }
+            LiveText("Visibility filters", size = 16.sp)
+            LiveText("Switch off categories to hide events. These filters don’t add anything to My Sports.", size = 13.sp, maxLines = 2)
             if (parent != null && !SportsTaxonomy.enabled(parent.id, excluded))
                 LiveText("This branch is switched off. Enable its parent to include these events.", size = 13.sp)
             LazyColumn(Modifier.heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

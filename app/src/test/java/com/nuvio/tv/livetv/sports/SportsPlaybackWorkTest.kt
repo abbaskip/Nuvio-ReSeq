@@ -17,6 +17,20 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SportsPlaybackWorkTest {
+    @Test fun previewLeavesTimeBetweenGuideScansAndOpeningTvNowRefreshesSooner() {
+        val cadence = SportsGuideCadence()
+        assertTrue(cadence.due(0, preview = true, tvNow = false))
+        cadence.completed(29_900, tvNow = false)
+        assertFalse(cadence.due(30_000, preview = true, tvNow = false))
+        assertFalse(cadence.due(329_899, preview = true, tvNow = false))
+        assertTrue(cadence.due(329_900, preview = true, tvNow = false))
+        assertTrue(cadence.due(31_000, preview = false, tvNow = false))
+        assertTrue(cadence.due(31_000, preview = true, tvNow = true))
+        cadence.completed(61_000, tvNow = true)
+        assertFalse(cadence.due(61_001, preview = true, tvNow = true))
+        assertTrue(cadence.due(91_000, preview = true, tvNow = true))
+    }
+
     @Test fun `score catchup needs a visible idle screen without any video including trailers`() = runTest {
         for (idle in listOf(true, false)) for (visible in listOf(true, false)) for (playing in listOf(true, false)) {
             val result = sportsScoreCatchUpAllowed(flowOf(idle), flowOf(visible), flowOf(playing)).first()

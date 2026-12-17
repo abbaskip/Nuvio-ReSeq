@@ -8,6 +8,23 @@ class SportsRowFocusTest {
         events = ids.map { SportsEvent(it, "cricket/19430", 0, true, GameState.PRE, it, null, null, null, null) },
         startIndex = start)
 
+    @Test fun cursorRestoresOffscreenCardsByIdAndSkipsEmptyRows() {
+        val cursor = SportsRowCursor()
+        val games = row("first", "second", "third")
+        val rows = listOf(row(), games, row(), row(), row("final"))
+        assertEquals(1, cursor.adjacent(rows, -1, 1))
+        assertEquals(4, cursor.adjacent(rows, 1, 1))
+        assertEquals(1, cursor.adjacent(rows, 4, -1))
+        assertNull(cursor.adjacent(rows, 1, -1))
+        assertNull(cursor.adjacent(rows, 4, 1))
+        cursor.select(games, "third")
+        cursor.selectHero()
+        assertNull(cursor.rowKey)
+        assertEquals(2, cursor.index(games))
+        assertEquals(1, cursor.index(row("second", "third", "first")))
+        assertEquals(1, cursor.index(row("first", "second", start = 1)))
+    }
+
     @Test fun refreshFromEightCardsToOneIgnoresTheOldLayoutIndex() {
         val old = row(*(0..7).map { "event-$it" }.toTypedArray())
         assertEquals("up|event-7", old.restoreFocusKey(listOf(7), "event-7"))

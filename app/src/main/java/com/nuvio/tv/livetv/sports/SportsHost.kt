@@ -342,9 +342,10 @@ fun SportsScoreTag(channelKey: String?) {
                 Modifier.background(teamBandColor(s.team)).padding(horizontal = 6.dp, vertical = 1.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LiveText(s.team.abbr.ifBlank { s.team.name }, color = Color.White, size = 10.sp, weight = FontWeight.Black)
+                val ink = s.team.bigBashKit()?.ink ?: Color.White
+                LiveText(s.team.abbr.ifBlank { s.team.name }, color = ink, size = 10.sp, weight = FontWeight.Black)
                 Spacer(Modifier.width(4.dp))
-                ScoreLabel(s.score.orEmpty(), dim = false, size = 11.sp)
+                ScoreLabel(s.score.orEmpty(), dim = false, size = 11.sp, ink = ink)
             }
             if (i == 0) Box(Modifier.width(1.dp).height(14.dp).background(SportsLook.Divider))
         }

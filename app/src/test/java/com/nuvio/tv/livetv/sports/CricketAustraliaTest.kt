@@ -6,6 +6,29 @@ import androidx.compose.ui.graphics.luminance
 import java.time.Instant
 
 class CricketAustraliaTest {
+    @Test fun bigBashColoursOverrideFeedColoursForBothCompetitions() {
+        val teams = mapOf(
+            "Sydney Sixers" to 0xFFFF3695L, "Sydney Thunder" to 0xFFA6E537L,
+            "Perth Scorchers" to 0xFFFF8200L, "Brisbane Heat" to 0xFF006C68L,
+            "Adelaide Strikers" to 0xFF164ED7L, "Hobart Hurricanes" to 0xFF652D91L,
+            "Melbourne Renegades" to 0xFFD50928L, "Melbourne Stars" to 0xFF007A3DL
+        )
+        val black = setOf("Sydney Sixers", "Sydney Thunder", "Perth Scorchers")
+        for ((name, colour) in teams) for (competition in listOf("bbl", "wbbl")) {
+            val id = "taxonomy/cricket.franchise-t20-leagues.$competition"
+            val team = TeamInfo(id, "1", "", name + if (competition == "bbl") " Men" else " Women",
+                "", null, 0xFF555555L, null, null)
+            val kit = requireNotNull(team.bigBashKit())
+            assertEquals(androidx.compose.ui.graphics.Color(colour), teamBandColor(team))
+            assertEquals(if (name in black) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, kit.ink)
+            val light = kit.background.luminance() + 0.05f
+            assertTrue(name, (if (name in black) light / 0.05f else 1.05f / light) >= 4.5f)
+            assertSame(kit, team.copy(fullName = "$name W").bigBashKit(League("other", Sport.CRICKET, "Women's Big Bash League", "WBBL")))
+            assertNull(team.copy(leagueId = "basketball/nba").bigBashKit())
+            assertNull(team.copy(leagueId = "ca/shield").bigBashKit())
+        }
+    }
+
     @Test fun `state colours cover both domestic feeds and preserve other competitions`() {
         val names = listOf("New South Wales", "Queensland Bulls", "Victoria", "South Australia", "Western Australia", "Tasmania Tigers")
         val colors = listOf(0xFF6CACE4L, 0xFF7A0019L, 0xFF002B5CL, 0xFFE4002BL, 0xFFFFC72CL, 0xFF00843DL)

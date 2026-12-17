@@ -145,6 +145,7 @@ class SportsRepository @Inject constructor(
 
     internal val hasMappingSource = mappingSources.map { it.isNotEmpty() }.distinctUntilChanged()
     private val guideTick = MutableStateFlow(0L)
+    internal val tvNowVisible = MutableStateFlow(false)
     private val mappingBase = MutableStateFlow<MappingBase?>(null)
     internal val localLeagues = MutableStateFlow<Map<String, Sport>>(emptyMap())
     private val mappingAvailability = MutableStateFlow<MappingAvailability?>(null)
@@ -574,12 +575,20 @@ class SportsRepository @Inject constructor(
                     }
                 }
                 val changes = combine(channelStore.displayChannels, settings, follows, liveRepo.guideGeneration) { _, _, _, _ -> Unit }
+                val fixtures = combine(events, mappedChannels.map { it.keys }.distinctUntilChanged()) { list, resolved ->
+                    list.isEmpty() to SportsCurrentGuide.fixtureKeys(if (resolved.isEmpty()) list else list.filterNot { it.id in resolved })
+                }.distinctUntilChanged()
+                val preview = playback.state.map { it.channelKey != null }.distinctUntilChanged()
+                val cadence = SportsGuideCadence()
                 var first = true
                 try {
-                    combine(changes, combine(events, mappedChannels.map { it.keys }.distinctUntilChanged()) { list, resolved -> list.isEmpty() to SportsCurrentGuide.fixtureKeys(if (resolved.isEmpty()) list else list.filterNot { it.id in resolved }) }.distinctUntilChanged(), ticks) { _, _, _ -> Unit }
-                        .conflate().collect {
+                    combine(changes, fixtures, ticks, preview, tvNowVisible) { _, _, _, playing, tvNow -> playing to tvNow }
+                        .conflate().collect { (playing, tvNow) ->
+                            if (!cadence.due(android.os.SystemClock.elapsedRealtime(), playing, tvNow)) return@collect
                             readingFirstGuide.value = first
-                            sportsCatching { refreshTvNow() }.onFailure { Log.w(TAG, "Current TV sports discovery failed", it) }
+                            sportsCatching { refreshTvNow() }
+                                .onSuccess { if (it) cadence.completed(android.os.SystemClock.elapsedRealtime(), tvNow) }
+                                .onFailure { Log.w(TAG, "Current TV sports discovery failed", it) }
                             first = false
                             readingFirstGuide.value = false
                         }
@@ -1662,7 +1671,7 @@ class SportsRepository @Inject constructor(
         }
     }
 
-    private suspend fun refreshTvNow() = withContext(SportsWork.current) {
+    private suspend fun refreshTvNow(): Boolean = withContext(SportsWork.current) {
         val startedAt = System.currentTimeMillis()
         val work = currentCoroutineContext()
         val pacing = SportsMatchPacing()
@@ -1679,14 +1688,14 @@ class SportsRepository @Inject constructor(
         val s = settings.value
         val f = follows.value
         val channels = visibleSportsChannels(live, user, s).associateBy { it.key }
-        if (channels.isEmpty()) return@withContext
+        if (channels.isEmpty()) return@withContext false
         val now = System.currentTimeMillis()
         val shift = live.epgOffsetMinutes * MINUTE
         val protectedIds = s.eventChannels.keys + s.blocked.map { it.substringBefore('|') } +
             f.reminders.map { it.eventId } + listOfNotNull(focusedEvent.value)
         val scheduled = SportsCurrentGuide.fixtures(events.value)
         val fixtures = if (mappingSources.value.isEmpty()) scheduled else scheduled.filterNot { it.id in mappedChannels.value || hasCurrentMapping(it) }
-        if (fixtures.isEmpty() && events.value.isEmpty() && !cacheLoaded.value) return@withContext
+        if (fixtures.isEmpty() && events.value.isEmpty() && !cacheLoaded.value) return@withContext false
         var publishedFirst = false
         fun publishCandidates(visible: List<Pair<String, com.nuvio.tv.livetv.model.EpgProgram>>) {
             if (visible.isEmpty()) return
@@ -1750,6 +1759,7 @@ class SportsRepository @Inject constructor(
         tvNowMatchIds = ids
         val confirmed = fixtureMatches.count { (_, list) -> list.any { it.sure && it.program != null } }
         Log.d(TAG, "Current TV sports: ${airings.size} airings; live fixtures matched $confirmed/${fixtures.size}; ${System.currentTimeMillis() - startedAt} ms")
+        true
     }
 
     private fun guideReady(): Boolean = !com.nuvio.tv.livetv.data.BackgroundWork.guideBuilding.value || guideDb.fingerprint() != null

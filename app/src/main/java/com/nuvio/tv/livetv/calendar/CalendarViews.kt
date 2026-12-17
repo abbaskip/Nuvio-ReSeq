@@ -141,14 +141,15 @@ private fun EntryCard(row: CalendarItem, clock: (Long) -> String, modifier: Modi
                     if (star) LiveText("★", size = 13.sp, color = NuvioTheme.colors.Secondary)
                 }
                 sides.forEach { side ->
-                    val ink = teamBandColor(side.team)
+                    val kit = side.team.bigBashKit()
+                    val ink = kit?.background ?: teamBandColor(side.team)
                     val followedSide = side.team.key in row.followedSides
                     Row(Modifier.fillMaxWidth().weight(1f)
-                        .background(Brush.horizontalGradient(listOf(ink, ink.copy(alpha = .50f), SportsLook.Card)))
+                        .background(kit?.brush ?: Brush.horizontalGradient(listOf(ink, ink.copy(alpha = .50f), SportsLook.Card)))
                         .padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         TeamLogo(side.team, 21.dp)
-                        LiveText((if (followedSide) "★ " else "") + side.team.name, size = 13.sp, weight = if (followedSide) FontWeight.ExtraBold else FontWeight.Bold, color = Color.White)
+                        LiveText((if (followedSide) "★ " else "") + side.team.name, size = 13.sp, weight = if (followedSide) FontWeight.ExtraBold else FontWeight.Bold, color = kit?.ink ?: Color.White)
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -284,7 +284,7 @@ jobs:
 
   publish:
     needs: [preflight, validate, release]
-    if: ${{ !inputs.artifacts_only }}
+    if: ${{ !cancelled() && !inputs.artifacts_only && needs.preflight.result == 'success' && needs.validate.result == 'success' && needs.release.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

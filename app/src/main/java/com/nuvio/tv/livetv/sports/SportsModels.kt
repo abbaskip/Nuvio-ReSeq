@@ -331,7 +331,7 @@ data class FollowedTeam(
 
     internal fun playsIn(event: SportsEvent, savedLeague: League? = null): Boolean =
         if (leagueId == InternationalCricket.LEAGUE_ID) InternationalCricket.playsIn(this, event, savedLeague)
-        else event.sides.any { matches(it.team) }
+        else event.away?.team?.let { matches(it) } == true || event.home?.team?.let { matches(it) } == true
 }
 
 /** "Remind me" on a game. */

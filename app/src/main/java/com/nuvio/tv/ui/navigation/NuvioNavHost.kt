@@ -114,7 +114,13 @@ fun NuvioNavHost(
         // composed under, so use the session store when MainActivity provides one.
         val navViewModelStoreOwner = LocalNavViewModelStoreOwner.current
             ?: checkNotNull(LocalViewModelStoreOwner.current)
-        CompositionLocalProvider(LocalViewModelStoreOwner provides navViewModelStoreOwner) {
+        val videoTargets = androidx.compose.runtime.remember(navController) {
+            com.nuvio.tv.livetv.ui.LiveVideoTargets()
+        }
+        CompositionLocalProvider(
+            LocalViewModelStoreOwner provides navViewModelStoreOwner,
+            com.nuvio.tv.livetv.ui.LocalLiveVideoTargets provides videoTargets
+        ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 LocalBackgroundTrailerController.current?.let { controller ->
                     BackgroundTrailerLayer(controller = controller)

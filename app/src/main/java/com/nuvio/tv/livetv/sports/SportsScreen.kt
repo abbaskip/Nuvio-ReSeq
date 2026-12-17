@@ -517,6 +517,9 @@ private fun VideoSlot(modifier: Modifier, onBounds: (Rect?) -> Unit) {
 }
 
 @Composable
+private fun FocusedMatch(content: @Composable () -> Unit) = content()
+
+@Composable
 private fun VideoLayer(slot: Rect?, root: Rect?, player: androidx.media3.common.Player?, playing: Boolean, label: String?, backdrop: String,
     fullscreen: Boolean, focused: Boolean, aspectMode: com.nuvio.tv.ui.screens.player.AspectMode?,
     pictureShape: com.nuvio.tv.livetv.player.PictureShape, onAttached: () -> Unit) {
@@ -667,8 +670,8 @@ private fun SportsHub(
     val allEvents = effectiveChip == CHIP_ALL || effectiveChip.startsWith(CHIP_LOCALS)
     val columns = if (videoOn || allEvents) 1 else 2
     var focusedEventId by remember(day, effectiveChip) { mutableStateOf<String?>(null) }
-    val highlighted = if (allEvents) shown.firstOrNull { it.id == focusedEventId }
-        ?: shown.getOrNull(page?.entryIndex ?: 0) else null
+    // Reading focus in the panel keeps cursor moves out of the page and video layout.
+    val hasHighlight = allEvents && shown.isNotEmpty()
     val centreFocus = remember { FocusRequester() }
 
     var focusedOnce by remember { mutableStateOf(false) }
@@ -814,7 +817,7 @@ private fun SportsHub(
             playingKey = playingKey,
             listState = listState,
             requesterFor = requesterFor,
-            previewFocus = if (highlighted != null) centreFocus else previewFocus,
+            previewFocus = if (hasHighlight) centreFocus else previewFocus,
             onFocusEvent = { focusedEventId = it },
             emptyChip = effectiveChip,
             anyToday = dayEvents.isNotEmpty(),
@@ -929,18 +932,22 @@ private fun SportsHub(
                     videoSlot(Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                     Spacer(Modifier.height(10.dp))
                 }
-                if (highlighted != null) {
-                    val extras = rememberGameExtras(highlighted, viewModel, browsingList = true)
-                    val cricketTable = rememberCricketTable(highlighted, extras, viewModel, settings.hideScores, preview = true)
-                    LiveText(highlighted.title, size = 16.sp, weight = FontWeight.Bold, maxLines = 2)
-                    Spacer(Modifier.height(6.dp))
-                    MatchCentre(highlighted, extras, cricketTable, dayEvents, settings.hideScores, use24h, SportsCatalog.regionOf(settings) == "US",
-                        Modifier.fillMaxSize().focusRequester(centreFocus).focusProperties {
-                            left = requesterFor(highlighted.id)
-                            previewFocus?.let { up = it }
-                        })
-                } else if (videoOn && (!allEvents || previewFocus != null)) {
-                    NowPlayingPanel(page?.takeIf { it.playingKey == playingKey }?.playing, matches, settings, now, use24h, playingKey, viewModel)
+                FocusedMatch {
+                    val highlighted = if (allEvents) shown.firstOrNull { it.id == focusedEventId }
+                        ?: shown.getOrNull(page?.entryIndex ?: 0) else null
+                    if (highlighted != null) {
+                        val extras = rememberGameExtras(highlighted, viewModel, browsingList = true)
+                        val cricketTable = rememberCricketTable(highlighted, extras, viewModel, settings.hideScores, preview = true)
+                        LiveText(highlighted.title, size = 16.sp, weight = FontWeight.Bold, maxLines = 2)
+                        Spacer(Modifier.height(6.dp))
+                        MatchCentre(highlighted, extras, cricketTable, dayEvents, settings.hideScores, use24h, SportsCatalog.regionOf(settings) == "US",
+                            Modifier.fillMaxSize().focusRequester(centreFocus).focusProperties {
+                                left = requesterFor(highlighted.id)
+                                previewFocus?.let { up = it }
+                            })
+                    } else if (videoOn && (!allEvents || previewFocus != null)) {
+                        NowPlayingPanel(page?.takeIf { it.playingKey == playingKey }?.playing, matches, settings, now, use24h, playingKey, viewModel)
+                    }
                 }
             }
         }

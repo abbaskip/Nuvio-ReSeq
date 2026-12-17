@@ -9,6 +9,30 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GuideBatchTest {
+    @Test fun currentBoundaryUsesMatchingStartsExclusiveStopsAndAgeLimit() {
+        val context = StorageTestContext(InstrumentationRegistry.getInstrumentation().targetContext)
+        try {
+            EpgDatabase(context).use { db ->
+                val window = 30 * 3_600_000L
+                val now = window + 1000
+                db.replaceAll("bounds", linkedMapOf(
+                    "unrelated" to listOf(EpgProgram(now + 1, now + 10, "Cooking")),
+                    "upcoming" to listOf(EpgProgram(now + 20, now + 50, "Football")),
+                    "current" to listOf(EpgProgram(now - 30, now + 30, "Football")),
+                    "long" to listOf(EpgProgram(now - window + 9, now + 90, "Football"))
+                ), emptyMap())
+                val words = listOf("Football")
+                db.visitSportsPrograms(now - window, now + 1, now, words) { _, _ -> }
+                assertEquals(now + 10, db.nextCurrentSportsBoundary(now, words))
+                assertEquals(now + 20, db.nextCurrentSportsBoundary(now + 10, words))
+                assertEquals(now + 30, db.nextCurrentSportsBoundary(now + 20, words))
+                assertEquals(now + 50, db.nextCurrentSportsBoundary(now + 30, words))
+                assertEquals(now + 300_001, db.nextCurrentSportsBoundary(now + 50, words))
+                assertEquals(now + 1, db.nextCurrentSportsBoundary(now, listOf("Cooking")))
+            }
+        } finally { context.deleteDatabase("livetv_guide.db") }
+    }
+
     @Test fun sharedAiringsKeepEveryChannelWhenSearchingForLiveTeams() {
         val terms = List(48) { "team ${it + 100}" }
         val airings = List(600) { i ->

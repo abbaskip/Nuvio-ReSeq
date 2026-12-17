@@ -613,6 +613,8 @@ internal fun LivePlayerSurface(
 ) {
     val layout = if (useSurfaceView) R.layout.live_tv_surface_player_view else R.layout.live_tv_texture_player_view
     var viewRef by remember { mutableStateOf<PlayerView?>(null) }
+    val targets = LocalLiveVideoTargets.current ?: remember { LiveVideoTargets() }
+    val attached = androidx.compose.runtime.rememberUpdatedState(onAttached)
     val currentMode = androidx.compose.runtime.rememberUpdatedState(aspectMode)
     val currentShape = androidx.compose.runtime.rememberUpdatedState(pictureShape)
     fun reshape(view: PlayerView) = view.post {
@@ -631,12 +633,6 @@ internal fun LivePlayerSurface(
         },
         update = { view ->
             var needsReshape = false
-            if (view.player !== player) {
-                if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) android.util.Log.i("LiveTvSurface", "Bind view=${System.identityHashCode(view)} player=${player?.let(System::identityHashCode)}")
-                view.player = player
-                if (player != null) onAttached()
-                needsReshape = true
-            }
             val targetResizeMode = if (aspectMode != null) AspectRatioFrameLayout.RESIZE_MODE_FIT else resizeMode
             if (view.resizeMode != targetResizeMode) {
                 view.resizeMode = targetResizeMode
@@ -649,8 +645,10 @@ internal fun LivePlayerSurface(
     )
     // Re-apply when the video's shape changes (new channel, different resolution). Runs after the
     // player view's own sizing, which follows the stream's flag, and puts our shape back on top.
-    DisposableEffect(viewRef, player) {
-        val view = viewRef
+    // Capture the same view for the key and effect. AndroidView's factory can run
+    // between composition and effect dispatch, before the initial null key changes.
+    val view = viewRef
+    DisposableEffect(view, player, targets) {
         if (view == null || player == null) return@DisposableEffect onDispose { }
         val listener = object : Player.Listener {
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { reshape(view) }
@@ -660,16 +658,18 @@ internal fun LivePlayerSurface(
         val remove = com.nuvio.tv.ui.screens.player.addExoAspectLayoutChangeListener(view) { _, _, _, _, _, _, _, _, _ ->
             reshape(view)
         }
-        reshape(view)
-        onDispose { player.removeListener(listener); remove() }
-    }
-    androidx.compose.runtime.LaunchedEffect(pictureShape, aspectMode) { viewRef?.let { reshape(it) } }
-    DisposableEffect(Unit) {
+        val target = targets.Target(view, player) {
+            attached.value()
+            reshape(view)
+        }
+        target.register()
         onDispose {
-            if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) android.util.Log.i("LiveTvSurface", "Disposed view=${viewRef?.let(System::identityHashCode)}")
-            viewRef?.player = null
+            player.removeListener(listener)
+            remove()
+            target.unregister()
         }
     }
+    androidx.compose.runtime.LaunchedEffect(pictureShape, aspectMode) { viewRef?.let { reshape(it) } }
 }
 
 /** Pauses Live TV when the app goes to the background (Home button) and resumes on return. */

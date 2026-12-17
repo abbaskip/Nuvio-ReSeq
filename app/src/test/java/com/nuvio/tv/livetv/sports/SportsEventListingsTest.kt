@@ -5,6 +5,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SportsEventListingsTest {
+    @Test fun `guide ticks reuse unchanged airings but publish the exact start and stop`() {
+        val future = event("guide", 100L, GameState.PRE, EventSource.GUIDE)
+            .copy(endMs = 200L, status = null, awaitingUpdate = false)
+        assertSame(future, SportsEventListings.guideAiring(future, 99L))
+        val live = SportsEventListings.guideAiring(future, 100L)!!
+        assertEquals(GameState.LIVE, live.state)
+        assertSame(live, SportsEventListings.guideAiring(live, 199L))
+        assertNull(SportsEventListings.guideAiring(live, 200L))
+        assertEquals(live, SportsEventListings.guideAiring(live.copy(status = "stale", awaitingUpdate = true), 150L))
+    }
+
     @Test fun `partial matches cannot hide all fixtures while first matching is unfinished`() {
         val a = event("a", now, GameState.LIVE)
         val b = event("b", now + hour, GameState.PRE)

@@ -700,9 +700,16 @@ fun LiveTvGuideScreen(
             goFullscreen()
             return@LaunchedEffect
         }
-        val target = viewModel.channelByKey(viewModel.playbackState.value.channelKey)
-            ?: viewModel.resumeCandidate()?.also { viewModel.preview(it) }
-            ?: return@LaunchedEffect
+        // The guide catalogue may still be loading on return from Sports. Never
+        // start another stream just because the playing channel isn't listed yet.
+        val playingKey = viewModel.playbackState.value.channelKey
+        val target = if (playingKey != null) {
+            viewModel.channelByKey(playingKey)
+                ?: viewModel.playback.playingChannel?.takeIf { it.key == playingKey }
+                ?: return@LaunchedEffect
+        } else {
+            viewModel.resumeCandidate()?.also { viewModel.preview(it) } ?: return@LaunchedEffect
+        }
         // Only change group when coming back from full screen, or when "Open on last group" is
         // on. Then it's the group you watched in (a custom group stays a custom group), not
         // the channel's original playlist group.

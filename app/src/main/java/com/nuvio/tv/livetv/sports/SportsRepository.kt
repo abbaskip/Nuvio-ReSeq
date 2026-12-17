@@ -478,14 +478,18 @@ class SportsRepository @Inject constructor(
         scope.launch {
             pageRestored.first { it }
             var savedAt = 0L
-            combine(events, matches) { ev, matched -> ev to matched }.collect { (ev, matched) ->
+            // Resume from the newest page when playback ends, even without another score change.
+            combine(events, matches, backgroundAllowed) { ev, matched, idle ->
+                if (idle) ev to matched else null
+            }.conflate().collect { page ->
+                val (ev, matched) = page ?: return@collect
                 val now = System.currentTimeMillis()
-                if (!cacheLoaded.value || viewers.value == 0 || ev.isEmpty() || now - savedAt < 30_000L) return@collect
+                if (!backgroundAllowed.value || !cacheLoaded.value || viewers.value == 0 || ev.isEmpty() || now - savedAt < 30_000L) return@collect
                 val observed = maxOf(_updatedAt.value, ev.maxOf { it.updatedAt ?: 0L })
                 if (observed <= 0L) return@collect
                 withContext(SportsPageSnapshot.dispatcher) {
                     SportsPageSnapshot.write(File(dir, "page-snapshot.json"), ev, matched, observed,
-                        dayStart(-DAYS_BACK), dayStart(DAYS_AHEAD + 1), now) { com.nuvio.tv.livetv.sports.isMine(it, follows.value) }
+                        dayStart(-DAYS_BACK), dayStart(DAYS_AHEAD + 1), now, followsForPage(follows.value))
                 }
                 savedAt = now
             }
@@ -1658,14 +1662,18 @@ class SportsRepository @Inject constructor(
         }
     }
 
-    private suspend fun refreshTvNow() = withContext(
-        if (backgroundAllowed.value && !PlayerSessionTracker.hasOpenTrailer && viewers.value > 0)
-            com.nuvio.tv.livetv.data.BackgroundWork.quiet
-        else com.nuvio.tv.livetv.data.BackgroundWork.reads
-    ) {
+    private suspend fun refreshTvNow() = withContext(SportsWork.current) {
         val startedAt = System.currentTimeMillis()
         val work = currentCoroutineContext()
-        val checkpoint = { work.ensureActive(); com.nuvio.tv.livetv.data.BackgroundWork.yieldToNavigation() }
+        val pacing = SportsMatchPacing()
+        val background = com.nuvio.tv.livetv.data.BackgroundWork
+        val checkpoint = {
+            work.ensureActive()
+            // Keep making progress even during a long scroll or a stalled tune. The
+            // current-airing worker is independent of the focused game and score feeds.
+            pacing.checkpoint(playback.state.value.channelKey != null &&
+                (background.navigating || background.playbackUnstable))
+        }
         val live = prefs.settings.first()
         val user = prefs.userState.first()
         val s = settings.value

@@ -789,7 +789,8 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val key = if(incremental) listOf(db.contentRevision(),leagues,followedWords,channels,
             shiftMs,fixtures.map(::matchingInputs),settings,quality,java.util.Locale.getDefault().toLanguageTag()) else emptyList()
         if(incremental) currentMemo?.takeIf { it.key==key && now>=it.at && now<it.nextAt }?.let {
-            onFixturePrograms?.invoke(it.snapshot.fixturePrograms)
+            // The full answer is already available. Replaying the progressive callback
+            // here would run another uncached fixture match before returning it.
             return it.snapshot
         }
         val words = fixtures.flatMap { termsFor(it).sqlWords }.filter { it.length >= 3 }.distinct()
@@ -818,16 +819,23 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             if(added.isNotEmpty()) onFixturePrograms?.invoke(added)
         }
         val textSearch = FixtureTextSearch(words)
+        var nextAt = now
         val airings = guideEvents(now, now+1,leagues,followedWords,channels,shiftMs,now,
             currentOnly=true,currentProgramme={ channel,p ->
                 if (textSearch.matches(p)) {
                     batch += channel to if(shiftMs==0L) p else p.copy(startMs=p.startMs+shiftMs,stopMs=p.stopMs+shiftMs)
                     if(first || batch.size>=limits.queryBatch) { first=false; flush() }
                 }
-            },extraSearchWords=words,selection=settings,quality=quality,checkCancelled=checkCancelled)
+            }, extraSearchWords = words, selection = settings, quality = quality,
+            onCurrentWords = { terms ->
+                if (incremental) {
+                    val boundary = db.nextCurrentSportsBoundary(now - shiftMs, terms)
+                    nextAt = if (boundary == Long.MAX_VALUE) boundary else boundary + shiftMs
+                }
+            }, checkCancelled = checkCancelled)
         flush()
         val snapshot=CurrentSnapshot(airings,retained.encounterValues.map { it.channel.key to it.program!! })
-        if(incremental) currentMemo=CurrentMemo(key,now,db.nextSportsBoundary(now-shiftMs).let { if(it==Long.MAX_VALUE) it else it+shiftMs },snapshot)
+        if (incremental) currentMemo = CurrentMemo(key, now, nextAt, snapshot)
         return snapshot
     }
 
@@ -846,6 +854,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         selection: SportsSettings = SportsSettings(),
         quality: Map<String, String> = emptyMap(),
         liveCompetitionsOnly: Boolean = false,
+        onCurrentWords: ((List<String>) -> Unit)? = null,
         checkCancelled: () -> Unit = {}
     ): List<SportsEvent> {
         val scanKey = if (currentOnly) null else GuideScanKey(dayStart, dayEnd, db.fingerprint(), db.contentRevision(),
@@ -1017,6 +1026,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             if(currentOnly) now-shiftMs-30*HOUR else dayStart-shiftMs,
             if(currentOnly) now-shiftMs+1 else dayEnd-shiftMs,
             if(currentOnly) now-shiftMs else Long.MIN_VALUE,searchWords,collectProgramme)
+        if (currentOnly) onCurrentWords?.invoke(searchWords)
         val result = groups.filterValues { it.hits.size > 0 }.map { (g, group) ->
             val p = group.first
             val league = group.league

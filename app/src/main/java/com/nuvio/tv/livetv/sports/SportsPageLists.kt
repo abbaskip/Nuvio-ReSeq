@@ -76,7 +76,7 @@ internal class SportsPageLists(
             val now = feed.now
             val (settings, follows, active, sports) = filters
             val chip = filters.chip(request.chip)
-            val mine = { event: SportsEvent -> isMine(event, follows) }
+            val mine = followsForPage(follows)
             val coverage = feed.cricket.resolve(rawMatches, settings)
             val matches = coverage.channels
             val fixtures = feed.scheduledBetween(start, end)

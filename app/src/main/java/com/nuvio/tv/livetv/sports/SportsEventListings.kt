@@ -42,8 +42,9 @@ internal object SportsEventListings {
     fun guideAiring(event: SportsEvent, now: Long): SportsEvent? {
         val end = event.endMs ?: event.guideHits.maxOfOrNull { it.second.stopMs }
         if (end != null && now >= end) return null
-        return event.copy(state = if (now >= event.startMs) GameState.LIVE else GameState.PRE,
-            status = null, awaitingUpdate = false)
+        val state = if (now >= event.startMs) GameState.LIVE else GameState.PRE
+        if (event.state == state && event.status == null && !event.awaitingUpdate) return event
+        return event.copy(state = state, status = null, awaitingUpdate = false)
     }
 
     fun display(events: List<SportsEvent>, now: Long): List<SportsEvent> = events.mapNotNull {

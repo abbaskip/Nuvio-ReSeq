@@ -123,7 +123,11 @@ internal object SportsRows {
         val leagueIds = LinkedHashSet<String>().apply { addAll(follows.pins); addAll(follows.leagues) }
         for (id in leagueIds) {
             val l = SportsCatalog.league(id) ?: continue
-            val all = known.filter { SportsTaxonomy.includesLeague(id, it.leagueId) }.asFixtures()
+            // The category relation is identical for every game from the same competition.
+            val included = HashMap<String, Boolean>()
+            val all = known.filter { event ->
+                included.getOrPut(event.leagueId) { SportsTaxonomy.includesLeague(id, event.leagueId) }
+            }.asFixtures()
             // This week (with the last two days' results); a league between rounds: its next games.
             // The last couple of days' results, then every game ahead we have (up to five weeks;
             // capped so a busy league like MLB stays a row you can get through).

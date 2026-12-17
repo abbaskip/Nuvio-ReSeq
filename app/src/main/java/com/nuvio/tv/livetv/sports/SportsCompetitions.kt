@@ -13,20 +13,37 @@ internal object SportsCompetitions {
     private data class Index(val extra: List<League>, val canonical: Map<String, String>, val sources: Map<String, List<League>>)
     @Volatile private var saved: Index? = null
 
+    // Only the provider catalogue changes. Normalising every leaf for each new league
+    // made even a small catalogue update rebuild the same vocabulary thousands of times.
+    private class Vocabulary(nodes: List<SportsTaxonomy.Node>) {
+        val labels = nodes.groupBy { SportsTaxonomy.normalize(it.label) }
+        val aliases = buildMap<String, MutableSet<SportsTaxonomy.Node>> {
+            for (node in nodes) for (alias in node.aliases) {
+                getOrPut(alias.term) { linkedSetOf() }.add(node)
+            }
+        }
+    }
+
+    private val vocabulary by lazy {
+        SportsTaxonomy.nodes.filter { it.children.isEmpty() && it.parentId != null }
+            .groupBy { SportsTaxonomy.sport(it.sportId) }.mapValues { Vocabulary(it.value) }
+    }
+
     private fun index(): Index {
         val extra = SportsCatalog.extra
         saved?.takeIf { it.extra === extra }?.let { return it }
-        val leaves = SportsTaxonomy.nodes.filter { it.children.isEmpty() && it.parentId != null }
         fun identity(l: League): String {
             val name = SportsTaxonomy.normalize(l.name)
-            val sameSport = leaves.filter { SportsTaxonomy.sport(it.sportId) == l.sport }
-            val exact = sameSport.filter { SportsTaxonomy.normalize(it.label) == name }
-            val node = sourceNodes[l.id]?.let(SportsTaxonomy.byId::get) ?: exact.singleOrNull()
-                ?: sameSport.filter { n -> n.aliases.any { it.term == name } }.singleOrNull()
-                ?: run {
-                    // Shared abbreviations such as WCQ are not competition identities.
-                    val words = l.guideWords.map(SportsTaxonomy::normalize).filter { it.length >= 3 }.toSet()
-                    sameSport.filter { n -> n.aliases.any { it.term in words } }.singleOrNull()
+            val sport = vocabulary[l.sport]
+            val node = sourceNodes[l.id]?.let(SportsTaxonomy.byId::get)
+                ?: sport?.labels?.get(name)?.singleOrNull()
+                ?: sport?.aliases?.get(name)?.singleOrNull()
+                ?: sport?.let { vocabulary ->
+                    // Several words can point to one node, but a shared abbreviation alone
+                    // must never collapse two different competitions into one.
+                    l.guideWords.asSequence().map(SportsTaxonomy::normalize).filter { it.length >= 3 }
+                        .flatMap { vocabulary.aliases[it].orEmpty().asSequence() }
+                        .distinctBy { it.id }.singleOrNull()
                 }
             return l.sport.name + ":" + (node?.id ?: name)
         }

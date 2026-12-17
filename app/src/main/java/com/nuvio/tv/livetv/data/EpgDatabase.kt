@@ -517,6 +517,25 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     )
     @Volatile private var currentListings: CurrentListings? = null
 
+    /**
+     * Only the postings for this exact current-airing query can change its results.
+     * The cached lookahead covers starts strictly before until. The lower start bound is
+     * inclusive, so an unusually long listing ages out one millisecond after 30 hours.
+     */
+    internal fun nextCurrentSportsBoundary(now: Long, words: List<String>): Long {
+        val window = 30 * 3_600_000L
+        val cached = currentListings
+        if (cached == null || cached.words != words || now < cached.minStop || now >= cached.until ||
+            now - window < cached.from || cached.revision != contentRevision()) return nextSportsBoundary(now)
+        var next = cached.until
+        for ((_, p) in cached.rows) {
+            if (p.stopMs <= now || p.startMs < now - window) continue
+            next = if (p.startMs > now) minOf(next, p.startMs)
+                else minOf(next, p.stopMs, p.startMs + window + 1)
+        }
+        return next
+    }
+
     fun visitSportsPrograms(fromMs:Long,toMs:Long,minStopMs:Long,words:Collection<String>,visit:(String,EpgProgram)->Unit) {
         // Current TV requests advance every 30 seconds. Preserve posting order and reapply
         // all three time bounds on every tick, including exact starts and exclusive stops.

@@ -37,6 +37,31 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class WatchProgressRepositoryProfileIsolationTest {
+    @Test fun `an open Details observer shares readiness with later observers and stops on a profile switch`() = kotlinx.coroutines.runBlocking {
+        val subscriptions = java.util.concurrent.atomic.AtomicInteger()
+        val loaded = MutableStateFlow(true)
+        val provider = mockk<TrackingProgressProvider>(relaxed = true) {
+            every { providerId } returns TrackingProviderId.TRAKT
+            every { isAuthenticated } returns flowOf(true)
+            every { remoteProgressLoaded } returns kotlinx.coroutines.flow.flow {
+                subscriptions.incrementAndGet()
+                loaded.collect { emit(it) }
+            }
+        }
+        val h = harness(1, provider = provider, progressSource = WatchProgressSource.TRAKT)
+        val observing = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val listener = launch { h.repository.observeRemoteProgressLoaded(1).collect { if (it) observing.complete(Unit) } }
+        try {
+            kotlinx.coroutines.withTimeout(5000) {
+                observing.await()
+                assertEquals(true, h.repository.observeRemoteProgressLoaded(1).first())
+                assertEquals(1, subscriptions.get())
+                h.activeProfile.value = 2
+                h.repository.observeRemoteProgressLoaded(1).first { !it }
+            }
+        } finally { listener.cancel() }
+    }
+
     @Test fun `removed Nuvio pause cannot hide the surviving resume for the same show`() = runTest {
         val earlier = progress("show", 50, 100).copy(contentType = "series", season = 7, episode = 3,
             videoId = "show:7:3", poster = "poster", lastWatched = 1000)

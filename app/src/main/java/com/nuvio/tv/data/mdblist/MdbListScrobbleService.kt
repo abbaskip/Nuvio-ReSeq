@@ -32,6 +32,7 @@ class MdbListScrobbleService @Inject constructor(
         return true
     }
 
+    /** True only when the receipt confirms a watch, so a later stop may complete a server pause. */
     suspend fun scrobble(
         scope: MdbListAuthScope,
         action: TrackingScrobbleAction,
@@ -52,7 +53,7 @@ class MdbListScrobbleService @Inject constructor(
             val receipt = decodeMdbListScrobbleReceipt(
                 response, target, action, System.currentTimeMillis(), completionThresholdPercent.toFloat()
             )
-            snapshot.applyScrobble(receipt, projection?.mediaIndex) to true
+            snapshot.applyScrobble(receipt, projection?.mediaIndex) to receipt.isWatched
         }
     }
 

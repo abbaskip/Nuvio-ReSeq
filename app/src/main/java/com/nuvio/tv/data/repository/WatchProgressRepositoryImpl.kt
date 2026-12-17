@@ -429,12 +429,22 @@ class WatchProgressRepositoryImpl @Inject constructor(
 
     // A temporarily disconnected/loading selection must never fall back to another
     // history. Authentication belongs to the selected provider's readiness barrier.
-    private val activeProgressProviderState = profileManager.resolvedActiveProfileId
-        .flatMapLatest(traktSettingsDataStore::resolvedWatchProgressSource)
-        .map { it.providerId?.let(trackingProgressProviders::provider) }.distinctUntilChanged()
+    private val resolvedProfileProvider = profileManager.resolvedActiveProfileId.flatMapLatest { profile ->
+        traktSettingsDataStore.resolvedWatchProgressSource(profile).map { source ->
+            profile to source.providerId?.let(trackingProgressProviders::provider)
+        }
+    }.distinctUntilChanged().shareIn(syncScope, SharingStarted.Eagerly, replay = 1)
+
+    private val activeProgressProviderState = resolvedProfileProvider.map { it.second }.distinctUntilChanged()
         .onEach { activeProgressProviderId = it?.providerId }
-        // Subscribe only after the persisted source is known; no provisional local source.
         .shareIn(syncScope, SharingStarted.Eagerly, replay = 1)
+
+    private val remoteReadiness = resolvedProfileProvider.flatMapLatest { (profile, provider) ->
+        if (provider == null) flowOf(profile to true)
+        else combine(provider.isAuthenticated, provider.remoteProgressLoaded) { connected, loaded ->
+            profile to (connected && loaded)
+        }
+    }.distinctUntilChanged().shareIn(syncScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
 
     init {
         syncScope.launch { acknowledgeReportedProviderMarks() }
@@ -496,20 +506,14 @@ class WatchProgressRepositoryImpl @Inject constructor(
     private suspend fun connectedProgressProviders(): List<TrackingProgressProvider> =
         trackingProgressProviders.providers().filter { provider -> provider.isAuthenticated.first() }
 
-    override fun observeRemoteProgressLoaded(): Flow<Boolean> {
-        return activeProgressProviderFlow().flatMapLatest { provider ->
-            if (provider == null) flowOf(true) else combine(provider.isAuthenticated, provider.remoteProgressLoaded) { connected, loaded -> connected && loaded }
+    override fun observeRemoteProgressLoaded(): Flow<Boolean> =
+        combine(profileManager.resolvedActiveProfileId, remoteReadiness) { active, readiness ->
+            readiness.first == active && readiness.second
         }.distinctUntilChanged()
-    }
 
     override fun observeRemoteProgressLoaded(profileId: Int): Flow<Boolean> =
-        profileManager.resolvedActiveProfileId.flatMapLatest { active ->
-            if (active != profileId) flowOf(false)
-            else traktSettingsDataStore.resolvedWatchProgressSource(profileId).flatMapLatest { source ->
-                val provider = source.providerId?.let(trackingProgressProviders::provider)
-                if (provider == null) flowOf(true)
-                else combine(provider.isAuthenticated, provider.remoteProgressLoaded) { connected, loaded -> connected && loaded }
-            }
+        combine(profileManager.resolvedActiveProfileId, remoteReadiness) { active, readiness ->
+            active == profileId && readiness.first == profileId && readiness.second
         }.distinctUntilChanged()
 
     private fun deviceProgress(profileId: Int, source: TrackingProviderId): Flow<List<WatchProgress>> {

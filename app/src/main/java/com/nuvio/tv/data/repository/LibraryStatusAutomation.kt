@@ -45,7 +45,7 @@ class LibraryStatusAutomation @Inject constructor(
 
     fun start() {
         scope.launch {
-            profileManager.activeProfileId
+            profileManager.resolvedActiveProfileId
                 .flatMapLatest { profileId -> statusChanges(profileId).map { changes -> profileId to changes } }
                 .collect { (profileId, changes) ->
                     try {

@@ -31,7 +31,8 @@ class CatalogRepositoryTypeTest {
             every { customPosterUrlPattern } returns flowOf("")
             every { customPosterEnabledScreens } returns flowOf(emptySet())
         },
-        mockk(relaxed = true)
+        mockk(relaxed = true),
+        mockk { every { activeProfileId } returns kotlinx.coroutines.flow.MutableStateFlow(1) }
     )
 
     private suspend fun page(type: String, savedType: String? = null, skip: Int = 0) =

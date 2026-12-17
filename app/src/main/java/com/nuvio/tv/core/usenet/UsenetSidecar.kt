@@ -59,7 +59,7 @@ internal class UsenetSidecar(private val context: Context) {
     }
     @Volatile private var process: Process? = null
     @Volatile private var processProfile: String? = null
-    private var sampledChild: Process? = null
+    private var sampledChild: java.lang.ref.WeakReference<Process>? = null
     private var sampledPid: Int? = null
     private var endpoint: String? = null
     private var token: String? = null
@@ -415,8 +415,8 @@ internal class UsenetSidecar(private val context: Context) {
         val child = process ?: return null
         val profile = processProfile ?: return null
         if (!isRunning(child)) return null
-        if (sampledChild !== child) {
-            sampledChild = child
+        if (sampledChild?.get() !== child) {
+            sampledChild = java.lang.ref.WeakReference(child)
             sampledPid = File("/proc").list()?.asSequence()?.mapNotNull(String::toIntOrNull)?.firstOrNull { pid ->
                 runCatching {
                     val base = File("/proc/$pid")

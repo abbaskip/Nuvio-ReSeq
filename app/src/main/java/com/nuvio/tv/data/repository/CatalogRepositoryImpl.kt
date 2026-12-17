@@ -30,8 +30,11 @@ class CatalogRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val api: AddonApi,
     private val layoutPreferenceDataStore: LayoutPreferenceDataStore,
-    private val serverCatalog: ServerCatalog
+    private val serverCatalog: ServerCatalog,
+    private val profiles: com.nuvio.tv.core.profile.ProfileManager
 ) : CatalogRepository {
+    private val pageRequests = CatalogPageRequests<NetworkResult<com.nuvio.tv.data.remote.dto.CatalogResponseDto>>()
+
     companion object {
         private const val TAG = "CatalogRepository"
         private val typePathErrors = setOf(400, 404, 422)
@@ -71,21 +74,28 @@ class CatalogRepositoryImpl @Inject constructor(
             "Fetching catalog addonId=$addonId type=$type catalogId=$catalogId skip=$skip"
         )
 
-        val page = safeApiCall(context) {
-            suspend fun requestPage(requestType: String) =
-                api.getCatalog(buildCatalogUrl(addonBaseUrl, requestType, catalogId, skip, extraArgs))
+        val key = CatalogPageKey(
+            profiles.activeProfileId.value,
+            buildCatalogUrl(addonBaseUrl, type, catalogId, skip, extraArgs),
+            savedSourceType
+        )
+        val page = pageRequests.load(key) {
+            safeApiCall(context) {
+                suspend fun requestPage(requestType: String) =
+                    api.getCatalog(buildCatalogUrl(addonBaseUrl, requestType, catalogId, skip, extraArgs))
 
-            var response = requestPage(type)
-            if (response.code() !in typePathErrors) return@safeApiCall response
-            // Older folders used the saved spelling; older standalone rows used the standard lowercase type.
-            val savedType = savedSourceType?.trim()?.takeIf { catalogTypesMatch(it, type) }
-            for (alternate in listOfNotNull(savedType, catalogTypeKey(type)).distinct()) {
-                if (alternate == type) continue
-                response.errorBody()?.close()
-                response = requestPage(alternate)
-                if (response.code() !in typePathErrors) break
+                var response = requestPage(type)
+                if (response.code() !in typePathErrors) return@safeApiCall response
+                // Older folders used the saved spelling; older standalone rows used the standard lowercase type.
+                val savedType = savedSourceType?.trim()?.takeIf { catalogTypesMatch(it, type) }
+                for (alternate in listOfNotNull(savedType, catalogTypeKey(type)).distinct()) {
+                    if (alternate == type) continue
+                    response.errorBody()?.close()
+                    response = requestPage(alternate)
+                    if (response.code() !in typePathErrors) break
+                }
+                response
             }
-            response
         }
         when (val result = page) {
             is NetworkResult.Success -> {

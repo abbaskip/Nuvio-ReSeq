@@ -254,6 +254,19 @@ class MdbListScrobbleServiceTest {
         assertEquals(85f, harness.repository.currentSnapshot()!!.playback.single().progress, 0f)
     }
 
+    @Test
+    fun `a paused receipt above the local bar leaves the same playback eligible for completion`() = runTest {
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        val service = service(harness)
+        val scope = harness.repository.currentScope()
+        harness.http.reply(body = """{"action":"pause","progress":85,"paused_at":"2026-09-06T01:00:00Z"}""")
+        assertFalse(service.scrobble(scope, TrackingScrobbleAction.STOP, event(85.0), 80))
+        harness.http.reply(body = """{"action":"scrobble","progress":95,"watched_at":"2026-09-06T01:05:00Z"}""")
+        assertTrue(service.scrobble(scope, TrackingScrobbleAction.STOP, event(95.0), 80))
+        assertEquals(1, harness.repository.currentSnapshot()!!.watched.size)
+        assertTrue(harness.repository.currentSnapshot()!!.playback.isEmpty())
+    }
+
     private fun service(harness: MdbListSyncTestHarness) = MdbListScrobbleService(harness.http.api, harness.repository)
 
     @Test fun `a newer remote pause on the selected episode survives a stale removal`() = runTest {

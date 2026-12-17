@@ -6,6 +6,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TraktWatchedPagesTest {
+    @org.junit.Test fun historyPrefetchSkipsOnlyFullyWatchedShowsAndDeduplicatesTheRest() {
+        val shows = listOf("complete", "rewatched", "current", "current", "")
+        org.junit.Assert.assertEquals(listOf("rewatched", "current"), traktHistoryMappingPrefetchIds(shows, setOf("complete")))
+        org.junit.Assert.assertEquals(listOf("complete", "rewatched", "current"), traktHistoryMappingPrefetchIds(shows, emptySet()))
+    }
+
     @Test fun parallelPagesRetainHistoryOrderAndBoundConcurrentRequests() = runTest {
         var active = 0
         var peak = 0

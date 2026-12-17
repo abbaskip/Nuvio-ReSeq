@@ -238,6 +238,13 @@ class LibraryRepositoryTrackingTest {
         coVerify { libraryPreferences.addItem(match { it.id == "tt1" && it.status == TrackingListStatus.WATCHING }, 1) }
     }
 
+    @Test fun `a delayed watch event cannot change library statuses after switching profile`() = runTest {
+        val prefs = mockk<LibraryPreferences>(relaxed = true)
+        val repository = repository(MutableStateFlow(LibrarySourceMode.LOCAL), emptySet(), prefs)
+        repository.applyAutomaticStatusChanges(2, listOf(mockk()))
+        coVerify(exactly = 0) { prefs.applyStatusChanges(any(), any()) }
+    }
+
     private fun repository(
         sourceMode: MutableStateFlow<LibrarySourceMode>,
         providers: Set<TrackingLibraryProvider>,

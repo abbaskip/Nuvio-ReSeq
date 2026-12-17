@@ -405,6 +405,7 @@ class LibraryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun applyAutomaticStatusChanges(profileId: Int, changes: List<LibraryStatusChange>) {
+        if (profileId != profileManager.activeProfileId.value) return
         if (libraryPreferences.applyStatusChanges(changes, profileId)) triggerRemoteSync(profileId)
     }
 

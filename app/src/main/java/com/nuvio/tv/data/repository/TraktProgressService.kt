@@ -74,6 +74,10 @@ import kotlin.math.abs
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Fully watched shows bypass add-on numbering in mapEpisodeHistoryItem. */
+internal fun traktHistoryMappingPrefetchIds(contentIds: List<String>, fullyWatched: Set<String>): List<String> =
+    contentIds.filter { it.isNotBlank() && it !in fullyWatched }.distinct()
+
 internal fun traktRefreshEvents(signals: Flow<Unit>): Flow<Unit> = signals.onStart { emit(Unit) }
 
 @Singleton
@@ -1978,9 +1982,10 @@ class TraktProgressService @Inject constructor(
             // Pre-fetch addon episode data for all unique shows so the mapping
             // phase hits warm caches instead of waiting on per-show network calls.
             if (candidateItems.isNotEmpty()) {
-                val uniqueShowIds = candidateItems
-                    .mapNotNull { normalizeContentId(it.show?.ids).takeIf { id -> id.isNotBlank() } }
-                    .distinct()
+                val uniqueShowIds = traktHistoryMappingPrefetchIds(
+                    candidateItems.map { normalizeContentId(it.show?.ids) },
+                    watchedSeriesStateHolder.fullyWatchedSeriesIds.value
+                )
                 traktEpisodeMappingService.prefetchAddonEpisodes(uniqueShowIds, concurrency = MAPPING_CONCURRENCY)
 
                 // Map candidates in parallel to speed up videoId resolution.
@@ -1991,7 +1996,8 @@ class TraktProgressService @Inject constructor(
                                 mappingSemaphore.withPermit {
                                     mapEpisodeHistoryItem(item, applyAddonRemap = true)
                                 }
-                            } catch (_: Exception) { null }
+                            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                            catch (_: Exception) { null }
                         }
                     }.awaitAll()
                 }

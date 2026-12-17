@@ -46,7 +46,8 @@ class CatalogRepositoryMalformedEntryTest {
             context = mockk<Context>(relaxed = true),
             api = api,
             layoutPreferenceDataStore = layoutPrefs,
-            serverCatalog = mockk(relaxed = true)
+            serverCatalog = mockk(relaxed = true),
+            profiles = mockk { every { activeProfileId } returns kotlinx.coroutines.flow.MutableStateFlow(1) }
         )
 
         val result = repository.getCatalog(

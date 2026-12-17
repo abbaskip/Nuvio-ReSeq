@@ -55,6 +55,7 @@ scripts/fixtures/*
 !scripts/release-metadata.sh
 !scripts/release_beta.py
 !scripts/prepare_release_apks.py
+!scripts/deploy_tv.py
 !scripts/verify_apk_services.py
 !scripts/verify_cs3_runtime.py
 !scripts/ci_app_config.py

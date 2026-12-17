@@ -321,6 +321,9 @@ fun HomeScreen(
     }
 
     val deviceProfile by viewModel.profileManager.activeProfileId.collectAsStateWithLifecycle()
+    if (com.nuvio.tv.BuildConfig.FLAVOR == "full" && deviceProfile == 1 && !showHomeLoader && resumeChoice == null) {
+        com.nuvio.tv.launcher.HomeOverrideRecovery()
+    }
     val deviceApps = com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable, onPlayRecommendation)
     CompositionLocalProvider(com.nuvio.tv.launcher.LocalApps provides deviceApps) {
     Column(modifier = Modifier.fillMaxSize()) {

@@ -42,6 +42,21 @@ internal object HomeMode {
             }
         }
     }
+    // A TV can grant ROLE_HOME and still resolve HOME to its higher-priority system
+    // launcher. Always check the actual intent, including after a successful result.
+    fun requestDefault(c: Context): Intent? {
+        if (current(c) == c.packageName) return null
+        if (Build.VERSION.SDK_INT >= 29) {
+            val role = android.app.role.RoleManager.ROLE_HOME
+            val roles = c.getSystemService(android.app.role.RoleManager::class.java)
+            if (roles != null && roles.isRoleAvailable(role)) {
+                if (roles.isRoleHeld(role)) return null
+                return roles.createRequestRoleIntent(role)
+            }
+        }
+        return Intent(Settings.ACTION_HOME_SETTINGS)
+    }
+
     fun state(c: Context) = when {
         !c.flag("home") -> "Off"
         current(c) == c.packageName -> "Default Home"
@@ -93,19 +108,28 @@ class TvHome : Activity() {
 internal class HomeStartup {
     private var resumed = false
     private var triedService = false
+    private var bootBroadcastAt: Long? = null
 
     fun onResume() { resumed = true }
 
     fun onServiceConnected(overridingHome: Boolean, bootEnabled: Boolean, uptimeMs: Long): Boolean {
-        if (!overridingHome || !bootEnabled || resumed || triedService || uptimeMs >= BOOT_WINDOW_MS) return false
+        if (!overridingHome || !bootEnabled || resumed || triedService) return false
+        // Slow TVs may deliver BOOT_COMPLETED before binding Accessibility. The
+        // receiver's launch can be denied until that connection is established.
+        val justBooted = bootBroadcastAt?.let { uptimeMs - it in 0 until BOOT_WINDOW_MS } == true
+        if (uptimeMs >= BOOT_WINDOW_MS && !justBooted) return false
         triedService = true
         return true
     }
 
     // Android can silently deny a background launch. Keep the broadcast fallback
     // until an activity actually resumes, even if startActivity returned normally.
-    fun onBootCompleted(homeEnabled: Boolean, bootEnabled: Boolean, isDefaultHome: Boolean): Boolean =
-        homeEnabled && bootEnabled && !isDefaultHome && !resumed
+    fun onBootCompleted(homeEnabled: Boolean, bootEnabled: Boolean, isDefaultHome: Boolean,
+        uptimeMs: Long = 0L): Boolean {
+        val launch = homeEnabled && bootEnabled && !isDefaultHome && !resumed
+        bootBroadcastAt = if (launch) uptimeMs else null
+        return launch
+    }
 
     companion object { const val BOOT_WINDOW_MS = 60_000L }
 }
@@ -114,7 +138,8 @@ class TvBoot : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         val home = c.flag("home")
-        if (HomeMode.startup.onBootCompleted(home, c.flag("boot", true), home && HomeMode.current(c) == c.packageName))
+        if (HomeMode.startup.onBootCompleted(home, c.flag("boot", true),
+                home && HomeMode.current(c) == c.packageName, SystemClock.elapsedRealtime()))
             HomeMode.show(c)
     }
 }
@@ -161,6 +186,7 @@ class TvKeys : AccessibilityService() {
         active = this
         tvPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
         configureOverride()
+        if (flag(HOME_REPAIR_DISMISSED)) flagSet(HOME_REPAIR_DISMISSED, false)
         connected.value = true
         // stock is only set for an enabled Home override with a resolved external launcher.
         if (HomeMode.startup.onServiceConnected(stock != null, flag("boot", true), SystemClock.elapsedRealtime())) {

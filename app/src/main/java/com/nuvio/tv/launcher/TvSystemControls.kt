@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 
 internal const val GOOGLE_HOME_TILE = "google_home_panel"
 internal const val GOOGLE_HOME_HINT = "Open Google TV quick settings, then select the Google Home tile."
@@ -56,7 +57,7 @@ internal fun rememberGoogleHomeAction(): () -> Unit {
 }
 
 @Composable
-internal fun NavigationSetup(close: () -> Unit) {
+internal fun NavigationSetup(repair: Boolean = false, close: () -> Unit) {
     val c = LocalContext.current
     val connected by TvKeys.connected.collectAsStateWithLifecycle()
     var restricted by remember { mutableStateOf(c.isRestricted()) }
@@ -66,11 +67,12 @@ internal fun NavigationSetup(close: () -> Unit) {
     }
     AlertDialog(
         onDismissRequest = close,
-        title = { Text("ReSeq TV navigation") },
+        title = { Text(if (repair) "Restore ReSeq Home" else "ReSeq TV navigation") },
         text = { Column {
             Text(when {
                 connected -> "Connected. Home override and phone navigation have separate switches."
                 restricted -> "Android blocked Accessibility. Only allow restricted settings if you trust this copy of ReSeq."
+                repair -> "Your Home override is on, but ReSeq TV navigation is off in Android. Enable it in Accessibility to restore the Home button and startup redirect."
                 else -> "Enable ReSeq TV navigation in Accessibility to open quick settings or use optional Home and remote controls. It cannot read screen contents."
             })
             if (!connected) {
@@ -88,4 +90,48 @@ internal fun NavigationSetup(close: () -> Unit) {
         },
         dismissButton = { if (!connected) TextButton(close) { Text("Close") } }
     )
+}
+
+internal const val HOME_REPAIR_DISMISSED = "home_repair_dismissed"
+
+internal fun needsHomeRepair(home: Boolean, overrideRequested: Boolean, dismissed: Boolean,
+    resolvesToReSeq: Boolean, serviceEnabled: Boolean): Boolean =
+    home && overrideRequested && !dismissed && !resolvesToReSeq && !serviceEnabled
+
+/** Only the owner who opted into the override gets a repair prompt. Do not interrupt
+ * loading, playback, other profiles or an already enabled service that is still binding. */
+@Composable
+internal fun HomeOverrideRecovery() {
+    val context = LocalContext.current
+    val connected by TvKeys.connected.collectAsStateWithLifecycle()
+    var show by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(context, connected) {
+        val check = if (connected) null else scope.launch {
+            show = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val home = context.flag("home")
+                val requested = context.flag("override")
+                val dismissed = context.flag(HOME_REPAIR_DISMISSED)
+                if (!home || !requested || dismissed) return@withContext false
+                val service = android.content.ComponentName(context, TvKeys::class.java)
+                // Do not mistake an inaccessible list or a slow connection for revoked consent.
+                val enabled = try {
+                    Settings.Secure.getString(context.contentResolver,
+                        Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':')
+                        .any { android.content.ComponentName.unflattenFromString(it) == service }
+                } catch (_: SecurityException) {
+                    return@withContext false
+                }
+                needsHomeRepair(home, requested, dismissed, HomeMode.current(context) == context.packageName, enabled)
+            }
+        }
+        onPauseOrDispose {
+            check?.cancel()
+            show = false
+        }
+    }
+    if (show && !connected) NavigationSetup(repair = true) {
+        show = false
+        if (TvKeys.active == null) context.flagSet(HOME_REPAIR_DISMISSED, true)
+    }
 }

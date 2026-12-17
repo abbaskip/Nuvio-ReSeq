@@ -4,6 +4,12 @@ Use the **Android Settings** shortcut at the top of the Settings menu to open th
 
 For Google TV smart-home controls, choose **Google Home** in Apps or under **Settings → Launcher**. Choose the Google Home tile in the dashboard that opens. The panel depends on the TV, Google account and connected home. See [Google’s Home panel setup](https://support.google.com/chromecast/answer/15158065).
 
+## Set up Home
+
+In **Settings → Launcher**, turn on **Use ReSeq as TV launcher**. Approve the Android Home request if offered. ReSeq checks where the TV actually sends Home. If the TV still opens its built-in launcher, choose **Use Home override** to set up ReSeq TV navigation. The built-in launcher stays installed.
+
+If Android later turns the service off, the owner profile offers to restore it on the next visit to ReSeq Home. Closing that prompt leaves the service off. To try again, open **Settings → Launcher → ReSeq TV navigation**. Android requires you to confirm the service yourself.
+
 ## Turn on TV navigation
 
 1. In ReSeq open **Settings → Launcher** and open the navigation setup. Choose **Open Accessibility**.

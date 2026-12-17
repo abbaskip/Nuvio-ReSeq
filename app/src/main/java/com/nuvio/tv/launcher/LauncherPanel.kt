@@ -103,13 +103,48 @@ import com.nuvio.tv.ui.screens.settings.*
     val dashboard = remember(revision) { c.hasGoogleTvDashboard() }
     val openGoogleHome = rememberGoogleHomeAction()
     var setup by remember { mutableStateOf(false) }
+    var offerOverride by remember { mutableStateOf(false) }
+    fun checkHome() {
+        revision++
+        if (!c.flag("home") || HomeMode.current(c) == c.packageName) return
+        if (!c.flag("override")) offerOverride = true
+        else if (TvKeys.active == null) setup = true
+    }
+    val chooseHome = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        checkHome()
+    }
+    fun configureHome() {
+        val intent = HomeMode.requestDefault(c)
+        if (intent == null) checkHome()
+        else try {
+            chooseHome.launch(intent)
+        } catch (_: ActivityNotFoundException) {
+            checkHome()
+        } catch (_: SecurityException) {
+            checkHome()
+        }
+    }
+    if (offerOverride && enabled && p == 1) AlertDialog(
+        onDismissRequest = { offerOverride = false },
+        title = { Text("Use ReSeq for Home?") },
+        text = { Text("This TV still opens another launcher. ReSeq TV navigation can redirect Home and detect when the TV launcher opens. It cannot read screen contents. Android may ask you to enable Accessibility.") },
+        confirmButton = { TextButton({
+            offerOverride = false
+            c.flagSet("override", true)
+            if (TvKeys.active == null) setup = true
+        }) { Text("Use Home override") } },
+        dismissButton = { TextButton({ offerOverride = false }) { Text("Cancel") } }
+    )
     if (setup) NavigationSetup { setup = false }
     val prior = c.tvPrefs.getString("prior", null) ?: "another installed Home app"
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(12.dp)) {
         if (!rowsOnly) {
             item {
                 SettingsToggleRow("Use ReSeq as TV launcher", state, enabled, {
-                    if (enabled) HomeMode.disable(c) else HomeMode.enable(c,p)
+                    if (enabled) HomeMode.disable(c) else {
+                        HomeMode.enable(c, p)
+                        configureHome()
+                    }
                 }, if (p == 1) first else Modifier, enabled = p == 1)
             }
             if (dashboard) item("google_home") {
@@ -123,7 +158,9 @@ import com.nuvio.tv.ui.screens.settings.*
                     onClick = { if (connected) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) else setup = true })
             }
             if (enabled && p == 1) {
-                item { SettingsActionRow("Choose default Home", "Android may restrict launcher changes.", onClick = { c.tvSettings(Settings.ACTION_HOME_SETTINGS) }) }
+                item { SettingsActionRow("Choose default Home", "Android may restrict launcher changes.", onClick = {
+                    if (state == "Default Home") c.tvSettings(Settings.ACTION_HOME_SETTINGS) else configureHome()
+                }) }
                 item { SettingsToggleRow("Override Home button using Accessibility",
                     "Redirects the Home key or the stock Home activity without reading screen contents. Disable competing overrides such as Projectivy in Accessibility. " +
                         if (connected) "Service connected." else "Service inactive.",

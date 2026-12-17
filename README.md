@@ -2,13 +2,13 @@
   <img src="branding/Nuvio-ReSeq-logo.png" alt="Nuvio ReSeq" width="640">
 </p>
 
-# Nuvio ReSeq
+# Nuvio ReSeq 2.0
 
-Nuvio ReSeq is an independent Android TV fork of [Nuvio](https://github.com/NuvioMedia/NuvioTV), combining TheTVDB episode ordering and identity-aware tracking with integrated IPTV and Sports Hub. Its Live TV and Sports implementation incorporates and adapts code from [Nuvio + IPTV](https://github.com/homelessbrian/NuvioPlusIPTV), alongside the original Nuvio foundation.
+ReSeq brings your streaming apps, media servers, add-ons and live TV together on Android TV and Google TV. Use it as a player, or make it the screen you see when you press **Home**. You can try the Apps row, build a TV Mix and browse the guide before you change your launcher.
 
-## Downloads
+**Bring your own sources.** ReSeq includes catalogue information and subtitles. To play a title or channel, connect a service, server or playlist you have permission to use.
 
-**Android TV** · [Latest TV release](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) · [All releases](https://github.com/abbaskip/Nuvio-ReSeq/releases)
+**Android TV** · [TV releases including betas](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=Nuvio+ReSeq+2.0) · [Latest stable TV release](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) · [All releases](https://github.com/abbaskip/Nuvio-ReSeq/releases)
 
 <!-- mobile-downloads:start -->
 **Android phones and tablets** · [ReSeq Mobile 1.3.1 release notes and checksums](https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/mobile-v1.3.1) · [All mobile releases](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=ReSeq+Mobile)
@@ -18,11 +18,487 @@ Install the [universal APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/dow
 
 [Report an issue](https://github.com/abbaskip/Nuvio-ReSeq/issues) · [Project website](https://abbaskip.github.io/Nuvio-ReSeq/) · [Privacy Policy](https://abbaskip.github.io/Nuvio-ReSeq/privacy.html) · [Terms of Service](https://abbaskip.github.io/Nuvio-ReSeq/terms.html)
 
-## Copyright, content sources and independence
+## Contents
+
+| I want to… | Go to |
+| --- | --- |
+| Set up a TV | [Install and update](#install-and-update) · [First run and profiles](#first-run-and-profiles) · [Move to a new TV](#google-drive-backup-and-sync) |
+| Use ReSeq as Home | [Launcher](#launcher) · [Accessibility](#accessibility) · [Restore the previous launcher](#restore-the-previous-launcher) · [Apps and recommendations](#apps-and-recommendations) |
+| Connect a source | [Add-ons and plugins](#add-ons-and-plugins) · [Media servers](#media-servers) · [Stash](#stash) · [Private Home](#private-home) · [Direct Usenet](#direct-usenet) · [IPTV](#iptv-setup) |
+| Decide what plays first | [Reorder sources](#reorder-sources) · [Streaming app filters](#streaming-app-filters) · [Three autoplay priorities](#three-autoplay-priorities) |
+| Find something to watch | [Search and Library](#search-and-library) · [TMDB and AI keys](#tmdb-and-ai-keys) · [Advanced Discover](#advanced-discover) · [FlickPick](#flickpick) · [TV Mix](#tv-mix) |
+| Keep my place | [TheTVDB episode order](#thetvdb-episode-order) · [Tracking and ratings](#tracking-and-ratings) · [External apps](#tracking-external-apps) · [Continue Watching](#continue-watching) |
+| Watch live | [Guide and remote](#live-tv-guide) · [On Demand](#on-demand) · [Recording and catch-up](#recording-and-catch-up) · [Multiview](#multiview) · [Sports Hub](#sports-hub) · [Calendar](#calendar) |
+| Control playback | [Player settings](#player-settings) · [Playback queue](#playback-queue) · [ReSeq Connect](#reseq-connect) · [Watch party](#watch-party) |
+| Customise and maintain | [Home rows and collections](#home-rows-and-collections) · [Appearance and layout](#appearance-and-layout) · [Backup and sync](#google-drive-backup-and-sync) · [Settings index](#settings-index) · [Troubleshooting](#troubleshooting) |
+| Learn about the project | [Content and privacy](#content-and-privacy) · [Build from source](#build-from-source) · [Credits and licence](#credits-and-licence) |
+
+## Install and update
+
+1. On the [releases page](https://github.com/abbaskip/Nuvio-ReSeq/releases), open a **Nuvio ReSeq 2.0** TV release. Choose the **universal APK** if unsure. A smaller architecture-specific APK must match the TV's Android operating system. Some 64-bit boxes run 32-bit Android.
+2. Transfer the APK to your TV (Android 7 or later). Open it with a file manager or installer. If Android asks, allow that app to **Install unknown apps**, install ReSeq and remove the permission when done. You can compare the download with the release's **SHA256SUMS.txt**.
+3. To update, install the signed TV APK **over the existing app**. Uninstalling or clearing storage removes local settings and sign-ins. ReSeq TV uses `io.github.abbaskip.nuvioreseq` and can coexist with Nuvio and ReSeq Mobile.
+
+In **Settings → About**, use **Check for updates** or set the check frequency. **Update channel → Stable** waits for a newer final release. **Beta** also includes betas and release candidates. Changing channels won't downgrade the TV. If 2.0 is in beta, the stable download can still be 1.x.
+
+For automatic updates, choose a check frequency other than **Never**, then enable the download or install option offered on your device. Grant **Allow ReSeq to install updates** if prompted and choose whether to receive a notification. Android may still ask you to confirm. If you use ReSeq as Home and a download is waiting, return to **About → Install**.
+
+## First run and profiles
+
+1. Sign in with the on-screen Nuvio code for account sync and phone pairing, or continue locally. Choose your profile. **Restoring a TV?** [Restore your backup](#google-drive-backup-and-sync) before turning on automatic sync.
+2. Choose **Essential** for simplified controls or **Advanced** for the full player settings. You can change this later in **Settings → Advanced → Switch to Advanced** or **Switch to Essential**. This guide uses the Advanced labels.
+3. Pick one starting point. For a home library, [connect a media server](#media-servers). For channels, [add a playlist](#iptv-setup). For installed apps, [show the Apps row](#apps-and-recommendations). For a compatible catalogue or playback service, [install its add-on](#add-ons-and-plugins).
+4. Try a title in **Search → Details** or open **Live TV**. To inspect the results before anything plays, set **Settings → Playback → Stream Selection → Auto Stream Selection → Manual**. You can add [discovery keys](#tmdb-and-ai-keys) later.
+
+**Remote basics.** Move with the directional pad. Press **OK** (Select) to open the highlighted item. Hold **OK** on posters, episodes, app shortcuts and channels for extra actions. **Back** closes the current panel or returns to the previous screen. The physical **Home** button follows Android's launcher setting.
+
+If you run your own Nuvio account server, open **Server options → Connect to custom server** on the sign-in screen. Enter the server address, check the details and sign in with that server's account. Changing account servers signs you out and restarts ReSeq. **Use official server** switches back. For a personal video library, use [Media servers](#media-servers) instead.
+
+On the **primary profile**, open **Settings → Profiles → Manage Profiles** to create or edit a profile, choose a name, avatar and background, and set or change a four-digit PIN. Start fresh or copy settings from another profile. Check the **API Keys** choice before copying. Sharing the primary profile's add-ons or plugins keeps those sources in common. For separate lists leave sharing off. **Account**, **Profiles** and **Backup & Sync** appear on the primary profile.
+
+## Launcher
+
+**Try it first.** In **Settings → Launcher**, enable **Apps**. Return to Home and launch an app. Keep the original working Home app installed and enabled throughout setup.
+
+1. On the primary profile, turn on **Use ReSeq as TV launcher**. Accept the Android Home request or choose **Choose default Home** and select ReSeq. Choose **Always** if asked.
+2. Choose **Test Home button**, then open another app and press the remote's physical **Home** button. If it takes you to ReSeq, you're done. Android can start its default Home at boot.
+3. If the built-in launcher still opens, choose **Use Home override** or turn on **Override Home button using Accessibility**. Follow the steps below. Disable any other launcher's Home override first.
+4. **Open ReSeq on startup** is a fallback for TVs that permit an app to start at boot. **Return to ReSeq on wake** requires ReSeq TV navigation and skips active audio playback. Test waking the TV separately from pressing Home.
+
+### Accessibility
+
+1. Open **Settings → Launcher → ReSeq TV navigation → Open Accessibility**.
+2. In Android's Accessibility settings, select **ReSeq TV navigation** and confirm. Return to ReSeq and check the connection. If Android later disables the service, the primary profile can reopen setup from Home.
+3. Enable only the function you want. The Home override redirects Home by filtering keys or detecting when the stock launcher opens. **Phone navigation via Accessibility** is a separate choice for [ReSeq Connect](#reseq-connect). The service cannot retrieve screen contents.
+
+If the switch turns itself off, open **ReSeq app info**. On a trusted install, look under **More → Allow restricted settings**, then retry step 2. Some TVs reserve Home or restrict accessibility services. See the [TV navigation guide](docs/tv-accessibility.md) for the optional release-checking helper on TVs with no menu option. You still confirm the service yourself.
+
+### Restore the previous launcher
+
+Choose **Settings → Launcher → Restore previous launcher** or turn launcher mode off. Select a working Home app in Android, then return to Launcher so ReSeq can verify the change. If you cannot reach ReSeq, use the remote's settings button and look under **Apps → Default apps → Home**. Disable **ReSeq TV navigation** in Android Accessibility and revoke **ReSeq Now Playing** notification access separately if no longer needed.
+
+### Apps and recommendations
+
+- **Shortcuts.** Under **Launcher → Choose visible apps**, pick the apps to show on Home. Hold **OK** on a shortcut to change its position, favourite it, change the icon, hide it or open app info. Use **All apps** to browse the rest and **Hidden apps** to bring one back. Phone favourites are separate.
+- **Appearance.** Choose rectangular banners or circular icons, corner rounding, an icon pack and **App tile size**. **Change icon** can also use Android's picture picker. Set **Recommendation tile size** independently. Where available, **Google Home** opens the TV dashboard for smart-home controls.
+- **Recommendations.** Open **Launcher → App recommendations**, allow TV listings if requested, preview a feed, enable it and set its item limit. [Move the row](#home-rows-and-collections) on Home. Apps decide which rows they publish, and Android may restrict access. Different ReSeq profiles can see the same third-party suggestions.
+- **Open a recommendation.** Select the tile to open the publishing app. Hold **OK → Play in Nuvio** to use ReSeq, or make that the row default. An identified title opens its details. Otherwise, choose the right search match. To see app offers alongside other playback sources, set up [Streaming apps](#streaming-app-filters).
+
+[Back to contents](#contents)
+
+## Add-ons and plugins
+
+Open **Settings → Content & Discovery → Addons**. A catalogue gives you rows of titles, metadata fills in their details, a stream source supplies playback choices and a subtitle source supplies text tracks. An add-on may do just one of these jobs. Seeing posters does not mean you have a playable copy.
+
+1. Choose **Install addon**. Enter the manifest URL supplied by your service and choose **Install**. Alternatively, choose **Manage from phone**, scan the QR code on the same trusted network, edit the list, then review and confirm the proposed changes on TV.
+2. Under **Sources**, check that the expected entry appears. Use **Refresh Addons** to pull changes for this profile. If a tracking add-on requests permissions, review the player and library events it will receive before approving.
+3. Search for a title you know the source supports. Check **Sources** on that title. If the row is missing on Home, check [Home visibility](#home-rows-and-collections) separately.
+
+**Plugins** have their own page under **Content & Discovery** where supported. Choose **Add repository**, enter a trusted URL or short code, enable the provider and the global plugin switch, then use **Test**. You can group providers by repository, limit source languages and refresh or remove a repository. Review the permissions and origin of any code you install.
+
+**Connected Services** under **Settings → Integrations** connects supported cloud or debrid accounts by browser approval or API key. Choose the account under **Resolve with**, enable **Resolve playable links** if needed and use **Cloud library** for your own files. **Prepare links** controls how many are resolved in advance. Under **Filters & Sorting**, prefer, require or exclude formats, languages and audio, set size and per-quality limits, and preview the name and description in the formatting editor. Strict requirements can leave an empty list.
+
+## Media servers
+
+Open **Settings → Content & Discovery → Media servers**. Under **Add server**, choose your server type.
+
+| Server | How to connect |
+| --- | --- |
+| Jellyfin or Emby | Enter the full server address including scheme and port, then the server username and password. |
+| Plex | Use the displayed code at [plex.tv/link](https://plex.tv/link), choose a reachable server and select the Plex Home user if asked. |
+| Silo | Enter the address you use in a browser. Approve the code from a signed-in device or use password sign-in if offered. Choose the server profile. |
+
+Open the connection, turn on **Enabled** and choose **Libraries**. Selected movie and series libraries appear in Home, Search and stream results. Use **Refresh libraries** after changing server access. If a title buffers, check whether the server reports direct play, direct stream or transcoding.
+
+- **Use addon metadata** opens the matched catalogue details and lets you save the title to the regular library. If numbering or IDs disagree, turn it off and open the server's own entry.
+- **Import watch progress** brings watched marks and in-progress titles into Continue Watching. Server playback can resume from the server even with import off.
+
+### Stash
+
+1. On the same local network as the server, choose **Settings → Content & Discovery → Media servers → Stash (LAN)**. Enter the LAN hostname or local IP with scheme and port, for example `https://media.home.arpa:9999`. Use your server's actual address and prefer HTTPS.
+2. Select **Username and password**, **API key** (from Stash's **Settings → Security**) or **No sign-in** if your server permits it. Choose **Connect**. ReSeq keeps the connection on this device for the current profile.
+3. Choose **Open Stash library**. Browse **Scenes**, **Performers**, **Studios** or **Tags**. Search within a section and use **Next** or **Previous** to page through it. On a scene, press **OK** for the summary, credits and playback options, or **hold OK** to play directly.
+4. Press **OK** to pause or resume, **Left/Right** to seek ten seconds when supported and **Up/Down** to show controls. You can also control playback from a [paired phone](#reseq-connect). The phone sees a session labelled **Stash**. Scenes stay out of the playback queue. Use **Connection** to edit or remove the saved login. Removing it leaves the server files intact.
+
+### Private Home
+
+In **Content & Discovery → Addons → Private Home**, set and confirm a four-digit PIN. Choose **Add privately** for a new manifest. **Make private** on an existing source removes it from the regular list, **including profiles sharing that list**. Earlier history and tracker entries remain.
+
+Browse and play direct streams inside Private Home. Private playback skips ReSeq history, Continue Watching and tracker updates. External players and torrents are disabled here. Providers still receive requests. If Direct Usenet is ready, opening a title can send a search to your indexers. Choose **Usenet · Manual** before opening titles to stop automatic searches for this session. See [private searches](docs/private-home-usenet.md).
+
+Use **Lock and exit** when finished. **Make public** returns the add-on to regular discovery and sync. A Private Home PIN is separate from the profile PIN and IPTV parental controls.
+
+## Direct Usenet
+
+Use **Settings → Integrations → Usenet**. An **indexer** searches for listings. An **NNTP provider** supplies the data for playback. To search directly you need both. An add-on can also return a Usenet listing without a built-in indexer search.
+
+1. Select **Add NNTP provider**. Enter the host, port, TLS setting, username, password and connection allowance from your account. Choose **Test provider**, then **Save**. For a local server, enable **Allow self-hosted servers**.
+2. Choose **Add Newznab indexer**. Enter its URL, API path and API key. **Test indexer**, save and enable it. **Set up from phone** lets you enter both sets of credentials using a QR code. Use a trusted LAN because this page uses local HTTP. Saves apply immediately. Close the QR screen when finished.
+3. Turn on **Search built-in indexers** and review the notice. Searches use your accounts and quotas. Try a known title and look for **Direct Usenet** in Sources.
+4. For multiple entries, set **Priority** from 1 (highest) to 5. **Move up/down** reorders entries within a priority. Providers at the same level share work. Lower levels can supply missing data. For indexers, enable **Search lower priorities only as fallback** to save requests.
+5. Under **Search results**, choose a sorting profile, set preferred language, resolution, age, size, bitrate and result limits, then preview **Edit sorting rules**. Try relaxing filters before increasing the fetch limit. **Automatic** search tries identifiers first, **Forced Query** uses text and **Both** combines them.
+6. Use **Tune connections** within the account allowance. **Playback and engine** controls the overall connection cap, prefetch, cache and retries. **Diagnostics** separates indexer searches and quota errors from provider speed and missing data. **AVAILABLE** and **UNAVAILABLE** reflect previous playback attempts. **Show available releases first** promotes known working results.
+
+For display changes, open **IPTV and Usenet stream format**, edit the name and description templates and check the preview. Use **Restore Default** to undo the formatting. The indexers appear together in one **Direct Usenet** group. [Move that group](#reorder-sources), [opt into each autoplay stage](#three-autoplay-priorities) and [back up its credentials separately](#google-drive-backup-and-sync).
+
+## Reorder sources
+
+**Settings → Content & Discovery → Addons → Sources** controls the order you see when you open a movie or episode. This works in both Essential and Advanced.
+
+1. Find the entry and select its **reorder icon**.
+2. Press **Up** or **Down** to move it. Press **OK** to save the position. Repeat for each add-on, individual IPTV movie/series playlist, **Direct Usenet** and **Streaming apps**.
+3. Open a title with results from several sources to check the order. A group needs a matching result to appear. Switching off an IPTV source here leaves its live guide and standalone On Demand browser in place.
+
+| If you want to change… | Use |
+| --- | --- |
+| Where a source appears in the manual picker | **Addons → Sources** |
+| Which source can start automatically | **Playback → Stream Selection** |
+| The order of individual app shortcuts | Hold **OK** on an app on Home and move it |
+| The position of the whole Apps row or an add-on catalogue | **Addons → Reorder Home rows** |
+| The order of Usenet results inside their group | **Integrations → Usenet → Search results** |
+| Which type of search result appears first | **IPTV → Integration → Search Results Order** |
+
+### Streaming app filters
+
+Enable **Settings → Launcher → Streaming apps**. The built-in availability lookup sends the IMDb ID and, for TV, episode numbers to WatchHub. Its results depend on region and provider coverage. Use the country and service choices to narrow offers. A country filter cannot change what your account can play.
+
+Open **Streaming app filters** from Launcher or the Streaming apps card in Addons.
+
+- **Hide rentals and purchases** also hides pay-per-view, unknown prices and mixed listings. **Include mixed offers** brings back entries with a free or subscription option alongside a charge.
+- **Only my subscriptions** uses your selections in place of the general service switches. Select each subscription and channel separately. An empty selection shows no subscription offers.
+- Choose an offer manually. ReSeq cannot check your plan. Confirm the price and episode in the provider's app, especially if it opens the series page. An app you installed separately as an add-on has its own controls.
+
+## Three autoplay priorities
+
+Open **Settings → Playback → Stream Selection → Auto Stream Selection**. Choose **Auto-play first source** or **Auto-play regex match**. For regex, choose a preset or enter a pattern such as `1080p|2160p` to match either label. **Manual** opens the picker for your selection.
+
+| Priority | What to set | When it plays |
+| --- | --- | --- |
+| **1. Immediate** | Turn on **Immediate autoplay** and choose **Immediate Add-ons**. Set **IPTV On Demand** and **Direct Usenet** separately if wanted. | After a selected source returns a playable result, ReSeq allows half a second for its results to settle. This stage bypasses the timed stage's restrictions and regex. |
+| **2. Timed autoplay** | Set **Approved-source wait**. Enable add-ons (includes media servers), plugins, IPTV On Demand or Direct Usenet. Narrow **Allowed Add-ons** and **Allowed Plugins** as needed. | ReSeq picks an eligible match when the search finishes or the wait expires. **Instant** takes the first eligible response. The regex applies here. |
+| **3. Fallback** | Enable **Any-source fallback** and set **Fallback after** to a later time. Check the separate IPTV and Direct Usenet switches here too. | If the earlier stages fail, you can choose manually during the countdown. At expiry, any playable add-on, plugin or server result can qualify, even outside the timed list or regex. |
+
+**Example.** You want a favourite source immediately, approved 1080p results after 10 seconds, then a wider choice at 30 seconds. Select the favourite in Immediate, use the 1080p regex preset and a 10-second approved wait, then set fallback to 30 seconds. **Both timers start with the search**, so the picker has 20 seconds left at the 10-second mark.
+
+For strict matching, turn off Immediate and Fallback. **Unlimited** disables timed fallback. **Cancel autoplay** keeps results open for manual selection. Selecting a source or leaving also cancels the countdown. Streaming app offers always require a manual choice.
+
+**Reuse Last Link** can reopen a saved link before a new search. Set its cache duration or turn it off while testing. **Fallback to next matching source on failure** covers a different situation, when a chosen stream fails to start. Set how many sources to try and how long to give each one. See [Up Next](#player-settings) for episode continuation.
+
+[Back to contents](#contents)
+
+## Search and Library
+
+Use **Search** for a title you know. Try voice input if your remote supports it. Browse the separate result rows for catalogues, servers, apps, channels and On Demand. **Discover** lets you browse a catalogue by type and genre. If it's missing, check **Settings → Layout → Sidebar & Navigation** for its visibility and location in the side panel or Search.
+
+Open **Details** to see a synopsis, trailers, cast, seasons and available actions. Save a title to **Library**, then filter or sort there. For a series, select a season and episode. Hold **OK** for episode actions. If a server title cannot be saved to your regular library, check **Use addon metadata** in [Media servers](#media-servers). For lists from another service, check [Library Source](#tracking-and-ratings).
+
+## TMDB and AI keys
+
+| What you want to do | What the active profile needs |
+| --- | --- |
+| Browse installed catalogues, shuffle a series or make a saved TV Mix | No personal AI or TMDB key required |
+| Use Advanced Discover filters or FlickPick's Discover catalogue | TMDB API key |
+| Describe a mood across the catalogue or use **In your own words** | TMDB key and one AI provider key |
+| Rank an existing FlickPick list by mood, refine a catalogue TV Mix or ask for sports assistance | One AI provider key |
+| Change episode numbering to a TVDB order | [TheTVDB v4 key](#thetvdb-episode-order) |
+
+**Set up TMDB.** Sign in to TMDB in a desktop browser and request a key under [account settings → API](https://www.themoviedb.org/settings/api). See [TMDB's registration guide](https://developer.themoviedb.org/docs/getting-started). Copy the **32-character API key**. The longer **API Read Access Token** won't work here.
+
+1. On the profile that will use it, open **Settings → Integrations → TMDB → TMDB API key**. Enter the key, save and look for **Configured**.
+2. Optionally enable **TMDB Enrichment** and choose a language. Decide which details to replace or add, such as artwork, credits, networks, episodes, season posters, collections and similar titles. Modern Home and Continue Watching have separate enrichment switches.
+3. Open **Discover → Advanced Discover**, select Movies and a genre, then **Show results**. This checks the key without an AI request.
+
+**Set up AI.** Create an API key with one provider using [Google AI Studio for Gemini](https://aistudio.google.com/apikey), [Claude Console](https://platform.claude.com/docs/en/get-started), [OpenAI](https://platform.openai.com/api-keys) or [Grok](https://docs.x.ai/developers/quickstart). Check API access, credits and spending limits separately from any chat subscription.
+
+Open **Settings → Content & Discovery → AI provider and key**. Choose the matching provider, enter its key and select **Use**. The profile can keep a key for each provider. Switch here to change which one receives requests. Never paste your key into a search prompt or issue report.
+
+The selected provider receives your prompt and the information needed for that task, such as eligible movie names and years, a shortlist of shows or fixture and programme text. Sports verification can use paid web search. Browsing the returned recommendations doesn't make another AI request.
+
+### Advanced Discover
+
+1. Open **Discover → Advanced Discover** and choose movies or TV. For example, to find a short mystery film, include Mystery, exclude Horror, set a maximum runtime of 100 minutes and sort by rating. Add a vote minimum to avoid ranking a single review too highly.
+2. **Title terms** search names. **TMDB keywords** search tags. Separate terms with commas and choose **OR** for any or **AND** for every term. Quotes match a whole word or phrase in a title, or a complete keyword tag. Included genres have their own any/all choice.
+3. Narrow by release or first-air dates, original language, votes, rating and runtime. TV uses episode runtime and has a series status filter. Movie certification uses a country and **exact** age rating. It isn't a parental lock. **Hide watched** uses the profile's available history and hides fully watched series.
+4. Choose **Show results** after changing filters. **Load another page** can reveal more matches. Use **Save discovery** to name the filters and sort order. Reopen them from **Saved discoveries**, update the saved search or save a new one.
+
+**For a recommendation in plain language**, select **In your own words** and type or dictate something like *A gentle mystery set in a seaside town, with very little violence*. ReSeq checks the suggested titles and years against TMDB and shows the reasons. Use explicit filters for hard limits, then **Show results** to narrow those suggestions. Saved discoveries retain the recommendations and reasons. **Reset** returns to regular discovery.
+
+Send movie results to **FlickPick** for one choice, or use **Play as TV Mix** on a series row.
+
+### FlickPick
+
+Open **FlickPick** in the side menu when you want one movie.
+
+- **Discover** starts with unwatched movies. Press a genre repeatedly to cycle through any, required, excluded and clear. Set an era or custom dates, keywords and a maximum age rating if desired. **Play** draws a movie, starting with higher-rated, well-reviewed titles and relaxing those minimums if needed.
+- **From a list** lets you choose saved movies or an available movie list. Try this when the choice should come from your own shortlist.
+- **Pick for my mood** ranks films from the catalogue or selected list. For a list, the provider receives eligible names and years in one request. Choose a smaller list if prompted. Better matches have a higher chance of being drawn. Enable **Include watched movies** for favourites.
+
+Open **Details** before playing, or **Back to list** to see the ranked mood results. **Reset** clears filters and mood results. If nothing qualifies, check watched status, certification and excluded genres.
+
+### TV Mix
+
+**For one show**, use **Shuffle** on its details page. Pick all or unwatched episodes, preview the choice and select **Play episode** or **Shuffle again**. **Stop shuffle** restores normal sequencing. If the option is missing, enable **Settings → Layout → Detail Page → Shuffle**.
+
+**For a saved mix of shows**
+
+1. Hold **OK** on a series in Home, Search, discovery or Library. Choose **Add to mix**, create a named mix or select an existing one. Repeat with more shows.
+2. Find the **TV Mix** row on Home. Open the mix to preview an episode. **Remix** redraws it without playing. **Play** uses your usual source and player choices.
+3. In **Manage mix**, change **Mix default** or select a show's own mode. For example, shuffle all episodes of a familiar comedy and set a new drama to **In order**. The mix randomly chooses a show first. In order follows that show's sequence, while **Shuffle (unwatched only)** skips watched episodes.
+4. Use the same menu to rename the mix, remove a show or delete the mix. Saved mixes belong to the profile and can travel via [Google Drive](#google-drive-backup-and-sync).
+
+**For a one-off mix**, hold **OK** on a series poster in a catalogue, **See All**, collection or Advanced Discover results. Choose **Play as TV Mix → Start mix**. Load more titles first to widen the pool. **Refine with AI** can narrow up to 24 candidates. Change **Mix mode** on the preview. This session ends when you leave or switch profiles and creates no saved row.
+
+When an episode finishes naturally, the mix continues with autoplay or asks **Continue mix?** Choose **Yes**, **No** or **Remix**. **Back** ends playback. If a show has no playable results at the fallback deadline, the mix can try another show without marking the skipped episode watched. An external player must report completion for continuation to work.
+
+[Back to contents](#contents)
+
+## TheTVDB episode order
+
+Use this when your files follow a different season or episode sequence from the default catalogue.
+
+1. Obtain a [TheTVDB API v4 key](https://thetvdb.com/api-information) with the appropriate access. A subscription or licence may be required.
+2. On the intended profile, open **Settings → Integrations → TheTVDB**. Enter the key, save and select **Test connection**.
+3. Open the series and choose **Episode order**. **Default / Metadata Provider** works without a key. **TVDB Standard / Aired**, DVD, absolute and alternate orders depend on the series. Choose the order whose episode names match your source.
+
+If the selected order puts an episode at **S05E03** and the aired order puts it at **S05E02**, a normal add-on search requests **S05E03**. Check the returned edition. IPTV matching can use the episode identity to find a differently numbered copy. Tracking uses verified underlying identities where available.
+
+For split or combined episodes ReSeq uses known runtimes or estimates proportional boundaries. Local resume keeps the video position. A different cut or another device can resume at a slightly different point. Ambiguous mappings can limit tracking. Select **Default / Metadata Provider** to revert that show.
+
+Metadata provided by [TheTVDB](https://thetvdb.com). Please consider contributing missing information or subscribing.
+
+## Tracking and ratings
+
+1. Go to **Settings → Tracking → Accounts**. Choose Trakt, Simkl or MDBList, follow the displayed authorisation instructions and return to verify the account name. Repeat on each intended profile.
+2. In **Sources**, set **Library Source** for saved lists and **Watch Progress** for watched indicators and Continue Watching. These can differ. Choose **Nuvio Library** or **Nuvio Sync** where offered to use the corresponding Nuvio data. Set **Continue Watching Window** for how far back to look.
+3. Select a **More Like This** source. Where offered, set Trakt comments, anime ID preference, Simkl watched threshold and rewatch tracking, or choose which MDBList library lists appear.
+4. Under **Ratings**, choose a compatible service, **All connected trackers** or **Off**. Use **Rate** on Details and check the destination shown. Choose MDBList for **Rate episode**. Removing a rating and removing a watch are separate actions. Simkl may add a newly rated title to a list. Enable **Prompt to rate after watching** in Playback for completed movies.
+
+For *public scores* on posters and the hero, use **Settings → Integrations → MDBList Ratings**. Use a connected account or API key, enable ratings, select sources and reorder them.
+
+### Tracking external apps
+
+In **Settings → Tracking → External apps**, select a supported installed app for this profile. Enable **Ask who is watching** on shared TVs. Grant **ReSeq Now Playing** notification access for media session information. Review allowed tracking add-ons and choose a mode for each connected tracker.
+
+| Mode | What happens |
+| --- | --- |
+| **Track on this TV** | Send verified progress and confirmed watches to that tracker. |
+| **Already synced elsewhere** | Refresh history when another service already sends the watch. This helps avoid duplicates. |
+| **Off** | Skip this tracker for the external app. Regular ReSeq playback settings stay unchanged. |
+
+**Use all eligible trackers** resets per-tracker overrides. Starting an app alone never counts as a watch. Some apps provide controls without identifying the episode. Return to Sources or Home, check the title and episode, correct them if needed and choose **Mark watched** or **Discard**. Review pending failures under External apps before retrying. The provider controls the exact resume position.
+
+### Continue Watching
+
+Go to **Settings → Layout → Continue Watching** to show the row, choose poster or episode art, blur unwatched previews, change sorting and set what **OK** opens. You can separate upcoming titles and include unaired episodes. **Up Next From Furthest Episode** follows the furthest watched episode. Switch it off for a rewatch based on your most recent episode.
+
+Hold **OK** on a card or episode for available progress and watched actions. For a half-finished episode, choose **Remove partial watch** to clear the resume point. If sync is pending, wait for it to finish before checking another device. Check which profile and service a removal affects before confirming. Clearing a partial position, hiding an item and removing a recorded watch have different effects. Use **Undo** straight away if offered. If an unexpected title returns, check **Watch Progress** and any server importing progress.
+
+[Back to contents](#contents)
+
+## IPTV setup
+
+Open **Settings → IPTV → Setup → Playlists & Guides**. Use the details issued for your account. You only need one of the following.
+
+| Choose | Enter | Guide and video options |
+| --- | --- | --- |
+| **Add M3U Playlist** | Name, playlist URL and optional user agent | Use a linked guide if supplied, or add XMLTV below. After saving, **Edit playlist** to opt into movies and series. |
+| **Add Xtream Codes Login** | Name, server URL including port, username and password | Select **Include TV channels** and/or **Include movies & series (On Demand)**. Load the built-in guide where available. |
+| **Add Stalker / Ministra Portal** | Portal URL and provider-authorised MAC address | Enter login, serial and device IDs only if your provider requires them. Select channels and/or On Demand. Guide and archive support vary by portal. |
+
+1. For a separate programme guide, open **TV Guides (EPG) → Add EPG Source** and enter the XMLTV URL. A playlist supplies the channels. The electronic programme guide supplies their schedules.
+2. Choose **Update Everything Now**, then open **Live TV**. Large lists can take several minutes. Set separate refresh intervals for playlists and guides. **Update Playlists When Nuvio Opens** also checks on return.
+3. If a channel plays but has the wrong listings, hold **OK** on it, choose **Assign EPG**, find the right guide channel and close the panel to apply changes. Choose **Automatic** to undo a manual match. If every listing is early or late, check the TV time zone and **EPG time shift**.
+4. Under **Setup**, use **Channel Name Cleanup** for repeated prefixes or suffixes. For parental controls set a 4–8 digit PIN, then hold **OK** on a group and choose **Lock with PIN**. Check the locked groups yourself. Automatic locking depends on names.
+
+### Live TV guide
+
+| Action | Remote or setting |
+| --- | --- |
+| Browse | Move left to the group list. Choose a playlist, group, favourites or Search. Move across the programme grid for earlier and later shows. Press **OK** to select. |
+| Edit a channel | Hold **OK** for favourites, groups, guide assignment, visibility, **Manage channel order** or a move to the top or bottom. For custom ordering, switch away from alphabetical sorting if prompted. |
+| Edit a group | Hold **OK** to rename, reorder, hide or create a group. **Sports Hub only** keeps channels available for games while hiding them in the guide. **Hide from guide and Sports Hub** excludes them from both. Restore entries under **Setup → Hidden Channels / Hidden Groups**. |
+| Inspect a programme | Hold **OK** for **Program info**, **Find & stream** in ReSeq or **Remind me** for an upcoming show. Return to the same menu to cancel. |
+| Return to the last channel | At the live point in full screen, tap **Right** to highlight the recent channel, then **OK** to tune. Hold **Right** to switch directly. During catch-up or while rewound, Right skips forward. |
+
+**Settings → IPTV** separates the rest of the controls by task.
+
+- **Setup** also controls built-in groups, grouping by playlist, counts and numbering within each group.
+- **Guide** controls preview, info panel, posters, channel names and numbers, row size, time format, programme details, highlights and quality badges. Adjust the days kept, manage reminders and reduce storage by dropping descriptions.
+- **Playback** controls opening on the last group or in full screen, channel surfing, the overlay, keeping the channel list open, up/down behaviour, info banner and clock. Set captions, audio passthrough, frame-rate switching, automatic reconnection and backup-channel switching here. Check the guide update setting if refreshes pause during viewing.
+- **Integration** controls the start page, side menu, search categories and their order. Enable **Live TV Row on the Home Screen**, choose a group and return to Home. Press **Up** above the top row to reveal it. Choose whether **OK** opens the guide, and whether cards show the next programme.
+
+### On Demand
+
+Enable **Include movies & series (On Demand)** on the playlist. In **IPTV → On Demand**, enable the provider and choose **Update Movies & Series Now**. Under **Import and storage options**, select movies, series and categories, or use the reduced storage option if you only need source matching. Check **IPTV storage and cleanup** before importing a large catalogue.
+
+- Select **Open IPTV On Demand library** in **IPTV → On Demand** to browse the provider directly. **Merge Duplicates** groups copies so you can choose a version at playback. **Show Hidden Categories** restores hidden categories.
+- **Play from regular Details** by enabling **IPTV → Integration → On Demand in Streams**. Check the individual playlist switch and its [position in Sources](#reorder-sources). For automatic selection, enable IPTV in each desired [autoplay stage](#three-autoplay-priorities).
+- If a title appears only in the provider browser, check its year, title and episode identity. ReSeq skips ambiguous matches and conflicting IDs. You can still play the provider copy directly.
+
+### Recording and catch-up
+
+1. In **IPTV → Playback → Recordings**, choose **Save Recordings To** and check free space on the TV or mounted USB drive. Set **Start Recording Early** and **Keep Recording After** to allow for schedule changes. Review any old-recording cleanup option before enabling it.
+2. Hold **OK** on a current or future programme and choose **Record** or **Record series** where available. For a channel without reliable listings, choose **Schedule a recording…** and set the times. Check the schedule in **Open Recordings**. Use the programme menu to cancel or stop. Leave the TV box powered, online and connected to the drive.
+3. Open **Recordings** to play or delete saved programmes. The side-menu shortcut depends on the display setting and available recordings. A recording and a second live channel may use two provider connections.
+
+**Pause and Rewind Live TV** uses temporary local storage. **Rewind Anytime** keeps a rolling buffer on the recording drive. Changing channel or leaving Live TV discards it. **Catch-up** uses the provider's archive. Select an eligible past programme to play it, or choose **Save to Recordings** if offered. Adjust catch-up time shift or HLS preference if supported. Keeping more past guide days does not extend the provider's archive.
+
+### Multiview
+
+Choose **Multiview** beside the guide gear or hold **OK** on a channel and open it in Multiview. Choose a layout, select a pane and use **Channels** to fill it. Select a playing pane for sound. Hold **OK** to zoom it while the others play silently. **Stop playback** clears the panes. **Back** returns to the guide.
+
+The layout picker shows the device limit, up to four panes. Each feed needs bandwidth, a video decoder and an available connection. If a pane fails, try fewer channels or lower-resolution feeds and check the provider's simultaneous connection allowance.
+
+## Sports Hub
+
+1. Open **Sports → Choose Sports** to see **Sports filters & settings**. Set **Region** and enable the sports, categories and competitions you want. Check parent categories if a league disappears.
+2. Choose **Follow Teams & Leagues** for **My Sports**. Visibility filters alone do not follow teams. Use the date strip, **All Events**, **TV Now**, **Locals** where available or a followed team to find a fixture. Choose **Tables** for standings. Where covered, open match details for scores, statistics and tables.
+3. Open a fixture to compare matching channels, regions and qualities or results from enabled sports add-ons. Hold **OK** on a game to try playback quickly. Select the preview to expand it. If the suggested channel is wrong, open **Fix Channel** and choose the correct one. Finished games may have catch-up, replays or highlights.
+4. For optional help, [configure AI](#tmdb-and-ai-keys). **AI guide matching** looks for channels for known fixtures. **Verify missing guide events** checks public schedules for events found only in listings. Use **Ask AI** for an individual coverage check. Requests are limited and suggestions can be wrong.
+
+**LIVE** means the underlying fixture is confirmed live. **ON AIR** means a listing is airing now. **REPLAY** identifies a repeat. A channel match alone cannot verify a live event. If a game is missing, check filters, region, guide times and group visibility before refreshing. The [public sports feed](https://abbaskip.github.io/Nuvio-ReSeq/sports-base.json) supplies fixture data. Matching to your own guide happens on the device. Coverage and live scores vary by competition.
+
+### Calendar
+
+Open **Calendar** and switch between **Day**, **Week** and **Month**. Choose **Today** to return, or filter **All**, **Shows**, **Movies** and **Sports**. Check the displayed time zone. Saved and in-progress series can show first airings. Saved movies can show separate cinema, digital and disc dates. A release date does not guarantee a playable source.
+
+Hold **OK** on **Sports** to choose **My Sports** or **All enabled events** and manage follows. **Channel TBC** means the fixture has no confirmed channel yet. Use **Refresh** after playback if schedule checks paused.
+
+[Back to contents](#contents)
+
+## Player settings
+
+During playback, press **OK** for controls. Use the timeline to seek, the audio and subtitle menus to switch tracks or adjust delay, and the available buttons for speed, aspect ratio, chapters, episodes, stream details, a different source or player engine. Controls depend on the file and player. An external player uses its own controls and may return less progress information.
+
+In **Settings → Playback**, use Advanced mode for the full set. Start with defaults and change one setting at a time on a known title.
+
+| Section | What to set and when |
+| --- | --- |
+| **Player** | Choose **Internal**, **External** or **Ask every time**. Internal offers automatic choice, ExoPlayer and libmpv. If a file fails at startup, try engine switching. Release the decoder in the background if other apps struggle. For an external player, choose the app and whether to forward subtitles and skip timestamps. |
+| **Stream Selection** | Choose [manual or automatic sources](#three-autoplay-priorities), link reuse, preload and startup failure handling. Preloading can contact sources before the episode ends. |
+| **Up Next** | Enable **Auto-play Next Episode** to continue a series. Prefer the same binge group to keep a consistent set of releases, then choose whether to fall back if it fails. Set the percentage or minutes before the end when outro timing is missing. Adjust post-play recommendations and movie timing separately. |
+| **Skip Segments** | Turn on the skip button or automatic skipping for the intro, recap, outro or end credits. Timestamps must be available. For supported anime, open **Integrations → Anime-Skip**, enter a client ID and enable it. |
+| **Seek Thumbnails** | Choose when previews are made, whether to include 4K/HDR and how much storage to use. On slower TVs choose **Only When Paused or Seeking** or clear saved previews. For **Seekr only**, configure the service key. Previews also work on supported recordings, catch-up and buffered live TV. Torrent, DASH and protected streams lack previews. |
+| **Player Interface** | Adjust loading and pause overlays, the clock, content warnings and chapter titles. For stream badges, use **Layout → Streams**. |
+| **Audio** | Set primary and secondary languages, original-language preference, delay, silence skipping and Night Mode. To downmix to fewer speakers, choose **Prefer app decoders (FFmpeg)** and enable downmix. Passthrough audio bypasses app mixing. Check receiver support before using tunnelling or AC-3 transcoding. |
+| **Subtitles** | Set preferred and secondary languages, forced tracks, SDH cleanup and preferred-only filtering. Style text, outline and background in **Subtitle Appearance**. HDR brightness and style can differ. For styled ASS/SSA subtitles, try libass and adjust render mode or resolution. |
+| **Video** | Set frame-rate and resolution matching. A brief blank screen during a mode change can be normal. Start with automatic Dolby Vision handling. For incompatible displays try the HDR10 base layer when available. Conversion, HDR10+ metadata, black bars and MPV hardware decoding are device-specific. |
+| **Buffer & Network** | Adjust initial, minimum, maximum, rebuffer and back buffer durations, memory budget and VOD disk cache. Test parallel connections and chunk size against a single connection. Larger buffers and more connections use resources and can slow startup. |
+| **P2P Streaming** | Enable only for authorised peer-to-peer material. Select a profile, memory-only or disk cache, and stats visibility. Stop playback before clearing inactive data. Peers may see your network address. |
+
+**Subtitle timing.** For a constant offset, adjust subtitle delay in the player. For an add-on subtitle track, try **Auto Sync Subtitles**, tune tolerance or use a thorough search. **Sync subtitles to audio** can use speech detection if matching fails. The optional English speech model matches English dialogue and external English subtitles. Reduce audio sampling or delete the model if playback struggles.
+
+### Playback queue
+
+From a supported title, episode or source, choose **Play next** to put it first or **Add to queue** to append it. Open **Library → Playback queue** or use the queue icon in the player’s bottom bar. Choose **Start queue**, move items with **Up** and **Down**, **Remove** one or **Clear queue**. The queue belongs to the active profile.
+
+A queued movie can interrupt a series or mix and leave it available to continue afterwards. Tuning live TV can pause the queue. Choose **Resume queue** when ready. For a failed entry, try **Retry playback**, **Choose another source**, **Skip entry** or **Resume previous item**. The destination device needs a working source.
+
+### ReSeq Connect
+
+1. Install a compatible [ReSeq Mobile](docs/reseq-mobile.md) build. Put phone and TV on the same local network. Ethernet on the TV is fine. Sign into the same Nuvio account and unlock the matching profile on both devices.
+2. On TV open **Library → Connect**. On the phone tap the **Connect** (Cast) icon, then pick the ReSeq TV under **Select a device**. If the TV is missing, choose **Enter TV address**, type the address and port shown on the TV and tap **Connect to address**. Verify the TV pairing prompt and choose **Allow phone**.
+3. On mobile choose **Play on** the TV, **Play next**, **Add to queue** or **Play locally**. Use **Open TV remote** for navigation. Choose Google Cast separately for a Cast receiver. ReSeq Connect uses the TV's own sources and queue.
+4. For other apps, open **Library → Connect → Control other apps** on TV and **Allow cross-app control** only for the intended paired device. This enables a local receiver with a notification. Use the same control to revoke access, or choose **Forget paired devices** to remove pairings.
+
+| Optional permission | What it enables |
+| --- | --- |
+| **Phone navigation via Accessibility** | Follow [Accessibility setup](#accessibility) for navigation outside ReSeq. D-pad and OK require Android 13 or later and TV support. You can leave the Home override off. |
+| **Now Playing → Grant notification access → ReSeq Now Playing** | Access to Android media sessions. A paired phone can receive the app name, title, playback state, timing, supported controls and public artwork URL. ReSeq ignores notification contents. Apps can restrict available actions. |
+
+Keep these permissions off on shared TVs if those details should stay private. Revoke them from Android Settings. Switching ReSeq profiles does not revoke Android permissions.
+
+### Watch party
+
+When available, sign in and start a video. Choose **Watch together → Start watch party** in the player. Invite friends with the QR code or six-character code. Guests open **Settings → Watch party → Join a watch party** and choose their own playable source. Use matching editions to keep the timeline aligned.
+
+The host can limit playback controls, remove a guest or **End for everyone**. Guests can pause locally, **Catch up** or **Leave party**. This feature is experimental. Keep **Share my stream** off for private links. A shared URL can contain account credentials.
+
+[Back to contents](#contents)
+
+## Home rows and collections
+
+1. Open **Settings → Content & Discovery → Addons → Reorder Home rows**. Show or hide rows, select the one to move, use **Up/Down** and confirm with **OK**. With **Follow addons order** on, move whole add-on blocks. Turn it off to interleave individual catalogues.
+2. Use **Apps & recommendations** to choose feeds, then move those rows in the same list. The **TV Mix** row appears after you save a mix. The Live TV strip has its own [Integration controls](#live-tv-guide).
+3. In Advanced mode open **Addons → Collections → New Collection**. Name it, add folders and choose sources such as installed catalogues, a TMDB selection or a Trakt list. Save and place the collection on Home. Use the phone editor for longer entries. **Export File** and **Import** transfer collection definitions. Install the referenced add-ons on the destination too.
+
+### Appearance and layout
+
+- **Settings → Appearance** sets the colour theme, custom colours, AMOLED and pure black surfaces, settings style, font, language and ReSeq's own app icon and banner. For idle artwork, enable **Ambient Mode**, set **Start After** and choose up to three catalogues or use the hero selection.
+- **Layout → Home Layout / Home Content** switches between Modern, Classic and Grid. Choose the large featured area (hero), its catalogues and backdrop, poster labels, ratings, descriptions and whether to hide unreleased titles. **Sidebar & Navigation** controls sidebar style, collapse behaviour and Discover placement.
+- **Focused Poster**, **Poster Card** and **Card Depth Effect** control expansion delay, trailer location and sound, size, shape, landscape artwork, glow and badges. **Custom Poster Source** lets you choose where alternate artwork applies. For a quieter Home, turn off trailer autoplay or mute previews.
+- **Detail Page** controls episode options, season posters, spoiler blur, ratings, metadata preference, trailers and their delay, subtitles and background playback. **Streams** controls provider labels, badge packs, positioning and separate player badges. Preview imported badge URLs before enabling them.
+
+## Google Drive backup and sync
+
+**Moving to a new TV? Back up on the old TV first. Restore on the new one before enabling sync.** Signing into Nuvio can restore supported profiles, add-ons, settings, library and progress. Google Drive carries additional ReSeq configuration.
+
+1. On the primary profile of the configured TV, open **Settings → Backup & Sync → Connect Google Drive**. Scan or enter the displayed code, approve the intended Google account and wait for the TV to show **Connected**. Choose **Back Up Now** and check the result.
+2. If you use Direct Usenet, also choose **Back Up Direct Usenet**, enter and confirm a backup passphrase and keep it somewhere safe. The ordinary backup alone won't restore that setup.
+3. On the new TV, sign into the same Nuvio account and check the profile names and IDs. Make sure the same add-ons are installed. Connect the same Google account. New and renewed Drive connections start with **Sync Automatically** off.
+4. Select **Restore from Google Drive**. Read the confirmation because this replaces local setup. For Usenet, also select **Restore Direct Usenet** and enter the passphrase. Check the guide, sources, mix names and individual profiles before turning on automatic sync on each TV.
+5. Automatic checks run while ReSeq is open. If a conflict stops sync, compare the TVs, decide which copy to keep and use a deliberate backup or restore. **Disconnect** stops access on that TV and leaves the files in Drive.
+
+| Data | How it moves |
+| --- | --- |
+| Playlists and logins, guide mappings, channel edits, sports preferences and seek preview settings | Standard Drive backup |
+| Saved TV Mixes, per-series Shuffle and TVDB order choices, mixed source order and disabled playlist or built-in choices | Standard Drive backup for matching profiles. Add-on addresses in the order list are represented by hashes. A mismatch can stop restore. |
+| TVDB, TMDB, Gemini, connected cloud service, MDBList and Anime-Skip credentials | Supported keys travel in separate private files as part of standard Drive backup. Protect the Google account and file access. Anyone who can read these files can read the keys. |
+| Direct Usenet providers, indexers, credentials, ranking, order and autoplay | Separate passphrase-encrypted Direct Usenet backup and restore |
+| Claude, OpenAI and Grok keys, AI provider choice, Stash login, phone pairing, Android Home and permissions | Set up on each device. Reconnect tracker accounts and check local app settings. |
+
+The standard backup uses no backup passphrase. Keep playlist URLs, credential files, pairing codes and backups private. Recordings and playback caches do not move with the settings.
+
+[Back to contents](#contents)
+
+## Settings index
+
+Use this as a map of the TV settings menu. On a secondary profile, return to the primary profile for account and backup controls.
+
+| Settings entry | Where to look |
+| --- | --- |
+| **Android Settings** | Opens the TV's own settings, including [Accessibility](#accessibility), apps and permissions |
+| **Account** · **Profiles** | [Sign-in, sharing, copying settings and PINs](#first-run-and-profiles) |
+| **Backup & Sync** | [Google Drive and Direct Usenet restore](#google-drive-backup-and-sync) |
+| **Watch party** | [Join or manage a party](#watch-party) when available |
+| **Appearance** · **Layout** | [Theme, artwork, Ambient Mode, posters and trailers](#appearance-and-layout) · [Continue Watching](#continue-watching) |
+| **Launcher** | [Home and startup](#launcher) · [App tiles](#apps-and-recommendations) · [Offer filters](#streaming-app-filters) |
+| **Content & Discovery** | [Addons and Plugins](#add-ons-and-plugins) · [Row order](#home-rows-and-collections) · [Media servers](#media-servers) · [Stash](#stash) · [AI](#tmdb-and-ai-keys) |
+| **Playback** | [Autoplay](#three-autoplay-priorities) · [Engine, tracks, video, buffering and P2P](#player-settings) |
+| **IPTV** | [Playlists and EPG](#iptv-setup) · [Guide and integration](#live-tv-guide) · [On Demand](#on-demand) · [Recording](#recording-and-catch-up) |
+| **Integrations** | [Connected Services](#add-ons-and-plugins) · [Usenet](#direct-usenet) · [TMDB](#tmdb-and-ai-keys) · [MDBList Ratings](#tracking-and-ratings) · [TheTVDB](#thetvdb-episode-order) · [Anime-Skip](#player-settings) |
+| **Tracking** | [Accounts, lists, progress and ratings](#tracking-and-ratings) · [External apps](#tracking-external-apps) |
+| **Advanced** | [Experience mode](#first-run-and-profiles), navigation and focus scrolling, image decoding, startup splash, last profile, full exit, crash reporting, playback stats, network tests and cache |
+| **About** | [Version and updates](#install-and-update), [problem reports](#troubleshooting), privacy, licences and attribution |
+
+## Troubleshooting
+
+**Settings → Advanced** has a few useful controls for diagnosing a slow TV.
+
+- Under **Performance & navigation**, try **Fast Horizontal Navigation** for quicker remote repeats or change **Nuvio ReSeq Focus Scrolling** if rows are hard to follow. **RGB565 image decoding** saves memory on some images and restarts the app. **Hardware image decoding** can reduce RAM use but may stutter on slower graphics hardware.
+- Under **Startup & exit**, choose the startup splash, **Remember Last Profile** and whether to exit fully on close. On shared TVs, check the profile selected at startup.
+- Under **Diagnostics**, **Playback stats overlay** adds a button in stream info for CPU, memory, buffer, bitrate and temperature readings. **Playback issue reports** controls the report buttons. Review **Sentry crash reports** separately for automatic crash reporting.
+
+| Symptom | Try this first |
+| --- | --- |
+| Missing setting or read-only source list | Check the active profile, whether it shares sources, and **Settings → Advanced** for Essential mode. Some features require a compatible build, account or device. |
+| Posters but no Play options | Check for a playback source in [Addons](#add-ons-and-plugins), a selected server library or a completed IPTV catalogue import. Try Manual selection and relax filters. |
+| A different copy starts automatically | Check **Reuse Last Link**, the Immediate list, binge group and Fallback. A timed regex alone cannot restrict all three stages. |
+| No discovery matches | Check the [TMDB key](#tmdb-and-ai-keys), clear watched and age filters, then load another page. For mood searches check the selected AI account's quota. |
+| Empty guide or missing sports channels | Run **Update Everything Now**, verify [EPG assignments](#iptv-setup), region and hidden groups. Wait for the first scan to finish. |
+| Buffering, black picture or silent playback | Try another source, internal engine or audio track. Disable frame-rate matching temporarily. Compare **Advanced → Run Speed Test** with **Run Last Played Stream Speed Test** before changing buffers. |
+| Old progress persists | Check the tracker and active profile. **Advanced → Clear Continue Watching Cache** refreshes cached data. Review history at the source before deleting a watch. |
+| Home button or phone controls stopped working | Recheck [TV navigation](#accessibility), competing Home overrides, the active profile, pairing and [Now Playing access](#reseq-connect). |
+
+For a reproducible problem, use **Settings → About → Send a report to the developer** or **Report a problem with this video** in the player. Review the [report contents](docs/PROBLEM_REPORTS.md) and remove any private details before sharing. The QR link works on the local network while the report is open. Include the device, Android and ReSeq versions, steps and expected result in a [GitHub issue](https://github.com/abbaskip/Nuvio-ReSeq/issues).
+
+[Back to contents](#contents)
+
+## Content and privacy
 
 Nuvio ReSeq is an independent media player and IPTV integration application. It does not host, supply or distribute movies, series, live broadcasts, IPTV subscriptions or playlists, or bundle third-party addons that supply those playback streams. Users configure their own playback sources.
 
-**Default services:** ReSeq includes predefined Cinemeta metadata (`v3-cinemeta.strem.io`) and OpenSubtitles v3 subtitle (`opensubtitles-v3.strem.io`) addon endpoints. It also uses predefined metadata, trailer and sports-data services, including the project's public sports metadata feed. These are distinct from movie, series and live-channel playback sources; ReSeq is not supplied with an IPTV subscription or playlist. See [privacy and data handling](PRIVACY.md) for external-service disclosures.
+ReSeq includes predefined Cinemeta metadata (`v3-cinemeta.strem.io`) and OpenSubtitles v3 subtitle (`opensubtitles-v3.strem.io`) addon endpoints. It also uses predefined metadata, trailer and sports-data services, including the project's public sports metadata feed. These are distinct from movie, series and live-channel playback sources. ReSeq is not supplied with an IPTV subscription or playlist. See [privacy and data handling](PRIVACY.md) for external-service disclosures.
 
 Users are responsible for ensuring their use of content sources complies with applicable copyright laws, licensing requirements and provider terms. The project does not endorse or encourage copyright infringement. Sports fixtures, EPG matches and stream results do not establish permission to view or redistribute content.
 
@@ -30,100 +506,31 @@ Stremio-compatible addons and TiviMate-style IPTV functionality describe compati
 
 [Report a rights concern](docs/RIGHTS.md) about code, assets or other material distributed by this project. These disclosures do not change the [GPLv3 licence](LICENSE) or determine legal liability.
 
-## Choose the episode order that matches your sources
-
-Open a series and select **Episode order**:
-
-- **Default / Metadata Provider** keeps the original metadata provider’s episodes and normal Nuvio behaviour.
-- **TVDB Standard / Aired** uses TVDB’s standard listing.
-- Other TVDB orders are offered when available for that series, including DVD, absolute and alternate orders. The available names come from TVDB.
-
-The season and episode number you see is the number sent to streaming addons. For example, selecting Alternate **S05E03 — Business Ethics** searches for **S05E03**, even though its standard identity is **S05E02**. Choose the returned stream that matches your intended episode; ReSeq does not inspect filenames or filter editions for you.
-
-Tracking is separate from stream searching. Verified episode correspondence connects watched status, scrobbling, progress and resume to the underlying episode identities used by Nuvio, Trakt, Simkl and MDBList. Your selected tracking sources still control watched indicators and Continue Watching. Verified correspondences can span series that different catalogues organise differently.
-
-For known split/combined episodes, progress can be projected onto verified underlying episodes. Known runtimes are used where available; otherwise part boundaries are proportional estimates. Local resume keeps the exact video position. Extended cuts of ordinary episodes use the playing video’s actual duration. Existing **Reuse Last Link** continues to identify the underlying episode across order changes.
-
-## Set up TheTVDB
-
-1. Visit [TheTVDB’s API information page](https://thetvdb.com/api-information) to obtain an API v4 key with suitable access. Access is subject to TheTVDB’s terms and may require a subscription or licence.
-2. In ReSeq, open **Settings → Integrations → TheTVDB** for the profile you use.
-3. Enter your own key, save it and select **Test connection**.
-4. Open a series and choose its episode order.
-
-Keys and order selections are profile-specific. No personal TVDB key is included in the APK. Default / Metadata Provider works without one.
-
-Metadata provided by [TheTVDB](https://thetvdb.com). Please consider contributing missing information or subscribing.
-
-## IPTV and Sports Hub
-
-**Live TV** opens a TV guide with channel groups, playlist selection, favourites, ordering preferences, search and full-screen playback. Configure your own **Xtream Codes** account or an **M3U playlist with XMLTV guide** in Live TV settings. Supported provider on-demand content is available from **On Demand**. ReSeq supplies no IPTV playlists, subscriptions or playback streams. The guide and standalone On Demand browser use provider metadata and artwork, without automatic title searches against metadata addons. Catalogue caching and identity-aware IPTV stream matching from normal movie and series pages remain available.
-
-While watching Live TV in full screen at the live point, **tap Right** to open the full info panel with the most recent channel highlighted. Press **OK** to tune to it, or **hold Right** from the video to return directly to the previous channel. During catch-up or while rewound, Right skips forward.
-
-**Sports Hub** brings together fixtures, supported results/live scores and channels from your playlists. Choose sports and optionally exclude categories or competitions; synonyms work in the background. Rugby League and Rugby Union are separate. Matching considers guide titles/descriptions, participants, broadcasters and channel names while retaining regional, provider and quality alternatives. Catch-up depends on your provider. Open a fixture to see matching live streams from enabled sports add-ons, or replays and highlights for a finished game. On TV and mobile, Today opens at the next scheduled start while loading, then moves to a confirmed live game if you haven't started browsing.
-
-Confirmed live fixtures use **LIVE**. Guide-only transmissions use **ON AIR**; explicit replay evidence can show **REPLAY**. A programme airing now does not establish that the original match is live. Confirmed live events take priority over guide broadcasts and replays, ahead of upcoming events.
-
-A shared catalogue is refreshed by this repository’s scheduled GitHub workflow and served from [our public sports feed](https://abbaskip.github.io/Nuvio-ReSeq/sports-base.json). Selective live-score requests, local EPG matching and caches keep device requests bounded. ESPN, TheSportsDB and sporting-events.org remain public data dependencies; their free coverage and availability vary. The feed contains public sporting metadata, never users’ playlists or account data.
-
-Optional AI assistance uses **your own API key** from Gemini, Claude, OpenAI or Grok. Choose your provider under **Settings → Content Discovery → AI provider and key**. It is not required for ordinary deterministic channel matching, and its suggestions are not treated as verified broadcast evidence. No personal AI or TVDB key is supplied with the app.
-
-## Configuration backup and personal ratings
-
-**Google Drive backup and sync** is available in **Settings → Backup & Sync** on the primary profile. Connect Google Drive on each TV using the on-screen code. A new or renewed connection starts with automatic sync off, so you can restore the saved setup first. Manual backup/restore and debounced automatic sync carry playlists and connection settings, guide mappings, channel customisations, Sports Hub preferences and each profile's mixed addon/playlist source ordering, disabled playlist sources, non-default TVDB order IDs, personal TVDB keys and per-series Shuffle choices (enabled/off and All episodes/Unwatched episodes). The global Shuffle availability switch continues using Nuvio's existing settings/cloud sync. Temporarily unavailable orders are retained. Use matching Nuvio profile IDs and names on both devices; restore stops rather than assigning one person's choices to another profile.
-
-The settings file includes private playlist credentials. Drive sync stores profile-specific TVDB keys in a separate private file named `Nuvio ReSeq TVDB credentials.json`. Configured TMDB, Gemini, debrid, MDBList and AnimeSkip credentials are saved in `Nuvio ReSeq provider credentials.json` for matching profiles. Anyone with access to these files can read the keys. Tracker sessions, learned episode mappings and playback caches stay on each TV. Conflicting changes stop sync and are reported rather than silently overwriting settings. Automatic checks run while ReSeq is open, not as an always-running background service. Explicit Restore uses the saved configuration, so review the confirmation first.
-
-**Rate** on movie and series details reads your personal ratings and submits changes to all eligible signed-in Trakt, Simkl and MDBList accounts, independently of your Continue Watching source. Half-star choices map to their 1–10 scales. Each service confirms its own result; failures are reported separately. Removing a rating uses the rating-removal API, not history deletion. Simkl itself may add a newly rated title to a watching/completed list according to its API rules.
-
-An optional **Prompt to rate after watching** setting is off by default. It prompts after returning from a movie that reached playback completion, not after episodes or early stops. Rating controls require a supported title identity and a compatible connected tracker.
-
-## IPTV playback sources and Stalker portals
-
-Xtream playlists with movies and series enabled appear **individually in Addons**, alongside your existing addons. Move each playlist up or down independently; its switch controls stream-list availability without removing the playlist, guide or On Demand browser. Autoplay has separate Addons, Plugins and IPTV Playlists switches under **Settings → Playback**. IPTV autoplay starts off.
-
-For normal addon searches, the selected TVDB order still determines the requested SxxEyy. IPTV catalogue matching instead uses the selected episode's identity and metadata, so a differently numbered provider copy can be offered. Conflicting identifiers, remakes, generic episode names and ambiguous matches are left unresolved rather than substituted by episode number. The separate On Demand browser remains available for unmatched content. Existing playback, resume and tracker paths are reused.
-
-**Stalker / Ministra** connections can be added under **Settings → IPTV** using a provider-authorised portal URL and MAC address, with optional login and serial fields when required. Live channels, categories and the built-in guide use the existing Live TV and Sports Hub paths. Playback links are requested when needed; portal session tokens stay in memory. Enable **Include movies & series (On Demand)** to import the portal catalogue. The same movie, series, category and source-only storage controls apply as for Xtream. Portal-specific archive APIs remain outside this feature. Protocol behaviour is tested against simulated portals; a real Stalker subscription has not been tested. Some providers require additional device identity fields not covered by the basic MAG profile.
-
-The Stalker protocol implementation incorporates adaptations from [IPTVnator](https://github.com/4gray/iptvnator); its [MIT notice is retained](NOTICE-IPTVNATOR.md).
-
-## Install and update
-
-Download the **universal APK** from this repository’s [GitHub Releases](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest), transfer it to your Android TV device and allow installation from your chosen installer. Android 7.0 or later is required. Release pages include a SHA-256 checksum.
-
-ReSeq installs alongside official Nuvio and existing Nuvio Debug installations. Its permanent package ID is `io.github.abbaskip.nuvioreseq`. Settings and login sessions are separate. Signing into the same Nuvio account restores supported cloud data; Google Drive can carry the configuration described above. Personal TMDB and Gemini keys and integration sessions require setup on each device.
-
-In-app updates check **only this repository**. There is one release channel: versions labelled beta are published as ordinary GitHub Releases. Install future signed ReSeq releases over the existing app to retain its data. Do not uninstall first.
-
-## Beta limitations
-
-- TVDB coverage, artwork and episode correspondence vary. Missing or ambiguous identities are not guessed for tracking. Some episodes may therefore have limited tracking or resume support.
-- A combined video’s estimated split point may not match its actual scene boundary. Cross-device resume recovers the best available native-episode position; exact local resume is retained.
-- Switching cuts may change the meaning of a saved timestamp. Stream addons use different numbering conventions; selecting an order does not guarantee every returned stream matches it.
-- Large playlists and guides can take several minutes for the first complete background scan. Cached results and event-specific suggestions appear progressively; guide changes invalidate affected discovery. Ambiguous channels, competitions and replay status may remain unverified.
-- Free sports sources do not cover every sport, competition or broadcast territory, and scores can be delayed. A broadcaster match alone does not prove a specific programme is the selected event.
-- ReSeq does not supply movie, series or live-channel playback sources. Configure your own playback addons and IPTV sources; the default metadata/subtitle endpoints are described above. External services have their own availability, account and API requirements.
+Live TV and Sports incorporate work from [Nuvio + IPTV](https://github.com/homelessbrian/NuvioPlusIPTV). The Stalker protocol implementation incorporates adaptations from [IPTVnator](https://github.com/4gray/iptvnator). See the [MIT notice](NOTICE-IPTVNATOR.md). ESPN, TheSportsDB and sporting-events.org supply public sports metadata. No personal playback subscriptions or AI, TMDB or TVDB keys are included.
 
 ## Build from source
 
-Use Android Studio, JDK 21 and the Android SDK. Copy `local.example.properties` to the ignored `local.properties` and supply your own application configuration. Credentials are not included in this repository. For the bundled FFmpeg decoder, a debug build is:
+<details>
+<summary>Developer setup and signing</summary>
+
+Use Android Studio, JDK 21 and the Android SDK. Copy `local.example.properties` to the ignored `local.properties` and supply your own application configuration. Credentials are not included in this repository. For the bundled FFmpeg decoder, a debug build uses the following command.
 
 ```sh
 ./gradlew :app:assembleFullDebug -PuseLocalFfmpegDecoder=false
 ```
 
-Debug builds have a separate package ID. Signed releases require a private keystore and the `NUVIO_RELEASE_STORE_FILE`, `NUVIO_RELEASE_KEY_ALIAS`, `NUVIO_RELEASE_STORE_PASSWORD` and `NUVIO_RELEASE_KEY_PASSWORD` environment variables (or ignored local properties). Public ReSeq APKs use a permanent release certificate. Build configuration embedded in an APK is extractable; never supply personal account tokens or confidential backend credentials.
+Debug builds have a separate package ID. Signed releases require a private keystore and the `NUVIO_RELEASE_STORE_FILE`, `NUVIO_RELEASE_KEY_ALIAS`, `NUVIO_RELEASE_STORE_PASSWORD` and `NUVIO_RELEASE_KEY_PASSWORD` environment variables (or ignored local properties). Public ReSeq APKs use a permanent release certificate. Build configuration embedded in an APK is extractable. Never supply personal account tokens or confidential backend credentials.
 
-For optional Google Drive support, enable the Drive API and create a **TVs and Limited Input devices** OAuth client. Supply `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` through ignored local properties or environment variables. This device flow does not use an Android package/signature OAuth registration. Users connect their own Google account; no individual API registration is required. ReSeq uses the limited `drive.file` permission. Google branding verification is pending, so Google may display an unverified-app notice or apply access limits. See [Google's device-flow documentation](https://developers.google.com/identity/protocols/oauth2/limited-input-device). Keep downloaded client configuration outside Git; installed-app configuration is extractable from an APK.
+For optional Google Drive support, enable the Drive API and create a **TVs and Limited Input devices** OAuth client. Supply `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` through ignored local properties or environment variables. This device flow does not use an Android package/signature OAuth registration. Users connect their own Google account. No individual API registration is required. ReSeq uses the limited `drive.file` permission. Google branding verification is pending, so Google may display an unverified-app notice or apply access limits. See [Google's device-flow documentation](https://developers.google.com/identity/protocols/oauth2/limited-input-device). Keep downloaded client configuration outside Git. Installed-app configuration is extractable from an APK.
 
 [Privacy and data handling](PRIVACY.md). Some service authorisation pages may identify the existing Nuvio integration.
 
+</details>
+
 ## Credits and licence
 
-Nuvio ReSeq is maintained by [abbaskip](https://github.com/abbaskip). It is based on [Nuvio by Tapframe and contributors](https://github.com/NuvioMedia/NuvioTV), whose work makes this fork possible. Substantial Live TV, EPG, playback, Sports Hub and related code is incorporated and adapted from [Nuvio + IPTV by homelessbrian and contributors](https://github.com/homelessbrian/NuvioPlusIPTV); see [the incorporation and modification notice](NOTICE-IPTV.md). Personal-rating API behaviour was also adapted from [Nuvio Mobile Enhanced](https://github.com/luqmanfadlli/NuvioMobile-Enhanced), using ReSeq’s existing authenticated tracker clients. ReSeq is not an official release of, or endorsed by, these projects.
+Nuvio ReSeq is maintained by [abbaskip](https://github.com/abbaskip). It is based on [Nuvio by Tapframe and contributors](https://github.com/NuvioMedia/NuvioTV), whose work makes this fork possible. Substantial Live TV, EPG, playback, Sports Hub and related code is incorporated and adapted from [Nuvio + IPTV by homelessbrian and contributors](https://github.com/homelessbrian/NuvioPlusIPTV). See [the incorporation and modification notice](NOTICE-IPTV.md). Personal-rating API behaviour was also adapted from [Nuvio Mobile Enhanced](https://github.com/luqmanfadlli/NuvioMobile-Enhanced), using ReSeq’s existing authenticated tracker clients. ReSeq is not an official release of, or endorsed by, these projects.
 
-Source code is distributed under the [GNU General Public License v3.0](LICENSE). Existing third-party notices and in-app licences are retained. TheTVDB, TMDB, Trakt, Simkl, MDBList and other services retain their respective names, data rights and terms; their use does not imply endorsement.
+Source code is distributed under the [GNU General Public License v3.0](LICENSE). Existing third-party notices and in-app licences are retained. TheTVDB, TMDB, Trakt, Simkl, MDBList and other services retain their respective names, data rights and terms. Their use does not imply endorsement.
 
 Nuvio ReSeq uses Trakt but is not endorsed or certified by Trakt.

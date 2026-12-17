@@ -7,6 +7,7 @@ import com.nuvio.tv.domain.model.catalogRowLegacyKey
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.domain.model.CatalogRow
+import com.nuvio.tv.domain.model.isHomeRequestEligible
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.stableKey
 import kotlinx.coroutines.Job
@@ -370,7 +371,7 @@ internal fun HomeViewModel.disableCatalogKey(
 
 internal fun CatalogDescriptor.shouldShowOnHome(): Boolean {
     if (isSearchOnlyCatalog()) return false
-    return !hasExplicitShowInHome || showInHome
+    return if (hasExplicitShowInHome) showInHome else isHomeRequestEligible()
 }
 
 internal fun MetaPreview.hasHeroArtwork(): Boolean {

@@ -24,6 +24,7 @@ class TieredStreamAutoPlay(
     private val preferredBingeGroup: String? = null,
     private val bingeGroupOnly: Boolean = false,
     private val stopAtEmptyFallback: Boolean = false,
+    private val previousAddon: String? = null,
 ) {
     data class Decision(
         val stream: Stream? = null,
@@ -84,9 +85,7 @@ class TieredStreamAutoPlay(
                 val candidates = if (bingeGroupOnly) snapshot.streams.filter {
                     it.behaviorHints?.bingeGroup == preferredBingeGroup && !preferredBingeGroup.isNullOrBlank()
                 } else snapshot.streams
-                val ordered = if (preferredBingeGroup.isNullOrBlank()) candidates else candidates.sortedBy {
-                    it.behaviorHints?.bingeGroup != preferredBingeGroup
-                }
+                val ordered = StreamAutoPlaySelector.orderNextEpisodeCandidates(candidates, preferredBingeGroup, previousAddon)
                 val approvedRulesConfigured = settings.streamAutoPlayMode != StreamAutoPlayMode.REGEX_MATCH ||
                     StreamAutoPlayPolicy.isRegexSelectionConfigured(settings.streamAutoPlayRegex)
                 approved = if (!approvedRulesConfigured) null else StreamAutoPlaySelector.selectAutoPlayStream(
@@ -148,12 +147,13 @@ class TieredStreamAutoPlay(
             preferredBingeGroup: String? = null,
             bingeGroupOnly: Boolean = false,
             stopAtEmptyFallback: Boolean = false,
+            previousAddon: String? = null,
             nowMs: () -> Long = { System.nanoTime() / 1_000_000L },
             canSelect: () -> Boolean = { true },
             onProgress: (Decision) -> Unit = {},
         ): Stream? = coroutineScope {
             val startedAt = nowMs()
-            val session = TieredStreamAutoPlay(settings, installedAddonNames, preferredBingeGroup, bingeGroupOnly, stopAtEmptyFallback)
+            val session = TieredStreamAutoPlay(settings, installedAddonNames, preferredBingeGroup, bingeGroupOnly, stopAtEmptyFallback, previousAddon)
             val updates = snapshots.conflate().produceIn(this)
             var snapshot = StreamAutoPlaySnapshot(emptyList())
             var closed = false

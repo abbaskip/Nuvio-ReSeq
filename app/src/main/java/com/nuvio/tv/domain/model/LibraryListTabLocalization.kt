@@ -16,7 +16,7 @@ fun LibraryListTab.localizedMembershipTitle(): String {
         TrackingProviderId.MDBLIST -> stringResource(R.string.mdblist_name)
         null -> null
     }
-    return provider?.let { "$it · ${localizedTitle()}" } ?: localizedTitle()
+    return provider?.let { "$it Â· ${localizedTitle()}" } ?: localizedTitle()
 }
 
 @Composable

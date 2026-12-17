@@ -34,7 +34,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Card
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.ImageLoader
@@ -50,7 +59,6 @@ import com.nuvio.tv.data.stash.StashQuery
 import com.nuvio.tv.data.stash.StashSection
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.NuvioDialog
-import com.nuvio.tv.ui.screens.account.InputField
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -140,41 +148,59 @@ private fun StashListing(
             }
         }
     }
+    val touch = LocalTouchSettings.current
     Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         AmbientDialogEffect(onBack)
         val title = folder?.name ?: stringResource(query.section.label)
         val result = page
         Column(
-            Modifier.fillMaxSize().background(NuvioTheme.colors.Background).padding(horizontal = 32.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            Modifier.fillMaxSize().background(NuvioTheme.colors.Background).padding(
+                horizontal = if (touch) 12.dp else 32.dp, vertical = if (touch) 4.dp else 18.dp),
+            verticalArrangement = Arrangement.spacedBy(if (touch) 4.dp else 14.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SettingsDialogActionButton(stringResource(R.string.action_back), onBack)
+                if (touch) IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), tint = NuvioTheme.colors.TextPrimary)
+                } else SettingsDialogActionButton(stringResource(R.string.action_back), onBack)
                 Text(
-                    listOfNotNull(stringResource(R.string.stash_name), folder?.name, query.search.ifEmpty { null })
+                    if (touch) query.search.ifBlank { folder?.name ?: stringResource(R.string.stash_name) }
+                    else listOfNotNull(stringResource(R.string.stash_name), folder?.name, query.search.ifEmpty { null })
                         .joinToString("  /  "),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge,
                     color = NuvioTheme.colors.TextPrimary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
-                if (query.search.isNotBlank()) {
-                    SettingsDialogActionButton(stringResource(R.string.stash_clear), {
-                        load(query.copy(search = "", page = 1))
-                    })
+                if (touch) {
+                    if (query.search.isNotBlank()) IconButton(onClick = { load(query.copy(search = "", page = 1)) }) {
+                        Icon(Icons.Default.Clear, stringResource(R.string.stash_clear), tint = NuvioTheme.colors.TextPrimary)
+                    }
+                    IconButton(onClick = { searching = true }) {
+                        Icon(Icons.Default.Search, stringResource(R.string.stash_search), tint = NuvioTheme.colors.TextPrimary)
+                    }
+                    IconButton(onClick = onManage) {
+                        Icon(Icons.Default.Settings, stringResource(R.string.stash_manage), tint = NuvioTheme.colors.TextPrimary)
+                    }
+                } else {
+                    if (query.search.isNotBlank()) {
+                        SettingsDialogActionButton(stringResource(R.string.stash_clear), {
+                            load(query.copy(search = "", page = 1))
+                        })
+                    }
+                    SettingsDialogActionButton(
+                        stringResource(R.string.stash_search), { searching = true }, modifier = Modifier.focusRequester(searchFocus)
+                    )
+                    SettingsDialogActionButton(stringResource(R.string.stash_manage), onManage)
                 }
-                SettingsDialogActionButton(
-                    stringResource(R.string.stash_search), { searching = true }, modifier = Modifier.focusRequester(searchFocus)
-                )
-                SettingsDialogActionButton(stringResource(R.string.stash_manage), onManage)
             }
             if (folder == null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(if (touch) Modifier.horizontalScroll(rememberScrollState()) else Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     StashSection.entries.forEach { section ->
-                        SettingsChoiceChip(
+                        LibraryChoice(
                             label = stringResource(section.label),
                             selected = query.section == section,
                             onClick = { load(StashQuery(section)) }
@@ -192,23 +218,23 @@ private fun StashListing(
                         SettingsDialogActionButton(
                             stringResource(R.string.action_retry), { retry++ }, modifier = Modifier.focusRequester(retryFocus)
                         )
-                        LaunchedEffect(Unit) { retryFocus.requestFocusAfterFrames() }
+                        LaunchedEffect(Unit) { if (!touch) retryFocus.requestFocusAfterFrames() }
                     }
                     result == null -> LoadingIndicator()
                     result.items.isEmpty() -> {
                         Text(stringResource(R.string.stash_empty), color = NuvioTheme.colors.TextSecondary)
-                        LaunchedEffect(Unit) { searchFocus.requestFocusAfterFrames() }
+                        LaunchedEffect(Unit) { if (!touch) searchFocus.requestFocusAfterFrames() }
                     }
                     else -> key(query) {
                         LazyVerticalGrid(
-                            columns = GridCells.Adaptive(184.dp),
+                            columns = GridCells.Adaptive(if (touch) 148.dp else 184.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             itemsIndexed(result.items, key = { _, item -> item.id }) { index, item ->
                                 val scenes = query.section == StashSection.SCENES
-                                Card(
+                                LibraryCard(
                                     modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
                                     onClick = {
                                         if (scenes) onDetails(item)
@@ -227,20 +253,22 @@ private fun StashListing(
                                         )
                                     }
                                     Text(
-                                        item.label, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        item.label, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.fillMaxWidth().padding(10.dp),
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                 }
                             }
                         }
-                        LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
+                        LaunchedEffect(Unit) { if (!touch) first.requestFocusAfterFrames() }
                     }
                 }
             }
             if (result != null && (result.items.isNotEmpty() || query.page > 1)) {
                 val offset = (query.page - 1) * StashQuery.PAGE_SIZE
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (touch && query.section == StashSection.SCENES) Text(stringResource(R.string.stash_touch_hint),
+                    color = NuvioTheme.colors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 4.dp else 14.dp)) {
                     SettingsDialogActionButton(
                         stringResource(R.string.stash_previous), { load(query.copy(page = query.page - 1)) },
                         enabled = query.page > 1
@@ -251,7 +279,7 @@ private fun StashListing(
                         ),
                         color = NuvioTheme.colors.TextSecondary, modifier = Modifier.weight(1f)
                     )
-                    if (query.section == StashSection.SCENES) Text(
+                    if (!touch && query.section == StashSection.SCENES) Text(
                         stringResource(R.string.stash_scene_hint), color = NuvioTheme.colors.TextSecondary,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -271,9 +299,9 @@ private fun StashListing(
             }
             NuvioDialog(
                 onDismiss = { searching = false },
-                title = stringResource(R.string.stash_search_hint, title)
+                title = stringResource(R.string.stash_search_hint, title), scrollOnTouch = true
             ) {
-                InputField(
+                LibraryInput(
                     value = text, onValueChange = { text = it }, placeholder = stringResource(R.string.stash_search),
                     modifier = Modifier.fillMaxWidth().focusRequester(input), onImeAction = search
                 )

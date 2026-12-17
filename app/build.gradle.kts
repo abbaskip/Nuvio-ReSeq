@@ -252,8 +252,8 @@ android {
         create("mobile") {
             initWith(full)
             applicationId = "io.github.abbaskip.nuvioreseq.mobile"
-            versionCode = 53
-            versionName = "2.0.0-beta.1.3"
+            versionCode = 54
+            versionName = "2.0.0-beta.1.4"
             buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "true")
         }
     }

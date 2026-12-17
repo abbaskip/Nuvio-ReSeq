@@ -1,7 +1,6 @@
 package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,7 +28,8 @@ import com.nuvio.tv.data.stash.StashResponseFailure
 import com.nuvio.tv.data.stash.StashStore
 import com.nuvio.tv.data.stash.stashAddress
 import com.nuvio.tv.ui.components.NuvioDialog
-import com.nuvio.tv.ui.screens.account.InputField
+import com.nuvio.tv.ui.theme.LocalTouchSettings
+import androidx.compose.foundation.layout.FlowRow
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.CancellationException
@@ -88,6 +88,7 @@ internal fun stashError(error: Exception) = when (error) {
 
 @Composable
 internal fun StashDialogs(state: StashSettings) {
+    val touch = LocalTouchSettings.current
     val saved = state.connection
     if (state.browsing && saved != null) {
         androidx.compose.runtime.key(saved) {
@@ -165,9 +166,9 @@ internal fun StashDialogs(state: StashSettings) {
         contentSpacing = 8.dp,
         scrollOnTouch = true
     ) {
-        LaunchedEffect(Unit) { focus.requestFocusAfterFrames() }
+        LaunchedEffect(Unit) { if (!touch) focus.requestFocusAfterFrames() }
         Text(stringResource(R.string.servers_address), color = NuvioTheme.colors.TextSecondary)
-        InputField(
+        LibraryInput(
             value = address,
             onValueChange = {
                 if (address != it && address == saved?.address) {
@@ -183,9 +184,9 @@ internal fun StashDialogs(state: StashSettings) {
             onImeAction = { if (method == StashSignIn.NONE) submit() },
             modifier = Modifier.fillMaxWidth().focusRequester(focus)
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StashSignIn.entries.forEach { option ->
-                SettingsChoiceChip(stringResource(option.label), option == method, {
+                LibraryChoice(stringResource(option.label), option == method, {
                     if (!busy) {
                         method = option
                         error = null
@@ -194,7 +195,7 @@ internal fun StashDialogs(state: StashSettings) {
             }
         }
         if (method == StashSignIn.PASSWORD) {
-            InputField(
+            LibraryInput(
                 value = username, onValueChange = { username = it },
                 placeholder = stringResource(R.string.servers_username),
                 imeAction = ImeAction.Next, modifier = Modifier.fillMaxWidth()
@@ -202,7 +203,7 @@ internal fun StashDialogs(state: StashSettings) {
         }
         if (method != StashSignIn.NONE) {
             val useKey = method == StashSignIn.KEY
-            InputField(
+            LibraryInput(
                 value = if (useKey) apiKey else password,
                 onValueChange = { if (useKey) apiKey = it else password = it },
                 placeholder = stringResource(if (useKey) R.string.stash_key_hint else R.string.servers_password),

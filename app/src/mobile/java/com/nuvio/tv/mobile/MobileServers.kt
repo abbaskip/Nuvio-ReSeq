@@ -15,6 +15,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.*
+import com.nuvio.tv.R
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import com.nuvio.tv.data.mediaserver.*
 import com.nuvio.tv.data.mediaserver.plex.PlexAccountClient
 import com.nuvio.tv.data.mediaserver.plex.PlexProvider
@@ -25,11 +27,15 @@ import com.nuvio.tv.ui.screens.settings.*
 
 @Composable
 internal fun MobileServerShelves(open: OpenMobileTitle, back: () -> Unit, vm: LibraryServersViewModel = hiltViewModel()) {
+    val stash = mobileStash()
     val state by vm.servers.collectAsStateWithLifecycle()
     val shelves by vm.shelves.collectAsStateWithLifecycle()
     LaunchedEffect(state.revision) { vm.load() }
     LazyColumn(contentPadding = PaddingValues(10.dp)) {
         item { BrowseHeading("Server libraries", back) }
+        if (stash.connection != null) item {
+            Action(stringResource(R.string.stash_open), Modifier.fillMaxWidth()) { stash.browsing = true }
+        }
         if (shelves == null) item { Label("Loading libraries…") }
         else if (shelves.isNullOrEmpty()) item { Label("Connect a media server and select a library in Settings.") }
         items(shelves.orEmpty(), key = { it.key }) { shelf ->
@@ -41,7 +47,29 @@ internal fun MobileServerShelves(open: OpenMobileTitle, back: () -> Unit, vm: Li
 }
 
 @Composable
+private fun mobileStash(vm: MediaServersViewModel = hiltViewModel()): StashSettings {
+    val profile by vm.profileId.collectAsStateWithLifecycle(initialValue = null)
+    val stash = rememberStashSettings(profile, vm.stashStore)
+    // Keep the dialog owner outside lazy items so a scroll cannot discard the session.
+    key(profile) {
+        CompositionLocalProvider(LocalTouchSettings provides true) { StashDialogs(stash) }
+    }
+    return stash
+}
+
+@Composable
 internal fun MobileMediaServers(vm: MediaServersViewModel = hiltViewModel()) {
+    val stash = mobileStash(vm)
+    SectionTitle(stringResource(R.string.stash_name))
+    Label(stringResource(R.string.stash_description), small = true)
+    if (stash.readFailed) Label(stringResource(R.string.stash_storage_error))
+    if (stash.loaded) {
+        if (stash.connection != null) Action(stringResource(R.string.stash_open), Modifier.fillMaxWidth()) {
+            stash.browsing = true
+        }
+        Action(stringResource(if (stash.connection == null) R.string.stash_connect else R.string.stash_manage),
+            Modifier.fillMaxWidth()) { stash.editing = true }
+    }
     val state by vm.uiState.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     var adding by rememberSaveable { mutableStateOf<String?>(null) }

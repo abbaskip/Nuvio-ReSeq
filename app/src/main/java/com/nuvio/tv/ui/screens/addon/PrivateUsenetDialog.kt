@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
@@ -21,7 +21,7 @@ import com.nuvio.tv.core.usenet.UsenetPlayback
 import com.nuvio.tv.core.usenet.UsenetRelease
 import com.nuvio.tv.data.privatehome.*
 import com.nuvio.tv.data.remote.dto.VideoDto
-import com.nuvio.tv.ui.screens.account.InputField
+import com.nuvio.tv.ui.screens.settings.LibraryInput
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.settings.IsolatedPlayer
 import kotlinx.coroutines.awaitCancellation
@@ -36,6 +36,7 @@ internal fun PrivateUsenetDialog(
     filename: String?,
     close: () -> Unit
 ) {
+    val touch = LocalTouchSettings.current
     val initial = remember { privateFileQuery(title, video) }
     var query by remember { mutableStateOf(initial) }
     var results by remember { mutableStateOf<List<UsenetRelease>>(emptyList()) }
@@ -56,18 +57,18 @@ internal fun PrivateUsenetDialog(
     }
     PrivateWindow(::back) {
         LaunchedEffect(Unit) {
-            (if (initial.isBlank()) input else search).requestFocusAfterFrames()
+            if (!touch) (if (initial.isBlank()) input else search).requestFocusAfterFrames()
         }
         Column(Modifier.width(660.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.private_usenet_search), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.private_usenet_info), style = MaterialTheme.typography.bodyMedium)
             if (!loading && selected == null) {
-                InputField(query, ::edit, stringResource(R.string.private_usenet_query),
+                LibraryInput(query, ::edit, stringResource(R.string.private_usenet_query),
                     keyboardType = KeyboardType.Ascii, modifier = Modifier.focusRequester(input))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 14.dp)) {
                 if (!loading && selected == null) {
-                    Button(modifier = Modifier.focusRequester(search), enabled = query.isNotBlank(), onClick = {
+                    PrivateButton(modifier = Modifier.focusRequester(search), enabled = query.isNotBlank(), onClick = {
                         loading = true
                         results = emptyList()
                         message = 0
@@ -80,17 +81,17 @@ internal fun PrivateUsenetDialog(
                                 else -> 0
                             }
                             loading = false
-                            (if (results.isEmpty()) search else first).requestFocusAfterFrames()
+                            if (!touch) (if (results.isEmpty()) search else first).requestFocusAfterFrames()
                         }
                     }) { Text(stringResource(R.string.private_usenet_search)) }
                     if (filename != null) {
-                        Button(onClick = {
+                        PrivateButton(onClick = {
                             edit(filename.substringBeforeLast('.', filename))
-                            scope.launch { search.requestFocusAfterFrames() }
+                            if (!touch) scope.launch { search.requestFocusAfterFrames() }
                         }) { Text(stringResource(R.string.private_usenet_filename)) }
                     }
                 }
-                Button(onClick = ::back) { Text(stringResource(R.string.action_back)) }
+                PrivateButton(onClick = ::back) { Text(stringResource(R.string.action_back)) }
             }
             when {
                 loading -> Text(stringResource(R.string.private_loading))
@@ -102,7 +103,7 @@ internal fun PrivateUsenetDialog(
                     LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         itemsIndexed(results) { i, result ->
-                            Button(onClick = { selected = result }, modifier = Modifier.fillMaxWidth()
+                            PrivateButton(onClick = { selected = result }, modifier = Modifier.fillMaxWidth()
                                 .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
                                 Text(listOf(result.indexerName, result.title).filter { it.isNotBlank() }
                                     .joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)

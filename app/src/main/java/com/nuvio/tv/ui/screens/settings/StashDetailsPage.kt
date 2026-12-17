@@ -30,6 +30,7 @@ import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.player.formatTime
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import kotlinx.coroutines.launch
 
 @Composable
@@ -52,6 +53,42 @@ internal fun StashDetailsPage(client: StashClient, images: ImageLoader, item: St
         val first = remember { FocusRequester() }
         val scroll = rememberScrollState()
         val scope = rememberCoroutineScope()
+        val touch = LocalTouchSettings.current
+        val cover: @Composable (Modifier) -> Unit = { modifier ->
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                AsyncImage(model = client.mediaUrl(item.paths?.screenshot), imageLoader = images,
+                    contentDescription = null, contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().then(if (touch) Modifier.heightIn(max = 244.dp) else Modifier)
+                        .aspectRatio(16f / 9).clip(RoundedCornerShape(12.dp))
+                        .background(NuvioTheme.colors.BackgroundCard))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (playable) SettingsDialogActionButton(stringResource(R.string.cd_play), onPlay,
+                        primary = true, modifier = Modifier.focusRequester(first))
+                    SettingsDialogActionButton(stringResource(R.string.action_back), onBack,
+                        modifier = if (playable) Modifier else Modifier.focusRequester(first))
+                }
+                if (!playable) Text(stringResource(R.string.stash_no_stream), color = NuvioTheme.colors.TextSecondary)
+                error?.let {
+                    Text(stringResource(it), color = NuvioTheme.colors.TextSecondary)
+                    SettingsDialogActionButton(stringResource(R.string.action_retry), { retry++ })
+                }
+            }
+        }
+        val description: @Composable (Modifier) -> Unit = { modifier ->
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(item.label, style = MaterialTheme.typography.headlineMedium, color = NuvioTheme.colors.TextPrimary)
+                if (details == null && error == null) LoadingIndicator()
+                details?.let { SceneMetadata(it) }
+            }
+        }
+        if (touch) {
+            Column(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)
+                .verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                cover(Modifier.fillMaxWidth())
+                description(Modifier.fillMaxWidth())
+            }
+            return@Dialog
+        }
         LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
         Row(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)
             .padding(horizontal = 40.dp, vertical = 32.dp).onPreviewKeyEvent { event ->
@@ -73,28 +110,8 @@ internal fun StashDetailsPage(client: StashClient, images: ImageLoader, item: St
                     else -> false
                 }
             }, horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-            Column(Modifier.weight(0.4f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                AsyncImage(model = client.mediaUrl(item.paths?.screenshot), imageLoader = images,
-                    contentDescription = null, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9).clip(RoundedCornerShape(12.dp))
-                        .background(NuvioTheme.colors.BackgroundCard))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (playable) SettingsDialogActionButton(stringResource(R.string.cd_play), onPlay,
-                        primary = true, modifier = Modifier.focusRequester(first))
-                    SettingsDialogActionButton(stringResource(R.string.action_back), onBack,
-                        modifier = if (playable) Modifier else Modifier.focusRequester(first))
-                }
-                if (!playable) Text(stringResource(R.string.stash_no_stream), color = NuvioTheme.colors.TextSecondary)
-                error?.let {
-                    Text(stringResource(it), color = NuvioTheme.colors.TextSecondary)
-                    SettingsDialogActionButton(stringResource(R.string.action_retry), { retry++ })
-                }
-            }
-            Column(Modifier.weight(0.6f).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(item.label, style = MaterialTheme.typography.headlineMedium, color = NuvioTheme.colors.TextPrimary)
-                if (details == null && error == null) LoadingIndicator()
-                details?.let { SceneMetadata(it) }
-            }
+            cover(Modifier.weight(0.4f))
+            description(Modifier.weight(0.6f).verticalScroll(scroll))
         }
     }
 }

@@ -7,7 +7,11 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Forward10
+import com.nuvio.tv.ui.theme.LocalTouchSettings
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
@@ -35,7 +39,9 @@ import kotlinx.coroutines.delay
 /** A single remote focus target remains available even while the controls are hidden. */
 @Composable
 internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
+    val touch = LocalTouchSettings.current
     val focus = remember { FocusRequester() }
+    var scrub by remember(player) { mutableStateOf<Float?>(null) }
     var visible by remember { mutableStateOf(true) }
     var activity by remember { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(player.isPlaying) }
@@ -61,7 +67,7 @@ internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
         position = (player.currentPosition + delta).coerceIn(0L, end)
         player.seekTo(position)
     }
-    LaunchedEffect(player) { focus.requestFocusAfterFrames() }
+    LaunchedEffect(player) { if (!touch) focus.requestFocusAfterFrames() }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
@@ -73,8 +79,8 @@ internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
-    LaunchedEffect(playing, activity) {
-        if (playing) {
+    LaunchedEffect(playing, activity, scrub != null) {
+        if (playing && scrub == null) {
             delay(4_000)
             visible = false
         }
@@ -87,7 +93,8 @@ internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
             delay(400)
         }
     }
-    Box(Modifier.fillMaxSize().focusRequester(focus).onPreviewKeyEvent { event ->
+    Box(Modifier.fillMaxSize().then(if (touch) Modifier.safeDrawingPadding() else Modifier)
+        .focusRequester(focus).onPreviewKeyEvent { event ->
         val key = event.nativeKeyEvent
         val down = key.action == KeyEvent.ACTION_DOWN
         val first = down && key.repeatCount == 0
@@ -104,10 +111,19 @@ internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
         }
         true
     }.focusable(), contentAlignment = Alignment.BottomCenter) {
+        if (touch) {
+            Box(Modifier.fillMaxSize().pointerInput(player) {
+                detectTapGestures(onTap = { if (visible) visible = false else reveal() })
+            })
+            if (visible) androidx.compose.material3.IconButton(onClick = close,
+                modifier = Modifier.align(Alignment.TopStart).padding(8.dp).background(Color.Black.copy(alpha = .56f), CircleShape)) {
+                Icon(Icons.Default.Close, stringResource(R.string.action_back), tint = Color.White)
+            }
+        }
         if (visible) {
             Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(
                 listOf(Color.Transparent, Color.Black.copy(alpha = 0.90f))))
-                .padding(horizontal = 48.dp, vertical = 28.dp),
+                .padding(horizontal = if (touch) 12.dp else 48.dp, vertical = if (touch) 10.dp else 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -118,9 +134,23 @@ internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
                     if (seekable) TransportIcon(Icons.Default.Forward10, R.string.private_seek_forward) { seek(10_000) }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text(formatTime(position), color = Color.White)
+                    Text(formatTime(scrub?.let { (it * duration).toLong() } ?: position), color = Color.White)
                     if (duration > 0) {
-                        Box(Modifier.weight(1f).height(4.dp).background(Color.White.copy(alpha = 0.30f), CircleShape)) {
+                        if (touch && seekable) {
+                            androidx.compose.material3.Slider(
+                                value = scrub ?: (position.toFloat() / duration).coerceIn(0f, 1f),
+                                onValueChange = { scrub = it },
+                                onValueChangeFinished = {
+                                    scrub?.let {
+                                        position = (it * duration).toLong().coerceIn(0L, duration)
+                                        player.seekTo(position)
+                                    }
+                                    scrub = null
+                                    reveal()
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        } else Box(Modifier.weight(1f).height(4.dp).background(Color.White.copy(alpha = 0.30f), CircleShape)) {
                             Box(Modifier.fillMaxHeight().fillMaxWidth((position.toFloat() / duration).coerceIn(0f, 1f))
                                 .background(NuvioTheme.colors.Secondary, CircleShape))
                         }
@@ -134,7 +164,7 @@ internal fun IsolatedPlayerControls(player: Player, close: () -> Unit) {
 
 @Composable
 private fun TransportIcon(icon: ImageVector, label: Int, primary: Boolean = false, action: () -> Unit) {
-    Icon(icon, stringResource(label), tint = Color.White, modifier = Modifier.size(if (primary) 50.dp else 42.dp)
+    Icon(icon, stringResource(label), tint = Color.White, modifier = Modifier.size(if (primary) 50.dp else if (LocalTouchSettings.current) 48.dp else 42.dp)
         .background(if (primary) NuvioTheme.colors.Secondary else Color.Black.copy(alpha = 0.52f), CircleShape)
         .focusProperties { canFocus = false }.clickable(onClick = action).padding(9.dp))
 }

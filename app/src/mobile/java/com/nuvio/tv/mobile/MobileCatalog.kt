@@ -598,6 +598,8 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
 @Composable
 internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewModel = hiltViewModel(), close: () -> Unit) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    var privateOpen by remember { mutableStateOf(false) }
+    var movingPrivate by remember { mutableStateOf<com.nuvio.tv.domain.model.Addon?>(null) }
     val trackingInstall by vm.pendingTrackingInstall.collectAsStateWithLifecycle()
     val grants by vm.trackingGrants.collectAsStateWithLifecycle(initialValue = emptySet())
     trackingInstall?.let { pending ->
@@ -625,6 +627,13 @@ internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewMo
     TouchSheet(close) {
         if (ordering) MobileCatalogOrder { ordering = false } else LazyColumn(contentPadding = PaddingValues(12.dp), modifier = Modifier.imePadding()) {
             item { BrowseHeading("Catalog sources", close) }
+            if (!vm.isReadOnly) item {
+                Action(stringResource(R.string.private_home), Modifier.fillMaxWidth()) {
+                    movingPrivate = null
+                    privateOpen = true
+                }
+                Label(stringResource(R.string.private_home_hint), small = true)
+            }
             item { Action("Reorder Home rows") { ordering = true } }
             itemsIndexed(state.installedAddons, key = { _, addon -> addon.baseUrl }) { index, addon ->
                 Label(addon.name, strong = true)
@@ -645,6 +654,10 @@ internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewMo
                     if (index > 0) item { Action("Move up") { move(-1) } }
                     if (index < state.installedAddons.lastIndex) item { Action("Move down") { move(1) } }
                     if (!com.nuvio.tv.livetv.ondemand.IptvStreamSources.isVirtual(addon.baseUrl)) {
+                        item { Action(stringResource(R.string.private_move)) {
+                            movingPrivate = addon
+                            privateOpen = true
+                        } }
                         item { Action(if (remove == addon.baseUrl) "Confirm removal" else "Remove") {
                             if (remove == addon.baseUrl) { vm.removeAddon(addon.baseUrl); remove = null } else remove = addon.baseUrl
                         } }
@@ -658,6 +671,13 @@ internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewMo
             }
             (state.error ?: state.transientMessage)?.let { item { Label(it) } }
         }
+    }
+    if (privateOpen) CompositionLocalProvider(com.nuvio.tv.ui.theme.LocalTouchSettings provides true) {
+        com.nuvio.tv.ui.screens.addon.PrivateHomeDialog(
+            moving = movingPrivate,
+            onMoved = { vm.onInstallUrlChange(""); movingPrivate = null },
+            onClose = { privateOpen = false; movingPrivate = null }
+        )
     }
 }
 

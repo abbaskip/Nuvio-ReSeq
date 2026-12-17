@@ -38,6 +38,11 @@ import kotlinx.coroutines.delay
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 internal fun StashPlayer(client: StashClient, stream: String?, onBack: () -> Unit) {
+    // A phone is a Connect controller. Local phone playback must not replace its paired TV session.
+    if (com.nuvio.tv.ui.theme.LocalTouchSettings.current) {
+        IsolatedPlayer(client.http, stream, onBack = onBack)
+        return
+    }
     val connect: com.nuvio.tv.ui.components.ConnectViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     IsolatedPlayer(client.http, stream, remote = { player ->
         StashRemoteControls(player, connect.receiver, onBack)

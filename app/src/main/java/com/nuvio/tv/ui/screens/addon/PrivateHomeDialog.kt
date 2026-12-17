@@ -3,6 +3,8 @@
 package com.nuvio.tv.ui.screens.addon
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,7 +21,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.tv.material3.Button
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
@@ -74,6 +76,23 @@ internal class PrivateSession(val pin: String, urls: List<String>) {
 }
 
 @Composable
+internal fun PrivateButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit
+) {
+    if (LocalTouchSettings.current) {
+        androidx.compose.material3.FilledTonalButton(onClick, modifier.heightIn(min = 48.dp), enabled = enabled,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+            CompositionLocalProvider(androidx.tv.material3.LocalContentColor provides androidx.compose.material3.LocalContentColor.current) {
+                content()
+            }
+        }
+    } else androidx.tv.material3.Button(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+}
+
+@Composable
 internal fun PrivateWindow(onClose: () -> Unit, content: @Composable () -> Unit) {
     Dialog(
         onDismissRequest = onClose,
@@ -85,7 +104,9 @@ internal fun PrivateWindow(onClose: () -> Unit, content: @Composable () -> Unit)
     ) {
         AmbientDialogEffect(onClose)
         Box(
-            Modifier.fillMaxSize().background(NuvioTheme.colors.Background).padding(32.dp),
+            Modifier.fillMaxSize().background(NuvioTheme.colors.Background).then(
+                if (LocalTouchSettings.current) Modifier.safeDrawingPadding().imePadding().padding(14.dp)
+                else Modifier.padding(32.dp)),
             contentAlignment = Alignment.Center
         ) { content() }
     }
@@ -141,6 +162,7 @@ internal fun PrivateGate(
     close: () -> Unit,
     open: (PrivateSession) -> Unit
 ) {
+    val touch = LocalTouchSettings.current
     var setup by remember { mutableStateOf<Boolean?>(null) }
     var firstPin by remember { mutableStateOf<String?>(null) }
     var pin by remember { mutableStateOf("") }
@@ -149,7 +171,7 @@ internal fun PrivateGate(
     LaunchedEffect(Unit) {
         setup = privateRequest { !configured() }
         if (setup == null) error = R.string.private_failed
-        focus.requestFocusAfterFrames()
+        if (!touch) focus.requestFocusAfterFrames()
     }
     LaunchedEffect(pin) {
         if (pin.length != 4) return@LaunchedEffect
@@ -186,7 +208,8 @@ internal fun PrivateGate(
         }
     }
     Column(
-        Modifier.width(580.dp).onPreviewKeyEvent { event ->
+        Modifier.width(if (touch) 390.dp else 580.dp)
+            .then(if (touch) Modifier.verticalScroll(rememberScrollState()) else Modifier).onPreviewKeyEvent { event ->
             val key = event.nativeKeyEvent
             val number = key.keyCode - android.view.KeyEvent.KEYCODE_0
             if (number !in 0..9) false else {
@@ -200,10 +223,11 @@ internal fun PrivateGate(
         Text(
             if (moving == null) stringResource(R.string.private_home)
             else stringResource(R.string.private_confirm_move, moving.displayName),
-            style = MaterialTheme.typography.headlineSmall, maxLines = 1
+            style = MaterialTheme.typography.headlineSmall, maxLines = if (touch) 3 else 1
         )
         Text(stringResource(if (moving == null) R.string.private_session_info else R.string.private_move_info),
             style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
+        val padWidth = if (touch) Modifier.fillMaxWidth() else Modifier
         if (setup != null) {
             Text(stringResource(when {
                 firstPin != null -> R.string.private_repeat
@@ -212,24 +236,24 @@ internal fun PrivateGate(
             }))
             Text("●  ".repeat(pin.length) + "○  ".repeat(4 - pin.length))
             repeat(3) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(padWidth, horizontalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 14.dp)) {
                     repeat(3) { col ->
                         val number = row * 3 + col + 1
-                        Button(
+                        PrivateButton(
                             onClick = { digit(number) },
-                            modifier = Modifier.width(110.dp).then(if (number == 1) Modifier.focusRequester(focus) else Modifier)
+                            modifier = (if (touch) Modifier.weight(1f) else Modifier.width(110.dp)).then(if (number == 1) Modifier.focusRequester(focus) else Modifier)
                         ) { Text(number.toString()) }
                     }
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Button(onClick = close, modifier = Modifier.width(110.dp).then(if (setup == null) Modifier.focusRequester(focus) else Modifier)) {
+        Row(padWidth, horizontalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 14.dp)) {
+            PrivateButton(onClick = close, modifier = (if (touch) Modifier.weight(1f) else Modifier.width(110.dp)).then(if (setup == null) Modifier.focusRequester(focus) else Modifier)) {
                 Text(stringResource(R.string.action_cancel))
             }
             if (setup != null) {
-                Button(onClick = { digit(0) }, modifier = Modifier.width(110.dp)) { Text("0") }
-                Button(onClick = { if (pin.length < 4) pin = pin.dropLast(1) }, modifier = Modifier.width(110.dp)) {
+                PrivateButton(onClick = { digit(0) }, modifier = (if (touch) Modifier.weight(1f) else Modifier.width(110.dp))) { Text("0") }
+                PrivateButton(onClick = { if (pin.length < 4) pin = pin.dropLast(1) }, modifier = (if (touch) Modifier.weight(1f) else Modifier.width(110.dp))) {
                     Text(stringResource(R.string.private_erase))
                 }
             }

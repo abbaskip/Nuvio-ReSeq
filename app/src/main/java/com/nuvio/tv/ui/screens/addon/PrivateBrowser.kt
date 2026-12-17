@@ -19,8 +19,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.theme.LocalTouchSettings
+import com.nuvio.tv.ui.screens.settings.LibraryCard
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.ImageLoader
@@ -38,7 +40,7 @@ import com.nuvio.tv.data.remote.dto.VideoDto
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.domain.model.supportsExtra
-import com.nuvio.tv.ui.screens.account.InputField
+import com.nuvio.tv.ui.screens.settings.LibraryInput
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.settings.IsolatedPlayer
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -100,23 +102,30 @@ internal fun PrivateBrowser(
                 .map(::Shelf)
         }
     }
-    LaunchedEffect(session.urls) { first.requestFocusAfterFrames() }
+    val touch = LocalTouchSettings.current
+    LaunchedEffect(session.urls) { if (!touch) first.requestFocusAfterFrames() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.private_home), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-            if (usenet != null) Button(onClick = { automatic = !automatic }) {
+        val actions: @Composable () -> Unit = {
+            if (usenet != null) PrivateButton(onClick = { automatic = !automatic }) {
                 Text(stringResource(if (automatic) R.string.private_auto_on else R.string.private_auto_off))
             }
-            Button(onClick = { edit = Edit(PrivateChange.ADD) }, modifier = Modifier.focusRequester(first)) {
+            PrivateButton(onClick = { edit = Edit(PrivateChange.ADD) }, modifier = Modifier.focusRequester(first)) {
                 Text(stringResource(R.string.private_add))
             }
-            Button(onClick = close) { Text(stringResource(R.string.private_close)) }
         }
-        Text(stringResource(R.string.private_session_info), style = MaterialTheme.typography.bodySmall,
-            color = NuvioTheme.colors.TextSecondary)
-        if (automatic && usenet != null) Text(stringResource(R.string.private_auto_info),
-            style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
-        if (sources.isEmpty()) Text(stringResource(R.string.private_empty))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.private_home), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+            if (!touch) actions()
+            PrivateButton(onClick = close) { Text(stringResource(R.string.private_close)) }
+        }
+        val notice: @Composable () -> Unit = {
+            Text(stringResource(R.string.private_session_info), style = MaterialTheme.typography.bodySmall,
+                color = NuvioTheme.colors.TextSecondary)
+            if (automatic && usenet != null) Text(stringResource(R.string.private_auto_info),
+                style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
+            if (sources.isEmpty()) Text(stringResource(R.string.private_empty))
+        }
+        if (!touch) notice()
         // Capture each section before building the lazy intervals. A manifest can
         // finish between measurement and item composition. Reading mutable shelves
         // inside the provider could give the two passes different item counts.
@@ -126,20 +135,26 @@ internal fun PrivateBrowser(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(vertical = 10.dp)
             ) {
+                if (touch) item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
+                        notice()
+                    }
+                }
                 sources.forEachIndexed { index, source ->
                     item {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        FlowRow(Modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             val label = source.addon?.name ?: if (source.failed) {
                                 stringResource(R.string.private_unavailable) + " · " + (index + 1)
                             } else stringResource(R.string.private_loading)
-                            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
+                            Text(label, if (touch) Modifier.fillMaxWidth() else Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (source.failed) Button(onClick = { source.attempt++ }) { Text(stringResource(R.string.action_retry)) }
-                            Button(onClick = { edit = Edit(PrivateChange.RESTORE, source) }) {
+                            if (source.failed) PrivateButton(onClick = { source.attempt++ }) { Text(stringResource(R.string.action_retry)) }
+                            PrivateButton(onClick = { edit = Edit(PrivateChange.RESTORE, source) }) {
                                 Text(stringResource(R.string.private_restore))
                             }
-                            Button(onClick = { edit = Edit(PrivateChange.REMOVE, source) }) {
+                            PrivateButton(onClick = { edit = Edit(PrivateChange.REMOVE, source) }) {
                                 Text(stringResource(R.string.private_remove))
                             }
                         }
@@ -192,7 +207,7 @@ private fun PrivateRow(
         LazyRow(contentPadding = PaddingValues(10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically) {
             items(entries) { item ->
-                Card(onClick = { select(item) }, modifier = Modifier.width(124.dp)) {
+                LibraryCard(onClick = { select(item) }, modifier = Modifier.width(124.dp)) {
                     val poster = (item.poster ?: item.background)?.toHttpUrlOrNull()
                     AsyncImage(
                         model = poster?.toString(), imageLoader = images, contentDescription = null,
@@ -206,7 +221,7 @@ private fun PrivateRow(
             item {
                 when {
                     loading -> Text(stringResource(R.string.private_loading))
-                    shelf.failed || shelf.more -> Button(onClick = { request++ }) {
+                    shelf.failed || shelf.more -> PrivateButton(onClick = { request++ }) {
                         Text(stringResource(if (shelf.failed) R.string.action_retry else R.string.private_more))
                     }
                     entries.isEmpty() -> Text(stringResource(R.string.private_no_items))
@@ -232,20 +247,21 @@ private fun PrivateEdit(client: PrivateAddonClient, pending: Edit, close: () -> 
         var failed by remember { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
         LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
-        Column(Modifier.width(540.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.width(540.dp).then(if (LocalTouchSettings.current) Modifier.verticalScroll(rememberScrollState())
+            else Modifier), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Text(pending.source?.addon?.name ?: stringResource(action), style = MaterialTheme.typography.headlineSmall)
             if (adding) {
-                InputField(input, { input = it }, stringResource(R.string.private_url),
+                LibraryInput(input, { input = it }, stringResource(R.string.private_url),
                     keyboardType = KeyboardType.Password, isPassword = true, modifier = Modifier.focusRequester(first))
             } else {
                 Text(stringResource(if (restore) R.string.private_restore_info else R.string.private_remove_info))
             }
             if (failed) Text(stringResource(if (adding) R.string.private_bad_url else R.string.private_failed))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Button(onClick = close, modifier = if (adding) Modifier else Modifier.focusRequester(first)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PrivateButton(onClick = close, modifier = if (adding) Modifier else Modifier.focusRequester(first)) {
                     Text(stringResource(R.string.action_cancel))
                 }
-                Button(enabled = !busy && (!adding || input.isNotBlank()), onClick = {
+                PrivateButton(enabled = !busy && (!adding || input.isNotBlank()), onClick = {
                     busy = true
                     scope.launch {
                         failed = privateRequest {
@@ -289,7 +305,7 @@ private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, usen
                     LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(14.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         itemsIndexed(videos) { i, video ->
-                            Button(onClick = { episode = video }, modifier = Modifier.fillMaxWidth()
+                            PrivateButton(onClick = { episode = video }, modifier = Modifier.fillMaxWidth()
                                 .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
                                 Text(video.title ?: video.name ?: stringResource(R.string.private_episode, i + 1), maxLines = 2)
                             }
@@ -298,7 +314,7 @@ private fun PrivateChoices(client: PrivateAddonClient, selected: Selection, usen
                 }
                 else -> PrivateResults(client, selected, meta, episode ?: videos.singleOrNull(), usenet, automatic)
             }
-            Button(onClick = ::back) { Text(stringResource(R.string.action_back)) }
+            PrivateButton(onClick = ::back) { Text(stringResource(R.string.action_back)) }
         }
     }
 }
@@ -316,6 +332,7 @@ private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Sel
     var hint by remember { mutableStateOf<String?>(null) }
     val filename = remember { CompletableDeferred<String?>() }
     val first = remember { FocusRequester() }
+    val touch = LocalTouchSettings.current
     val auto = automatic && usenet != null
     LaunchedEffect(Unit) {
         val id = video?.id ?: requireNotNull(selected.item.id)
@@ -341,40 +358,59 @@ private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Sel
     val hasFiles = releaseRows.isNotEmpty()
     val ready = hasStreams || hasFiles || (streams != null && (!auto || releases != null))
     LaunchedEffect(ready) {
-        if (ready && (hasStreams || hasFiles || usenet != null)) first.requestFocusAfterFrames()
+        if (!touch && ready && (hasStreams || hasFiles || usenet != null)) first.requestFocusAfterFrames()
     }
-    Row(Modifier.fillMaxWidth().weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1f)) {
-            if (auto) Text(selected.addon.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            if (!hasStreams) Text(stringResource(if (streams == null) R.string.private_loading else R.string.private_no_streams))
-            else LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                itemsIndexed(streamRows) { i, stream ->
-                    Button(onClick = { playing = stream }, modifier = Modifier.fillMaxWidth()
-                        .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
-                        Text(stream.label.ifBlank { stringResource(R.string.private_stream, i + 1) }, maxLines = 2)
-                    }
-                }
+    val streamsContent: @Composable () -> Unit = {
+        if (auto) Text(selected.addon.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        if (!hasStreams) Text(stringResource(if (streams == null) R.string.private_loading else R.string.private_no_streams))
+    }
+    val filesContent: @Composable () -> Unit = {
+        Text(stringResource(R.string.private_auto_results), style = MaterialTheme.typography.titleMedium)
+        if (!hasFiles) Text(stringResource(when {
+            releases == null -> R.string.private_auto_loading
+            failed -> R.string.private_usenet_failed
+            else -> R.string.private_usenet_empty
+        }))
+    }
+    fun androidx.compose.foundation.lazy.LazyListScope.streamItems() {
+        itemsIndexed(streamRows) { i, stream ->
+            PrivateButton(onClick = { playing = stream }, modifier = Modifier.fillMaxWidth()
+                .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
+                Text(stream.label.ifBlank { stringResource(R.string.private_stream, i + 1) }, maxLines = 2)
             }
         }
-        if (auto) Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.private_auto_results), style = MaterialTheme.typography.titleMedium)
-            if (!hasFiles) Text(stringResource(when {
-                releases == null -> R.string.private_auto_loading
-                failed -> R.string.private_usenet_failed
-                else -> R.string.private_usenet_empty
-            }))
-            else LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                itemsIndexed(releaseRows) { i, result ->
-                    Button(onClick = { openFailed = false; opening = result }, modifier = Modifier.fillMaxWidth()
-                        .then(if (i == 0 && !hasStreams) Modifier.focusRequester(first) else Modifier)) {
-                        Text(result.indexerName + " · " + result.title, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    }
-                }
+    }
+    fun androidx.compose.foundation.lazy.LazyListScope.fileItems() {
+        itemsIndexed(releaseRows) { i, result ->
+            PrivateButton(onClick = { openFailed = false; opening = result }, modifier = Modifier.fillMaxWidth()
+                .then(if (i == 0 && !hasStreams) Modifier.focusRequester(first) else Modifier)) {
+                Text(result.indexerName + " · " + result.title, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
+        }
+    }
+    if (touch) {
+        LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { streamsContent() }
+            streamItems()
+            if (auto) {
+                item { filesContent() }
+                fileItems()
+            }
+        }
+    } else Row(Modifier.fillMaxWidth().weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f)) {
+            streamsContent()
+            if (hasStreams) LazyColumn(contentPadding = PaddingValues(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) { streamItems() }
+        }
+        if (auto) Column(Modifier.weight(1f)) {
+            filesContent()
+            if (hasFiles) LazyColumn(contentPadding = PaddingValues(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) { fileItems() }
         }
     }
     if (usenet != null) {
-        Button(onClick = { searching = true }, modifier = if (!hasStreams && !hasFiles) Modifier.focusRequester(first) else Modifier) {
+        PrivateButton(onClick = { searching = true }, modifier = if (!hasStreams && !hasFiles) Modifier.focusRequester(first) else Modifier) {
             Text(stringResource(R.string.private_usenet_search))
         }
         if (openFailed) Text(stringResource(R.string.private_play_error))

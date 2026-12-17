@@ -32,4 +32,6 @@
     <string name="stash_director">Director</string>
     <string name="stash_details_empty">No summary or credits available.</string>
     <string name="stash_no_stream">No playable stream available.</string>
+    <string name="stash_connect">Connect to Stash</string>
+    <string name="stash_touch_hint">Tap for details · Hold to play</string>
 </resources>

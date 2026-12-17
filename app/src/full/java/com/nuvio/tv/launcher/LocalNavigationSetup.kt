@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -30,7 +31,8 @@ internal fun LocalNavigationSetup(close: (allowed: Boolean) -> Unit) {
     var pairingPort by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var running by remember { mutableStateOf(false) }
-    var allowed by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<LocalNavigationAdb.Result?>(null) }
+    val connected by TvKeys.connected.collectAsStateWithLifecycle()
     var message by remember { mutableStateOf<String?>(null) }
 
     val port = if (wireless) connectPort.toIntOrNull() else LocalNavigationAdb.NETWORK_PORT
@@ -40,17 +42,21 @@ internal fun LocalNavigationSetup(close: (allowed: Boolean) -> Unit) {
 
     AlertDialog(
         onDismissRequest = { close(false) },
-        title = { Text("Allow ReSeq navigation from this TV") },
+        title = { Text("Enable ReSeq navigation from this TV") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (allowed) {
-                    Text("Restricted settings are allowed for ReSeq. Open Accessibility and turn on ReSeq TV navigation. You can turn debugging off afterwards.")
+                if (result != null) {
+                    Text(when {
+                        connected -> "ReSeq TV navigation is connected. You can turn debugging off now."
+                        result == LocalNavigationAdb.Result.Enabled -> "Android enabled ReSeq TV navigation. You can turn debugging off now. If it doesn’t connect, open Accessibility to check the service."
+                        else -> "Android allowed restricted settings for ReSeq. Open Accessibility and turn on ReSeq TV navigation, then turn debugging off."
+                    })
                 } else {
                     Text("Open Settings → System → About. Press OK on Android TV OS build seven times to enable Developer options.")
                     if (wireless) {
                         Text("In Developer options, enable Wireless debugging. Note the port next to the IP address. Choose Pair device with pairing code and note the separate pairing port and six-digit code, then return here.")
                     } else {
-                        Text("In Developer options, enable Network debugging or ADB debugging, then return here. Select Allow for ReSeq and approve Android’s debugging prompt when it appears. Leave “Always allow” unchecked.")
+                        Text("In Developer options, enable Network debugging or ADB debugging, then return here. Select Enable ReSeq navigation and approve Android’s debugging prompt when it appears. Leave “Always allow” unchecked.")
                     }
                     TextButton({ context.tvSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) }, enabled = !running) {
                         Text("Open Developer options")
@@ -72,17 +78,16 @@ internal fun LocalNavigationSetup(close: (allowed: Boolean) -> Unit) {
         },
         confirmButton = {
             TextButton({
-                if (allowed) close(true)
+                if (result != null) close(!connected)
                 else if (port != null) {
                     running = true
                     message = "Waiting for Android to approve debugging…"
                     val pairingCode = code.takeIf { wireless }
                     scope.launch {
                         try {
-                            runInterruptible(Dispatchers.IO) {
-                                LocalNavigationAdb.allow(context.packageName, port, pairPort, pairingCode)
+                            result = runInterruptible(Dispatchers.IO) {
+                                LocalNavigationAdb.enable(context.packageName, port, pairPort, pairingCode)
                             }
-                            allowed = true
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: LocalNavigationAdb.ManagedTvException) {
@@ -96,8 +101,12 @@ internal fun LocalNavigationSetup(close: (allowed: Boolean) -> Unit) {
                         }
                     }
                 }
-            }, enabled = !running && (allowed || valid)) {
-                Text(if (allowed) "Open Accessibility" else "Allow for ReSeq")
+            }, enabled = !running && (result != null || valid)) {
+                Text(when {
+                    connected -> "Done"
+                    result != null -> "Open Accessibility"
+                    else -> "Enable ReSeq navigation"
+                })
             }
         },
         dismissButton = { TextButton({ close(false) }) { Text(if (running) "Cancel" else "Back") } }

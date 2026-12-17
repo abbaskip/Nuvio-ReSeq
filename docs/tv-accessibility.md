@@ -23,8 +23,8 @@ If the switch immediately turns off, open **ReSeq app info**. If offered, choose
 If App info has no **Allow restricted settings** entry, open **ReSeq → Settings → Launcher → ReSeq TV navigation → Allow from this TV**. On supported TVs this works with just the remote and the ReSeq app.
 
 1. Go to **Settings → System → About** and press OK on **Android TV OS build** seven times to enable Developer options.
-2. In **Developer options**, enable **Network debugging** or **ADB debugging**. Return to ReSeq, choose **Allow for ReSeq**, and approve Android’s debugging prompt if it appears. If your TV only offers **Wireless debugging** with pairing, choose the pairing-code option in ReSeq and follow its instructions for the two ports and pairing code.
-3. Open Accessibility and turn on **ReSeq TV navigation**. You can turn debugging off afterwards.
+2. In **Developer options**, enable **Network debugging** or **ADB debugging**. Return to ReSeq, choose **Enable ReSeq navigation**, and approve Android’s debugging prompt if it appears. If your TV only offers **Wireless debugging** with pairing, choose the pairing-code option in ReSeq and follow its instructions for the two ports and pairing code.
+3. ReSeq confirms when navigation connects. If Android asks you to finish in Accessibility, use the shortcut to turn on **ReSeq TV navigation**. You can turn debugging off afterwards.
 
 ## Set up from a computer
 

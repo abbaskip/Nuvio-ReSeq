@@ -258,11 +258,17 @@ jobs:
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]]
           api="repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN"
           run=$(gh api "$api")
-          jq -e --arg sha "$RELEASE_SHA" '.head_sha == $sha and .status == "completed" and .conclusion == "failure" and .event == "push" and .path == ".github/workflows/mobile-alpha.yml" and (.head_branch | startswith("release/mobile-v"))' <<< "$run"
+          jq -e --arg sha "$RELEASE_SHA" '.head_sha == $sha and .status == "completed" and .conclusion == "failure" and (.event == "push" or .event == "workflow_dispatch") and .path == ".github/workflows/mobile-alpha.yml" and (.head_branch | startswith("release/mobile-v"))' <<< "$run"
           branch=$(jq -r .head_branch <<< "$run")
           test "$(git rev-parse "origin/$branch")" = "$RELEASE_SHA"
           jobs=$(gh api "$api/jobs?per_page=100")
-          jq -e '[.jobs[] | select(.conclusion != "success") | [.name,.conclusion]] == [["touch-test","failure"]] and ([.jobs[].name] | index("build") != null and index("signed-inputs / handoff") != null and (index("Mobile release checks") != null or index("Mobile regression results") != null))' <<< "$jobs"
+          jq -e --arg event "$(jq -r .event <<< "$run")" '
+            [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | [.name,.conclusion]] == [["touch-test","failure"]]
+            and ([.jobs[] | select(.conclusion == "success") | .name] as $passed |
+              ($passed | index("build") != null and
+                (index("Mobile release checks") != null or index("Mobile regression results") != null) and
+                (if $event == "push" then index("signed-inputs / handoff") != null
+                 else index("Prepare mobile acceptance fixtures") != null end)))' <<< "$jobs"
           previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and (.tag_name | startswith("mobile-v"))) | .tag_name' | sed -n '1p')
           test -n "$previous"
           git merge-base --is-ancestor "$previous" "$RELEASE_SHA"

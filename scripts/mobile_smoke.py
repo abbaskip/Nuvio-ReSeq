@@ -502,14 +502,15 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
             raise AssertionError(f"{name} rendered at unexpected dimensions: {width}x{height}")
         (output / (name + ".png")).write_bytes(png)
 
-    def rotate(quarter_turns):
+    def rotate(quarter_turns, expected_size=None):
         # Use WindowManager's per-display rotation lock. A settings write can be overwritten
         # by a delayed display reconfiguration after changing the emulator size or density.
         for _ in range(16):
             shell("wm", "user-rotation", "lock", str(quarter_turns))
             png = command("exec-out", "screencap", "-p")
             width, height = struct.unpack(">II", png[16:24])
-            if (width > height) == bool(quarter_turns % 2):
+            if ((width > height) == bool(quarter_turns % 2) and
+                    (expected_size is None or (width, height) == expected_size)):
                 return
             time.sleep(.5)
         raise AssertionError(f"Display rotation did not settle: {width}x{height}")
@@ -786,9 +787,10 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
                 locate("Month")
                 screenshot("tablet-calendar", landscape=True)
                 choose("Leave Live TV")
-                shell("wm", "size", "1080x2160")
+                # Keep the phone-width catalog sheet tall enough for its source rows and installer.
+                shell("wm", "size", "1080x2640")
                 shell("wm", "density", "420")
-                rotate(0)
+                rotate(0, expected_size=(1080, 2640))
                 # Start the catalogue journey on Home after the separate tablet navigation journey.
                 # A fresh Activity reads the final display configuration on the hosted emulator.
                 shell("am", "force-stop", MOBILE_ID)
@@ -819,6 +821,8 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
                     scroll_to("Manifest URL")
                     enter_first_field(address + "/archive/manifest.json")
                     tap(scroll_to("Install source"))
+                shell("wm", "size", "1080x2160")
+                rotate(0, expected_size=(1080, 2160))
                 choose("Reorder")
                 locate("Reorder Home rows")
                 choose_after_sheet_opens("Custom order")

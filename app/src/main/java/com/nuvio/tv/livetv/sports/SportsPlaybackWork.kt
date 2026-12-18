@@ -3,12 +3,17 @@ package com.nuvio.tv.livetv.sports
 import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.livetv.player.LivePlaybackState
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -49,7 +54,7 @@ internal class SportsMatchPacing(
     private var sliceStart = nanoTime()
 
     fun checkpoint(throttled: Boolean) {
-        // Aim for 4 ms of work followed by a 16 ms break while a background scan shares a trailer.
+        // Leave a frame's worth of time between short batches while the UI needs it.
         if (throttled && nanoTime() - sliceStart >= 4_000_000L) {
             sleep(16L)
             sliceStart = nanoTime()
@@ -88,6 +93,34 @@ internal fun sportsBackgroundAllowed(
 ): Flow<Boolean> = combine(foreground, playback, fullscreen, nuvioPlaying) { front, live, full, vod ->
     front && !vod && !full && live.channelKey == null && !live.isBuffering
 }.distinctUntilChanged()
+
+/** Keep the hold across a trailer-to-player handoff. Only offscreen work waits out preview gaps. */
+@OptIn(FlowPreview::class)
+internal fun sportsBulkMatchingAllowed(
+    viewers: Flow<Int>,
+    playbackActive: Flow<Boolean> = PlayerSessionTracker.playbackActive
+): Flow<Boolean> = combine(viewers, playbackActive) { count, playing -> playing to (count > 0) }
+    .distinctUntilChanged()
+    .debounce { (playing, visible) -> if (playing || visible) 0L else 5_000L }
+    .map { (playing, _) -> !playing }
+    .distinctUntilChanged()
+
+/** Retry an interrupted matching pass once playback lets it run again. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal suspend fun Flow<Boolean>.matchWhenAllowed(match: suspend () -> Unit) {
+    mapLatest { allowed ->
+        if (allowed) {
+            try {
+                match()
+            } catch (cancelled: CancellationException) {
+                // A guide revision can invalidate just this pass. Let the next trigger through.
+                // If playback or the parent cancelled this coroutine, discard this attempt.
+                currentCoroutineContext().ensureActive()
+            }
+        }
+        allowed
+    }.first { it }
+}
 
 /** Parallel catch-up is for an idle Sports screen. A trailer also keeps the slower playback cadence. */
 internal fun sportsScoreCatchUpAllowed(idle: Flow<Boolean>, browsing: Flow<Boolean>,

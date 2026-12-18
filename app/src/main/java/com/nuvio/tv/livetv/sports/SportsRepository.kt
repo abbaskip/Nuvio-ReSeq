@@ -1480,6 +1480,7 @@ class SportsRepository @Inject constructor(
     @OptIn(FlowPreview::class)
     private suspend fun matchLoop() = coroutineScope {
         val trace = SportsMatchTrace()
+        val matchingAllowed = sportsBulkMatchingAllowed(viewers).stateIn(this, SharingStarted.Eagerly, false)
         val fixtures = combine(events, mappedChannels.map { it.keys }.distinctUntilChanged()) { list, resolved ->
             list.filter { it.source != EventSource.GUIDE && it.id !in resolved }.map { "${it.id}@${it.startMs}:${it.broadcasts.hashCode()}:${it.broadcastCoverage.hashCode()}" }
         }.distinctUntilChanged().onEach(trace::fixtures)
@@ -1514,24 +1515,27 @@ class SportsRepository @Inject constructor(
             // A busy scoreboard must not repeatedly cancel the guide discovery at the end of a pass.
             combine(fixtures, matchKick.onEach { trace.observe("matchKick", it) }) { f, k -> f to k }
                 .debounce { if (_matches.value.isEmpty()) 0L else 1_500L }.conflate().collect {
-                if (!foreground.value && viewers.value == 0) return@collect
-                if (viewers.value == 0 && playback.state.value.channelKey == null && followedLeagueIds().isEmpty() && follows.value.reminders.isEmpty()) return@collect
-                if (!settings.value.showInSidebar && viewers.value == 0) return@collect
-                val status = liveRepo.status.value
-                if (!status.loadedOnce && channelStore.displayChannels.value.isEmpty()) return@collect
-                pickPending = false
-                lastRun = System.currentTimeMillis()
-                val t0 = System.currentTimeMillis()
-                trace.begin()
-                var completed = false
-                try {
-                    completed = sportsCatching { com.nuvio.tv.livetv.data.BackgroundWork.heavy { runMatch() } }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it else Log.w(TAG, "Sports matching failed", it) }.isSuccess
-                } finally { trace.end(completed) }
-                lastMatchAt = System.currentTimeMillis()
-                val took = lastMatchAt - t0
-                if (took > 2_000) LiveTvLoadReport.add("Sports matching took ${took / 1000.0} s (page open: ${viewers.value > 0})")
-                sportsCatching { saveMatches() }
-            }
+                    matchingAllowed.matchWhenAllowed {
+                        val offscreen = viewers.value == 0
+                        if (offscreen && (!foreground.value || !settings.value.showInSidebar)) return@matchWhenAllowed
+                        if (offscreen && playback.state.value.channelKey == null &&
+                            followedLeagueIds().isEmpty() && follows.value.reminders.isEmpty()) return@matchWhenAllowed
+                        if (!liveRepo.status.value.loadedOnce && channelStore.displayChannels.value.isEmpty()) return@matchWhenAllowed
+                        pickPending = false
+                        val started = System.currentTimeMillis()
+                        lastRun = started
+                        trace.begin()
+                        var completed = false
+                        try {
+                            completed = sportsCatching { com.nuvio.tv.livetv.data.BackgroundWork.heavy { runMatch() } }
+                                .onFailure { Log.w(TAG, "Sports matching failed", it) }.isSuccess
+                        } finally { trace.end(completed) }
+                        lastMatchAt = System.currentTimeMillis()
+                        val took = lastMatchAt - started
+                        if (took > 2_000) LiveTvLoadReport.add("Sports matching took ${took / 1000.0} s (page open: ${viewers.value > 0})")
+                        sportsCatching { saveMatches() }
+                    }
+                }
         }
     }
 
@@ -1863,8 +1867,7 @@ class SportsRepository @Inject constructor(
             if (PlayerSessionTracker.hasBulkPlayback) {
                 throw kotlinx.coroutines.CancellationException("Player session opened")
             }
-            pacing.checkpoint(PlayerSessionTracker.hasOpenTrailer && viewers.value == 0)
-            com.nuvio.tv.livetv.data.BackgroundWork.yieldToNavigation()
+            pacing.checkpoint(com.nuvio.tv.livetv.data.BackgroundWork.navigating)
         }
         val live = prefs.settings.first()
         val user = prefs.userState.first()

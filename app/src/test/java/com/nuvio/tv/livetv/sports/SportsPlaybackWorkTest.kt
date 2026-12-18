@@ -1,7 +1,9 @@
 package com.nuvio.tv.livetv.sports
 
 import com.nuvio.tv.core.player.PlayerSessionTracker
+import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.player.LivePlaybackState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
@@ -10,6 +12,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
@@ -64,7 +67,7 @@ class SportsPlaybackWorkTest {
         job.cancelAndJoin()
     }
 
-    @Test fun `a trailer allows scores lookups and bulk work while full playback still holds them`() = runTest {
+    @Test fun `a trailer allows scores lookups and catalogue updates while full playback still holds them`() = runTest {
         val foreground = MutableStateFlow(true)
         val viewers = MutableStateFlow(1)
         val playback = MutableStateFlow(LivePlaybackState())
@@ -107,6 +110,116 @@ class SportsPlaybackWorkTest {
         now += 20_000_000L
         pacing.checkpoint(false)
         assertEquals(3, rests.size)
+    }
+
+    @Test fun `whole-guide matching cancels for trailers and waits through short gaps`() = runTest {
+        val viewers = MutableStateFlow(0)
+        val trailer = MutableStateFlow(false)
+        var scans = 0
+        var cancelled = 0
+        val job = launch {
+            sportsBulkMatchingAllowed(viewers, trailer).matchWhenAllowed {
+                scans++
+                if (scans == 1) {
+                    try { awaitCancellation() } finally { cancelled++ }
+                }
+            }
+        }
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertEquals(1, scans)
+
+        trailer.value = true
+        runCurrent()
+        assertEquals(1, cancelled)
+        trailer.value = false
+        advanceTimeBy(4_000)
+        trailer.value = true
+        runCurrent()
+        advanceTimeBy(5_000)
+        assertEquals(1, scans)
+
+        trailer.value = false
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertEquals(2, scans)
+        assertTrue(job.isCompleted)
+    }
+
+    @Test fun `opening Sports skips the delay once all overlapping previews have closed`() = runTest {
+        val viewers = MutableStateFlow(0)
+        val trailer = PlayerSessionTracker.openTrailer()
+        val next = PlayerSessionTracker.openTrailer()
+        try {
+            var scans = 0
+            val job = launch {
+                sportsBulkMatchingAllowed(viewers).matchWhenAllowed { scans++ }
+            }
+            runCurrent()
+            trailer.close()
+            advanceTimeBy(6_000)
+            assertEquals(0, scans)
+            next.close()
+            advanceTimeBy(500)
+            assertEquals(0, scans)
+            viewers.value = 1
+            runCurrent()
+            assertEquals(1, scans)
+            assertTrue(job.isCompleted)
+        } finally {
+            trailer.close()
+            next.close()
+        }
+    }
+
+    @Test fun `a trailer handoff to full playback keeps the pass pending until the player closes`() = runTest {
+        val trailer = PlayerSessionTracker.openTrailer()
+        val player = PlayerSessionTracker.open()
+        try {
+            var scans = 0
+            val job = launch { sportsBulkMatchingAllowed(MutableStateFlow(1)).matchWhenAllowed { scans++ } }
+            runCurrent()
+            trailer.close()
+            advanceTimeBy(6_000)
+            assertEquals(0, scans)
+            player.close()
+            runCurrent()
+            assertEquals(1, scans)
+            assertTrue(job.isCompleted)
+        } finally {
+            player.close()
+            trailer.close()
+        }
+    }
+
+    @Test fun `a guide revision ends the stale pass without waiting for another playback change`() = runTest {
+        val allowed = MutableStateFlow(true)
+        val job = launch {
+            allowed.matchWhenAllowed { throw CancellationException("Guide changed during Sports discovery") }
+        }
+        runCurrent()
+        assertTrue(job.isCompleted)
+        assertFalse(job.isCancelled)
+        assertEquals(0, allowed.subscriptionCount.value)
+    }
+
+    @Test fun `a trailer frees the heavy job slot and leaving the app drops the pending retry`() = runTest {
+        val playing = MutableStateFlow(false)
+        val job = launch {
+            sportsBulkMatchingAllowed(MutableStateFlow(1), playing).matchWhenAllowed {
+                BackgroundWork.heavy { awaitCancellation() }
+            }
+        }
+        runCurrent()
+        assertEquals(1, BackgroundWork.heavyJobs.value)
+        playing.value = true
+        runCurrent()
+        assertEquals(0, BackgroundWork.heavyJobs.value)
+        job.cancelAndJoin()
+        assertEquals(0, playing.subscriptionCount.value)
+        playing.value = false
+        runCurrent()
+        assertEquals(0, BackgroundWork.heavyJobs.value)
     }
 
     @Test fun `opening Sports unlocks the catalogue while bulk work is suspended`() = runTest {

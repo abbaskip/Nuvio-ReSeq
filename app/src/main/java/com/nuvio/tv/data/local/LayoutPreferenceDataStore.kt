@@ -37,6 +37,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -460,6 +461,24 @@ class LayoutPreferenceDataStore @Inject constructor(
     val followAddonsOrder: Flow<Boolean> = profileFlow { prefs ->
         prefs[followAddonsOrderKey] ?: false
     }
+
+    internal fun homeRowPlacement(profileId: Int): Flow<HomeRowPlacement> =
+        store(profileId).data.map(::readHomeRowPlacement).distinctUntilChanged()
+
+    internal suspend fun restoreHomeRowPlacement(profileId: Int, expected: HomeRowPlacement, saved: HomeRowPlacement) {
+        store(profileId).edit { prefs ->
+            check(readHomeRowPlacement(prefs) == expected)
+            if (saved.order.isEmpty()) prefs.remove(homeCatalogOrderKeysKey)
+            else prefs[homeCatalogOrderKeysKey] = gson.toJson(saved.order)
+            if (saved.followAddonsOrder) prefs[followAddonsOrderKey] = true
+            else prefs.remove(followAddonsOrderKey)
+        }
+    }
+
+    private fun readHomeRowPlacement(prefs: Preferences) = HomeRowPlacement(
+        parseCatalogKeys(prefs.getStringOrMigrateSet(homeCatalogOrderKeysKey)),
+        prefs[followAddonsOrderKey] ?: false
+    )
 
     val composeHighlighterEnabled: Flow<Boolean> = profileFlow { prefs ->
         prefs[composeHighlighterEnabledKey] ?: false
@@ -1019,6 +1038,12 @@ class LayoutPreferenceDataStore @Inject constructor(
         )
     }
 }
+
+@kotlinx.serialization.Serializable
+internal data class HomeRowPlacement(
+    val order: List<String> = emptyList(),
+    val followAddonsOrder: Boolean = false
+)
 
 internal val legacySearchDiscoverEnabledKey = booleanPreferencesKey("search_discover_enabled")
 internal val discoverLocationKey = stringPreferencesKey("discover_location")

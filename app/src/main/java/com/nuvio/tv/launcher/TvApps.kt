@@ -68,7 +68,13 @@ internal fun mergeLaunchTargets(tv: List<TvTile>, standard: List<TvTile>): List<
     val consumed = preferred.flatMapTo(mutableSetOf()) { it.aliases }
     return (preferred + extra.filterNot { it.id in consumed }).sortedBy { it.label.lowercase() }
 }
-internal data class TvFeed(val key: String, val title: String, val tiles: List<TvTile>, val preferNuvio: Boolean = false)
+internal data class TvFeed(
+    val key: String,
+    val title: String,
+    val tiles: List<TvTile>,
+    val preferNuvio: Boolean = false,
+    val placementKey: String = key
+)
 internal data class Apps(val apps: List<TvTile> = emptyList(), val feeds: List<TvFeed> = emptyList(),
     val listings: String = "No channels available")
 internal fun Context.favourites(profile: Int, targets: List<TvTile> = emptyList()) =
@@ -138,12 +144,17 @@ private fun Context.readRecommendations(apps: List<TvTile>): Apps {
                             programs.getString(3)?.takeIf { it.startsWith("https://") || it.startsWith("content://") }, imdb, kind)
                     }
                 }
-                if (tiles.isNotEmpty()) feeds += TvFeed("feed.$pkg.$id", listOfNotNull(name, rows.getString(2)).distinct().joinToString(" · "), tiles)
+                val channelName = rows.getString(2)?.trim()?.takeIf { it.isNotEmpty() }
+                val key = "feed.$pkg.$id"
+                if (tiles.isNotEmpty()) feeds += TvFeed(key, listOfNotNull(name, channelName).distinct().joinToString(" · "), tiles,
+                    placementKey = channelName?.let { recommendationPlacementKey(pkg, it) } ?: key)
             }
         }
     } catch (_: SecurityException) { return Apps(apps, feeds, listings = "TV listings access needed or restricted by Android") }
     catch (_: Exception) { return Apps(apps, feeds, "This TV limits channel access") }
-    return Apps(apps, feeds, if (feeds.isEmpty()) "No visible recommendations" else "${feeds.size} channels")
+    val uniquePlacements = feeds.groupingBy { it.placementKey }.eachCount()
+    val distinctFeeds = feeds.map { if (uniquePlacements[it.placementKey] == 1) it else it.copy(placementKey = it.key) }
+    return Apps(apps, distinctFeeds, if (feeds.isEmpty()) "No visible recommendations" else "${feeds.size} channels")
 }
 
 @Composable internal fun rememberApps(enabled: Boolean, channels: Boolean): Apps {
@@ -216,6 +227,12 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     val enabled = c.flag("apps.$profile", c.flag("home"))
     val feeds = c.flag("channels.$profile")
     val data = rememberApps(enabled || feeds, feeds)
+    val aliases = remember(data.feeds) {
+        data.feeds.filter { it.placementKey != it.key }.associate { it.key to it.placementKey }
+    }
+    LaunchedEffect(c, profile, aliases) {
+        c.tvPrefs.migrateLauncherRows(profile, aliases)
+    }
     val packId = c.tvPrefs.getString("iconPack.$profile", null)
     val pack by produceState<PackIndex?>(null, profile, packId, data.apps, enabled) {
         value = null
@@ -241,9 +258,13 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
             rows += feed.forHome(c.tvPrefs.getInt("limit.$profile.${feed.key}", 0))
                 .copy(preferNuvio = c.flag("playInNuvio.$profile.${feed.key}"))
         }
-        val order = c.tvPrefs.getString("rowOrder.$profile",null)?.split('|').orEmpty()
-        val placed = rows.sortedBy { order.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
-            .map { c.tvPrefs.getInt("slot.$profile.${it.key}", 0) to it }.sortedBy { it.first }
+        val placements = c.tvPrefs.launcherRowPlacements(profile)
+        val slots = placements.associate { it.key to it.slot }
+        val order = placements.map { it.key }
+        val placed = rows.sortedBy { feed ->
+            order.indexOf(if (feed.placementKey in slots) feed.placementKey else feed.key)
+                .takeIf { it >= 0 } ?: Int.MAX_VALUE
+        }.map { (slots[it.placementKey] ?: slots[it.key] ?: 0) to it }.sortedBy { it.first }
         HomeApps(profile, placed, all, details, c.flag("circles.$profile"),
             c.tvPrefs.getInt("corners.$profile", 9).coerceIn(0, 32),
             c.tvPrefs.all.mapNotNull { (key, value) ->

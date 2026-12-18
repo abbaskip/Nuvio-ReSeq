@@ -50,7 +50,7 @@ internal fun BackupSyncSettingsContent(
     var dialog by remember { mutableStateOf<BackupDialog?>(null) }
     val close = { dialog = null }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-        SettingsDetailHeader(title = "Backup & Sync", subtitle = "Seek previews, provider keys, source priority, episode orders, Shuffle choices, IPTV and Sports Hub configuration")
+        SettingsDetailHeader(title = "Backup & Sync", subtitle = "Home row positions, Private Home, Stash, playback and Live TV settings")
         LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 DriveSyncCard(
@@ -67,7 +67,7 @@ internal fun BackupSyncSettingsContent(
     }
     when (dialog) {
         BackupDialog.BACK_UP -> ConfirmDeleteDialog(
-            title = "Back up now?", message = "Save this TV's configuration and configured provider keys to your private Google Drive backup. Conflicting changes are refused.",
+            title = "Back up now?", message = "Save this TV's configuration to Google Drive, including Home row positions, Private Home add-on URLs and PINs, Stash logins and configured provider keys. Anyone with access to the backup files can read the saved credentials.",
             onDismiss = close, onConfirm = { drive.backUpNow(); close() }, confirmLabel = "Back Up")
         BackupDialog.DISCONNECT -> ConfirmDeleteDialog(
             title = "Disconnect Google Drive?", message = "This TV stops syncing. Your backup stays in Google Drive and other TVs remain connected.",
@@ -132,7 +132,7 @@ private fun DriveSyncCard(
                 )
                 !state.connected -> {
                     Text(
-                        text = "Your Drive backup includes playlists and logins, guide and Sports Hub settings, source priority, episode orders, Shuffle choices, seek preview settings and your Seekr key. Configured TVDB, TMDB, Gemini, debrid, MDBList and AnimeSkip keys are included for matching profiles. Anyone with access to the backup files can read those keys.",
+                        text = "Drive backs up playlists, playback settings, provider keys and Home row positions. It also includes Private Home add-on URLs and PINs and Stash logins for matching profiles. Anyone with access to the backup files can read the saved credentials.",
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary
                     )
@@ -142,7 +142,7 @@ private fun DriveSyncCard(
                     SettingsActionRow("Account", "The Google account used for your ReSeq backup", state.email ?: "Connected", onClick = {})
                     SettingsToggleRow(
                         "Sync Automatically",
-                        "Sync changes to settings and configured provider keys with your other TVs",
+                        "Sync settings and credentials, including Private Home PINs and Stash logins",
                         state.autoSync,
                         { onAutoSync(!state.autoSync) }
                     )
@@ -247,7 +247,7 @@ private fun DriveSignInDialog(prompt: com.nuvio.tv.livetv.sync.SignInPrompt, onC
 }
 
 private fun restoreMessage(loaded: Boolean, info: com.nuvio.tv.livetv.sync.LiveTvDriveSync.BackupInfo?, localChangedAt: Long): String {
-    val base = "This TV's Live TV setup, Sports Hub preferences and saved TVDB keys, source priority, episode orders and Shuffle choices are replaced with the copy in Google Drive. Seek preview settings and the Seekr key also restore. Saved TMDB, Gemini, debrid, MDBList and AnimeSkip keys also restore to matching profiles."
+    val base = "Apply the saved Live TV, Sports Hub and playback settings. Home row positions, Private Home add-ons and PINs, Stash logins and provider keys restore to matching profiles when present in the backup."
     if (!loaded) return "$base\n\nChecking when it was saved…"
     if (info == null || info.savedAtMs <= 0L) return base
     val now = System.currentTimeMillis()
@@ -262,10 +262,10 @@ private fun restoreMessage(loaded: Boolean, info: com.nuvio.tv.livetv.sync.LiveT
     }
     val stamp = java.text.SimpleDateFormat("EEE d MMM, h:mm a", java.util.Locale.getDefault()).format(java.util.Date(info.savedAtMs))
     val where = if (info.fromThisTv) "this TV" else info.device
-    val saved = "Saved $stamp on $where ($ago)."
+    val saved = "Latest Drive save was $stamp on $where ($ago)."
     val warning = when {
         localChangedAt > info.savedAtMs + 60_000L ->
-            "This TV has changes made after that copy was saved. Restoring puts back the older playlists and logins. If this TV has the latest, press Back Up Now here instead."
+            "This TV has changes made after that save. Restoring can replace them with older settings."
         days >= 7 ->
             "That copy is $ago. If your playlists or logins have changed since (a new server address or password), press Back Up Now on a TV that has the latest first."
         else -> null

@@ -113,6 +113,24 @@ class StreamSourcePreferencesTest {
         assertFalse(backup.contains("https://")); assertFalse(backup.contains("synthetic-private-setting"))
         assertTrue(backup.contains("addon:")); assertTrue(backup.contains("iptv-playlist:p1"))
     }
+    @Test fun `private backup restores the PIN and removes matching public URLs for the destination profile`() = runTest {
+        val prefs = store()
+        val home = PrivateHomeStore(prefs, cipher)
+        val hidden = "https://hidden.example.test/config?key=fixture"
+        val removed = "https://removed.example.test"
+        home.access(1, "1234", true, PrivateChange.ADD, hidden)
+        home.access(1, "1234", change = PrivateChange.ADD, url = removed)
+        home.access(1, "1234", change = PrivateChange.REMOVE, url = removed)
+        val backup = home.exportBackup(1)
+        active.value = 2
+        prefs.setAddonOrder(listOf(hidden, removed))
+        assertEquals(setOf(hidden, removed), home.restoreBackup(2, null, backup).toSet())
+        assertTrue(prefs.installedAddonUrls.first().isEmpty())
+        assertTrue(runCatching { home.access(2, "0000") }.exceptionOrNull() is WrongPrivatePin)
+        assertEquals(listOf(hidden), home.access(2, "1234"))
+        assertFalse(prefs.addAddon(removed))
+        assertFalse(stores.getValue(2 to "addon_preferences").data.value.asMap().values.toString().contains("key=fixture"))
+    }
     @Test fun `mixed order and disabled source survive recreation without changing real addon URLs`() = runTest {
         val preferences = store()
         preferences.setAddonOrder(listOf("https://one.example.test", "https://two.example.test"))

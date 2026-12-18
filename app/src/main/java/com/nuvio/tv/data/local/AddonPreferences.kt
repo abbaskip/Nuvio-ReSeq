@@ -261,6 +261,17 @@ class AddonPreferences @Inject constructor(
         return store(owner)
     }
 
+    internal fun privateBackupStore(owner: Int) = store(owner)
+
+    internal fun hidePrivateBackupSources(prefs: MutablePreferences, hashes: Set<String>): List<String> {
+        val removed = getCurrentList(prefs).filter {
+            streamSourceKey(canonicalizeUrl(it).lowercase()) in hashes
+        }
+        removed.forEach { updateVisibility(prefs, it, makePrivate = true) }
+        prefs[privateSourceKeys] = hashes
+        return removed
+    }
+
     internal fun updateVisibility(prefs: MutablePreferences, url: String, makePrivate: Boolean): Boolean {
         val base = canonicalizeUrl(url)
         fun matches(value: String) = canonicalizeUrl(value).equals(base, ignoreCase = true)

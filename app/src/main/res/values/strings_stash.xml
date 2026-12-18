@@ -2,7 +2,7 @@
     <string name="stash_name">Stash (LAN)</string>
     <string name="stash_open">Open Stash library</string>
     <string name="stash_description">Browse a Stash server on your local network separately from Nuvio.</string>
-    <string name="stash_setup">Saved on this device for this profile. Use HTTPS to encrypt sign-in over your LAN.</string>
+    <string name="stash_setup">Saved for this profile and included in Google Drive Backup &amp; Sync. Use HTTPS to encrypt sign-in over your LAN.</string>
     <string name="stash_address_hint">http://192.168.1.10:9999</string>
     <string name="stash_password_sign_in">Username and password</string>
     <string name="stash_key">API key</string>

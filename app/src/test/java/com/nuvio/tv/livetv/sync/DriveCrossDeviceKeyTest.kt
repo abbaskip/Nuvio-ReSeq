@@ -4,13 +4,23 @@ import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
 import com.nuvio.tv.core.profile.ProtectedProfilePreferences
+import com.nuvio.tv.data.local.HomeRowPlacement
+import com.nuvio.tv.data.local.PrivateHomeBackup
 import com.nuvio.tv.data.local.ProfileDataStore
+import com.nuvio.tv.data.local.privateHashes
 import com.nuvio.tv.data.tvdb.TvdbCredentialStore
 import com.nuvio.tv.domain.model.UserProfile
+import com.nuvio.tv.launcher.LauncherRowPlacement
+import com.nuvio.tv.launcher.migrateLauncherRows
+import com.nuvio.tv.launcher.portableLauncherRows
+import com.nuvio.tv.launcher.recommendationPlacementKey
+import com.nuvio.tv.launcher.restoreLauncherRows
 import io.mockk.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -71,6 +81,8 @@ class DriveCrossDeviceKeyTest {
 
     private class Device(namespace: String, server: Drive, profileName: String = "Primary") {
         var key: String? = null
+        var home = DriveHomeProfile(profileName)
+        private var homeBase: String? = null
         private val revision = MutableStateFlow(0L)
         private val ctx = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
             override fun getApplicationContext(): Context = this
@@ -87,13 +99,22 @@ class DriveCrossDeviceKeyTest {
         private val profiles = mockk<ProfileDataStore> {
             every { profilesList } returns flowOf(listOf(UserProfile(1, profileName, "#ffffff")))
         }
+        private val homeSettings = mockk<DriveHomeSettings>().also { settings ->
+            coEvery { settings.capture(any()) } coAnswers { home }
+            coEvery { settings.restore(any(), any(), any()) } coAnswers {
+                check(home == secondArg<DriveHomeProfile>())
+                home = thirdArg()
+            }
+        }
         val sync: LiveTvDriveSync
         init {
             ctx.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE).edit().putString("mode", "file").commit()
             sync = LiveTvDriveSync(ctx, mockk(), mockk(), keys, mockk(), profiles, mockk(), mockk(), mockk(),
-                mockk { every { observe(1) } returns flowOf(emptyMap()) }, mockk(), mockk(), mockk())
+                mockk { every { observe(1) } returns flowOf(emptyMap()) }, mockk(), mockk(), mockk(), homeSettings)
             val grantStore = mockk<ProtectedProfilePreferences>(relaxUnitFun = true) {
                 every { read(1) } returns "fixture-grant"
+                every { read(2) } answers { homeBase }
+                every { write(2, any()) } answers { homeBase = secondArg() }
             }
             LiveTvDriveSync::class.java.getDeclaredField("protected").apply { isAccessible = true }.set(sync, grantStore)
             // Keep the release URL and request builder intact while replacing transport in this test instance.
@@ -102,11 +123,62 @@ class DriveCrossDeviceKeyTest {
         }
         suspend fun backup() = sync.syncTvdbKeys("fixture", upload = true, restore = false, force = true)
         suspend fun restore() = sync.syncTvdbKeys("fixture", upload = false, restore = true, force = true)
+        suspend fun syncHome(upload: Boolean, force: Boolean = false) = sync.syncHomeSettings("fixture", upload, force)
         suspend fun connect() {
             sync.finishSignIn(JSONObject().put("scope", "https://www.googleapis.com/auth/drive.file")
                 .put("refresh_token", "fixture-grant").put("access_token", "fixture"), "file")
         }
         fun autoSyncOnDisk() = ctx.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE).getBoolean("auto_sync", true)
+    }
+
+    @Test fun homeAndStashRestoreAndSyncBetweenInstancesWithoutAStandardBackup() = runBlocking {
+        val server = Drive("Nuvio ReSeq Home and Stash.json")
+        val tv = Device("home-tv", server)
+        val phone = Device("home-phone", server)
+        val url = "https://private.example.test/config?key=fixture"
+        tv.home = DriveHomeProfile(
+            name = "Primary",
+            rows = HomeRowPlacement(listOf("collection_one", "server_fixture_movie_films", "reseq.tv.mix_movie_mix")),
+            launcherRows = listOf(LauncherRowPlacement("apps", -2), LauncherRowPlacement("next.example.test", 3)),
+            privateHome = PrivateHomeBackup("4321", listOf(url), privateHashes(url).sorted()),
+            stash = Json.decodeFromString<JsonObject>(
+                """{"address":"http://stash.local:9999/","username":"fixture","password":"fixture-password"}"""
+            )
+        )
+        assertTrue(tv.syncHome(upload = true, force = true))
+        assertTrue(phone.syncHome(upload = false, force = true))
+        assertEquals(tv.home, phone.home)
+
+        tv.home = tv.home.copy(stash = null)
+        phone.home = phone.home.copy(rows = phone.home.rows!!.copy(order = phone.home.rows!!.order.reversed()))
+        assertTrue(tv.syncHome(upload = true))
+        assertTrue(phone.syncHome(upload = true))
+        assertTrue(tv.syncHome(upload = false))
+        assertEquals(phone.home, tv.home)
+        assertNull(phone.home.stash)
+
+        val different = Device("home-other", server, "Different profile")
+        assertTrue(runCatching { different.syncHome(upload = false, force = true) }.exceptionOrNull() is DriveHomeProfileMismatch)
+        assertFalse(different.home.hasSettings())
+    }
+
+    @Test fun recommendationSlotsRestoreAcrossDifferentAndroidChannelIds() {
+        val app = RuntimeEnvironment.getApplication()
+        val source = app.getSharedPreferences("launcher-source", Context.MODE_PRIVATE)
+        val target = app.getSharedPreferences("launcher-target", Context.MODE_PRIVATE)
+        val channel = recommendationPlacementKey("example.tv", "Popular")
+        source.edit().putInt("slot.1.feed.example.tv.17", -1).putInt("slot.1.apps", 2)
+            .putString("rowOrder.1", "feed.example.tv.17|apps").apply()
+        target.edit().putInt("slot.1.feed.example.tv.48", 5).putInt("slot.2.apps", -2).apply()
+        target.migrateLauncherRows(1, mapOf("feed.example.tv.48" to channel))
+        source.migrateLauncherRows(1, mapOf("feed.example.tv.17" to channel))
+
+        val saved = source.portableLauncherRows(1)
+        assertEquals(listOf(LauncherRowPlacement(channel, -1), LauncherRowPlacement("apps", 2)), saved)
+        target.restoreLauncherRows(1, target.portableLauncherRows(1), saved)
+        assertEquals(saved, target.portableLauncherRows(1))
+        assertFalse(target.contains("slot.1.feed.example.tv.48"))
+        assertEquals(listOf(LauncherRowPlacement("apps", -2)), target.portableLauncherRows(2))
     }
 
     @Test fun providerKeysTravelOnlyInAnExplicitEncryptedBackup() = runBlocking {

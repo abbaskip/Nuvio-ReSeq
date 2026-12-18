@@ -38,6 +38,9 @@ internal class StashConnection(
         require((username.isEmpty() && password.isEmpty()) || (username.isNotBlank() && password.isNotEmpty()))
         require(username.isEmpty() || apiKey.isEmpty())
     }
+
+    fun hasSameSettings(other: StashConnection?) = other != null &&
+        address == other.address && apiKey == other.apiKey && username == other.username && password == other.password
 }
 
 internal enum class StashSection(val field: String) {

@@ -79,7 +79,7 @@ fun CatalogOrderScreen(
     val profiles = androidx.hilt.navigation.compose.hiltViewModel<com.nuvio.tv.ui.components.ConnectViewModel>().profiles
     val profile by profiles.activeProfileId.collectAsState()
     val apps = com.nuvio.tv.launcher.rememberHomeApps(profile)
-    val localRows = apps.rows.map { (slot, feed) -> DeviceRow(feed.key, feed.title, slot) }
+    val localRows = apps.rows.map { (slot, feed) -> DeviceRow(feed.placementKey, feed.title, slot) }
     val editor = remember(viewModel, profile) { DeviceOrderEditor(viewModel, profile) }
     androidx.compose.runtime.DisposableEffect(editor) { onDispose { editor.cancel() } }
     val uiState = editor.display(base, localRows)
@@ -373,27 +373,29 @@ private fun CatalogOrderCard(
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = if (item.isDisabled) NuvioTheme.colors.TextSecondary else NuvioTheme.colors.TextPrimary
                     )
-                    Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
                     val subtitle = if (item.isPinnedToTop) {
                         "${item.addonName} • ${stringResource(R.string.catalog_order_pinned_to_top)}"
                     } else {
                         item.addonName
                     }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = NuvioTheme.colors.TextSecondary
-                        )
-                        if (item.isDisabled) {
-                            Text(
-                                text = stringResource(R.string.catalog_order_disabled_on_home),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = NuvioTheme.colors.Error
+                    if (subtitle.isNotBlank() || item.isDisabled) {
+                        Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (subtitle.isNotBlank()) Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NuvioTheme.colors.TextSecondary
                             )
+                            if (item.isDisabled) {
+                                Text(
+                                    text = stringResource(R.string.catalog_order_disabled_on_home),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = NuvioTheme.colors.Error
+                                )
+                            }
                         }
                     }
                 }

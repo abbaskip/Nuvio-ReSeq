@@ -95,7 +95,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
         item { Action("Guide and recordings") { options = true } }
         (status.error ?: status.message)?.let { item { Label(it) } }
         } else {
-        item { Label("Connect the same Google account as your other device. Choose Restore for a standard backup, including IPTV, TVDB and supported provider keys saved by recent builds. Standard Restore opens without a passphrase.", Modifier.padding(8.dp)) }
+        item { Label("Connect the same Google account as your other device. The backup includes Home row positions, Private Home add-on URLs and PINs, Stash logins and other settings. Anyone with access to the backup files can read the saved credentials.", Modifier.padding(8.dp)) }
         if (!backup.available) item { Label("Google Drive sign-in is unavailable in this build.") }
         else if (!backup.connected) item { Action("Connect Google Drive", onClick = drive::beginSignIn) }
         else {
@@ -266,9 +266,9 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
         AlertDialog(onDismissRequest = { confirmation = null }, shape = RectangleShape,
             title = { Label("$action?", strong = true) }, text = {
                 Label(when (action) {
-                    "Restore" -> listOfNotNull(remote?.let { "Saved by " + it.device + " on " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it.savedAtMs)) },
-                        "Restore IPTV playlists and logins, guides, Sports settings, source priority, TVDB keys and orders, Shuffle choices and mixes for matching profiles.").joinToString("\n\n")
-                    "Back up" -> "Save this device’s ReSeq configuration to Google Drive."
+                    "Restore" -> listOfNotNull(remote?.let { "Latest Drive save by " + it.device + " on " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it.savedAtMs)) },
+                        "Restore saved Home row positions, Private Home add-ons and PINs, Stash logins and other ReSeq settings for matching profiles.").joinToString("\n\n")
+                    "Back up" -> "Save this device’s ReSeq configuration to Google Drive, including Private Home add-on URLs and PINs and Stash logins."
                     else -> "Stop syncing this device with Google Drive."
                 })
             }, confirmButton = { Action(action) {

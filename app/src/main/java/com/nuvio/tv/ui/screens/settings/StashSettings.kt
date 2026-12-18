@@ -51,7 +51,16 @@ internal class StashSettings(private val profileId: Int?, private val store: Sta
     suspend fun load() {
         if (profileId == null) return
         try {
-            connection = store.read(profileId)
+            store.observe(profileId).collect { saved ->
+                if (saved?.hasSameSettings(connection) != true && (saved != null || connection != null)) {
+                    browsing = false
+                    firstPage = null
+                    verifiedClient = null
+                    connection = saved
+                }
+                loaded = true
+                readFailed = false
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.addon
 
 import android.content.Context
 import androidx.compose.runtime.*
+import com.nuvio.tv.launcher.launcherRowPlacements
 import com.nuvio.tv.launcher.tvPrefs
 
 private const val LOCAL = "reseq-device-row:"
@@ -13,7 +14,7 @@ internal val CatalogOrderItem.isAnchor get() = key == LIVE || key == CONTINUE
 internal data class DeviceRow(val key: String, val title: String, val position: Int)
 
 private fun localItem(key: String, title: String, movable: Boolean) = CatalogOrderItem(
-    key, key, title, "This TV only", typeLabel = "", isDisabled = false,
+    key, key, title, "", typeLabel = "", isDisabled = false,
     canMove = movable, canMoveUp = movable, canMoveDown = movable
 )
 
@@ -97,9 +98,13 @@ internal class DeviceOrderEditor(private val viewModel: CatalogOrderViewModel, p
         val items = draft?.items ?: return
         if (initial != items.map { it.key } && items.any { it.isDeviceRow }) {
             val slots = devicePlacements(items)
-            val edit = c.tvPrefs.edit()
-            slots.forEach { (key, slot) -> edit.putInt("slot.$profile.$key", slot) }
-            edit.putString("rowOrder.$profile", slots.keys.joinToString("|")).apply()
+            val prefs = c.tvPrefs
+            synchronized(prefs) {
+                val saved = prefs.launcherRowPlacements(profile).map { it.key }.filterNot { it in slots }
+                val edit = prefs.edit()
+                slots.forEach { (key, slot) -> edit.putInt("slot.$profile.$key", slot) }
+                edit.putString("rowOrder.$profile", (slots.keys + saved).joinToString("|")).apply()
+            }
         }
         if (viewModel.uiState.value.movingKey != null) viewModel.confirmMove()
         draft = null

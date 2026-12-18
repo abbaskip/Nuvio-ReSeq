@@ -5,6 +5,7 @@ import android.os.Build
 import android.util.Base64
 import android.util.Log
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.domain.model.UserProfile
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -40,6 +41,8 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /** What the settings screen shows. */
 data class DriveSyncState(
@@ -80,7 +83,8 @@ class LiveTvDriveSync @Inject constructor(
     private val providerKeys: DriveProviderKeys,
     private val usenetSources: com.nuvio.tv.core.usenet.UsenetSourceSettings,
     private val usenetPlayback: com.nuvio.tv.core.usenet.UsenetSettings,
-    private val playerSettings: com.nuvio.tv.data.local.PlayerSettingsDataStore
+    private val playerSettings: com.nuvio.tv.data.local.PlayerSettingsDataStore,
+    private val homeSettings: DriveHomeSettings
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val store = context.applicationContext.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE)
@@ -89,6 +93,8 @@ class LiveTvDriveSync @Inject constructor(
     private val mutex = Mutex()
     private val mediaPoll = DriveMediaPoll()
     private val tvdbMediaPoll = DriveMediaPoll()
+    private val homeMediaPoll = DriveMediaPoll()
+    private var homePollProfiles: List<UserProfile> = emptyList()
     private var tvdbPollProfiles: List<Pair<Int, String>> = emptyList()
     private var tvdbPollRevision = -1L
     private data class RemoteBackup(val json: JSONObject, val etag: String?)
@@ -163,16 +169,15 @@ class LiveTvDriveSync @Inject constructor(
     suspend fun backupInfo(): BackupInfo? = withContext(Dispatchers.IO) {
         runCatching {
             val token = token() ?: return@runCatching null
-            val fileId = fileId(token) ?: fileId(token, TVDB_FILE_NAME, KEY_TVDB_FILE_ID)
-                ?: fileId(token, SEEK_FILE_NAME, KEY_SEEK_FILE_ID) ?: fileId(token, PROVIDER_FILE_NAME, KEY_PROVIDER_FILE_ID) ?: return@runCatching null
-            val json = JSONObject(execute(
-                Request.Builder()
-                    .url("https://www.googleapis.com/drive/v2/files/$fileId?alt=media")
-                    .header("Authorization", "Bearer $token")
-                    .get()
-                    .build()
-            ))
-            BackupInfo(json.optLong("savedAt"), json.optString("device").ifBlank { "another TV" }, json.optString("deviceId") == deviceId)
+            val standardId = fileId(token) ?: fileId(token, TVDB_FILE_NAME, KEY_TVDB_FILE_ID)
+                ?: fileId(token, SEEK_FILE_NAME, KEY_SEEK_FILE_ID) ?: fileId(token, PROVIDER_FILE_NAME, KEY_PROVIDER_FILE_ID)
+            val homeId = fileId(token, HOME_FILE_NAME, KEY_HOME_FILE_ID)
+            listOfNotNull(standardId, homeId).mapNotNull { id ->
+                runCatching {
+                    val json = JSONObject(execute(driveMediaRequest(token, id)))
+                    BackupInfo(json.optLong("savedAt"), json.optString("device").ifBlank { "another TV" }, json.optString("deviceId") == deviceId)
+                }.getOrNull()
+            }.maxByOrNull { it.savedAtMs }
         }.getOrNull()
     }
 
@@ -237,6 +242,9 @@ class LiveTvDriveSync @Inject constructor(
         },
         profiles.profilesList.flatMapLatest { list ->
             kotlinx.coroutines.flow.merge(*list.map { addonPreferences.streamSourceSelectionChanges(it.id) }.toTypedArray())
+        },
+        profiles.profilesList.distinctUntilChanged().flatMapLatest { list ->
+            kotlinx.coroutines.flow.merge(*list.map(homeSettings::changes).toTypedArray())
         },
         * (1..com.nuvio.tv.core.profile.ProfileManager.MAX_PROFILES).map(orders::selectionChanges).toTypedArray()
     )
@@ -339,8 +347,9 @@ class LiveTvDriveSync @Inject constructor(
         // publishing the token so even a process restart between these writes cannot upload.
         check(store.edit().putBoolean(KEY_AUTO, false).putString(KEY_MODE, mode)
             .remove(KEY_REFRESH).remove(KEY_FILE_ID).remove(KEY_TVDB_FILE_ID).remove(KEY_TVDB_BASE).remove(KEY_PROVIDER_FILE_ID).remove(KEY_PROVIDER_BASE).remove(KEY_SEEK_FILE_ID).remove(KEY_SEEK_BASE)
-            .remove(KEY_LAST_HASH).remove(KEY_APPLIED_AT).remove(KEY_LAST_SYNC).putString(KEY_EMAIL, email).commit())
+            .remove(KEY_LAST_HASH).remove(KEY_APPLIED_AT).remove(KEY_LAST_SYNC).remove(KEY_HOME_FILE_ID).putString(KEY_EMAIL, email).commit())
         clearBase()
+        protected.write(HOME_BASE_SLOT, null)
         protected.write(1, refresh)
         store.edit().remove(KEY_USENET_FILE_ID).apply()
         _state.value = _state.value.copy(connected = true, email = email, autoSync = false, busy = false, lastSyncMs = 0L,
@@ -352,6 +361,7 @@ class LiveTvDriveSync @Inject constructor(
         scope.launch {
             mutex.withLock {
                 store.edit().remove(KEY_REFRESH).remove(KEY_EMAIL).remove(KEY_FILE_ID).remove(KEY_TVDB_FILE_ID).remove(KEY_USENET_FILE_ID).remove(KEY_TVDB_BASE).remove(KEY_PROVIDER_FILE_ID).remove(KEY_PROVIDER_BASE).remove(KEY_SEEK_FILE_ID).remove(KEY_SEEK_BASE).remove(KEY_LAST_HASH)
+                    .remove(KEY_HOME_FILE_ID)
                     .remove(KEY_MODE).remove(KEY_LAST_SYNC).remove(KEY_APPLIED_AT).apply()
                 clearBase()
                 protected.clear()
@@ -463,8 +473,9 @@ class LiveTvDriveSync @Inject constructor(
         val credentials = runCatching { syncTvdbKeys(token, upload = true, restore = false, force = force) }
         val previews = runCatching { syncSeekPreviews(token, upload = true, restore = false) }
         val providers = runCatching { syncProviderKeys(token, upload = true, restore = false, force = force) }
+        val home = runCatching { syncHomeSettings(token, upload = true, force = force) }
         val result = runCatching {
-            val credentialsSynced = credentials.getOrDefault(false) || providers.getOrDefault(false) || previews.getOrDefault(false)
+            val otherSetupSynced = credentials.getOrDefault(false) || providers.getOrDefault(false) || previews.getOrDefault(false) || home.getOrDefault(false)
             var data = exportSetup()
             val removedHere = prefs.removedSourceIds()
             val hash0 = sha(data.toString())
@@ -488,7 +499,7 @@ class LiveTvDriveSync @Inject constructor(
             // No playlists and no guides here (signed out, a fresh install, everything removed):
             // never write that over the backup. Automatic sync just skips it; Back up now says why.
             if (!hasSetup(data)) {
-                if (force && !credentialsSynced) emptyRefused = true
+                if (force && !otherSetupSynced) emptyRefused = true
                 return@runCatching false
             }
             val hash = sha(data.toString())
@@ -516,7 +527,8 @@ class LiveTvDriveSync @Inject constructor(
                 previews.isFailure -> "Seek preview settings or key could not sync. Check the connection. If both TVs edited the same setting, restore the Drive copy."
                 credentials.isFailure -> "TVDB keys could not be backed up. Check the connection and matching profile names, then try again."
                 providers.isFailure -> "Provider keys could not be backed up. Check the connection and matching profiles. If two devices changed the same key, restore the saved copy first."
-                emptyRefused -> "Nothing backed up: add a playlist, guide, seek preview setting, provider key or order preference first. Your saved copy in Google Drive was left as it was."
+                home.isFailure -> homeSyncMessage(home.exceptionOrNull(), "backed up")
+                emptyRefused -> "Nothing backed up. Save a setting first. Your saved copy in Google Drive was left as it was."
                 force -> "Backed up to Google Drive."
                 else -> _state.value.message
             }
@@ -534,9 +546,10 @@ class LiveTvDriveSync @Inject constructor(
         val credentials = runCatching { syncTvdbKeys(token, upload = false, restore = force, force = force) }
         val previews = runCatching { syncSeekPreviews(token, upload = false, restore = force) }
         val providers = runCatching { syncProviderKeys(token, upload = false, restore = force, force = force) }
+        val home = runCatching { syncHomeSettings(token, upload = false, force = force) }
         val result = runCatching {
-            val credentialsSynced = credentials.getOrDefault(false) || providers.getOrDefault(false) || previews.getOrDefault(false)
-            val fileId = fileId(token) ?: return@runCatching true.takeIf { credentialsSynced }
+            val otherSetupSynced = credentials.getOrDefault(false) || providers.getOrDefault(false) || previews.getOrDefault(false) || home.getOrDefault(false)
+            val fileId = fileId(token) ?: return@runCatching true.takeIf { otherSetupSynced }
             val request = Request.Builder()
                 .url("https://www.googleapis.com/drive/v2/files/$fileId?alt=media")
                 .header("Authorization", "Bearer $token")
@@ -544,7 +557,7 @@ class LiveTvDriveSync @Inject constructor(
                 .build()
             val media = withContext(Dispatchers.IO) {
                 mediaPoll.download(http, request, force, ::readBody)
-            } ?: return@runCatching credentialsSynced
+            } ?: return@runCatching otherSetupSynced
             val json = JSONObject(media.text)
             val savedAt = json.optLong("savedAt")
             val fromThisTv = json.optString("deviceId") == deviceId
@@ -554,11 +567,11 @@ class LiveTvDriveSync @Inject constructor(
             val base = readBase()
             if (!force && (fromThisTv || remoteData.toString() == base?.toString())) {
                 media.acknowledgeUnchanged()
-                return@runCatching credentialsSynced
+                return@runCatching otherSetupSynced
             }
             // A saved copy with no playlists or guides (made by an older version after signing
             // out): never let it empty this TV. Treated as no backup at all.
-            if (!hasSetup(remoteData)) return@runCatching true.takeIf { credentialsSynced }
+            if (!hasSetup(remoteData)) return@runCatching true.takeIf { otherSetupSynced }
             // "Restore" replaces this TV's setup; automatic sync keeps changes made on this TV
             // since the last sync and takes everything else from the other TV.
             val data = if (force) remoteData
@@ -586,6 +599,7 @@ class LiveTvDriveSync @Inject constructor(
                 previews.isFailure -> "Seek preview settings or key could not sync. Check the connection. If both TVs edited the same setting, restore the Drive copy."
                 credentials.isFailure -> "TVDB keys could not be restored. Check the connection and matching profile names, then try again."
                 providers.isFailure -> "Provider keys could not be restored. Check the connection and matching profile names, then try again."
+                home.isFailure -> homeSyncMessage(home.exceptionOrNull(), "restored")
                 result.getOrNull() == null && force && !onlyIfExists -> "No backup found in Google Drive yet."
                 applied && force -> "Restored from Google Drive."
                 applied -> "Updated from your other TV."
@@ -939,6 +953,87 @@ class LiveTvDriveSync @Inject constructor(
         return if (upload || restore) hasMatchingKeys else updates.isNotEmpty()
     }
 
+    private fun driveMediaRequest(token: String, fileId: String) = Request.Builder()
+        .url("https://www.googleapis.com/drive/v2/files/$fileId?alt=media")
+        .header("Authorization", "Bearer $token")
+        .build()
+
+    private fun homeSyncMessage(error: Throwable?, operation: String): String = when (error) {
+        is DriveHomeConflict, is DriveHomeProfileMismatch -> requireNotNull(error.message)
+        else -> "Home row positions, Private Home or Stash could not be $operation. Check the connection and try again."
+    }
+
+    internal suspend fun syncHomeSettings(token: String, upload: Boolean, force: Boolean): Boolean {
+        val currentProfiles = profiles.profilesList.first()
+        val sameProfiles = homePollProfiles == currentProfiles
+        if (!sameProfiles) {
+            homeMediaPoll.invalidate()
+            homePollProfiles = currentProfiles
+        }
+        val local = currentProfiles.associate { it.id to homeSettings.capture(it) }
+        val base = protected.read(HOME_BASE_SLOT)?.let(::decodeDriveHomeBackup).orEmpty()
+        if (upload && !force && sameProfiles && currentProfiles.all { profile ->
+                val here = local.getValue(profile.id)
+                val before = base[profile.id]?.takeIf { it.name == here.name }
+                here == before?.forLocalProfile(here) ||
+                    (before == null && !here.hasSettings())
+            }) return false
+
+        val fileId = fileId(token, HOME_FILE_NAME, KEY_HOME_FILE_ID)
+        if (fileId == null && (!upload || local.values.none { it.hasSettings() })) return false
+        val remote = if (upload && fileId != null) remoteCopy(token, fileId) else null
+        val media = if (!upload && fileId != null) withContext(Dispatchers.IO) {
+            homeMediaPoll.download(http, driveMediaRequest(token, fileId), force, ::readBody)
+        } ?: return false else null
+        val saved = (remote?.json?.toString() ?: media?.text)?.let(::decodeDriveHomeBackup).orEmpty()
+        val merged = saved.toMutableMap()
+        val updates = mutableMapOf<Int, DriveHomeProfile>()
+
+        for (profile in currentProfiles) {
+            val here = local.getValue(profile.id)
+            val there = saved[profile.id]
+            if (there == null) {
+                if (upload && here.hasSettings()) merged[profile.id] = here
+                continue
+            }
+            if (there.name != here.name) throw DriveHomeProfileMismatch()
+            val before = base[profile.id]?.takeIf { it.name == here.name }
+            val resolved = if (force && !upload) there
+            else mergeDriveHomeProfile(before, here, there)
+            if (upload) merged[profile.id] = resolved
+            val target = resolved.forLocalProfile(here)
+            if (target != here) updates[profile.id] = target
+        }
+
+        if (profiles.profilesList.first() != currentProfiles) throw DriveHomeProfileMismatch()
+        if (updates.isNotEmpty()) {
+            applying = true
+            try {
+                currentProfiles.forEach { profile ->
+                    updates[profile.id]?.let { homeSettings.restore(profile, local.getValue(profile.id), it) }
+                }
+            } finally {
+                appliedAtMs = System.currentTimeMillis()
+                applying = false
+            }
+        }
+        if (upload && merged != saved) {
+            val document = JSONObject(Json.encodeToString(DriveHomeBackup(1, merged)))
+                .put("savedAt", System.currentTimeMillis()).put("deviceId", deviceId).put("device", Build.MODEL ?: "TV")
+            uploadFile(token, HOME_FILE_NAME, KEY_HOME_FILE_ID, fileId, remote?.etag, document.toString())
+            homeMediaPoll.invalidate()
+        }
+        val nextBase = currentProfiles.mapNotNull { profile ->
+            val entry = merged[profile.id] ?: return@mapNotNull null
+            profile.id to if (profile.ownsPrivateHome) entry else entry.copy(privateHome = null, includesPrivateHome = false)
+        }.toMap()
+        if (nextBase != base) protected.write(HOME_BASE_SLOT, Json.encodeToString(DriveHomeBackup(1, nextBase)))
+        media?.acknowledgeUnchanged?.invoke()
+        val synced = updates.isNotEmpty() || merged != saved || (force && currentProfiles.any { it.id in merged })
+        if (synced) store.edit().putLong(KEY_LAST_SYNC, System.currentTimeMillis()).apply()
+        return synced
+    }
+
     /** Drive uses different ETags for media downloads and file updates. */
     private suspend fun remoteCopy(token: String): RemoteBackup? {
         return fileId(token)?.let { remoteCopy(token, it) }
@@ -1110,6 +1205,8 @@ class LiveTvDriveSync @Inject constructor(
 
     private fun clearBase() {
         tvdbMediaPoll.invalidate()
+        homeMediaPoll.invalidate()
+        homePollProfiles = emptyList()
         mediaPoll.invalidate()
         android.util.AtomicFile(baseFile()).delete()
     }
@@ -1277,6 +1374,9 @@ class LiveTvDriveSync @Inject constructor(
         const val KEY_TVDB_FILE_ID = "tvdb_file_id"
         const val KEY_TVDB_BASE = "tvdb_fingerprints"
         const val FILE_NAME = "Nuvio ReSeq backup.json"
+        const val HOME_FILE_NAME = "Nuvio ReSeq Home and Stash.json"
+        const val KEY_HOME_FILE_ID = "home_file_id"
+        const val HOME_BASE_SLOT = 2
         const val USENET_FILE_NAME = "Nuvio ReSeq encrypted Usenet backup.json"
         const val KEY_USENET_FILE_ID = "usenet_file_id"
         val USENET_BACKUP_MESSAGES = setOf(

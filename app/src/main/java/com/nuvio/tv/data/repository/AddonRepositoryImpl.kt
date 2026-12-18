@@ -333,11 +333,15 @@ class AddonRepositoryImpl(
     }
 
     internal fun onPublicSourcesChanged(cleanUrl: String) {
+        invalidateCachedManifest(cleanUrl)
+        triggerRemoteSync()
+    }
+
+    internal fun invalidateCachedManifest(cleanUrl: String) {
         if (removeCachedManifest(cleanUrl)) {
             persistManifestCacheToDisk()
             bumpManifestCacheRevision()
         }
-        triggerRemoteSync()
     }
 
     override suspend fun setAddonOrder(urls: List<String>) {

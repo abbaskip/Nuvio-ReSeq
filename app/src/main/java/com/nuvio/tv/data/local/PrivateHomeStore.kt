@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.local
 
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -8,8 +9,11 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.profile.ProfileCipher
 import com.nuvio.tv.core.streams.streamSourceKey
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -18,16 +22,35 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 
 internal val privateSourceKeys = stringSetPreferencesKey("private_source_hashes")
 internal fun privateHashes(base: String) = setOf(streamSourceKey(base), streamSourceKey(base.lowercase()))
+private val privateBackupHashFormat = Regex("addon:[a-f0-9]{64}")
 
 @Serializable
 private class PrivateSources(val pin: String, val urls: List<String>)
+
+@Serializable
+internal data class PrivateHomeBackup(
+    val pin: String?,
+    val urls: List<String>,
+    val hiddenHashes: List<String>
+) {
+    init {
+        require(pin == null && urls.isEmpty() || pin != null && pin.length == 4 && pin.all { it in '0'..'9' })
+        require(urls.distinctBy { it.lowercase() }.size == urls.size)
+        require(hiddenHashes.distinct().size == hiddenHashes.size && hiddenHashes.all(privateBackupHashFormat::matches))
+        require(urls.all { url ->
+            (url.startsWith("https://") || url.startsWith("http://")) && url.toHttpUrl().fragment == null &&
+                hiddenHashes.containsAll(privateHashes(url))
+        })
+    }
+}
 
 internal enum class PrivateChange { ADD, RESTORE, REMOVE }
 internal class WrongPrivatePin : Exception()
 internal class PrivatePinLocked : Exception()
 
-/** Device-local only. Never return the decrypted list to a normal add-on observer.
+/** Never return the decrypted list to a normal add-on observer.
  * The protected value and the public list change in one transaction, even on process death. */
+@Singleton
 internal class PrivateHomeStore(
     private val preferences: AddonPreferences,
     private val cipher: ProfileCipher
@@ -40,6 +63,33 @@ internal class PrivateHomeStore(
     private val retryAt = longPreferencesKey("private_retry_at")
 
     suspend fun configured(owner: Int) = preferences.privateStore(owner).data.first()[vault] != null
+
+    fun backupChanges(owner: Int) = preferences.privateBackupStore(owner).data
+        .map { it[vault] to it[privateSourceKeys] }.distinctUntilChanged().map { Unit }
+
+    suspend fun exportBackup(owner: Int): PrivateHomeBackup? =
+        readBackup(owner, preferences.privateBackupStore(owner).data.first())
+
+    suspend fun restoreBackup(owner: Int, expected: PrivateHomeBackup?, saved: PrivateHomeBackup?): List<String> {
+        require(saved?.urls.orEmpty().all { it == preferences.canonicalizeUrl(it) })
+        var removed = emptyList<String>()
+        preferences.privateBackupStore(owner).edit { prefs ->
+            check(readBackup(owner, prefs) == expected)
+            val urls = saved?.urls.orEmpty()
+            val pin = saved?.pin
+            if (pin == null) prefs.remove(vault)
+            else prefs[vault] = cipher.encrypt(owner, Json.encodeToString(PrivateSources(pin, urls)))
+            removed = preferences.hidePrivateBackupSources(prefs, saved?.hiddenHashes.orEmpty().toSet())
+        }
+        return removed
+    }
+
+    private fun readBackup(owner: Int, prefs: Preferences): PrivateHomeBackup? {
+        val source = prefs[vault]?.let { Json.decodeFromString<PrivateSources>(cipher.decrypt(owner, it)) }
+        val hashes = prefs[privateSourceKeys].orEmpty()
+        if (source == null && hashes.isEmpty()) return null
+        return PrivateHomeBackup(source?.pin, source?.urls.orEmpty(), hashes.sorted())
+    }
 
     suspend fun access(
         owner: Int,

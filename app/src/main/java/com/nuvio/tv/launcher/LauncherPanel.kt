@@ -234,7 +234,10 @@ import com.nuvio.tv.ui.screens.settings.*
             item("feed-radius") { CornerPreference("Recommendation corner rounding", "recommendationCorners.$p", apps.recommendationCorners) }
         }
         val ordered = (prefs["rowOrder.$p"] as? String)?.split('|').orEmpty()
-        val sources = data.feeds.sortedBy { ordered.indexOf(it.key).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
+        val sources = data.feeds.sortedBy { feed ->
+            ordered.indexOf(feed.placementKey).takeIf { it >= 0 }
+                ?: ordered.indexOf(feed.key).takeIf { it >= 0 } ?: Int.MAX_VALUE
+        }
         sources.forEach { feed ->
             val key = "${feed.key}.$p"
             val visible = prefs[key] == true

@@ -9,12 +9,12 @@ import com.nuvio.tv.core.player.FilenameEpisodeMatcher
 internal class UsenetCandidate(val name: String, val estimate: Long, val open: () -> UsenetFile)
 
 internal object UsenetSelection {
-    private val videos = setOf("mkv", "mp4", "webm", "avi", "m4v", "mov", "m2ts", "ts", "mpg", "mpeg", "wmv")
+    val videoExtensions = setOf("mkv", "mp4", "webm", "avi", "m4v", "mov", "m2ts", "ts", "mpg", "mpeg", "wmv", "flv")
     private val rar = Regex("""(?i)^(.*?)(?:\.part(\d+)\.rar|\.([r-z])(\d{2,3})|\.rar)$""")
     private val split = Regex("""(?i)^(.+)\.(\d{3,5})$""")
     private val sidecars = setOf("par2", "nfo", "sfv", "srr", "nzb", "srt", "sub", "txt", "jpg", "png")
 
-    private fun videoName(name: String) = name.substringAfterLast('.').lowercase() in videos
+    private fun videoName(name: String) = name.substringAfterLast('.').lowercase() in videoExtensions
 
     private enum class Kind { RAR, SEVEN_ZIP, VIDEO, NUMERIC }
     private data class Volume(val key: String, val number: Int, val first: Int, val kind: Kind)

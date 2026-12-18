@@ -1870,7 +1870,7 @@ class StreamScreenViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             kotlinx.coroutines.flow.combine(_uiState, hostInForeground) { state, visible ->
-                if (visible) state.allStreams.firstOrNull { it.usenet != null } else null
+                if (visible) state.allStreams.firstOrNull { it.usenet != null && !it.isNzbIndex } else null
             }.distinctUntilChanged().collectLatest { first ->
                 if (first == null) UsenetPlayback.cancelPreparation(usenetPrefetchOwner)
                 else if (!usenetSelectionStarted) UsenetPlayback.prepare(usenetPrefetchOwner, first, videoId, season, episode)

@@ -846,7 +846,7 @@ internal fun SettingsToggleRow(
 @Composable
 internal fun SettingsActionRow(
     title: String,
-    subtitle: String?,
+    subtitle: String? = null,
     value: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

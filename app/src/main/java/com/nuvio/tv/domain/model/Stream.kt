@@ -42,6 +42,9 @@ data class Stream(
     val queueProviderId: String? = null,
     val queueReleaseId: String? = null
 ) {
+    /** Raw search hits require a deliberate choice, including when Direct Usenet autoplay is enabled. */
+    val isNzbIndex: Boolean get() = isDirectUsenet && queueProviderId == com.nuvio.tv.core.usenet.NzbIndex.SOURCE_KEY
+
     /**
      * Returns the primary stream source URL
      */

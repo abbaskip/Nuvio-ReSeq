@@ -206,7 +206,9 @@ data class UsenetSourceConfiguration(
     val categoryFilters: Map<UsenetCriterion, UsenetFilterRules> = emptyMap(),
     val sortPriority: List<UsenetCriterion>? = null,
     val smallestFirst: Boolean = false,
-    val oldestFirst: Boolean = false
+    val oldestFirst: Boolean = false,
+    val nzbIndexEnabled: Boolean = false,
+    val nzbIndexShowUnverified: Boolean = false
 ) {
     fun withSourceTemplates(templates: SourceStreamTemplates) = copy(
         streamTemplates = templates,
@@ -244,6 +246,7 @@ data class UsenetSourceConfiguration(
     }
 
     val ready: Boolean get() = enabled && providers.any { it.enabled } && indexers.any { it.enabled }
+    val nzbIndexReady: Boolean get() = nzbIndexEnabled && providers.any { it.enabled }
 
     /** Has a provider and an indexer, so it can be listed among the addons even while switched off. */
     val configured: Boolean get() = providers.isNotEmpty() && indexers.isNotEmpty()

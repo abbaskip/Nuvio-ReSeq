@@ -36,6 +36,8 @@ import com.nuvio.tv.domain.model.StreamBehaviorHints
 import com.nuvio.tv.core.streams.supportsStreamResource
 import com.nuvio.tv.core.usenet.BUILT_IN_USENET_TYPES
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
+import com.nuvio.tv.core.usenet.NzbIndex
+import com.nuvio.tv.livetv.ondemand.IptvStreamSources
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
 import kotlinx.coroutines.Dispatchers
@@ -72,7 +74,7 @@ class StreamRepositoryImpl @Inject constructor(
     private val debridStreamPresentation: DebridStreamPresentation,
     private val localDebridAvailabilityService: LocalDebridAvailabilityService,
     private val serverStreams: ServerStreams,
-    private val iptvSources: com.nuvio.tv.livetv.ondemand.IptvStreamSources? = null,
+    private val iptvSources: IptvStreamSources? = null,
     private val iptvStreams: com.nuvio.tv.livetv.ondemand.IptvVodStreams? = null,
     private val usenetSources: UsenetSourceSettings? = null,
     private val builtInUsenet: BuiltInUsenetService? = null,
@@ -281,14 +283,16 @@ class StreamRepositoryImpl @Inject constructor(
                 emptyList()
             } else {
                 addons.filter { addon ->
-                    addon.baseUrl != BuiltInUsenetService.SOURCE_KEY && addon.supportsStreamResource(type, videoId)
+                    !IptvStreamSources.isUsenet(addon.baseUrl) && addon.supportsStreamResource(type, videoId)
                 }
             }
 
-            val searchUsenet = usenet?.ready == true && builtInUsenet != null && type.lowercase() in BUILT_IN_USENET_TYPES &&
-                addons.any { it.baseUrl == BuiltInUsenetService.SOURCE_KEY }
+            val direct = usenet?.ready == true && addons.any { it.baseUrl == BuiltInUsenetService.SOURCE_KEY }
+            val nzbIndex = usenet?.nzbIndexReady == true && addons.any { it.baseUrl == NzbIndex.SOURCE_KEY }
+            val searchUsenet = (direct || nzbIndex) && builtInUsenet != null && type.lowercase() in BUILT_IN_USENET_TYPES
             val attemptedAddonNames = streamAddons.map { it.displayName } + serverSources.map { it.name } +
-                listOfNotNull(BuiltInUsenetService.GROUP_NAME.takeIf { searchUsenet }, WatchHub.GROUP.takeIf { appTarget != null })
+                listOfNotNull(BuiltInUsenetService.GROUP_NAME.takeIf { searchUsenet && direct },
+                    NzbIndex.NAME.takeIf { searchUsenet && nzbIndex }, WatchHub.GROUP.takeIf { appTarget != null })
             val attemptedFailures = java.util.Collections.synchronizedList(
                 mutableListOf<StreamAttemptFailure>()
             )
@@ -298,7 +302,7 @@ class StreamRepositoryImpl @Inject constructor(
 
             coroutineScope {
                 val iptvTarget = if (iptvStreams != null && streamAddons.any {
-                    com.nuvio.tv.livetv.ondemand.IptvStreamSources.isPlaylist(it.baseUrl)
+                    IptvStreamSources.isPlaylist(it.baseUrl)
                 }) async {
                     try { iptvStreams.prepare(type, videoId, season, episode, contentContext) }
                     catch (cancelled: CancellationException) { throw cancelled }
@@ -334,18 +338,19 @@ class StreamRepositoryImpl @Inject constructor(
 
                 if (searchUsenet && builtInUsenet != null && usenet != null) launch {
                     try {
-                        builtInUsenet.search(usenet, type, videoId, season, episode, contentContext?.contentId, debridSettings)
+                        val active = usenet.copy(enabled = direct, nzbIndexEnabled = nzbIndex)
+                        builtInUsenet.search(active, type, videoId, season, episode, contentContext?.contentId, debridSettings)
                             .flowOn(Dispatchers.IO).collect { result ->
                                 result.group?.let { resultChannel.send(it) }
                                 result.failure?.let {
-                                    attemptedFailures += StreamAttemptFailure(BuiltInUsenetService.GROUP_NAME,
+                                    attemptedFailures += StreamAttemptFailure(result.source,
                                         StreamFailureKind.REQUEST_FAILED, it)
                                 }
                             }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
-                        attemptedFailures += StreamAttemptFailure(BuiltInUsenetService.GROUP_NAME,
+                        attemptedFailures += StreamAttemptFailure(if (direct) BuiltInUsenetService.GROUP_NAME else NzbIndex.NAME,
                             StreamFailureKind.REQUEST_FAILED, context.getString(R.string.stream_error_detail_addon_request_failed))
                     } finally {
                         if (completedJobs.incrementAndGet() >= totalJobs) resultChannel.close()
@@ -356,7 +361,7 @@ class StreamRepositoryImpl @Inject constructor(
                 streamAddons.forEach { addon ->
                     launch {
                         try {
-                            val isPlaylist = com.nuvio.tv.livetv.ondemand.IptvStreamSources.isPlaylist(addon.baseUrl)
+                            val isPlaylist = IptvStreamSources.isPlaylist(addon.baseUrl)
                             val streamsResult = if (isPlaylist) NetworkResult.Success(
                                 iptvStreams?.load(addon.baseUrl, addon.displayName, iptvTarget?.await(), profileId,
                                     usenet?.streamTemplates, forceRefresh = forceRefresh).orEmpty()
@@ -400,7 +405,7 @@ class StreamRepositoryImpl @Inject constructor(
                             }
                         } catch (e: Exception) {
                             if (e is CancellationException) throw e
-                            val playlistFailure = com.nuvio.tv.livetv.ondemand.IptvStreamSources.isPlaylist(addon.baseUrl)
+                            val playlistFailure = IptvStreamSources.isPlaylist(addon.baseUrl)
                             if (playlistFailure) Log.w(TAG, "IPTV catalogue lookup failed")
                             else Log.e(TAG, "Addon ${addon.name} failed: ${e.message}")
                             attemptedFailures += StreamAttemptFailure(
@@ -807,8 +812,8 @@ class StreamRepositoryImpl @Inject constructor(
         type: String,
         videoId: String
     ): NetworkResult<List<Stream>> {
-        if (addon.baseUrl == BuiltInUsenetService.SOURCE_KEY ||
-            com.nuvio.tv.livetv.ondemand.IptvStreamSources.isPlaylist(addon.baseUrl)) {
+        if (IptvStreamSources.isUsenet(addon.baseUrl) ||
+            IptvStreamSources.isPlaylist(addon.baseUrl)) {
             return NetworkResult.Error("IPTV catalogue searches require the selected content context.")
         }
         val cleanBaseUrl = addon.baseUrl.trimEnd('/')

@@ -421,8 +421,7 @@ private fun PrivateTitleDetails(item: MetaPreviewDto, meta: MetaDto?) {
 private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Selection, meta: MetaDto?,
     video: VideoDto?, usenet: PrivateUsenet?, automatic: Boolean) {
     var streams by remember { mutableStateOf<List<PrivateStream>?>(null) }
-    var releases by remember { mutableStateOf<List<UsenetRelease>?>(null) }
-    var failed by remember { mutableStateOf(false) }
+    val tabs = remember(usenet, automatic) { usenet?.takeIf { automatic }?.let { PrivateReleaseTabs(it.sources) } }
     var searching by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf<PrivateStream?>(null) }
     var opening by remember { mutableStateOf<UsenetRelease?>(null) }
@@ -443,18 +442,16 @@ private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Sel
         }
         filename.complete(hint)
     }
-    LaunchedEffect(usenet, auto) {
-        if (auto) {
-            val results = privateRequest { usenet.automatic(selected.item, meta, video) { filename.await() } }
-            failed = results == null
-            releases = results.orEmpty()
+    if (tabs != null && usenet != null) {
+        for (source in tabs.sources) LaunchedEffect(tabs, source) {
+            tabs.load(source) { usenet.automatic(selected.item, meta, video, source) { filename.await() } }
         }
     }
     val streamRows = streams.orEmpty()
-    val releaseRows = releases.orEmpty()
+    val releaseRows = tabs?.results.orEmpty()
     val hasStreams = streamRows.isNotEmpty()
     val hasFiles = releaseRows.isNotEmpty()
-    val ready = hasStreams || hasFiles || (streams != null && (!auto || releases != null))
+    val ready = hasStreams || hasFiles || (streams != null && tabs?.loading != true)
     LaunchedEffect(ready) {
         if (!touch && ready && (hasStreams || hasFiles || usenet != null)) first.requestFocusAfterFrames()
     }
@@ -463,10 +460,10 @@ private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Sel
         if (!hasStreams) Text(stringResource(if (streams == null) R.string.private_loading else R.string.private_no_streams))
     }
     val filesContent: @Composable () -> Unit = {
-        Text(stringResource(R.string.private_auto_results), style = MaterialTheme.typography.titleMedium)
+        tabs?.Tabs()
         if (!hasFiles) Text(stringResource(when {
-            releases == null -> R.string.private_auto_loading
-            failed -> R.string.private_usenet_failed
+            tabs?.loading == true -> R.string.private_auto_loading
+            tabs?.failed == true -> R.string.private_usenet_failed
             else -> R.string.private_usenet_empty
         }))
     }
@@ -482,7 +479,7 @@ private fun ColumnScope.PrivateResults(client: PrivateAddonClient, selected: Sel
         itemsIndexed(releaseRows) { i, result ->
             PrivateButton(onClick = { openFailed = false; opening = result }, modifier = Modifier.fillMaxWidth()
                 .then(if (i == 0 && !hasStreams) Modifier.focusRequester(first) else Modifier)) {
-                Text(result.indexerName + " · " + result.title, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                PrivateReleaseLabel(result)
             }
         }
     }

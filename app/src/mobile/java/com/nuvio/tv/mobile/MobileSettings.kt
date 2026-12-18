@@ -118,7 +118,7 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                     }
                     HorizontalDivider()
                     when (page) {
-                        SettingsPage.IPTV -> MobileSetup()
+                        SettingsPage.IPTV -> MobileIptvSettings()
                         SettingsPage.DRIVE -> MobileSetup(driveOnly = true)
                         SettingsPage.USENET -> MobileUsenetSettings()
                         SettingsPage.ABOUT -> MobileAbout()

@@ -1,6 +1,8 @@
 package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -94,10 +96,11 @@ internal enum class LiveTvPage(val title: String, val subtitle: String, val tab:
     GUIDE("Live TV", "How the guide looks and behaves while you're browsing", "Guide"),
     PLAYBACK("Live TV", "Picture, sound, pausing and recording", "Playback"),
     ON_DEMAND("Live TV", "Movies and shows from your provider", "On Demand"),
-    INTEGRATION("Live TV", "How Live TV shows up in the rest of Nuvio", "Integration")
+    INTEGRATION("Live TV", "How Live TV shows up in the rest of Nuvio", "Integration"),
+    TVHEADEND("Tvheadend", "Connect to your TV server and manage its recordings", "Tvheadend")
 }
 
-private val LIVE_TABS = listOf(LiveTvPage.MAIN, LiveTvPage.GUIDE, LiveTvPage.PLAYBACK, LiveTvPage.ON_DEMAND, LiveTvPage.INTEGRATION)
+private val LIVE_TABS = listOf(LiveTvPage.MAIN, LiveTvPage.GUIDE, LiveTvPage.PLAYBACK, LiveTvPage.ON_DEMAND, LiveTvPage.INTEGRATION, LiveTvPage.TVHEADEND)
 
 @Composable
 private fun OverlayModeSettings(settings: LiveTvSettings, update: ((LiveTvSettings) -> LiveTvSettings) -> Unit) {
@@ -127,7 +130,8 @@ private fun LiveTabRow(selected: LiveTvPage, first: FocusRequester?, onSelect: (
     androidx.compose.foundation.layout.Row(
         Modifier.fillMaxWidth()
             .onFocusChanged { rowHasFocus = it.hasFocus }
-            .focusGroup(),
+            .focusGroup()
+            .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         LIVE_TABS.forEach { tab ->
@@ -341,6 +345,9 @@ internal fun LiveTvSettingsContent(
             subtitle = if (status.loading && !flat) (status.message ?: "Updating…") else page.subtitle
         )
         if (hub) LiveTabRow(selected = tab, first = initialFocusRequester, onSelect = { tab = it })
+        if (page == LiveTvPage.TVHEADEND) {
+            TvheadendSettingsContent(Modifier.weight(1f))
+        } else {
         androidx.compose.runtime.key(page) {
         androidx.compose.runtime.CompositionLocalProvider(LocalLiveFlat provides flat) {
         val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -1548,6 +1555,7 @@ internal fun LiveTvSettingsContent(
         }
         } // LocalLiveFlat
         } // key(page)
+        }
     }
 
 
@@ -2001,7 +2009,7 @@ private fun LoadingLine(message: String) {
 
 // ==================================================================== dialogs
 
-private data class FormField(val label: String, val hint: String, val initial: String = "")
+internal data class FormField(val label: String, val hint: String, val initial: String = "")
 
 @Composable
 internal fun StalkerSourceDialog(
@@ -2044,7 +2052,7 @@ internal fun StalkerSourceDialog(
 private const val M3U_CATALOGUE_STORAGE = "About 85 MiB of device storage per 100,000 playlist-listed movies. Series and provider catalogues vary."
 
 @Composable
-private fun SourceFormDialog(
+internal fun SourceFormDialog(
     title: String,
     fields: List<FormField>,
     onDismiss: () -> Unit,

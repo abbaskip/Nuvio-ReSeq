@@ -59,7 +59,7 @@ internal class PrivateHomeViewModel @Inject constructor(
 ) : ViewModel() {
     suspend fun usenet(owner: Int): PrivateUsenet? = withContext(kotlinx.coroutines.Dispatchers.IO) {
         privateRequest {
-            sources.read(owner).takeIf { it.ready }?.let { PrivateUsenet(it, settings.settings.value, indexers) }
+            sources.read(owner).takeIf { it.ready || it.nzbIndexReady }?.let { PrivateUsenet(it, settings.settings.value, indexers) }
         }
     }
 

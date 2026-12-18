@@ -27,6 +27,40 @@ same on-device playback engine on TV and mobile. A selected TVDB episode order
 continues to govern provider searches. When a result carries its own mapped
 season and episode, playback uses those numbers to select the file from a pack.
 
+## NZBIndex
+
+On TV, phones and tablets, turn on **Enable NZBIndex** in Usenet streaming.
+It starts off for each profile. You need an enabled NNTP provider. You can
+leave **Search built-in indexers** off if you only want NZBIndex.
+
+NZBIndex receives the title and, for series, the episode number. Open the
+**NZBIndex** tab to see raw posts. The labels describe the available metadata.
+
+- **Confirmed video** means a video filename was found.
+- **Likely video** means the subject or files contain release clues such as a
+  resolution or codec. Archives can hide the actual filenames.
+- **Show unverified NZBIndex matches** also lists ambiguous posts, including
+  obfuscated archives, after the stronger matches.
+
+Completeness describes what NZBIndex indexed. A provider may still be missing
+articles. Choose a post to fetch its complete NZB, including supporting files,
+and open it with the usual Usenet player. Raw posts are excluded from automatic
+selection and speculative playback preparation.
+
+Private Home uses the same profile switches. In **Auto**, opening a title
+sends Private Home’s search terms to enabled sources, including NZBIndex.
+Choose **Manual** to search only when you press **Search Usenet**. The NZBIndex
+cache for Private Home stays in memory within the unlocked session.
+
+The [JSON API documentation](https://api.nzbindex.com/api) describes an
+application key. [NZBIndex clarified that anonymous use is supported](https://www.reddit.com/r/usenet/comments/1kugono/nzbindex/).
+Search, collection details and NZB downloads accepted anonymous requests
+when checked on 18 December 2026. ReSeq sends no indexer keys to NZBIndex.
+Discovery reads up to 100 posts per page within the profile’s fetch limit,
+inspects up to four ambiguous collections per query, and caches responses
+in memory for five minutes. Searches and detail requests run one at a time,
+at most once a second, and pause on rate limits.
+
 ## Set up from phone
 
 **Set up from phone** shows a QR code. Scanning it with a phone on the same

@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
@@ -19,12 +20,30 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveTvSettingsViewModel
 import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.ui.screens.settings.UsenetBackupPassphraseDialog
+import com.nuvio.tv.ui.screens.settings.TvheadendSettingsContent
 import com.nuvio.tv.ui.theme.LocalTouchSettings
 import java.util.UUID
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 
 private data class SourceRemoval(val name: String, val remove: () -> Unit)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun MobileIptvSettings() {
+    var showTvheadend by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        PrimaryTabRow(selectedTabIndex = if (showTvheadend) 1 else 0) {
+            androidx.compose.material3.Tab(!showTvheadend, { showTvheadend = false }, text = { Text("Playlists and guides") })
+            androidx.compose.material3.Tab(showTvheadend, { showTvheadend = true }, text = { Text("Tvheadend") })
+        }
+        if (showTvheadend) {
+            CompositionLocalProvider(LocalTouchSettings provides true) {
+                TvheadendSettingsContent(Modifier.weight(1f).imePadding().padding(horizontal = 12.dp, vertical = 8.dp))
+            }
+        } else MobileSetup()
+    }
+}
 
 @Composable
 internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel = hiltViewModel()) {

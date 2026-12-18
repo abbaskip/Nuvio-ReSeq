@@ -2,6 +2,7 @@ package com.nuvio.tv.data.repository
 
 import com.nuvio.tv.core.usenet.BuiltInUsenetResult
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
+import com.nuvio.tv.core.usenet.NzbIndex
 import com.nuvio.tv.core.usenet.UsenetIndexer
 import com.nuvio.tv.core.usenet.UsenetProvider
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
@@ -398,6 +399,30 @@ class StreamRepositoryPluginIsolationTest {
         assertEquals(listOf(real.displayName), results().map { it.addonName })
         coVerify(exactly = 2) { harness.api.getStreams(any()) }
         verify(exactly = 1) { search.search(any(), any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test fun nzbIndexIsItsOwnNativeTabWithoutAnEnabledNewznabIndexer() = runTest {
+        val raw = compatibleAddon().copy(id = NzbIndex.SOURCE_KEY, baseUrl = NzbIndex.SOURCE_KEY,
+            name = NzbIndex.NAME, displayName = NzbIndex.NAME)
+        val mixed = mockk<com.nuvio.tv.livetv.ondemand.IptvStreamSources> {
+            every { sources() } returns flowOf(listOf(raw))
+        }
+        val config = UsenetSourceConfiguration(nzbIndexEnabled = true,
+            providers = listOf(UsenetProvider(name = "News", host = "news.test")))
+        val settings = mockk<UsenetSourceSettings> { every { read(1) } returns config }
+        val stream = Stream("Confirmed video", "Film.mkv", null, null, null, null, null, null, null,
+            NzbIndex.NAME, null, isDirectUsenet = true, queueProviderId = NzbIndex.SOURCE_KEY,
+            usenet = UsenetSource("https://api.nzbindex.com/api/download/one.nzb", config.servers(), emptyList()))
+        val group = AddonStreams(NzbIndex.NAME, null, listOf(stream))
+        val search = mockk<BuiltInUsenetService> {
+            every { search(config, "movie", "tt1341338", null, null, null, any()) } returns
+                flowOf(BuiltInUsenetResult(group))
+        }
+        val harness = newHarness(emptyList(), iptvSources = mixed, usenetSettings = settings, usenetSearch = search)
+        val results = harness.repository.getStreamsFromAllAddons("movie", "tt1341338", null, null).toList()
+            .filterIsInstance<NetworkResult.Success<List<AddonStreams>>>().last().data
+        assertEquals(listOf(group), results)
+        coVerify(exactly = 0) { harness.api.getStreams(any()) }
     }
 
     private fun newHarness(enabledScrapers: List<ScraperInfo>,

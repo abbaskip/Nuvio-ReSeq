@@ -808,7 +808,6 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
             if any(n.get("text") == "Offline fixture" for n in nodes()):
                 shell("input", "keyevent", "KEYCODE_BACK")
             else:
-                scroll_to("Manifest URL")
                 enter_first_field(address + "/addon/manifest.json")
                 tap(scroll_to("Install source"))
             if extended and not catalog_only:
@@ -816,7 +815,6 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
                 if any(n.get("text") == "Archive fixture" for n in nodes()):
                     shell("input", "keyevent", "KEYCODE_BACK")
                 else:
-                    scroll_to("Manifest URL")
                     enter_first_field(address + "/archive/manifest.json")
                     tap(scroll_to("Install source"))
                 choose("Reorder")

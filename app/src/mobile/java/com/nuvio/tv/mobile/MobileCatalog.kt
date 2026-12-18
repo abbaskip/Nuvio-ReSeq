@@ -627,6 +627,11 @@ internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewMo
     TouchSheet(close) {
         if (ordering) MobileCatalogOrder { ordering = false } else LazyColumn(contentPadding = PaddingValues(12.dp), modifier = Modifier.imePadding()) {
             item { BrowseHeading("Catalog sources", close) }
+            if (!vm.isReadOnly) {
+                item { MobileTextInput("Manifest URL", state.installUrl, vm::onInstallUrlChange) }
+                item { Action(if (state.isInstalling) "Checking…" else "Install source") { if (!state.isInstalling) vm.installAddon() } }
+            }
+            (state.error ?: state.transientMessage)?.let { item { Label(it) } }
             if (!vm.isReadOnly) item {
                 Action(stringResource(R.string.private_home), Modifier.fillMaxWidth()) {
                     movingPrivate = null
@@ -665,11 +670,8 @@ internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewMo
                 }
             }
             if (!vm.isReadOnly) {
-                item { MobileTextInput("Manifest URL", state.installUrl, vm::onInstallUrlChange) }
-                item { Action(if (state.isInstalling) "Checking…" else "Install source") { if (!state.isInstalling) vm.installAddon() } }
                 item { Action("Sync sources now", onClick = vm::requestAddonSyncNow) }
             }
-            (state.error ?: state.transientMessage)?.let { item { Label(it) } }
         }
     }
     if (privateOpen) CompositionLocalProvider(com.nuvio.tv.ui.theme.LocalTouchSettings provides true) {

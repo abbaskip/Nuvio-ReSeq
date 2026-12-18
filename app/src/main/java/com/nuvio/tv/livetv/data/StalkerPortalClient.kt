@@ -377,7 +377,10 @@ class StalkerPortalClient internal constructor(private val http: OkHttpClient, p
             if (storage != null) parameters["forced_storage"] = storage
             val result = request(source, if (vod) "vod" else "itv", "create_link", parameters) as? JSONObject
                 ?: return null
-            return sequenceOf("cmd", "url", "stream_url").mapNotNull { playbackUrl(result.optString(it)) }.firstOrNull()
+            val fields = sequenceOf("cmd", "url", "stream_url").map { result.optString(it) }
+            return fields.mapNotNull { playbackUrl(it) }.firstOrNull()
+                // Fallback: some Ministra panels quote the player prefix ('ffmpeg' http://...).
+                ?: fields.mapNotNull { playbackUrl(it.trim().replaceFirst(QUOTED_PREFIX, "")) }.firstOrNull()
         }
         create(command, if (vod) "undefined" else "0")?.let { return link(it) }
         LiveTvLoadReport.add("Stalker: incomplete playback link; retrying with MAG command decoding and default storage")
@@ -420,6 +423,7 @@ class StalkerPortalClient internal constructor(private val http: OkHttpClient, p
             else -> null
         }
 
+        private val QUOTED_PREFIX = Regex("^(['\"])(?:ffmpeg|ffrt[0-9]*|auto)\\1\\s+", RegexOption.IGNORE_CASE)
         private val MAC = Regex("[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}")
         const val USER_AGENT = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG250 stbapp ver: 2 rev: 250 Safari/533.3"
         fun endpoint(raw: String): String {

@@ -208,7 +208,8 @@ internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>,
     val art: Map<String,String> = emptyMap(), val pack: PackIndex? = null, val sizePercent: Int = 100,
     val recommendationSize: Int = 100, val recommendationCorners: Int = 9,
     val settingsPackage: String? = null, val selection: List<String>? = null,
-    val hidden: List<TvTile> = emptyList(), val play: ((RecommendationTarget) -> Unit)? = null) {
+    val hidden: List<TvTile> = emptyList(), val play: ((RecommendationTarget) -> Unit)? = null,
+    val checkYouTubeProfile: ((YouTubeProfileCheck) -> Unit)? = null) {
     val eligible get() = all.filterNot { it.pkg == settingsPackage }
     val visible get() = visibleApps(eligible, selection)
     fun shows(tile: TvTile) = tile.pkg != settingsPackage && (selection == null || selection.any(tile::matches))
@@ -227,6 +228,8 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
     val enabled = c.flag("apps.$profile", c.flag("home"))
     val feeds = c.flag("channels.$profile")
     val data = rememberApps(enabled || feeds, feeds)
+    // Home can scroll back to the top and dispose the original row while YouTube is open.
+    val checkProfile = if (feeds && play != null) key(profile) { rememberYouTubeProfileCheck() } else null
     val aliases = remember(data.feeds) {
         data.feeds.filter { it.placementKey != it.key }.associate { it.key to it.placementKey }
     }
@@ -238,7 +241,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         value = null
         if (enabled && packId != null) value = withContext(Dispatchers.IO) { c.packIndex(packId) }
     }
-    return remember(profile, data, changes, details, pack, play) {
+    return remember(profile, data, changes, details, pack, play, checkProfile) {
         val (hidden, all) = data.apps.partition { tile -> tile.keys().any { c.flag("hidden.$profile.$it") } }
         val selection = c.homeSelection(profile, all)
         val settingsPackage = c.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
@@ -273,7 +276,8 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
             sizePercent = c.tvPrefs.getInt("tileSize.$profile", 100).coerceIn(60, 125),
             recommendationSize = c.tvPrefs.getInt("recommendationSize.$profile", 100).coerceIn(60, 125),
             recommendationCorners = c.tvPrefs.getInt("recommendationCorners.$profile", 9).coerceIn(0, 32),
-            settingsPackage = settingsPackage, selection = selection, hidden = hidden, play = play)
+            settingsPackage = settingsPackage, selection = selection, hidden = hidden, play = play,
+            checkYouTubeProfile = checkProfile)
     }
 }
 
@@ -450,12 +454,14 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
             val hint = when {
                 tile.id == "all" -> "Browse installed apps. Hold Select to move this shortcut or change its icon."
                 tile.id == GOOGLE_HOME_TILE -> GOOGLE_HOME_HINT
+                apps.checkYouTubeProfile != null && tile.youTubeProfileCheck() != null ->
+                    "Hold Select to check your YouTube profile before playing."
                 feed.preferNuvio -> "Play in Nuvio. Hold Select to open the original app."
                 tile.imdb != null -> "Hold Select for ReSeq Details, sources and tracking."
                 tile.target.component != null -> "Hold Select to move this shortcut, change its icon or remove it from Home."
                 else -> "Hold Select to play in Nuvio."
             }
-            if (hint != null) Text(hint, style = androidx.tv.material3.MaterialTheme.typography.bodyMedium,
+            Text(hint, style = androidx.tv.material3.MaterialTheme.typography.bodyMedium,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, color = NuvioTheme.colors.TextPrimary)
         }
     }

@@ -140,6 +140,7 @@ Choose **Settings → Launcher → Restore previous launcher** or turn launcher 
 - **Appearance.** Choose rectangular banners or circular icons, corner rounding, an icon pack and **App tile size**. **Change icon** can also use Android's picture picker. Set **Recommendation tile size** independently. Where available, **Google Home** opens the TV dashboard for smart-home controls.
 - **Recommendations.** Open **Launcher → App recommendations**, allow TV listings if requested, preview a feed, enable it and set its item limit. [Move the row](#home-rows-and-collections) on Home. Apps decide which rows they publish, and Android may restrict access. Different ReSeq profiles can see the same third-party suggestions.
 - **Open a recommendation.** Select the tile to open the publishing app. Hold **OK → Play in Nuvio** to use ReSeq, or make that the row default. An identified title opens its details. Otherwise, choose the right search match. To see app offers alongside other playback sources, set up [Streaming apps](#streaming-app-filters).
+- **Check your YouTube profile before playing.** On a YouTube video recommendation on Home, hold **OK** and choose **Check YouTube profile first → Open YouTube**. Check the avatar at the top left and switch profiles there if needed. Return to ReSeq and choose **Play in YouTube** or **Cancel**. ReSeq keeps the selected link in memory while Home stays open. YouTube controls which account is active.
 
 [Back to contents](#contents)
 

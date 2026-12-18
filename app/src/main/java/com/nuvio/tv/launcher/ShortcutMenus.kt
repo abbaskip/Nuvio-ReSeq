@@ -135,6 +135,11 @@ private enum class MenuPage { OPTIONS, MOVE, ICON }
             contentSpacing = NuvioTheme.spacing.sm) {
             val first = remember { FocusRequester() }
             val actions = mutableListOf<Pair<String, () -> Unit>>()
+            apps.checkYouTubeProfile?.let { check ->
+                tile.youTubeProfileCheck()?.let { video ->
+                    actions += "Check YouTube profile first" to { close(); check(video) }
+                }
+            }
             if (!fromAll && feed.key == "apps" && feed.tiles.size > 1) {
                 actions += "Move shortcut" to { page = MenuPage.MOVE }
             }

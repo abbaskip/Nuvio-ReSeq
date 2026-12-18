@@ -185,7 +185,8 @@ internal fun LiveTvPlayerPanel(
     /** How see-through the glass is: "standard", "darker" or "solid" (Live TV settings). */
     background: String = "standard",
     /** Parts switched off (see [BarPart]). */
-    hidden: Set<String> = emptySet()
+    hidden: Set<String> = emptySet(),
+    showSportsScore: Boolean = true
 ) {
     val colors = NuvioTheme.colors
     val accent = colors.Secondary
@@ -274,7 +275,7 @@ internal fun LiveTvPlayerPanel(
                                 resolution?.let { Spacer(Modifier.width(6.dp)); GlassChip(it.uppercase()) }
                                 audioBadge?.let { Spacer(Modifier.width(6.dp)); GlassChip(it) }
                                 if (catchupAvailable && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); GlassChip("CATCH-UP") }
-                                if (mode == PanelMode.LIVE) com.nuvio.tv.livetv.sports.SportsScoreTag(channel.key)
+                                if (mode == PanelMode.LIVE && showSportsScore) com.nuvio.tv.livetv.sports.SportsScoreTag(channel.key)
                             }
                         }
                         Spacer(Modifier.height(4.dp))

@@ -26,12 +26,15 @@ internal class MyTeamsPage(val heroes: List<SportsEvent>, val rows: List<SportsR
 
 internal fun SportsRow.focusKey(index: Int): String? = events.getOrNull(index)?.let { "$key|${it.id}" }
 
+internal data class SportsRowSelection(val rowKey: String?, val eventId: String)
+
 /** Kept outside the lazy rows so scrolling one off screen or opening a game doesn't lose its place. */
 internal class SportsRowCursor {
     private val events = mutableMapOf<String, String>()
     var rowKey: String? = null
         private set
     var heroId: String? = null
+    var openedFrom: SportsRowSelection? = null
 
     fun select(row: SportsRow, eventId: String) {
         rowKey = row.key

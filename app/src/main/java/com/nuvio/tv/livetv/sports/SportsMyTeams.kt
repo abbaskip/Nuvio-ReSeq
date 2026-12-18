@@ -134,6 +134,7 @@ internal fun MyTeamsRows(
     /** Put the highlight on the page (first visit, or back from a game); not when switching filters. */
     autoFocus: Boolean,
     returning: Boolean,
+    returnEventId: String? = null,
     onReturned: () -> Unit,
     /** Goes up each time My Sports (or a sport) is picked on the top bar: the page starts at Live & Upcoming. */
     entryRequest: Int?,
@@ -176,17 +177,34 @@ internal fun MyTeamsRows(
     // One entry per selection. A temporarily missing projection during a refresh isn't a
     // new click, and returning from details mustn't race a second delayed entry request.
     var handled by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(entryRequest, autoFocus, returning, first, hero != null, loading) {
+    LaunchedEffect(entryRequest, autoFocus, returning, returnEventId, first, hero != null, loading) {
         if (entryRequest == null || handled == entryRequest || (!autoFocus && entryRequest == 0)) return@LaunchedEffect
         if (first == null && hero == null && loading && !follows.isEmpty) return@LaunchedEffect
-        val previous = if (returning) rows.indexOfFirst { it.key == cursor.rowKey && it.events.isNotEmpty() } else -1
-        val target = when {
-            returning && cursor.rowKey == null -> null
-            previous >= 0 -> previous
-            else -> first
+        val origin = cursor.openedFrom.takeIf { returning }
+        val previous = rows.indexOfFirst { origin?.rowKey == it.key && it.events.isNotEmpty() }.takeIf { it >= 0 }
+        val eventId = returnEventId ?: origin?.eventId
+        val fromHero = origin != null && origin.rowKey == null && heroes.any { it.id == eventId }
+        if (fromHero) {
+            heroId = eventId
+            cursor.heroId = eventId
         }
-        val found = target != null && focusCard(target, if (previous >= 0) cursor.index(rows[target]) else rows[target].startIndex)
-        if (!found) heroReq.requestFocus()
+        val matchingRow = eventId?.let { id ->
+            rows.indexOfFirst { row -> row.events.any { it.id == id } }.takeIf { it >= 0 }
+        }
+        val target = when {
+            fromHero -> null
+            previous != null && rows[previous].events.any { it.id == eventId } -> previous
+            else -> matchingRow ?: previous ?: first
+        }
+        withFrameNanos { }
+        val found = target?.let { rowIndex ->
+            val row = rows[rowIndex]
+            val index = row.events.indexOfFirst { it.id == eventId }.takeIf { it >= 0 }
+                ?: if (returning) cursor.index(row) else row.startIndex
+            focusCard(rowIndex, index)
+        } == true
+        if (!found) runCatching { heroReq.requestFocus() }
+        if (returning) cursor.openedFrom = null
         handled = entryRequest
         onReturned()
     }
@@ -261,7 +279,10 @@ internal fun MyTeamsRows(
                         heroId = heroes[Math.floorMod(heroAt + d, heroes.size)].id
                         cursor.heroId = heroId
                     },
-                    onClick = { onOpen(hero) },
+                    onClick = {
+                        cursor.openedFrom = SportsRowSelection(null, hero.id)
+                        onOpen(hero)
+                    },
                     onLongClick = { onQuickWatch(hero) }
                 )
             } else {
@@ -333,7 +354,10 @@ internal fun MyTeamsRows(
                                                 .steadyRowKeys(state, i, row.events.size) { j ->
                                                     row.focusKey(j)?.let { requesterFor(it) } ?: FocusRequester.Default
                                                 },
-                                            onClick = { onOpen(ev) },
+                                            onClick = {
+                                                cursor.openedFrom = SportsRowSelection(row.key, ev.id)
+                                                onOpen(ev)
+                                            },
                                             onLongClick = { onQuickWatch(ev) }
                                         )
                                     }

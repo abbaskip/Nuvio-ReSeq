@@ -33,9 +33,9 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
-internal fun com.nuvio.tv.livetv.player.LiveTvPlaybackController.playSportsAddon(channel: LiveChannel) {
+internal fun com.nuvio.tv.livetv.player.LiveTvPlaybackController.playSportsAddon(channel: LiveChannel, event: SportsEvent? = null) {
     val replay = channel.groupId == SportsAddonSource.REPLAY_GROUP
-    play(channel, catchupTitle = channel.name.takeIf { replay })
+    play(channel, catchupTitle = channel.name.takeIf { replay }, sportsEvent = event)
 }
 
 /**

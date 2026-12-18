@@ -85,4 +85,52 @@ class CricketGuideRowsTest {
         assertEquals(setOf(ss.id), linked(listOf(fixture, other), listOf(ss, generic)).keys)
         assertTrue(linked(listOf(fixture), listOf(ss), SportsSettings(blocked = setOf("nz-ind|SS"))).isEmpty())
     }
+
+    @Test fun bigBashGuideVariantsShareTheLiveFixtureAndKeepEveryChannel() {
+        val bbl = "taxonomy/cricket.franchise-t20-leagues.bbl"
+        fun bashSide(name: String, home: Boolean) = side(name, name.substringAfter(' '), home).let {
+            it.copy(team = it.team.copy(leagueId = bbl))
+        }
+        val stars = bashSide("Melbourne Stars", true)
+        val strikers = bashSide("Adelaide Strikers", false)
+        val game = SportsEvent("stars-strikers", bbl, start, true, GameState.LIVE, "Melbourne Stars v Adelaide Strikers",
+            "Melbourne Cricket Ground", null, strikers, stars)
+        val next = game.copy(id = "next-day", startMs = start + 24 * hour, state = GameState.PRE)
+        val description = "LIVE coverage from the Big Bash League match between Melbourne Stars and Adelaide Strikers at MCG, Melbourne."
+        fun air(key: String, title: String, synopsis: String = "", early: Int = 10) =
+            listing(key, title, synopsis, early).copy(leagueId = bbl)
+        val sky = air("sky", "Big Bash League", description)
+        val skyUhd = air("sky-uhd", "Big Bash League : BBL: Stars v Strikers Live", description)
+        val willow = air("willow", "Live: Big Bash League Cricket", "From Melbourne Cricket Ground in Melbourne, Victoria, Australia.", 0)
+        val fox = air("fox", "BBL : Melbourne Stars v Adelaide Strikers Live",
+            "The 2026-27 BBL season starts here for the Melbourne Stars against the Adelaide Strikers.", 0)
+        val premier = air("sky-sports-plus", "Big Bash : Melbourne Stars v Adelaide Strikers Live")
+        val replay = air("bbl-replay", "Big Bash League: Stars v Strikers Replay")
+        val preview = air("bbl-preview", "Big Bash League Preview", description)
+        val otherGame = air("other-game", "Big Bash League", "Live coverage between Sydney Thunder and Sydney Sixers.")
+        val coverage = listOf(sky, skyUhd, willow, fox, premier)
+        val shows = listOf(replay, preview, otherGame)
+        val events = listOf(game, next) + coverage + shows
+        val beforeChannelMatching = CurrentCricketBroadcasts(events, now).resolve(emptyMap(), SportsSettings())
+        assertEquals(coverage.map { it.id }.toSet(), beforeChannelMatching.fixtureByAiring.keys)
+        val feed = SportsDisplayFeed(events, events, now)
+        val matches = (coverage + shows).associate { it.id to listOf(channel(it)) } +
+            (game.id to listOf(channel(willow)))
+        val filters = SportsPageFilters(SportsSettings(), SportsFollows(pins = listOf(bbl)), setOf(bbl), listOf(Sport.CRICKET))
+        for (chip in listOf(CHIP_MINE, CHIP_SPORT + Sport.CRICKET.name)) {
+            val page = SportsPageLists.build(SportsPageRequest(0, chip, game.id), filters, feed, matches,
+                at(date, 0), at(date.plusDays(1), 0), true, true, null)
+            val teams = requireNotNull(page.teams)
+            assertEquals(game, page.opened)
+            assertEquals(listOf(game, next), teams.rows.single { it.key == "up" }.events)
+            assertEquals(shows.map { it.id }.toSet(), teams.rows.single { it.key.endsWith("|shows") }.events.map { it.id }.toSet())
+            assertEquals(coverage.map { it.id }.toSet(), page.matches.getValue(game.id).map { it.channel.key }.toSet())
+        }
+        val noEvidence = CurrentCricketBroadcasts(listOf(game, willow), now).resolve(emptyMap(), SportsSettings())
+        assertTrue(noEvidence.fixtureByAiring.isEmpty())
+        val overlapping = next.copy(startMs = start + 30 * 60_000L,
+            home = bashSide("Sydney Thunder", true), away = bashSide("Sydney Sixers", false))
+        val atKickoff = CurrentCricketBroadcasts(listOf(game, overlapping, sky, willow), start).resolve(emptyMap(), SportsSettings())
+        assertEquals(setOf(sky.id), atKickoff.fixtureByAiring.keys)
+    }
 }

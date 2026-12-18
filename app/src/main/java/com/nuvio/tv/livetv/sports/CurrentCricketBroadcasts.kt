@@ -12,7 +12,8 @@ internal class CurrentCricketBroadcasts(known: List<SportsEvent>, private val no
         it.source == EventSource.GUIDE && SportsCatalog.league(it.leagueId)?.sport == Sport.CRICKET &&
             it.guideHits.any { (_, p) -> now in p.startMs until p.stopMs } && !it.isReplay
     }
-    private val scheduled = sessionMatches()
+    private val bigBash = if (airings.isEmpty()) emptyMap() else BigBashBroadcasts(known, now).resolve(airings)
+    private val scheduled = sessionMatches() + bigBash
 
     private fun sessionMatches(): Map<String, SportsEvent> {
         if (airings.isEmpty()) return emptyMap()
@@ -52,12 +53,12 @@ internal class CurrentCricketBroadcasts(known: List<SportsEvent>, private val no
     class Coverage(val fixtureByAiring: Map<String, SportsEvent>, val channels: Map<String, List<ChannelMatch>>)
 
     fun resolve(matches: Map<String, List<ChannelMatch>>, settings: SportsSettings): Coverage {
-        if (airings.isEmpty() || matches.isEmpty()) return Coverage(emptyMap(), matches)
+        if (airings.isEmpty()) return Coverage(emptyMap(), matches)
         val confirmed = SportsCurrentGuide.confirmedFixtures(airings, fixtures, matches, now)
         val linked = mutableMapOf<String, SportsEvent>()
         val additions = mutableMapOf<String, MutableMap<String, ChannelMatch>>()
         for (air in airings) {
-            val fixture = confirmed[air.id] ?: scheduled[air.id] ?: continue
+            val fixture = bigBash[air.id] ?: confirmed[air.id] ?: scheduled[air.id] ?: continue
             val current = matches[fixture.id].orEmpty()
             if (current.any { it.mapped }) { linked[air.id] = fixture; continue }
             // One grouped EPG card can contain simultaneous broadcasts of different Tests.
@@ -69,7 +70,7 @@ internal class CurrentCricketBroadcasts(known: List<SportsEvent>, private val no
                 m.sure && m.program != null && (m.channel.key to m.program) in air.guideHits &&
                     "${fixture.id}|${m.channel.key}" !in settings.blocked
             }
-            if (guide.isEmpty() && current.none { it.sure && (it.channel.key to it.program) in air.guideHits }) continue
+            if (air.id !in bigBash && guide.isEmpty() && current.none { it.sure && (it.channel.key to it.program) in air.guideHits }) continue
             linked[air.id] = fixture
             for (match in guide) {
                 // The fixture owns picks and ranking. A guide card's manual pick must not become a fixture pick.

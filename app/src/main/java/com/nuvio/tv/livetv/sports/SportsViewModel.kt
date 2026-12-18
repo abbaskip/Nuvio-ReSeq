@@ -105,8 +105,8 @@ class SportsViewModel @Inject constructor(
     }
 
     /** Tunes Live TV to the channel (the screen then opens it full screen). */
-    fun watch(m: ChannelMatch) {
-        playback.play(m.channel)
+    fun watch(ev: SportsEvent, m: ChannelMatch) {
+        playback.play(m.channel, sportsEvent = ev)
     }
 
     // ---- the video window (the same player as Live TV's preview and full screen)
@@ -133,9 +133,12 @@ class SportsViewModel @Inject constructor(
     fun onSurfaceAttached() = playback.onSurfaceAttached()
 
     /** Plays the channel in the Sports page's window (no full screen), remembered as last watched. */
-    fun playHere(m: ChannelMatch) {
-        if (playback.playingChannel?.key == m.channel.key && playingKey.value != null) return
-        playback.play(m.channel)
+    fun playHere(ev: SportsEvent, m: ChannelMatch) {
+        if (playback.playingChannel?.key == m.channel.key && playingKey.value != null) {
+            playback.selectSportsEvent(m.channel.key, ev)
+            return
+        }
+        watch(ev, m)
         viewModelScope.launch { runCatching { livePrefs.recordWatched(m.channel.key) } }
     }
 

@@ -287,7 +287,7 @@ fun SportsScreen(
         }
         SportsLaunch.openedFromSports(ev.id)
         if (m.channel.sourceId == SportsAddonSource.SOURCE_ID) {
-            viewModel.playback.playSportsAddon(m.channel)
+            viewModel.playback.playSportsAddon(m.channel, ev)
             onOpenLive()
             return
         }
@@ -296,7 +296,7 @@ fun SportsScreen(
             else LiveTvNotice.show("${ev.title} has finished, and ${m.channel.name} can't replay it")
             return
         }
-        viewModel.watch(m)
+        viewModel.watch(ev, m)
         onOpenLive()
     }
     fun fromStart(ev: SportsEvent, m: ChannelMatch) {
@@ -307,11 +307,14 @@ fun SportsScreen(
     /** A channel picked on the game page: in the window (again: full screen), or full screen. */
     fun choose(ev: SportsEvent, m: ChannelMatch) {
         when {
-            videoOn && canExpandSportsPreview(previewState, m.channel.key) -> expandPreview()
+            videoOn && canExpandSportsPreview(previewState, m.channel.key) -> {
+                viewModel.playback.selectSportsEvent(m.channel.key, ev)
+                expandPreview()
+            }
             !videoOn -> watch(ev, m)
             ev.state == GameState.POST -> watch(ev, m)
             playingKey == m.channel.key -> watch(ev, m)
-            else -> viewModel.playHere(m)
+            else -> viewModel.playHere(ev, m)
         }
     }
     /** Hold OK on a game: its best channel, straight away. */
@@ -319,7 +322,7 @@ fun SportsScreen(
         val m = matches[ev.id]?.firstOrNull()
         when {
             m == null -> openId = ev.id
-            videoOn && ev.state != GameState.POST -> viewModel.playHere(m)
+            videoOn && ev.state != GameState.POST -> viewModel.playHere(ev, m)
             else -> watch(ev, m)
         }
     }
@@ -426,7 +429,11 @@ fun SportsScreen(
                     onTable = { tableReq = TableRequest(opened.leagueId, opened.sides.map { it.team.id }.toSet()) },
                     onOpenGame = { ev -> openId = ev.id },
                     onQuickWatch = ::quickWatch,
-                    onClose = onCloseInitialEvent ?: { returnTo = opened.id; rowsReturning = true; openId = null }
+                    onClose = onCloseInitialEvent ?: {
+                        returnTo = rowCursor.openedFrom?.eventId ?: opened.id
+                        rowsReturning = true
+                        openId = null
+                    }
                 )
                 else -> SportsHub(
                     page = page,
@@ -896,6 +903,7 @@ private fun SportsHub(
                 filtersFocus = filtersFocus,
                 autoFocus = page != null && (!focusedOnce || rowsReturning),
                 returning = rowsReturning,
+                returnEventId = returnTo?.takeIf { rowsReturning }?.let { page?.fixtureByAiring?.get(it)?.id ?: it },
                 onReturned = { focusedOnce = true; onRowsReturned(); onReturned() },
                 entryRequest = if (page != null) contentJump else null,
                 onOpen = onOpen,

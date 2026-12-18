@@ -59,7 +59,8 @@ internal class SportsPageLists(
     val teams: MyTeamsPage?,
     val opened: SportsEvent?,
     val playing: SportsEvent?,
-    val playingKey: String?
+    val playingKey: String?,
+    val fixtureByAiring: Map<String, SportsEvent> = emptyMap()
 ) {
     val localSports get() = filters.localSports
     // A live score can arrive after playlist matching. An untouched list can still follow it.
@@ -100,7 +101,8 @@ internal class SportsPageLists(
             val ready = scheduleLoaded && (!hasChannels || matched)
             return SportsPageLists(request, filters, events, known, matches, dayEvents, shown,
                 dayEvents.count { it.state == GameState.LIVE && it.localRegion == null },
-                SportsEventListings.entryIndex(shown, now, ready, today = request.day == 0), ready, teams, opened, playing, playingKey)
+                SportsEventListings.entryIndex(shown, now, ready, today = request.day == 0), ready, teams, opened, playing, playingKey,
+                coverage.fixtureByAiring)
         }
     }
 }

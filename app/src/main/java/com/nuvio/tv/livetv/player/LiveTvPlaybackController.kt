@@ -21,6 +21,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.sports.SportsEvent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ensureActive
@@ -53,7 +54,9 @@ data class LivePlaybackState(
      * You paused it (play/pause), as opposed to it just not playing yet: between channels and
      * while reconnecting it isn't playing either, and that must not count as paused.
      */
-    val userPaused: Boolean = false
+    val userPaused: Boolean = false,
+    /** The fixture explicitly selected in Sports Hub on this live stream. */
+    val sportsEvent: SportsEvent? = null
 )
 
 data class LiveTrackOption(
@@ -648,7 +651,8 @@ class LiveTvPlaybackController @Inject constructor(
         fallbacks: List<String> = emptyList(),
         /** Catch-up: the real time the replay should start at (the show's start). */
         catchupStartMs: Long? = null,
-        refreshPortalCommand: Boolean = false
+        refreshPortalCommand: Boolean = false,
+        sportsEvent: SportsEvent? = null
     ) {
         playerHooks?.get()?.beforePlay(this, channel)
         explicitlyStopped = false
@@ -657,12 +661,13 @@ class LiveTvPlaybackController @Inject constructor(
             pendingPlayJob = scope.launch {
                 settingsReady.first { it }
                 pendingPlayJob = null
-                play(channel, overrideUrl, catchupTitle, fallback, fallbacks, catchupStartMs, refreshPortalCommand)
+                play(channel, overrideUrl, catchupTitle, fallback, fallbacks, catchupStartMs, refreshPortalCommand, sportsEvent)
             }
             return
         }
         pendingPlayJob?.cancel()
         pendingPlayJob = null
+        val liveEvent = if (catchupTitle == null) sportsEvent ?: _state.value.takeIf { it.channelKey == channel.key }?.sportsEvent else null
         // Re-selecting an active portal channel must not resolve its URL or stop the stream again.
         val existing = _player
         if (overrideUrl == null && catchupTitle == null && _state.value.catchupTitle == null &&
@@ -672,6 +677,7 @@ class LiveTvPlaybackController @Inject constructor(
             (portalLinkJob?.isActive == true || reconnectJob?.isActive == true || (alwaysBuffer && timeshift.isRecording) ||
                 existing?.playbackState == Player.STATE_READY || existing?.playbackState == Player.STATE_BUFFERING)
         ) {
+            if (sportsEvent != null) selectSportsEvent(channel.key, sportsEvent)
             if (existing != null && !existing.playWhenReady) existing.play()
             return
         }
@@ -690,7 +696,7 @@ class LiveTvPlaybackController @Inject constructor(
             _player?.stop()
             currentChannel = channel
             currentUrl = null
-            _state.value = LivePlaybackState(channelKey = channel.key, isBuffering = true)
+            _state.value = LivePlaybackState(channelKey = channel.key, isBuffering = true, sportsEvent = liveEvent)
             portalLinkJob = scope.launch {
                 try {
                     val (url, headers) = if (addonChannel) {
@@ -709,7 +715,7 @@ class LiveTvPlaybackController @Inject constructor(
                 catch (e: Exception) {
                     val message = if (addonChannel) e.message ?: "Could not open the add-on channel."
                         else "Could not open the portal channel. Check the account or try again."
-                    _state.value = LivePlaybackState(channelKey = channel.key, error = message)
+                    _state.value = LivePlaybackState(channelKey = channel.key, error = message, sportsEvent = _state.value.sportsEvent)
                 }
             }
             return
@@ -771,6 +777,7 @@ class LiveTvPlaybackController @Inject constructor(
         if (currentChannel?.key == channel.key && currentUrl == url && _state.value.error == null &&
             p.playbackState != Player.STATE_IDLE
         ) {
+            if (sportsEvent != null) selectSportsEvent(channel.key, sportsEvent)
             if (!p.isPlaying) p.play()
             return
         }
@@ -779,7 +786,7 @@ class LiveTvPlaybackController @Inject constructor(
         currentChannel = channel
         LiveWatching.sourceId = channel.sourceId
         currentUrl = url
-        _state.value = LivePlaybackState(channelKey = channel.key, isBuffering = true, catchupTitle = catchupTitle)
+        _state.value = LivePlaybackState(channelKey = channel.key, isBuffering = true, catchupTitle = catchupTitle, sportsEvent = liveEvent)
         if (catchupTitle == null) markStarting(channel.key)
         if (bufferFailedKey != null && bufferFailedKey != channel.key) bufferFailedKey = null
         // Start rewind with the initial tune so expanding the preview never retunes it.
@@ -796,6 +803,13 @@ class LiveTvPlaybackController @Inject constructor(
         p.setMediaSource(buildMediaSource(url, channel.headers, isLive = catchupTitle == null))
         p.prepare()
         p.playWhenReady = true
+    }
+
+    internal fun selectSportsEvent(channelKey: String, event: SportsEvent) {
+        val current = _state.value
+        if (current.channelKey == channelKey && current.catchupTitle == null) {
+            _state.value = current.copy(sportsEvent = event)
+        }
     }
 
     /**

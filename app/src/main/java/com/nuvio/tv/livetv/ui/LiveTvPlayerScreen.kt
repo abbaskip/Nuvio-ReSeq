@@ -6,9 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
@@ -63,6 +61,9 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.matchFrameRate
 import com.nuvio.tv.livetv.player.LiveTrackOption
+import com.nuvio.tv.livetv.sports.SportsScoreHud
+import com.nuvio.tv.livetv.sports.SportsScoreHudFocus
+import com.nuvio.tv.livetv.sports.rememberSportsHudScores
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -151,6 +152,13 @@ fun LiveTvPlayerScreen(
     var rightHoldDone by remember { mutableStateOf(false) }
     // The full panel (OK): timeline, buttons and options. Changing channels shows the compact one.
     var panelFull by remember { mutableStateOf(false) }
+    val scoreFocus = remember(playback.channelKey, playback.catchupTitle) { SportsScoreHudFocus() }
+    val sportsHud = if (panelFull && playback.catchupTitle == null && !listVisible && dialog == PlayerDialog.NONE) {
+        current?.let { rememberSportsHudScores(it.key, playback.sportsEvent, now) }
+    } else null
+    LaunchedEffect(sportsHud?.games?.size, scoreFocus) {
+        if ((sportsHud?.games?.size ?: 0) < 2) scoreFocus.clear()
+    }
     var showRecentFromRight by remember { mutableStateOf(false) }
     val panelRow = if (showRecentFromRight) "RECENT" else settings.panelRow
     // Opened with the bar hidden (a long press in full screen): the full bar comes up with the
@@ -164,6 +172,7 @@ fun LiveTvPlayerScreen(
     }
     fun closeFull() {
         panelFull = false
+        scoreFocus.clear()
         controlFocus = null
         recentFocus = null
         showRecentFromRight = false
@@ -397,6 +406,13 @@ fun LiveTvPlayerScreen(
                     }
                     return@onPreviewKeyEvent true
                 }
+                if (scoreFocus.handle(e, sportsHud)) {
+                    if (e.type == KeyEventType.KeyDown) {
+                        if (e.key == Key.Back) (context as? com.nuvio.tv.MainActivity)?.longPressBackHeld?.value = true
+                        showBanner()
+                    }
+                    return@onPreviewKeyEvent true
+                }
                 // ---- the Recent row (Down from the panel's buttons)
                 val rf = recentFocus
                 if (rf != null && controlFocus != null) {
@@ -466,7 +482,10 @@ fun LiveTvPlayerScreen(
                             return@onPreviewKeyEvent true
                         }
                         onTimeline && e.key == Key.DirectionDown -> { controlFocus = PanelControl.PLAY; return@onPreviewKeyEvent true }
-                        onTimeline && e.key == Key.DirectionUp -> return@onPreviewKeyEvent true
+                        onTimeline && e.key == Key.DirectionUp -> {
+                            if (e.nativeKeyEvent.repeatCount == 0) scoreFocus.enter(sportsHud)
+                            return@onPreviewKeyEvent true
+                        }
                         onTimeline && isOk -> {
                             if (e.nativeKeyEvent.repeatCount == 0) viewModel.playback.togglePause()
                             return@onPreviewKeyEvent true
@@ -474,8 +493,9 @@ fun LiveTvPlayerScreen(
                         e.key == Key.DirectionLeft -> { controlFocus = buttons[(i - 1).coerceAtLeast(0)]; return@onPreviewKeyEvent true }
                         e.key == Key.DirectionRight -> { controlFocus = buttons[(i + 1).coerceAtMost(buttons.lastIndex)]; return@onPreviewKeyEvent true }
                         e.key == Key.DirectionUp -> {
-                            // Up from the buttons: grab the timeline (when it can be moved).
+                            // A seekable timeline is the first stop on the way to the scores.
                             if (PanelControl.TIMELINE in list) controlFocus = PanelControl.TIMELINE
+                            else if (e.nativeKeyEvent.repeatCount == 0) scoreFocus.enter(sportsHud)
                             return@onPreviewKeyEvent true
                         }
                         e.key == Key.Back -> {
@@ -763,18 +783,9 @@ fun LiveTvPlayerScreen(
                 )
             }
         }
-        // Sports: the game card in the top right corner while the full panel is up (OK).
-        AnimatedVisibility(
-            visible = panelFull && current != null && playback.catchupTitle == null && !listVisible,
-            enter = slideInHorizontally { it } + fadeIn(),
-            exit = slideOutHorizontally { it } + fadeOut(),
-            modifier = Modifier.align(Alignment.TopEnd)
-        ) {
-            com.nuvio.tv.livetv.sports.SportsCornerCard(
-                channelKey = current?.key,
-                use24h = settings.use24HourClock,
-                modifier = Modifier.padding(top = 28.dp, end = 36.dp)
-            )
+        if (sportsHud != null && browseChannel == null) {
+            SportsScoreHud(sportsHud, scoreFocus, settings.use24HourClock,
+                Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 36.dp))
         }
         AnimatedVisibility(
             visible = (bannerVisible || panelFull || pausedNow) && current != null && (browseKey == null || panelFull),
@@ -890,7 +901,7 @@ fun LiveTvPlayerScreen(
                     scrubPreview = scrubTargetMs != null,
                     paused = paused,
                     controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek()),
-                    focused = controlFocus,
+                    focused = controlFocus.takeIf { scoreFocus.gameId == null },
                     captionsOn = captionsOn,
                     audioLabel = remember(playback.channelKey, bannerVisible) { viewModel.playback.audioLabel() },
                     // The same words as the Screen size list (Fit, Crop, Cinema Zoom…).
@@ -907,6 +918,7 @@ fun LiveTvPlayerScreen(
                     nextTitle = nextUp?.title?.let { titleMarks(it).title },
                     nextTime = nextUp?.let { formatRange(it.startMs, it.stopMs, use24h) },
                     catchupAvailable = ch.catchup != null,
+                    showSportsScore = sportsHud == null,
                     recentTitle = if (panelRow == "FAVORITES") "FAVORITES" else "RECENT",
                     recentClear = panelRow == "RECENT",
                     recent = if (panelRow != "OFF" && (panelFull || pausedNow)) {

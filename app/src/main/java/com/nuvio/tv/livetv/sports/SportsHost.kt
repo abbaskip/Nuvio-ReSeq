@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -350,47 +349,5 @@ fun SportsScoreTag(channelKey: String?) {
             if (i == 0) Box(Modifier.width(1.dp).height(14.dp).background(SportsLook.Divider))
         }
         ev.status?.let { LiveText(it, color = Color.White, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp)) }
-    }
-}
-
-/**
- * The game card in the top right corner while the full info panel is up (OK while watching):
- * the same look as the Sports page's cards (each team on its band with the score, the status on
- * the right). Nothing when the channel isn't showing a game we're sure about. The corner clock
- * is hidden while the panel is up (the panel shows the time), so the two never overlap.
- */
-@Composable
-fun SportsCornerCard(channelKey: String?, use24h: Boolean, modifier: Modifier = Modifier) {
-    if (channelKey == null) return
-    val context = LocalContext.current
-    val repo = remember {
-        runCatching { EntryPointAccessors.fromApplication(context.applicationContext, SportsEntryPoint::class.java).sportsRepository() }.getOrNull()
-    } ?: return
-    val settings by repo.settings.collectAsState()
-    val cards by SportsLive.cardByChannel.collectAsState()
-    if (!settings.showInSidebar || !settings.scoreOnInfoBar) return
-    val ev = cards[channelKey] ?: return
-    val league = SportsCatalog.league(ev.leagueId) ?: return
-    val sides = ev.ordered(league.sport)
-    val now = System.currentTimeMillis()
-    Row(
-        modifier
-            .width(330.dp)
-            .height(if (sides.size == 2) 80.dp else 64.dp)
-            .sportsFrame(focused = false, accent = NuvioTheme.colors.Secondary)
-    ) {
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            if (sides.size == 2) {
-                val showScore = ev.hasScore && !settings.hideScores
-                val lead = if (showScore) sides.maxByOrNull { it.score?.toDoubleOrNull() ?: 0.0 } else null
-                val tied = showScore && sides[0].score == sides[1].score
-                sides.forEach { s ->
-                    TeamBand(s, showScore, showScore && !tied && s != lead, followed = false, modifier = Modifier.weight(1f), logo = 26.dp, name = 12.sp, score = 19.sp)
-                }
-            } else {
-                EventBand(ev, league, league.sport, Modifier.fillMaxSize())
-            }
-        }
-        StatusColumn(ev, playing = false, now = now, use24h = use24h, hideScores = settings.hideScores, modifier = Modifier.width(112.dp))
     }
 }

@@ -12,6 +12,7 @@ import com.nuvio.tv.data.stash.StashConnection
 import com.nuvio.tv.data.stash.StashStore
 import com.nuvio.tv.data.stash.stashAddress
 import com.nuvio.tv.domain.model.UserProfile
+import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.launcher.LauncherRowPlacement
 import com.nuvio.tv.launcher.isPortableLauncherRow
 import com.nuvio.tv.launcher.launcherRowChanges
@@ -42,6 +43,7 @@ class DriveHomeSettings internal @Inject constructor(
 
     internal fun changes(profile: UserProfile) = merge(*buildList {
         add(layout.homeRowPlacement(profile.id).map { Unit })
+        add(layout.tvLayoutBackup(profile.id).map { Unit })
         add(launcher.launcherRowChanges(profile.id).map { Unit })
         add(stash.backupChanges(profile.id).map { Unit })
         if (profile.ownsPrivateHome) add(privateHome.backupChanges(profile.id))
@@ -53,7 +55,8 @@ class DriveHomeSettings internal @Inject constructor(
         launcherRows = launcher.portableLauncherRows(profile.id).takeIf { it.isNotEmpty() },
         privateHome = if (profile.ownsPrivateHome) privateHome.exportBackup(profile.id) else null,
         stash = stash.exportBackup(profile.id)?.let { Json.decodeFromString<JsonObject>(it) },
-        includesPrivateHome = profile.ownsPrivateHome
+        includesPrivateHome = profile.ownsPrivateHome,
+        tvLayout = layout.tvLayoutBackup(profile.id).first()
     )
 
     internal suspend fun restore(profile: UserProfile, expected: DriveHomeProfile, saved: DriveHomeProfile) {
@@ -67,6 +70,9 @@ class DriveHomeSettings internal @Inject constructor(
         }
         if (expected.rows != saved.rows) {
             layout.restoreHomeRowPlacement(id, expected.rows ?: HomeRowPlacement(), saved.rows ?: HomeRowPlacement())
+        }
+        if (saved.tvLayout != null && expected.tvLayout != saved.tvLayout) {
+            layout.restoreTvLayout(id, expected.tvLayout, saved.tvLayout)
         }
         if (expected.launcherRows != saved.launcherRows) {
             launcher.restoreLauncherRows(id, expected.launcherRows.orEmpty(), saved.launcherRows.orEmpty())
@@ -88,17 +94,19 @@ internal data class DriveHomeProfile(
     val launcherRows: List<LauncherRowPlacement>? = null,
     val privateHome: PrivateHomeBackup? = null,
     val stash: JsonObject? = null,
-    val includesPrivateHome: Boolean = true
+    val includesPrivateHome: Boolean = true,
+    val tvLayout: TvLayoutPreferences? = null
 ) {
     init {
         require(includesPrivateHome || privateHome == null)
     }
 
-    fun hasSettings() = rows != null || launcherRows != null || privateHome != null || stash != null
+    fun hasSettings() = rows != null || launcherRows != null || privateHome != null || stash != null || tvLayout != null
 
     fun forLocalProfile(local: DriveHomeProfile): DriveHomeProfile = copy(
         privateHome = if (local.includesPrivateHome && includesPrivateHome) privateHome else local.privateHome,
-        includesPrivateHome = local.includesPrivateHome
+        includesPrivateHome = local.includesPrivateHome,
+        tvLayout = tvLayout ?: local.tvLayout
     )
 }
 
@@ -160,6 +168,32 @@ internal fun mergeDriveHomeProfile(
             else -> choose(base?.privateHome, local.privateHome, remote.privateHome, base?.includesPrivateHome == true)
         },
         stash = choose(base?.stash, local.stash, remote.stash),
-        includesPrivateHome = local.includesPrivateHome || remote.includesPrivateHome
+        includesPrivateHome = local.includesPrivateHome || remote.includesPrivateHome,
+        tvLayout = mergeTvLayout(base?.tvLayout, local.tvLayout, remote.tvLayout)
+    )
+}
+
+private fun mergeTvLayout(
+    base: TvLayoutPreferences?,
+    local: TvLayoutPreferences?,
+    remote: TvLayoutPreferences?
+): TvLayoutPreferences? {
+    if (local == null || remote == null) return local ?: remote
+    val before = base ?: TvLayoutPreferences()
+    fun <T> choose(old: T, here: T, there: T): T = when {
+        here == there || there == old -> here
+        here == old -> there
+        else -> throw DriveHomeConflict()
+    }
+    return TvLayoutPreferences(
+        topNavigation = choose(before.topNavigation, local.topNavigation, remote.topNavigation),
+        navigationOrder = choose(before.navigationOrder, local.navigationOrder, remote.navigationOrder),
+        navigationVisibility = choose(before.navigationVisibility, local.navigationVisibility, remote.navigationVisibility),
+        showsOrder = choose(before.showsOrder, local.showsOrder, remote.showsOrder),
+        moviesOrder = choose(before.moviesOrder, local.moviesOrder, remote.moviesOrder),
+        collectionVisibility = choose(before.collectionVisibility, local.collectionVisibility, remote.collectionVisibility),
+        appRowsOrder = choose(before.appRowsOrder, local.appRowsOrder, remote.appRowsOrder),
+        hiddenAppRows = choose(before.hiddenAppRows, local.hiddenAppRows, remote.hiddenAppRows),
+        wallpaper = choose(before.wallpaper, local.wallpaper, remote.wallpaper)
     )
 }

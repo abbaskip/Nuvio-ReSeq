@@ -80,6 +80,14 @@ private fun firstHeroImage(vararg images: String?): String? =
 internal val HeroPreview.backdropImage: String?
     get() = firstHeroImage(backdrop, frozenBackdropUrl, imageUrl, poster)
 
+internal val HeroPreview.wallpaperCompatibleBackdrop: String?
+    get() = firstHeroImage(backdrop?.takeUnless { it == poster }, frozenBackdropUrl?.takeUnless { it == poster })
+
+internal fun ContinueWatchingItem.wallpaperMediaBackdrop(): String? = when (this) {
+    is ContinueWatchingItem.InProgress -> firstHeroImage(progress.backdrop, episodeThumbnail)
+    is ContinueWatchingItem.NextUp -> firstHeroImage(info.backdrop, info.thumbnail)
+}
+
 // The focused card is already usable while its optional metadata requests are pending.
 internal fun HeroPreview.withEnrichment(item: MetaPreview?): HeroPreview {
     if (item == null) return this

@@ -20,6 +20,9 @@ sealed class Screen(val route: String) {
     data object OnDemand : Screen("livetv/ondemand")
     data object OnDemandSearch : Screen("livetv/ondemand/search")
     data object Home : Screen("home")
+    data object Shows : Screen("shows")
+    data object Movies : Screen("movies")
+    data object Apps : Screen("apps")
     data object Detail : Screen("detail/{itemId}/{itemType}?addonBaseUrl={addonBaseUrl}&returnFocusSeason={returnFocusSeason}&returnFocusEpisode={returnFocusEpisode}&returnFocusAllowSeasonAdvance={returnFocusAllowSeasonAdvance}&returnToHomeOnBack={returnToHomeOnBack}&heroBackdropUrl={heroBackdropUrl}&playOnLoad={playOnLoad}&manualSelection={manualSelection}") {
         private fun encode(value: String): String =
             URLEncoder.encode(value, "UTF-8").replace("+", "%20")
@@ -216,12 +219,13 @@ sealed class Screen(val route: String) {
         }
     }
 
-    data object FolderDetail : Screen("folder_detail/{collectionId}/{folderId}") {
+    data object FolderDetail : Screen("folder_detail/{collectionId}/{folderId}?mediaSection={mediaSection}") {
         private fun encode(value: String): String =
             URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
-        fun createRoute(collectionId: String, folderId: String): String {
-            return "folder_detail/${encode(collectionId)}/${encode(folderId)}"
+        fun createRoute(collectionId: String, folderId: String, mediaSection: String? = null): String {
+            val folder = "folder_detail/${encode(collectionId)}/${encode(folderId)}"
+            return if (mediaSection == null) folder else "$folder?mediaSection=${encode(mediaSection)}"
         }
     }
 

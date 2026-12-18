@@ -71,6 +71,9 @@ import com.nuvio.tv.ui.screens.settings.LayoutSettingsScreen
 import com.nuvio.tv.ui.screens.settings.LicensesAttributionsScreen
 import com.nuvio.tv.ui.screens.settings.PlaybackSettingsScreen
 import com.nuvio.tv.ui.screens.settings.SettingsScreen
+import com.nuvio.tv.ui.screens.settings.TvLayoutCustomization
+import com.nuvio.tv.ui.screens.settings.TV_LAYOUT_CUSTOMIZATION
+import com.nuvio.tv.ui.screens.settings.tvLayoutCustomizationRoute
 import com.nuvio.tv.ui.screens.settings.SupportersContributorsScreen
 import com.nuvio.tv.ui.screens.settings.ThemeSettingsScreen
 import com.nuvio.tv.ui.screens.settings.TrackingSettingsScreen
@@ -138,6 +141,8 @@ internal fun NavGraphBuilder.rootComposable(
     content: @Composable (NavBackStackEntry) -> Unit
 ) {
     composable(route) { backStackEntry ->
+        val onTopRootBack = LocalTopRootBack.current
+        androidx.activity.compose.BackHandler(enabled = onTopRootBack != null) { onTopRootBack?.invoke() }
         // Fullscreen can change while this destination stays on the back stack.
         val inset = if (route in LocalSidebarRoutes.current) LocalRootContentInset.current else 0.dp
         Box(modifier = Modifier.padding(start = inset)) {
@@ -514,11 +519,31 @@ private fun PlaybackNavHost(
                 }
             )
         }
-        rootComposable(Screen.Home.route) {
+        val playRecommendation: (RecommendationTarget, Boolean) -> Unit = { target, returnHome ->
+            when (target) {
+                is RecommendationTarget.Movie -> navController.navigate(Screen.Stream.createRoute(
+                    videoId = target.id, contentType = "movie", title = target.title, contentId = target.id,
+                    contentName = target.title, manualSelection = true, userOpenedPicker = true,
+                    returnToHomeOnBack = returnHome))
+                is RecommendationTarget.Series -> navController.navigate(Screen.Detail.createRoute(
+                    itemId = target.id, itemType = "series", returnToHomeOnBack = returnHome))
+                is RecommendationTarget.Search -> {
+                    navController.navigate(Screen.Search.route)
+                    navController.currentBackStackEntry?.savedStateHandle?.set("recommendationQuery", target.query)
+                }
+            }
+        }
+        listOf(Screen.Home.route, Screen.Shows.route, Screen.Movies.route).forEach { route ->
+        rootComposable(route) {
+            val mediaSection = when (route) {
+                Screen.Shows.route -> com.nuvio.tv.domain.model.MediaHomeSection.SHOWS
+                Screen.Movies.route -> com.nuvio.tv.domain.model.MediaHomeSection.MOVIES
+                else -> null
+            }
             CompositionLocalProvider(
                 com.nuvio.tv.livetv.home.LocalLiveTvHomeActions provides
                     com.nuvio.tv.livetv.home.LiveTvHomeActions(
-                        onHome = true,
+                        onHome = mediaSection == null,
                         openFullscreen = {
                             com.nuvio.tv.livetv.ui.LiveTvFullscreen.request()
                             navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
@@ -529,20 +554,8 @@ private fun PlaybackNavHost(
                     )
             ) {
                 HomeScreen(
-                    onPlayRecommendation = { target ->
-                        when (target) {
-                            is RecommendationTarget.Movie -> navController.navigate(Screen.Stream.createRoute(
-                                videoId = target.id, contentType = "movie", title = target.title, contentId = target.id,
-                                contentName = target.title, manualSelection = true, userOpenedPicker = true,
-                                returnToHomeOnBack = true))
-                            is RecommendationTarget.Series -> navController.navigate(Screen.Detail.createRoute(
-                                itemId = target.id, itemType = "series", returnToHomeOnBack = true))
-                            is RecommendationTarget.Search -> {
-                                navController.navigate(Screen.Search.route)
-                                navController.currentBackStackEntry?.savedStateHandle?.set("recommendationQuery", target.query)
-                            }
-                        }
-                    },
+                    mediaSection = mediaSection,
+                    onPlayRecommendation = { target -> playRecommendation(target, true) },
                     onCatalogMix = ::openCatalogMix,
                     onNavigateToMix = { id, manage -> navController.navigate("tv-mix/$id?manage=$manage") },
                     onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
@@ -570,14 +583,14 @@ private fun PlaybackNavHost(
                     },
                     onEpisodeDetails = { id, type, focus ->
                         navController.navigate(Screen.Detail.createRoute(id, type, returnFocusSeason = focus?.season,
-                            returnFocusEpisode = focus?.episode, returnToHomeOnBack = true))
+                            returnFocusEpisode = focus?.episode, returnToHomeOnBack = mediaSection == null))
                     },
                     onContinueWatchingClick = onContinueWatchingClick@{ item ->
                         if (!playbackAvailability.canStream(item)) {
                             Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                             return@onContinueWatchingClick
                         }
-                        navController.navigate(createContinueWatchingRoute(item))
+                        navController.navigate(createContinueWatchingRoute(item, returnToHome = mediaSection == null))
                     },
                     onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning@{ item ->
                         if (!playbackAvailability.canStream(item)) {
@@ -585,7 +598,7 @@ private fun PlaybackNavHost(
                             return@onContinueWatchingStartFromBeginning
                         }
                         navController.navigate(
-                            createContinueWatchingRoute(item, startFromBeginning = true)
+                            createContinueWatchingRoute(item, startFromBeginning = true, returnToHome = mediaSection == null)
                         )
                     },
                     onContinueWatchingPlayManually = onContinueWatchingPlayManually@{ item ->
@@ -594,17 +607,26 @@ private fun PlaybackNavHost(
                             return@onContinueWatchingPlayManually
                         }
                         navController.navigate(
-                            createContinueWatchingRoute(item, manualSelection = true)
+                            createContinueWatchingRoute(item, manualSelection = true, returnToHome = mediaSection == null)
                         )
                     },
                     onNavigateToCatalogSeeAll = { catalogId, addonId, type ->
                         navController.navigate(Screen.CatalogSeeAll.createRoute(catalogId, addonId, type))
                     },
                     onNavigateToFolderDetail = { collectionId, folderId ->
-                        navController.navigate(Screen.FolderDetail.createRoute(collectionId, folderId))
+                        navController.navigate(Screen.FolderDetail.createRoute(collectionId, folderId, mediaSection?.routeValue))
                     }
                 )
             }
+        }
+        }
+
+        rootComposable(Screen.Apps.route) {
+            com.nuvio.tv.launcher.DedicatedAppsScreen(
+                onCustomize = { navController.navigate(tvLayoutCustomizationRoute("apps")) },
+                onDetails = { id, type, addon -> navController.navigate(Screen.Detail.createRoute(id, type, addon)) },
+                onPlay = { playRecommendation(it, false) }
+            )
         }
 
         composable(
@@ -1757,6 +1779,7 @@ private fun PlaybackNavHost(
 
         rootComposable(Screen.Settings.route) {
             SettingsScreen(
+                onCustomizeTvLayout = { navController.navigate(tvLayoutCustomizationRoute(it)) },
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToAddons = { navController.navigate(Screen.AddonManager.route) },
                 onNavigateToPlugins = { navController.navigate(Screen.Plugins.route) },
@@ -1893,7 +1916,8 @@ private fun PlaybackNavHost(
             route = Screen.FolderDetail.route,
             arguments = listOf(
                 navArgument("collectionId") { type = NavType.StringType },
-                navArgument("folderId") { type = NavType.StringType }
+                navArgument("folderId") { type = NavType.StringType },
+                navArgument("mediaSection") { type = NavType.StringType; nullable = true; defaultValue = null }
             )
         ) {
             com.nuvio.tv.ui.screens.collection.FolderDetailScreen(
@@ -1934,7 +1958,18 @@ private fun PlaybackNavHost(
 
         composable(Screen.LayoutSettings.route) {
             LayoutSettingsScreen(
+                onCustomizeTvLayout = { navController.navigate(tvLayoutCustomizationRoute(it)) },
                 onBackPress = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = TV_LAYOUT_CUSTOMIZATION,
+            arguments = listOf(navArgument("section") { type = NavType.StringType; defaultValue = "menu" })
+        ) { entry ->
+            TvLayoutCustomization(
+                section = entry.arguments?.getString("section") ?: "menu",
+                onOpen = { navController.navigate(tvLayoutCustomizationRoute(it)) },
+                onBack = { navController.popBackStack() }
             )
         }
 

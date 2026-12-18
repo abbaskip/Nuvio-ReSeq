@@ -130,6 +130,8 @@ fun GridHomeContent(
     )
     val focusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     val lastFocusedGridItemKey = remember { mutableStateOf(gridFocusState.focusedItemKey) }
+    var focusedBackdrop by remember { mutableStateOf<String?>(null) }
+    val shortcutFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus.current
     var restoredSavedGridFocus by remember { mutableStateOf(false) }
     // Saveable so the rows come back where they were left after navigating away and
     // returning. The restorer falls back to the first card when the remembered one is
@@ -373,6 +375,11 @@ fun GridHomeContent(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
+        if (com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper.current.source !=
+            com.nuvio.tv.domain.model.WallpaperSource.NONE
+        ) {
+            com.nuvio.tv.ui.wallpaper.WallpaperBackground(mediaBackdrop = focusedBackdrop.takeIf { shortcutFocus?.value == null })
+        }
         val contentFocusRequester = LocalContentFocusRequester.current
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gridWidth = maxWidth
@@ -511,11 +518,13 @@ fun GridHomeContent(
                                 mdbListRatingOrder = uiState.mdbListRatingOrder,
                                 descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
                                 initialActiveIndex = savedHeroIndex.intValue,
-                                onItemFocus = {
+                                onItemFocus = { item ->
                                     lastFocusedGridItemKey.value = "hero"
                                     activeCwRowKey.value = null
+                                    focusedBackdrop = item.background ?: item.landscapePoster
                                 },
                                 onActiveItemChanged = { item ->
+                                    if (lastFocusedGridItemKey.value == "hero") focusedBackdrop = item.background ?: item.landscapePoster
                                     val idx = gridItem.items.indexOfFirst { it.id == item.id }
                                     if (idx >= 0) savedHeroIndex.intValue = idx
                                 },
@@ -563,7 +572,11 @@ fun GridHomeContent(
                         focusRequesters = cwFocusRequesters,
                         rowFocusRequester = cwRowFocusRequester,
                         listState = cwListState,
-                        onItemFocused = { lastFocusedCwIndex.intValue = it; activeCwRowKey.value = "continue_watching" },
+                        onItemFocused = {
+                            lastFocusedCwIndex.intValue = it
+                            activeCwRowKey.value = "continue_watching"
+                            focusedBackdrop = continueWatchingItems.getOrNull(it)?.wallpaperMediaBackdrop()
+                        },
                         onItemClick = onContinueWatchingClick,
                         onStartFromBeginning = onContinueWatchingStartFromBeginning,
                         showManualPlayOption = showContinueWatchingManualPlayOption,
@@ -627,7 +640,11 @@ fun GridHomeContent(
                         focusRequesters = upcomingFocusRequesters,
                         rowFocusRequester = upcomingRowFocusRequester,
                         listState = upcomingListState,
-                        onItemFocused = { lastFocusedUpcomingIndex.intValue = it; activeCwRowKey.value = "upcoming_section" },
+                        onItemFocused = {
+                            lastFocusedUpcomingIndex.intValue = it
+                            activeCwRowKey.value = "upcoming_section"
+                            focusedBackdrop = uiState.upcomingItems.getOrNull(it)?.wallpaperMediaBackdrop()
+                        },
                         onItemClick = onContinueWatchingClick,
                         onStartFromBeginning = onContinueWatchingStartFromBeginning,
                         showManualPlayOption = showContinueWatchingManualPlayOption,
@@ -693,11 +710,13 @@ fun GridHomeContent(
                                 mdbListRatingOrder = uiState.mdbListRatingOrder,
                                 descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
                                 initialActiveIndex = savedHeroIndex.intValue,
-                                onItemFocus = {
+                                onItemFocus = { item ->
                                     lastFocusedGridItemKey.value = "hero"
                                     activeCwRowKey.value = null
+                                    focusedBackdrop = item.background ?: item.landscapePoster
                                 },
                                 onActiveItemChanged = { item ->
+                                    if (lastFocusedGridItemKey.value == "hero") focusedBackdrop = item.background ?: item.landscapePoster
                                     val idx = gridItem.items.indexOfFirst { it.id == item.id }
                                     if (idx >= 0) savedHeroIndex.intValue = idx
                                 },
@@ -758,6 +777,7 @@ fun GridHomeContent(
                                 {
                                     lastFocusedGridItemKey.value = itemKey
                                     activeCwRowKey.value = null
+                                    focusedBackdrop = gridItem.item.background ?: gridItem.item.landscapePoster
                                     // No rows here, but a card still belongs to one.
                                     onFocusedRowKeyChanged(
                                         catalogRowStableKey(

@@ -286,6 +286,7 @@ internal fun ModernHomeRowsList(
         LocalVerticalRowsScrolling provides isVerticalRowsScrollingState
     ) {
         val apps = com.nuvio.tv.launcher.LocalApps.current
+        val topNavigation = com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences.current.topNavigation
         LazyColumn(
             state = verticalRowListState,
             modifier = modifier
@@ -301,6 +302,7 @@ internal fun ModernHomeRowsList(
                     val lastRowKey = carouselRows.list.lastOrNull()?.key
                     if (event.type == KeyEventType.KeyDown &&
                         event.key == Key.DirectionUp &&
+                        !topNavigation &&
                         effectiveExpandEnabled &&
                         expandedCatalogFocusKey.value != null &&
                         activeRowKey.value == firstRowKey &&

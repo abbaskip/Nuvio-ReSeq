@@ -193,6 +193,7 @@ fun SettingsScreen(
     onNavigateToWatchParty: () -> Unit = {},
     onOpenRecordings: () -> Unit = {},
     onOpenIptvLibrary: () -> Unit = {},
+    onCustomizeTvLayout: ((String) -> Unit)? = null,
     profileViewModel: ProfileSettingsViewModel = hiltViewModel(),
     experienceModeViewModel: ExperienceModeSettingsViewModel = hiltViewModel(),
     partyViewModel: PartyViewModel = hiltViewModel()
@@ -692,7 +693,8 @@ fun SettingsScreen(
                                 onNavigateToLicensesAttributions = onNavigateToLicensesAttributions,
                                 onNavigateToWatchParty = onNavigateToWatchParty,
                                 onOpenRecordings = onOpenRecordings,
-                                onOpenIptvLibrary = onOpenIptvLibrary
+                                onOpenIptvLibrary = onOpenIptvLibrary,
+                                onCustomizeTvLayout = onCustomizeTvLayout
                             )
                         }
                     }
@@ -855,7 +857,8 @@ fun SettingsScreen(
                         onNavigateToLicensesAttributions = onNavigateToLicensesAttributions,
                         onNavigateToWatchParty = onNavigateToWatchParty,
                         onOpenRecordings = onOpenRecordings,
-                        onOpenIptvLibrary = onOpenIptvLibrary
+                        onOpenIptvLibrary = onOpenIptvLibrary,
+                        onCustomizeTvLayout = onCustomizeTvLayout
                     )
                 }
             }
@@ -890,7 +893,8 @@ private fun SettingsDetailPane(
     onNavigateToLicensesAttributions: () -> Unit,
     onNavigateToWatchParty: () -> Unit,
     onOpenRecordings: () -> Unit,
-    onOpenIptvLibrary: () -> Unit
+    onOpenIptvLibrary: () -> Unit,
+    onCustomizeTvLayout: ((String) -> Unit)?
 ) {
     when (selectedCategory) {
         SettingsCategory.EXPERIENCE -> EssentialAdvancedSettingsContent(
@@ -931,7 +935,8 @@ private fun SettingsDetailPane(
             } else {
                 null
             },
-            essentialMode = isEssentialMode
+            essentialMode = isEssentialMode,
+            onCustomizeTvLayout = onCustomizeTvLayout
         )
         SettingsCategory.PLAYBACK -> if (isEssentialMode) {
             EssentialPlaybackSettingsContent(

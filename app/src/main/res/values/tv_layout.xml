@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_nav_shows">Shows</string>
+    <string name="tv_nav_movies">Movies</string>
+    <string name="tv_nav_apps">Apps</string>
+    <string name="tv_nav_live">Live TV</string>
+    <string name="tv_nav_sports">Sports Hub</string>
+    <string name="tv_nav_recordings">Recordings</string>
+    <string name="tv_layout_top_navigation">Top navigation</string>
+    <string name="tv_layout_top_navigation_description">Move navigation from the sidebar to the top of the screen.</string>
+    <string name="tv_layout_customize_navigation">Customize navigation</string>
+    <string name="tv_layout_customize_navigation_description">Choose which sections appear, and change their order.</string>
+    <string name="tv_layout_section_rows">Section rows</string>
+    <string name="tv_layout_section_rows_description">Arrange Shows, Movies and app recommendations.</string>
+    <string name="tv_layout_shows_rows">Shows rows</string>
+    <string name="tv_layout_movies_rows">Movies rows</string>
+    <string name="tv_layout_app_rows">App recommendations</string>
+    <string name="tv_layout_collections">Collection visibility</string>
+    <string name="tv_layout_collection_visibility_hint">Choose where each collection appears. Home and Nuvio account settings are managed separately.</string>
+    <string name="tv_layout_move_hint">Select a row to move it with Up and Down. Press Select to save or Back to cancel.</string>
+    <string name="tv_layout_no_rows">No rows are available for this section.</string>
+    <string name="tv_layout_no_app_rows">No recommendation rows are available from installed apps on this device.</string>
+    <string name="tv_layout_allow_recommendations">Allow access to TV recommendations</string>
+    <string name="tv_layout_reset_navigation">Restore default navigation</string>
+    <string name="tv_layout_reset_order">Restore default row order</string>
+    <string name="tv_layout_visible">Show %1$s</string>
+    <string name="tv_layout_visible_in">Show in %1$s</string>
+    <string name="tv_layout_moving">Moving %1$s</string>
+    <string name="tv_layout_always_visible">Always visible</string>
+    <string name="tv_layout_wallpaper">Wallpaper</string>
+    <string name="tv_layout_wallpaper_hint">Choose a fallback when a tile has no media backdrop.</string>
+    <string name="tv_wallpaper_none">Theme background</string>
+    <string name="tv_wallpaper_image">Static image</string>
+    <string name="tv_wallpaper_animated">Animated image</string>
+    <string name="tv_wallpaper_animated_hint">Choose a GIF or animated WebP image.</string>
+    <string name="tv_wallpaper_gallery">Gallery rotation</string>
+    <string name="tv_wallpaper_folder">Folder rotation</string>
+    <string name="tv_wallpaper_reddit">Reddit subreddit</string>
+    <string name="tv_wallpaper_reddit_hint">Use public image posts from a subreddit.</string>
+    <string name="tv_wallpaper_source">Current wallpaper</string>
+    <string name="tv_wallpaper_rotation">Rotation interval</string>
+    <string name="tv_wallpaper_minutes">%1$d min</string>
+    <string name="tv_wallpaper_picker_unavailable">This device has no file picker for that source.</string>
+    <string name="tv_wallpaper_access_unavailable">Choose a file or folder available on this device.</string>
+    <string name="tv_wallpaper_subreddit_label">Subreddit name</string>
+</resources>

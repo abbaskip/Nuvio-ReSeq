@@ -49,7 +49,8 @@ private const val CLASSIC_FOCUS_GRADIENT_COLOR_CACHE_SIZE = 256
 
 internal data class ClassicFocusArtwork(
     val imageUrl: String?,
-    val seed: String
+    val seed: String,
+    val backdropUrl: String? = null
 )
 
 @Composable

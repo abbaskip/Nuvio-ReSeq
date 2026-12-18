@@ -36,6 +36,7 @@ import com.nuvio.tv.ui.screens.addon.QrCodeOverlay
 @Composable
 fun LayoutSettingsScreen(
     viewModel: LayoutSettingsViewModel = hiltViewModel(),
+    onCustomizeTvLayout: ((String) -> Unit)? = null,
     onBackPress: () -> Unit
 ) {
     BackHandler { onBackPress() }
@@ -44,7 +45,7 @@ fun LayoutSettingsScreen(
         title = stringResource(R.string.layout_title),
         subtitle = stringResource(R.string.layout_subtitle)
     ) {
-        LayoutSettingsContent(viewModel = viewModel)
+        LayoutSettingsContent(viewModel = viewModel, onCustomizeTvLayout = onCustomizeTvLayout)
     }
 }
 
@@ -52,7 +53,8 @@ fun LayoutSettingsScreen(
 fun LayoutSettingsContent(
     viewModel: LayoutSettingsViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null,
-    essentialMode: Boolean = false
+    essentialMode: Boolean = false,
+    onCustomizeTvLayout: ((String) -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val streamBadgeUiState by viewModel.streamBadgeUiState.collectAsStateWithLifecycle()
@@ -98,6 +100,29 @@ fun LayoutSettingsContent(
                         contentPadding = PaddingValues(bottom = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
                     ) {
+                        if (onCustomizeTvLayout != null) item("tv_navigation_and_wallpaper") {
+                            val customization: TvLayoutViewModel = hiltViewModel()
+                            val preferences = com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences.current
+                            val modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                SettingsToggleRow(
+                                    title = stringResource(R.string.tv_layout_top_navigation),
+                                    subtitle = stringResource(R.string.tv_layout_top_navigation_description),
+                                    checked = preferences.topNavigation,
+                                    onToggle = { customization.update { it.copy(topNavigation = !it.topNavigation) } },
+                                    modifier = modifier
+                                )
+                                SettingsActionRow(
+                                    title = stringResource(R.string.tv_layout_customize_navigation),
+                                    subtitle = stringResource(R.string.tv_layout_customize_navigation_description),
+                                    onClick = { onCustomizeTvLayout("menu") }
+                                )
+                                SettingsActionRow(
+                                    title = stringResource(R.string.tv_layout_wallpaper),
+                                    onClick = { onCustomizeTvLayout("wallpaper") }
+                                )
+                            }
+                        }
                         items(items = sections, key = { it.name }) { section ->
                             val expanded = section.name in expandedSections
                             SettingsCollapsibleSection(
@@ -112,7 +137,7 @@ fun LayoutSettingsContent(
                                         expandedSections + section.name
                                     }
                                 },
-                                focusRequester = if (section == sections.first()) initialFocusRequester else null,
+                                focusRequester = if (onCustomizeTvLayout == null && section == sections.first()) initialFocusRequester else null,
                                 modifier = Modifier.testTag(LayoutSettingsTestTags.section(section))
                             ) {
                                 LayoutSectionContent(

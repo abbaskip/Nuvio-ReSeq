@@ -5,7 +5,8 @@ import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
 internal fun createContinueWatchingRoute(
     item: ContinueWatchingItem,
     manualSelection: Boolean = false,
-    startFromBeginning: Boolean = false
+    startFromBeginning: Boolean = false,
+    returnToHome: Boolean = true
 ): String {
     return when (item) {
         is ContinueWatchingItem.InProgress -> Screen.Stream.createRoute(
@@ -26,7 +27,7 @@ internal fun createContinueWatchingRoute(
             manualSelection = manualSelection,
             userOpenedPicker = true,
             returnToDetailOnBack = item.progress.contentType.equals("series", ignoreCase = true),
-            returnToHomeOnBack = true,
+            returnToHomeOnBack = returnToHome,
             startFromBeginning = startFromBeginning,
             contentLanguage = item.contentLanguage,
             tvdbContext = item.progress.tvdbContext?.encode()
@@ -49,7 +50,7 @@ internal fun createContinueWatchingRoute(
             manualSelection = manualSelection,
             userOpenedPicker = true,
             returnToDetailOnBack = item.info.contentType.equals("series", ignoreCase = true),
-            returnToHomeOnBack = true,
+            returnToHomeOnBack = returnToHome,
             startFromBeginning = startFromBeginning,
             contentLanguage = item.info.contentLanguage,
             tvdbContext = item.info.tvdbContext?.encode()

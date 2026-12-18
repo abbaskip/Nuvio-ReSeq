@@ -9,6 +9,9 @@ internal fun showRecordingsInSidebar(enabled: Boolean, recordings: List<LiveTvRe
 /** A shared playback flag must never remove navigation from unrelated root screens. */
 internal fun rootSidebarRoutes(discoverInSidebar: Boolean, livePlaybackFullscreen: Boolean): Set<String> = buildSet {
     add(Screen.Home.route)
+    add(Screen.Shows.route)
+    add(Screen.Movies.route)
+    add(Screen.Apps.route)
     add(Screen.Search.route)
     add(Screen.Library.route)
     add(Screen.FlickPick.route)

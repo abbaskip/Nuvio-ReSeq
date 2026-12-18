@@ -20,6 +20,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.nuvio.tv.livetv.home.LiveTvHomeRow
 import com.nuvio.tv.livetv.home.LiveTvHomeHint
 import com.nuvio.tv.livetv.home.LocalLiveTvHintHere
+import com.nuvio.tv.domain.model.MediaHomeSection
+import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -76,6 +78,7 @@ private const val HOME_STABLE_GATE_TIMEOUT_MS = 5_000L
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
+    mediaSection: MediaHomeSection? = null,
     onNavigateToDetail: (String, String, String) -> Unit,
     onPlayRecommendation: ((com.nuvio.tv.launcher.RecommendationTarget) -> Unit)? = null,
     onEpisodeDetails: (String, String, EpisodeCoordinates?) -> Unit = { id, type, _ ->
@@ -103,7 +106,15 @@ fun HomeScreen(
     onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> }
 ) {
     val chooseWatchedDate = com.nuvio.tv.ui.components.rememberWatchedDatePicker()
-    val baseState by viewModel.uiState.collectAsStateWithLifecycle()
+    val sectionState = remember(viewModel, mediaSection) { mediaSection?.let(viewModel::mediaHomeState) }
+    val sectionPresentation = remember(viewModel, sectionState) { sectionState?.let(viewModel::mediaHomePresentation) }
+    val baseState by (sectionState ?: viewModel.uiState)
+        .collectAsStateWithLifecycle(if (sectionState == null) viewModel.uiState.value else HomeUiState())
+    val modernPresentation by (sectionPresentation ?: viewModel.modernHomePresentation)
+        .collectAsStateWithLifecycle(
+            if (sectionPresentation == null) viewModel.modernHomePresentation.value else ModernHomePresentationState()
+        )
+    val topNavigation = LocalTvLayoutPreferences.current.topNavigation
     val music by com.nuvio.tv.launcher.TvSessions.now.collectAsStateWithLifecycle()
     val uiState = if (music?.playback?.playing == true) baseState.copy(focusedPosterBackdropTrailerMuted = true) else baseState
 
@@ -129,7 +140,6 @@ fun HomeScreen(
             viewModel.setHomeContentActive(false)
         }
     }
-    val modernPresentation by viewModel.modernHomePresentation.collectAsStateWithLifecycle()
     val initialCwResolved by viewModel.initialCwResolved.collectAsStateWithLifecycle()
     val scrollToTopTrigger by viewModel.scrollToTopTrigger.collectAsStateWithLifecycle()
     val effectiveAutoplayEnabled by viewModel.effectiveAutoplayEnabled.collectAsStateWithLifecycle(
@@ -326,11 +336,22 @@ fun HomeScreen(
     }
 
     val deviceProfile by viewModel.profileManager.activeProfileId.collectAsStateWithLifecycle()
-    if (com.nuvio.tv.BuildConfig.FLAVOR == "full" && deviceProfile == 1 && !showHomeLoader && resumeChoice == null) {
+    if (mediaSection == null && com.nuvio.tv.BuildConfig.FLAVOR == "full" && deviceProfile == 1 && !showHomeLoader && resumeChoice == null) {
         com.nuvio.tv.launcher.HomeOverrideRecovery()
     }
-    val deviceApps = com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable, onPlayRecommendation)
-    CompositionLocalProvider(com.nuvio.tv.launcher.LocalApps provides deviceApps) {
+    val deviceApps = if (mediaSection == null) {
+        com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable, onPlayRecommendation)
+    } else {
+        com.nuvio.tv.launcher.HomeApps(deviceProfile, emptyList(), emptyList())
+    }
+    val wallpaper = LocalTvLayoutPreferences.current.wallpaper
+    val wallpaperShortcutFocus = remember { mutableStateOf<String?>(null) }
+        .takeIf { wallpaper.source != com.nuvio.tv.domain.model.WallpaperSource.NONE }
+    CompositionLocalProvider(
+        com.nuvio.tv.launcher.LocalApps provides deviceApps,
+        com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus provides wallpaperShortcutFocus,
+        com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper provides wallpaper
+    ) {
     Column(modifier = Modifier.fillMaxSize()) {
         resumeChoice?.let { choice ->
             com.nuvio.tv.launcher.ResumeProvider(choice.progress,deviceProfile,{ resumeChoice = null }) {
@@ -352,13 +373,16 @@ fun HomeScreen(
                 com.nuvio.tv.launcher.TileRow(it.second, deviceApps, base = topTileSize)
             }
         }
-        if (!showStartupLoader) LiveTvHomeRow(above = true)
-        if (uiState.homeLayout != HomeLayout.MODERN) CompositionLocalProvider(LocalLiveTvHintHere provides true) {
+        if (!topNavigation && mediaSection == null && !showStartupLoader) LiveTvHomeRow(above = true)
+        if (!topNavigation && uiState.homeLayout != HomeLayout.MODERN) CompositionLocalProvider(LocalLiveTvHintHere provides true) {
             LiveTvHomeHint(modifier = Modifier.padding(start = 36.dp, top = 8.dp))
         }
         Box(
             modifier = Modifier.fillMaxWidth().weight(1f)
         ) {
+            if (!hasAnyContent && wallpaper.source != com.nuvio.tv.domain.model.WallpaperSource.NONE) {
+                com.nuvio.tv.ui.wallpaper.WallpaperBackground()
+            }
             when {
                 !uiState.layoutPreferencesReady -> {
                     Unit
@@ -501,6 +525,7 @@ fun HomeScreen(
                                 HomeLayout.MODERN -> ModernHomeRoute(
                                     viewModel = viewModel,
                                     uiState = uiState,
+                                    modernPresentation = modernPresentation,
                                     onNavigateToDetail = onNavigateToDetailStable,
                                     onContinueWatchingClick = onContinueWatchingClickStable,
                                     onContinueWatchingDetails = openWatchingDetails,
@@ -517,7 +542,7 @@ fun HomeScreen(
                 }
             }
 
-            if (uiState.homeLayout == HomeLayout.MODERN && !showHomeLoader) {
+            if (!topNavigation && uiState.homeLayout == HomeLayout.MODERN && !showHomeLoader) {
                 CompositionLocalProvider(LocalLiveTvHintHere provides true) {
                     LiveTvHomeHint(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 22.dp))
                 }
@@ -749,6 +774,7 @@ private fun GridHomeRoute(
 private fun ModernHomeRoute(
     viewModel: HomeViewModel,
     uiState: HomeUiState,
+    modernPresentation: ModernHomePresentationState,
     onNavigateToDetail: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
     onContinueWatchingDetails: (ContinueWatchingItem) -> Unit,
@@ -761,7 +787,6 @@ private fun ModernHomeRoute(
 ) {
     val focusState by viewModel.focusState.collectAsStateWithLifecycle()
     val scrollToTopTrigger by viewModel.scrollToTopTrigger.collectAsStateWithLifecycle()
-    val modernPresentation by viewModel.modernHomePresentation.collectAsStateWithLifecycle()
     // Passed down as State, not values: enrichment changes on most focus moves, and reading it
     // here recomposed all of the home content for each one.
     val enrichingItemId = viewModel.enrichingItemId.collectAsStateWithLifecycle()

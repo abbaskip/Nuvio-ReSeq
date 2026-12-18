@@ -33,6 +33,9 @@ import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import com.nuvio.tv.domain.model.DetailImdbRatingsVisibility
 import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.HomeImdbRatingsVisibility
+import com.nuvio.tv.domain.model.TvLayoutPreferences
+import com.nuvio.tv.launcher.isPortableLauncherRow
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -70,6 +73,43 @@ class LayoutPreferenceDataStore @Inject constructor(
         factory.get(profileId, FEATURE)
 
     private val gson = Gson()
+    private val tvLayoutKey = stringPreferencesKey("tv_layout_customization")
+    private val tvLayoutJson = Json { ignoreUnknownKeys = true }
+
+    private fun readTvLayout(prefs: Preferences): TvLayoutPreferences? =
+        prefs[tvLayoutKey]?.let { runCatching { tvLayoutJson.decodeFromString<TvLayoutPreferences>(it) }.getOrNull() }
+
+    internal val tvLayoutPreferences = profileFlow { readTvLayout(it) ?: TvLayoutPreferences() }
+        .distinctUntilChanged()
+
+    internal fun tvLayoutBackup(profileId: Int): Flow<TvLayoutPreferences?> =
+        store(profileId).data.map { readTvLayout(it)?.portableAppRows() }.distinctUntilChanged()
+
+    internal suspend fun updateTvLayout(transform: (TvLayoutPreferences) -> TvLayoutPreferences) {
+        store().edit { prefs ->
+            val current = readTvLayout(prefs) ?: TvLayoutPreferences()
+            val updated = transform(current)
+            if (current != updated) prefs[tvLayoutKey] = tvLayoutJson.encodeToString(TvLayoutPreferences.serializer(), updated)
+        }
+    }
+
+    internal suspend fun restoreTvLayout(profileId: Int, expected: TvLayoutPreferences?, saved: TvLayoutPreferences) {
+        store(profileId).edit { prefs ->
+            val current = readTvLayout(prefs)
+            check(current?.portableAppRows() == expected)
+            val portable = saved.portableAppRows()
+            val restored = portable.copy(
+                appRowsOrder = portable.appRowsOrder + current?.appRowsOrder.orEmpty().filterNot(String::isPortableLauncherRow),
+                hiddenAppRows = portable.hiddenAppRows + current?.hiddenAppRows.orEmpty().filterNot(String::isPortableLauncherRow)
+            )
+            prefs[tvLayoutKey] = tvLayoutJson.encodeToString(TvLayoutPreferences.serializer(), restored)
+        }
+    }
+
+    private fun TvLayoutPreferences.portableAppRows() = copy(
+        appRowsOrder = appRowsOrder.filter(String::isPortableLauncherRow),
+        hiddenAppRows = hiddenAppRows.filterTo(mutableSetOf(), String::isPortableLauncherRow)
+    )
 
     private val layoutKey = stringPreferencesKey("selected_layout")
     private val hasChosenKey = booleanPreferencesKey("has_chosen_layout")

@@ -353,6 +353,10 @@ fun ClassicHomeContent(
     val stableTrailerPreviewAudioUrls = remember { androidx.compose.runtime.mutableStateOf(trailerPreviewAudioUrls) }
         .apply { value = trailerPreviewAudioUrls }
     var focusedArtwork by remember { mutableStateOf<ClassicFocusArtwork?>(null) }
+    val wallpaperEnabled = com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper.current.source !=
+        com.nuvio.tv.domain.model.WallpaperSource.NONE
+    val shortcutFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus.current
+    val trackFocusArtwork = uiState.classicFocusGradientEnabled || wallpaperEnabled
     var activeHeroItem by remember(uiState.heroItems.firstOrNull()?.id) {
         mutableStateOf(uiState.heroItems.firstOrNull())
     }
@@ -372,9 +376,9 @@ fun ClassicHomeContent(
         }
     }
 
-    val handleMetaFocus: (MetaPreview) -> Unit = remember(uiState.classicFocusGradientEnabled, uiState.focusedPosterBackdropExpandEnabled, uiState.focusedPosterBackdropTrailerEnabled, globalLandscape) {
+    val handleMetaFocus: (MetaPreview) -> Unit = remember(trackFocusArtwork, uiState.focusedPosterBackdropExpandEnabled, uiState.focusedPosterBackdropTrailerEnabled, globalLandscape) {
         { item ->
-            if (uiState.classicFocusGradientEnabled) {
+            if (trackFocusArtwork) {
                 focusedArtwork = item.toClassicFocusArtwork(uiState.focusedPosterBackdropExpandEnabled, useLandscape = globalLandscape)
             }
             if (uiState.focusedPosterBackdropTrailerEnabled) {
@@ -384,21 +388,21 @@ fun ClassicHomeContent(
         }
     }
 
-    val handleHeroFocus: (MetaPreview) -> Unit = remember(uiState.classicFocusGradientEnabled) {
+    val handleHeroFocus: (MetaPreview) -> Unit = remember(trackFocusArtwork) {
         { item ->
             currentFocusSnapshot.rowIndex = -2
             currentFocusSnapshot.itemIndex = 0
             currentFocusSnapshot.rowKey = "hero_carousel"
             activeRowKeyState.value = null
-            if (uiState.classicFocusGradientEnabled) {
+            if (trackFocusArtwork) {
                 focusedArtwork = null
             }
             latestOnItemFocus(item)
         }
     }
 
-    LaunchedEffect(uiState.classicFocusGradientEnabled) {
-        if (!uiState.classicFocusGradientEnabled) {
+    LaunchedEffect(trackFocusArtwork) {
+        if (!trackFocusArtwork) {
             focusedArtwork = null
         }
     }
@@ -473,6 +477,10 @@ fun ClassicHomeContent(
         derivedStateOf { immersiveBackdropAlpha.value > 0f }
     }
     val backgroundColor = NuvioTheme.colors.Background
+    val shortcutFocused = shortcutFocus?.value != null
+    val focusedBackdrop = focusedArtwork?.backdropUrl.takeUnless { shortcutFocused }
+    val heroHasBackdrop = activeHeroItem?.let { it.background ?: it.landscapePoster } != null
+    val showGradient = uiState.classicFocusGradientEnabled && (!wallpaperEnabled || !focusedBackdrop.isNullOrBlank())
     CompositionLocalProvider(
         LocalBringIntoViewSpec provides verticalBringIntoViewSpec,
         LocalFastScrollActive provides isFastScrollingState,
@@ -483,8 +491,14 @@ fun ClassicHomeContent(
             .fillMaxSize()
             .background(backgroundColor)
     ) {
-    if (heroVisible) {
-        activeHeroItem?.let { item ->
+    if (wallpaperEnabled) {
+        val useFallback = shortcutFocused || !heroVisible || !heroHasBackdrop || !immersiveBackdropVisible.value
+        if (useFallback && (!showGradient || !catalogFocusBackdropVisible.value)) {
+            com.nuvio.tv.ui.wallpaper.WallpaperBackground(mediaBackdrop = focusedBackdrop)
+        }
+    }
+    if (heroVisible && !shortcutFocused) {
+        activeHeroItem?.takeUnless { wallpaperEnabled && !heroHasBackdrop }?.let { item ->
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -514,7 +528,7 @@ fun ClassicHomeContent(
     )
     ClassicFocusGradientBackdrop(
         artworkProvider = { focusedArtwork },
-        enabled = uiState.classicFocusGradientEnabled,
+        enabled = showGradient,
         visibleProvider = { catalogFocusBackdropVisible.value },
         updatesPausedProvider = { isVerticalScrollingState.value },
         modifier = Modifier.fillMaxSize()
@@ -673,7 +687,7 @@ fun ClassicHomeContent(
                         activeRowKeyState.value = "continue_watching"
                         cwFocusedIndex.intValue = itemIndex
                         onFocusedRowKeyChanged(null)
-                        if (uiState.classicFocusGradientEnabled) {
+                        if (trackFocusArtwork) {
                             focusedArtwork = uiState.continueWatchingItems.getOrNull(itemIndex)
                                 ?.toClassicFocusArtwork(uiState.focusedPosterBackdropExpandEnabled)
                         }
@@ -749,7 +763,7 @@ fun ClassicHomeContent(
                         activeRowKeyState.value = "upcoming_section"
                         cwFocusedIndex.intValue = itemIndex
                         onFocusedRowKeyChanged(null)
-                        if (uiState.classicFocusGradientEnabled) {
+                        if (trackFocusArtwork) {
                             focusedArtwork = uiState.upcomingItems.getOrNull(itemIndex)
                                 ?.toClassicFocusArtwork(uiState.focusedPosterBackdropExpandEnabled)
                         }
@@ -904,7 +918,7 @@ fun ClassicHomeContent(
                             activeRowKeyState.value = collectionKey
                             onFocusedRowKeyChanged(null)
                             rowFocusedItemIndex[collectionKey] = itemIndex
-                            if (uiState.classicFocusGradientEnabled) {
+                            if (trackFocusArtwork) {
                                 focusedArtwork = homeRow.collection.folders.getOrNull(itemIndex)
                                     ?.toClassicFocusArtwork(uiState.focusedPosterBackdropExpandEnabled)
                             }
@@ -934,7 +948,8 @@ internal fun MetaPreview.toClassicFocusArtwork(useBackdrop: Boolean, useLandscap
         } else {
             poster ?: landscapePoster ?: background
         },
-        seed = "$id|$name|$apiType"
+        seed = "$id|$name|$apiType",
+        backdropUrl = background
     )
 }
 
@@ -946,7 +961,8 @@ private fun ContinueWatchingItem.toClassicFocusArtwork(useBackdrop: Boolean): Cl
             } else {
                 progress.poster ?: episodeThumbnail ?: progress.backdrop
             },
-            seed = "${progress.contentId}|${progress.name}|${progress.contentType}"
+            seed = "${progress.contentId}|${progress.name}|${progress.contentType}",
+            backdropUrl = episodeThumbnail ?: progress.backdrop
         )
         is ContinueWatchingItem.NextUp -> ClassicFocusArtwork(
             imageUrl = if (useBackdrop) {
@@ -954,7 +970,8 @@ private fun ContinueWatchingItem.toClassicFocusArtwork(useBackdrop: Boolean): Cl
             } else {
                 info.poster ?: info.thumbnail ?: info.backdrop
             },
-            seed = "${info.contentId}|${info.name}|${info.contentType}"
+            seed = "${info.contentId}|${info.name}|${info.contentType}",
+            backdropUrl = info.backdrop ?: info.thumbnail
         )
     }
 }
@@ -966,7 +983,8 @@ private fun CollectionFolder.toClassicFocusArtwork(useBackdrop: Boolean): Classi
         } else {
             coverImageUrl ?: heroBackdropUrl
         },
-        seed = "$id|$title"
+        seed = "$id|$title",
+        backdropUrl = heroBackdropUrl
     )
 }
 

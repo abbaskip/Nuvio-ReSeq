@@ -683,6 +683,10 @@ fun ModernHomeContent(
 
     val backgroundTrailerController = LocalBackgroundTrailerController.current
     val rootBackgroundColor = NuvioTheme.colors.Background
+    val tvLayout = com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences.current
+    val wallpaperEnabled = com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper.current.source !=
+        com.nuvio.tv.domain.model.WallpaperSource.NONE
+    val externalShortcutFocused = com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus.current
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -798,13 +802,14 @@ fun ModernHomeContent(
                 shouldPlayHeroTrailerState,
                 heroMediaDataState,
                 heroMediaMutedState,
-                fullScreenBackdrop
+                fullScreenBackdrop,
+                wallpaperEnabled
             ) {
                 derivedStateOf {
                     val preview = resolvedHeroState.value
                     val (heroMediaUrl, heroMediaAudioUrl, heroMediaPlaybackKey) = heroMediaDataState.value
                     ModernHeroSceneState(
-                        heroBackdrop = preview?.backdropImage,
+                        heroBackdrop = if (wallpaperEnabled) preview?.wallpaperCompatibleBackdrop else preview?.backdropImage,
                         preview = preview,
                         shouldPlayTrailer = shouldPlayHeroTrailerState.value,
                         trailerFirstFrameRendered = heroTrailerFirstFrameRendered,
@@ -827,12 +832,15 @@ fun ModernHomeContent(
                 snapshotFlow { if (navigating.value) null else latestScene.value.preview }
                     .collect { if (it != null) settledPreview.value = it }
             }
-            val heroSceneStateLambda = remember(navigating) {
+            val heroSceneStateLambda = remember(navigating, wallpaperEnabled) {
                 {
                     val live = latestScene.value
                     val frozen = settledPreview.value.takeIf { navigating.value }
                     if (frozen == null) live
-                    else live.copy(preview = frozen, heroBackdrop = frozen.backdropImage)
+                    else live.copy(
+                        preview = frozen,
+                        heroBackdrop = if (wallpaperEnabled) frozen.wallpaperCompatibleBackdrop else frozen.backdropImage
+                    )
                 }
             }
             val isFullScreenLambda = remember { { latestScene.value.fullScreenBackdrop } }
@@ -915,10 +923,28 @@ fun ModernHomeContent(
                 }
             }
             val feed = deviceFeed
+            val shortcut = focusedShortcut.value?.takeIf { tile -> feed?.tiles?.any { it.id == tile.id } == true }
+                ?: feed?.tiles?.firstOrNull()
+            val useDeviceArt = feed != null && when {
+                !wallpaperEnabled && !tvLayout.topNavigation -> true
+                else -> feed.key != "apps" && shortcut?.art != null
+            }
+            val failedBackdrop = remember { mutableStateOf<String?>(null) }
+            if (wallpaperEnabled) {
+                IsolatedReadScope {
+                    val scene = heroSceneStateLambda()
+                    val heroUnavailable = (scene.heroBackdrop == null || scene.heroBackdrop == failedBackdrop.value) &&
+                        !scene.trailerFirstFrameRendered
+                    com.nuvio.tv.ui.wallpaper.WallpaperBackground(
+                        visible = if (feed == null) heroUnavailable || externalShortcutFocused?.value != null else !useDeviceArt
+                    )
+                }
+            }
             if (feed != null) {
                 com.nuvio.tv.launcher.DeviceHero(feed, focusedShortcut, rowHorizontalPadding,
-                    Modifier.align(Alignment.TopStart).fillMaxWidth().height(screenHeight - rowsViewportHeight))
-            } else {
+                    Modifier.align(Alignment.TopStart).fillMaxWidth().height(screenHeight - rowsViewportHeight),
+                    showArtwork = useDeviceArt)
+            } else if (externalShortcutFocused?.value == null) {
                 ModernHeroSection(
                     heroSceneState = heroSceneStateLambda,
                     isFullScreen = isFullScreenLambda,
@@ -926,7 +952,8 @@ fun ModernHomeContent(
                     heroMediaHeightPx = heroMediaHeightPx,
                     modifier = heroMediaModifier,
                     onTrailerEnded = onTrailerEndedLambda,
-                    onFirstFrameRendered = onFirstFrameRenderedLambda
+                    onFirstFrameRendered = onFirstFrameRenderedLambda,
+                    onBackdropFailed = { failedBackdrop.value = it }
                 )
 
                 val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight) {
@@ -1124,7 +1151,8 @@ private fun ModernHeroSection(
     heroMediaHeightPx: Int,
     modifier: Modifier,
     onTrailerEnded: () -> Unit,
-    onFirstFrameRendered: () -> Unit
+    onFirstFrameRendered: () -> Unit,
+    onBackdropFailed: (String) -> Unit
 ) {
     val highlighterEnabled = LocalRecompositionHighlighterEnabled.current
     val bgColor = NuvioTheme.colors.Background
@@ -1137,6 +1165,7 @@ private fun ModernHeroSection(
         requestHeightPx = heroMediaHeightPx,
         onTrailerEnded = onTrailerEnded,
         onFirstFrameRendered = onFirstFrameRendered,
+        onBackdropFailed = onBackdropFailed
     )
 }
 

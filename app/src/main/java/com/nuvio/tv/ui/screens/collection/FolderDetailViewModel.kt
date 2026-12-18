@@ -148,6 +148,13 @@ class FolderDetailViewModel @Inject constructor(
 
     private val collectionId: String = savedStateHandle["collectionId"] ?: ""
     private val folderId: String = savedStateHandle["folderId"] ?: ""
+    private val mediaSection = com.nuvio.tv.domain.model.MediaHomeSection.fromRoute(savedStateHandle["mediaSection"])
+
+    private fun filterMediaItems(items: List<MetaPreview>): List<MetaPreview> =
+        mediaSection?.let { section -> items.filter { section.matches(it.apiType) } } ?: items
+
+    private fun CatalogRow.forMediaSection(): CatalogRow =
+        if (mediaSection == null) this else copy(items = filterMediaItems(items))
 
     private val _uiState = MutableStateFlow(FolderDetailUiState())
     val uiState: StateFlow<FolderDetailUiState> = _uiState.asStateFlow()
@@ -253,7 +260,10 @@ class FolderDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val collections = collectionsDataStore.collections.first()
             val collection = collections.find { it.id == collectionId }
-            val folder = collection?.folders?.find { it.id == folderId }
+            val folder = collection?.folders?.find { it.id == folderId }?.let { original ->
+                val section = mediaSection
+                if (section == null) original else original.copy(sources = original.sources.filter(section::matches))
+            }
 
             if (folder == null || folder.sources.isEmpty()) {
                 _uiState.update {
@@ -840,7 +850,7 @@ class FolderDetailViewModel @Inject constructor(
                             val tabs = state.tabs.toMutableList()
                             if (tabIndex < tabs.size) {
                                 tabs[tabIndex] = tabs[tabIndex].copy(
-                                    catalogRow = result.data.filteredForRelease(state.hideUnreleasedContent),
+                                    catalogRow = result.data.filteredForRelease(state.hideUnreleasedContent).forMediaSection(),
                                     isLoading = false
                                 )
                             }
@@ -928,7 +938,7 @@ class FolderDetailViewModel @Inject constructor(
                             } else {
                                 result.data.items
                             }
-                            val mergedRow = currentRow.mergeCatalogPage(result.data, incomingFiltered)
+                            val mergedRow = currentRow.mergeCatalogPage(result.data, filterMediaItems(incomingFiltered))
 
                             val tabs = s.tabs.toMutableList()
                             tabs[tabIndex] = tabs[tabIndex].copy(
@@ -1092,14 +1102,14 @@ class FolderDetailViewModel @Inject constructor(
                                 val existingIds = currentRow.items.map { "${it.apiType}:${it.id}" }.toHashSet()
                                 val newItems = filteredData.items.filter { "${it.apiType}:${it.id}" !in existingIds }
                                 filteredData.copy(
-                                    items = currentRow.items + newItems,
+                                    items = currentRow.items + filterMediaItems(newItems),
                                     hasMore = filteredData.hasMore && newItems.isNotEmpty(),
                                     isLoading = false
                                 )
                             } else {
                                 filteredData
                             }
-                            if (tabIndex < tabs.size) tabs[tabIndex] = tabs[tabIndex].copy(catalogRow = row.copy(items = row.items.withCustomPosterUrls(com.nuvio.tv.core.poster.patternForScreen(posterPattern, com.nuvio.tv.core.poster.CustomPosterScreen.COLLECTIONS, enabledScreens))), isLoading = false)
+                            if (tabIndex < tabs.size) tabs[tabIndex] = tabs[tabIndex].copy(catalogRow = row.forMediaSection().copy(items = filterMediaItems(row.items).withCustomPosterUrls(com.nuvio.tv.core.poster.patternForScreen(posterPattern, com.nuvio.tv.core.poster.CustomPosterScreen.COLLECTIONS, enabledScreens))), isLoading = false)
                             s.copy(tabs = tabs)
                         }
                         rebuildAllTab()
@@ -1142,14 +1152,14 @@ class FolderDetailViewModel @Inject constructor(
                                 val existingIds = currentRow.items.map { "${it.apiType}:${it.id}" }.toHashSet()
                                 val newItems = filteredData.items.filter { "${it.apiType}:${it.id}" !in existingIds }
                                 filteredData.copy(
-                                    items = currentRow.items + newItems,
+                                    items = currentRow.items + filterMediaItems(newItems),
                                     hasMore = filteredData.hasMore && newItems.isNotEmpty(),
                                     isLoading = false
                                 )
                             } else {
                                 filteredData
                             }
-                            if (tabIndex < tabs.size) tabs[tabIndex] = tabs[tabIndex].copy(catalogRow = row.copy(items = row.items.withCustomPosterUrls(com.nuvio.tv.core.poster.patternForScreen(posterPattern, com.nuvio.tv.core.poster.CustomPosterScreen.COLLECTIONS, enabledScreens))), isLoading = false)
+                            if (tabIndex < tabs.size) tabs[tabIndex] = tabs[tabIndex].copy(catalogRow = row.forMediaSection().copy(items = filterMediaItems(row.items).withCustomPosterUrls(com.nuvio.tv.core.poster.patternForScreen(posterPattern, com.nuvio.tv.core.poster.CustomPosterScreen.COLLECTIONS, enabledScreens))), isLoading = false)
                             s.copy(tabs = tabs)
                         }
                         rebuildAllTab()

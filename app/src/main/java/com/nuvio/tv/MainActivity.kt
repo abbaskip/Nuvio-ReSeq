@@ -50,6 +50,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.DateRange
@@ -73,6 +75,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -200,6 +203,12 @@ import com.nuvio.tv.ui.components.ProfileAvatarCircle
 import com.nuvio.tv.ui.components.RewatchPromptOverlay
 import com.nuvio.tv.ui.navigation.LocalNavViewModelStoreOwner
 import com.nuvio.tv.ui.navigation.NuvioNavHost
+import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
+import com.nuvio.tv.ui.navigation.LocalNavigationEditorDefaults
+import com.nuvio.tv.ui.navigation.TopNavigationScaffold
+import com.nuvio.tv.ui.navigation.launchNavigationRoute
+import com.nuvio.tv.ui.navigation.visibleNavigation
+import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.navigation.rememberNavSessionViewModelStoreOwner
 import com.nuvio.tv.ui.screens.party.PartyEffects
@@ -269,6 +278,7 @@ data class DrawerItem(
 )
 
 private data class MainUiPrefs(
+    val tvLayout: TvLayoutPreferences = TvLayoutPreferences(),
     val theme: AppTheme = AppTheme.WHITE,
     val customThemeColors: CustomThemeColors = CustomThemeColors.Default,
     val memberAccess: MemberAccess = MemberAccess.None,
@@ -693,6 +703,8 @@ open class MainActivity : ComponentActivity() {
                         landscapePosterMode = landscapePosterMode,
                         alwaysBackdropWithLogo = alwaysBackdropWithLogo
                     )
+                }.combine(layoutPreferenceDataStore.tvLayoutPreferences) { preferences, tvLayout ->
+                    preferences.copy(tvLayout = tvLayout)
                 }
             }
             val mainUiPrefs by key(activeProfileId, startupSession) {
@@ -899,7 +911,7 @@ open class MainActivity : ComponentActivity() {
                     } else {
 
                     val shouldShowProfileSelection =
-                        !hasSelectedProfileThisSession && (profiles.size > 1 || activeProfileHasPin)
+                        !hasSelectedProfileThisSession && (profiles.size > 1 || activeProfileHasPin || profileSwitchedManually)
 
                     if (shouldShowProfileSelection) {
                         startupDestination = if (splashTriggered) StartupDestination.Loading else StartupDestination.ProfileSelection
@@ -996,32 +1008,13 @@ open class MainActivity : ComponentActivity() {
                         mainUiPrefs.modernSidebarBlurPref && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
                     val hideBuiltInHeadersForFloatingPill = modernSidebarEnabled && !sidebarCollapsed
 
-                    val startDestination = when {
-                        needsExperienceSelection -> Screen.ExperienceModeSelection.route
-                        layoutChosen -> Screen.Home.route
-                        else -> Screen.LayoutSelection.route
-                    }
                     val navController = rememberNavController()
-                    LaunchedEffect(homeRequests) {
-                        if (homeRequests > 0 && layoutChosen) {
-                            if (navController.currentDestination?.route == Screen.Home.route) {
-                                navigateToDrawerRoute(navController, Screen.Home.route, Screen.Home.route)
-                            } else if (!navController.popBackStack(Screen.Home.route, false)) {
-                                navController.navigate(Screen.Home.route) {
-                                    popUpTo(navController.graph.startDestinationId)
-                                    launchSingleTop = true
-                                }
-                            }
-                            homeRequests = 0
-                        }
-                    }
                     val navViewModelStoreOwner = rememberNavSessionViewModelStoreOwner(navController)
                     var optimisticRoute by remember { mutableStateOf<String?>(null) }
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
                     val actualRoute = navBackStackEntry?.destination?.route
                     com.nuvio.tv.livetv.ui.LiveTvRootPlaybackEffects(liveTvPlaybackController, actualRoute.orEmpty())
                     val currentRoute = optimisticRoute ?: actualRoute
-                    startupDestination = startupDestinationForRoute(actualRoute ?: startDestination)
 
                     LaunchedEffect(actualRoute) {
                         optimisticRoute = null
@@ -1201,22 +1194,14 @@ open class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    LaunchedEffect(discoverLocation, currentRoute) {
-                        if (discoverLocation == null) return@LaunchedEffect
-                        val onDiscoverRoute = currentRoute == Screen.Discover.route ||
-                            currentRoute?.startsWith("${Screen.Discover.route}/") == true
-                        if (discoverLocation == DiscoverLocation.OFF && onDiscoverRoute) {
-                            navController.navigate(Screen.Home.route) {
-                                popUpTo(navController.graph.startDestinationId) { saveState = false }
-                                launchSingleTop = true
-                            }
-                        }
-                    }
-
                     val liveTvFullscreen by com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.collectAsState()
-                    val rootRoutes = remember(discoverLocation, liveTvFullscreen) {
+                    val tvLayout = mainUiPrefs.tvLayout
+                    val canOpenDiscover = discoverLocation != DiscoverLocation.OFF &&
+                        (tvLayout.topNavigation || discoverLocation == DiscoverLocation.IN_SIDEBAR ||
+                            tvLayout.navigationVisibility[Screen.Discover.route] == true)
+                    val rootRoutes = remember(canOpenDiscover, liveTvFullscreen) {
                         com.nuvio.tv.ui.navigation.rootSidebarRoutes(
-                            discoverInSidebar = discoverLocation == DiscoverLocation.IN_SIDEBAR,
+                            discoverInSidebar = canOpenDiscover,
                             livePlaybackFullscreen = liveTvFullscreen
                         )
                     }
@@ -1228,21 +1213,25 @@ open class MainActivity : ComponentActivity() {
                     val strFlickPick = stringResource(R.string.flick_pick)
                     val strNavSettings = stringResource(R.string.nav_settings)
                     val strNavCalendar = stringResource(R.string.nav_calendar)
+                    val strNavLive = stringResource(R.string.tv_nav_live)
+                    val strNavSports = stringResource(R.string.tv_nav_sports)
+                    val strNavRecordings = stringResource(R.string.tv_nav_recordings)
+                    val strNavShows = stringResource(R.string.tv_nav_shows)
+                    val strNavMovies = stringResource(R.string.tv_nav_movies)
+                    val strNavApps = stringResource(R.string.tv_nav_apps)
                     val showRecordings by remember {
                         combine(liveTvPreferences.settings, liveTvRecorder.recordings) { settings, recordings ->
                             com.nuvio.tv.ui.navigation.showRecordingsInSidebar(settings.recordingsInSidebar, recordings)
                         }
                     }.collectAsState(initial = false)
-                    val drawerItems = remember(
+                    val availableDrawerItems = remember(
                         strNavHome,
                         strNavDiscover,
                         strNavSearch,
                         strNavLibrary,
                         strFlickPick,
                         strNavSettings,
-                        strNavCalendar,
-                        showRecordings,
-                        discoverLocation
+                        strNavCalendar, strNavLive, strNavSports, strNavRecordings, strNavShows, strNavMovies, strNavApps
                     ) {
                         buildList {
                             add(
@@ -1252,24 +1241,17 @@ open class MainActivity : ComponentActivity() {
                                     icon = Icons.Default.Home
                                 )
                             )
-                            if (discoverLocation == DiscoverLocation.IN_SIDEBAR) {
-                                add(
-                                    DrawerItem(
-                                        route = Screen.Discover.route,
-                                        label = strNavDiscover,
-                                        icon = Icons.Default.Explore
-                                    )
-                                )
-                            }
+                            add(DrawerItem(Screen.Discover.route, strNavDiscover, icon = Icons.Default.Explore))
                             add(DrawerItem(Screen.Library.route, strNavLibrary, iconRes = R.raw.sidebar_library))
                             add(DrawerItem(Screen.FlickPick.route, strFlickPick, icon = Icons.Default.Movie))
                             add(DrawerItem(Screen.Search.route, strNavSearch, iconRes = R.raw.sidebar_search))
-                            add(DrawerItem(Screen.LiveTv.route, "Live TV", icon = Icons.Default.LiveTv, sectionStart = true))
-                            if (showRecordings) {
-                                add(DrawerItem(Screen.Recordings.route, "Recordings", icon = Icons.Default.FiberManualRecord))
-                            }
-                            add(DrawerItem(Screen.Sports.route, "Sports Hub", icon = Icons.Default.EmojiEvents))
+                            add(DrawerItem(Screen.LiveTv.route, strNavLive, icon = Icons.Default.LiveTv, sectionStart = true))
+                            add(DrawerItem(Screen.Recordings.route, strNavRecordings, icon = Icons.Default.FiberManualRecord))
+                            add(DrawerItem(Screen.Sports.route, strNavSports, icon = Icons.Default.EmojiEvents))
                             add(DrawerItem(Screen.Calendar.route, strNavCalendar, icon = Icons.Default.DateRange))
+                            add(DrawerItem(Screen.Shows.route, strNavShows, icon = Icons.Default.Tv))
+                            add(DrawerItem(Screen.Movies.route, strNavMovies, icon = Icons.Default.Movie))
+                            add(DrawerItem(Screen.Apps.route, strNavApps, icon = Icons.Default.Apps))
                             add(
                                 DrawerItem(
                                     route = Screen.Settings.route,
@@ -1278,6 +1260,46 @@ open class MainActivity : ComponentActivity() {
                                     sectionStart = true
                                 )
                             )
+                        }
+                    }
+                    val sidebarDefaults = availableDrawerItems.mapNotNullTo(mutableSetOf()) { item ->
+                        item.route.takeUnless {
+                            it == Screen.Shows.route || it == Screen.Movies.route || it == Screen.Apps.route ||
+                                it == Screen.Discover.route && discoverLocation != DiscoverLocation.IN_SIDEBAR ||
+                                it == Screen.Recordings.route && !showRecordings
+                        }
+                    }
+                    val drawerItems = tvLayout.visibleNavigation(
+                        availableDrawerItems.filterNot { it.route == Screen.Discover.route && discoverLocation == DiscoverLocation.OFF },
+                        sidebarDefaults
+                    )
+                    val launchRoute = launchNavigationRoute(drawerItems.map(DrawerItem::route))
+                    val startDestination = rememberSaveable(navController, layoutChosen, needsExperienceSelection) {
+                        when {
+                            needsExperienceSelection -> Screen.ExperienceModeSelection.route
+                            layoutChosen -> launchRoute
+                            else -> Screen.LayoutSelection.route
+                        }
+                    }
+                    val navigationContent = remember(navController, startDestination) {
+                        movableContentOf<Boolean> { hideBuiltInHeaders ->
+                            NuvioNavHost(navController, startDestination, hideBuiltInHeaders)
+                        }
+                    }
+                    startupDestination = startupDestinationForRoute(actualRoute ?: startDestination)
+
+                    LaunchedEffect(homeRequests, launchRoute) {
+                        if (homeRequests > 0 && layoutChosen) {
+                            val current = navController.currentDestination?.route
+                            if (current == launchRoute || !navController.popBackStack(launchRoute, false)) {
+                                navigateToDrawerRoute(navController, current, launchRoute)
+                            }
+                            homeRequests = 0
+                        }
+                    }
+                    LaunchedEffect(discoverLocation, actualRoute, launchRoute) {
+                        if (discoverLocation == DiscoverLocation.OFF && actualRoute == Screen.Discover.route) {
+                            navigateToDrawerRoute(navController, actualRoute, launchRoute)
                         }
                     }
                     val selectedDrawerRoute = drawerItems.filter { item ->
@@ -1355,12 +1377,29 @@ open class MainActivity : ComponentActivity() {
                             hasSelectedProfileThisSession = false
                         }
                         Box(modifier = Modifier.fillMaxSize()) {
-                            CompositionLocalProvider(LocalNavViewModelStoreOwner provides navViewModelStoreOwner) {
-                                if (modernSidebarEnabled) {
+                            CompositionLocalProvider(
+                                LocalNavViewModelStoreOwner provides navViewModelStoreOwner,
+                                LocalTvLayoutPreferences provides tvLayout,
+                                LocalNavigationEditorDefaults provides if (tvLayout.topNavigation) {
+                                    com.nuvio.tv.ui.navigation.topNavigationDefaults.toSet()
+                                } else sidebarDefaults
+                            ) {
+                                if (tvLayout.topNavigation) {
+                                    TopNavigationScaffold(
+                                        route = currentRoute,
+                                        rootRoutes = rootRoutes,
+                                        items = drawerItems,
+                                        profileName = activeProfile?.name.orEmpty(),
+                                        profileColor = activeProfile?.avatarColorHex ?: "#1E88E5",
+                                        avatarUrl = activeProfileAvatarImageUrl,
+                                        onProfile = handleSwitchProfile,
+                                        onNavigate = { navigateToDrawerRoute(navController, currentRoute, it) },
+                                        onExit = { if (!longPressBackHeld.value) handleExitApp() }
+                                    ) { navigationContent(false) }
+                                } else if (modernSidebarEnabled) {
                                     ModernSidebarScaffold(
                                         longPressBackHeld = longPressBackHeld,
                                         navController = navController,
-                                        startDestination = startDestination,
                                         currentRoute = currentRoute,
                                         rootRoutes = rootRoutes,
                                         drawerItems = drawerItems,
@@ -1368,7 +1407,6 @@ open class MainActivity : ComponentActivity() {
                                         selectedDrawerItem = selectedDrawerItem,
                                         sidebarCollapsed = sidebarCollapsed,
                                         modernSidebarBlurEnabled = modernSidebarBlurEnabled,
-                                        hideBuiltInHeaders = hideBuiltInHeadersForFloatingPill,
                                         activeProfileName = activeProfile?.name ?: "",
                                         activeProfileColorHex = activeProfile?.avatarColorHex ?: "#1E88E5",
                                         activeProfileAvatarImageUrl = activeProfileAvatarImageUrl,
@@ -1376,18 +1414,16 @@ open class MainActivity : ComponentActivity() {
                                         onSwitchProfile = handleSwitchProfile,
                                         onNavigate = { optimisticRoute = it },
                                         onExitApp = handleExitApp
-                                    )
+                                    ) { navigationContent(hideBuiltInHeadersForFloatingPill) }
                                 } else {
                                     LegacySidebarScaffold(
                                         longPressBackHeld = longPressBackHeld,
                                         navController = navController,
-                                        startDestination = startDestination,
                                         currentRoute = currentRoute,
                                         rootRoutes = rootRoutes,
                                         drawerItems = drawerItems,
                                         selectedDrawerRoute = selectedDrawerRoute,
                                         sidebarCollapsed = sidebarCollapsed,
-                                        hideBuiltInHeaders = false,
                                         activeProfileName = activeProfile?.name ?: "",
                                         activeProfileColorHex = activeProfile?.avatarColorHex ?: "#1E88E5",
                                         activeProfileAvatarImageUrl = activeProfileAvatarImageUrl,
@@ -1395,7 +1431,7 @@ open class MainActivity : ComponentActivity() {
                                         onSwitchProfile = handleSwitchProfile,
                                         onNavigate = { optimisticRoute = it },
                                         onExitApp = handleExitApp
-                                    )
+                                    ) { navigationContent(false) }
                                 }
                             }
 
@@ -1660,20 +1696,19 @@ private fun SidebarFocusRecoveryEffect(
 private fun LegacySidebarScaffold(
     longPressBackHeld: MutableState<Boolean>,
     navController: NavHostController,
-    startDestination: String,
     currentRoute: String?,
     rootRoutes: Set<String>,
     drawerItems: List<DrawerItem>,
     selectedDrawerRoute: String?,
     sidebarCollapsed: Boolean,
-    hideBuiltInHeaders: Boolean,
     activeProfileName: String,
     activeProfileColorHex: String,
     activeProfileAvatarImageUrl: String?,
     showProfileSelector: Boolean,
     onSwitchProfile: () -> Unit,
     onNavigate: (String) -> Unit,
-    onExitApp: () -> Unit
+    onExitApp: () -> Unit,
+    content: @Composable () -> Unit
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val drawerItemFocusRequesters = rememberDrawerItemFocusRequesters(drawerItems)
@@ -1949,11 +1984,7 @@ private fun LegacySidebarScaffold(
                 LocalSidebarRoutes provides rootRoutes,
                 LocalContentFocusRequester provides contentFocusRequester
             ) {
-                NuvioNavHost(
-                    navController = navController,
-                    startDestination = startDestination,
-                    hideBuiltInHeaders = hideBuiltInHeaders
-                )
+                content()
             }
         }
     }
@@ -2076,7 +2107,6 @@ private fun LegacySidebarButton(
 private fun ModernSidebarScaffold(
     longPressBackHeld: MutableState<Boolean>,
     navController: NavHostController,
-    startDestination: String,
     currentRoute: String?,
     rootRoutes: Set<String>,
     drawerItems: List<DrawerItem>,
@@ -2084,14 +2114,14 @@ private fun ModernSidebarScaffold(
     selectedDrawerItem: DrawerItem,
     sidebarCollapsed: Boolean,
     modernSidebarBlurEnabled: Boolean,
-    hideBuiltInHeaders: Boolean,
     activeProfileName: String,
     activeProfileColorHex: String,
     activeProfileAvatarImageUrl: String?,
     showProfileSelector: Boolean,
     onSwitchProfile: () -> Unit,
     onNavigate: (String) -> Unit,
-    onExitApp: () -> Unit
+    onExitApp: () -> Unit,
+    content: @Composable () -> Unit
 ) {
     val showSidebar = currentRoute in rootRoutes
     val sidebarTokens = NuvioComponents.tokens.sidebar
@@ -2365,11 +2395,7 @@ private fun ModernSidebarScaffold(
                 LocalSidebarExpanded provides isSidebarExpanded,
                 LocalContentFocusRequester provides contentFocusRequester
             ) {
-                NuvioNavHost(
-                    navController = navController,
-                    startDestination = startDestination,
-                    hideBuiltInHeaders = hideBuiltInHeaders
-                )
+                content()
             }
         }
 

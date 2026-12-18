@@ -217,7 +217,7 @@ internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>,
 internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emptyList()) }
 
 @Composable internal fun rememberHomeApps(profile: Int, details: ((String,String,String) -> Unit)? = null,
-    play: ((RecommendationTarget) -> Unit)? = null): HomeApps {
+    play: ((RecommendationTarget) -> Unit)? = null, dedicated: Boolean = false): HomeApps {
     val c = LocalContext.current
     var changes by remember { mutableIntStateOf(0) }
     DisposableEffect(c) {
@@ -225,30 +225,30 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         c.tvPrefs.registerOnSharedPreferenceChangeListener(observer)
         onDispose { c.tvPrefs.unregisterOnSharedPreferenceChangeListener(observer) }
     }
-    val enabled = c.flag("apps.$profile", c.flag("home"))
-    val feeds = c.flag("channels.$profile")
+    val enabled = dedicated || c.flag("apps.$profile", c.flag("home"))
+    val feeds = dedicated || c.flag("channels.$profile")
     val data = rememberApps(enabled || feeds, feeds)
     // Home can scroll back to the top and dispose the original row while YouTube is open.
     val checkProfile = if (feeds && play != null) key(profile) { rememberYouTubeProfileCheck() } else null
     val aliases = remember(data.feeds) {
         data.feeds.filter { it.placementKey != it.key }.associate { it.key to it.placementKey }
     }
-    LaunchedEffect(c, profile, aliases) {
-        c.tvPrefs.migrateLauncherRows(profile, aliases)
+    LaunchedEffect(c, profile, aliases, dedicated) {
+        if (!dedicated) c.tvPrefs.migrateLauncherRows(profile, aliases)
     }
     val packId = c.tvPrefs.getString("iconPack.$profile", null)
     val pack by produceState<PackIndex?>(null, profile, packId, data.apps, enabled) {
         value = null
         if (enabled && packId != null) value = withContext(Dispatchers.IO) { c.packIndex(packId) }
     }
-    return remember(profile, data, changes, details, pack, play, checkProfile) {
+    return remember(profile, data, changes, details, pack, play, checkProfile, dedicated) {
         val (hidden, all) = data.apps.partition { tile -> tile.keys().any { c.flag("hidden.$profile.$it") } }
         val selection = c.homeSelection(profile, all)
         val settingsPackage = c.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
         val rows = mutableListOf<TvFeed>()
         if (enabled) {
             val shortcuts = buildList {
-                if (c.flag("showAllApps.$profile", true)) add(TvTile("all","All apps","",Intent()))
+                if (dedicated || c.flag("showAllApps.$profile", true)) add(TvTile("all","All apps","",Intent()))
                 if (c.hasGoogleTvDashboard() && c.flag("showDashboard.$profile", true)) {
                     add(TvTile(GOOGLE_HOME_TILE,"Google Home","",Intent()))
                 }
@@ -257,14 +257,14 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
             val saved = c.tvPrefs.getString("shortcuts.$profile", null)?.split('|').orEmpty()
             if (shortcuts.isNotEmpty()) rows += TvFeed("apps", "Apps", orderedShortcuts(shortcuts, saved))
         }
-        if (feeds) data.feeds.filter { c.flag("${it.key}.$profile") }.forEach { feed ->
+        if (feeds) data.feeds.filter { dedicated || c.flag("${it.key}.$profile") }.forEach { feed ->
             rows += feed.forHome(c.tvPrefs.getInt("limit.$profile.${feed.key}", 0))
                 .copy(preferNuvio = c.flag("playInNuvio.$profile.${feed.key}"))
         }
         val placements = c.tvPrefs.launcherRowPlacements(profile)
         val slots = placements.associate { it.key to it.slot }
         val order = placements.map { it.key }
-        val placed = rows.sortedBy { feed ->
+        val placed = if (dedicated) rows.map { 0 to it } else rows.sortedBy { feed ->
             order.indexOf(if (feed.placementKey in slots) feed.placementKey else feed.key)
                 .takeIf { it >= 0 } ?: Int.MAX_VALUE
         }.map { (slots[it.placementKey] ?: slots[it.key] ?: 0) to it }.sortedBy { it.first }
@@ -299,6 +299,7 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
 @Composable internal fun TileRow(feed: TvFeed, apps: HomeApps, onFocused: ((TvTile) -> Unit)? = null,
     base: DpSize = defaultTileSize, choose: ((TvTile) -> Boolean)? = null) {
     val c = LocalContext.current
+    val shortcutFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus.current
     var selected by remember { mutableStateOf<TvTile?>(null) }
     var all by remember { mutableStateOf(false) }
     val openGoogleHome = rememberGoogleHomeAction()
@@ -345,12 +346,17 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
                     }
                     var focused by remember { mutableStateOf(false) }
                     val shortcut = tile.target.component != null || tile.pkg.isEmpty()
+                    val wallpaperFocusKey = "${feed.key}:${tile.id}".takeIf { shortcutFocus != null && (shortcut || tile.art == null) }
                     val circle = apps.circles && shortcut
                     val size = tileSize(base, if (shortcut) apps.sizePercent else apps.recommendationSize, circle)
                     Column(Modifier.width(if (circle) size.width.coerceAtLeast(92.dp) else size.width)
                         .focusRequester(requester)
                         .onFocusChanged {
                             focused = it.isFocused
+                            if (wallpaperFocusKey != null) {
+                                if (focused) shortcutFocus?.value = wallpaperFocusKey
+                                else if (shortcutFocus?.value == wallpaperFocusKey) shortcutFocus.value = null
+                            }
                             if (it.isFocused) onFocused?.invoke(tile)
                         }
                         .combinedClickable(onClick = { launch(tile) }, onLongClick = { if (feed.key == "apps" || tile.pkg.isNotEmpty()) selected = tile }),
@@ -424,12 +430,14 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
 }
 
 // Device content owns its backdrop. A cached film still must never appear behind an app.
-@Composable internal fun DeviceHero(feed: TvFeed, focused: State<TvTile?>, inset: Dp, modifier: Modifier) {
+@Composable internal fun DeviceHero(
+    feed: TvFeed, focused: State<TvTile?>, inset: Dp, modifier: Modifier, showArtwork: Boolean = true
+) {
     val tile = feed.tiles.firstOrNull { it.id == focused.value?.id } ?: feed.tiles.firstOrNull() ?: return
     val apps = LocalApps.current
     val bg = NuvioTheme.colors.Background
-    Box(modifier.background(bg)) {
-        key(tile.id) {
+    Box(if (showArtwork) modifier.background(bg) else modifier) {
+        if (showArtwork) key(tile.id) {
             Box(Modifier.align(Alignment.TopEnd).fillMaxWidth(0.67f).fillMaxHeight(),
                 contentAlignment = Alignment.Center) {
                 if (tile.art != null) {

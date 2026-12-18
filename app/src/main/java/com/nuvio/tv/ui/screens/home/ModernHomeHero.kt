@@ -296,7 +296,8 @@ internal fun ModernHeroScene(
     requestWidthPx: Int,
     requestHeightPx: Int,
     onTrailerEnded: () -> Unit,
-    onFirstFrameRendered: () -> Unit
+    onFirstFrameRendered: () -> Unit,
+    onBackdropFailed: (String) -> Unit = {}
 ) {
     ModernHeroMediaLayer(
         heroBackdrop = { state().heroBackdrop },
@@ -311,7 +312,8 @@ internal fun ModernHeroScene(
         onFirstFrameRendered = onFirstFrameRendered,
         modifier = modifier,
         requestWidthPx = requestWidthPx,
-        requestHeightPx = requestHeightPx
+        requestHeightPx = requestHeightPx,
+        onBackdropFailed = onBackdropFailed
     )
     ModernHeroGradientLayer(
         bgColor = bgColor,
@@ -334,7 +336,8 @@ internal fun ModernHeroMediaLayer(
     onFirstFrameRendered: () -> Unit,
     modifier: Modifier,
     requestWidthPx: Int,
-    requestHeightPx: Int
+    requestHeightPx: Int,
+    onBackdropFailed: (String) -> Unit = {}
 ) {
     val shouldPlay by remember { derivedStateOf { shouldPlayHeroTrailer() } }
     val trailerRendered by remember { derivedStateOf { heroTrailerFirstFrameRendered() } }
@@ -425,7 +428,13 @@ internal fun ModernHeroMediaLayer(
                     model = currentSlotAModel,
                     contentDescription = null,
                     onSuccess = { slotController.onSuccess(0, currentSlotAModel) },
-                    onError = { slotController.onError(0, currentSlotAModel) },
+                    onError = {
+                        slotController.onError(0, currentSlotAModel)
+                        val failedBackdrop = currentDisplayedBackdrop
+                        if (currentSlotAModel === currentImageModel && failedBackdrop != null) {
+                            onBackdropFailed(failedBackdrop)
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
@@ -444,7 +453,13 @@ internal fun ModernHeroMediaLayer(
                     model = currentSlotBModel,
                     contentDescription = null,
                     onSuccess = { slotController.onSuccess(1, currentSlotBModel) },
-                    onError = { slotController.onError(1, currentSlotBModel) },
+                    onError = {
+                        slotController.onError(1, currentSlotBModel)
+                        val failedBackdrop = currentDisplayedBackdrop
+                        if (currentSlotBModel === currentImageModel && failedBackdrop != null) {
+                            onBackdropFailed(failedBackdrop)
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {

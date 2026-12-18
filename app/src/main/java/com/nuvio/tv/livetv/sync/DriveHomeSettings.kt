@@ -194,6 +194,8 @@ private fun mergeTvLayout(
         collectionVisibility = choose(before.collectionVisibility, local.collectionVisibility, remote.collectionVisibility),
         appRowsOrder = choose(before.appRowsOrder, local.appRowsOrder, remote.appRowsOrder),
         hiddenAppRows = choose(before.hiddenAppRows, local.hiddenAppRows, remote.hiddenAppRows),
-        wallpaper = choose(before.wallpaper, local.wallpaper, remote.wallpaper)
+        wallpaper = choose(before.wallpaper, local.wallpaper, remote.wallpaper),
+        showsFeatured = choose(before.showsFeatured, local.showsFeatured, remote.showsFeatured),
+        moviesFeatured = choose(before.moviesFeatured, local.moviesFeatured, remote.moviesFeatured)
     )
 }

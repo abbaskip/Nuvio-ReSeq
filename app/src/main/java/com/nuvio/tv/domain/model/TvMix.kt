@@ -63,7 +63,7 @@ data class TvMix(
     })
     fun adding(show: TvMixShow): TvMix = if (shows.any { it.sameShow(show) }) this else copy(shows = shows + show)
     fun preview(): MetaPreview {
-        val art = "tvmix-art:" + shows.mapNotNull { it.poster?.takeIf(String::isNotBlank) }.distinct().take(4)
+        val art = "tvmix-art:" + shows.mapNotNull { it.poster?.takeIf(String::isNotBlank) }.distinct()
             .joinToString("|") { URLEncoder.encode(it, "UTF-8") }
         return MetaPreview("tvmix:$id", ContentType.UNKNOWN, "tvmix", name, art, PosterShape.POSTER,
             null, null, null, null, null, emptyList())

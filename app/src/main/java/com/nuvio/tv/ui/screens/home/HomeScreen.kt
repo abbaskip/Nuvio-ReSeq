@@ -21,6 +21,7 @@ import com.nuvio.tv.livetv.home.LiveTvHomeRow
 import com.nuvio.tv.livetv.home.LiveTvHomeHint
 import com.nuvio.tv.livetv.home.LocalLiveTvHintHere
 import com.nuvio.tv.domain.model.MediaHomeSection
+import com.nuvio.tv.domain.model.featured
 import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -64,6 +65,7 @@ import com.nuvio.tv.core.tracking.supportsMembershipFor
 import com.nuvio.tv.data.local.StartupAuthNotice
 import com.nuvio.tv.ui.components.posteroptions.TrackingRemovalConfirmationDialog
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.roundToInt
 
 private data class HomePosterOptionsTarget(
@@ -103,7 +105,9 @@ fun HomeScreen(
     onNavigateToCatalogSeeAll: (String, String, String) -> Unit = { _, _, _ -> },
     onCatalogMix: ((String, List<MetaPreview>) -> Unit)? = null,
     onNavigateToMix: (String, Boolean) -> Unit = { _, _ -> },
-    onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> }
+    onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> },
+    onOpenFlickPick: (() -> Unit)? = null,
+    onPlayFeatured: ((MetaPreview) -> Unit)? = null
 ) {
     val chooseWatchedDate = com.nuvio.tv.ui.components.rememberWatchedDatePicker()
     val sectionState = remember(viewModel, mediaSection) { mediaSection?.let(viewModel::mediaHomeState) }
@@ -114,9 +118,23 @@ fun HomeScreen(
         .collectAsStateWithLifecycle(
             if (sectionPresentation == null) viewModel.modernHomePresentation.value else ModernHomePresentationState()
         )
-    val topNavigation = LocalTvLayoutPreferences.current.topNavigation
+    val tvLayout = LocalTvLayoutPreferences.current
+    val topNavigation = tvLayout.topNavigation
+    val preferFeaturedOnEntry = mediaSection?.let { tvLayout.featured(it).enabled } == true
+    val canRotateFeatured = remember(mediaSection) { MutableStateFlow(true) }
+    val featuredItem = if (mediaSection == null) {
+        null
+    } else {
+        val featuredViewModel: FeaturedHomeViewModel = hiltViewModel()
+        val featuredFlow = remember(featuredViewModel, mediaSection) {
+            featuredViewModel.featured(mediaSection, canRotateFeatured)
+        }
+        val item by featuredFlow.collectAsStateWithLifecycle()
+        item
+    }
     val music by com.nuvio.tv.launcher.TvSessions.now.collectAsStateWithLifecycle()
-    val uiState = if (music?.playback?.playing == true) baseState.copy(focusedPosterBackdropTrailerMuted = true) else baseState
+    val playableState = if (featuredItem == null || baseState.error == null) baseState else baseState.copy(error = null)
+    val uiState = if (music?.playback?.playing == true) playableState.copy(focusedPosterBackdropTrailerMuted = true) else playableState
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
     // look at its catalogs again.
@@ -147,10 +165,10 @@ fun HomeScreen(
     )
     val hasCatalogContent = uiState.catalogRows.any { it.items.isNotEmpty() }
     val hasCollectionContent = uiState.homeRows.any { it is HomeRow.CollectionRow || (it is HomeRow.Catalog && it.row.apiType == "tvmix") }
-    val hasHeroContent = uiState.heroItems.isNotEmpty()
+    val hasHeroContent = featuredItem != null || uiState.heroItems.isNotEmpty()
     val modernPresentationReady =
         uiState.homeLayout != HomeLayout.MODERN ||
-            modernPresentation.rows.list.isNotEmpty() ||
+            modernPresentation.rows.list.isNotEmpty() || featuredItem != null ||
             (uiState.heroSectionEnabled && hasHeroContent && !hasCatalogContent && !hasCollectionContent)
     var showHomeContentWithAnimation by rememberSaveable { mutableStateOf(false) }
     var hasShownInitialHomeContent by rememberSaveable { mutableStateOf(false) }
@@ -308,8 +326,7 @@ fun HomeScreen(
     val noCatalogAddonsError = stringResource(R.string.home_error_no_catalog_addons)
     val hasAnyContent = uiState.catalogRows.isNotEmpty() ||
         (uiState.continueWatchingEnabled && uiState.continueWatchingItems.isNotEmpty()) ||
-        uiState.heroItems.isNotEmpty() ||
-        hasCollectionContent
+        hasHeroContent || hasCollectionContent
     val showStartupLoader = when {
         !uiState.layoutPreferencesReady -> true
         uiState.isLoading && !hasAnyContent -> true
@@ -534,7 +551,19 @@ fun HomeScreen(
                                     showContinueWatchingManualPlayOption = effectiveAutoplayEnabled,
                                     onNavigateToFolderDetail = onNavigateToFolderDetailStable,
                                     isCatalogItemWatched = isCatalogItemWatched,
-                                    onCatalogItemLongPress = onCatalogItemLongPress
+                                    onCatalogItemLongPress = onCatalogItemLongPress,
+                                    featuredItem = featuredItem,
+                                    preferFeaturedOnEntry = preferFeaturedOnEntry,
+                                    onOpenFlickPick = onOpenFlickPick,
+                                    onPlayFeatured = onPlayFeatured?.let { play ->
+                                        { item ->
+                                            val watching = uiState.continueWatchingItems.firstOrNull {
+                                                it.contentId() == item.id || it.contentId() == item.imdbId
+                                            }
+                                            if (watching == null) play(item) else onContinueWatchingClickStable(watching)
+                                        }
+                                    },
+                                    onFeaturedRotationAllowed = { canRotateFeatured.value = it }
                                 )
                             }
                         }
@@ -554,6 +583,10 @@ fun HomeScreen(
                 ) {
                     LoadingIndicator()
                 }
+            }
+
+            if (onOpenFlickPick != null && (!hasAnyContent || !showHomeContentWithAnimation || uiState.error != null)) {
+                FlickPickShortcut(onOpenFlickPick, Modifier.align(Alignment.TopStart).padding(start = 52.dp, top = 16.dp))
             }
 
             val startupAuthNotice = uiState.startupAuthNotice
@@ -783,7 +816,12 @@ private fun ModernHomeRoute(
     showContinueWatchingManualPlayOption: Boolean,
     onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> },
     isCatalogItemWatched: (MetaPreview) -> Boolean,
-    onCatalogItemLongPress: (MetaPreview, String, CatalogMixSource?) -> Unit
+    onCatalogItemLongPress: (MetaPreview, String, CatalogMixSource?) -> Unit,
+    featuredItem: MetaPreview?,
+    preferFeaturedOnEntry: Boolean,
+    onOpenFlickPick: (() -> Unit)?,
+    onPlayFeatured: ((MetaPreview) -> Unit)?,
+    onFeaturedRotationAllowed: (Boolean) -> Unit
 ) {
     val focusState by viewModel.focusState.collectAsStateWithLifecycle()
     val scrollToTopTrigger by viewModel.scrollToTopTrigger.collectAsStateWithLifecycle()
@@ -845,6 +883,12 @@ private fun ModernHomeRoute(
         },
         onPreloadAdjacentItem = preloadAdjacentItem,
         onSaveFocusState = saveModernFocusState,
+        featuredItem = featuredItem,
+        preferFeaturedOnEntry = preferFeaturedOnEntry,
+        onOpenFlickPick = onOpenFlickPick,
+        onPlayFeatured = onPlayFeatured,
+        onRequestFeaturedTrailer = viewModel::requestTrailerPreview,
+        onFeaturedRotationAllowed = onFeaturedRotationAllowed,
         onFocusedRowKeyChanged = remember(viewModel) {
             { key: String? -> viewModel.setLiveFocusedRowKey(key) }
         },

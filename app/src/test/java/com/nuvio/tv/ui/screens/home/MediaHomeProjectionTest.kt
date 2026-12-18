@@ -5,6 +5,9 @@ import com.nuvio.tv.domain.model.Collection
 import com.nuvio.tv.domain.model.CollectionFolder
 import com.nuvio.tv.domain.model.CollectionPlacement
 import com.nuvio.tv.domain.model.MediaHomeSection
+import com.nuvio.tv.domain.model.FeaturedHeroPreferences
+import com.nuvio.tv.domain.model.TvMix
+import com.nuvio.tv.domain.model.TvMixHomeCatalog
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.WatchProgress
 import org.junit.Assert.assertEquals
@@ -40,6 +43,27 @@ class MediaHomeProjectionTest {
         assertEquals(emptyList<HomeRow>(), films.homeRows)
         assertEquals(emptyList<ContinueWatchingItem>(), films.continueWatchingItems)
         assertEquals(2, MediaHomeSection.SHOWS.projectHome(state, collections, preferences).homeRows.size)
+    }
+
+    @Test fun showsCanOrderTvMixIndependentlyOfHome() {
+        val preferences = TvLayoutPreferences(showsOrder = listOf(TvMixHomeCatalog.key))
+        val mixes = listOf(TvMix("mix", "My Mix"))
+        val shows = MediaHomeSection.SHOWS.projectHome(state, collections, preferences, mixes)
+        val films = MediaHomeSection.MOVIES.projectHome(state, collections, preferences, mixes)
+        assertEquals(TvMixHomeCatalog.key, shows.homeRows.first().sectionKey())
+        assertEquals(listOf("My Mix"), shows.catalogRows.first().items.map { it.name })
+        assertEquals(emptyList<Any>(), films.catalogRows)
+        assertEquals(emptyList<Any>(), state.catalogRows)
+    }
+
+    @Test fun featuredSourcesFollowSectionOrderAndPreferAnEligibleExplicitSource() {
+        val order = TvLayoutPreferences(showsOrder = listOf("collection_tv", "collection_mixed"))
+        assertEquals(listOf(justTv, mixed), featuredCollections(MediaHomeSection.SHOWS, collections, order))
+        val custom = order.copy(showsFeatured = FeaturedHeroPreferences(collectionId = mixed.id))
+        assertEquals(listOf(mixed, justTv), featuredCollections(MediaHomeSection.SHOWS, collections, custom))
+        val hidden = custom.copy(collectionVisibility = mapOf(mixed.id to CollectionPlacement(shows = false)))
+        assertEquals(listOf(justTv), featuredCollections(MediaHomeSection.SHOWS, collections, hidden))
+        assertEquals(listOf(mixed), featuredCollections(MediaHomeSection.MOVIES, collections, custom))
     }
 
     private fun progress(id: String, type: String, position: Long): ContinueWatchingItem =

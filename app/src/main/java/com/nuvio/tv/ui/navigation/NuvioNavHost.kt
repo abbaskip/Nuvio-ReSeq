@@ -555,6 +555,18 @@ private fun PlaybackNavHost(
             ) {
                 HomeScreen(
                     mediaSection = mediaSection,
+                    onOpenFlickPick = if (mediaSection == com.nuvio.tv.domain.model.MediaHomeSection.MOVIES) {
+                        { navController.navigate(Screen.FlickPick.route) { launchSingleTop = true } }
+                    } else null,
+                    onPlayFeatured = { item ->
+                        navController.navigate(Screen.Detail.createRoute(
+                            itemId = item.id,
+                            itemType = item.apiType,
+                            addonBaseUrl = item.sourceAddonBaseUrl,
+                            heroBackdropUrl = item.backdropUrl,
+                            playOnLoad = true
+                        ))
+                    },
                     onPlayRecommendation = { target -> playRecommendation(target, true) },
                     onCatalogMix = ::openCatalogMix,
                     onNavigateToMix = { id, manage -> navController.navigate("tv-mix/$id?manage=$manage") },
@@ -1697,6 +1709,7 @@ private fun PlaybackNavHost(
                     )
                 },
                 onOpenDiscover = { navController.navigate(Screen.Discover.route) },
+                onOpenFlickPick = { navController.navigate(Screen.FlickPick.route) { launchSingleTop = true } },
                 onOpenAdvancedDiscover = { navController.navigate(Screen.AdvancedDiscover.route) },
                 onOpenIptvSearch = { navController.navigate(Screen.OnDemandSearch.route) { launchSingleTop = true } }
             )

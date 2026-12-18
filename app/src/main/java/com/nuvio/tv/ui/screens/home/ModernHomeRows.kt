@@ -346,21 +346,22 @@ private fun ModernCatalogRowItem(
         }
     }
 
+    val mix = item.metaPreview?.apiType == "tvmix"
     val suppressCardExpansionForHeroTrailer =
         effectiveAutoplayEnabled &&
                 trailerPlaybackTarget == FocusedPosterTrailerPlaybackTarget.HERO_MEDIA_NO_EXPAND
     // Expansion is armed from a parent-level focusKey timer that can outlive real
     // card focus (e.g. user moves left into the sidebar). Never show the expanded
     // backdrop on a card that is not actually focused (#2815).
-    val effectiveBackdropExpanded by remember(isBackdropExpanded, suppressCardExpansionForHeroTrailer) {
+    val effectiveBackdropExpanded by remember(isBackdropExpanded, suppressCardExpansionForHeroTrailer, mix) {
         derivedStateOf {
-            isCardFocused && isBackdropExpanded() && !suppressCardExpansionForHeroTrailer
+            isCardFocused && (mix || isBackdropExpanded() && !suppressCardExpansionForHeroTrailer)
         }
     }
 
     val isSidebarExpanded = LocalSidebarExpanded.current
     val playTrailerInExpandedCard =
-        effectiveAutoplayEnabled &&
+        !mix && effectiveAutoplayEnabled &&
             !isSidebarExpanded &&
             isCardFocused &&
             trailerPlaybackTarget == FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD &&
@@ -399,7 +400,7 @@ private fun ModernCatalogRowItem(
         cardWidth = cardMetrics.width,
         cardHeight = cardMetrics.height,
         modifier = modifier,
-        focusedPosterBackdropExpandEnabled = effectiveExpandEnabled,
+        focusedPosterBackdropExpandEnabled = effectiveExpandEnabled || mix,
         isBackdropExpanded = effectiveBackdropExpanded,
         playTrailerInExpandedCard = playTrailerInExpandedCard,
         focusedPosterBackdropTrailerMuted = focusedPosterBackdropTrailerMuted,
@@ -1448,7 +1449,11 @@ private fun ModernCarouselCard(
                                 .placeholderCardShimmer(effectivePlaceholderShimmerOffsetState)
                         )
                     } else if (item.metaPreview?.apiType == "tvmix") {
-                        com.nuvio.tv.ui.screens.tvmix.TvMixArtwork(item.metaPreview.poster.orEmpty(), item.title, Modifier.fillMaxSize())
+                        com.nuvio.tv.ui.screens.tvmix.TvMixArtwork(
+                            item.metaPreview.poster.orEmpty(), item.title, Modifier.fillMaxSize(),
+                            landscape = useLandscapeOverlayTreatment || isBackdropExpanded,
+                            focused = isFocused
+                        )
                     } else if (hasImage) {
                         AsyncImage(
                             model = imageModel,
@@ -1571,7 +1576,7 @@ private fun ModernCarouselCard(
             }
         }
 
-        if (showLabels && item.title.isNotBlank()) {
+        if ((showLabels || item.metaPreview?.apiType == "tvmix") && item.title.isNotBlank()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

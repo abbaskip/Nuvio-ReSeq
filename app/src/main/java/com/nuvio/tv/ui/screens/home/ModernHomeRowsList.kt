@@ -95,6 +95,7 @@ internal fun ModernHomeRowsList(
     onFastScrollingChanged: (Boolean) -> Unit,
     contentFocusRequester: FocusRequester,
     rowsViewportHeight: Dp,
+    hasActionsAbove: Boolean,
     catalogBottomPadding: Dp,
     verticalRowBringIntoViewSpec: BringIntoViewSpec,
     onRowItemFocusedInternal: (String, Int, Boolean) -> Unit,
@@ -303,6 +304,7 @@ internal fun ModernHomeRowsList(
                     if (event.type == KeyEventType.KeyDown &&
                         event.key == Key.DirectionUp &&
                         !topNavigation &&
+                        !hasActionsAbove &&
                         effectiveExpandEnabled &&
                         expandedCatalogFocusKey.value != null &&
                         activeRowKey.value == firstRowKey &&

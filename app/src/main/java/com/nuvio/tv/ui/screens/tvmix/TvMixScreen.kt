@@ -71,13 +71,30 @@ private fun MixButton(label: String, icon: ImageVector?, modifier: Modifier = Mo
 
 /** Uses the app's shared Coil loader/cache; no generated composite bitmaps are stored. */
 @Composable
-fun TvMixArtwork(encoded: String, title: String? = null, modifier: Modifier = Modifier) {
+fun TvMixArtwork(
+    encoded: String,
+    title: String? = null,
+    modifier: Modifier = Modifier,
+    landscape: Boolean = false,
+    focused: Boolean = false
+) {
     val covers = remember(encoded) { encoded.removePrefix("tvmix-art:").split('|')
-        .filter(String::isNotBlank).mapNotNull { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() }.take(4) }
+        .filter(String::isNotBlank).mapNotNull { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() } }
+    val cellCount = if (landscape) 10 else 4
+    val available = if (focused) covers else covers.take(4)
+    var start by remember(encoded, focused, cellCount) { mutableStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(encoded, focused, cellCount) {
+        if (focused && available.size > cellCount) {
+            while (true) {
+                kotlinx.coroutines.delay(3000)
+                start = (start + cellCount) % available.size
+            }
+        }
+    }
     Box(modifier.background(NuvioTheme.colors.BackgroundCard)) {
-        if (covers.isEmpty()) MonochromePosterPlaceholder(contentDescription = title)
+        if (available.isEmpty()) MonochromePosterPlaceholder(contentDescription = title)
         else Row(Modifier.fillMaxSize()) {
-            covers.chunked(if (covers.size <= 2) 1 else 2).forEach { column ->
+            List(cellCount) { available[(start + it) % available.size] }.chunked(2).forEach { column ->
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     column.forEach { cover ->
                         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -88,11 +105,6 @@ fun TvMixArtwork(encoded: String, title: String? = null, modifier: Modifier = Mo
                     }
                 }
             }
-        }
-        if (title != null) {
-            Text(title, modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                .background(NuvioTheme.colors.Background.copy(alpha = 0.8f)).padding(10.dp),
-                color = NuvioTheme.colors.TextPrimary, maxLines = 2)
         }
     }
 }

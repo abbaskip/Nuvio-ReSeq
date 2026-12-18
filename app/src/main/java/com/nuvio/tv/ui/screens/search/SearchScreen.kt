@@ -146,6 +146,7 @@ fun SearchScreen(
     onNavigateToSeeAll: (catalogId: String, addonId: String, type: String) -> Unit = { _, _, _ -> },
     onOpenDiscover: () -> Unit = {},
     onOpenAdvancedDiscover: () -> Unit = {},
+    onOpenFlickPick: (() -> Unit)? = null,
     recommendationQuery: String? = null,
     onOpenIptvSearch: () -> Unit = {}
 ) {
@@ -670,6 +671,12 @@ fun SearchScreen(
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
                     Button(onClick = onOpenAdvancedDiscover) {
                         Text(stringResource(R.string.advanced_discover_title))
+                    }
+                    if (onOpenFlickPick != null) {
+                        Button(onClick = {
+                            keyboardController?.hide()
+                            onOpenFlickPick()
+                        }) { Text(stringResource(R.string.tv_flick_pick_shortcut)) }
                     }
                     Button(onClick = {
                         keyboardController?.hide()

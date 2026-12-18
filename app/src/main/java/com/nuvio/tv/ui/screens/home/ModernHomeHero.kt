@@ -306,6 +306,7 @@ internal fun ModernHeroScene(
         heroTrailerUrl = { state().trailerUrl },
         heroTrailerAudioUrl = { state().trailerAudioUrl },
         heroTrailerPlaybackKey = { state().trailerPlaybackKey },
+        retainTrailerFrameOnExit = { state().retainTrailerFrameOnExit },
         muted = { state().trailerMuted },
         isFullScreen = isFullScreen,
         onTrailerEnded = onTrailerEnded,
@@ -330,6 +331,7 @@ internal fun ModernHeroMediaLayer(
     heroTrailerUrl: () -> String?,
     heroTrailerAudioUrl: () -> String?,
     heroTrailerPlaybackKey: () -> String?,
+    retainTrailerFrameOnExit: () -> Boolean,
     muted: () -> Boolean,
     isFullScreen: () -> Boolean,
     onTrailerEnded: () -> Unit,
@@ -347,6 +349,8 @@ internal fun ModernHeroMediaLayer(
     var releasingTrailer by remember { mutableStateOf(false) }
     val backgroundTrailerController = LocalBackgroundTrailerController.current
     val retainedRequest = remember { arrayOfNulls<BackgroundTrailerRequest>(1) }
+    val retainLastTrailerFrame = remember { booleanArrayOf(true) }
+    if (shouldPlay) retainLastTrailerFrame[0] = retainTrailerFrameOnExit()
     val localContext = LocalContext.current
 
     // The scene already freezes focus during fast navigation. Start the catalog
@@ -396,6 +400,10 @@ internal fun ModernHeroMediaLayer(
             return@LaunchedEffect
         }
         if (transitionProgressState.value == 0f) return@LaunchedEffect
+        if (!retainLastTrailerFrame[0]) {
+            transitionProgressState.snapTo(0f)
+            return@LaunchedEffect
+        }
         if (backgroundTrailerController == null) {
             transitionProgressState.animateTo(0f, tween(durationMillis = 480))
             return@LaunchedEffect
@@ -494,7 +502,7 @@ internal fun ModernHeroMediaLayer(
                     )
                 }
             }
-            val keepRetainedRequest = trailerVisible || releasingTrailer
+            val keepRetainedRequest = retainLastTrailerFrame[0] && (trailerVisible || releasingTrailer)
             if (request != null) {
                 retainedRequest[0] = request
             } else if (!keepRetainedRequest) {
@@ -547,21 +555,23 @@ internal fun ModernHeroGradientLayer(
             }
             .drawWithCache {
                 val fullScreen = isFullScreen()
-                val horizontalFadeEndX = size.width * if (fullScreen) 0.65f else 0.45f
+                val horizontalFadeEndX = size.width * if (fullScreen) 0.76f else 0.55f
                 val colorStops = if (fullScreen) {
                     arrayOf(
                         0.0f to bgColor,
-                        0.22f to bgColor.copy(alpha = 0.90f),
-                        0.46f to bgColor.copy(alpha = 0.80f),
-                        0.76f to bgColor.copy(alpha = 0.42f),
+                        0.19f to bgColor.copy(alpha = 0.92f),
+                        0.46f to bgColor.copy(alpha = 0.83f),
+                        0.67f to bgColor.copy(alpha = 0.62f),
+                        0.86f to bgColor.copy(alpha = 0.24f),
                         1.0f to Color.Transparent
                     )
                 } else {
                     arrayOf(
                         0.0f to bgColor,
-                        0.22f to bgColor.copy(alpha = 0.86f),
-                        0.46f to bgColor.copy(alpha = 0.56f),
-                        0.76f to bgColor.copy(alpha = 0.16f),
+                        0.18f to bgColor.copy(alpha = 0.88f),
+                        0.45f to bgColor.copy(alpha = 0.66f),
+                        0.68f to bgColor.copy(alpha = 0.35f),
+                        0.86f to bgColor.copy(alpha = 0.12f),
                         1.0f to Color.Transparent
                     )
                 }
@@ -787,7 +797,7 @@ private fun HeroTitleContent(
                     preview.genres.firstOrNull()?.takeIf { it.isNotBlank() }?.let { genre ->
                         add(com.nuvio.tv.ui.util.localizedGenreLabel(context, genre))
                     }
-                }.joinToString(separator = " â€¢ ")
+                }.joinToString(separator = " • ")
             }
             val hasLeadingMeta = leadingMetaText.isNotBlank()
 

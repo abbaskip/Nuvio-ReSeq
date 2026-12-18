@@ -2,6 +2,7 @@ package com.nuvio.tv.livetv.sync
 
 import com.nuvio.tv.data.local.HomeRowPlacement
 import com.nuvio.tv.domain.model.CollectionPlacement
+import com.nuvio.tv.domain.model.FeaturedHeroPreferences
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.WallpaperPreferences
 import com.nuvio.tv.domain.model.WallpaperSource
@@ -12,13 +13,15 @@ import org.junit.Test
 class DriveTvLayoutTest {
     private val layout = TvLayoutPreferences(
         topNavigation = true,
-        navigationOrder = listOf("search", "movies"),
-        navigationVisibility = mapOf("home" to false),
+        navigationOrder = listOf("search", "home", "movies", "flick_pick"),
+        navigationVisibility = mapOf("home" to true, "flick_pick" to true),
         showsOrder = listOf("collection_series"),
         moviesOrder = listOf("collection_movies"),
         collectionVisibility = mapOf("series" to CollectionPlacement(movies = false)),
         appRowsOrder = listOf("next.app"),
         hiddenAppRows = setOf("channel.example"),
+        showsFeatured = FeaturedHeroPreferences(collectionId = "series", rotationMinutes = 60),
+        moviesFeatured = FeaturedHeroPreferences(enabled = false, collectionId = "movies", unwatchedOnly = false),
         wallpaper = WallpaperPreferences(WallpaperSource.GALLERY, listOf("content://files/1"), rotationMinutes = 15)
     )
 
@@ -36,6 +39,23 @@ class DriveTvLayoutTest {
         assertEquals(layout, mergeDriveHomeProfile(null, local, old).tvLayout)
         val reset = old.copy(tvLayout = TvLayoutPreferences())
         assertEquals(reset.tvLayout, reset.forLocalProfile(local).tvLayout)
+    }
+
+    @Test fun previousLayoutBackupUsesDefaultFeaturedSettings() {
+        val profile = decodeDriveHomeBackup(
+            """{"format":1,"profiles":{"1":{"name":"TV","tvLayout":{"topNavigation":true}}}}"""
+        ).getValue(1)
+        assertEquals(TvLayoutPreferences(topNavigation = true), profile.tvLayout)
+    }
+
+    @Test fun independentFeaturedSectionsMergeAcrossDevices() {
+        val base = DriveHomeProfile("TV", tvLayout = layout)
+        val shows = layout.showsFeatured.copy(collectionId = "new-series")
+        val movies = layout.moviesFeatured.copy(enabled = true)
+        val local = base.copy(tvLayout = layout.copy(showsFeatured = shows))
+        val remote = base.copy(tvLayout = layout.copy(moviesFeatured = movies))
+        assertEquals(layout.copy(showsFeatured = shows, moviesFeatured = movies),
+            mergeDriveHomeProfile(base, local, remote).tvLayout)
     }
 
     @Test fun independentChangesMergeAcrossDevices() {

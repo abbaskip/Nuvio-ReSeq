@@ -60,8 +60,8 @@ internal val LocalNavigationEditorDefaults = staticCompositionLocalOf { emptySet
 internal val LocalTopRootBack = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 internal val topNavigationDefaults = listOf(
-    Screen.Search, Screen.Home, Screen.LiveTv, Screen.Shows, Screen.Movies,
-    Screen.Sports, Screen.Calendar, Screen.Discover, Screen.Apps
+    Screen.Search, Screen.LiveTv, Screen.Shows, Screen.Movies,
+    Screen.Sports, Screen.Calendar, Screen.Library, Screen.Apps
 ).map(Screen::route)
 
 private val immersiveTopRoutes = setOf(
@@ -197,7 +197,9 @@ private fun TopNavigationBar(
             items.dropLast(1).forEach { item ->
                 val selected = item.route == route
                 TopNavigationButton(
-                    label = item.label,
+                    label = if (item.route == Screen.FlickPick.route) {
+                        androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.tv_flick_pick_shortcut)
+                    } else item.label,
                     selected = selected,
                     onClick = { onNavigate(item.route) },
                     modifier = if (item.route == selectedRoute) Modifier.focusRequester(tabFocus) else Modifier
@@ -205,7 +207,12 @@ private fun TopNavigationBar(
                     if (item.route == Screen.Search.route) {
                         Icon(Icons.Default.Search, null, Modifier.size(18.dp))
                     } else {
-                        Text(item.label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                        Text(
+                            if (item.route == Screen.FlickPick.route) {
+                                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.tv_flick_pick_shortcut)
+                            } else item.label,
+                            style = MaterialTheme.typography.labelMedium, maxLines = 1
+                        )
                     }
                 }
             }

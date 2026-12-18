@@ -35,6 +35,8 @@ import com.nuvio.tv.domain.model.CollectionPlacement
 import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.domain.model.MediaHomeSection
 import com.nuvio.tv.domain.model.TvLayoutPreferences
+import com.nuvio.tv.domain.model.featured
+import com.nuvio.tv.domain.model.withFeatured
 import com.nuvio.tv.domain.model.orderedByKeys
 import com.nuvio.tv.domain.model.replaceAvailableOrder
 import com.nuvio.tv.launcher.TvFeed
@@ -97,6 +99,8 @@ internal fun TvLayoutCustomization(
         "rows" -> R.string.tv_layout_section_rows
         "shows" -> R.string.tv_layout_shows_rows
         "movies" -> R.string.tv_layout_movies_rows
+        "featured_shows" -> R.string.tv_featured_shows
+        "featured_movies" -> R.string.tv_featured_movies
         "collections" -> R.string.tv_layout_collections
         "apps" -> R.string.tv_layout_app_rows
         "wallpaper" -> R.string.tv_layout_wallpaper
@@ -106,13 +110,16 @@ internal fun TvLayoutCustomization(
         "collections" -> R.string.tv_layout_collection_visibility_hint
         "wallpaper" -> R.string.tv_layout_wallpaper_hint
         "rows" -> R.string.tv_layout_section_rows_description
+        "featured_shows", "featured_movies" -> R.string.tv_featured_hint
         else -> R.string.tv_layout_move_hint
     })
     SettingsStandaloneScaffold(title, subtitle) {
         SettingsDetailHeader(title, subtitle)
         when (section) {
-            "shows" -> MediaRowOptions(MediaHomeSection.SHOWS, viewModel)
-            "movies" -> MediaRowOptions(MediaHomeSection.MOVIES, viewModel)
+            "shows" -> MediaRowOptions(MediaHomeSection.SHOWS, viewModel, { onOpen("featured_shows") })
+            "movies" -> MediaRowOptions(MediaHomeSection.MOVIES, viewModel, { onOpen("featured_movies") })
+            "featured_shows" -> FeaturedHeroOptions(MediaHomeSection.SHOWS, viewModel)
+            "featured_movies" -> FeaturedHeroOptions(MediaHomeSection.MOVIES, viewModel)
             "collections" -> CollectionPlacementOptions(viewModel)
             "apps" -> AppRowOptions(viewModel)
             "wallpaper" -> WallpaperOptions(viewModel)
@@ -169,6 +176,7 @@ private fun NavigationOptions(viewModel: TvLayoutViewModel, onOpenRows: () -> Un
 private fun MediaRowOptions(
     section: MediaHomeSection,
     viewModel: TvLayoutViewModel,
+    onOpenFeatured: () -> Unit,
     catalogViewModel: CatalogOrderViewModel = hiltViewModel()
 ) {
     val preferences = LocalTvLayoutPreferences.current
@@ -178,11 +186,18 @@ private fun MediaRowOptions(
     val order = if (shows) preferences.showsOrder else preferences.moviesOrder
     val rows = collections.distinctBy { it.id }.filter(section::matches).map {
         LayoutEditorRow("collection_${it.id}", it.title)
-    } + catalogs.items.filter { section.matches(it.typeLabel) && !it.isDisabled }.map {
+    } + catalogs.items.filter { (section.matches(it.typeLabel) && !it.isDisabled) ||
+        (shows && it.key == com.nuvio.tv.domain.model.TvMixHomeCatalog.key) }.map {
         LayoutEditorRow(it.key, it.catalogName)
     }
     LayoutReorderEditor(
         rows = rows.orderedByKeys(order, LayoutEditorRow::key),
+        extraAction = {
+            SettingsActionRow(
+                title = stringResource(if (shows) R.string.tv_featured_shows else R.string.tv_featured_movies),
+                onClick = onOpenFeatured
+            )
+        },
         onOrder = { keys ->
             viewModel.update {
                 if (shows) it.copy(showsOrder = replaceAvailableOrder(it.showsOrder, keys))
@@ -191,6 +206,58 @@ private fun MediaRowOptions(
         },
         reset = { viewModel.update { if (shows) it.copy(showsOrder = emptyList()) else it.copy(moviesOrder = emptyList()) } }
     )
+}
+
+@Composable
+private fun FeaturedHeroOptions(section: MediaHomeSection, viewModel: TvLayoutViewModel) {
+    val settings = LocalTvLayoutPreferences.current
+    val feature = settings.featured(section)
+    val collections by viewModel.collections.collectAsStateWithLifecycle(emptyList())
+    val eligible = collections.distinctBy { it.id }
+        .filter { section.matches(it) && settings.collectionVisibility[it.id]?.let { placement ->
+            if (section == MediaHomeSection.SHOWS) placement.shows else placement.movies
+        } != false }
+    val minutes = listOf(5, 15, 30, 60, 120, 240)
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item("enabled") {
+            SettingsToggleRow(
+                stringResource(R.string.tv_featured_enabled), null, feature.enabled,
+                onToggle = { viewModel.update { it.withFeatured(section, feature.copy(enabled = !feature.enabled)) } }
+            )
+        }
+        item("unwatched") {
+            SettingsToggleRow(
+                stringResource(R.string.tv_featured_unwatched), null, feature.unwatchedOnly,
+                onToggle = { viewModel.update { it.withFeatured(section, feature.copy(unwatchedOnly = !feature.unwatchedOnly)) } }
+            )
+        }
+        item("rotation") {
+            SettingsActionRow(
+                title = stringResource(R.string.tv_featured_rotation),
+                value = stringResource(R.string.tv_wallpaper_minutes, feature.rotationMinutes),
+                onClick = {
+                    val next = minutes.firstOrNull { it > feature.rotationMinutes } ?: minutes.first()
+                    viewModel.update { it.withFeatured(section, feature.copy(rotationMinutes = next)) }
+                }
+            )
+        }
+        item("source") {
+            Text(stringResource(R.string.tv_featured_source), style = MaterialTheme.typography.titleMedium)
+            SettingsToggleRow(
+                stringResource(R.string.tv_featured_automatic), null, feature.collectionId == null,
+                onToggle = { viewModel.update { it.withFeatured(section, feature.copy(collectionId = null)) } }
+            )
+        }
+        items(eligible, key = { it.id }) { collection ->
+            SettingsToggleRow(
+                collection.title, null, feature.collectionId == collection.id,
+                onToggle = {
+                    val selected = collection.id.takeUnless { it == feature.collectionId }
+                    viewModel.update { it.withFeatured(section, feature.copy(collectionId = selected)) }
+                }
+            )
+        }
+    }
 }
 
 @Composable

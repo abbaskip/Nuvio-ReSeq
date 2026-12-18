@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tv_flick_pick_shortcut">✨ Flick Pick</string>
+    <string name="tv_featured_shows">Featured Shows</string>
+    <string name="tv_featured_movies">Featured Movies</string>
+    <string name="tv_featured_enabled">Show featured title</string>
+    <string name="tv_featured_source">Featured collection</string>
+    <string name="tv_featured_automatic">First eligible collection</string>
+    <string name="tv_featured_unwatched">Unwatched titles only</string>
+    <string name="tv_featured_rotation">Featured title rotation</string>
+    <string name="tv_featured_hint">Choose an eligible collection or follow the section’s row order.</string>
+    <string name="tv_featured_details">Details</string>
+    <string name="tv_featured_play">Play</string>
     <string name="tv_nav_shows">Shows</string>
     <string name="tv_nav_movies">Movies</string>
     <string name="tv_nav_apps">Apps</string>

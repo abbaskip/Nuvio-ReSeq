@@ -6,7 +6,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TvNavigationLayoutTest {
-    private val items = (topNavigationDefaults + Screen.Library.route + Screen.Settings.route)
+    private val items = (topNavigationDefaults +
+        listOf(Screen.Home.route, Screen.Discover.route, Screen.FlickPick.route, Screen.Settings.route))
         .map { DrawerItem(it, it) }
     private val sidebarDefaults = linkedSetOf(Screen.Home.route, Screen.Library.route, Screen.Search.route)
 
@@ -15,6 +16,22 @@ class TvNavigationLayoutTest {
             TvLayoutPreferences().visibleNavigation(items, sidebarDefaults).map(DrawerItem::route))
         assertEquals(topNavigationDefaults + Screen.Settings.route,
             TvLayoutPreferences(topNavigation = true).visibleNavigation(items, sidebarDefaults).map(DrawerItem::route))
+    }
+
+    @Test fun topBarDefaultsToLibraryAndSupportsOptionalHomeAndFlickPick() {
+        val defaultLayout = TvLayoutPreferences(topNavigation = true)
+        val defaults = defaultLayout.visibleNavigation(items, sidebarDefaults).map(DrawerItem::route)
+        assertEquals(listOf(Screen.Search, Screen.LiveTv, Screen.Shows, Screen.Movies, Screen.Sports,
+            Screen.Calendar, Screen.Library, Screen.Apps, Screen.Settings).map(Screen::route), defaults)
+        assertEquals(Screen.Shows.route, launchNavigationRoute(defaults))
+
+        val enabled = defaultLayout.copy(
+            navigationOrder = listOf(Screen.FlickPick.route, Screen.Home.route),
+            navigationVisibility = mapOf(Screen.Home.route to true, Screen.FlickPick.route to true)
+        )
+        val custom = enabled.visibleNavigation(items, sidebarDefaults).map(DrawerItem::route)
+        assertEquals(listOf(Screen.FlickPick.route, Screen.Home.route), custom.take(2))
+        assertEquals(Screen.Home.route, launchNavigationRoute(custom))
     }
 
     @Test fun settingsIsReachableWhenEverySectionIsHidden() {

@@ -9,23 +9,31 @@ import com.nuvio.tv.domain.model.Collection
 import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.MediaHomeSection
 import com.nuvio.tv.domain.model.TvLayoutPreferences
+import com.nuvio.tv.domain.model.TvMix
 import com.nuvio.tv.domain.model.orderedByKeys
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 internal fun MediaHomeSection.projectHome(
     state: HomeUiState,
     collections: List<Collection>,
-    preferences: TvLayoutPreferences
+    preferences: TvLayoutPreferences,
+    mixes: List<TvMix>? = null
 ): HomeUiState {
     val order = if (this == MediaHomeSection.SHOWS) preferences.showsOrder else preferences.moviesOrder
-    val catalogRows = state.catalogRows.mapNotNull { row ->
+    val mediaCatalogs = state.catalogRows.filterNot { it.apiType == "tvmix" }.mapNotNull { row ->
         val items = row.items.filter { matches(it.apiType) }
         if (items.isNotEmpty()) row.copy(items = items) else null
     }
+    val mixRows = if (this == MediaHomeSection.SHOWS) {
+        (mixes?.let { emptyList<HomeRow>().withTvMixes(it) } ?: state.homeRows)
+            .filterIsInstance<HomeRow.Catalog>().map { it.row }.filter { it.apiType == "tvmix" }
+    } else emptyList()
+    val catalogRows = mediaCatalogs + mixRows
     val collectionRows = collections.distinctBy(Collection::id).mapNotNull { collection ->
         val placement = preferences.collectionVisibility[collection.id]
         val visible = if (this == MediaHomeSection.SHOWS) placement?.shows else placement?.movies
@@ -59,8 +67,9 @@ internal fun HomeRow.sectionKey(): String = when (this) {
 }
 
 internal fun HomeViewModel.mediaHomeState(section: MediaHomeSection) =
-    combine(uiState, collectionsDataStore.collections, layoutPreferenceDataStore.tvLayoutPreferences) { state, collections, preferences ->
-        section.projectHome(state, collections, preferences)
+    combine(uiState, collectionsDataStore.collections, layoutPreferenceDataStore.tvLayoutPreferences,
+        tvMixStore?.mixes ?: flowOf(null)) { state, collections, preferences, mixes ->
+        section.projectHome(state, collections, preferences, mixes)
     }.flowOn(Dispatchers.Default)
 
 internal fun HomeViewModel.mediaHomePresentation(state: kotlinx.coroutines.flow.Flow<HomeUiState>) =

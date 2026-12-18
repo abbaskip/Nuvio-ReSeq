@@ -13,6 +13,10 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Box
@@ -37,7 +41,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import com.nuvio.tv.core.player.LocalBackgroundTrailerController
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
@@ -66,6 +73,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nuvio.tv.R
 import androidx.tv.material3.Border
+import androidx.tv.material3.Button
+import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -148,7 +157,13 @@ fun ModernHomeContent(
     scrollToTopTrigger: Int = 0,
     onRequestLazyCatalogLoad: (String) -> Unit = {},
     onRowItemFocusedCallback: (String, Int, Boolean) -> Unit = { _, _, _ -> },
-    blockLeftOnFirstExpandedItem: Boolean = false
+    blockLeftOnFirstExpandedItem: Boolean = false,
+    featuredItem: MetaPreview? = null,
+    preferFeaturedOnEntry: Boolean = false,
+    onOpenFlickPick: (() -> Unit)? = null,
+    onPlayFeatured: ((MetaPreview) -> Unit)? = null,
+    onRequestFeaturedTrailer: (MetaPreview) -> Unit = {},
+    onFeaturedRotationAllowed: (Boolean) -> Unit = {}
 ) {
     val onRowItemFocusedPassedDown = rememberUpdatedState(onRowItemFocusedCallback)
     val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
@@ -201,14 +216,14 @@ fun ModernHomeContent(
         uiState.homeRows.any { it is HomeRow.CollectionRow }
     }
     val hasCatalogs = uiState.catalogRows.isNotEmpty()
-    if (deviceRows.isEmpty() && hasCollections && !hasCatalogs && uiState.installedAddonsCount > 0 && uiState.isLoading) {
+    if (featuredItem == null && onOpenFlickPick == null && deviceRows.isEmpty() && hasCollections && !hasCatalogs && uiState.installedAddonsCount > 0 && uiState.isLoading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             LoadingIndicator()
         }
         return
     }
 
-    if (carouselRows.list.isEmpty()) {
+    if (carouselRows.list.isEmpty() && featuredItem == null && onOpenFlickPick == null) {
         if (uiState.heroSectionEnabled && uiState.heroItems.isNotEmpty()) {
             Box(modifier = Modifier.fillMaxSize()) {
                 com.nuvio.tv.ui.components.HeroCarousel(
@@ -293,6 +308,24 @@ fun ModernHomeContent(
     // Disabled when the sidebar owns focus (expanded) so Back can exit the app.
     val backScrollScope = rememberCoroutineScope()
     val contentHasFocus = remember { mutableStateOf(false) }
+    val featuredEntryFocus = remember { FocusRequester() }
+    var browsedSection by rememberSaveable { mutableStateOf(false) }
+    var featuredButtonsFocused by remember { mutableStateOf(false) }
+    var featuredTrailerEnded by remember(featuredItem?.id) { mutableStateOf(false) }
+    val showFeatured = remember(featuredItem, preferFeaturedOnEntry, isSidebarExpanded) {
+        derivedStateOf {
+            featuredItem != null && (!contentHasFocus.value || isSidebarExpanded.value ||
+                preferFeaturedOnEntry && !browsedSection)
+        }
+    }
+    val playFeaturedTrailer = featuredButtonsFocused && !sidebarExpanded && uiState.focusedPosterBackdropTrailerEnabled
+    val allowRotation = (!contentHasFocus.value || !browsedSection) && !featuredButtonsFocused
+    val reportRotation by rememberUpdatedState(onFeaturedRotationAllowed)
+    LaunchedEffect(allowRotation) { reportRotation(allowRotation) }
+    LaunchedEffect(featuredItem?.id, playFeaturedTrailer) {
+        if (playFeaturedTrailer && featuredItem != null) onRequestFeaturedTrailer(featuredItem)
+        else featuredTrailerEnded = false
+    }
     val fullscreenHeroTrailerPlaying = remember { mutableStateOf(false) }
     val stopHeroTrailer = remember { mutableStateOf<(() -> Unit)?>(null) }
     val shouldInterceptBack = remember {
@@ -521,7 +554,7 @@ fun ModernHomeContent(
         val resolvedActive = when {
             existingActive != null -> existingActive
             hadActiveRow -> null // Wait for data to reappear
-            else -> firstRow     // Initial state
+            else -> firstRow.takeUnless { preferFeaturedOnEntry && !browsedSection }
         }
 
         if (resolvedActive != null) {
@@ -533,7 +566,7 @@ fun ModernHomeContent(
             activeRowKey.value = resolvedActive.key
             activeItemIndex.intValue = resolvedIndex
             focusedItemByRow[resolvedActive.key] = resolvedIndex
-            if (!focusState.hasSavedFocus && !hadActiveRow) {
+            if (!focusState.hasSavedFocus && !hadActiveRow && !preferFeaturedOnEntry) {
                 initialAutoSelectedKey = resolvedActive.key
                 pendingRowFocusKey.value = resolvedActive.key
                 pendingRowFocusIndex.value = resolvedIndex
@@ -690,6 +723,10 @@ fun ModernHomeContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .onPreviewKeyEvent { event ->
+                if (preferFeaturedOnEntry && event.type == KeyEventType.KeyDown) browsedSection = true
+                false
+            }
             .drawBehind {
                 if (backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) drawRect(rootBackgroundColor)
             }
@@ -697,8 +734,14 @@ fun ModernHomeContent(
             val posterCardCornerRadius = remember(uiState.posterCardCornerRadiusDp) { uiState.posterCardCornerRadiusDp.dp }
             val rowHorizontalPadding = 52.dp
 
-            val resolvedHeroState = remember(activeRowState, clampedActiveItemIndexState, enrichedPreviews) {
+            val movieLabel = stringResource(R.string.type_movie)
+            val seriesLabel = stringResource(R.string.type_series)
+            val featuredPreview = remember(featuredItem, useLandscapePosters, uiState.showFullReleaseDate, movieLabel, seriesLabel) {
+                featuredItem?.toCatalogHeroPreview(useLandscapePosters, movieLabel, seriesLabel, uiState.showFullReleaseDate)
+            }
+            val resolvedHeroState = remember(activeRowState, clampedActiveItemIndexState, enrichedPreviews, showFeatured, featuredPreview) {
                 derivedStateOf {
+                    if (showFeatured.value) return@derivedStateOf featuredPreview
                     val active = activeRowState.value?.items?.getOrNull(clampedActiveItemIndexState.value)
                         ?: return@derivedStateOf null
                     val enriched = active.metaPreview?.id?.let { enrichedPreviews.value[it] }
@@ -792,10 +835,15 @@ fun ModernHomeContent(
             val heroMediaMutedState = remember(uiState.focusedPosterBackdropTrailerMuted) {
                 derivedStateOf { uiState.focusedPosterBackdropTrailerMuted }
             }
-            var heroTrailerFirstFrameRendered by remember { mutableStateOf(false) }
-            LaunchedEffect(heroMediaDataState.value.third) {
-                heroTrailerFirstFrameRendered = false
-            }
+            val featuredTrailerUrl = featuredItem?.id?.let { trailerPreviewUrls[it] }?.takeIf { it.isNotBlank() }
+            val featuredAudioUrl = featuredItem?.id?.let { trailerPreviewAudioUrls[it] }
+            val featuredTrailerKey = featuredTrailerUrl?.let { "featured:${featuredItem.id}:$it" }
+            val displayedMediaKey = if (showFeatured.value) featuredTrailerKey.takeIf { playFeaturedTrailer && !featuredTrailerEnded } else heroMediaDataState.value.third
+            var heroTrailerFirstFrameRendered by remember(displayedMediaKey) { mutableStateOf(false) }
+            val latestPlayFeaturedTrailer by rememberUpdatedState(playFeaturedTrailer)
+            val latestFeaturedMedia by rememberUpdatedState(Triple(featuredTrailerUrl, featuredAudioUrl, featuredTrailerKey))
+            val latestFirstFrame by rememberUpdatedState(heroTrailerFirstFrameRendered)
+            val latestFeaturedTrailerEnded by rememberUpdatedState(featuredTrailerEnded)
 
             val liveHeroSceneState = remember(
                 resolvedHeroState,
@@ -803,21 +851,26 @@ fun ModernHomeContent(
                 heroMediaDataState,
                 heroMediaMutedState,
                 fullScreenBackdrop,
-                wallpaperEnabled
+                wallpaperEnabled,
+                showFeatured
             ) {
                 derivedStateOf {
                     val preview = resolvedHeroState.value
-                    val (heroMediaUrl, heroMediaAudioUrl, heroMediaPlaybackKey) = heroMediaDataState.value
+                    val featured = showFeatured.value
+                    val playFeatured = featured && latestPlayFeaturedTrailer && !latestFeaturedTrailerEnded && latestFeaturedMedia.first != null
+                    val (heroMediaUrl, heroMediaAudioUrl, heroMediaPlaybackKey) =
+                        if (playFeatured) latestFeaturedMedia else if (featured) Triple(null, null, null) else heroMediaDataState.value
                     ModernHeroSceneState(
                         heroBackdrop = if (wallpaperEnabled) preview?.wallpaperCompatibleBackdrop else preview?.backdropImage,
                         preview = preview,
-                        shouldPlayTrailer = shouldPlayHeroTrailerState.value,
-                        trailerFirstFrameRendered = heroTrailerFirstFrameRendered,
+                        shouldPlayTrailer = if (featured) playFeatured else shouldPlayHeroTrailerState.value,
+                        trailerFirstFrameRendered = latestFirstFrame,
                         trailerUrl = heroMediaUrl,
                         trailerAudioUrl = heroMediaAudioUrl,
                         trailerPlaybackKey = heroMediaPlaybackKey,
                         trailerMuted = heroMediaMutedState.value,
-                        fullScreenBackdrop = fullScreenBackdrop
+                        fullScreenBackdrop = fullScreenBackdrop,
+                        retainTrailerFrameOnExit = !featured
                     )
                 }
             }
@@ -832,10 +885,10 @@ fun ModernHomeContent(
                 snapshotFlow { if (navigating.value) null else latestScene.value.preview }
                     .collect { if (it != null) settledPreview.value = it }
             }
-            val heroSceneStateLambda = remember(navigating, wallpaperEnabled) {
+            val heroSceneStateLambda = remember(navigating, wallpaperEnabled, showFeatured) {
                 {
                     val live = latestScene.value
-                    val frozen = settledPreview.value.takeIf { navigating.value }
+                    val frozen = settledPreview.value.takeIf { navigating.value && !showFeatured.value }
                     if (frozen == null) live
                     else live.copy(
                         preview = frozen,
@@ -892,25 +945,25 @@ fun ModernHomeContent(
                 }
             }
 
-            val onTrailerEndedLambda = remember(shouldPlayCollectionHeroVideoState, collectionHeroVideoPlaybackKey) {
+            val onTrailerEndedLambda = remember(shouldPlayCollectionHeroVideoState, collectionHeroVideoPlaybackKey, showFeatured, featuredItem?.id) {
                 {
-                    if (shouldPlayCollectionHeroVideoState.value && collectionHeroVideoPlaybackKey != null) {
+                    if (showFeatured.value) {
+                        featuredTrailerEnded = true
+                    } else if (shouldPlayCollectionHeroVideoState.value && collectionHeroVideoPlaybackKey != null) {
                         endedCollectionHeroVideoPlaybackKey = collectionHeroVideoPlaybackKey
                     } else {
                         endedHeroTrailerFocusKey = expandedCatalogFocusKey.value
                     }
                 }
             }
-            val onFirstFrameRenderedLambda = remember { { heroTrailerFirstFrameRendered = true } }
+            val onFirstFrameRenderedLambda = remember(displayedMediaKey) { { heroTrailerFirstFrameRendered = true } }
             val isHeroTrailerPlayingFullscreenState = remember(
                 fullScreenBackdrop,
-                shouldPlayCatalogHeroTrailerState,
-                shouldPlayCollectionHeroVideoState
+                liveHeroSceneState
             ) {
                 derivedStateOf {
-                    fullScreenBackdrop &&
-                        (shouldPlayCatalogHeroTrailerState.value || shouldPlayCollectionHeroVideoState.value) &&
-                        heroTrailerFirstFrameRendered
+                    val scene = liveHeroSceneState.value
+                    fullScreenBackdrop && scene.shouldPlayTrailer && scene.trailerFirstFrameRendered
                 }
             }
             fullscreenHeroTrailerPlaying.value = isHeroTrailerPlayingFullscreenState.value
@@ -922,7 +975,7 @@ fun ModernHomeContent(
                     deviceRows.firstOrNull { "device:" + it.second.key == active }?.second
                 }
             }
-            val feed = deviceFeed
+            val feed = deviceFeed.takeUnless { showFeatured.value }
             val shortcut = focusedShortcut.value?.takeIf { tile -> feed?.tiles?.any { it.id == tile.id } == true }
                 ?: feed?.tiles?.firstOrNull()
             val useDeviceArt = feed != null && when {
@@ -956,13 +1009,20 @@ fun ModernHomeContent(
                     onBackdropFailed = { failedBackdrop.value = it }
                 )
 
-                val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight) {
+                val actionsHeight = if (featuredItem != null || onOpenFlickPick != null) 44.dp else 0.dp
+                val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight, actionsHeight) {
                     Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = rowHorizontalPadding, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.none + rowsViewportHeight + NuvioTheme.spacing.lg)
+                        .padding(start = rowHorizontalPadding, end = NuvioTheme.spacing.xxxl, bottom = rowsViewportHeight + NuvioTheme.spacing.lg + actionsHeight)
                         .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
                 }
 
+                LaunchedEffect(featuredItem != null, preferFeaturedOnEntry, contentHasFocus.value) {
+                    if (featuredItem != null && preferFeaturedOnEntry && !browsedSection && contentHasFocus.value) {
+                        withFrameNanos { }
+                        if (!browsedSection && !isSidebarExpanded.value) featuredEntryFocus.requestFocus()
+                    }
+                }
                 HeroTitleBlock(
                     previewProvider = { heroSceneStateLambda().preview },
                     portraitMode = !useLandscapePosters,
@@ -970,9 +1030,42 @@ fun ModernHomeContent(
                     mdbListShowOnHero = uiState.mdbListShowOnHero,
                     mdbListRatingOrder = uiState.mdbListRatingOrder,
                     descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                    modifier = heroMetadataModifier
+                    modifier = if (featuredItem == null) heroMetadataModifier else {
+                        heroMetadataModifier.focusRequester(featuredEntryFocus).focusable()
+                    }
                 )
 
+            }
+
+            if (featuredItem != null || onOpenFlickPick != null) {
+                Row(
+                    modifier = Modifier.align(Alignment.BottomStart)
+                        .padding(start = rowHorizontalPadding, bottom = rowsViewportHeight + 6.dp)
+                        .zIndex(1f),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (featuredItem != null) {
+                        Row(
+                            modifier = Modifier
+                                .onFocusChanged { featuredButtonsFocused = it.hasFocus }
+                                .focusGroup()
+                                .graphicsLayer { alpha = if (showFeatured.value) 1f else 0f },
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            if (onPlayFeatured != null) {
+                                Button(onClick = { onPlayFeatured(featuredItem) }) {
+                                    Text(stringResource(R.string.tv_featured_play))
+                                }
+                            }
+                            Button(onClick = {
+                                onNavigateToDetail(featuredItem.id, featuredItem.apiType, featuredItem.sourceAddonBaseUrl.orEmpty())
+                            }) {
+                                Text(stringResource(R.string.tv_featured_details))
+                            }
+                        }
+                    }
+                    if (onOpenFlickPick != null) FlickPickShortcut(onOpenFlickPick)
+                }
             }
 
             val latestOnFocusedRowKeyChanged by rememberUpdatedState(onFocusedRowKeyChanged)
@@ -1038,6 +1131,7 @@ fun ModernHomeContent(
                 onFastScrollingChanged = onFastScrollingChangedLambda,
                 contentFocusRequester = contentFocusRequester,
                 rowsViewportHeight = rowsViewportHeight,
+                hasActionsAbove = featuredItem != null || onOpenFlickPick != null,
                 catalogBottomPadding = NuvioTheme.spacing.none,
                 verticalRowBringIntoViewSpec = verticalRowBringIntoViewSpec,
                 onRowItemFocusedInternal = onRowItemFocusedInternalLambda,
@@ -1062,7 +1156,7 @@ fun ModernHomeContent(
                 posterCardCornerRadius = posterCardCornerRadius,
                 focusedPosterBackdropTrailerMuted = uiState.focusedPosterBackdropTrailerMuted,
                 effectiveExpandEnabled = effectiveExpandEnabled,
-                effectiveAutoplayEnabled = effectiveAutoplayEnabled,
+                effectiveAutoplayEnabled = effectiveAutoplayEnabled && !showFeatured.value,
                 trailerPlaybackTarget = trailerPlaybackTarget,
                 expandedCatalogFocusKey = expandedCatalogFocusKey,
                 expandedTrailerPreviewUrl = stableExpandedTrailerPreviewUrl,
@@ -1197,4 +1291,13 @@ internal fun HomeUiState.modernWatchingSize(): androidx.compose.ui.unit.DpSize {
         ContinueWatchingCardStyle.CARD -> continueWatchingCardWidth / 1.77f
     }
     return androidx.compose.ui.unit.DpSize(continueWatchingCardWidth, continueWatchingCardHeight)
+}
+
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun FlickPickShortcut(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(onClick = onClick, modifier = modifier) {
+        Text(stringResource(R.string.tv_flick_pick_shortcut))
+    }
 }

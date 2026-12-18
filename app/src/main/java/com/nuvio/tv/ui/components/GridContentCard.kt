@@ -226,7 +226,12 @@ fun GridContentCard(
                     builder.build()
                 }
                 if (item.apiType == "tvmix") {
-                    com.nuvio.tv.ui.screens.tvmix.TvMixArtwork(item.poster.orEmpty(), item.name, Modifier.fillMaxSize())
+                    val wide = globalLandscape || item.posterShape == PosterShape.LANDSCAPE || isFocused
+                    val cover = if (wide) Modifier.align(Alignment.Center).fillMaxWidth().aspectRatio(16f / 9f)
+                        else Modifier.fillMaxSize()
+                    com.nuvio.tv.ui.screens.tvmix.TvMixArtwork(
+                        item.poster.orEmpty(), item.name, cover, landscape = wide, focused = isFocused
+                    )
                 } else if (effectiveImageUrl.isNullOrBlank()) {
                     MonochromePosterPlaceholder(contentDescription = item.name)
                 } else {
@@ -282,7 +287,7 @@ fun GridContentCard(
                             onError = { landscapeLogoFailed = true }
                         )
                     }
-                } else if (isLandscapeBackdropCard && !showLandscapeClearlogo && !showLabel) {
+                } else if (item.apiType != "tvmix" && isLandscapeBackdropCard && !showLandscapeClearlogo && !showLabel) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -360,7 +365,7 @@ fun GridContentCard(
             }
         }
 
-        if (showLabel && (!showLogo || item.logo.isNullOrBlank())) {
+        if (item.apiType == "tvmix" || showLabel && (!showLogo || item.logo.isNullOrBlank())) {
             FocusMarqueeText(
                 text = item.name,
                 focused = isFocused,

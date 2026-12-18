@@ -28,7 +28,7 @@ import com.nuvio.tv.ui.util.asStable
 
 internal val YEAR_REGEX = Regex("""\b(19|20)\d{2}\b""")
 internal const val MODERN_HERO_TEXT_WIDTH_FRACTION = 0.42f
-internal const val MODERN_HERO_MEDIA_WIDTH_FRACTION = 0.72f
+internal const val MODERN_HERO_MEDIA_WIDTH_FRACTION = 0.78f
 internal const val MODERN_TRAILER_OVERSCAN_ZOOM = 1.35f
 internal const val MODERN_HERO_RAPID_NAV_MS = 220L
 
@@ -209,7 +209,8 @@ internal data class ModernHeroSceneState(
     val trailerAudioUrl: String?,
     val trailerPlaybackKey: String?,
     val trailerMuted: Boolean,
-    val fullScreenBackdrop: Boolean
+    val fullScreenBackdrop: Boolean,
+    val retainTrailerFrameOnExit: Boolean
 )
 
 internal data class ModernCatalogRowBuildCacheEntry(
@@ -519,33 +520,16 @@ internal fun buildContinueWatchingItem(
     )
 }
 
-internal fun buildCatalogItem(
-    item: MetaPreview,
-    row: CatalogRow,
+internal fun MetaPreview.toCatalogHeroPreview(
     useLandscapePosters: Boolean,
-    occurrence: Int,
     strTypeMovie: String = "",
     strTypeSeries: String = "",
     showFullReleaseDate: Boolean = true,
-    showImdbRatings: Boolean = true,
-    previousCachedItem: ModernCarouselItem? = null
-): ModernCarouselItem {
-    // Carry forward the frozen URLs from the previous cache entry so that
-    // TMDB enrichment never changes the image shown on landscape cards,
-    // even after the composable remember-state is lost (e.g. navigation).
-    val carriedBackdrop = previousCachedItem?.heroPreview?.frozenBackdropUrl
-    val carriedLogo = previousCachedItem?.heroPreview?.frozenLogoUrl
-
-    val currentBackdrop = item.backdropUrl
-    val currentLogo = item.logo
-
-    // First non-blank value wins and is never replaced.
-    val frozenBackdrop = carriedBackdrop?.takeIf { it.isNotBlank() }
-        ?: currentBackdrop
-    val frozenLogo = carriedLogo?.takeIf { it.isNotBlank() }
-        ?: currentLogo
-
-    val heroPreview = HeroPreview(
+    frozenBackdrop: String? = backdropUrl,
+    frozenLogo: String? = logo
+): HeroPreview {
+    val item = this
+    return HeroPreview(
         title = item.name,
         logo = item.logo,
         description = item.description,
@@ -576,6 +560,37 @@ internal fun buildCatalogItem(
         mdbListRatingOrder = item.mdbListRatingOrder,
         frozenBackdropUrl = frozenBackdrop,
         frozenLogoUrl = frozenLogo
+    )
+}
+
+internal fun buildCatalogItem(
+    item: MetaPreview,
+    row: CatalogRow,
+    useLandscapePosters: Boolean,
+    occurrence: Int,
+    strTypeMovie: String = "",
+    strTypeSeries: String = "",
+    showFullReleaseDate: Boolean = true,
+    showImdbRatings: Boolean = true,
+    previousCachedItem: ModernCarouselItem? = null
+): ModernCarouselItem {
+    // Carry forward the frozen URLs from the previous cache entry so that
+    // TMDB enrichment never changes the image shown on landscape cards,
+    // even after the composable remember-state is lost (e.g. navigation).
+    val carriedBackdrop = previousCachedItem?.heroPreview?.frozenBackdropUrl
+    val carriedLogo = previousCachedItem?.heroPreview?.frozenLogoUrl
+
+    val currentBackdrop = item.backdropUrl
+    val currentLogo = item.logo
+
+    // First non-blank value wins and is never replaced.
+    val frozenBackdrop = carriedBackdrop?.takeIf { it.isNotBlank() }
+        ?: currentBackdrop
+    val frozenLogo = carriedLogo?.takeIf { it.isNotBlank() }
+        ?: currentLogo
+
+    val heroPreview = item.toCatalogHeroPreview(
+        useLandscapePosters, strTypeMovie, strTypeSeries, showFullReleaseDate, frozenBackdrop, frozenLogo
     )
 
     return ModernCarouselItem(

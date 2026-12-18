@@ -130,7 +130,8 @@ fun ContentCard(
     }
     // Landscape cards are already 16:9 — expanded width equals base width (no size change).
     val expandedCardWidth = if (globalLandscape) baseCardWidth else baseCardHeight * BACKDROP_ASPECT_RATIO
-    val effectiveExpandEnabled = focusedPosterBackdropExpandEnabled && item.apiType != "tvmix"
+    val isTvMix = item.apiType == "tvmix"
+    val effectiveExpandEnabled = focusedPosterBackdropExpandEnabled || isTvMix
 
     var isFocused by remember { mutableStateOf(false) }
     var longPressTriggered by remember { mutableStateOf(false) }
@@ -420,7 +421,10 @@ fun ContentCard(
                             )
                     )
                 } else if (item.apiType == "tvmix") {
-                    com.nuvio.tv.ui.screens.tvmix.TvMixArtwork(item.poster.orEmpty(), item.name, Modifier.fillMaxSize())
+                    com.nuvio.tv.ui.screens.tvmix.TvMixArtwork(
+                        item.poster.orEmpty(), item.name, Modifier.fillMaxSize(),
+                        landscape = globalLandscape || isBackdropExpanded, focused = isFocused
+                    )
                 } else if (!imageUrl.isNullOrBlank()) {
                     AsyncImage(
                         model = imageModel,
@@ -439,7 +443,7 @@ fun ContentCard(
                 val isLandscapeBackdropCard = globalLandscape &&
                     effectiveLandscapePoster.isNullOrBlank()
 
-                val shouldPlayTrailerPreview = isBackdropExpanded &&
+                val shouldPlayTrailerPreview = !isTvMix && isBackdropExpanded &&
                     focusedPosterBackdropTrailerEnabled &&
                     isFocused &&
                     trailerPreviewUrl != null
@@ -501,7 +505,7 @@ fun ContentCard(
                     )
                 }
 
-                if (isBackdropExpanded && !globalLandscape && !(useLandscapeAsExpanded && !trailerFirstFrameRendered)) {
+                if (!isTvMix && isBackdropExpanded && !globalLandscape && !(useLandscapeAsExpanded && !trailerFirstFrameRendered)) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
@@ -554,7 +558,7 @@ fun ContentCard(
                 // Landscape overlay — rendered AFTER trailer so it stays on top.
                 // Show on backdrop cards always; also show on any landscape card when expanded
                 // (trailer playing) so the logo stays visible over the video.
-                val showLandscapeOverlay = globalLandscape && (isLandscapeBackdropCard || isBackdropExpanded) &&
+                val showLandscapeOverlay = !isTvMix && globalLandscape && (isLandscapeBackdropCard || isBackdropExpanded) &&
                     !(useLandscapeAsExpanded && !trailerFirstFrameRendered)
                 val showLandscapeLogoOverlay = showLandscapeOverlay &&
                     !item.logo.isNullOrBlank() && !logoLoadFailed
@@ -640,7 +644,7 @@ fun ContentCard(
         // When backdrop expand is enabled, both the labels state and the
         // expanded state share a single Column with a fixed minimum height
         // so the row never shifts vertically during the expand transition.
-        if (showLabels) {
+        if (showLabels || isTvMix) {
             Box(modifier = Modifier.fillMaxWidth().clipToBounds().graphicsLayer {}) {
             Column(
                 modifier = Modifier
@@ -656,7 +660,7 @@ fun ContentCard(
                 // the normal label and the expanded description instead of relying on
                 // the width animation to reveal content.
                 androidx.compose.animation.Crossfade(
-                    targetState = isBackdropExpanded,
+                    targetState = isBackdropExpanded && !isTvMix,
                     animationSpec = tween(durationMillis = if (globalLandscape) 250 else 0),
                     label = "expandedLabelCrossfade"
                 ) { expanded ->
@@ -747,7 +751,7 @@ fun ContentCard(
             }
             } // Box clipToBounds
         }
-        if (!showLabels && effectiveExpandEnabled) {
+        if (!showLabels && !isTvMix && effectiveExpandEnabled) {
             Spacer(modifier = Modifier.height(9.dp))
         }
     }

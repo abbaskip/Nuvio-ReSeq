@@ -12,8 +12,28 @@ internal data class TvLayoutPreferences(
     val collectionVisibility: Map<String, CollectionPlacement> = emptyMap(),
     val appRowsOrder: List<String> = emptyList(),
     val hiddenAppRows: Set<String> = emptySet(),
-    val wallpaper: WallpaperPreferences = WallpaperPreferences()
+    val wallpaper: WallpaperPreferences = WallpaperPreferences(),
+    val showsFeatured: FeaturedHeroPreferences = FeaturedHeroPreferences(),
+    val moviesFeatured: FeaturedHeroPreferences = FeaturedHeroPreferences()
 )
+
+@Serializable
+internal data class FeaturedHeroPreferences(
+    val enabled: Boolean = true,
+    val collectionId: String? = null,
+    val unwatchedOnly: Boolean = true,
+    val rotationMinutes: Int = 30
+)
+
+internal fun TvLayoutPreferences.featured(section: MediaHomeSection): FeaturedHeroPreferences =
+    if (section == MediaHomeSection.SHOWS) showsFeatured else moviesFeatured
+
+internal fun TvLayoutPreferences.withFeatured(
+    section: MediaHomeSection,
+    preferences: FeaturedHeroPreferences
+): TvLayoutPreferences =
+    if (section == MediaHomeSection.SHOWS) copy(showsFeatured = preferences)
+    else copy(moviesFeatured = preferences)
 
 @Serializable
 internal data class CollectionPlacement(val shows: Boolean = true, val movies: Boolean = true)

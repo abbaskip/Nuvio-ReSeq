@@ -19,6 +19,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 
@@ -34,6 +35,14 @@ internal sealed interface FlickPickSource {
 }
 
 private fun CatalogDescriptor.canContainMovies() = type == ContentType.MOVIE || apiType == ServerMediaKind.MIXED.contentType
+
+private fun AddonCatalogCollectionSource.resolve(addons: List<Addon>): FlickPickSource.Catalog? {
+    val addon = addons.firstOrNull { it.id == addonId } ?: return null
+    val catalog = addon.catalogs.findCollectionCatalog(type, catalogId)
+        ?: addon.catalogs.findCollectionCatalog(type, catalogId.substringBefore(','))
+        ?: return null
+    return FlickPickSource.Catalog(addon, catalog, catalogId, genre, type)
+}
 
 internal fun homeMovieLists(addons: List<Addon>, collections: List<com.nuvio.tv.domain.model.Collection>,
     disabled: Set<String>, titles: Map<String, String>): List<FlickPickList> = buildList {
@@ -59,14 +68,7 @@ internal fun homeMovieLists(addons: List<Addon>, collections: List<com.nuvio.tv.
                         source.mediaType == TmdbCollectionMediaType.MOVIE || source.sourceType == TmdbCollectionSourceType.LIST
                     }
                     is TraktCollectionSource -> FlickPickSource.Trakt(source).takeIf { source.mediaType == TmdbCollectionMediaType.MOVIE }
-                    is AddonCatalogCollectionSource -> {
-                        val addon = addons.firstOrNull { it.id == source.addonId } ?: return@mapNotNull null
-                        val catalog = addon.catalogs.findCollectionCatalog(source.type, source.catalogId)
-                            ?: addon.catalogs.findCollectionCatalog(source.type, source.catalogId.substringBefore(','))
-                            ?: return@mapNotNull null
-                        FlickPickSource.Catalog(addon, catalog, source.catalogId, source.genre, source.type)
-                            .takeIf { catalog.canContainMovies() }
-                    }
+                    is AddonCatalogCollectionSource -> source.resolve(addons)?.takeIf { it.catalog.canContainMovies() }
                 }
             }.distinct()
             if (sources.isNotEmpty()) add(choice("folder:${collection.id}:${folder.id}",
@@ -84,8 +86,11 @@ internal class FlickPickHomeLists @Inject constructor(
     private val tmdb: TmdbCollectionSourceResolver,
     private val trakt: TraktPublicListSourceResolver
 ) {
+    private val availableAddons = combine(addons.getInstalledAddons(), servers.addons) { installed, local ->
+        installed.enabledAddons() + local
+    }
     val choices = combine(
-        combine(addons.getInstalledAddons(), servers.addons) { installed, local -> installed.enabledAddons() + local },
+        availableAddons,
         collections.collections, layout.disabledHomeCatalogKeys, layout.customCatalogTitles
     ) { available, folders, disabled, titles -> homeMovieLists(available, folders, disabled.toSet(), titles) }.distinctUntilChanged()
 
@@ -93,8 +98,28 @@ internal class FlickPickHomeLists @Inject constructor(
 
     // Catalogs do not all expose a total. Load on demand and advance through a folder's
     // sources in rounds, using each provider's own cursor when a page has no eligible movie.
-    fun moviePages(list: FlickPickList, maxRequests: Int = Int.MAX_VALUE): Flow<List<MetaPreview>> = flow {
-        val pending = ArrayDeque(list.sources.shuffled().map { Cursor(it) })
+    fun moviePages(list: FlickPickList, maxRequests: Int = Int.MAX_VALUE): Flow<List<MetaPreview>> =
+        mediaPages(list.sources, maxRequests) { it.type == ContentType.MOVIE }
+
+    fun collectionPages(collection: com.nuvio.tv.domain.model.Collection, section: MediaHomeSection): Flow<List<MetaPreview>> = flow {
+        val sources = collection.folders.flatMap { it.sources }.filter(section::matches)
+        val installed = if (sources.any { it is AddonCatalogCollectionSource }) availableAddons.first() else emptyList()
+        val resolved = sources.mapNotNull { source ->
+            when (source) {
+                is AddonCatalogCollectionSource -> source.resolve(installed)
+                is TmdbCollectionSource -> FlickPickSource.Tmdb(source)
+                is TraktCollectionSource -> FlickPickSource.Trakt(source)
+            }
+        }.distinct()
+        emitAll(mediaPages(resolved, maxRequests = 8) { section.matches(it.apiType) })
+    }
+
+    private fun mediaPages(
+        sources: List<FlickPickSource>,
+        maxRequests: Int,
+        accepts: (MetaPreview) -> Boolean
+    ): Flow<List<MetaPreview>> = flow {
+        val pending = ArrayDeque(sources.shuffled().map { Cursor(it) })
         val seen = mutableMapOf<FlickPickSource, MutableSet<String>>()
         var failure: IOException? = null
         var requests = 0
@@ -119,7 +144,7 @@ internal class FlickPickHomeLists @Inject constructor(
             val row = (response as NetworkResult.Success).data
             val sourceSeen = seen.getOrPut(cursor.source) { hashSetOf() }
             val newItems = row.items.filter { sourceSeen.add(it.id) }
-            emit(newItems.filter { it.type == ContentType.MOVIE }.shuffled())
+            emit(newItems.filter(accepts).shuffled())
             val duplicates = if (newItems.isEmpty() && row.items.isNotEmpty()) cursor.duplicates + 1 else 0
             if (row.hasMore && duplicates < 3) {
                 val skip = row.nextCatalogSkip()

@@ -42,7 +42,8 @@ data class CatalogDescriptor(
     val showInHome: Boolean = false,
     val hasExplicitShowInHome: Boolean = false,
     val extraSupported: List<String> = emptyList(),
-    val extraRequired: List<String> = emptyList()
+    val extraRequired: List<String> = emptyList(),
+    val genres: List<String>? = null
 ) {
     val apiType: String
         get() = rawType.trim().ifBlank { type.toApiString() }
@@ -72,7 +73,8 @@ data class AddonResource(
 data class AddonBehaviorHints(
     val configurable: Boolean? = null,
     val configurationRequired: Boolean? = null,
-    val newEpisodeNotifications: Boolean? = null
+    val newEpisodeNotifications: Boolean? = null,
+    val epgProvider: Boolean = false
 )
 
 @Immutable

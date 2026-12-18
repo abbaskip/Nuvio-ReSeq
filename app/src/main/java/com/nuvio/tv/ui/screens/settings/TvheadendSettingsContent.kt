@@ -158,6 +158,9 @@ private fun TvheadendServerContent(server: TvheadendServer?, modifier: Modifier,
     key(page) {
         LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (page == TvheadendView.SERVER) item("beta") {
+                Text("Tvheadend integration is in beta.", color = NuvioTheme.colors.TextSecondary)
+            }
             if (busy || status != null) item("status") {
                 Text(if (busy) "Contacting Tvheadend…" else status.orEmpty(), color = NuvioTheme.colors.TextSecondary)
             }

@@ -47,7 +47,8 @@ fun CatalogDescriptorDto.toDomain(): CatalogDescriptor {
         showInHome = showInHome == true,
         hasExplicitShowInHome = showInHome != null,
         extraSupported = extraSupported.orEmpty(),
-        extraRequired = extraRequired.orEmpty()
+        extraRequired = extraRequired.orEmpty(),
+        genres = genres
     )
 }
 
@@ -128,7 +129,8 @@ private fun AddonBehaviorHintsDto.toDomain(): AddonBehaviorHints {
     return AddonBehaviorHints(
         configurable = configurable,
         configurationRequired = configurationRequired,
-        newEpisodeNotifications = newEpisodeNotifications
+        newEpisodeNotifications = newEpisodeNotifications,
+        epgProvider = epgProvider == true
     )
 }
 

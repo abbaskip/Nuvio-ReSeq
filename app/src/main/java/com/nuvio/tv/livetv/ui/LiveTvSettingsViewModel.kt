@@ -104,6 +104,11 @@ class LiveTvSettingsViewModel @Inject constructor(
     fun addPlaylist(name: String, url: String, userAgent: String) =
         viewModelScope.launch { repository.addPlaylist(name, url, userAgent) }
 
+    suspend fun addonCatalogs() = repository.addonCatalogs()
+
+    fun addAddonPlaylist(catalog: com.nuvio.tv.livetv.data.AddonLiveChannels.Catalog) =
+        viewModelScope.launch { repository.addAddonPlaylist(catalog) }
+
     fun addStalker(source: PlaylistSource) =
         viewModelScope.launch {
             repository.addStalker(source)

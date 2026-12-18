@@ -50,7 +50,12 @@ data class PlaylistSource(
     /** Preserve the full matching index; cache artwork addresses only for recently browsed titles. */
     val vodSourceOnly: Boolean = false,
     val stalkerDeviceId: String = "",
-    val stalkerDeviceId2: String = ""
+    val stalkerDeviceId2: String = "",
+    val addonId: String = "",
+    val addonCatalogType: String = "",
+    val addonCatalogId: String = "",
+    val addonInstallKey: String = "",
+    val addonHasGuide: Boolean = false
 ) {
     fun vodCategories(series: Boolean): Set<String>? = if (series) vodSeriesCategories else vodMovieCategories
     fun vodImportPolicy(): String {
@@ -66,7 +71,8 @@ data class PlaylistSource(
 
     val isXtream: Boolean get() = xtreamServer.isNotBlank()
 
-    val isM3u: Boolean get() = !isXtream && !isStalker && url.isNotBlank()
+    val isAddon: Boolean get() = addonId.isNotBlank()
+    val isM3u: Boolean get() = !isXtream && !isStalker && !isAddon && url.isNotBlank()
     val supportsVod: Boolean get() = isXtream || isStalker || isM3u
 
     /** Whether this source's live channels (and their guide) are loaded. */

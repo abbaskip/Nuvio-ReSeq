@@ -31,14 +31,16 @@ data class CatalogDescriptorDto(
     @Json(name = "pageSize") val pageSize: Int? = null,
     @Json(name = "showInHome") val showInHome: Boolean? = null,
     @Json(name = "extraSupported") val extraSupported: List<String>? = null,
-    @Json(name = "extraRequired") val extraRequired: List<String>? = null
+    @Json(name = "extraRequired") val extraRequired: List<String>? = null,
+    @Json(name = "genres") val genres: List<String>? = null
 )
 
 @JsonClass(generateAdapter = true)
 data class AddonBehaviorHintsDto(
     @Json(name = "configurable") val configurable: Boolean? = null,
     @Json(name = "configurationRequired") val configurationRequired: Boolean? = null,
-    @Json(name = "newEpisodeNotifications") val newEpisodeNotifications: Boolean? = null
+    @Json(name = "newEpisodeNotifications") val newEpisodeNotifications: Boolean? = null,
+    @Json(name = "epgProvider") val epgProvider: Boolean? = null
 )
 
 @JsonClass(generateAdapter = true)

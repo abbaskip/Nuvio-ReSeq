@@ -27,6 +27,7 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.player.LiveStreamFormats
 import com.nuvio.tv.livetv.data.StalkerPortalClient
+import com.nuvio.tv.livetv.data.AddonLiveChannels
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import kotlinx.coroutines.flow.first
 import dagger.hilt.EntryPoint
@@ -301,7 +302,7 @@ private class AndroidMultiviewPanePlayer(
      */
     private fun tryOtherFormat(error: PlaybackException): Boolean {
         val ch = channel ?: return false
-        if (ch.url.startsWith("reseq-stalker://")) return false
+        if (ch.url.startsWith("reseq-stalker://") || AddonLiveChannels.isReference(ch.url)) return false
         val url = streamUrl ?: ch.url
         if (LiveStreamFormats.isUnrecognizedFormat(error) && formatGuess < LiveStreamFormats.FORMAT_GUESSES.size) {
             streamMime = LiveStreamFormats.FORMAT_GUESSES[formatGuess++]
@@ -443,28 +444,34 @@ private class AndroidMultiviewPanePlayer(
         resolveJob?.cancel()
         val expected = ++generation
         error = null
-        resolving = channel.url.startsWith("reseq-stalker://")
-        if (channel.url.startsWith("reseq-stalker://")) {
+        val addon = AddonLiveChannels.isReference(channel.url)
+        resolving = addon || channel.url.startsWith("reseq-stalker://")
+        if (resolving) {
             player.stop()
             player.clearMediaItems()
             onChanged()
             resolveJob = scope.launch {
                 try {
                     val entry = EntryPointAccessors.fromApplication(appContext, StalkerPlayerEntryPoint::class.java)
-                    val source = entry.liveTvPreferences().playlists.first().firstOrNull { it.id == channel.sourceId }
-                        ?: error("Playlist is no longer available")
-                    val stream = entry.stalkerPortalClient().resolve(source, channel.url)
+                    val resolved = if (addon) entry.addonLiveChannels().resolve(channel, reconnectAttempt) else {
+                        val source = entry.liveTvPreferences().playlists.first().firstOrNull { it.id == channel.sourceId }
+                            ?: error("Playlist is no longer available")
+                        val stream = entry.stalkerPortalClient().resolve(source, channel.url)
+                        channel.copy(url = stream.url, headers = channel.headers + stream.headers)
+                    }
                     if (released || expected != generation) return@launch
                     resolving = false
-                    prepareResolved(channel.copy(url = stream.url, headers = channel.headers + stream.headers))
+                    prepareResolved(resolved)
                     onChanged()
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
                     if (released || expected != generation) return@launch
                     resolving = false
-                    if (!scheduleReconnect("couldn't open the portal stream")) {
-                        fail("The portal stream could not be opened. Retry or choose another channel.")
+                    val error = if (addon) failure.message ?: "Could not open the add-on channel."
+                        else "The portal stream could not be opened. Retry or choose another channel."
+                    if (!scheduleReconnect(error)) {
+                        fail(error)
                     }
                 }
             }
@@ -524,6 +531,7 @@ private class AndroidMultiviewPanePlayer(
 interface StalkerPlayerEntryPoint {
     fun stalkerPortalClient(): StalkerPortalClient
     fun liveTvPreferences(): LiveTvPreferences
+    fun addonLiveChannels(): AddonLiveChannels
 }
 
 /** The Android request belongs to the whole session; individual panes never request focus. */

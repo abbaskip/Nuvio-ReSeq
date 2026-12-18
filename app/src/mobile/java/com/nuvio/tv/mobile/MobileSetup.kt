@@ -35,7 +35,7 @@ internal fun MobileIptvSettings() {
     Column(Modifier.fillMaxSize()) {
         PrimaryTabRow(selectedTabIndex = if (showTvheadend) 1 else 0) {
             androidx.compose.material3.Tab(!showTvheadend, { showTvheadend = false }, text = { Text("Playlists and guides") })
-            androidx.compose.material3.Tab(showTvheadend, { showTvheadend = true }, text = { Text("Tvheadend") })
+            androidx.compose.material3.Tab(showTvheadend, { showTvheadend = true }, text = { Text("Tvheadend (Beta)") })
         }
         if (showTvheadend) {
             CompositionLocalProvider(LocalTouchSettings provides true) {
@@ -53,6 +53,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
     val drive = vm.driveSync
     val backup by drive.state.collectAsStateWithLifecycle()
     var add by remember { mutableStateOf<String?>(null) }
+    var addAddonChannels by remember { mutableStateOf(false) }
     var confirmation by remember { mutableStateOf<String?>(null) }
     var importOlderKeys by remember { mutableStateOf(false) }
     var usenetTransfer by remember { mutableStateOf<Boolean?>(null) }
@@ -81,6 +82,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
         item { Action("Add M3U playlist") { add = "M3U playlist" } }
         item { Action("Add Xtream account") { add = "Xtream account" } }
         item { Action("Add Stalker portal") { add = "Stalker portal" } }
+        item { Action("Add channels from an add-on") { addAddonChannels = true } }
         item { SectionTitle("Programme guides") }
         items(guides, key = { "guide-" + it.id }) { source ->
             SourceRow(source.name, source.enabled, remove = {
@@ -128,6 +130,30 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
         item { SectionTitle("Credits") }
         item { Label("Mobile layout and touch adaptations from homelessbrian/NuvioPlusIPTV-Mobile, based on Nuvio Mobile and ghbarker’s phone port. Licensed under GNU GPL v3.", small = true) }
         item { Action("Mobile source") { uri.openUri("https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/tree/cbd3d8575217d85ff251d831b6cf72b90c1e4b4d") } }
+        }
+    }
+    if (addAddonChannels) {
+        val catalogs by produceState<List<com.nuvio.tv.livetv.data.AddonLiveChannels.Catalog>?>(null, vm) {
+            value = vm.addonCatalogs()
+        }
+        val available = com.nuvio.tv.livetv.data.AddonLiveChannels.availableCatalogs(catalogs.orEmpty(), lists)
+        TouchSheet({ addAddonChannels = false }) {
+            BrowseHeading("Add channels from an add-on") { addAddonChannels = false }
+            LazyColumn(contentPadding = PaddingValues(12.dp)) {
+                if (available.isEmpty()) item {
+                    Label(when {
+                        catalogs == null -> "Checking installed add-ons…"
+                        catalogs.isNullOrEmpty() -> "No enabled add-ons offer a compatible channel list."
+                        else -> "All available channel lists have been added."
+                    })
+                }
+                items(available) { catalog ->
+                    Action(catalog.title + if (catalog.hasGuide) " · Includes guide" else "", Modifier.fillMaxWidth()) {
+                        vm.addAddonPlaylist(catalog)
+                        addAddonChannels = false
+                    }
+                }
+            }
         }
     }
     add?.let { kind ->

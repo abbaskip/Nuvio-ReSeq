@@ -744,14 +744,9 @@ class LiveTvViewModel @Inject constructor(
         notePendingEpg(channel.key, null)
     }
 
-    /**
-     * "Unassign" in Assign EPG: the channel shows no guide at all (it used to only undo a
-     * hand-picked guide, so automatically matched channels didn't change). Pressed again on an
-     * unassigned channel, it goes back to automatic matching.
-     */
+    /** Clear the listings for this channel and suppress automatic matches. */
     fun unassignChannelEpg(channel: LiveChannel) = viewModelScope.launch {
-        val cur = prefs.userState.first().epgOverrides[channel.key]
-        val next = if (cur?.isNone == true) null else com.nuvio.tv.livetv.model.EpgAssignment.None
+        val next = com.nuvio.tv.livetv.model.EpgAssignment.None
         prefs.setEpgOverride(channel.key, next)
         notePendingEpg(channel.key, next)
     }
@@ -911,9 +906,10 @@ class LiveTvViewModel @Inject constructor(
         val needed = (stopAt - now) / 3_600_000.0 * 2.0 * 1024 * 1024 * 1024
         val watching = playback.playingChannel?.key == channel.key && playback.state.value.catchupTitle == null
         val url = playback.liveUrlFor(channel)
+        val headers = playback.liveHeadersFor(channel)
         if (watching) playback.handOverForRecording()
         val rec = recorder.start(
-            channel = channel,
+            channel = channel.copy(headers = headers),
             url = url,
             title = title,
             episode = show?.episode,

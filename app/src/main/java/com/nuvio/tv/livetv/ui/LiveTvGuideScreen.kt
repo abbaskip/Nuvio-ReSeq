@@ -1730,6 +1730,10 @@ fun LiveTvGuideScreen(
                     viewModel.unassignChannelEpg(ch)
                     scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
                 },
+                onAutomatic = {
+                    viewModel.resetChannelEpg(ch)
+                    scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
+                },
                 onLeft = { runCatching { gridFocus.requestFocus() } },
                 focusTick = epgPanelFocusTick
             )
@@ -3338,6 +3342,7 @@ private fun EpgSidePanel(
     modifier: Modifier,
     onPick: (com.nuvio.tv.livetv.model.EpgSourceChannels, com.nuvio.tv.livetv.model.EpgChannelEntry) -> Unit,
     onUnassign: () -> Unit,
+    onAutomatic: () -> Unit,
     /** Left from the list: back to the guide's channels (the panel stays open). */
     onLeft: () -> Unit = {},
     /** Goes up when the guide asks the panel to take the highlight (Right from the channels). */
@@ -3347,6 +3352,7 @@ private fun EpgSidePanel(
     var sourceFilter by remember { mutableStateOf<String?>(null) }
     var searchOpen by remember { mutableStateOf(false) }
     var filterOpen by remember { mutableStateOf(false) }
+    var modeOpen by remember { mutableStateOf(false) }
     val seed = remember(channel.key) { epgSearchSeed(channel.name) }
 
     val rows = remember(sources, query, sourceFilter, unassignedOnly, current) {
@@ -3493,10 +3499,10 @@ private fun EpgSidePanel(
         val filterName = sources.firstOrNull { it.sourceId == sourceFilter }?.name
         // What the channel uses now: your pick, or the automatic match (handy when a channel shows
         // the wrong listings, e.g. a guide's "Programming" placeholder).
-        val using = if (current?.isNone == true) "Unassigned: no guide (Automatic puts it back)" else (current ?: automatic)?.let { a ->
+        val using = if (current?.isNone == true) "No guide" else (current ?: automatic)?.let { a ->
             val src = sources.firstOrNull { it.sourceId == a.sourceId }
             val name = src?.channels?.firstOrNull { it.id == a.xmltvId }?.displayName ?: a.xmltvId
-            (if (current != null) "Assigned: " else "Automatic: ") + name + (src?.let { " · ${it.label}" } ?: "")
+            (if (current != null) "Assigned: " else "Automatic: ") + name + (src?.let { " · ${it.name}" } ?: "")
         } ?: "Automatic: no guide found"
         val sub = statusMessage ?: listOfNotNull(
             channel.name,
@@ -3514,7 +3520,7 @@ private fun EpgSidePanel(
             // Toggles the guide's channel list and this list between everything and unassigned only.
             Triple(Icons.Default.FilterAlt, if (unassignedOnly) "All channels" else "Unassigned") { onToggleUnassigned() },
             Triple(Icons.Default.Refresh, "Full scan") { onFullScan() },
-            Triple(Icons.Default.LinkOff, if (current?.isNone == true) "Automatic" else "Unassign") { onUnassign() }
+            Triple(Icons.Default.LinkOff, "Guide mode") { modeOpen = true }
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -3649,6 +3655,22 @@ private fun EpgSidePanel(
             onConfirm = { q -> query = q.trim(); searchOpen = false }
         )
     }
+    if (modeOpen) {
+        ActionMenuDialog(
+            title = "Guide mode",
+            actions = listOf(
+                GuideMenuAction("Automatic matching" + if (current == null) "  ✓" else "") {
+                    modeOpen = false
+                    onAutomatic()
+                },
+                GuideMenuAction("No guide" + if (current?.isNone == true) "  ✓" else "") {
+                    modeOpen = false
+                    onUnassign()
+                }
+            ),
+            onDismiss = { modeOpen = false }
+        )
+    }
     if (filterOpen) {
         ActionMenuDialog(
             title = "Show channels from",
@@ -3757,7 +3779,7 @@ private fun EpgPanelRow(row: EpgRow, selected: Boolean, style: LiveMenuStyle, mo
                 weight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                 marquee = focused
             )
-            LiveText(row.source.label, color = focusedSecondaryTextColor(focused), size = 12.sp)
+            LiveText("${row.source.name} · ${row.entry.id}", color = focusedSecondaryTextColor(focused), size = 12.sp, marquee = focused)
         }
         // The guide channel in use: a tag on the right.
         if (selected) {

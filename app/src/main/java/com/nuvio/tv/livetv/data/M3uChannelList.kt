@@ -13,7 +13,8 @@ internal class M3uChannelList(private val multi: Boolean) {
         val defaultHeaders = if (pl.userAgent.isBlank()) emptyMap() else mapOf("User-Agent" to pl.userAgent)
         return { e ->
             val groupTitle = e.group?.ifBlank { null } ?: "Uncategorized"
-            val baseKey = "${pl.id}|${e.tvgId ?: ""}|${e.name}"
+            val baseKey = if (pl.isAddon && AddonLiveChannels.isReference(e.url)) "${pl.id}|${e.url}"
+                else "${pl.id}|${e.tvgId ?: ""}|${e.name}"
             var key = baseKey
             var n = 2
             while (!usedKeys.add(key)) { key = "$baseKey#${n++}" }

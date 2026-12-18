@@ -26,7 +26,7 @@ internal fun MobilePlaylistEditor(source: PlaylistSource, vm: LiveTvSettingsView
         LazyColumn(contentPadding = PaddingValues(12.dp), modifier = Modifier.imePadding()) {
             item { BrowseHeading("Edit playlist", close) }
             item { MobileTextInput("Name", draft.name) { draft = draft.copy(name = it) } }
-            item { MobileTextInput("Address", address) {
+            if (!source.isAddon) item { MobileTextInput("Address", address) {
                 draft = when { source.isStalker -> draft.copy(stalkerPortal = it); source.isXtream -> draft.copy(xtreamServer = it); else -> draft.copy(url = it) }
             } }
             if (source.isStalker) item {
@@ -42,21 +42,21 @@ internal fun MobilePlaylistEditor(source: PlaylistSource, vm: LiveTvSettingsView
                 }, label = { Label("Password") }, singleLine = true, shape = RectangleShape, visualTransformation = PasswordVisualTransformation())
                 Action("Import live channels", selected = draft.importLive) { draft = draft.copy(importLive = !draft.importLive) }
             }
-            item { Action("Import on demand", selected = draft.importVod) { draft = draft.copy(importVod = !draft.importVod) } }
+            if (source.supportsVod) item { Action("Import on demand", selected = draft.importVod) { draft = draft.copy(importVod = !draft.importVod) } }
             if (draft.importVod) item {
                 Action("Movies", selected = draft.vodMovies) { draft = draft.copy(vodMovies = !draft.vodMovies) }
                 Action("Series", selected = draft.vodSeries) { draft = draft.copy(vodSeries = !draft.vodSeries) }
                 Action("Only cache artwork for browsed titles", selected = draft.vodSourceOnly) { draft = draft.copy(vodSourceOnly = !draft.vodSourceOnly) }
             }
-            item { MobileTextInput("User agent", draft.userAgent) { draft = draft.copy(userAgent = it) } }
+            if (!source.isAddon) item { MobileTextInput("User agent", draft.userAgent) { draft = draft.copy(userAgent = it) } }
             item { Action("Use guide from playlist", selected = draft.useEmbeddedEpg) { draft = draft.copy(useEmbeddedEpg = !draft.useEmbeddedEpg) } }
             if (source.isXtream) item { LazyRow { items(listOf("auto", "ts", "m3u8")) { format ->
                 Action(format, selected = draft.streamFormat == format) { draft = draft.copy(streamFormat = format) }
             } } }
             item { Action("Save changes") {
-                if (address.trim().toHttpUrlOrNull() == null) error = "Enter an HTTP or HTTPS address."
+                if (!source.isAddon && address.trim().toHttpUrlOrNull() == null) error = "Enter an HTTP or HTTPS address."
                 else if (!draft.importLive && !draft.importVod && !source.isM3u) error = "Select live channels or on demand."
-                else { vm.savePlaylist(draft); close() }
+                else { vm.savePlaylist(draft.copy(name = draft.name.ifBlank { source.name })); close() }
             }; if (error.isNotEmpty()) Label(error) }
         }
     }

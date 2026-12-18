@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.record
 import android.content.Context
 import android.util.Log
 import com.nuvio.tv.livetv.data.LiveTvRepository
+import com.nuvio.tv.livetv.data.AddonLiveChannels
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.player.LiveWatching
 import com.nuvio.tv.livetv.player.TsSegmenter
@@ -40,7 +41,8 @@ import javax.inject.Singleton
 @Singleton
 class LiveTvRecorder @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val prefs: com.nuvio.tv.livetv.data.LiveTvPreferences
+    private val prefs: com.nuvio.tv.livetv.data.LiveTvPreferences,
+    private val addonChannels: AddonLiveChannels
 ) {
     val appContext: Context get() = context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -157,7 +159,7 @@ class LiveTvRecorder @Inject constructor(
         jobs[id] = scope.launch {
             // Accounts with one connection can refuse a new one while the old is still closing.
             if (startDelayMs > 0) delay(startDelayMs)
-            record(rec, url, channel.headers, finite, fallbacks, onFinished, channel.sourceId, resumeFrom)
+            record(rec, channel, url, finite, fallbacks, onFinished, resumeFrom)
         }
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording \"$title\" on ${channel.name} until ${java.util.Date(stopAtMs)}")
         return rec
@@ -216,26 +218,28 @@ class LiveTvRecorder @Inject constructor(
 
     private suspend fun record(
         start: LiveTvRecording,
+        channel: LiveChannel,
         firstUrl: String,
-        headers: Map<String, String>,
         finite: Boolean = false,
         fallbacks: List<String> = emptyList(),
         onFinished: (LiveTvRecording) -> Unit = {},
-        sourceId: String? = null,
         resumeFrom: ((doneMs: Long) -> String?)? = null
     ) {
         val links = ArrayDeque((listOf(firstUrl) + fallbacks).distinct())
         /** Why a connection failed, in words, and whether watching may have caused it. */
         fun dropped(what: String): String =
-            if (sourceId != null && LiveWatching.sourceId == sourceId)
+            if (LiveWatching.sourceId == channel.sourceId)
                 "$what while this box was playing another channel from the same provider (many accounts allow only one connection at a time)"
             else what
         var url = links.removeFirst()
         val dir = File(start.dir)
         var rec = start
         var problem: String? = null
-        val isHls = url.lowercase().substringBefore('?').endsWith(".m3u8") || url.contains("m3u8", ignoreCase = true)
         try {
+            val resolved = addonChannels.resolve(channel.copy(url = url))
+            url = resolved.url
+            val headers = resolved.headers
+            val isHls = url.lowercase().substringBefore('?').endsWith(".m3u8") || url.contains("m3u8", ignoreCase = true)
             if (isHls) {
                 problem = recordHls(rec, url, headers, dir, finite, { dropped(it) }) { d, size -> rec = progress(rec, d, size) }
             } else {

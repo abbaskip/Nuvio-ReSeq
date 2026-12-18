@@ -48,7 +48,7 @@ class XtreamGroupOrderIntegrationTest {
             coEvery { prefs.currentHiddenEverywhere() } returns HiddenEverywhere(emptyList())
             every { prefs.userState } returns flowOf(LiveUserState())
             val database = EpgDatabase(context)
-            fun repository() = LiveTvRepository(context, prefs, database, mockk(relaxed = true))
+            fun repository() = LiveTvRepository(context, prefs, database, mockk(relaxed = true), mockk())
             val repo = repository()
             val news = """{"category_id":"2","category_name":" World \"News\"\r\nHD;extra "}"""
             val sport = """{"category_id":"7","category_name":"Sport"}"""

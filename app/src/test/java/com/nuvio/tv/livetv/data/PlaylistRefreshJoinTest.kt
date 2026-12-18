@@ -53,7 +53,7 @@ class PlaylistRefreshJoinTest {
             every { prefs.userState } returns flowOf(LiveUserState())
             val db = EpgDatabase(context)
             try {
-                val repo = LiveTvRepository(context, prefs, db, mockk(relaxed = true))
+                val repo = LiveTvRepository(context, prefs, db, mockk(relaxed = true), mockk())
                 val finished = withTimeoutOrNull(45_000) {
                     val background = async(Dispatchers.IO) { repo.refreshInternal(false, false) }
                     assertTrue("Automatic refresh did not request the fixture playlist", started.await(15, TimeUnit.SECONDS))

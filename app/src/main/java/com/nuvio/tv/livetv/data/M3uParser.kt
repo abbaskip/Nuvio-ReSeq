@@ -195,11 +195,7 @@ object M3uParser {
         val pipe = urlLine.indexOf('|')
         if (pipe > 0) {
             url = urlLine.substring(0, pipe)
-            urlLine.substring(pipe + 1).split('&').forEach { part ->
-                val k = part.substringBefore('=').trim()
-                val v = java.net.URLDecoder.decode(part.substringAfter('=', ""), "UTF-8")
-                if (k.isNotEmpty()) headers!![normalizeHeader(k)] = v
-            }
+            readUrlHeaders(urlLine.substring(pipe + 1), headers!!)
         }
         attrs["user-agent"]?.let { headers!!["User-Agent"] = it }
         attrs["http-user-agent"]?.let { headers!!["User-Agent"] = it }
@@ -230,7 +226,15 @@ object M3uParser {
         )
     }
 
-    private fun normalizeHeader(key: String): String = when (key.lowercase()) {
+    internal fun readUrlHeaders(raw: String, headers: MutableMap<String, String>) {
+        raw.split('&').forEach { part ->
+            val key = part.substringBefore('=').trim()
+            val value = java.net.URLDecoder.decode(part.substringAfter('=', ""), "UTF-8")
+            if (key.isNotEmpty()) headers[normalizeHeader(key)] = value
+        }
+    }
+
+    internal fun normalizeHeader(key: String): String = when (key.lowercase()) {
         "user-agent" -> "User-Agent"
         "referer", "referrer" -> "Referer"
         "origin" -> "Origin"

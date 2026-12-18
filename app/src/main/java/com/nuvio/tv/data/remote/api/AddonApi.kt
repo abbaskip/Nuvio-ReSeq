@@ -2,6 +2,7 @@ package com.nuvio.tv.data.remote.api
 
 import com.nuvio.tv.data.remote.dto.AddonManifestDto
 import com.nuvio.tv.data.remote.dto.CatalogResponseDto
+import com.nuvio.tv.data.remote.dto.LiveCatalogResponseDto
 import com.nuvio.tv.data.remote.dto.MetaResponseDto
 import com.nuvio.tv.data.remote.dto.StreamResponseDto
 import com.nuvio.tv.data.remote.dto.SubtitleResponseDto
@@ -18,6 +19,9 @@ interface AddonApi {
 
     @GET
     suspend fun getCatalog(@Url catalogUrl: String): Response<CatalogResponseDto>
+
+    @GET
+    suspend fun getLiveCatalog(@Url catalogUrl: String): Response<LiveCatalogResponseDto>
 
     @GET
     suspend fun getMeta(@Url metaUrl: String): Response<MetaResponseDto>

@@ -44,7 +44,7 @@ class LiveTvPortalReconnectTest {
         every { preferences.userState } returns emptyFlow()
         every { preferences.playlists } returns flowOf(listOf(source))
         val stalker = mockk<StalkerPortalClient>()
-        val controller = LiveTvPlaybackController(context, stalker, preferences)
+        val controller = LiveTvPlaybackController(context, stalker, preferences, mockk())
         // Keep the real instance: copying it into a spy leaves its listener bound to
         // the original object and makes lifecycle callbacks mutate different fields.
         mockkObject(controller, recordPrivateCalls = true)

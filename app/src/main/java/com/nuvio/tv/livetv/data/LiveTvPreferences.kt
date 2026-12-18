@@ -1209,7 +1209,9 @@ class LiveTvPreferences @Inject constructor(
                                         l.xtreamPassword != r.xtreamPassword || l.stalkerPortal != r.stalkerPortal || l.stalkerMac != r.stalkerMac ||
                                         l.stalkerUsername != r.stalkerUsername || l.stalkerPassword != r.stalkerPassword || l.stalkerSerial != r.stalkerSerial ||
                                         l.stalkerDeviceId != r.stalkerDeviceId || l.stalkerDeviceId2 != r.stalkerDeviceId2 ||
-                                        l.userAgent != r.userAgent || l.streamFormat != r.streamFormat
+                                        l.userAgent != r.userAgent || l.streamFormat != r.streamFormat ||
+                                        l.addonId != r.addonId || l.addonCatalogType != r.addonCatalogType ||
+                                        l.addonCatalogId != r.addonCatalogId || l.addonInstallKey != r.addonInstallKey
                                     ) changed += r.id
                                     r.copy(
                                         lastUpdatedMs = l.lastUpdatedMs, lastError = l.lastError, channelCount = l.channelCount,
@@ -1265,6 +1267,11 @@ class LiveTvPreferences @Inject constructor(
                     stalkerSerial = o.optString("stalkerSerial"),
                     stalkerDeviceId = o.optString("stalkerDeviceId"),
                     stalkerDeviceId2 = o.optString("stalkerDeviceId2"),
+                    addonId = o.optString("addonId"),
+                    addonCatalogType = o.optString("addonCatalogType"),
+                    addonCatalogId = o.optString("addonCatalogId"),
+                    addonInstallKey = o.optString("addonInstallKey"),
+                    addonHasGuide = o.optBoolean("addonHasGuide"),
                     vodMovies = o.optBoolean("vodMovies", true),
                     vodSeries = o.optBoolean("vodSeries", true),
                     vodSourceOnly = o.optBoolean("vodSourceOnly", false),
@@ -1302,6 +1309,13 @@ class LiveTvPreferences @Inject constructor(
                     .apply {
                         if (s.stalkerDeviceId.isNotBlank()) put("stalkerDeviceId", s.stalkerDeviceId)
                         if (s.stalkerDeviceId2.isNotBlank()) put("stalkerDeviceId2", s.stalkerDeviceId2)
+                        if (s.isAddon) {
+                            put("addonId", s.addonId)
+                            put("addonCatalogType", s.addonCatalogType)
+                            put("addonCatalogId", s.addonCatalogId)
+                            put("addonInstallKey", s.addonInstallKey)
+                            put("addonHasGuide", s.addonHasGuide)
+                        }
                     }
             )
         }

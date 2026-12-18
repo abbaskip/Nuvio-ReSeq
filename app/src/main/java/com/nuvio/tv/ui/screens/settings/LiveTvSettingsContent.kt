@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,7 +98,7 @@ internal enum class LiveTvPage(val title: String, val subtitle: String, val tab:
     PLAYBACK("Live TV", "Picture, sound, pausing and recording", "Playback"),
     ON_DEMAND("Live TV", "Movies and shows from your provider", "On Demand"),
     INTEGRATION("Live TV", "How Live TV shows up in the rest of Nuvio", "Integration"),
-    TVHEADEND("Tvheadend", "Connect to your TV server and manage its recordings", "Tvheadend")
+    TVHEADEND("Tvheadend (Beta)", "Connect to your TV server and manage its recordings", "Tvheadend (Beta)")
 }
 
 private val LIVE_TABS = listOf(LiveTvPage.MAIN, LiveTvPage.GUIDE, LiveTvPage.PLAYBACK, LiveTvPage.ON_DEMAND, LiveTvPage.INTEGRATION, LiveTvPage.TVHEADEND)
@@ -202,6 +203,7 @@ private val CLOCK_SIZES = listOf("small" to "Small", "medium" to "Medium", "larg
 
 private sealed interface LiveDialog {
     data object AddM3u : LiveDialog
+    data object AddAddonChannels : LiveDialog
     data object AddStalker : LiveDialog
     data object AddXtream : LiveDialog
     data object AddEpg : LiveDialog
@@ -395,7 +397,7 @@ internal fun LiveTvSettingsContent(
                         val account = accounts[pl.id]
                         val expiring = pl.enabled && account?.expiringSoon() == true
                         SettingsActionRow(
-                            title = pl.name + if (pl.isStalker) " (Stalker)" else if (pl.isXtream) " (Xtream)" else "",
+                            title = pl.name + if (pl.isStalker) " (Stalker)" else if (pl.isXtream) " (Xtream)" else if (pl.isAddon) " (Add-on)" else "",
                             subtitle = when {
                                 pl.supportsVod && pl.enabled && !pl.liveEnabled && pl.importVod -> "Movies & series only (TV channels off)"
                                 pl.supportsVod && pl.enabled && !pl.liveEnabled && !pl.importVod -> "Nothing included: turn on TV channels or movies & series under Edit"
@@ -429,6 +431,12 @@ internal fun LiveTvSettingsContent(
                         subtitle = "Sign in with the server, username and password from your provider. Its TV guide comes with it.",
                         leadingIcon = Icons.Default.Add,
                         onClick = { dialog = LiveDialog.AddXtream }
+                    )
+                    SettingsActionRow(
+                        title = "Add channels from an add-on",
+                        subtitle = "Import a channel list and its guide from an installed add-on.",
+                        leadingIcon = Icons.Default.Add,
+                        onClick = { dialog = LiveDialog.AddAddonChannels }
                     )
                     SubHeading("TV Guides (EPG)")
                     epgs.forEach { e ->
@@ -1564,6 +1572,33 @@ internal fun LiveTvSettingsContent(
     val close = { dialog = null }
     when (val d = dialog) {
         null -> Unit
+        LiveDialog.AddAddonChannels -> {
+            val catalogs by produceState<List<com.nuvio.tv.livetv.data.AddonLiveChannels.Catalog>?>(null, viewModel) {
+                value = viewModel.addonCatalogs()
+            }
+            val available = com.nuvio.tv.livetv.data.AddonLiveChannels.availableCatalogs(catalogs.orEmpty(), playlists)
+            if (available.isNotEmpty()) {
+                ActionListDialog(
+                    title = "Add channels from an add-on",
+                    actions = available.map { catalog ->
+                        (catalog.title + if (catalog.hasGuide) " · Includes guide" else "") to {
+                            viewModel.addAddonPlaylist(catalog)
+                            close()
+                        }
+                    },
+                    onDismiss = close
+                )
+            } else {
+                NuvioDialog(onDismiss = close, title = "Add channels from an add-on", width = 460.dp) {
+                    Text(when {
+                        catalogs == null -> "Checking installed add-ons…"
+                        catalogs.isNullOrEmpty() -> "No enabled add-ons offer a compatible channel list."
+                        else -> "All available channel lists have been added."
+                    })
+                    SettingsDialogActionRow { SettingsDialogActionButton(text = "Close", onClick = close) }
+                }
+            }
+        }
         LiveDialog.AddM3u -> SourceFormDialog(
             title = "Add M3U playlist",
             fields = listOf(
@@ -1638,7 +1673,18 @@ internal fun LiveTvSettingsContent(
         )
         is LiveDialog.EditPlaylist -> {
             val src = d.source
-            if (src.isStalker) {
+            if (src.isAddon) {
+                SourceFormDialog(
+                    title = "Edit add-on playlist",
+                    fields = listOf(FormField("Name", "", src.name)),
+                    toggle = "Load the add-on's guide" to src.useEmbeddedEpg,
+                    onDismiss = close,
+                    onSave = { values, useGuide ->
+                        viewModel.savePlaylist(src.copy(name = values[0].ifBlank { src.name }, useEmbeddedEpg = useGuide))
+                        close()
+                    }
+                )
+            } else if (src.isStalker) {
                 StalkerSourceDialog(src, onDismiss = close) { source ->
                     viewModel.savePlaylist(source)
                     close()

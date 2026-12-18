@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.player
 
+import com.nuvio.tv.livetv.data.AddonLiveChannels
+
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.OptIn
@@ -77,6 +79,7 @@ class LiveTvPlaybackController @Inject constructor(
     @ApplicationContext private val context: Context,
     private val stalker: com.nuvio.tv.livetv.data.StalkerPortalClient,
     private val preferences: com.nuvio.tv.livetv.data.LiveTvPreferences,
+    private val addonChannels: AddonLiveChannels,
     private val playerHooks: dagger.Lazy<LiveTvPlayerHooks>? = null
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -343,6 +346,9 @@ class LiveTvPlaybackController @Inject constructor(
     /** The live link the player is using for [channel] (its own link if something else is on). */
     fun liveUrlFor(channel: LiveChannel): String =
         currentUrl?.takeIf { currentChannel?.key == channel.key && _state.value.catchupTitle == null } ?: channel.url
+
+    fun liveHeadersFor(channel: LiveChannel): Map<String, String> =
+        currentChannel?.takeIf { it.key == channel.key && _state.value.catchupTitle == null }?.headers ?: channel.headers
 
     /** Plays [playlist] (a recording that's still being made), a few seconds behind live. */
     fun playFromRecording(playlist: java.io.File, fromStart: Boolean = false) {
@@ -671,7 +677,8 @@ class LiveTvPlaybackController @Inject constructor(
         }
         portalLinkJob?.cancel()
         portalLinkJob = null
-        if (overrideUrl == null && channel.url.startsWith("reseq-stalker://")) {
+        val addonChannel = AddonLiveChannels.isReference(channel.url)
+        if (overrideUrl == null && (addonChannel || channel.url.startsWith("reseq-stalker://"))) {
             portalCommandRecoveryUsed = refreshPortalCommand
             reconnectJob?.cancel()
             stallJob?.cancel()
@@ -686,14 +693,24 @@ class LiveTvPlaybackController @Inject constructor(
             _state.value = LivePlaybackState(channelKey = channel.key, isBuffering = true)
             portalLinkJob = scope.launch {
                 try {
-                    val source = preferences.playlists.first().singleOrNull { it.id == channel.sourceId && it.isStalker && it.liveEnabled }
-                        ?: error("This portal playlist is unavailable.")
-                    val link = stalker.resolve(source, channel.url, refreshCommand = refreshPortalCommand)
+                    val (url, headers) = if (addonChannel) {
+                        val link = addonChannels.resolve(channel)
+                        link.url to link.headers
+                    } else {
+                        val source = preferences.playlists.first().singleOrNull { it.id == channel.sourceId && it.isStalker && it.liveEnabled }
+                            ?: error("This portal playlist is unavailable.")
+                        val link = stalker.resolve(source, channel.url, refreshCommand = refreshPortalCommand)
+                        link.url to (channel.headers + link.headers)
+                    }
                     kotlinx.coroutines.currentCoroutineContext().ensureActive()
                     portalLinkJob = null
-                    play(channel.copy(headers = channel.headers + link.headers), overrideUrl = link.url)
+                    play(channel.copy(headers = headers), overrideUrl = url)
                 } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                catch (_: Exception) { _state.value = LivePlaybackState(channelKey = channel.key, error = "Could not open the portal channel. Check the account or try again.") }
+                catch (e: Exception) {
+                    val message = if (addonChannel) e.message ?: "Could not open the add-on channel."
+                        else "Could not open the portal channel. Check the account or try again."
+                    _state.value = LivePlaybackState(channelKey = channel.key, error = message)
+                }
             }
             return
         }
@@ -1033,7 +1050,9 @@ class LiveTvPlaybackController @Inject constructor(
         val url = currentUrl
         currentUrl = null
         val portal = ch.url.startsWith("reseq-stalker://") && _state.value.catchupTitle == null
-        play(ch, url.takeUnless { portal }, _state.value.catchupTitle, refreshPortalCommand = portal)
+        val addon = AddonLiveChannels.isReference(ch.url)
+        play(if (addon) ch.copy(headers = emptyMap()) else ch, url.takeUnless { portal || addon },
+            _state.value.catchupTitle, refreshPortalCommand = portal)
     }
 
     private var pausedForBackground = false
@@ -1084,7 +1103,9 @@ class LiveTvPlaybackController @Inject constructor(
                 }
             } else {
                 currentUrl = null
-                play(ch, overrideUrl = url.takeIf { it != ch.url && !ch.url.startsWith("reseq-stalker://") })
+                val addon = AddonLiveChannels.isReference(ch.url)
+                play(if (addon) ch.copy(headers = emptyMap()) else ch,
+                    overrideUrl = url.takeIf { !addon && it != ch.url && !ch.url.startsWith("reseq-stalker://") })
             }
         }
         stopShift()
@@ -1852,6 +1873,7 @@ class LiveTvPlaybackController @Inject constructor(
         }
         if (!autoReconnect || attempt > MAX_RECONNECTS) return
         val portal = currentChannel?.url?.startsWith("reseq-stalker://") == true && _state.value.catchupTitle == null
+        val addon = currentChannel?.url?.let { AddonLiveChannels.isReference(it) } == true
         val status = error?.let { e -> generateSequence<Throwable>(e) { it.cause }
             .filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode }
         // These refusals get one fresh channel listing, not eight requests for the same
@@ -1862,14 +1884,29 @@ class LiveTvPlaybackController @Inject constructor(
         reconnectJob?.cancel()
         // A portal lookup may take a while for large playlists. Keep the channel in its
         // loading state so selecting it again doesn't cancel recovery and replay the old URL.
-        if (portal) _state.value = _state.value.copy(error = null, isBuffering = true)
+        if (portal || addon) _state.value = _state.value.copy(error = null, isBuffering = true)
         reconnectJob = scope.launch {
             delay((attempt * 2_000L).coerceAtMost(10_000L))
             val ch = currentChannel ?: return@launch
             val p = _player ?: return@launch
             var url = currentUrl ?: return@launch
             var headers = ch.headers
-            if (portal) {
+            if (addon) {
+                try {
+                    val link = addonChannels.resolve(ch.copy(headers = emptyMap()), attempt)
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (currentChannel?.key != ch.key) return@launch
+                    url = link.url
+                    headers = link.headers
+                    currentChannel = ch.copy(headers = headers)
+                    currentUrl = url
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (e: Exception) {
+                    _state.value = _state.value.copy(error = e.message ?: "Could not refresh the add-on channel.", isBuffering = false)
+                    return@launch
+                }
+            } else if (portal) {
                 try {
                     val source = preferences.playlists.first().singleOrNull { it.id == ch.sourceId && it.isStalker && it.liveEnabled }
                         ?: error("This portal playlist is unavailable.")

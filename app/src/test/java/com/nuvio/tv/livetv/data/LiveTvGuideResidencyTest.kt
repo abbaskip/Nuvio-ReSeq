@@ -28,7 +28,7 @@ class LiveTvGuideResidencyTest {
         coEvery { prefs.currentSettings() } returns settings
         every { prefs.userState } returns flowOf(LiveUserState())
         val db=mockk<EpgDatabase>(relaxed=true)
-        val repo=LiveTvRepository(context,prefs,db,mockk(relaxed=true))
+        val repo=LiveTvRepository(context,prefs,db,mockk(relaxed=true),mockk())
         val scopeField=LiveTvRepository::class.java.getDeclaredField("scope").apply { isAccessible=true }
         try {
             val channels=(0 until 50_001).map { n -> LiveChannel("c$n","fixture","Fixture","Long channel $n",null,null,null,"g","Group",n,"https://example.invalid") }

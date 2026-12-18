@@ -35,6 +35,8 @@
         <receiver android:name=".launcher.TvBoot" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>
+        <receiver android:name=".launcher.TvHomeSetup" android:exported="true"
+            android:permission="android.permission.DUMP" />
         <service android:name=".launcher.TvKeys" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true" android:label="ReSeq TV navigation">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>

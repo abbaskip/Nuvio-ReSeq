@@ -16,7 +16,13 @@ import javax.inject.Singleton
 import javax.net.ssl.SSLSocket
 
 internal data class NearbyTv(val service: NsdServiceInfo, val label: String)
-internal data class AttachedTv(val name: String, val session: String, val state: RemoteSnapshot, val hasRemote: Boolean? = null)
+internal data class AttachedTv(
+    val name: String,
+    val session: String,
+    val state: RemoteSnapshot,
+    val hostAddress: String,
+    val hasRemote: Boolean? = null
+)
 
 @kotlinx.serialization.Serializable
 internal data class SavedTv(val scope: String, val pin: String, val name: String, val service: String?, val address: String) {
@@ -214,7 +220,7 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                         commands = channel
                         timeline = ControllerTimeline(snapshot)
                         val name = lastTarget?.name ?: label
-                        connection.value = AttachedTv(name, id, snapshot)
+                        connection.value = AttachedTv(name, id, snapshot, requireNotNull(peer.inetAddress.hostAddress))
                         activeTarget.value = name
                         lastTarget = saveTarget(directory, peerKey, name, lastTarget?.service ?: service, address)
                         command(RemoteOperation.SNAPSHOT, entry = REMOTE_CONTROLS)?.let { channel.trySend(it) }

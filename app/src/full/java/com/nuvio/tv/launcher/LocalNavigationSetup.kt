@@ -1,8 +1,10 @@
 package com.nuvio.tv.launcher
 
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -15,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
@@ -23,100 +27,155 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 
 @Composable
-internal fun LocalNavigationSetup(close: (allowed: Boolean) -> Unit) {
+internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val fireTv = context.packageManager.hasSystemFeature("amazon.hardware.fire_tv")
+    val connected by TvKeys.connected.collectAsStateWithLifecycle()
     var wireless by rememberSaveable { mutableStateOf(false) }
     var connectPort by rememberSaveable { mutableStateOf("") }
     var pairingPort by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
-    var running by remember { mutableStateOf(false) }
+    var approvedPort by remember { mutableStateOf<Int?>(null) }
     var result by remember { mutableStateOf<LocalNavigationAdb.Result?>(null) }
-    val connected by TvKeys.connected.collectAsStateWithLifecycle()
+    var running by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    var suggestPhone by remember { mutableStateOf(false) }
 
-    val port = if (wireless) connectPort.toIntOrNull() else LocalNavigationAdb.NETWORK_PORT
-    val pairPort = if (wireless) pairingPort.toIntOrNull() else null
-    val valid = port != null && port in 1..65535 && (!wireless ||
-        pairPort != null && pairPort in 1..65535 && pairPort != port && code.length == 6)
+    val port = if (wireless) connectPort.toIntOrNull()?.takeIf { it in 1..65535 } else LocalNavigationAdb.NETWORK_PORT
+    val pairPort = pairingPort.toIntOrNull()?.takeIf { it in 1..65535 }
+    val canApprove = port != null && (!wireless || pairPort != null && pairPort != port && code.length == 6)
 
     AlertDialog(
-        onDismissRequest = { close(false) },
-        title = { Text("Enable ReSeq navigation from this TV") },
+        onDismissRequest = close,
+        title = { Text(if (repair) "Restore ReSeq Home" else "Set up ReSeq TV navigation") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (result != null) {
-                    Text(when {
-                        connected -> "ReSeq TV navigation is connected. You can turn debugging off now."
-                        result == LocalNavigationAdb.Result.Enabled -> "Android enabled ReSeq TV navigation. You can turn debugging off now. If it doesn’t connect, open Accessibility to check the service."
-                        else -> "Android allowed restricted settings for ReSeq. Open Accessibility and turn on ReSeq TV navigation, then turn debugging off."
-                    })
-                } else {
-                    Text("Open Settings → System → About. Press OK on Android TV OS build seven times to enable Developer options.")
-                    if (wireless) {
-                        Text("In Developer options, enable Wireless debugging. Note the port next to the IP address. Choose Pair device with pairing code and note the separate pairing port and six-digit code, then return here.")
-                        Text("Some TVs close pairing when you leave Settings. If the code stops working, try Network debugging. If your TV has neither option, use the computer setup from the ReSeq TV guide.")
-                    } else {
-                        Text("In Developer options, turn on Network debugging. Some TVs call it ADB debugging or USB debugging. Return here, select Enable ReSeq navigation, and approve Android’s debugging prompt. Leave “Always allow” unchecked.")
+                when {
+                    connected || result == LocalNavigationAdb.Result.Enabled -> {
+                        Text(if (connected) "ReSeq TV navigation is connected. You can turn off debugging."
+                             else "Android enabled ReSeq TV navigation. Check Accessibility if the service does not connect.")
+                        TextButton({ context.tvSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) }) {
+                            Text("Open Developer options")
+                        }
+                        if (!connected) {
+                            TextButton({ context.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) {
+                                Text("Open Accessibility")
+                            }
+                        }
                     }
-                    TextButton({ context.tvSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) }, enabled = !running) {
-                        Text("Open Developer options")
+                    result == LocalNavigationAdb.Result.PermissionAllowed ->
+                        Text("Restricted settings are allowed. Open Accessibility and turn on ReSeq TV navigation.")
+                    approvedPort != null ->
+                        Text("ADB is approved. Step 2 allows restricted settings where required and turns on ReSeq TV navigation.")
+                    else -> {
+                        Text(if (fireTv) "If Developer Options is hidden, open My Fire TV → About and press OK on the device name seven times."
+                             else "If Developer options is hidden, open About and press OK on Android TV OS build seven times.")
+                        Row {
+                            TextButton({ context.tvSettings(Settings.ACTION_DEVICE_INFO_SETTINGS) }, enabled = !running) {
+                                Text("Open About")
+                            }
+                            TextButton({ context.tvSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) }, enabled = !running) {
+                                Text("Open Developer options")
+                            }
+                        }
+                        if (wireless) {
+                            Text("Turn on Wireless debugging. Enter the connection port shown there, then choose Pair device with pairing code for the separate pairing port and code.")
+                            AdbNumber("Connection port", connectPort, 5, !running) { connectPort = it }
+                            AdbNumber("Pairing port", pairingPort, 5, !running) { pairingPort = it }
+                            AdbNumber("Pairing code", code, 6, !running, secret = true) { code = it }
+                        } else {
+                            Text("Turn on Network debugging or ADB debugging. In Step 1, tick Always allow from this computer and choose Allow when the TV asks.")
+                        }
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            TextButton({ wireless = !wireless; code = ""; message = null }, enabled = !running) {
+                                Text(if (wireless) "Use Network or ADB debugging" else "My TV uses a pairing code")
+                            }
+                        }
                     }
-                    TextButton({ context.tvSettings(Settings.ACTION_DEVICE_INFO_SETTINGS) }, enabled = !running) {
-                        Text("Open About")
-                    }
-                    TextButton({ wireless = !wireless; message = null }, enabled = !running) {
-                        Text(if (wireless) "Use network debugging" else "Use Wireless debugging with a pairing code")
-                    }
-                    if (wireless) {
-                        AdbNumber(connectPort, { connectPort = it }, "Wireless debugging port", 5, !running)
-                        AdbNumber(pairingPort, { pairingPort = it }, "Pairing port", 5, !running)
-                        AdbNumber(code, { code = it }, "Pairing code", 6, !running)
-                    }
-                    message?.let { Text(it) }
+                }
+                message?.let { Text(it) }
+                if (!running && result != LocalNavigationAdb.Result.Enabled && !connected && (suggestPhone || fireTv)) {
+                    Text(if (fireTv) "Fire TV may block ADB from this device. On your Android phone, open ReSeq Mobile → Settings → Set up TV Home."
+                         else "You can also finish from your Android phone in ReSeq Mobile → Settings → Set up TV Home.")
                 }
             }
         },
         confirmButton = {
+            val confirmedPort = approvedPort
             TextButton({
-                if (result != null) close(!connected)
-                else if (port != null) {
-                    running = true
-                    message = "Waiting for Android to approve debugging…"
-                    val pairingCode = code.takeIf { wireless }
-                    scope.launch {
-                        try {
-                            result = runInterruptible(Dispatchers.IO) {
-                                LocalNavigationAdb.enable(context.packageName, port, pairPort, pairingCode)
+                if (running) return@TextButton
+                when {
+                    connected || result == LocalNavigationAdb.Result.Enabled -> close()
+                    result == LocalNavigationAdb.Result.PermissionAllowed -> context.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    else -> {
+                        running = true
+                        message = if (confirmedPort == null) "Waiting for the TV to approve debugging…" else "Enabling ReSeq TV navigation…"
+                        val targetPairPort = pairPort.takeIf { wireless }
+                        val targetCode = code.takeIf { wireless }
+                        scope.launch {
+                            try {
+                                if (confirmedPort == null && port != null) {
+                                    runInterruptible(Dispatchers.IO) {
+                                        LocalNavigationAdb.approveLocal(context.packageName, port, targetPairPort, targetCode)
+                                    }
+                                    approvedPort = port
+                                    suggestPhone = false
+                                } else if (confirmedPort != null) {
+                                    result = runInterruptible(Dispatchers.IO) {
+                                        LocalNavigationAdb.enable(context.packageName, confirmedPort)
+                                    }
+                                    suggestPhone = result == LocalNavigationAdb.Result.PermissionAllowed
+                                }
+                                message = null
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: LocalNavigationAdb.ManagedTvException) {
+                                message = "This TV is managed. Ask its administrator to enable ReSeq TV navigation."
+                            } catch (_: LocalNavigationAdb.TvPolicyUnknownException) {
+                                message = "ReSeq could not confirm whether this TV is managed."
+                            } catch (_: Exception) {
+                                if (confirmedPort != null) approvedPort = null
+                                suggestPhone = true
+                                message = when {
+                                    confirmedPort != null -> "ReSeq could not enable navigation. Check debugging and start again from Step 1."
+                                    wireless -> "Could not pair locally. Check both ports and try a fresh pairing code."
+                                    else -> "Could not connect locally. Check that debugging is on and approve the prompt if it appears."
+                                }
+                            } finally {
+                                code = ""
+                                running = false
                             }
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: LocalNavigationAdb.ManagedTvException) {
-                            message = "This TV is managed. Ask your administrator to allow ReSeq navigation."
-                        } catch (_: Exception) {
-                            message = if (wireless) "Pairing or connection failed. Check both ports and try a fresh pairing code."
-                            else "Could not connect. Check that network debugging is on and approve the prompt. If this TV only offers Wireless debugging, use a pairing code."
-                        } finally {
-                            code = ""
-                            running = false
                         }
                     }
                 }
-            }, enabled = !running && (result != null || valid)) {
+            }, enabled = !running && (connected || result != null || confirmedPort != null || canApprove)) {
                 Text(when {
-                    connected -> "Done"
-                    result != null -> "Open Accessibility"
-                    else -> "Enable ReSeq navigation"
+                    connected || result == LocalNavigationAdb.Result.Enabled -> "Done"
+                    result == LocalNavigationAdb.Result.PermissionAllowed -> "Open Accessibility"
+                    confirmedPort != null -> "Step 2 · Enable ReSeq navigation"
+                    else -> "Step 1 · Approve ADB"
                 })
             }
         },
-        dismissButton = { TextButton({ close(false) }) { Text(if (running) "Cancel" else "Back") } }
+        dismissButton = {
+            if (!connected && result != LocalNavigationAdb.Result.Enabled) {
+                Row {
+                    TextButton(close) { Text(if (running) "Cancel" else "Close") }
+                    if (!running && result == null && approvedPort == null) {
+                        TextButton({ context.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) { Text("Open Accessibility") }
+                    }
+                }
+            }
+        }
     )
 }
 
 @Composable
-private fun AdbNumber(value: String, change: (String) -> Unit, label: String, limit: Int, enabled: Boolean) {
+private fun AdbNumber(label: String, value: String, limit: Int, enabled: Boolean, secret: Boolean = false,
+                      change: (String) -> Unit) {
     OutlinedTextField(value, { change(it.filter { digit -> digit in '0'..'9' }.take(limit)) },
         label = { Text(label) }, singleLine = true, enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.NumberPassword else KeyboardType.Number))
 }

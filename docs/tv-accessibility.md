@@ -16,17 +16,24 @@ If Android later turns the service off, the owner profile offers to restore it o
 2. Select **ReSeq TV navigation** and confirm. Return to ReSeq to check the connection.
 3. Leave Home override off to keep the normal Home button. Phone navigation and Home override are separate choices. ReSeq can send navigation actions and can filter keys when Home override is enabled. It cannot retrieve the contents of the screen.
 
-If the switch immediately turns off, open **ReSeq app info**. If offered, choose **More → Allow restricted settings** only for a release you trust. Retry step 2. See [Android’s guidance about restricted settings](https://support.google.com/android/answer/12623953). Ask the administrator for help on a managed device.
+If the switch immediately turns off, open ReSeq’s App info in the TV’s system settings. If offered, choose **More → Allow restricted settings** for a release you trust, then retry Accessibility. See [Android’s guidance about restricted settings](https://support.google.com/android/answer/12623953). Ask the administrator for help on a managed device.
 
-## Allow from this TV
+## Set up navigation on the TV
 
-If App info has no **Allow restricted settings** entry, open **ReSeq → Settings → Launcher → ReSeq TV navigation → Allow from this TV**. On supported TVs this works with just the remote and the ReSeq app.
+Open **ReSeq → Settings → Launcher → ReSeq TV navigation**. Use **Open About** if you need to unlock Developer options, then use **Open Developer options** to turn on Network debugging or ADB debugging. If your TV only offers Wireless debugging with a pairing code, choose **My TV uses a pairing code** and enter the two ports and code it shows.
 
-1. Go to **Settings → System → About** and press OK on **Android TV OS build** seven times to enable Developer options.
-2. In **Developer options**, enable **Network debugging** or **ADB debugging**. Return to ReSeq, choose **Enable ReSeq navigation**, and approve Android’s debugging prompt if it appears. If your TV only offers **Wireless debugging** with pairing, choose the pairing-code option in ReSeq and follow its instructions for the two ports and pairing code.
-3. ReSeq confirms when navigation connects. If Android asks you to finish in Accessibility, use the shortcut to turn on **ReSeq TV navigation**. You can turn debugging off afterwards.
+1. Select **Step 1 · Approve ADB**. If the debugging prompt appears, select **Always allow from this computer** and **Allow** so ReSeq can reconnect for Step 2.
+2. Select **Step 2 · Enable ReSeq navigation**. This allows restricted settings where required and enables ReSeq TV navigation in Accessibility. Turn off debugging when setup finishes.
 
-Some TVs stop pairing when you leave Wireless debugging. If this happens, try Network debugging, or use the computer setup when your TV has no usable on-device connection.
+If the TV blocks its own ADB connection, use the ReSeq Mobile Android app. Some TVs drop their pairing code when you leave settings. ReSeq Mobile lets you keep those settings open while pairing from the phone.
+
+## Set up TV Home from ReSeq Mobile
+
+Keep your Android phone and TV on the same local network. On Fire TV, turn on **ADB Debugging** under **My Fire TV → Developer Options**. On Android TV, turn on Network debugging or use Wireless debugging with a pairing code.
+
+Open the owner profile on the TV, then connect to it by name through **ReSeq Connect** on your phone. Open **Settings → Set up TV Home**. ReSeq shows the connected TV’s name and uses its current local IPv4 address. If ReSeq Connect is unavailable, enter the address manually. On Fire TV, find it under **My Fire TV → About → Network**.
+
+Tap **Enable ReSeq navigation** and approve the TV’s debugging request if it appears. ReSeq applies the restricted-settings permission where applicable and enables ReSeq’s Accessibility service. **More options** includes pairing and port settings. To configure the TV’s Home button in the same action, use **Also set up ReSeq as TV Home**. This option requires a TV build that supports phone-based Home setup. Turn off debugging when you finish.
 
 ## Set up from a computer
 
@@ -45,5 +52,7 @@ python tv_accessibility.py --serial SERIAL --allow
 The helper allows restricted settings for ReSeq for the current Android user only. It stops if the APK differs or it cannot confirm that the device is unmanaged. Android may still restrict some services. Confirm **ReSeq TV navigation** yourself on the TV. The helper never turns on a service or changes the default launcher. Disconnect ADB and turn off debugging when finished.
 
 ## Turn it off
+
+To undo Home setup, turn off **Use ReSeq as TV launcher** in **ReSeq → Settings → Launcher**. If the TV opens its Home settings, select your previous launcher.
 
 In Android Accessibility, turn off **ReSeq TV navigation**. Use the TV remote’s settings button for the dashboard. Keep a working stock Home app installed. Changing Nuvio profiles does not change Android’s per-user Accessibility permission.

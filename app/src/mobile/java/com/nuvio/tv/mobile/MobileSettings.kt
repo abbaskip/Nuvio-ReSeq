@@ -42,7 +42,8 @@ private enum class SettingsPage(private val title: String = "", @StringRes priva
     ACCOUNT("Nuvio account"), PROFILES("Profiles"), ADDONS("Catalog sources"), PLUGINS("Extensions"),
     PLAYBACK("Playback and source selection"), TRACKING("Tracking and TVDB"), DRIVE("Google Drive backup and restore"),
     DEBRID("Debrid providers"), THEME("Appearance"), IPTV("IPTV sources"), TMDB("TMDB metadata"), GEMINI("AI provider and key"), PROVIDERS("AnimeSkip"),
-    USENET(titleRes = R.string.usenet_title), SERVERS("Media servers"), HOME("Home and title details"), ABOUT("About and credits");
+    USENET(titleRes = R.string.usenet_title), SERVERS("Media servers"), HOME("Home and title details"),
+    TV_HOME("Set up TV Home"), ABOUT("About and credits");
 
     @Composable
     fun label(): String = titleRes?.let { stringResource(it) } ?: title
@@ -76,7 +77,7 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
     CompositionLocalProvider(LocalSettingsMenu provides true) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
             val twoColumns = maxWidth >= 720.dp
-            val indexVisible = page == null || page == SettingsPage.ADDONS
+            val indexVisible = page == null || page == SettingsPage.ADDONS || page == SettingsPage.TV_HOME
             Column(Modifier.widthIn(max = if (indexVisible) 1040.dp else 760.dp).fillMaxSize()) {
                 if (indexVisible) {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -84,7 +85,7 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                         val groups = listOf(
                             "Accounts and backup" to listOf(SettingsPage.ACCOUNT, SettingsPage.PROFILES, SettingsPage.TRACKING, SettingsPage.DRIVE),
                             "Content sources" to listOf(SettingsPage.IPTV, SettingsPage.ADDONS, SettingsPage.PLUGINS, SettingsPage.USENET, SettingsPage.DEBRID, SettingsPage.SERVERS),
-                            "Home and playback" to listOf(SettingsPage.HOME, SettingsPage.PLAYBACK, SettingsPage.THEME),
+                            "Home and playback" to listOf(SettingsPage.HOME, SettingsPage.PLAYBACK, SettingsPage.THEME, SettingsPage.TV_HOME),
                             "Metadata and extras" to listOf(SettingsPage.TMDB, SettingsPage.GEMINI, SettingsPage.PROVIDERS, SettingsPage.ABOUT)
                         )
                         groups.chunked(if (twoColumns) 2 else 1).forEach { groupRow ->
@@ -99,6 +100,7 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                         }
                     }
                     if (page == SettingsPage.ADDONS) CatalogSources { page = null }
+                    if (page == SettingsPage.TV_HOME) MobileTvHomeSetup { page = null }
                 } else {
                     if (page == SettingsPage.USENET) {
                         Row(

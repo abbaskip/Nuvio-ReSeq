@@ -20,6 +20,20 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SportsPlaybackWorkTest {
+    @Test fun `busy launcher hours can skip only one optional offscreen tick`() {
+        fun due(minutes: Int, visible: Boolean = false, cached: Boolean = true,
+            reminders: Boolean = false, busy: Boolean = true) =
+            periodicMatchDue(minutes * 60_000L, visible, cached, reminders, busy)
+
+        assertFalse(due(10, visible = true))
+        assertFalse(due(15))
+        assertTrue(due(30))
+        assertTrue(due(15, visible = true))
+        assertTrue(due(15, cached = false))
+        assertTrue(due(15, reminders = true))
+        assertTrue(due(15, busy = false))
+    }
+
     @Test fun previewLeavesTimeBetweenGuideScansAndOpeningTvNowRefreshesSooner() {
         val cadence = SportsGuideCadence()
         assertTrue(cadence.due(0, preview = true, tvNow = false))

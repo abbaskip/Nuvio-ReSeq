@@ -28,6 +28,18 @@ import okhttp3.Response
 internal fun sportsCatalogueAllowed(background: Flow<Boolean>, viewers: Flow<Int>): Flow<Boolean> =
     combine(background, viewers) { idle, count -> idle || count > 0 }.distinctUntilChanged()
 
+/** Only an optional 15-minute timer tick may be skipped, and only once per pass. */
+internal fun periodicMatchDue(
+    elapsedMs: Long,
+    visible: Boolean,
+    hasMatches: Boolean,
+    hasReminders: Boolean,
+    busy: Boolean
+): Boolean {
+    if (elapsedMs <= 10 * 60_000L) return false
+    return visible || !hasMatches || hasReminders || !busy || elapsedMs > 25 * 60_000L
+}
+
 /** A large guide can take a full timer period to scan. Measure the break from completion,
  * not from the previous timer tick. Opening TV Now can request fresh listings sooner. */
 internal class SportsGuideCadence {

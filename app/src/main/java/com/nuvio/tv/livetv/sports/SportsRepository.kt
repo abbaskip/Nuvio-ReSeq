@@ -1499,7 +1499,14 @@ class SportsRepository @Inject constructor(
             // …and every 15 minutes (shows move on; new guide listings).
             while (true) {
                 delay(15 * MINUTE)
-                if (foreground.value && System.currentTimeMillis() - lastRun > 10 * MINUTE) matchKick.value++
+                val now = System.currentTimeMillis()
+                if (foreground.value && periodicMatchDue(
+                        elapsedMs = now - lastRun,
+                        visible = viewers.value > 0,
+                        hasMatches = _matches.value.isNotEmpty(),
+                        hasReminders = follows.value.reminders.isNotEmpty(),
+                        busy = com.nuvio.tv.livetv.data.LauncherUsage.busyPeriod(context, now)
+                    )) matchKick.value++
             }
         }
         // Last time's matches straight away (the games, the channels), so the page isn't empty

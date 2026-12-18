@@ -797,13 +797,16 @@ class LiveTvRepository @Inject constructor(
         for (target in epgTargets) {
             outOfTheWay()
             val file = epgFile(target.fileId)
-            val stale = !file.exists() ||
-                now - file.lastModified() > settings.epgRefreshHours.coerceAtLeast(1) * HOUR
+            val interval = settings.epgRefreshHours.coerceAtLeast(1) * HOUR
+            val due = file.lastModified() + interval
+            val stale = !file.exists() || now > due
+            val early = automatic && firstCheckDone && !forcePlaylists && forceIds.isEmpty() &&
+                !manualQueued.value && !stale && LauncherUsage.earlyGuide(context, now, due, interval)
             // A playlist saved again (its login, user agent…): its own guide is downloaded again too.
             if (file.exists() && overlapping?.guides?.contains(target) == true) continue
             val forcedHere = target.sourceId in forceIds || target.playlistId in forceIds ||
                 (target.isAddonGuide && target.playlistId in changedAddons)
-            if (forceEpg || stale || forcedHere || guideHoles || (target.sourceId == null && changed && !file.exists())) {
+            if (forceEpg || stale || early || forcedHere || guideHoles || (target.sourceId == null && changed && !file.exists())) {
                 setStatus(loading = true, message = "Downloading guide \"${target.name}\"…")
                 LIVE_REPORT.add("Downloading guide \"${target.name}\" (user agent: ${target.userAgent.ifBlank { "app default" }})")
                 val result = runCatching {
@@ -824,7 +827,7 @@ class LiveTvRepository @Inject constructor(
                         progressLabel = "Downloading guide \"${target.name}\"",
                         // Also whole when the guide has gone stale: a provider that keeps answering
                         // "not changed" to the short check left channels without listings overnight.
-                        full = forceEpg || forcedHere || stale || guideHoles,
+                        full = forceEpg || forcedHere || stale || early || guideHoles,
                         reportAs = target.name
                     )
                 }

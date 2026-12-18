@@ -434,6 +434,13 @@ open class MainActivity : ComponentActivity() {
             return
         }
         installAppKeyHandler()
+        if (BuildConfig.FLAVOR == "full") {
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    com.nuvio.tv.livetv.data.LauncherUsage.observe(applicationContext)
+                }
+            }
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { memberAccessRepository.pollWhileVisible() }
         }
@@ -1554,6 +1561,7 @@ open class MainActivity : ComponentActivity() {
     override fun onUserInteraction() {
         super.onUserInteraction()
         if (databaseCompatibilityBlocked) return
+        com.nuvio.tv.livetv.data.LauncherUsage.onInput()
         ambientIdleController.onInteraction()
     }
 

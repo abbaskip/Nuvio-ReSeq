@@ -15,6 +15,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.CRC32
 import kotlin.concurrent.thread
 import kotlinx.coroutines.runBlocking
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -325,6 +327,40 @@ class UsenetPlaybackTest {
 
     @Test fun playsDirectVideoThroughAddonAndHttpRanges() =
         exercise(listOf("test-pattern.mp4" to resource("test-pattern.mp4")))
+
+    @Test fun nzbIndexDownloadsOnSelectionAndUsesExistingProviderForPrivatePlayback() = runBlocking {
+        val bytes = resource("test-pattern.mp4")
+        val files = listOf("pattern.part1.rar", "pattern.part2.rar")
+        val articles = files.associateWith { name -> resource(name).let { article(it, 0, it.size) } }
+        val manifest = files.joinToString("", "<nzb>", "</nzb>") { name ->
+            """<file subject='"$name" yEnc'><segments><segment bytes="${articles.getValue(name).size}" number="1">$name</segment></segments></file>"""
+        }
+        NewsFixture(articles).use { news ->
+            MockWebServer().use { server ->
+                val provider = UsenetProvider(name = "Test", host = "127.0.0.1", tls = false, username = "fixture",
+                    password = "p:ss+word", port = java.net.URI(news.endpoint).port)
+                val config = UsenetSourceConfiguration(nzbIndexEnabled = true, providers = listOf(provider))
+                val source = NzbIndex(NzbIndexClient(server.url("/api/"), 0))
+                val session = com.nuvio.tv.data.privatehome.PrivateUsenet(config,
+                    UsenetConfiguration(allowPrivateNetwork = true), io.mockk.mockk(), source)
+                server.enqueue(MockResponse().setBody("""{"data":{"content":[{"id":"fixture","name":"Pattern.1080p.part1.rar"}]}}"""))
+                server.enqueue(MockResponse().setBody(manifest).addHeader("Content-Type", "application/x-nzb"))
+                val result = session.search("Pattern", null).single()
+                assertEquals(1, server.requestCount)
+                assertEquals(0, news.requests.get())
+                val url = session.open(result, null)
+                try {
+                    assertNull(UsenetPlayback.originalStream(url))
+                    assertArrayEquals(bytes, URL(url).openStream().use { it.readBytes() })
+                    assertEquals(2, server.requestCount)
+                    server.takeRequest()
+                    assertEquals("/api/download/fixture.nzb", server.takeRequest().path)
+                } finally {
+                    UsenetPlayback.release(url)
+                }
+            }
+        }
+    }
 
     @Test fun privateSessionSupportsSeekingWithoutRegisteringTheSource() =
         exercise(listOf("test-pattern.mp4" to resource("test-pattern.mp4")), privateSession = true)

@@ -82,7 +82,8 @@ data class UsenetRelease(
     val imdbId: Long? = null,
     val tmdbId: Long? = null,
     val tvdbId: Long? = null,
-    val indexerMetadata: UsenetIndexerMetadata = UsenetIndexerMetadata()
+    val indexerMetadata: UsenetIndexerMetadata = UsenetIndexerMetadata(),
+    val nzbIndexVideo: NzbIndexVideo? = null
 ) {
     internal val audioTags by lazy { NewznabLanguages.releaseTags(this, subtitles = false) }
     internal val subtitleTags by lazy { NewznabLanguages.releaseTags(this, subtitles = true) }

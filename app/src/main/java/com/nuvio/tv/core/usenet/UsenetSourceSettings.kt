@@ -70,11 +70,12 @@ class UsenetSourceSettings @Inject constructor(
     }
 
     @Synchronized
-    internal fun setEnabled(enabled: Boolean) {
+    internal fun setEnabled(enabled: Boolean, nzbIndex: Boolean = false) {
         val id = profiles.get().activeProfileId.value
         val current = read(id)
-        if (current.enabled != enabled && (!enabled || current.firstUseAccepted)) {
-            update(current.copy(enabled = enabled), id)
+        val next = if (nzbIndex) current.copy(nzbIndexEnabled = enabled) else current.copy(enabled = enabled)
+        if (next != current && (!enabled || current.firstUseAccepted)) {
+            update(next, id)
         }
     }
 

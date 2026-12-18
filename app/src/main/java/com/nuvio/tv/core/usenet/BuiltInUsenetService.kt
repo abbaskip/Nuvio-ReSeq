@@ -31,8 +31,6 @@ import java.security.MessageDigest
 import java.text.DateFormat
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -53,21 +51,14 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.Response
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /** Requests to an indexer are paused until [until] because it reported a limit. */
 class IndexerCooldownException(val until: Long) : IllegalStateException("Indexer limit reached")
@@ -261,7 +252,7 @@ class NewznabClient internal constructor(
         fun count(outcome: RequestOutcome, elapsedMs: Long = 0) =
             stats?.indexerRequest(indexer.id, kind, outcome, elapsedMs)
         val started = System.nanoTime()
-        val response = try { get(indexer, url) }
+        val response = try { clientFor(indexer).indexerGet(url, indexer.searchAgent(agent())) }
             catch (e: CancellationException) { throw e }
             catch (e: IOException) { count(RequestOutcome.FAILED); note(indexer, IndexerProblem.UNREACHABLE); throw e }
             catch (e: Exception) { count(RequestOutcome.FAILED); note(indexer, IndexerProblem.RESPONSE); throw e }
@@ -323,44 +314,9 @@ class NewznabClient internal constructor(
         return IndexerCooldownException(states.get(indexer)?.blockedUntil ?: (now() + durationMs))
     }
 
-    private fun retryAfterMs(value: String?): Long? {
-        val text = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        text.toLongOrNull()?.let { return if (it > 0) it * 1000 else null }
-        return runCatching {
-            ZonedDateTime.parse(text, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() - now()
-        }.getOrNull()?.takeIf { it > 0 }
-    }
-
     private fun now() = System.currentTimeMillis()
 
-    private class IndexerResponse(val code: Int, val headers: Headers, val body: String)
-
-    private suspend fun get(indexer: UsenetIndexer, url: HttpUrl): IndexerResponse = suspendCancellableCoroutine { continuation ->
-        val call = clientFor(indexer).newCall(Request.Builder().url(url).header(USER_AGENT, indexer.searchAgent(agent()))
-            .header("Cache-Control", "no-store").build())
-        continuation.invokeOnCancellation { call.cancel() }
-        call.enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                if (continuation.isActive) continuation.resumeWithException(IOException("Could not reach indexer"))
-            }
-            override fun onResponse(call: Call, response: Response) {
-                try {
-                    val result = response.use {
-                        val source = it.body?.source() ?: error("Empty indexer response")
-                        source.request(MAX_XML_BYTES + 1)
-                        check(source.buffer.size <= MAX_XML_BYTES) { "Indexer response is too large" }
-                        IndexerResponse(it.code, it.headers, source.readByteArray().toString(Charsets.UTF_8))
-                    }
-                    if (continuation.isActive) continuation.resume(result)
-                } catch (e: Exception) {
-                    if (continuation.isActive) continuation.resumeWithException(e)
-                }
-            }
-        })
-    }
-
     private companion object {
-        const val MAX_XML_BYTES = 4L * 1024 * 1024
         const val CAPS_TTL_MS = 7L * 24 * 3600 * 1000
         const val THROTTLE_MS = 60_000L
         const val MAX_THROTTLE_MS = 15 * 60_000L
@@ -374,7 +330,8 @@ class NewznabClient internal constructor(
     }
 }
 
-data class BuiltInUsenetResult(val group: AddonStreams? = null, val failure: String? = null)
+data class BuiltInUsenetResult(val group: AddonStreams? = null, val failure: String? = null,
+    val source: String = group?.addonName ?: BuiltInUsenetService.GROUP_NAME)
 
 /** How a listed release, and its upload's other episodes, last went. */
 private class ListedOutcome(val failed: Boolean, val played: Boolean, val sibling: SiblingOutcome?)
@@ -397,7 +354,8 @@ class BuiltInUsenetService @Inject constructor(
     private val badgeSettings: StreamBadgeSettingsDataStore? = null,
     private val playbackSettings: UsenetSettings? = null,
     /** Names and describes results with the debrid templates when [UsenetSourceConfiguration.useStreamFormatter] is on. */
-    private val formatter: DebridStreamFormatter? = null
+    private val formatter: DebridStreamFormatter? = null,
+    private val nzbIndex: NzbIndex = NzbIndex(NzbIndexClient())
 ) {
     /** A translated message; [english], the same wording, where there is no context. */
     private fun text(id: Int, english: String, vararg args: Any): String =
@@ -409,8 +367,8 @@ class BuiltInUsenetService @Inject constructor(
      */
     fun search(config: UsenetSourceConfiguration, type: String, videoId: String,
         season: Int?, episode: Int?, contentId: String? = null,
-        debridSettings: DebridSettings? = null): Flow<BuiltInUsenetResult> = flow {
-        if (!config.ready || type.lowercase() !in BUILT_IN_USENET_TYPES) return@flow
+        debridSettings: DebridSettings? = null): Flow<BuiltInUsenetResult> = channelFlow {
+        if ((!config.ready && !config.nzbIndexReady) || type.lowercase() !in BUILT_IN_USENET_TYPES) return@channelFlow
         val templates = debridSettings?.takeIf { config.useStreamFormatter }
         val series = type.lowercase() != "movie"
         val kind = if (series) ContentKind.SHOW else ContentKind.MOVIE
@@ -431,7 +389,7 @@ class BuiltInUsenetService @Inject constructor(
         val lookupId = equivalent?.imdbId ?: videoId
         val request = UsenetSearchRequest(baseImdb ?: equivalent?.imdbId, baseTmdb, season = resolvedSeason,
             episode = resolvedEpisode, series = series)
-        if (series && (resolvedSeason == null || resolvedSeason < 0 || resolvedEpisode == null || resolvedEpisode < 1)) return@flow
+        if (series && (resolvedSeason == null || resolvedSeason < 0 || resolvedEpisode == null || resolvedEpisode < 1)) return@channelFlow
         // Read once, when a result first has a size to give a bitrate for.
         val runtime by lazy {
             heldRuntime(type, listOfNotNull(contentId, baseImdb, baseTmdb?.let { "tmdb:$it" }), videoId,
@@ -459,7 +417,7 @@ class BuiltInUsenetService @Inject constructor(
             // Results are checked against the title's names and year, asked for alongside the indexers.
             val metadata = async {
                 try { metadata(request, lookupId, type, seriesLookup,
-                    lookupIds = config.indexers.any { it.enabled && it.searchMode != UsenetSearchMode.FORCED_QUERY }) }
+                    lookupIds = config.ready && config.indexers.any { it.enabled && it.searchMode != UsenetSearchMode.FORCED_QUERY }) }
                 catch (e: CancellationException) { throw e }
                 catch (_: Exception) { null }
             }
@@ -476,6 +434,37 @@ class BuiltInUsenetService @Inject constructor(
                 val title = meta.name.takeIf { it.isNotBlank() } ?: return@async null
                 (details ?: request).copy(title = title, year = details?.year
                     ?: meta.releaseInfo?.take(4)?.toIntOrNull() ?: meta.released?.take(4)?.toIntOrNull())
+            }
+            // Share title/episode resolution, but never put raw posts into a Newznab tier or wait
+            // for NZBIndex before sending an indexer's results.
+            val rawSearch = if (config.nzbIndexReady) launch {
+                try {
+                    val target = titleMetadata.await() ?: return@launch
+                    val query = NzbIndex.query(target) ?: return@launch
+                    val settings = playbackSettings?.settings?.value ?: UsenetConfiguration()
+                    val completed = withTimeoutOrNull(15_000L) {
+                        nzbIndex.search(query, config, target) { hits ->
+                            send(BuiltInUsenetResult(AddonStreams(NzbIndex.NAME, null, hits.map {
+                                it.nzbIndexStream(context, config, settings, searched?.first, searched?.second)
+                            })))
+                        }
+                    }
+                    if (completed == null) throw IOException()
+                } catch (e: CancellationException) { throw e }
+                catch (e: Exception) {
+                    val message = if (e is IndexerCooldownException) {
+                        text(R.string.usenet_indexer_search_paused, "%1\$s: indexer limit reached, paused until %2\$s.",
+                            NzbIndex.NAME, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(e.until)))
+                    } else text(R.string.nzbindex_search_failed, "NZBIndex could not complete this search. Try again later.")
+                    send(BuiltInUsenetResult(failure = message, source = NzbIndex.NAME))
+                }
+            } else null
+            if (!config.ready) {
+                rawSearch?.join()
+                titleMetadata.cancel()
+                metadata.cancel()
+                seriesLookup?.cancel()
+                return@coroutineScope
             }
             // A series' metadata, once it came within a few seconds: it tells the series' releases from
             // another series' of its name. Like the episode counts, the list never waits for it, and is
@@ -569,7 +558,7 @@ class BuiltInUsenetService @Inject constructor(
                     val outcomes = outcomes()
                     val arranged = arranged(outcomes)
                     log("show ${arranged.size} results")
-                    if (arranged.isNotEmpty()) emit(BuiltInUsenetResult(group = AddonStreams(GROUP_NAME, null,
+                    if (arranged.isNotEmpty()) send(BuiltInUsenetResult(group = AddonStreams(GROUP_NAME, null,
                         arranged.map {
                             val outcome = outcomes.getValue(it.nzbUrl)
                             it.toStream(config, series, outcome.failed, outcome.played, pack = series && it.packSeasons.isNotEmpty(),
@@ -618,7 +607,7 @@ class BuiltInUsenetService @Inject constructor(
                     if (result.isFailure) {
                         // Never display raw exception messages: network/parser errors can contain keys.
                         val cooldown = result.exceptionOrNull() as? IndexerCooldownException
-                        emit(BuiltInUsenetResult(failure = if (cooldown != null) {
+                        send(BuiltInUsenetResult(failure = if (cooldown != null) {
                             text(R.string.usenet_indexer_search_paused, "%1\$s: indexer limit reached, paused until %2\$s.",
                                 indexer.name, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(cooldown.until)))
                         } else text(R.string.usenet_indexer_search_failed,
@@ -645,6 +634,7 @@ class BuiltInUsenetService @Inject constructor(
                 // A lower priority is searched only when this one listed nothing; after the last, nothing is.
                 if (tier === tiers.last() || arranged(outcomes()).isNotEmpty()) break
             }
+            rawSearch?.join()
             titleMetadata.cancel()
             metadata.cancel()
             seriesLookup?.cancel()
@@ -1134,11 +1124,14 @@ class BuiltInUsenetService @Inject constructor(
             config: UsenetSourceConfiguration, series: Boolean = true): Stream? {
             val servers = config.servers().ifEmpty { return null }
             val download = withApiKeys(nzbUrl, config) ?: return null
+            val raw = download.startsWith("https://api.nzbindex.com/api/download/")
+            if (raw && !config.nzbIndexReady) return null
             val indexer = keptLinkIndexer(nzbUrl, config)
             return Stream(name = name, title = title, description = null, url = null, ytId = null, infoHash = null,
                 fileIdx = null, externalUrl = null,
-                behaviorHints = usenetHints(bingeGroup(title, series), size, indexer?.downloadUserAgent),
-                addonName = GROUP_NAME, addonLogo = null, isDirectUsenet = true,
+                behaviorHints = usenetHints(if (raw) null else bingeGroup(title, series), size, indexer?.downloadUserAgent),
+                addonName = if (raw) NzbIndex.NAME else GROUP_NAME, addonLogo = null, isDirectUsenet = true,
+                queueProviderId = NzbIndex.SOURCE_KEY.takeIf { raw },
                 usenet = UsenetSource(download, servers, emptyList(), publishedAt = publishedAt, allowPrivateNetwork = false))
         }
 

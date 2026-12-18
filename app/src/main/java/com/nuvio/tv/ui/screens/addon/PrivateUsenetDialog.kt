@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -19,6 +20,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.usenet.UsenetPlayback
 import com.nuvio.tv.core.usenet.UsenetRelease
+import com.nuvio.tv.core.usenet.nzbIndexLabel
 import com.nuvio.tv.data.privatehome.*
 import com.nuvio.tv.data.remote.dto.VideoDto
 import com.nuvio.tv.ui.screens.settings.LibraryInput
@@ -26,6 +28,46 @@ import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.settings.IsolatedPlayer
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
+
+/** Each tab finishes independently and is discarded when the secure dialog closes. */
+internal class PrivateReleaseTabs(val sources: List<PrivateUsenetSource>) {
+    var source by mutableStateOf(sources.first())
+    private val answers = mutableStateMapOf<PrivateUsenetSource, List<UsenetRelease>?>()
+    val loading get() = source !in answers
+    val failed get() = !loading && answers[source] == null
+    val results get() = answers[source].orEmpty()
+
+    suspend fun load(key: PrivateUsenetSource, search: suspend () -> List<UsenetRelease>) {
+        answers[key] = privateRequest { search() }
+    }
+
+    @Composable
+    fun Tabs() {
+        if (sources.size == 1) {
+            Text(source.label, style = MaterialTheme.typography.titleMedium)
+            return
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (key in sources) {
+                PrivateButton(onClick = { source = key }) {
+                    val count = answers[key]?.size?.let { " ($it)" }.orEmpty()
+                    Text((if (source == key) "✓ " else "") + key.label + count)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PrivateReleaseLabel(result: UsenetRelease) {
+    if (result.nzbIndexVideo == null) {
+        Text(listOf(result.indexerName, result.title).filter(String::isNotBlank).joinToString(" · "),
+            maxLines = 3, overflow = TextOverflow.Ellipsis)
+    } else Column {
+        Text(result.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(result.nzbIndexLabel(LocalContext.current), style = MaterialTheme.typography.bodySmall)
+    }
+}
 
 @Composable
 internal fun PrivateUsenetDialog(
@@ -39,8 +81,11 @@ internal fun PrivateUsenetDialog(
     val touch = LocalTouchSettings.current
     val initial = remember { privateFileQuery(title, video) }
     var query by remember { mutableStateOf(initial) }
-    var results by remember { mutableStateOf<List<UsenetRelease>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
+    var submitted by remember { mutableStateOf<String?>(null) }
+    var attempt by remember { mutableIntStateOf(0) }
+    val tabs = remember(usenet, submitted, attempt) { PrivateReleaseTabs(usenet.sources) }
+    val loading = submitted != null && tabs.loading
+    val results = tabs.results
     var message by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<UsenetRelease?>(null) }
     val search = remember { FocusRequester() }
@@ -49,7 +94,7 @@ internal fun PrivateUsenetDialog(
     val scope = rememberCoroutineScope()
     fun edit(text: String) {
         query = text
-        results = emptyList()
+        submitted = null
         message = 0
     }
     fun back() {
@@ -58,6 +103,14 @@ internal fun PrivateUsenetDialog(
     PrivateWindow(::back) {
         LaunchedEffect(Unit) {
             if (!touch) (if (initial.isBlank()) input else search).requestFocusAfterFrames()
+        }
+        submitted?.let { term ->
+            for (source in tabs.sources) LaunchedEffect(tabs, source) {
+                tabs.load(source) { usenet.search(term, video, source = source) }
+            }
+            LaunchedEffect(tabs, loading) {
+                if (!touch && !loading) (if (results.isEmpty()) search else first).requestFocusAfterFrames()
+            }
         }
         Column(Modifier.width(660.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.private_usenet_search), style = MaterialTheme.typography.headlineSmall)
@@ -69,20 +122,9 @@ internal fun PrivateUsenetDialog(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 14.dp)) {
                 if (!loading && selected == null) {
                     PrivateButton(modifier = Modifier.focusRequester(search), enabled = query.isNotBlank(), onClick = {
-                        loading = true
-                        results = emptyList()
+                        submitted = query.trim()
+                        attempt++
                         message = 0
-                        scope.launch {
-                            val found = privateRequest { usenet.search(query.trim(), video) }
-                            results = found.orEmpty()
-                            message = when {
-                                found == null -> R.string.private_usenet_failed
-                                found.isEmpty() -> R.string.private_usenet_empty
-                                else -> 0
-                            }
-                            loading = false
-                            if (!touch) (if (results.isEmpty()) search else first).requestFocusAfterFrames()
-                        }
                     }) { Text(stringResource(R.string.private_usenet_search)) }
                     if (filename != null) {
                         PrivateButton(onClick = {
@@ -93,10 +135,13 @@ internal fun PrivateUsenetDialog(
                 }
                 PrivateButton(onClick = ::back) { Text(stringResource(R.string.action_back)) }
             }
+            if (submitted != null && selected == null) tabs.Tabs()
             when {
                 loading -> Text(stringResource(R.string.private_loading))
                 selected != null -> Text(stringResource(R.string.private_usenet_open))
                 message != 0 -> Text(stringResource(message))
+                tabs.failed -> Text(stringResource(R.string.private_usenet_failed))
+                submitted != null && results.isEmpty() -> Text(stringResource(R.string.private_usenet_empty))
             }
             if (selected == null) {
                 key(results) {
@@ -105,8 +150,7 @@ internal fun PrivateUsenetDialog(
                         itemsIndexed(results) { i, result ->
                             PrivateButton(onClick = { selected = result }, modifier = Modifier.fillMaxWidth()
                                 .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
-                                Text(listOf(result.indexerName, result.title).filter { it.isNotBlank() }
-                                    .joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                PrivateReleaseLabel(result)
                             }
                         }
                     }

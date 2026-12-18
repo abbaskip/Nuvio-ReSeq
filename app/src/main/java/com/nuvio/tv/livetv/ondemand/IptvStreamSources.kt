@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.ondemand
 import com.nuvio.tv.core.streams.streamSourceKey
 import com.nuvio.tv.launcher.WatchHub
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
+import com.nuvio.tv.core.usenet.NzbIndex
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
 import kotlinx.coroutines.Dispatchers
@@ -41,15 +42,21 @@ class IptvStreamSources @Inject constructor(
             preferences.mixedStreamSources, usenetSnapshots) { installed, playlists, settings, saved, usenetSnapshot ->
             val eligible = if (settings.onDemandInStreams) playlists.filter { it.enabled && it.supportsVod && it.importVod } else emptyList()
             val unique = uniqueM3uProviders(eligible, saved.first, saved.second, ::accountKey)
-            val direct = usenetSnapshot.second.getOrNull()?.takeIf { it.ready || (it.configured && it.firstUseAccepted) }?.let { config ->
-                Addon(id = BuiltInUsenetService.SOURCE_KEY, name = BuiltInUsenetService.GROUP_NAME, version = "Usenet",
+            val config = usenetSnapshot.second.getOrNull()
+            fun nativeUsenet(key: String, name: String, ready: Boolean) =
+                Addon(id = key, name = name, version = "Usenet",
                     description = "Manage providers and indexers in Settings → Integrations → Usenet.",
-                    logo = null, baseUrl = BuiltInUsenetService.SOURCE_KEY, catalogs = emptyList(),
+                    logo = null, baseUrl = key, catalogs = emptyList(),
                     types = listOf(ContentType.MOVIE, ContentType.SERIES),
                     resources = listOf(AddonResource("stream", listOf("movie", "series", "tv", "show", "anime"), null)),
-                    enabled = config.ready)
+                    enabled = ready)
+            val direct = config?.takeIf { it.ready || (it.configured && it.firstUseAccepted) }?.let {
+                nativeUsenet(BuiltInUsenetService.SOURCE_KEY, BuiltInUsenetService.GROUP_NAME, it.ready)
             }
-            mixedSources(installed, unique, saved.first, saved.second, settings.onDemandStreamsPosition, direct, includeApps)
+            val nzbIndex = config?.takeIf { it.nzbIndexReady }?.let {
+                nativeUsenet(NzbIndex.SOURCE_KEY, NzbIndex.NAME, true)
+            }
+            mixedSources(installed, unique, saved.first, saved.second, settings.onDemandStreamsPosition, direct, includeApps, nzbIndex)
         }.flowOn(Dispatchers.IO)
     }
 
@@ -74,6 +81,7 @@ class IptvStreamSources @Inject constructor(
     suspend fun setEnabled(key: String, enabled: Boolean) {
         when {
             key == BuiltInUsenetService.SOURCE_KEY -> usenet?.setEnabled(enabled)
+            key == NzbIndex.SOURCE_KEY -> usenet?.setEnabled(enabled, nzbIndex = true)
             isPlaylist(key) || key == WatchHub.KEY -> preferences.setPlaylistStreamEnabled(key, enabled)
             else -> addons.setAddonEnabled(key, enabled)
         }
@@ -82,7 +90,8 @@ class IptvStreamSources @Inject constructor(
     companion object {
         const val PREFIX = "iptv-playlist:"
         fun isPlaylist(key: String) = key.startsWith(PREFIX)
-        fun isVirtual(key: String) = isPlaylist(key) || key == WatchHub.KEY || key == BuiltInUsenetService.SOURCE_KEY
+        fun isUsenet(key: String) = key == BuiltInUsenetService.SOURCE_KEY || key == NzbIndex.SOURCE_KEY
+        fun isVirtual(key: String) = isPlaylist(key) || key == WatchHub.KEY || isUsenet(key)
 
         internal fun uniqueM3uProviders(playlists: List<PlaylistSource>, saved: List<String>, disabled: Set<String>,
             provider: (PlaylistSource) -> String?): List<PlaylistSource> {
@@ -101,7 +110,7 @@ class IptvStreamSources @Inject constructor(
 
         internal fun mixedSources(installed: List<Addon>, playlists: List<PlaylistSource>,
             saved: List<String>, disabled: Set<String>, legacyPosition: String = "LAST", direct: Addon? = null,
-            includeApps: Boolean = false): List<Addon> {
+            includeApps: Boolean = false, nzbIndex: Addon? = null): List<Addon> {
             val occupied = installed.map { it.displayName }.toMutableSet()
             val counts = playlists.groupingBy { it.name }.eachCount()
             val virtual = playlists.map { playlist ->
@@ -119,7 +128,7 @@ class IptvStreamSources @Inject constructor(
                 baseUrl = WatchHub.KEY, catalogs = emptyList(), types = emptyList(), resources = emptyList(),
                 enabled = WatchHub.KEY !in disabled
             ) else null
-            val builtIns = listOfNotNull(direct, apps)
+            val builtIns = listOfNotNull(direct, nzbIndex, apps)
             val all = installed + virtual + builtIns
             if (saved.isEmpty()) {
                 val newKeys = playlists.filter(PlaylistSource::isM3u).mapTo(HashSet()) { PREFIX + it.id }

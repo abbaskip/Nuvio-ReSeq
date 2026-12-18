@@ -103,7 +103,7 @@ internal fun UsenetSourcesCard(
     var indexer by remember { mutableStateOf<UsenetIndexer?>(null) }
     var picker by remember { mutableStateOf<String?>(null) }
     var selectedId by remember { mutableStateOf<String?>(null) }
-    var notice by remember { mutableStateOf(false) }
+    var pendingEnable by remember(configuration) { mutableStateOf<UsenetSourceConfiguration?>(null) }
     val sortOptions = listOf(
         SettingsPickerOption(UsenetSort.QUALITY, stringResource(R.string.usenet_sort_quality)),
         SettingsPickerOption(UsenetSort.LARGEST, stringResource(R.string.usenet_sort_largest)),
@@ -135,12 +135,28 @@ internal fun UsenetSourcesCard(
                 subtitle = stringResource(R.string.usenet_builtin_description), checked = configuration.enabled,
                 onToggle = {
                     // The first switch-on in a profile explains where it connects; switching off never asks.
-                    if (!configuration.enabled && !configuration.firstUseAccepted) notice = true
+                    if (!configuration.enabled && !configuration.firstUseAccepted) pendingEnable = configuration.copy(enabled = true)
                     else update(configuration.copy(enabled = !configuration.enabled))
                 },
                 modifier = Modifier.focusRequester(initialFocusRequester))
             if (configuration.enabled && !configuration.ready) {
                 SettingsNote(stringResource(R.string.usenet_sources_needed), tone = SettingsNoteTone.Warning)
+            }
+            SettingsToggleRow(title = stringResource(R.string.nzbindex_enable),
+                subtitle = stringResource(R.string.nzbindex_description), checked = configuration.nzbIndexEnabled,
+                onToggle = {
+                    val next = configuration.copy(nzbIndexEnabled = !configuration.nzbIndexEnabled)
+                    if (next.nzbIndexEnabled && !configuration.firstUseAccepted) pendingEnable = next
+                    else update(next)
+                })
+            if (configuration.nzbIndexEnabled) {
+                if (!configuration.nzbIndexReady) {
+                    SettingsNote(stringResource(R.string.nzbindex_provider_needed), tone = SettingsNoteTone.Warning)
+                }
+                SettingsToggleRow(title = stringResource(R.string.nzbindex_unverified_toggle),
+                    subtitle = stringResource(R.string.nzbindex_unverified_description),
+                    checked = configuration.nzbIndexShowUnverified,
+                    onToggle = { update(configuration.copy(nzbIndexShowUnverified = !configuration.nzbIndexShowUnverified)) })
             }
             if (setUpFromPhone != null) SettingsActionRow(title = stringResource(R.string.usenet_phone_setup),
                 subtitle = stringResource(R.string.usenet_phone_setup_description), onClick = { phoneEntry = phoneRow; setUpFromPhone(null) },
@@ -409,9 +425,12 @@ internal fun UsenetSourcesCard(
             }
         }
     }
-    if (notice) BuiltInUsenetNoticeDialog(onTurnOn = {
-        update(configuration.copy(enabled = true, firstUseAccepted = true)); notice = false
-    }, onDismiss = { notice = false })
+    pendingEnable?.let { next ->
+        BuiltInUsenetNoticeDialog(onTurnOn = {
+            update(next.copy(firstUseAccepted = true))
+            pendingEnable = null
+        }, onDismiss = { pendingEnable = null })
+    }
     provider?.let { item -> ProviderEditor(item, isNew = configuration.providers.none { it.id == item.id },
         testProvider, onDismiss = { provider = null },
         onSetUpFromPhone = setUpFromPhone?.let { start -> {

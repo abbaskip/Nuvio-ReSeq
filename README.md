@@ -23,7 +23,7 @@ Install the [universal APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/dow
 | I want to… | Go to |
 | --- | --- |
 | Set up a TV | [Install and update](#install-and-update) · [First run and profiles](#first-run-and-profiles) · [Move to a new TV](#google-drive-backup-and-sync) |
-| Use ReSeq as Home | [Launcher](#launcher) · [Accessibility](#accessibility) · [Restore the previous launcher](#restore-the-previous-launcher) · [Apps and recommendations](#apps-and-recommendations) |
+| Use ReSeq as Home | [Launcher](#launcher) · [Accessibility](#accessibility) · [Amazon Fire TV](#amazon-fire-tv) · [Restore the previous launcher](#restore-the-previous-launcher) · [Apps and recommendations](#apps-and-recommendations) |
 | Connect a source | [Add-ons and plugins](#add-ons-and-plugins) · [Media servers](#media-servers) · [Stash](#stash) · [Private Home](#private-home) · [Direct Usenet](#direct-usenet) · [IPTV](#iptv-setup) |
 | Decide what plays first | [Reorder sources](#reorder-sources) · [Streaming app filters](#streaming-app-filters) · [Three autoplay priorities](#three-autoplay-priorities) |
 | Find something to watch | [Search and Library](#search-and-library) · [TMDB and AI keys](#tmdb-and-ai-keys) · [Advanced Discover](#advanced-discover) · [FlickPick](#flickpick) · [TV Mix](#tv-mix) |
@@ -60,18 +60,75 @@ On the **primary profile**, open **Settings → Profiles → Manage Profiles** t
 
 **Try it first.** In **Settings → Launcher**, enable **Apps**. Return to Home and launch an app. Keep the original working Home app installed and enabled throughout setup.
 
-1. On the primary profile, turn on **Use ReSeq as TV launcher**. Accept the Android Home request or choose **Choose default Home** and select ReSeq. Choose **Always** if asked.
-2. Choose **Test Home button**, then open another app and press the remote's physical **Home** button. If it takes you to ReSeq, you're done. Android can start its default Home at boot.
-3. If the built-in launcher still opens, choose **Use Home override** or turn on **Override Home button using Accessibility**. Follow the steps below. Disable any other launcher's Home override first.
-4. **Open ReSeq on startup** is a fallback for TVs that permit an app to start at boot. **Return to ReSeq on wake** requires ReSeq TV navigation and skips active audio playback. Test waking the TV separately from pressing Home.
+1. From the primary profile, open **Settings → Launcher** and turn on **Use ReSeq as TV launcher**. If Android offers a Home app picker, select **ReSeq**, then **Always** if asked. You can also open the picker with **Choose default Home**.
+2. Press the remote’s physical **Home** button from another app to check where it lands. ReSeq also has a **Test Home button** shortcut under **Launcher**.
+3. If Home opens the built-in launcher, choose **Use Home override** or turn on **Override Home button using Accessibility**. Enable [ReSeq TV navigation](#accessibility) and check that it says **Connected**. Turn off any competing launcher’s Home override, then test the remote again. On Fire TV, you can [set this up from another device](#amazon-fire-tv).
+
+**Open ReSeq on startup** is available on TVs that permit an app to start at boot. **Return to ReSeq on wake** requires ReSeq TV navigation and skips active audio playback. Test waking the TV separately from pressing Home.
 
 ### Accessibility
 
-1. Open **Settings → Launcher → ReSeq TV navigation → Open Accessibility**.
-2. In Android's Accessibility settings, select **ReSeq TV navigation** and confirm. Return to ReSeq and check the connection. If Android later disables the service, the primary profile can reopen setup from Home.
-3. Enable only the function you want. The Home override redirects Home by filtering keys or detecting when the stock launcher opens. **Phone navigation via Accessibility** is a separate choice for [ReSeq Connect](#reseq-connect). The service cannot retrieve screen contents.
+Open **Settings → Launcher → ReSeq TV navigation → Open Accessibility**. Select **ReSeq TV navigation**, confirm it, then return to ReSeq and check for **Connected**. If the switch turns itself off, open ReSeq’s App info in the TV’s system settings and use **More → Allow restricted settings** if available, then try Accessibility again. [Android’s guide to restricted settings](https://support.google.com/android/answer/12623953)
 
-If the switch turns itself off, open **ReSeq app info**. On a trusted install, look under **More → Allow restricted settings**, then retry step 2. Some TVs reserve Home or restrict accessibility services. See the [TV navigation guide](docs/tv-accessibility.md) for the optional release-checking helper on TVs with no menu option. You still confirm the service yourself.
+The same ReSeq dialog has a setup wizard for TVs that allow a local ADB connection.
+
+1. If Developer options is hidden, choose **Open About** and press OK on **Android TV OS build** seven times. Then choose **Open Developer options** and turn on **Network debugging** or **ADB Debugging**. If the TV offers **Wireless debugging** with a pairing code, choose **My TV uses a pairing code** and enter the connection port, pairing port, and code shown on the TV.
+2. Select **Step 1 · Approve ADB**. If the TV asks, choose **Always allow from this computer** and then **Allow** so ReSeq can reconnect for Step 2.
+3. Select **Step 2 · Enable ReSeq navigation**. ReSeq allows restricted settings where Android requires it and enables its Accessibility service. Once **ReSeq TV navigation** says **Connected**, you can turn debugging off.
+
+**Override Home button using Accessibility** redirects Home by filtering keys or detecting when the built-in launcher opens. **Phone navigation via Accessibility** is a separate option for [ReSeq Connect](#reseq-connect). The service cannot retrieve screen contents. [Full TV navigation guide](docs/tv-accessibility.md)
+
+### Amazon Fire TV
+
+[ReSeq Mobile 2.1.1](https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/mobile-v2.1.1) should let you set up ReSeq as your launcher on an Android-based Fire TV from an Android phone or tablet. Recent Fire OS updates block apps on the Fire Stick from connecting to its own ADB service. A phone or computer on the same local network can connect to the Stick. [Amazon’s Fire TV ADB guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device) · [Fire OS local ADB restriction](https://www.aftvnews.com/amazon-blocks-long-running-fire-tv-capability-breaking-popular-apps-with-no-warning-and-giving-developers-the-runaround/)
+
+#### Set up from ReSeq Mobile
+
+1. On the Fire Stick, turn on **Settings → My Fire TV → Developer Options → ADB Debugging**. If **Developer Options** is hidden, open **My Fire TV → About**, highlight the device name, press OK seven times, then go back. [Amazon’s setup steps](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device)
+2. Open ReSeq on the TV in the primary profile. On your Android phone or tablet, open **ReSeq Mobile → Settings → Set up TV Home**. The dialog uses the name and address of your connected ReSeq TV. If you’re using the manual IP field, find the address under **My Fire TV → About → Network**.
+3. To set up Home in the same action, turn on **More options → Also set up ReSeq as TV Home**, then tap **Enable navigation and Home**. Approve the debugging request on the Fire Stick if it appears. If Fire OS keeps its default launcher, ReSeq sets up the Accessibility Home redirect. For Accessibility alone, tap **Enable ReSeq navigation**.
+4. Press **Home** from another app to test the result. You can turn off **ADB Debugging** once setup is complete.
+
+If you don't have an Android mobile, be better... JK! 😂 You can use the manual setup below from Windows, macOS, or iOS.
+
+#### Manual setup with ADB
+
+On Windows or macOS, use `adb` from [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools). On iPhone or iPad, [Marmot ADB](https://apps.apple.com/us/app/marmot-adb/id6809703148) supports local-network ADB and shell commands. Keep the Fire Stick and the device running ADB on the same local network.
+
+1. Enable **ADB Debugging** on the Fire Stick.
+2. Find the Fire Stick’s IP address under **My Fire TV → About → Network**.
+3. On a computer, replace `YOUR_TV_IP` with that address and connect. In an iOS ADB client, enter the Fire Stick’s IP and port `5555` in its connection screen. Approve the prompt on the TV. Fire TV may label it **Allow USB debugging?** even over the network. [Amazon’s network connection guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device)
+
+   ```sh
+   adb connect YOUR_TV_IP:5555
+   ```
+
+4. Open a shell on that device. On a computer run `adb -s YOUR_TV_IP:5555 shell`. On iOS open the connected device’s **Shell**. Inside the shell, find the ReSeq navigation service.
+
+   ```sh
+   cmd package query-services --components -a android.accessibilityservice.AccessibilityService -p io.github.abbaskip.nuvioreseq
+   ```
+
+   The official TV build should list `io.github.abbaskip.nuvioreseq/com.nuvio.tv.launcher.TvKeys`.
+
+5. Read the current Accessibility service list.
+
+   ```sh
+   settings get secure enabled_accessibility_services
+   ```
+
+6. If the list is empty or says `null`, use the ReSeq component from step 4. If there are existing entries, keep the complete list and append `:` followed by the ReSeq component, with no spaces. If ReSeq is already listed, use the list as-is. Replace `SERVICE_LIST` below with that complete value. The final two commands let you check the saved list and confirm that Accessibility returns `1`.
+
+   ```sh
+   settings put secure enabled_accessibility_services 'SERVICE_LIST'
+   settings put secure accessibility_enabled 1
+   settings get secure enabled_accessibility_services
+   settings get secure accessibility_enabled
+   ```
+
+7. On the TV, open **ReSeq → Settings → Launcher**. Turn on **Use ReSeq as TV launcher** and **Override Home button using Accessibility**. Check that **ReSeq TV navigation** says **Connected**, then press the remote’s Home button from another app. Turn off **ADB Debugging** when you’re finished.
+
+I haven’t physically tested this on a Fire Stick. If you give it a go, I’d appreciate hearing which model and Fire OS version you used and how it went. [Share feedback](https://github.com/abbaskip/Nuvio-ReSeq/issues)
 
 ### Restore the previous launcher
 

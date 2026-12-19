@@ -252,6 +252,40 @@ internal fun resolveVisibleEpisodeRestoreId(
     return episodesForSeason.firstOrNull()?.id
 }
 
+internal fun resolveSeasonEpisodeFocusId(
+    episodesForSeason: List<Video>,
+    lastFocusedEpisodeId: String?,
+    nextToWatch: NextToWatch?,
+    defaultSeriesVideoId: String?,
+    isRestoringEpisode: Boolean
+): String? {
+    val nextEpisodeId = if (isRestoringEpisode) {
+        null
+    } else {
+        nextToWatch?.nextVideoId
+            ?: nextToWatch?.let { ntw -> episodesForSeason.firstOrNull { it.season == ntw.nextSeason && it.episode == ntw.nextEpisode }?.id }
+            ?: defaultSeriesVideoId?.takeIf { defaultId -> episodesForSeason.any { it.id == defaultId } }
+    }
+    val preferredEpisodeId = lastFocusedEpisodeId
+        ?: nextEpisodeId?.takeIf { episodesForSeason.any { ep -> ep.id == it } }
+    return preferredEpisodeId?.let { id -> episodesForSeason.firstOrNull { it.episodeListKey == id || it.id == id }?.episodeListKey }
+        ?: episodesForSeason.firstOrNull()?.episodeListKey
+}
+
+internal fun Modifier.episodeRowFocusLanding(
+    landingFocusRequester: FocusRequester,
+    isCurrentRow: Boolean,
+    resolveTarget: () -> FocusRequester?
+): Modifier = focusRequester(landingFocusRequester)
+    .focusProperties {
+        onEnter = {
+            if (isCurrentRow) {
+                resolveTarget()?.requestFocus()
+            }
+        }
+    }
+    .focusGroup()
+
 internal fun resolveReturnFocusSeason(
     playedSeason: Int?,
     selectedSeason: Int,
@@ -1513,7 +1547,10 @@ private fun MetaDetailsContent(
     }
     val nestedPrefetchStrategy = remember { LazyListPrefetchStrategy(nestedPrefetchItemCount = 2) }
     val detailCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 1f) }
-    val listState = rememberLazyListState(cacheWindow = detailCacheWindow)
+    val listState = rememberLazyListState(
+        cacheWindow = detailCacheWindow,
+        initialFirstVisibleItemIndex = if (detailReturnEpisodeFocusRequest?.episode != null && seasons.isNotEmpty()) 1 else 0
+    )
     val castRowListState = rememberLazyListState(prefetchStrategy = nestedPrefetchStrategy)
     val moreLikeThisListState = rememberLazyListState(prefetchStrategy = nestedPrefetchStrategy)
     val trailerListState = rememberLazyListState(prefetchStrategy = nestedPrefetchStrategy)
@@ -2039,8 +2076,9 @@ private fun MetaDetailsContent(
                     markEpisodeRestore(step.episodeId, restoreOnResume = false)
                     restoreFocusToken += 1
                     if (seasons.isNotEmpty()) {
-                        // Ensure the episodes row is composed before requesting focus on a card.
-                        listState.scrollToItem(1)
+                        // Land on the row directly for Calendar and player returns.
+                        val hasTabs = !(seasons.size == 1 && meta.apiType.equals("other", ignoreCase = true))
+                        listState.scrollToItem(if (hasTabs) 2 else 1)
                     }
                 }
                 ReturnFocusStep.Idle -> Unit
@@ -2281,20 +2319,12 @@ private fun MetaDetailsContent(
         byEpisodeId.keys.retainAll(episodesForSeason.map { it.episodeListKey }.toSet())
         byEpisodeId
     }
-    val seasonDownFocusRequester = remember(selectedSeason, episodesForSeason, seasonEpisodeFocusRequesters, lastFocusedEpisodeIdBySeason[selectedSeason], nextToWatch, defaultSeriesVideo, pendingRestoreType, pendingRestoreEpisodeId) {
-        val nextEpisodeId = if (pendingRestoreType == RestoreTarget.EPISODE) {
-            null
-        } else {
-            nextToWatch?.nextVideoId
-                ?: nextToWatch?.let { ntw -> episodesForSeason.firstOrNull { it.season == ntw.nextSeason && it.episode == ntw.nextEpisode }?.id }
-                ?: defaultSeriesVideo?.id?.takeIf { defaultId -> episodesForSeason.any { it.id == defaultId } }
-        }
-        val preferredEpisodeId = lastFocusedEpisodeIdBySeason[selectedSeason]
-            ?: nextEpisodeId?.takeIf { episodesForSeason.any { ep -> ep.id == it } }
-        (preferredEpisodeId?.let { id -> episodesForSeason.firstOrNull { it.episodeListKey == id || it.id == id }?.episodeListKey }
-            ?.let { seasonEpisodeFocusRequesters[it] })
-            ?: episodesForSeason.firstOrNull()?.episodeListKey?.let { seasonEpisodeFocusRequesters[it] }
+    val seasonDownFocusRequester = remember(meta.id, selectedSeason, episodesForSeason.isEmpty()) {
+        if (episodesForSeason.isEmpty()) null else FocusRequester()
     }
+    fun resolveSeasonEpisodeFocusRequester(): FocusRequester? =
+        resolveSeasonEpisodeFocusId(episodesForSeason, lastFocusedEpisodeIdBySeason[selectedSeason], nextToWatch,
+            defaultSeriesVideo?.id, pendingRestoreType == RestoreTarget.EPISODE)?.let { seasonEpisodeFocusRequesters[it] }
 
     val activePeopleTabFocusRequester = visiblePeopleTabItems
         .firstOrNull { it.tab == activePeopleTab }
@@ -2894,6 +2924,7 @@ private fun MetaDetailsContent(
                     }
                     Box(
                         modifier = Modifier
+                            .then(seasonDownFocusRequester?.let { Modifier.episodeRowFocusLanding(it, true, ::resolveSeasonEpisodeFocusRequester) } ?: Modifier)
                             .onSizeChanged { episodesRowHeightPx = it.height }
                             .bringIntoViewResponder(episodeRowStayVerticalResponder)
                             .onPreviewKeyEvent { event ->

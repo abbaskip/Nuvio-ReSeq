@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.text.font.FontWeight
@@ -639,7 +640,8 @@ internal fun HeroTitleBlock(
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     trailerPlaying: () -> Boolean = { false },
     descriptionAutoScrollEnabled: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    logoHeight: Dp = 100.dp
 ) {
     val latestPreviewProvider = rememberUpdatedState(previewProvider)
     val currentPreview by remember { derivedStateOf { latestPreviewProvider.value() } }
@@ -651,6 +653,7 @@ internal fun HeroTitleBlock(
     ) {
         HeroTitleContent(
             previewProvider = { displayPreview },
+            logoHeight = logoHeight,
             portraitMode = portraitMode,
             showImdbRatings = showImdbRatings,
             mdbListShowOnHero = mdbListShowOnHero,
@@ -664,6 +667,7 @@ internal fun HeroTitleBlock(
 @Composable
 private fun HeroTitleContent(
     previewProvider: () -> HeroPreview?,
+    logoHeight: Dp,
     portraitMode: Boolean,
     showImdbRatings: Boolean,
     mdbListShowOnHero: Boolean = false,
@@ -736,7 +740,7 @@ private fun HeroTitleContent(
                 painter = logo,
                 contentDescription = preview.title,
                 modifier = Modifier
-                    .height(100.dp)
+                    .height(logoHeight)
                     .widthIn(min = 100.dp, max = 220.dp)
                     .fillMaxWidth(),
                 contentScale = ContentScale.Fit,

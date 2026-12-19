@@ -131,7 +131,7 @@ internal fun TopNavigationScaffold(
     var browsingRows by remember(route) { mutableStateOf(false) }
     val reportBrowsing = remember(route) { { focused: Boolean -> browsingRows = focused } }
     val menuAlpha = animateFloatAsState(
-        targetValue = if (browsingRows && !barFocused) 0.16f else 1f,
+        targetValue = if ((browsingRows || details) && !barFocused) 0.16f else 1f,
         animationSpec = tween(280),
         label = "top navigation visibility"
     )
@@ -143,7 +143,7 @@ internal fun TopNavigationScaffold(
         ?: items.firstOrNull { it.route == Screen.Home.route }?.route
         ?: items.first().route
     val showBar = details || root && (!immersive || revealed)
-    val drawUnderMenu = route == Screen.Shows.route || route == Screen.Movies.route ||
+    val drawUnderMenu = details || route == Screen.Shows.route || route == Screen.Movies.route ||
         route == Screen.Home.route && modernHome
     val overlayHeight = if (showBar && drawUnderMenu) TopNavigationHeight else 0.dp
     val openBar: () -> Unit = {

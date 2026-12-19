@@ -46,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.setValue
@@ -112,6 +113,21 @@ import kotlin.math.roundToInt
 
 // Height of the wide card as a fraction of its width, matching the 2.5:1 shape of the mobile card.
 private const val WIDE_CARD_HEIGHT_RATIO = 0.4f
+
+private val FeaturedActionsHeight = 44.dp
+
+// The menu floats over the same canvas as the sidebar. Use the space below the
+// posters for the featured buttons before taking any space from the title.
+internal fun modernRowsHeight(
+    normalHeight: Dp,
+    rowBottom: Dp?,
+    showingFeatured: Boolean,
+    lastRow: Boolean
+): Dp {
+    if (!showingFeatured && !lastRow) return normalHeight
+    val minimum = (rowBottom ?: 0.dp) + 16.dp
+    return (normalHeight - FeaturedActionsHeight).coerceIn(minimum.coerceAtMost(normalHeight), normalHeight)
+}
 
 private class ItemIdentitySnapshot(
     var byRow: Map<String, StableList<String>> = emptyMap()
@@ -904,7 +920,24 @@ fun ModernHomeContent(
 
             val localDensity = LocalDensity.current
             val rowsViewportHeightFraction = if (useLandscapePosters) 0.49f else 0.52f
-            val rowsViewportHeight = remember(screenHeight, rowsViewportHeightFraction) { screenHeight * rowsViewportHeightFraction }
+            val normalRowsHeight = screenHeight * rowsViewportHeightFraction
+            val showingFeatured = showFeatured.value
+            // Measure the leading row, including its heading, labels and focus inset.
+            // A sliver of the next row is a preview, not the end of the list.
+            val rowsViewportHeight by remember(verticalRowListState, normalRowsHeight, localDensity, showingFeatured) {
+                derivedStateOf(structuralEqualityPolicy()) {
+                    // Don't resize the backdrop or the lazy list on every scroll frame.
+                    if (verticalRowListState.isScrollInProgress) return@derivedStateOf normalRowsHeight
+                    val info = verticalRowListState.layoutInfo
+                    val row = info.visibleItemsInfo.firstOrNull { it.offset >= -it.size / 2 }
+                    modernRowsHeight(
+                        normalHeight = normalRowsHeight,
+                        rowBottom = row?.let { with(localDensity) { (it.size + it.offset.coerceAtLeast(0)).toDp() } },
+                        showingFeatured = showingFeatured,
+                        lastRow = row?.index == info.totalItemsCount - 1
+                    )
+                }
+            }
             val rowTitleLineHeight = MaterialTheme.typography.titleMedium.lineHeight
             val rowTitleHeight = remember(rowTitleLineHeight, localDensity) {
                 with(localDensity) {
@@ -1013,11 +1046,20 @@ fun ModernHomeContent(
                     onBackdropFailed = { failedBackdrop.value = it }
                 )
 
-                val actionsHeight = if (featuredItem != null) 44.dp else 0.dp
+                val actionsHeight = if (showingFeatured) FeaturedActionsHeight else 0.dp
+                // Tall or labelled cards can leave less room than the buttons need.
+                // Fit the logo in the remaining space without clipping the posters.
+                val logoReduction = (actionsHeight - (normalRowsHeight - rowsViewportHeight)).coerceAtLeast(0.dp)
                 val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight, actionsHeight) {
                     Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = rowHorizontalPadding, end = NuvioTheme.spacing.xxxl, bottom = rowsViewportHeight + NuvioTheme.spacing.lg + actionsHeight)
+                        .padding(
+                            start = rowHorizontalPadding,
+                            end = NuvioTheme.spacing.xxxl,
+                            // A long synopsis should ellipsize before it pushes the logo into the menu.
+                            top = if (showingFeatured) NuvioTheme.spacing.xxxl else 0.dp,
+                            bottom = rowsViewportHeight + NuvioTheme.spacing.lg + actionsHeight
+                        )
                         .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
                 }
 
@@ -1029,6 +1071,7 @@ fun ModernHomeContent(
                 }
                 HeroTitleBlock(
                     previewProvider = { heroSceneStateLambda().preview },
+                    logoHeight = 100.dp - logoReduction,
                     portraitMode = !useLandscapePosters,
                     showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
                     mdbListShowOnHero = uiState.mdbListShowOnHero,

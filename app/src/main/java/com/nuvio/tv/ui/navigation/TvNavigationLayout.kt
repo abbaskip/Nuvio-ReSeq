@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.navigation
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,21 +25,27 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -50,6 +58,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.DrawerItem
 import com.nuvio.tv.LocalOpenSidebar
 import com.nuvio.tv.LocalSidebarExpanded
+import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.orderedByKeys
 import com.nuvio.tv.ui.components.ProfileAvatarCircle
@@ -58,6 +67,22 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 internal val LocalTvLayoutPreferences = staticCompositionLocalOf { TvLayoutPreferences() }
 internal val LocalNavigationEditorDefaults = staticCompositionLocalOf { emptySet<String>() }
 internal val LocalTopRootBack = staticCompositionLocalOf<(() -> Unit)?> { null }
+internal val LocalTopNavigationOverlayHeight = staticCompositionLocalOf { 0.dp }
+internal val LocalMoviesShortcutFocus = staticCompositionLocalOf<FocusRequester?> { null }
+private val LocalReportTopNavigationBrowsing = staticCompositionLocalOf<((Boolean) -> Unit)?> { null }
+private val TopNavigationHeight = 48.dp
+
+@Composable
+internal fun ReportTopNavigationBrowsing(rowsHaveFocus: State<Boolean>) {
+    val reportBrowsing = LocalReportTopNavigationBrowsing.current ?: return
+    LaunchedEffect(reportBrowsing, rowsHaveFocus) {
+        snapshotFlow { rowsHaveFocus.value }.collect { reportBrowsing(it) }
+    }
+    DisposableEffect(reportBrowsing) {
+        onDispose { reportBrowsing(false) }
+    }
+}
+
 
 internal val topNavigationDefaults = listOf(
     Screen.Search, Screen.LiveTv, Screen.Shows, Screen.Movies,
@@ -88,6 +113,7 @@ internal fun launchNavigationRoute(routes: List<String>): String =
 internal fun TopNavigationScaffold(
     route: String?,
     rootRoutes: Set<String>,
+    modernHome: Boolean,
     items: List<DrawerItem>,
     profileName: String,
     profileColor: String,
@@ -102,13 +128,24 @@ internal fun TopNavigationScaffold(
     val details = route == Screen.Detail.route
     var revealed by remember(route) { mutableStateOf(false) }
     var barFocused by remember(route) { mutableStateOf(false) }
+    var browsingRows by remember(route) { mutableStateOf(false) }
+    val reportBrowsing = remember(route) { { focused: Boolean -> browsingRows = focused } }
+    val menuAlpha = animateFloatAsState(
+        targetValue = if (browsingRows && !barFocused) 0.16f else 1f,
+        animationSpec = tween(280),
+        label = "top navigation visibility"
+    )
     var focusRequest by remember(route) { mutableStateOf(0) }
     val tabFocus = remember { FocusRequester() }
     val contentFocus = remember { FocusRequester() }
+    val moviesShortcutFocus = remember { FocusRequester() }.takeIf { route == Screen.Movies.route }
     val selectedRoute = items.firstOrNull { it.route == route }?.route
         ?: items.firstOrNull { it.route == Screen.Home.route }?.route
         ?: items.first().route
     val showBar = details || root && (!immersive || revealed)
+    val drawUnderMenu = route == Screen.Shows.route || route == Screen.Movies.route ||
+        route == Screen.Home.route && modernHome
+    val overlayHeight = if (showBar && drawUnderMenu) TopNavigationHeight else 0.dp
     val openBar: () -> Unit = {
         if (root) {
             revealed = true
@@ -128,13 +165,16 @@ internal fun TopNavigationScaffold(
     }
     Box(Modifier.fillMaxSize()) {
         Box(
-            Modifier.fillMaxSize().padding(top = if (showBar && !immersive) 48.dp else 0.dp)
+            Modifier.fillMaxSize().padding(top = if (showBar && !immersive && !drawUnderMenu) TopNavigationHeight else 0.dp)
                 .focusRequester(contentFocus).focusRestorer().focusGroup()
         ) {
             CompositionLocalProvider(
                 LocalOpenSidebar provides openBar,
                 LocalSidebarExpanded provides barFocused,
-                LocalTopRootBack provides if (root && !barFocused) openBar else null
+                LocalTopRootBack provides if (root && !barFocused) openBar else null,
+                LocalTopNavigationOverlayHeight provides overlayHeight,
+                LocalMoviesShortcutFocus provides moviesShortcutFocus,
+                LocalReportTopNavigationBrowsing provides reportBrowsing
             ) {
                 content()
             }
@@ -142,9 +182,12 @@ internal fun TopNavigationScaffold(
         if (showBar) {
             TopNavigationBar(
                 items = items,
+                modifier = Modifier.graphicsLayer { alpha = menuAlpha.value },
                 route = route,
                 selectedRoute = selectedRoute,
                 tabFocus = tabFocus,
+                contentFocus = contentFocus,
+                moviesShortcutFocus = moviesShortcutFocus,
                 profileName = profileName,
                 profileColor = profileColor,
                 avatarUrl = avatarUrl,
@@ -167,9 +210,12 @@ internal fun TopNavigationScaffold(
 @Composable
 private fun TopNavigationBar(
     items: List<DrawerItem>,
+    modifier: Modifier,
     route: String?,
     selectedRoute: String,
     tabFocus: FocusRequester,
+    contentFocus: FocusRequester,
+    moviesShortcutFocus: FocusRequester?,
     profileName: String,
     profileColor: String,
     avatarUrl: String?,
@@ -181,14 +227,19 @@ private fun TopNavigationBar(
     var profileFocused by remember { mutableStateOf(false) }
     val settings = items.last()
     BoxWithConstraints(
-        Modifier.fillMaxWidth().height(48.dp)
-            .background(Brush.verticalGradient(listOf(background, background.copy(alpha = 0.94f), background.copy(alpha = 0.78f))))
+        modifier.fillMaxWidth().height(TopNavigationHeight)
             .onFocusChanged { onFocus(it.hasFocus) }
             .focusGroup()
     ) {
         val inset = 16.dp
-        Row(
+        val moveDownIntoContent = Modifier.focusProperties { down = contentFocus }
+        if (items.size > 1) Row(
             modifier = Modifier.align(Alignment.Center).widthIn(max = (maxWidth - 110.dp).coerceAtLeast(48.dp))
+                .background(
+                    Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.64f))),
+                    CircleShape
+                )
+                .padding(horizontal = 7.dp, vertical = 3.dp)
                 .horizontalScroll(rememberScrollState())
                 .focusRestorer(),
             horizontalArrangement = Arrangement.spacedBy(3.dp),
@@ -196,23 +247,18 @@ private fun TopNavigationBar(
         ) {
             items.dropLast(1).forEach { item ->
                 val selected = item.route == route
+                val label = if (item.route == Screen.FlickPick.route) stringResource(R.string.tv_flick_pick_shortcut) else item.label
                 TopNavigationButton(
-                    label = if (item.route == Screen.FlickPick.route) {
-                        androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.tv_flick_pick_shortcut)
-                    } else item.label,
+                    label = label,
                     selected = selected,
                     onClick = { onNavigate(item.route) },
-                    modifier = if (item.route == selectedRoute) Modifier.focusRequester(tabFocus) else Modifier
+                    modifier = moveDownIntoContent
+                        .then(if (item.route == selectedRoute) Modifier.focusRequester(tabFocus) else Modifier)
                 ) {
                     if (item.route == Screen.Search.route) {
                         Icon(Icons.Default.Search, null, Modifier.size(18.dp))
                     } else {
-                        Text(
-                            if (item.route == Screen.FlickPick.route) {
-                                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.tv_flick_pick_shortcut)
-                            } else item.label,
-                            style = MaterialTheme.typography.labelMedium, maxLines = 1
-                        )
+                        Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
             }
@@ -222,6 +268,7 @@ private fun TopNavigationBar(
             selected = false,
             onClick = onProfile,
             modifier = Modifier.align(Alignment.CenterStart).padding(start = inset)
+                .then(moveDownIntoContent)
                 .onFocusChanged { profileFocused = it.isFocused },
             circular = true
         ) {
@@ -243,6 +290,7 @@ private fun TopNavigationBar(
             selected = settings.route == route,
             onClick = { onNavigate(settings.route) },
             modifier = Modifier.align(Alignment.CenterEnd).padding(end = inset)
+                .focusProperties { down = moviesShortcutFocus ?: contentFocus }
                 .then(if (settings.route == selectedRoute) Modifier.focusRequester(tabFocus) else Modifier),
             circular = true
         ) {
@@ -263,7 +311,8 @@ private fun TopNavigationButton(
     var focused by remember { mutableStateOf(false) }
     val fill = when {
         focused -> NuvioTheme.colors.FocusBackground
-        selected || circular -> NuvioTheme.colors.BackgroundElevated
+        circular -> NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.78f)
+        selected -> NuvioTheme.colors.BackgroundElevated
         else -> Color.Transparent
     }
     Box(

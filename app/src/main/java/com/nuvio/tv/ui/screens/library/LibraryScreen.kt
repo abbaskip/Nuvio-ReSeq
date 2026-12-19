@@ -138,7 +138,8 @@ fun LibraryScreen(
     showBuiltInHeader: Boolean = true,
     onNavigateToDetail: (String, String, String?) -> Unit,
     onNavigateToCatalogSeeAll: (String, String, String) -> Unit = { _, _, _ -> },
-    onCloudPlaybackResolved: (CloudLibraryPlaybackInfo) -> Unit = {}
+    onCloudPlaybackResolved: (CloudLibraryPlaybackInfo) -> Unit = {},
+    onOpenAdvancedDiscover: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val watchedMovieIds by viewModel.watchedMovieIds.collectAsState()
@@ -341,7 +342,9 @@ fun LibraryScreen(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
                 com.nuvio.tv.ui.components.PlaybackQueueButton()
-                com.nuvio.tv.ui.components.TvConnectButton()
+                Button(onClick = onOpenAdvancedDiscover) {
+                    Text(stringResource(R.string.advanced_discover_title))
+                }
                 Text(
                     text = stringResource(R.string.library_title),
                     style = MaterialTheme.typography.headlineMedium,

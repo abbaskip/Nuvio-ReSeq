@@ -1759,6 +1759,7 @@ private fun PlaybackNavHost(
 
         rootComposable(Screen.Library.route) {
             LibraryScreen(
+                onOpenAdvancedDiscover = { navController.navigate(Screen.AdvancedDiscover.route) { launchSingleTop = true } },
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))

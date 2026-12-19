@@ -208,6 +208,7 @@ import com.nuvio.tv.ui.navigation.LocalNavigationEditorDefaults
 import com.nuvio.tv.ui.navigation.TopNavigationScaffold
 import com.nuvio.tv.ui.navigation.launchNavigationRoute
 import com.nuvio.tv.ui.navigation.visibleNavigation
+import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.navigation.rememberNavSessionViewModelStoreOwner
@@ -1385,9 +1386,11 @@ open class MainActivity : ComponentActivity() {
                                 } else sidebarDefaults
                             ) {
                                 if (tvLayout.topNavigation) {
+                                    val homeLayout by layoutPreferenceDataStore.selectedLayout.collectAsState(initial = null)
                                     TopNavigationScaffold(
                                         route = currentRoute,
                                         rootRoutes = rootRoutes,
+                                        modernHome = homeLayout == HomeLayout.MODERN,
                                         items = drawerItems,
                                         profileName = activeProfile?.name.orEmpty(),
                                         profileColor = activeProfile?.avatarColorHex ?: "#1E88E5",

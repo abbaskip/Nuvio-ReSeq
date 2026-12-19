@@ -101,6 +101,16 @@ internal class FlickPickHomeLists @Inject constructor(
     fun moviePages(list: FlickPickList, maxRequests: Int = Int.MAX_VALUE): Flow<List<MetaPreview>> =
         mediaPages(list.sources, maxRequests) { it.type == ContentType.MOVIE }
 
+    fun catalogPages(key: String, section: MediaHomeSection): Flow<List<MetaPreview>> = flow {
+        val source = availableAddons.first().firstNotNullOfOrNull { addon ->
+            addon.catalogs.firstOrNull { catalog ->
+                section.matchesCatalog(catalog.apiType) &&
+                    homeCatalogKey(addon.id, catalog.apiType, catalog.id) == key
+            }?.let { FlickPickSource.Catalog(addon, it) }
+        } ?: return@flow
+        emitAll(mediaPages(listOf(source), maxRequests = 4) { section.matches(it.apiType) })
+    }
+
     fun collectionPages(collection: com.nuvio.tv.domain.model.Collection, section: MediaHomeSection): Flow<List<MetaPreview>> = flow {
         val sources = collection.folders.flatMap { it.sources }.filter(section::matches)
         val installed = if (sources.any { it is AddonCatalogCollectionSource }) availableAddons.first() else emptyList()

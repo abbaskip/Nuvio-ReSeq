@@ -15,7 +15,6 @@ import com.nuvio.tv.livetv.ui.LiveTvFullscreen
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 import com.nuvio.tv.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -98,23 +97,4 @@ internal fun ConnectPairDialog(enrollment: ConnectEnrollment, device: String) {
         } },
         confirmButton = { TextButton(onClick = { enrollment.decide(prompt, true) }) { Text("Allow phone") } },
         dismissButton = { TextButton(onClick = { enrollment.decide(prompt, false) }) { Text("Cancel") } })
-}
-
-@Composable
-internal fun TvConnectButton(vm: ConnectViewModel = hiltViewModel()) {
-    var open by remember { mutableStateOf(false) }
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val receiver = vm.receiver
-    val message by receiver.message.collectAsStateWithLifecycle()
-    val address by receiver.address.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    Button(onClick = { open = true }) { Text("Connect") }
-    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text("ReSeq Connect") },
-        text = { androidx.compose.foundation.layout.Column {
-            Text(message)
-            com.nuvio.tv.launcher.ConnectOptions(vm)
-            address?.let { Text("TV address"); Text(it) }
-        } },
-        confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
-        dismissButton = { TextButton(onClick = { scope.launch { receiver.enrollment.forget(); com.nuvio.tv.launcher.TvReceiverService.sync(context,null) }; open = false }) { Text("Forget paired devices") } })
 }

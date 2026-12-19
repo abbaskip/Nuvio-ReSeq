@@ -1,7 +1,13 @@
 package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.domain.model.AddonCatalogCollectionSource
+import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.Collection
+import com.nuvio.tv.domain.model.ContentType
+import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.domain.model.PosterShape
+import com.nuvio.tv.domain.model.TmdbCollectionSource
+import com.nuvio.tv.domain.model.TmdbCollectionSourceType
 import com.nuvio.tv.domain.model.CollectionFolder
 import com.nuvio.tv.domain.model.CollectionPlacement
 import com.nuvio.tv.domain.model.MediaHomeSection
@@ -11,6 +17,7 @@ import com.nuvio.tv.domain.model.TvMixHomeCatalog
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.WatchProgress
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MediaHomeProjectionTest {
@@ -65,6 +72,57 @@ class MediaHomeProjectionTest {
         assertEquals(listOf(justTv), featuredCollections(MediaHomeSection.SHOWS, collections, hidden))
         assertEquals(listOf(mixed), featuredCollections(MediaHomeSection.MOVIES, collections, custom))
     }
+
+    @Test fun catalogFallbackUsesTheFirstEligibleRowAndKeepsTheAddonSource() {
+        val section = MediaHomeSection.MOVIES
+        val watching = movie("tt1234")
+        val series = movie("show").copy(type = ContentType.SERIES, rawType = "series")
+        val noArt = movie("no-art").copy(background = null)
+        val landscape = movie("landscape").copy(background = "placeholder://empty", landscapePoster = "https://images.test/wide")
+        val rows = listOf(
+            catalog("empty", listOf(series, watching, noArt)),
+            catalog("first-eligible", listOf(landscape)),
+            catalog("later", listOf(movie("later")))
+        )
+
+        val selected = featuredFromCatalogRows(section, rows, setOf("tt1234"), previousId = null)
+        assertEquals("landscape", selected?.id)
+        assertEquals(landscape.landscapePoster, selected?.background)
+        assertEquals("https://catalog.test", selected?.sourceAddonBaseUrl)
+    }
+
+    @Test fun explicitCatalogSourceTakesPriorityAndAnUnavailableSourceCanFallBack() {
+        val section = MediaHomeSection.MOVIES
+        val first = catalog("first", listOf(movie("first")))
+        val selected = catalog("chosen", listOf(movie("previous"), movie("next")))
+        val rows = listOf(first, selected)
+
+        assertEquals("next", featuredFromCatalogRows(section, rows, emptySet(), "previous", selected.sectionKey())?.id)
+        assertNull(featuredFromCatalogRows(section, rows, emptySet(), null, "missing"))
+        assertEquals("first", featuredFromCatalogRows(section, rows, emptySet(), null)?.id)
+    }
+
+    @Test fun mixedCatalogsAndTmdbListsCanSupplyBothSections() {
+        val mixedSources = listOf(
+            AddonCatalogCollectionSource("current", "mixed", "library"),
+            TmdbCollectionSource(TmdbCollectionSourceType.LIST, "Mixed list", tmdbId = 42)
+        )
+        MediaHomeSection.entries.forEach { section ->
+            val collection = mixed.copy(folders = listOf(CollectionFolder("mixed", "Mixed", sources = mixedSources)))
+            assertEquals(listOf(collection), featuredCollections(section, listOf(collection), TvLayoutPreferences()))
+        }
+    }
+
+    private fun catalog(id: String, items: List<MetaPreview>) = HomeRow.Catalog(CatalogRow(
+        addonId = "catalog", addonName = "Catalog", addonBaseUrl = "https://catalog.test",
+        catalogId = id, catalogName = id, type = ContentType.MOVIE, items = items
+    ))
+
+    private fun movie(id: String) = MetaPreview(
+        id = id, type = ContentType.MOVIE, name = id, poster = null, posterShape = PosterShape.POSTER,
+        background = "https://images.test/$id", logo = null, description = null, releaseInfo = null,
+        imdbRating = null, genres = emptyList()
+    )
 
     private fun progress(id: String, type: String, position: Long): ContinueWatchingItem =
         ContinueWatchingItem.InProgress(

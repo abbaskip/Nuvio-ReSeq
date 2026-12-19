@@ -8,6 +8,9 @@ package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
+import com.nuvio.tv.ui.navigation.LocalMoviesShortcutFocus
+import com.nuvio.tv.ui.navigation.LocalTopNavigationOverlayHeight
+import com.nuvio.tv.ui.navigation.ReportTopNavigationBrowsing
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -308,6 +311,7 @@ fun ModernHomeContent(
     // Disabled when the sidebar owns focus (expanded) so Back can exit the app.
     val backScrollScope = rememberCoroutineScope()
     val contentHasFocus = remember { mutableStateOf(false) }
+    ReportTopNavigationBrowsing(contentHasFocus)
     val featuredEntryFocus = remember { FocusRequester() }
     var browsedSection by rememberSaveable { mutableStateOf(false) }
     var featuredButtonsFocused by remember { mutableStateOf(false) }
@@ -1009,7 +1013,7 @@ fun ModernHomeContent(
                     onBackdropFailed = { failedBackdrop.value = it }
                 )
 
-                val actionsHeight = if (featuredItem != null || onOpenFlickPick != null) 44.dp else 0.dp
+                val actionsHeight = if (featuredItem != null) 44.dp else 0.dp
                 val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight, actionsHeight) {
                     Modifier
                         .align(Alignment.BottomStart)
@@ -1037,35 +1041,33 @@ fun ModernHomeContent(
 
             }
 
-            if (featuredItem != null || onOpenFlickPick != null) {
+            if (featuredItem != null) {
                 Row(
                     modifier = Modifier.align(Alignment.BottomStart)
                         .padding(start = rowHorizontalPadding, bottom = rowsViewportHeight + 6.dp)
-                        .zIndex(1f),
+                        .zIndex(1f)
+                        .onFocusChanged { featuredButtonsFocused = it.hasFocus }
+                        .focusGroup()
+                        .graphicsLayer { alpha = if (showFeatured.value) 1f else 0f },
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    if (featuredItem != null) {
-                        Row(
-                            modifier = Modifier
-                                .onFocusChanged { featuredButtonsFocused = it.hasFocus }
-                                .focusGroup()
-                                .graphicsLayer { alpha = if (showFeatured.value) 1f else 0f },
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            if (onPlayFeatured != null) {
-                                Button(onClick = { onPlayFeatured(featuredItem) }) {
-                                    Text(stringResource(R.string.tv_featured_play))
-                                }
-                            }
-                            Button(onClick = {
-                                onNavigateToDetail(featuredItem.id, featuredItem.apiType, featuredItem.sourceAddonBaseUrl.orEmpty())
-                            }) {
-                                Text(stringResource(R.string.tv_featured_details))
-                            }
+                    if (onPlayFeatured != null) {
+                        Button(onClick = { onPlayFeatured(featuredItem) }) {
+                            Text(stringResource(R.string.tv_featured_play))
                         }
                     }
-                    if (onOpenFlickPick != null) FlickPickShortcut(onOpenFlickPick)
+                    Button(onClick = {
+                        onNavigateToDetail(featuredItem.id, featuredItem.apiType, featuredItem.sourceAddonBaseUrl.orEmpty())
+                    }) {
+                        Text(stringResource(R.string.tv_featured_details))
+                    }
                 }
+            }
+            if (onOpenFlickPick != null) {
+                FlickPickShortcut(
+                    onOpenFlickPick,
+                    Modifier.align(Alignment.TopEnd).padding(end = 22.dp, top = LocalTopNavigationOverlayHeight.current + 10.dp).zIndex(1f)
+                )
             }
 
             val latestOnFocusedRowKeyChanged by rememberUpdatedState(onFocusedRowKeyChanged)
@@ -1297,7 +1299,8 @@ internal fun HomeUiState.modernWatchingSize(): androidx.compose.ui.unit.DpSize {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun FlickPickShortcut(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick = onClick, modifier = modifier) {
+    val requester = LocalMoviesShortcutFocus.current
+    Button(onClick = onClick, modifier = if (requester == null) modifier else modifier.focusRequester(requester)) {
         Text(stringResource(R.string.tv_flick_pick_shortcut))
     }
 }

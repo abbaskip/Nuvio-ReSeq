@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
+import com.nuvio.tv.ui.navigation.ReportTopNavigationBrowsing
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -226,6 +227,7 @@ fun ClassicHomeContent(
     // scroll the row to the start and focus the first item instead of opening the sidebar.
     // Disabled when content doesn't have focus (e.g. sidebar is open).
     val contentHasFocus = remember { mutableStateOf(false) }
+    ReportTopNavigationBrowsing(contentHasFocus)
     val cwFocusedIndex = remember { mutableIntStateOf(-1) }
     // Observable version of currentFocusSnapshot.rowKey so BackHandler recomposes
     // when focus moves between CW/Upcoming and catalog rows.

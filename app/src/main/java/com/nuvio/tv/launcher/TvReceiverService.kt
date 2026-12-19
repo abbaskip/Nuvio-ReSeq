@@ -101,6 +101,9 @@ internal class CrossControls(private val c: Context, private val enrollment: Con
 
 @Composable internal fun ConnectOptions(vm: ConnectViewModel) {
     val c = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val message by vm.receiver.message.collectAsStateWithLifecycle()
+    val address by vm.receiver.address.collectAsStateWithLifecycle()
     val owner by vm.receiver.enrollment.devices.collectAsStateWithLifecycle()
     var revision by remember { mutableIntStateOf(0) }
     val identity = owner
@@ -111,6 +114,8 @@ internal class CrossControls(private val c: Context, private val enrollment: Con
     LaunchedEffect(identity, revision) { TvReceiverService.sync(c,identity) }
     Column {
         Text("ReSeq Connect · Control other apps", color = com.nuvio.tv.ui.theme.NuvioTheme.colors.TextPrimary)
+        Text(message)
+        address?.let { Text("TV address"); Text(it) }
         if (identity == null || identity.approvedKeys.isEmpty()) Text("Pair a phone on this unlocked profile first.",
             color = com.nuvio.tv.ui.theme.NuvioTheme.colors.TextSecondary)
         identity?.approvedKeys?.forEach { key ->
@@ -118,6 +123,14 @@ internal class CrossControls(private val c: Context, private val enrollment: Con
             TextButton({ c.flagSet(identity.grant(key), !allowed); revision++ }) {
                 Text((if (allowed) "Revoke" else "Allow") + " cross-app control · " + key.take(10))
             }
+        }
+        if (identity?.approvedKeys?.isNotEmpty() == true) {
+            TextButton(onClick = {
+                scope.launch {
+                    vm.receiver.enrollment.forget()
+                    TvReceiverService.sync(c, null)
+                }
+            }) { Text("Forget paired devices") }
         }
         val connected by TvKeys.connected.collectAsStateWithLifecycle()
         val navigation = remember(revision) { c.flag("navigation") }

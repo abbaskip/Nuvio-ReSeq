@@ -4,11 +4,13 @@
     <string name="tv_featured_shows">Featured Shows</string>
     <string name="tv_featured_movies">Featured Movies</string>
     <string name="tv_featured_enabled">Show featured title</string>
-    <string name="tv_featured_source">Featured collection</string>
-    <string name="tv_featured_automatic">First eligible collection</string>
+    <string name="tv_featured_source">Featured source</string>
+    <string name="tv_featured_automatic">Automatic</string>
+    <string name="tv_featured_automatic_hint">Use the first eligible catalog row in this section’s order.</string>
+    <string name="tv_featured_source_unavailable">Saved source unavailable</string>
     <string name="tv_featured_unwatched">Unwatched titles only</string>
     <string name="tv_featured_rotation">Featured title rotation</string>
-    <string name="tv_featured_hint">Choose an eligible collection or follow the section’s row order.</string>
+    <string name="tv_featured_hint">Choose a saved collection or a catalog row.</string>
     <string name="tv_featured_details">Details</string>
     <string name="tv_featured_play">Play</string>
     <string name="tv_nav_shows">Shows</string>
@@ -27,6 +29,7 @@
     <string name="tv_layout_movies_rows">Movies rows</string>
     <string name="tv_layout_app_rows">App recommendations</string>
     <string name="tv_layout_collections">Collection visibility</string>
+    <string name="tv_layout_matching_titles_required">Appears here when the collection includes matching titles.</string>
     <string name="tv_layout_collection_visibility_hint">Choose where each collection appears. Home and Nuvio account settings are managed separately.</string>
     <string name="tv_layout_move_hint">Select a row to move it with Up and Down. Press Select to save or Back to cancel.</string>
     <string name="tv_layout_no_rows">No rows are available for this section.</string>

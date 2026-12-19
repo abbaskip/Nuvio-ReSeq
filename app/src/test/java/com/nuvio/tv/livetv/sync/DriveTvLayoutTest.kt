@@ -21,7 +21,7 @@ class DriveTvLayoutTest {
         appRowsOrder = listOf("next.app"),
         hiddenAppRows = setOf("channel.example"),
         showsFeatured = FeaturedHeroPreferences(collectionId = "series", rotationMinutes = 60),
-        moviesFeatured = FeaturedHeroPreferences(enabled = false, collectionId = "movies", unwatchedOnly = false),
+        moviesFeatured = FeaturedHeroPreferences(enabled = false, catalogKey = "addon_movie_catalog", unwatchedOnly = false),
         wallpaper = WallpaperPreferences(WallpaperSource.GALLERY, listOf("content://files/1"), rotationMinutes = 15)
     )
 

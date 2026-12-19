@@ -22,7 +22,8 @@ internal data class FeaturedHeroPreferences(
     val enabled: Boolean = true,
     val collectionId: String? = null,
     val unwatchedOnly: Boolean = true,
-    val rotationMinutes: Int = 30
+    val rotationMinutes: Int = 30,
+    val catalogKey: String? = null
 )
 
 internal fun TvLayoutPreferences.featured(section: MediaHomeSection): FeaturedHeroPreferences =
@@ -64,12 +65,15 @@ enum class MediaHomeSection(val routeValue: String) {
 
     fun matches(type: String): Boolean = when (this) {
         SHOWS -> isSeriesLikeType(type)
-        MOVIES -> type.trim().equals("movie", true)
+        MOVIES -> type.trim().lowercase() in setOf("movie", "movies", "film")
     }
 
+    fun matchesCatalog(type: String): Boolean = matches(type) ||
+        type.trim().lowercase() in setOf("mixed", "all", "other")
+
     fun matches(source: CollectionSource): Boolean = when (source) {
-        is AddonCatalogCollectionSource -> matches(source.type)
-        is TmdbCollectionSource -> matches(source.mediaType.value)
+        is AddonCatalogCollectionSource -> matchesCatalog(source.type)
+        is TmdbCollectionSource -> source.sourceType == TmdbCollectionSourceType.LIST || matches(source.mediaType.value)
         is TraktCollectionSource -> matches(source.mediaType.value)
     }
 

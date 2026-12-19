@@ -78,12 +78,18 @@ fun TvMixArtwork(
     landscape: Boolean = false,
     focused: Boolean = false
 ) {
-    val covers = remember(encoded) { encoded.removePrefix("tvmix-art:").split('|')
-        .filter(String::isNotBlank).mapNotNull { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() } }
+    val covers = remember(encoded) {
+        encoded.removePrefix("tvmix-art:").split('|').mapNotNull {
+            runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull()
+                ?.takeUnless { cover -> cover.isBlank() || cover.isPlaceholder() }
+        }
+    }
+    var failedCovers by remember(encoded) { mutableStateOf(emptySet<String>()) }
+    val loadedCandidates = remember(covers, failedCovers) { covers.filterNot(failedCovers::contains) }
     val cellCount = if (landscape) 10 else 4
-    val available = if (focused) covers else covers.take(4)
-    var start by remember(encoded, focused, cellCount) { mutableStateOf(0) }
-    androidx.compose.runtime.LaunchedEffect(encoded, focused, cellCount) {
+    val available = if (focused) loadedCandidates else loadedCandidates.take(4)
+    var start by remember(available, focused, cellCount) { mutableStateOf(0) }
+    LaunchedEffect(available, focused, cellCount) {
         if (focused && available.size > cellCount) {
             while (true) {
                 kotlinx.coroutines.delay(3000)
@@ -91,16 +97,21 @@ fun TvMixArtwork(
             }
         }
     }
-    Box(modifier.background(NuvioTheme.colors.BackgroundCard)) {
-        if (available.isEmpty()) MonochromePosterPlaceholder(contentDescription = title)
-        else Row(Modifier.fillMaxSize()) {
-            List(cellCount) { available[(start + it) % available.size] }.chunked(2).forEach { column ->
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    column.forEach { cover ->
-                        Box(Modifier.weight(1f).fillMaxWidth()) {
-                            MonochromePosterPlaceholder(contentDescription = null)
-                            AsyncImage(model = cover, contentDescription = title,
-                                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    Box(modifier.background(NuvioTheme.colors.BackgroundCard), contentAlignment = Alignment.Center) {
+        if (available.isEmpty()) {
+            Icon(Icons.Default.Tv, contentDescription = title, tint = NuvioTheme.colors.TextTertiary, modifier = Modifier.size(32.dp))
+        } else {
+            Row(Modifier.fillMaxSize()) {
+                List(cellCount) { available[(start + it) % available.size] }.chunked(2).forEach { column ->
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        column.forEach { cover ->
+                            AsyncImage(
+                                model = cover,
+                                contentDescription = null,
+                                onError = { failedCovers = failedCovers + cover },
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                contentScale = ContentScale.Crop
+                            )
                         }
                     }
                 }

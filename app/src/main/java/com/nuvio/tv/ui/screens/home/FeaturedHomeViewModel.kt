@@ -21,6 +21,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -48,6 +49,39 @@ internal fun featuredCollections(
     return if (preferred == null) ranked else ranked.sortedBy { it.id != preferred }
 }
 
+private fun featuredCandidates(
+    section: MediaHomeSection,
+    items: List<MetaPreview>,
+    watched: Set<String>
+): List<MetaPreview> = items.mapNotNull { item ->
+    if (!section.matches(item.apiType) || item.id.removePrefix("imdb:") in watched || item.imdbId in watched) {
+        return@mapNotNull null
+    }
+    val backdrop = item.background?.takeUnless { it.isBlank() || it.isPlaceholder() }
+        ?: item.landscapePoster?.takeUnless { it.isBlank() || it.isPlaceholder() }
+        ?: return@mapNotNull null
+    if (item.background == backdrop) item else item.copy(background = backdrop)
+}
+
+private fun List<MetaPreview>.pickFeatured(previousId: String?): MetaPreview? =
+    filterNot { it.id == previousId }.randomOrNull() ?: firstOrNull()
+
+internal fun featuredFromCatalogRows(
+    section: MediaHomeSection,
+    rows: List<HomeRow>,
+    watched: Set<String>,
+    previousId: String?,
+    preferredCatalog: String? = null
+): MetaPreview? = rows.filterIsInstance<HomeRow.Catalog>().firstNotNullOfOrNull { row ->
+    if (preferredCatalog != null && row.sectionKey() != preferredCatalog) return@firstNotNullOfOrNull null
+    val catalog = row.row
+    val item = featuredCandidates(section, catalog.items, watched).pickFeatured(previousId)
+        ?: return@firstNotNullOfOrNull null
+    if (item.sourceAddonBaseUrl.isNullOrBlank() && catalog.addonBaseUrl.isNotBlank()) {
+        item.copy(sourceAddonBaseUrl = catalog.addonBaseUrl)
+    } else item
+}
+
 @HiltViewModel
 internal class FeaturedHomeViewModel @Inject constructor(
     private val layout: LayoutPreferenceDataStore,
@@ -62,11 +96,15 @@ internal class FeaturedHomeViewModel @Inject constructor(
     private var snapshot: Snapshot? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun featured(section: MediaHomeSection, canRotate: StateFlow<Boolean>): StateFlow<MetaPreview?> =
+    fun featured(
+        section: MediaHomeSection,
+        homeRows: Flow<List<HomeRow>>,
+        canRotate: StateFlow<Boolean>
+    ): StateFlow<MetaPreview?> =
         combine(layout.tvLayoutPreferences, collections.collections) { preferences, available ->
             SelectionConfig(preferences.featured(section), featuredCollections(section, available, preferences))
         }.distinctUntilChanged().transformLatest { config ->
-            if (!config.preferences.enabled || config.collections.isEmpty()) {
+            if (!config.preferences.enabled) {
                 snapshot = null
                 emit(null)
                 return@transformLatest
@@ -77,7 +115,7 @@ internal class FeaturedHomeViewModel @Inject constructor(
                 val previous = current?.title
                 current?.let { delay((it.expiresAt - SystemClock.elapsedRealtime()).coerceAtLeast(0L)) }
                 if (previous != null) canRotate.first { it }
-                val title = select(section, config, previous)
+                val title = select(section, config, homeRows, previous?.id)
                 if (previous != null && title?.id != previous.id) canRotate.first { it }
                 val interval = if (title == null) 60_000L
                     else config.preferences.rotationMinutes.coerceIn(1, 1440) * 60_000L
@@ -90,30 +128,48 @@ internal class FeaturedHomeViewModel @Inject constructor(
     private suspend fun select(
         section: MediaHomeSection,
         config: SelectionConfig,
-        previous: MetaPreview?
+        homeRows: Flow<List<HomeRow>>,
+        previousId: String?
     ): MetaPreview? {
         val watched = if (config.preferences.unwatchedOnly) progress.watchedItems.first()
             .asSequence().filter { section.matches(it.contentType) }
             .map { it.contentId.removePrefix("imdb:") }.toSet() else emptySet()
-        for (collection in config.collections) {
-            val choices = try {
-                withTimeoutOrNull(12_000L) {
-                    lists.collectionPages(collection, section).map { page ->
-                        page.filter { title ->
-                            val backdrop = title.background?.takeUnless { it.isBlank() || it.isPlaceholder() }
-                                ?: title.landscapePoster
-                            !backdrop.isNullOrBlank() && !backdrop.isPlaceholder() &&
-                                title.id.removePrefix("imdb:") !in watched && title.imdbId !in watched
-                        }
-                    }.firstOrNull { it.isNotEmpty() }
-                }
-            } catch (_: IOException) {
-                null
-            }
-            if (!choices.isNullOrEmpty()) {
-                return choices.filterNot { it.id == previous?.id }.randomOrNull() ?: choices.first()
-            }
+        config.preferences.catalogKey?.let { preferred ->
+            featuredFromCatalogRows(section, homeRows.first(), watched, previousId, preferred)?.let { return it }
+            selectFromPages(section, lists.catalogPages(preferred, section), watched, previousId)?.let { return it }
         }
-        return null
+        val preferCatalogs = config.preferences.collectionId == null
+        if (preferCatalogs) {
+            selectCatalog(section, homeRows, watched, previousId)?.let { return it }
+        }
+        for (collection in config.collections) {
+            selectFromPages(section, lists.collectionPages(collection, section), watched, previousId)
+                ?.let { return it }
+        }
+        return if (preferCatalogs) null else selectCatalog(section, homeRows, watched, previousId)
+    }
+
+    private suspend fun selectFromPages(
+        section: MediaHomeSection,
+        pages: Flow<List<MetaPreview>>,
+        watched: Set<String>,
+        previousId: String?
+    ): MetaPreview? = try {
+        withTimeoutOrNull(12_000L) {
+            pages.map { page -> featuredCandidates(section, page, watched).pickFeatured(previousId) }
+                .firstOrNull { it != null }
+        }
+    } catch (_: IOException) {
+        null
+    }
+
+    private suspend fun selectCatalog(
+        section: MediaHomeSection,
+        homeRows: Flow<List<HomeRow>>,
+        watched: Set<String>,
+        previousId: String?
+    ): MetaPreview? = withTimeoutOrNull(12_000L) {
+        homeRows.map { rows -> featuredFromCatalogRows(section, rows, watched, previousId) }
+            .firstOrNull { it != null }
     }
 }

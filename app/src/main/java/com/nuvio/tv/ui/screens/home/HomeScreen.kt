@@ -22,6 +22,7 @@ import com.nuvio.tv.livetv.home.LiveTvHomeHint
 import com.nuvio.tv.livetv.home.LocalLiveTvHintHere
 import com.nuvio.tv.domain.model.MediaHomeSection
 import com.nuvio.tv.domain.model.featured
+import com.nuvio.tv.ui.navigation.LocalTopNavigationOverlayHeight
 import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -66,6 +67,8 @@ import com.nuvio.tv.data.local.StartupAuthNotice
 import com.nuvio.tv.ui.components.posteroptions.TrackingRemovalConfirmationDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
 
 private data class HomePosterOptionsTarget(
@@ -122,12 +125,13 @@ fun HomeScreen(
     val topNavigation = tvLayout.topNavigation
     val preferFeaturedOnEntry = mediaSection?.let { tvLayout.featured(it).enabled } == true
     val canRotateFeatured = remember(mediaSection) { MutableStateFlow(true) }
-    val featuredItem = if (mediaSection == null) {
+    val featuredItem = if (mediaSection == null || sectionState == null) {
         null
     } else {
         val featuredViewModel: FeaturedHomeViewModel = hiltViewModel()
-        val featuredFlow = remember(featuredViewModel, mediaSection) {
-            featuredViewModel.featured(mediaSection, canRotateFeatured)
+        val featuredFlow = remember(featuredViewModel, mediaSection, sectionState) {
+            val rows = sectionState.map { it.homeRows }.distinctUntilChanged()
+            featuredViewModel.featured(mediaSection, rows, canRotateFeatured)
         }
         val item by featuredFlow.collectAsStateWithLifecycle()
         item
@@ -585,8 +589,8 @@ fun HomeScreen(
                 }
             }
 
-            if (onOpenFlickPick != null && (!hasAnyContent || !showHomeContentWithAnimation || uiState.error != null)) {
-                FlickPickShortcut(onOpenFlickPick, Modifier.align(Alignment.TopStart).padding(start = 52.dp, top = 16.dp))
+            if (onOpenFlickPick != null && (!hasAnyContent || !showHomeContentWithAnimation || uiState.error != null && uiState.catalogRows.isEmpty())) {
+                FlickPickShortcut(onOpenFlickPick, Modifier.align(Alignment.TopEnd).padding(end = 22.dp, top = LocalTopNavigationOverlayHeight.current + 10.dp))
             }
 
             val startupAuthNotice = uiState.startupAuthNotice

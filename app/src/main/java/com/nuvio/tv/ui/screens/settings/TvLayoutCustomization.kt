@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -186,7 +187,7 @@ private fun MediaRowOptions(
     val order = if (shows) preferences.showsOrder else preferences.moviesOrder
     val rows = collections.distinctBy { it.id }.filter(section::matches).map {
         LayoutEditorRow("collection_${it.id}", it.title)
-    } + catalogs.items.filter { (section.matches(it.typeLabel) && !it.isDisabled) ||
+    } + catalogs.items.filter { (section.matchesCatalog(it.typeLabel) && !it.isDisabled) ||
         (shows && it.key == com.nuvio.tv.domain.model.TvMixHomeCatalog.key) }.map {
         LayoutEditorRow(it.key, it.catalogName)
     }
@@ -209,7 +210,11 @@ private fun MediaRowOptions(
 }
 
 @Composable
-private fun FeaturedHeroOptions(section: MediaHomeSection, viewModel: TvLayoutViewModel) {
+private fun FeaturedHeroOptions(
+    section: MediaHomeSection,
+    viewModel: TvLayoutViewModel,
+    catalogViewModel: CatalogOrderViewModel = hiltViewModel()
+) {
     val settings = LocalTvLayoutPreferences.current
     val feature = settings.featured(section)
     val collections by viewModel.collections.collectAsStateWithLifecycle(emptyList())
@@ -217,6 +222,27 @@ private fun FeaturedHeroOptions(section: MediaHomeSection, viewModel: TvLayoutVi
         .filter { section.matches(it) && settings.collectionVisibility[it.id]?.let { placement ->
             if (section == MediaHomeSection.SHOWS) placement.shows else placement.movies
         } != false }
+    val catalogs by catalogViewModel.uiState.collectAsStateWithLifecycle()
+    val automatic = feature.copy(collectionId = null, catalogKey = null)
+    val options = buildList {
+        add(SettingsPickerOption(
+            value = automatic,
+            title = stringResource(R.string.tv_featured_automatic),
+            description = stringResource(R.string.tv_featured_automatic_hint)
+        ))
+        eligible.forEach { collection ->
+            add(SettingsPickerOption(value = automatic.copy(collectionId = collection.id), title = collection.title))
+        }
+        catalogs.items.filter { section.matchesCatalog(it.typeLabel) && !it.isDisabled }.forEach { catalog ->
+            add(SettingsPickerOption(
+                value = automatic.copy(catalogKey = catalog.key),
+                title = catalog.catalogName,
+                description = catalog.addonName.takeIf(String::isNotBlank)
+            ))
+        }
+    }
+    val selectedSource = options.find { it.value == feature }?.title ?: stringResource(R.string.tv_featured_source_unavailable)
+    var showSources by rememberSaveable { mutableStateOf(false) }
     val minutes = listOf(5, 15, 30, 60, 120, 240)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item("enabled") {
@@ -242,21 +268,29 @@ private fun FeaturedHeroOptions(section: MediaHomeSection, viewModel: TvLayoutVi
             )
         }
         item("source") {
-            Text(stringResource(R.string.tv_featured_source), style = MaterialTheme.typography.titleMedium)
-            SettingsToggleRow(
-                stringResource(R.string.tv_featured_automatic), null, feature.collectionId == null,
-                onToggle = { viewModel.update { it.withFeatured(section, feature.copy(collectionId = null)) } }
+            SettingsActionRow(
+                title = stringResource(R.string.tv_featured_source),
+                value = selectedSource,
+                onClick = { showSources = true }
             )
         }
-        items(eligible, key = { it.id }) { collection ->
-            SettingsToggleRow(
-                collection.title, null, feature.collectionId == collection.id,
-                onToggle = {
-                    val selected = collection.id.takeUnless { it == feature.collectionId }
-                    viewModel.update { it.withFeatured(section, feature.copy(collectionId = selected)) }
+    }
+    if (showSources) {
+        SettingsSingleChoiceDialog(
+            title = stringResource(R.string.tv_featured_source),
+            options = options,
+            selectedValue = feature,
+            onOptionSelected = { source ->
+                showSources = false
+                viewModel.update {
+                    it.withFeatured(section, it.featured(section).copy(
+                        collectionId = source.collectionId,
+                        catalogKey = source.catalogKey
+                    ))
                 }
-            )
-        }
+            },
+            onDismiss = { showSources = false }
+        )
     }
 }
 
@@ -265,6 +299,9 @@ private fun CollectionPlacementOptions(viewModel: TvLayoutViewModel) {
     val preferences = LocalTvLayoutPreferences.current
     val collections by viewModel.collections.collectAsStateWithLifecycle(emptyList())
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (collections.isEmpty()) item("empty") {
+            Text(stringResource(R.string.tv_layout_no_rows), color = NuvioTheme.colors.TextSecondary)
+        }
         items(collections.distinctBy { it.id }, key = { it.id }) { collection ->
             val placement = preferences.collectionVisibility[collection.id] ?: CollectionPlacement()
             SettingsGroupCard {
@@ -272,23 +309,22 @@ private fun CollectionPlacementOptions(viewModel: TvLayoutViewModel) {
                     Text(collection.title, style = MaterialTheme.typography.titleMedium)
                     for (section in MediaHomeSection.entries) {
                         val shows = section == MediaHomeSection.SHOWS
-                        if (section.matches(collection)) {
-                            val label = stringResource(if (shows) R.string.tv_nav_shows else R.string.tv_nav_movies)
-                            SettingsToggleRow(
-                                title = stringResource(R.string.tv_layout_visible_in, label),
-                                subtitle = null,
-                                checked = if (shows) placement.shows else placement.movies,
-                                onToggle = {
-                                    viewModel.update {
-                                        val current = it.collectionVisibility[collection.id] ?: CollectionPlacement()
-                                        val updated = if (shows) current.copy(shows = !current.shows) else current.copy(movies = !current.movies)
-                                        val values = if (updated == CollectionPlacement()) it.collectionVisibility - collection.id
-                                            else it.collectionVisibility + (collection.id to updated)
-                                        it.copy(collectionVisibility = values)
-                                    }
+                        val label = stringResource(if (shows) R.string.tv_nav_shows else R.string.tv_nav_movies)
+                        SettingsToggleRow(
+                            title = stringResource(R.string.tv_layout_visible_in, label),
+                            subtitle = if (section.matches(collection)) null
+                                else stringResource(R.string.tv_layout_matching_titles_required),
+                            checked = if (shows) placement.shows else placement.movies,
+                            onToggle = {
+                                viewModel.update {
+                                    val current = it.collectionVisibility[collection.id] ?: CollectionPlacement()
+                                    val updated = if (shows) current.copy(shows = !current.shows) else current.copy(movies = !current.movies)
+                                    val values = if (updated == CollectionPlacement()) it.collectionVisibility - collection.id
+                                        else it.collectionVisibility + (collection.id to updated)
+                                    it.copy(collectionVisibility = values)
                                 }
-                            )
-                        }
+                            }
+                        )
                     }
                 }
             }

@@ -3622,4 +3622,27 @@
     <string name="player_audio_unavailable_hint">Falta la clave DRM para descifrar la pista de audio. Puedes ver el video sin sonido.</string>
     <string name="stream_info_dolby_vision">Dolby Vision</string>
     <string name="library_added_to_status">Se añadió a %1$s</string>
+
+    <string name="autosync_status_partial">Sincronización parcial</string>
+    <string name="autosync_status_disabled">Desactivada</string>
+    <string name="subtitle_sync_panel_title">Sincronización de subtítulos</string>
+    <string name="subtitle_sync_force_audio">Sincronizar con el audio</string>
+    <string name="subtitle_sync_force_audio_desc">Ignora los subtítulos integrados y sincroniza estos subtítulos con el diálogo.</string>
+    <string name="subtitle_sync_use_embedded">Sincronizar con los subtítulos integrados</string>
+    <string name="subtitle_sync_use_embedded_desc">Restablece la sincronización con los subtítulos del video.</string>
+    <string name="subtitle_sync_disable">Desactivar sincronización automática</string>
+    <string name="subtitle_sync_disable_desc">Mostrar estos subtítulos con su sincronización original</string>
+    <string name="subtitle_sync_enable">Activar sincronización automática</string>
+    <string name="subtitle_sync_enable_desc">Volver a sincronizar estos subtítulos</string>
+    <string name="subtitle_sync_stat_source">Sincronizado con</string>
+    <string name="subtitle_sync_source_embedded">Subtítulos integrados</string>
+    <string name="subtitle_sync_source_audio">Audio</string>
+    <string name="subtitle_sync_stat_offset">Desfase actual</string>
+    <string name="subtitle_sync_stat_offset_kept">Desfase medido (sin aplicar)</string>
+    <string name="subtitle_sync_stat_speed">Corrección de velocidad</string>
+    <string name="subtitle_sync_stat_segments">Segmentos con desfases distintos</string>
+    <string name="subtitle_sync_stat_coverage">Líneas coincidentes</string>
+    <string name="subtitle_sync_stat_user_delay">Tu desfase</string>
+    <string name="player_subtitles_turned_on">Subtítulos activados</string>
+    <string name="player_subtitles_turned_off">Subtítulos desactivados</string>
 </resources>

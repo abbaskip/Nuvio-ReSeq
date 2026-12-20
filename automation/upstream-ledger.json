@@ -30901,6 +30901,261 @@
       "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
       "reviewed_files": {},
       "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
+    },
+    "4d028bf4d4c1bc628bed0b675e424bbf30e0b175": {
+      "outcome": "integrated",
+      "reason": "b673e8301 adapts initial episode scroll, player/guide returns and focus-on-entry to ReSeq's calendar and TVDB episodeListKey. Keeps season-edge navigation and existing Advanced Discover routes. Includes SeasonEpisodeFocusTest.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 7f1d18ce4f7661e9dce83505d4a4a8f7c852fcb9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2fdbe93b98c09369380a1567e1f6d039a4d14e25"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "8eef3afd63f87962588b45253cb83c795a266704": {
+      "outcome": "integrated",
+      "reason": "b673e8301 adapts initial episode scroll, player/guide returns and focus-on-entry to ReSeq's calendar and TVDB episodeListKey. Keeps season-edge navigation and existing Advanced Discover routes. Includes SeasonEpisodeFocusTest.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2fdbe93b98c09369380a1567e1f6d039a4d14e25"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "f9ba16e1e7c4800fa5adfcc9e33426c445ed8ab1": {
+      "outcome": "integrated",
+      "reason": "b673e8301 adapts initial episode scroll, player/guide returns and focus-on-entry to ReSeq's calendar and TVDB episodeListKey. Keeps season-edge navigation and existing Advanced Discover routes. Includes SeasonEpisodeFocusTest.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt": "100644 blob 18efc13918724ab0d7820cce86f5508c74121b95",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2fdbe93b98c09369380a1567e1f6d039a4d14e25"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "dff56b893bf556ba1eb0634221b189db14648d22": {
+      "outcome": "integrated",
+      "reason": "b673e8301 adapts initial episode scroll, player/guide returns and focus-on-entry to ReSeq's calendar and TVDB episodeListKey. Keeps season-edge navigation and existing Advanced Discover routes. Includes SeasonEpisodeFocusTest.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2fdbe93b98c09369380a1567e1f6d039a4d14e25",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsViewModel.kt": "100644 blob cb80815de3029a3131189f769b1863608549cd45"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "9ab462eccc48fe814b024676843431c6e34bd63a": {
+      "outcome": "integrated",
+      "reason": "b673e8301 adapts initial episode scroll, player/guide returns and focus-on-entry to ReSeq's calendar and TVDB episodeListKey. Keeps season-edge navigation and existing Advanced Discover routes. Includes SeasonEpisodeFocusTest.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2fdbe93b98c09369380a1567e1f6d039a4d14e25",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeasonEpisodeFocusTest.kt": "100644 blob 7e0fe52e6f281a2dd9def2b6940163840c4451f9"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "fae6d3fbe8ebacf21b8e7522ceaa54fb9f0eb777": {
+      "outcome": "integrated",
+      "reason": "b673e8301 adapts initial episode scroll, player/guide returns and focus-on-entry to ReSeq's calendar and TVDB episodeListKey. Keeps season-edge navigation and existing Advanced Discover routes. Includes SeasonEpisodeFocusTest.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "b4995a0fc7959fc180479bf31d6040acf55154a1": {
+      "outcome": "integrated",
+      "reason": "b673e8301 adapts initial episode scroll, player/guide returns and focus-on-entry to ReSeq's calendar and TVDB episodeListKey. Keeps season-edge navigation and existing Advanced Discover routes. Includes SeasonEpisodeFocusTest.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2fdbe93b98c09369380a1567e1f6d039a4d14e25"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "310eb342dbc6f6ec95b6f4bbb6853fbe0e9bc1e3": {
+      "outcome": "integrated",
+      "reason": "b673e8301 adapts initial episode scroll, player/guide returns and focus-on-entry to ReSeq's calendar and TVDB episodeListKey. Keeps season-edge navigation and existing Advanced Discover routes. Includes SeasonEpisodeFocusTest.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "55b7044ce18514c8613b57ee8fdd28328d1765e7": {
+      "outcome": "integrated",
+      "reason": "1339aedb6 scrolls a relocated focused card fully into view and restores Home via its attached row/card requesters. ReSeq updates target state directly.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob bf1b7a9f8934fd5cdfd115289438298098c5c3ed"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "a883c2a972786347bc8a6b7a0b035e1fee4b2367": {
+      "outcome": "integrated",
+      "reason": "1339aedb6 scrolls a relocated focused card fully into view and restores Home via its attached row/card requesters. ReSeq updates target state directly.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "6e29d782788522823feeb754a6fc54cc8d4cf797": {
+      "outcome": "integrated",
+      "reason": "1339aedb6 scrolls a relocated focused card fully into view and restores Home via its attached row/card requesters. ReSeq updates target state directly.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 964ddcbad2242ff58d4337dcf2f6f3b1753a6cb0",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRowsList.kt": "100644 blob 7a710b8404a63a243cf31ce1dd1423b7c5492f73"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "cc61abed837680daf6bf98f44df59ff718d6bbfa": {
+      "outcome": "integrated",
+      "reason": "1339aedb6 scrolls a relocated focused card fully into view and restores Home via its attached row/card requesters. ReSeq updates target state directly.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "496b966fded33a53ee1415d8e9d0081d9915f1c9": {
+      "outcome": "equivalent",
+      "reason": "ModernHomeContent accepts settledScene for every non-null preview, including collection folders with hidden titles; it does not wait for a nonblank title. Current trailer and custom wallpaper precedence retained.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeContent.kt": "100644 blob bf1b7a9f8934fd5cdfd115289438298098c5c3ed",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeModels.kt": "100644 blob cd738331f09c8c106dfc7f245fd78b009d0b3864",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/ModernHeroSceneStateTest.kt": null
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "146d5b1cca8d010873931b390de2031b70a71fe0": {
+      "outcome": "equivalent",
+      "reason": "ModernHomeContent accepts settledScene for every non-null preview, including collection folders with hidden titles; it does not wait for a nonblank title. Current trailer and custom wallpaper precedence retained.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "af34229f2b3585c089e2322398a760fe729dc2be": {
+      "outcome": "integrated",
+      "reason": "8a8ced981 retains the date-only fast path and TVDB selected-order episode filtering; cached results expire at the upcoming release, on zone changes or a clock rollback. Added boundary tests.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/util/EpisodeReleaseDateParser.kt": "100644 blob ca7876b656649289176c19ec4eeaf997cb29f25f",
+        "app/src/test/java/com/nuvio/tv/core/util/EpisodeReleaseDateParserTest.kt": "100644 blob 20a32190abcce810ca872f348a997ebf4835a19d"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "2ea5473e7e41e4fa5acf5349533bb11b3248cabf": {
+      "outcome": "integrated",
+      "reason": "8a8ced981 retains the date-only fast path and TVDB selected-order episode filtering; cached results expire at the upcoming release, on zone changes or a clock rollback. Added boundary tests.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/Meta.kt": "100644 blob 47f7d8ba121208473a4aa58c2a9ca4d150f15941"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "e6481b024c9b7b92a6392f07bbe041ef038e31f4": {
+      "outcome": "integrated",
+      "reason": "8a8ced981 retains the date-only fast path and TVDB selected-order episode filtering; cached results expire at the upcoming release, on zone changes or a clock rollback. Added boundary tests.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "d189a720a3225cf684b07353dc2ed12353c1e540": {
+      "outcome": "integrated",
+      "reason": "e90390488 aligns focused titles and mirrors the sidebar edge in the active ReSeq Calendar. The fork does not use upstream's day panel, month widget or horizontal season transition.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDayPanel.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarMonthView.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 2fdbe93b98c09369380a1567e1f6d039a4d14e25"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "8ae0eee39cfe1daec719d486827132c7f8540fcd": {
+      "outcome": "integrated",
+      "reason": "e90390488 aligns focused titles and mirrors the sidebar edge in the active ReSeq Calendar. The fork does not use upstream's day panel, month widget or horizontal season transition.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "176f071c034df6aa3c64de15c3907735535dcbfb": {
+      "outcome": "integrated",
+      "reason": "e90390488 aligns focused titles and mirrors the sidebar edge in the active ReSeq Calendar. The fork does not use upstream's day panel, month widget or horizontal season transition.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/ContentCard.kt": "100644 blob 3be8ce3006bab077afca96ba394ac07fd862acd8",
+        "app/src/main/java/com/nuvio/tv/ui/components/ContinueWatchingSection.kt": "100644 blob c1dda4276fae249ac06ff7b9c60b76998c415732",
+        "app/src/main/java/com/nuvio/tv/ui/screens/addon/AddonManagerScreen.kt": "100644 blob 3f9aca47425995d7f9d1b0ba129a5b57cd54040d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDayPanel.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/CastSection.kt": "100644 blob 4f9ee7f9e1a5c98df14ed77178fc16b3f5244eaa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/CommentsSection.kt": "100644 blob 5d0e57100cd25ce8f0c4cfe91fa7cc91386ba112",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodeOptionsOverlay.kt": "100644 blob 27347361c395e20e037f6253cce5f79f23196d63",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodeShufflePreview.kt": "100644 blob 3c17cd16a1a109e0f2c57d387581b1b922b27612",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 7f1d18ce4f7661e9dce83505d4a4a8f7c852fcb9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/EpisodesSidePanel.kt": "100644 blob 535f1960af13292e62edc13d80eb6a58394fdafb",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PauseOverlay.kt": "100644 blob da693394d1be89e920ef1365756ade148c5eae3e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 88c87274468e47dc13d7a6a68d4d71fcdf9b6cdd",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 36a13a36cae7e640f7dcf8f1a038badbf569631b"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "06822477bcb223743db2f50fffe2639b85bc9409": {
+      "outcome": "integrated",
+      "reason": "e90390488 aligns focused titles and mirrors the sidebar edge in the active ReSeq Calendar. The fork does not use upstream's day panel, month widget or horizontal season transition.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/calendar/CalendarDayPanel.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/CastSection.kt": "100644 blob 4f9ee7f9e1a5c98df14ed77178fc16b3f5244eaa",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/CommentsSection.kt": "100644 blob 5d0e57100cd25ce8f0c4cfe91fa7cc91386ba112",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 7f1d18ce4f7661e9dce83505d4a4a8f7c852fcb9",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/EpisodesSidePanel.kt": "100644 blob 535f1960af13292e62edc13d80eb6a58394fdafb",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PauseOverlay.kt": "100644 blob da693394d1be89e920ef1365756ade148c5eae3e",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 88c87274468e47dc13d7a6a68d4d71fcdf9b6cdd",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 36a13a36cae7e640f7dcf8f1a038badbf569631b"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "a0dbbbbdbe65fd788686263af6f5c46181cac858": {
+      "outcome": "integrated",
+      "reason": "6c6b21bd6 imports the navigation and episode-walk workload with ReSeq package targeting. Generated binary-specific rules handled separately.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "baselineprofile/README.md": "100644 blob 87a68a61922bab8767784d2a0c8a9ce4ad6daec2",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/NuvioJourneys.kt": "100644 blob d411ddd2ba222e77b9c60a9febb50f7f2f445429",
+        "baselineprofile/src/main/java/com/nuvio/tv/baselineprofile/NuvioUi.kt": "100644 blob 6b58844f784c37e093ea35579d3eef5e760932af"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "d3457a025c3c3af8329d2d743eb5f7014a7e8a9d": {
+      "outcome": "integrated",
+      "reason": "6c6b21bd6 imports the navigation and episode-walk workload with ReSeq package targeting. Generated binary-specific rules handled separately.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "b7a8d5d4d33fd7c012af12996f29a3c47ab9e2bf": {
+      "outcome": "declined",
+      "reason": "These generated profile rules were collected against upstream application code. Use the imported workload with the ReSeq benchmark target to generate ReSeq-specific rules.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/generated/baselineProfiles/baseline-prof.txt": "100644 blob 3c52e70c9e18ad07551644bf81a54e491b4a2bcb"
+      },
+      "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
     }
   }
 }

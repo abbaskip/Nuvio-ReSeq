@@ -455,9 +455,11 @@ A queued movie can interrupt a series or mix and leave it available to continue 
 ### ReSeq Connect
 
 1. Install a compatible [ReSeq Mobile](docs/reseq-mobile.md) build. Put phone and TV on the same local network. Ethernet on the TV is fine. Sign into the same Nuvio account and unlock the matching profile on both devices.
-2. On TV open **Library → Connect**. On the phone tap the **Connect** (Cast) icon, then pick the ReSeq TV under **Select a device**. If the TV is missing, choose **Enter TV address**, type the address and port shown on the TV and tap **Connect to address**. Verify the TV pairing prompt and choose **Allow phone**.
+2. On the TV, open **Settings → Launcher** and scroll to **ReSeq Connect**. On the phone, tap the **Connect** (Cast) icon and pick the TV under **Select a device**. If the TV is missing, choose **Enter TV address**, copy the full **TV address** including the port and tap **Connect to address**. Verify the pairing prompt on the TV and choose **Allow phone**.
 3. On mobile choose **Play on** the TV, **Play next**, **Add to queue** or **Play locally**. Use **Open TV remote** for navigation. Choose Google Cast separately for a Cast receiver. ReSeq Connect uses the TV's own sources and queue.
-4. For other apps, open **Library → Connect → Control other apps** on TV and **Allow cross-app control** only for the intended paired device. This enables a local receiver with a notification. Use the same control to revoke access, or choose **Forget paired devices** to remove pairings.
+4. For other apps, go to **ReSeq Connect · Control other apps** in **Settings → Launcher** on the TV. Choose **Allow cross-app control** only for the intended paired device. This enables a local receiver with a notification. Use the same control to revoke access, or choose **Forget paired devices** to remove pairings.
+
+If automatic discovery stalls, Mobile can still show a paired TV marked **Saved**. Tap it to try its last address. If the TV moved to a new address and discovery is still unavailable, use **Enter TV address** again. **Disconnect** ends the current session and keeps the saved TV for later.
 
 | Optional permission | What it enables |
 | --- | --- |

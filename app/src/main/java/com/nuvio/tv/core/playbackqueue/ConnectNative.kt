@@ -6,7 +6,6 @@ import android.net.nsd.NsdServiceInfo
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.io.Closeable
-import java.net.InetSocketAddress
 import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.MessageDigest
@@ -105,7 +104,7 @@ internal object ConnectKeys {
 /** Foreground owner closes this registration, listener and all clients together. */
 internal class NativeReceiver private constructor(
     private val nsd: NsdManager, private val socket: SSLServerSocket, private val destination: ConnectDestination, private val lan: ConnectLan,
-    private val enrollment: ConnectEnrollment, private val appContext: Context,
+    private val enrollment: ConnectEnrollment, private val appContext: Context, name: String,
 ) : Closeable {
     val address: String get() = lan.displayAddress(socket.localPort)
     fun available(): Boolean {
@@ -119,35 +118,30 @@ internal class NativeReceiver private constructor(
     private val slots = Semaphore(4)
     private val notifications = Executors.newFixedThreadPool(4)
     private val closed = AtomicBoolean()
-    private val registered = AtomicBoolean()
-    private val registrationFailed = AtomicBoolean()
-    private val advert = object : NsdManager.RegistrationListener {
-        // The displayed LAN address remains usable when multicast registration fails.
-        override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) { registrationFailed.set(true) }
-        override fun onServiceRegistered(info: NsdServiceInfo) {
-            registered.set(true)
-            if (closed.get()) unregister()
-        }
+    private inner class Advert : NsdManager.RegistrationListener {
+        override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) = advertisement.failed(this)
+        override fun onServiceRegistered(info: NsdServiceInfo) = advertisement.ready(this)
         override fun onUnregistrationFailed(info: NsdServiceInfo, code: Int) = Unit
-        override fun onServiceUnregistered(info: NsdServiceInfo) = Unit
+        override fun onServiceUnregistered(info: NsdServiceInfo) = advertisement.failed(this)
     }
+    private val advertisement: ConnectAdvertisement<Advert> = ConnectAdvertisement(
+        listener = { Advert() },
+        register = { listener ->
+            nsd.registerService(NsdServiceInfo().apply {
+                serviceName = connectServiceName(name)
+                serviceType = SERVICE
+                port = socket.localPort
+                setAttribute("v", CONNECT_MAJOR.toString())
+                setAttribute("endpoint", lan.displayAddress(socket.localPort))
+            }, NsdManager.PROTOCOL_DNS_SD, listener)
+        },
+        unregister = { nsd.unregisterService(it) },
+        now = android.os.SystemClock::elapsedRealtime,
+    )
 
-    fun retryAdvertisement(name: String) {
-        if (!closed.get() && registrationFailed.compareAndSet(true, false)) advertise(name)
-    }
+    fun ensureAdvertised() = advertisement.tick()
 
-    private fun advertise(name: String) {
-        nsd.registerService(NsdServiceInfo().apply {
-            serviceName = connectServiceName(name)
-            serviceType = SERVICE
-            port = socket.localPort
-            setAttribute("v", CONNECT_MAJOR.toString())
-            setAttribute("endpoint", lan.displayAddress(socket.localPort))
-        }, NsdManager.PROTOCOL_DNS_SD, advert)
-    }
-
-    private fun listen(name: String) {
-        advertise(name)
+    private fun listen() {
         workers.execute {
             try {
                 while (!closed.get()) {
@@ -208,11 +202,10 @@ internal class NativeReceiver private constructor(
             }
         } finally { if (session != null) { observers.remove(session); destination.disconnect(session) } }
     }
-    private fun unregister() { if (registered.compareAndSet(true, false)) runCatching { nsd.unregisterService(advert) } }
 
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
-        unregister()
+        advertisement.close()
         runCatching { socket.close() }
         peers.forEach { runCatching { it.close() } }
         workers.shutdownNow()
@@ -229,8 +222,10 @@ internal class NativeReceiver private constructor(
             try {
                 server.enabledProtocols = server.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }.toTypedArray()
                 server.needClientAuth = true
-                server.bind(InetSocketAddress(lan.address, 0), 4)
-                return NativeReceiver(context.getSystemService(NsdManager::class.java), server, destination, lan, enrollment, context).also { it.listen(name) }
+                val prefs = context.getSharedPreferences("connect_receiver", Context.MODE_PRIVATE)
+                server.bindReceiver(lan.address, prefs.getInt("port", 0))
+                prefs.edit().putInt("port", server.localPort).apply()
+                return NativeReceiver(context.getSystemService(NsdManager::class.java), server, destination, lan, enrollment, context, name).also { it.listen() }
             } catch (e: Exception) { server.close(); throw e }
         }
     }

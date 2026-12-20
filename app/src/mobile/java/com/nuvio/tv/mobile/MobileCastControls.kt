@@ -21,6 +21,14 @@ import androidx.mediarouter.app.MediaRouteChooserDialogFragment
 import androidx.mediarouter.app.MediaRouteControllerDialogFragment
 import androidx.mediarouter.media.MediaRouter
 import com.google.android.gms.cast.MediaTrack
+import com.nuvio.tv.core.playbackqueue.SavedTv
+
+// A service name is a display label, not a unique pairing identifier. Keep both saved
+// choices available if more than one TV has used the same name.
+internal fun savedTvRows(paired: List<SavedTv>, nearby: List<String>): List<SavedTv> {
+    val counts = paired.groupingBy { it.service }.eachCount()
+    return paired.filter { it.service !in nearby || counts[it.service] != 1 }
+}
 
 @Composable internal fun MobileCastButton(casting: MobileCasting = LocalCasting.current) {
     val activity = LocalActivity.current as FragmentActivity
@@ -40,6 +48,7 @@ import com.google.android.gms.cast.MediaTrack
         LaunchedEffect(native, owner) {
             owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
                 try {
+                    native.resumeSaved()
                     native.discover()
                     while (true) {
                         kotlinx.coroutines.delay(15_000)
@@ -52,43 +61,52 @@ import com.google.android.gms.cast.MediaTrack
         }
     }
     TouchSheet({ picker = false; native?.cancelPairing() }) {
-        SectionTitle("Select a device")
-        val eligible = native?.enrollment?.eligibility?.collectAsStateWithLifecycle()?.value
-        if (native == null || eligible == null) {
-            Label("Sign in and open the same unlocked Nuvio profile on both devices.")
-        } else {
-            var manual by remember { mutableStateOf(false) }
-            var address by remember { mutableStateOf("") }
-            var invalid by remember { mutableStateOf(false) }
-            val devices by native.devices.collectAsStateWithLifecycle()
-            val status by native.message.collectAsStateWithLifecycle()
-            val scope = rememberCoroutineScope()
-            if (attached?.hasRemote == true) ConnectDeviceRow("Remote · " + attached.name, Icons.Default.SettingsRemote) {
-                picker = false
-                remote = true
-            }
-            devices.forEach { device ->
-                ConnectDeviceRow(device.label, Icons.Default.Tv) { native.attach(device) }
-            }
-            if (devices.isEmpty() || status != null) Label(status ?: "Looking for ReSeq TVs…", Modifier.padding(horizontal = 20.dp), small = true)
-            ConnectDeviceRow("Enter TV address", Icons.Default.Add) { manual = !manual }
-            if (manual) {
-                OutlinedTextField(address, { address = it.take(90); invalid = false },
-                    label = { Text("Address shown on the TV") }, singleLine = true)
-                if (invalid) Label("Enter the address and port shown on a TV on this network.")
-                Action("Connect to address") {
-                    invalid = !native.attachAddress(address.trim())
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            SectionTitle("Select a device")
+            val eligible = native?.enrollment?.eligibility?.collectAsStateWithLifecycle()?.value
+            if (native == null || eligible == null) {
+                Label("Sign in and open the same unlocked Nuvio profile on both devices.")
+            } else {
+                var manual by remember { mutableStateOf(false) }
+                var address by remember { mutableStateOf("") }
+                var invalid by remember { mutableStateOf(false) }
+                val devices by native.devices.collectAsStateWithLifecycle()
+                val paired by native.paired.collectAsStateWithLifecycle(initialValue = emptyList())
+                val status by native.message.collectAsStateWithLifecycle()
+                val scope = rememberCoroutineScope()
+                if (attached?.hasRemote == true) ConnectDeviceRow("Remote · " + attached.name, Icons.Default.SettingsRemote) {
+                    picker = false
+                    remote = true
+                }
+                devices.forEach { device ->
+                    ConnectDeviceRow(device.label, Icons.Default.Tv) {
+                        val saved = paired.singleOrNull { it.service == device.service.serviceName }
+                        if (saved != null) native.reconnect(saved) else native.attach(device)
+                    }
+                }
+                savedTvRows(paired, devices.map { it.service.serviceName }).forEach { tv ->
+                    ConnectDeviceRow(tv.name + " · Saved", Icons.Default.Tv) { native.reconnect(tv) }
+                }
+                if ((devices.isEmpty() && paired.isEmpty()) || status != null) Label(status ?: "Looking for ReSeq TVs…", Modifier.padding(horizontal = 20.dp), small = true)
+                ConnectDeviceRow("Enter TV address", Icons.Default.Add) { manual = !manual }
+                if (manual) {
+                    OutlinedTextField(address, { address = it.take(90); invalid = false },
+                        label = { Text("Address shown on the TV") }, singleLine = true)
+                    if (invalid) Label("Enter the address and port shown on a TV on this network.")
+                    Action("Connect to address") {
+                        invalid = !native.attachAddress(address.trim())
+                    }
+                }
+                if (attached != null || paired.isNotEmpty()) Action("Forget paired devices") {
+                    native.clearDestinations()
+                    scope.launch { native.enrollment.forget() }
                 }
             }
-            if (attached != null) Action("Forget paired devices") {
-                native.disconnect()
-                scope.launch { native.enrollment.forget() }
+            ConnectDeviceRow(state.device?.let { "Chromecast · $it" } ?: "Cast with Chromecast", Icons.Default.Cast) {
+                picker = false
+                native?.disconnect()
+                showChromecastRoutes(activity, casting)
             }
-        }
-        ConnectDeviceRow(state.device?.let { "Chromecast · $it" } ?: "Cast with Chromecast", Icons.Default.Cast) {
-            picker = false
-            native?.disconnect()
-            showChromecastRoutes(activity, casting)
         }
     }
 }

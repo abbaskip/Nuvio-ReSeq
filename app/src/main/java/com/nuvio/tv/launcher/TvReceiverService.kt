@@ -114,8 +114,12 @@ internal class CrossControls(private val c: Context, private val enrollment: Con
     LaunchedEffect(identity, revision) { TvReceiverService.sync(c,identity) }
     Column {
         Text("ReSeq Connect · Control other apps", color = com.nuvio.tv.ui.theme.NuvioTheme.colors.TextPrimary)
-        Text(message)
-        address?.let { Text("TV address"); Text(it) }
+        Text(message, color = com.nuvio.tv.ui.theme.NuvioTheme.colors.TextSecondary)
+        address?.let {
+            Text("TV address", color = com.nuvio.tv.ui.theme.NuvioTheme.colors.TextSecondary)
+            Text(it, color = com.nuvio.tv.ui.theme.NuvioTheme.colors.TextPrimary,
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+        }
         if (identity == null || identity.approvedKeys.isEmpty()) Text("Pair a phone on this unlocked profile first.",
             color = com.nuvio.tv.ui.theme.NuvioTheme.colors.TextSecondary)
         identity?.approvedKeys?.forEach { key ->

@@ -36,6 +36,12 @@
     <string name="tv_layout_top_navigation_description">Move navigation from the sidebar to the top of the screen.</string>
     <string name="tv_layout_customize_navigation">Customize navigation</string>
     <string name="tv_layout_customize_navigation_description">Choose which sections appear, and change their order.</string>
+    <string name="tv_layout_discover_in_search">Show Discover in Search</string>
+    <string name="tv_layout_discover_in_search_description">Make Discover available inside the Search screen.</string>
+    <string name="tv_layout_modern_live_tv_panel">Modern Live TV panel</string>
+    <string name="tv_layout_modern_live_tv_panel_description">Use a floating panel for the Live TV guide menu.</string>
+    <string name="tv_layout_live_tv_panel_blur">Live TV panel blur</string>
+    <string name="tv_layout_live_tv_panel_blur_description">Blur the background behind the modern Live TV panel.</string>
     <string name="tv_layout_section_rows">Section rows</string>
     <string name="tv_layout_home_rows">Home rows</string>
     <string name="tv_layout_home_no_selected_rows">No selected Home rows have content yet.</string>

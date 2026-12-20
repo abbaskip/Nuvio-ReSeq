@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
 import com.nuvio.tv.livetv.data.StalkerPortalClient
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.effectiveStartPage
@@ -312,6 +313,7 @@ internal fun LiveTvSettingsContent(
     val epgs by viewModel.epgSources.collectAsStateWithLifecycle()
     val s by viewModel.settings.collectAsStateWithLifecycle()
     val user by viewModel.userState.collectAsStateWithLifecycle()
+    val topNavigation = LocalTvLayoutPreferences.current.topNavigation
     val hiddenChannelEntries by viewModel.hiddenChannelEntries.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
@@ -1222,12 +1224,25 @@ internal fun LiveTvSettingsContent(
             if (show(LiveTvPage.INTEGRATION)) item(key = "nuvio") {
                 LiveSection(
                     title = "Home Screen & Nuvio",
-                    summary = "The Live TV row inside Nuvio's home page, and the menu",
+                    summary = if (topNavigation) "Live TV startup and menu placement" else "Live TV startup and the Home row",
                     icon = Icons.Default.Home,
                     open = "nuvio" in open,
                     onToggle = { toggle("nuvio") },
                     focusFirst = firstFocus(LiveTvPage.INTEGRATION)
                 ) {
+                    SettingsToggleRow(
+                        title = "Preload Live TV",
+                        subtitle = if (topNavigation) "Load channels and guide data in the background when Nuvio starts."
+                            else "Load channels and guide data at startup and allow the Live TV row on Home.",
+                        checked = s.showInSidebar,
+                        onToggle = { update { it.copy(showInSidebar = !it.showInSidebar) } }
+                    )
+                    if (topNavigation) {
+                        SettingsNote("Use Customize navigation under Layout → Sidebar & Navigation to show or hide Live TV in the top menu.")
+                        return@LiveSection
+                    }
+                    if (!s.showInSidebar) return@LiveSection
+
                     // ---- Live TV row on the home screen
                     // On or off for the Nuvio profile in use (each profile has its own choice).
                     val homeProfileContext = androidx.compose.ui.platform.LocalContext.current
@@ -1309,13 +1324,6 @@ internal fun LiveTvSettingsContent(
                             { update { it.copy(homeRowCompact = !it.homeRowCompact) } }
                         )
                     }
-                    SubHeading("Menu")
-                    SettingsToggleRow(
-                        "Show Live TV in the Side Menu",
-                        "Off: Live TV leaves Nuvio's main menu. You can still reach it from Settings.",
-                        s.showInSidebar,
-                        { update { it.copy(showInSidebar = !it.showInSidebar) } }
-                    )
                 }
             }
 
@@ -1451,12 +1459,14 @@ internal fun LiveTvSettingsContent(
                         subtitle = "Watch saved videos and manage scheduled recordings.",
                         onClick = onOpenRecordings
                     )
-                    SettingsToggleRow(
-                        "Show Recordings in the Side Menu",
-                        "Appears when you have a recording to watch.",
-                        s.recordingsInSidebar,
-                        { update { it.copy(recordingsInSidebar = !it.recordingsInSidebar) } }
-                    )
+                    if (!topNavigation) {
+                        SettingsToggleRow(
+                            "Show Recordings in the Side Menu",
+                            "Appears when you have a recording to watch.",
+                            s.recordingsInSidebar,
+                            { update { it.copy(recordingsInSidebar = !it.recordingsInSidebar) } }
+                        )
+                    }
                     SettingsActionRow(
                         title = "Save Recordings To",
                         subtitle = if (chosen == null && s.recordingStorage.isNotEmpty())

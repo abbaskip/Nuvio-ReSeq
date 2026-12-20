@@ -1091,6 +1091,10 @@ fun ModernHomeContent(
                 val actionFocus = if (topNavigationHeroFocus != null) {
                     Modifier.focusProperties { up = topNavigationHeroFocus.menu }
                 } else Modifier
+                val shortcutFocus = LocalMoviesShortcutFocus.current.takeIf { onOpenFlickPick != null }
+                val detailsFocus = if (shortcutFocus != null) {
+                    actionFocus.focusProperties { right = shortcutFocus }
+                } else actionFocus
                 Row(
                     modifier = Modifier.align(Alignment.BottomStart)
                         .padding(start = rowHorizontalPadding, bottom = rowsViewportHeight + 6.dp)
@@ -1112,7 +1116,7 @@ fun ModernHomeContent(
                         onClick = {
                             onNavigateToDetail(featuredItem.id, featuredItem.apiType, featuredItem.sourceAddonBaseUrl.orEmpty())
                         },
-                        modifier = if (onPlayFeatured == null) actionFocus.focusRequester(featuredActionFocus) else actionFocus
+                        modifier = if (onPlayFeatured == null) detailsFocus.focusRequester(featuredActionFocus) else detailsFocus
                     ) {
                         Text(stringResource(R.string.tv_featured_details))
                     }

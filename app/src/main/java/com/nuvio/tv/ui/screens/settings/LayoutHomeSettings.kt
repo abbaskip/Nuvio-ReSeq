@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
@@ -49,6 +50,7 @@ import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.ui.components.ClassicLayoutPreview
 import com.nuvio.tv.ui.components.GridLayoutPreview
 import com.nuvio.tv.ui.components.ModernLayoutPreview
+import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
 
 @Composable
 internal fun LayoutHomeLayoutSection(
@@ -218,33 +220,45 @@ internal fun LayoutHomeContentSection(
 @Composable
 internal fun LayoutSidebarSection(
     uiState: LayoutSettingsUiState,
-    onEvent: (LayoutSettingsEvent) -> Unit
+    onEvent: (LayoutSettingsEvent) -> Unit,
+    essentialMode: Boolean,
+    onCustomizeNavigation: (() -> Unit)?
 ) {
+    val topNavigation = LocalTvLayoutPreferences.current.topNavigation
+    if (onCustomizeNavigation != null) {
+        val customization: TvLayoutViewModel = hiltViewModel()
+        SettingsToggleRow(
+            title = stringResource(R.string.tv_layout_top_navigation),
+            subtitle = stringResource(R.string.tv_layout_top_navigation_description),
+            checked = topNavigation,
+            onToggle = { customization.update { it.copy(topNavigation = !it.topNavigation) } }
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.tv_layout_customize_navigation),
+            subtitle = stringResource(R.string.tv_layout_customize_navigation_description),
+            onClick = onCustomizeNavigation
+        )
+    }
+    if (essentialMode) return
+
     SettingsToggleRow(
-        title = stringResource(R.string.layout_modern_sidebar),
-        subtitle = stringResource(R.string.layout_modern_sidebar_sub),
+        title = stringResource(if (topNavigation) R.string.tv_layout_modern_live_tv_panel else R.string.layout_modern_sidebar),
+        subtitle = stringResource(if (topNavigation) R.string.tv_layout_modern_live_tv_panel_description else R.string.layout_modern_sidebar_sub),
         checked = uiState.modernSidebarEnabled,
         onToggle = { onEvent(LayoutSettingsEvent.SetModernSidebarEnabled(!uiState.modernSidebarEnabled)) }
     )
-    if (uiState.modernSidebarEnabled) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-            SettingsToggleRow(
-                title = stringResource(R.string.layout_modern_sidebar_blur),
-                subtitle = stringResource(R.string.layout_modern_sidebar_blur_sub),
-                checked = uiState.modernSidebarBlurEnabled,
-                onToggle = { onEvent(LayoutSettingsEvent.SetModernSidebarBlurEnabled(!uiState.modernSidebarBlurEnabled)) }
-            )
-        }
+    if (uiState.modernSidebarEnabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
         SettingsToggleRow(
-            title = stringResource(R.string.layout_hide_floating_pill),
-            subtitle = stringResource(R.string.layout_hide_floating_pill_sub),
-            checked = uiState.sidebarCollapsedByDefault,
-            onToggle = { onEvent(LayoutSettingsEvent.SetSidebarCollapsed(!uiState.sidebarCollapsedByDefault)) }
+            title = stringResource(if (topNavigation) R.string.tv_layout_live_tv_panel_blur else R.string.layout_modern_sidebar_blur),
+            subtitle = stringResource(if (topNavigation) R.string.tv_layout_live_tv_panel_blur_description else R.string.layout_modern_sidebar_blur_sub),
+            checked = uiState.modernSidebarBlurEnabled,
+            onToggle = { onEvent(LayoutSettingsEvent.SetModernSidebarBlurEnabled(!uiState.modernSidebarBlurEnabled)) }
         )
-    } else {
+    }
+    if (!topNavigation) {
         SettingsToggleRow(
-            title = stringResource(R.string.layout_collapse_sidebar),
-            subtitle = stringResource(R.string.layout_collapse_sidebar_sub),
+            title = stringResource(if (uiState.modernSidebarEnabled) R.string.layout_hide_floating_pill else R.string.layout_collapse_sidebar),
+            subtitle = stringResource(if (uiState.modernSidebarEnabled) R.string.layout_hide_floating_pill_sub else R.string.layout_collapse_sidebar_sub),
             checked = uiState.sidebarCollapsedByDefault,
             onToggle = { onEvent(LayoutSettingsEvent.SetSidebarCollapsed(!uiState.sidebarCollapsedByDefault)) }
         )
@@ -252,6 +266,7 @@ internal fun LayoutSidebarSection(
     DiscoverLocationRow(
         selectedLocation = uiState.discoverLocation,
         rememberedLocation = uiState.lastNonOffDiscoverLocation,
+        topNavigation = topNavigation,
         onLocationSelected = { location -> onEvent(LayoutSettingsEvent.SetDiscoverLocation(location)) }
     )
 }
@@ -373,6 +388,7 @@ private fun CatalogChip(
 private fun DiscoverLocationRow(
     selectedLocation: DiscoverLocation,
     rememberedLocation: DiscoverLocation,
+    topNavigation: Boolean,
     onLocationSelected: (DiscoverLocation) -> Unit
 ) {
     val sectionEnabled = selectedLocation != DiscoverLocation.OFF
@@ -392,7 +408,15 @@ private fun DiscoverLocationRow(
             )
         }
     )
-    if (sectionEnabled) {
+    if (topNavigation && sectionEnabled) {
+        val showInSearch = selectedLocation == DiscoverLocation.IN_SEARCH
+        SettingsToggleRow(
+            title = stringResource(R.string.tv_layout_discover_in_search),
+            subtitle = stringResource(R.string.tv_layout_discover_in_search_description),
+            checked = showInSearch,
+            onToggle = { onLocationSelected(if (showInSearch) DiscoverLocation.IN_SIDEBAR else DiscoverLocation.IN_SEARCH) }
+        )
+    } else if (sectionEnabled) {
         val currentLabel = when (selectedLocation) {
             DiscoverLocation.IN_SIDEBAR -> stringResource(R.string.layout_discover_location_in_sidebar)
             DiscoverLocation.IN_SEARCH -> stringResource(R.string.layout_discover_location_in_search)
@@ -406,7 +430,7 @@ private fun DiscoverLocationRow(
         )
     }
 
-    if (dialogOpen) {
+    if (dialogOpen && !topNavigation && sectionEnabled) {
         DiscoverLocationDialog(
             selectedLocation = selectedLocation,
             onLocationSelected = { location ->

@@ -105,8 +105,8 @@ fun SportsSettingsContent(
                         onClick = { dialog = "region" }
                     )
                     SettingsToggleRow(
-                        "Show Sports in the Side Menu",
-                        "Off: the Sports page, reminders and scores on the info bar are all switched off",
+                        "Sports Reminders and Live Scores",
+                        "Enable Sports reminders and live scores in the Live TV info bar.",
                         s.showInSidebar,
                         { update { it.copy(showInSidebar = !it.showInSidebar) } }
                     )

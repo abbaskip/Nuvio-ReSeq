@@ -22,6 +22,7 @@ import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
 import com.nuvio.tv.domain.model.TvLayoutPreferences
+import com.nuvio.tv.ui.navigation.LocalMoviesShortcutFocus
 import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.navigation.TopNavigationScaffold
@@ -74,8 +75,10 @@ class ModernHomeGeometryTvTest {
         val horizontal = mutableStateOf(true)
         compose.setContent {
             NuvioTheme {
+                val shortcutFocus = remember { FocusRequester() }
                 CompositionLocalProvider(
                     LocalTvLayoutPreferences provides TvLayoutPreferences(topNavigation = horizontal.value),
+                    LocalMoviesShortcutFocus provides shortcutFocus.takeIf { horizontal.value },
                     LocalContentFocusRequester provides remember { FocusRequester() }
                 ) {
                     ModernHomeContent(
@@ -84,6 +87,7 @@ class ModernHomeGeometryTvTest {
                         enrichingItemId = remember { mutableStateOf(null) },
                         enrichedPreviews = remember { mutableStateOf(emptyMap()) },
                         featuredItem = featured, preferFeaturedOnEntry = true, onPlayFeatured = {},
+                        onOpenFlickPick = {},
                         onNavigateToDetail = { _, _, _ -> }, onContinueWatchingClick = {},
                         onRequestTrailerPreview = { _, _, _, _ -> }, onLoadMoreCatalog = { _, _, _ -> },
                         onRemoveContinueWatching = { _, _, _, _ -> }, onSaveFocusState = { _, _, _, _, _, _, _, _ -> }
@@ -108,6 +112,9 @@ class ModernHomeGeometryTvTest {
         assertEquals(card, poster.getUnclippedBoundsInRoot())
         compose.runOnIdle { horizontal.value = true }
         val details = compose.onNodeWithText(context.getString(R.string.tv_featured_details))
+        details.performSemanticsAction(SemanticsActions.RequestFocus).assertIsFocused()
+        details.performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onNodeWithText(context.getString(R.string.tv_flick_pick_shortcut)).assertIsFocused()
         details.performSemanticsAction(SemanticsActions.RequestFocus).assertIsFocused()
         details.performKeyInput { pressKey(Key.DirectionDown) }
         compose.onNode(isFocused()).assertIsDisplayed()

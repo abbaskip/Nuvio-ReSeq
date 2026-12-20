@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -62,7 +61,8 @@ fun LayoutSettingsContent(
     val context = LocalContext.current
     val sections = visibleLayoutSections(
         essentialMode = essentialMode,
-        focusedPosterHasOptions = uiState.focusedPosterHasOptions()
+        focusedPosterHasOptions = uiState.focusedPosterHasOptions(),
+        canCustomizeNavigation = onCustomizeTvLayout != null
     )
     var expandedSections by rememberSaveable(essentialMode) {
         mutableStateOf(if (essentialMode) listOf(LayoutSection.HOME_LAYOUT.name) else emptyList())
@@ -100,29 +100,6 @@ fun LayoutSettingsContent(
                         contentPadding = PaddingValues(bottom = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
                     ) {
-                        if (onCustomizeTvLayout != null) item("tv_navigation_and_wallpaper") {
-                            val customization: TvLayoutViewModel = hiltViewModel()
-                            val preferences = com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences.current
-                            val modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SettingsToggleRow(
-                                    title = stringResource(R.string.tv_layout_top_navigation),
-                                    subtitle = stringResource(R.string.tv_layout_top_navigation_description),
-                                    checked = preferences.topNavigation,
-                                    onToggle = { customization.update { it.copy(topNavigation = !it.topNavigation) } },
-                                    modifier = modifier
-                                )
-                                SettingsActionRow(
-                                    title = stringResource(R.string.tv_layout_customize_navigation),
-                                    subtitle = stringResource(R.string.tv_layout_customize_navigation_description),
-                                    onClick = { onCustomizeTvLayout("menu") }
-                                )
-                                SettingsActionRow(
-                                    title = stringResource(R.string.tv_layout_wallpaper),
-                                    onClick = { onCustomizeTvLayout("wallpaper") }
-                                )
-                            }
-                        }
                         items(items = sections, key = { it.name }) { section ->
                             val expanded = section.name in expandedSections
                             SettingsCollapsibleSection(
@@ -137,7 +114,7 @@ fun LayoutSettingsContent(
                                         expandedSections + section.name
                                     }
                                 },
-                                focusRequester = if (onCustomizeTvLayout == null && section == sections.first()) initialFocusRequester else null,
+                                focusRequester = initialFocusRequester.takeIf { section == sections.first() },
                                 modifier = Modifier.testTag(LayoutSettingsTestTags.section(section))
                             ) {
                                 LayoutSectionContent(
@@ -145,6 +122,8 @@ fun LayoutSettingsContent(
                                     uiState = uiState,
                                     streamBadgeUiState = streamBadgeUiState,
                                     viewModel = viewModel,
+                                    essentialMode = essentialMode,
+                                    onCustomizeTvLayout = onCustomizeTvLayout,
                                     customPosterQrFocusRequester = customPosterQrFocusRequester,
                                     streamBadgeQrFocusRequester = streamBadgeQrFocusRequester
                                 )
@@ -192,14 +171,29 @@ private fun LayoutSectionContent(
     uiState: LayoutSettingsUiState,
     streamBadgeUiState: StreamBadgeSettingsUiState,
     viewModel: LayoutSettingsViewModel,
+    essentialMode: Boolean,
+    onCustomizeTvLayout: ((String) -> Unit)?,
     customPosterQrFocusRequester: FocusRequester,
     streamBadgeQrFocusRequester: FocusRequester
 ) {
     val onEvent: (LayoutSettingsEvent) -> Unit = viewModel::onEvent
     when (section) {
-        LayoutSection.HOME_LAYOUT -> LayoutHomeLayoutSection(uiState, onEvent)
+        LayoutSection.HOME_LAYOUT -> {
+            LayoutHomeLayoutSection(uiState, onEvent)
+            if (onCustomizeTvLayout != null) {
+                SettingsActionRow(
+                    title = stringResource(R.string.tv_layout_wallpaper),
+                    onClick = { onCustomizeTvLayout("wallpaper") }
+                )
+            }
+        }
         LayoutSection.HOME_CONTENT -> LayoutHomeContentSection(uiState, onEvent)
-        LayoutSection.SIDEBAR -> LayoutSidebarSection(uiState, onEvent)
+        LayoutSection.SIDEBAR -> LayoutSidebarSection(
+            uiState = uiState,
+            onEvent = onEvent,
+            essentialMode = essentialMode,
+            onCustomizeNavigation = onCustomizeTvLayout?.let { navigate -> { navigate("menu") } }
+        )
         LayoutSection.CONTINUE_WATCHING -> LayoutContinueWatchingSection(uiState, onEvent)
         LayoutSection.FOCUSED_POSTER -> LayoutFocusedPosterSection(uiState, onEvent)
         LayoutSection.POSTER_CARD -> LayoutPosterCardSection(uiState, onEvent)

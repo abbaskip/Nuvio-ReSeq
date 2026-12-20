@@ -71,6 +71,18 @@ class SettingsStructureTest {
     }
 
     @Test
+    fun `essential layout keeps the sidebar and navigation section when customization is available`() {
+        assertEquals(
+            listOf(LayoutSection.HOME_LAYOUT, LayoutSection.SIDEBAR),
+            visibleLayoutSections(
+                essentialMode = true,
+                focusedPosterHasOptions = true,
+                canCustomizeNavigation = true
+            )
+        )
+    }
+
+    @Test
     fun `focused poster section is hidden when it has nothing to show`() {
         assertFalse(
             LayoutSection.FOCUSED_POSTER in visibleLayoutSections(essentialMode = false, focusedPosterHasOptions = false)

@@ -34,10 +34,12 @@ internal enum class LayoutSection(
 
 internal fun visibleLayoutSections(
     essentialMode: Boolean,
-    focusedPosterHasOptions: Boolean
+    focusedPosterHasOptions: Boolean,
+    canCustomizeNavigation: Boolean = false
 ): List<LayoutSection> =
     if (essentialMode) {
-        listOf(LayoutSection.HOME_LAYOUT)
+        if (canCustomizeNavigation) listOf(LayoutSection.HOME_LAYOUT, LayoutSection.SIDEBAR)
+        else listOf(LayoutSection.HOME_LAYOUT)
     } else {
         LayoutSection.entries.filter { section ->
             section != LayoutSection.FOCUSED_POSTER || focusedPosterHasOptions

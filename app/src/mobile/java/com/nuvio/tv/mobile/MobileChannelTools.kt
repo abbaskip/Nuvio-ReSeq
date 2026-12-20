@@ -96,7 +96,6 @@ private fun MobileChannelEpgPicker(channel: LiveChannel, vm: LiveTvViewModel, cl
     var sourceId by remember(channel.key) { mutableStateOf<String?>(null) }
     var choosingSource by remember { mutableStateOf(false) }
     var query by remember(channel.key) { mutableStateOf("") }
-    LaunchedEffect(vm) { vm.ensureEpgLists() }
     DisposableEffect(vm) { onDispose { vm.commitEpgChanges() } }
 
     val rows = remember(sources, sourceId, query, match) {

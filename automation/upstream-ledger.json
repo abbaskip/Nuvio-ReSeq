@@ -29651,6 +29651,417 @@
       "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
       "reviewed_files": {},
       "reviewed_head": "45f82856a0db1884f6f94e9824d79d2861352a94"
+    },
+    "a35c2869e36a850f35da2759cc2293c36b70680d": {
+      "outcome": "integrated",
+      "reason": "Voice-input text direction is carried by 399f96c4f in SearchScreen.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "3273553efb5ecfc896a2fc44710c1d5b5493afde": {
+      "outcome": "integrated",
+      "reason": "307fce5b6 delays skeleton display when cached details resolve promptly.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 6e455d4ff7fa2ebccb7bc5c96381fc2207079b0d"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "9827eb37a3461566a31831680e260826824cd045": {
+      "outcome": "integrated",
+      "reason": "PR #5300 carried by 9b321dda6, da2ff7597, 76f4fce2d, 3d292b8c4 and 1ba2156e6. Adapted sidebar and grid focus to fork Discover and preserved profile upgrade defaults/atomic backup.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/player/PlayerProgressFillTest.kt": "100644 blob 70df5ee94580d8a80183da388bf8ab4adc058c1b",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 79f0768a12b076eeac0d9c564f14da2106ab7c45",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/SkipIntroButton.kt": "100644 blob cf053616056dc7087cf7187197e3558e3731db4a"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "f19be800ea01eb7605131857da4ca3b30fd8864a": {
+      "outcome": "integrated",
+      "reason": "PR #5300 carried by 9b321dda6, da2ff7597, 76f4fce2d, 3d292b8c4 and 1ba2156e6. Adapted sidebar and grid focus to fork Discover and preserved profile upgrade defaults/atomic backup.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/library/LibraryScreen.kt": "100644 blob eeaaabebc19c11523a3c608f268878bc3f4b8273",
+        "app/src/main/java/com/nuvio/tv/ui/screens/library/LibraryViewModel.kt": "100644 blob 147b1c02380e797778fbf5658b483319971529ab",
+        "app/src/test/java/com/nuvio/tv/ui/screens/library/LibraryFocusTest.kt": "100644 blob afe14eb6935bad6c0234d72f5526540c5907dd51",
+        "app/src/test/java/com/nuvio/tv/ui/screens/library/LibrarySortingTest.kt": "100644 blob ad4be5e948667f39dea9cf6d7d068c17ff1f724b",
+        "app/src/test/java/com/nuvio/tv/ui/screens/library/LibraryViewModelTestFixture.kt": "100644 blob 5910a5509c824a4b246cb8519f1d879d110911ef"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "870cac18d40bfe1ed4959adf22ba671c0e68346b": {
+      "outcome": "integrated",
+      "reason": "PR #5300 carried by 9b321dda6, da2ff7597, 76f4fce2d, 3d292b8c4 and 1ba2156e6. Adapted sidebar and grid focus to fork Discover and preserved profile upgrade defaults/atomic backup.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/EpisodesSidePanel.kt": "100644 blob 6a5987ef5a8e8c1ebdc6f5f323db2386ab023554",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PauseOverlay.kt": "100644 blob cb60a996eefca296e241e5cd5cce9d8b5adc43c3",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PostPlayRecommendationOverlay.kt": "100644 blob 370258cd5219e768e3edf09d5bd2f179efad89b1",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/StreamInfoOverlay.kt": "100644 blob 544f8d63841ac4cc7becf5e8082a6accf6beca06"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "831449cc2fef6ef9b72128a38c6a6a63138e1111": {
+      "outcome": "integrated",
+      "reason": "PR #5300 carried by 9b321dda6, da2ff7597, 76f4fce2d, 3d292b8c4 and 1ba2156e6. Adapted sidebar and grid focus to fork Discover and preserved profile upgrade defaults/atomic backup.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt": "100644 blob 35a49572e1ae340da28fb263292ca9e509487503"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "bb647c8c08fb90b1d9fbddd547664ab108a96480": {
+      "outcome": "integrated",
+      "reason": "PR #5300 carried by 9b321dda6, da2ff7597, 76f4fce2d, 3d292b8c4 and 1ba2156e6. Adapted sidebar and grid focus to fork Discover and preserved profile upgrade defaults/atomic backup.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/util/GridFocusRestorerTest.kt": "100644 blob fc73c03532c0f29ae1a23fee6848ca2af20b1a64",
+        "app/src/main/java/com/nuvio/tv/ui/screens/CatalogSeeAllScreen.kt": "100644 blob 58d8ca1c3a36129cb84084a4177b2c3f75b0473c",
+        "app/src/main/java/com/nuvio/tv/ui/screens/library/LibraryScreen.kt": "100644 blob eeaaabebc19c11523a3c608f268878bc3f4b8273",
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/DiscoverScreen.kt": "100644 blob 372382de5fbe6c9341cfb50a3003d88184baaf72",
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchDiscoverSection.kt": "100644 blob 21f9d715fa64d34ca6ae81dd1e50cc764deb40f2",
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob 4e29f00377c7bc747916e6f1375d21e394d4d20e",
+        "app/src/main/java/com/nuvio/tv/ui/util/GridFocusRestorer.kt": "100644 blob 2fc8fd32644e09a22701c89caa2c9f54d2dae2b6"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "670948ac682857876e63744ddd7c6390d0f90123": {
+      "outcome": "integrated",
+      "reason": "PR #5300 carried by 9b321dda6, da2ff7597, 76f4fce2d, 3d292b8c4 and 1ba2156e6. Adapted sidebar and grid focus to fork Discover and preserved profile upgrade defaults/atomic backup.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 378b19c65c4538da2c2608837d5b328f4523910c",
+        "app/src/main/java/com/nuvio/tv/ModernSidebarBlurPanel.kt": "100644 blob d202137bc1316fdcf1a0349840c16c2f084b48a4"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "6c1b2c35a6e2671a82b1691b4c29ab1e0100edc7": {
+      "outcome": "integrated",
+      "reason": "PR #5300 carried by 9b321dda6, da2ff7597, 76f4fce2d, 3d292b8c4 and 1ba2156e6. Adapted sidebar and grid focus to fork Discover and preserved profile upgrade defaults/atomic backup.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/profile/ProfileManager.kt": "100644 blob f240950cfac036fd6f36341e0b54019c3aaf66a4",
+        "app/src/main/java/com/nuvio/tv/data/local/ProfileDataStoreFactory.kt": "100644 blob 2ce8b9d2a1fc8e2fe14e6df96ada1470563ec47a",
+        "app/src/test/java/com/nuvio/tv/core/profile/ProfileManagerRemovedProfileDataTest.kt": "100644 blob 3b46e895f6b765f39c31bde18d7ad79ad4b6921e",
+        "app/src/test/java/com/nuvio/tv/data/local/ProfileDataStoreFactoryStartupIoTest.kt": "100644 blob 322eb311d4adc3d28ded34dbc76f85ebd20c4ed1"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "db97ed16ba28170ecb90c460bbe8e0e734eae91d": {
+      "outcome": "integrated",
+      "reason": "PR #5300 carried by 9b321dda6, da2ff7597, 76f4fce2d, 3d292b8c4 and 1ba2156e6. Adapted sidebar and grid focus to fork Discover and preserved profile upgrade defaults/atomic backup.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "91d7a61b7fc4ef573a7e65a59571dd3c5d8cca46": {
+      "outcome": "integrated",
+      "reason": "9429df4e3 and 261dbf406 move backdrop and horizontal row scroll observations out of Details composition.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/CastSection.kt": "100644 blob 1b481fa86a5454206fef0ca1c89f8c2c69287ddb",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/CollectionSection.kt": "100644 blob c85e17a1f4d0348a8e53390c235e864c19fc8a8d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/CompanyLogosSection.kt": "100644 blob 821e1d96b3b128a6e262a268519ac926f292e823",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 6e455d4ff7fa2ebccb7bc5c96381fc2207079b0d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/MoreLikeThisSection.kt": "100644 blob 27fa710557b08fb886a7d88974373b78b31308a5",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/TrailerSection.kt": "100644 blob 9a35062a53ca6ff19c96a3b1628a34981d4e1d04"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "dbba9bea374fb77030562fcfddc4d1cc9e184ba5": {
+      "outcome": "integrated",
+      "reason": "9429df4e3 and 261dbf406 move backdrop and horizontal row scroll observations out of Details composition.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/CommentsSection.kt": "100644 blob 460aabf5c22d283cf40ac1afb9de27123603e264",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/DetailRowWindowAnchor.kt": "100644 blob d85f9f9dd0635cdf6efbe9eb7c032976f63816cf"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "a4896d376b64b3667423329db2dc490e56e599a3": {
+      "outcome": "integrated",
+      "reason": "ec455e1f8 imports Arabic quotation repair and its regression cases.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSubtitleRtlFix.kt": "100644 blob da384e8d2c53c004907e6af958fea4bdd615014e",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/PlayerSubtitleRtlFixTest.kt": "100644 blob 0dbf47d988e56da460958fc276d86f32ba65860e"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "14aeda934e0213f9d316414d9cd6bb6ee36f000d": {
+      "outcome": "integrated",
+      "reason": "ec455e1f8 imports Arabic quotation repair and its regression cases.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "e924cd4c028cbf029cc6c4e040479611865f2a7b": {
+      "outcome": "integrated",
+      "reason": "01aca3aa1 mirrors RTL gradients and directional visuals.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/server/AddonWebPage.kt": "100644 blob 125b02fb8c0940a464102bc674f37e12173a4ed7",
+        "app/src/main/java/com/nuvio/tv/ui/components/LayoutPreviewAnimation.kt": "100644 blob 3e7b43dd7ec2ef89a13c263d4ab59ce82e90ab33",
+        "app/src/main/java/com/nuvio/tv/ui/components/Synopsis.kt": "100644 blob 501e4aaa87aa00ed5e16034eea0e28d8b1e73518",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ClassicFocusGradientBackdrop.kt": "100644 blob adb045c89cd2b9da60300fb236f91376066b1481"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "7a204c7703358447041c9f56ab88f6cbc335f377": {
+      "outcome": "integrated",
+      "reason": "01aca3aa1 mirrors RTL gradients and directional visuals.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "92384065a153c245f932a7eafdb3c8bded4cab96": {
+      "outcome": "integrated",
+      "reason": "f307199b8 rejects false subtitle alignment across cuts while retaining the existing correction thresholds.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLocalAlignment.kt": "100644 blob b4ef1fdaf4a5cfadce06b884fd7fb3fe0474c09f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob e20ef8c1ce768d6de368bcac605e7056ae951136",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLocalAlignmentTest.kt": "100644 blob 9f73b345eb6f2ce611f781a615d6c16704c1c8b6"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "644ff62604cd01fd828ca1c47cb1a943afa6ce78": {
+      "outcome": "integrated",
+      "reason": "f307199b8 rejects false subtitle alignment across cuts while retaining the existing correction thresholds.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "a0d3be18476d8864595b1ef767e87cce2b955bd1": {
+      "outcome": "integrated",
+      "reason": "eb5d4d976 applies required-extra eligibility and sendable defaults to Home/hero and retains catalog args on pagination with visibility tests.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/test/java/com/nuvio/tv/core/sync/HomeCatalogSyncSupportTest.kt": "100644 blob 4ea86809eabcce8c553d98ab17193c84b171901b",
+        "app/src/test/java/com/nuvio/tv/domain/model/CatalogDescriptorExtensionsTest.kt": "100644 blob 15ce901e62f9b448f2f92230215bb08f05bd05f2",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeCatalogVisibilityTest.kt": "100644 blob 7e9f7a54c9e39dbf8cc13f0373b7501a151b9f65"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "432f9ff00630fa909e45330dc1166eecc686f263": {
+      "outcome": "integrated",
+      "reason": "eb5d4d976 applies required-extra eligibility and sendable defaults to Home/hero and retains catalog args on pagination with visibility tests.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/core/sync/HomeCatalogSyncSupport.kt": "100644 blob 81cfded6a0d85c20ce362562012da5c3950b64f9",
+        "app/src/main/java/com/nuvio/tv/domain/model/Addon.kt": "100644 blob 2dc23781d2f8fb1cc983138ff83ad0a4956392ea",
+        "app/src/main/java/com/nuvio/tv/domain/model/CatalogDescriptorExtensions.kt": "100644 blob 7872da4e0fcf48a3058c8cb424de05b7a77acea8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeCatalogPrefetcher.kt": null,
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 1de22e311901d247d078c41a467de0bf1a9b9679",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogUtils.kt": "100644 blob d773080520c8e97cea2c8b67b9c579cf40a22685"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "4376416fb54897633508b4efc255ccdce7e090e1": {
+      "outcome": "integrated",
+      "reason": "eb5d4d976 applies required-extra eligibility and sendable defaults to Home/hero and retains catalog args on pagination with visibility tests.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/CatalogDescriptorExtensions.kt": "100644 blob 7872da4e0fcf48a3058c8cb424de05b7a77acea8",
+        "app/src/test/java/com/nuvio/tv/domain/model/CatalogDescriptorExtensionsTest.kt": "100644 blob 15ce901e62f9b448f2f92230215bb08f05bd05f2"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "fe69ed16527a94c43ce3a2f7d65316aa0d5066db": {
+      "outcome": "integrated",
+      "reason": "eb5d4d976 applies required-extra eligibility and sendable defaults to Home/hero and retains catalog args on pagination with visibility tests.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/domain/model/Addon.kt": "100644 blob 2dc23781d2f8fb1cc983138ff83ad0a4956392ea",
+        "app/src/main/java/com/nuvio/tv/domain/model/CatalogDescriptorExtensions.kt": "100644 blob 7872da4e0fcf48a3058c8cb424de05b7a77acea8",
+        "app/src/test/java/com/nuvio/tv/domain/model/CatalogDescriptorExtensionsTest.kt": "100644 blob 15ce901e62f9b448f2f92230215bb08f05bd05f2"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "313c78d9a71d08075bbcabe0c13b55f651718462": {
+      "outcome": "integrated",
+      "reason": "eb5d4d976 applies required-extra eligibility and sendable defaults to Home/hero and retains catalog args on pagination with visibility tests.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 1de22e311901d247d078c41a467de0bf1a9b9679"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "5dc6a279fb88e863f5d091f7af6efba9af4ea997": {
+      "outcome": "integrated",
+      "reason": "32dd3a1a0 plus e734bbe9d clears matching paused records on watched history writes, respecting verified episode identities.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListHistoryService.kt": "100644 blob d2ac94a8df40af41fcff44f815e9edae859e279c",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListHistoryServiceTest.kt": "100644 blob 3bdd2febe22d19fedaf9835ad14b757023f556b4"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "9d8ad6037325c322ad548b98c2c21bf5d8931afe": {
+      "outcome": "integrated",
+      "reason": "32dd3a1a0 plus e734bbe9d clears matching paused records on watched history writes, respecting verified episode identities.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "5192f2433ef083e7135bf02b4318f86fa02ad044": {
+      "outcome": "integrated",
+      "reason": "e734bbe9d uses v2 scrobble writes with ReSeq app/version and preserves receipt verification and existing clear endpoint.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListScrobbleService.kt": "100644 blob 01665c68492886c40a44da5a0b58a3b458ee92ef",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListScrobbleServiceTest.kt": "100644 blob d7e2b8612b1264ab498a26820194932fb0af42d3"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "b8183f575fe6c0888fcdf065aa24cd2f4c3bb61b": {
+      "outcome": "integrated",
+      "reason": "e734bbe9d restores the libass overlay after post-play and preserves the shared mobile player surface.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 79f0768a12b076eeac0d9c564f14da2106ab7c45"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "94cca4059b93ad446c14132fb9049724aa6aa03c": {
+      "outcome": "integrated",
+      "reason": "e734bbe9d restores the libass overlay after post-play and preserves the shared mobile player surface.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "9742af691312043b551a56509cd75522c6734694": {
+      "outcome": "integrated",
+      "reason": "062e0efb2 ports PR #5302 including cancelled retime writes, external ASS, tests and ReSeq Stalker/NNTP stream lifecycle.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob bd8874c646ec034744ef02fc255027e7d42df225",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 31775ab554f76daf3431def97146ac4dcdeaaae8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt": "100644 blob 2adb9e53d0148e98b138ad2d584f007421382a44",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStyledSubtitles.kt": "100644 blob a0162489b4b716bd1d1cb1be17800d5e98e72d88",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerSubtitleSyncPanel.kt": "100644 blob 7ae335eee632b378b8b3bfd36c0ddbe2b2c1b808",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 79f0768a12b076eeac0d9c564f14da2106ab7c45",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSidecarSubtitles.kt": "100644 blob 8435b04e0ea5e78d4c9fa6bcbb39292d4b09824f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSubtitleUtils.kt": "100644 blob 4fbe998aeb2e6f74152ac914b0036aea9226a954",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLibassSubtitles.kt": "100644 blob 4d5148b34d539a89c221bdea4871266056e44dc8",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/LibassExternalSubtitleTest.kt": "100644 blob 76b154253a104a94b93c88771b82e81302923366",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/RetimedAssSubtitleParserTest.kt": "100644 blob 55997db156f139ec11c4d1364e5e1c818d04f89f"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "5a8a37b8c05db81b2aab38b5036bbdcff3bb17b2": {
+      "outcome": "integrated",
+      "reason": "062e0efb2 ports PR #5302 including cancelled retime writes, external ASS, tests and ReSeq Stalker/NNTP stream lifecycle.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt": "100644 blob bd8874c646ec034744ef02fc255027e7d42df225",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 31775ab554f76daf3431def97146ac4dcdeaaae8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerStyledSubtitles.kt": "100644 blob a0162489b4b716bd1d1cb1be17800d5e98e72d88",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerSubtitleSyncPanel.kt": "100644 blob 7ae335eee632b378b8b3bfd36c0ddbe2b2c1b808",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTrackSelection.kt": "100644 blob c07f76af9a12a01deb40f318b8529a71f3fb04b5",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSidecarSubtitles.kt": "100644 blob 8435b04e0ea5e78d4c9fa6bcbb39292d4b09824f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLibassSubtitles.kt": "100644 blob 4d5148b34d539a89c221bdea4871266056e44dc8",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/LibassExternalSubtitleTest.kt": "100644 blob 76b154253a104a94b93c88771b82e81302923366",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/RetimedAssSubtitleParserTest.kt": "100644 blob 55997db156f139ec11c4d1364e5e1c818d04f89f"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "31f7a9ad0f90c63aaa694c47d2e17ef60051c9a5": {
+      "outcome": "integrated",
+      "reason": "062e0efb2 ports PR #5302 including cancelled retime writes, external ASS, tests and ReSeq Stalker/NNTP stream lifecycle.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 31775ab554f76daf3431def97146ac4dcdeaaae8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerTracks.kt": "100644 blob d09931d20532afbfa00d7ca5ea9f26a807f54705",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSidecarSubtitles.kt": "100644 blob 8435b04e0ea5e78d4c9fa6bcbb39292d4b09824f",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLibassSubtitles.kt": "100644 blob 4d5148b34d539a89c221bdea4871266056e44dc8",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/RetimedAssSubtitleParserTest.kt": "100644 blob 55997db156f139ec11c4d1364e5e1c818d04f89f"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "2301bc98d2659ec381c7dab167d54d5657dadcfe": {
+      "outcome": "integrated",
+      "reason": "062e0efb2 ports PR #5302 including cancelled retime writes, external ASS, tests and ReSeq Stalker/NNTP stream lifecycle.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 31775ab554f76daf3431def97146ac4dcdeaaae8",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncLibassSubtitles.kt": "100644 blob 4d5148b34d539a89c221bdea4871266056e44dc8",
+        "app/src/test/java/com/nuvio/tv/ui/screens/player/autosync/RetimedAssSubtitleParserTest.kt": "100644 blob 55997db156f139ec11c4d1364e5e1c818d04f89f"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "b2e12b146e25e6f11189397416f888ac087feb5d": {
+      "outcome": "integrated",
+      "reason": "062e0efb2 ports PR #5302 including cancelled retime writes, external ASS, tests and ReSeq Stalker/NNTP stream lifecycle.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerAutomaticSubtitleSync.kt": "100644 blob 31775ab554f76daf3431def97146ac4dcdeaaae8"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "5b765913db8ca1766cf2163cd2d179194acc3e8f": {
+      "outcome": "integrated",
+      "reason": "062e0efb2 ports PR #5302 including cancelled retime writes, external ASS, tests and ReSeq Stalker/NNTP stream lifecycle.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "3b52ba683d2778039ecf4be3876eb1c536670b59": {
+      "outcome": "integrated",
+      "reason": "f614c1aab removes orphaned plugin scrapers and preserves disabled repositories, ReSeq DNS and package registration.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/full/java/com/nuvio/tv/core/plugin/PluginManager.kt": "100644 blob e6043f40ddb2c69f77dff3b467d174dace572ac4",
+        "app/src/main/java/com/nuvio/tv/ui/components/PlaybackAvailabilityProvider.kt": "100644 blob 8f3e8b7181d163f78d322debdd0378719d15da63",
+        "app/src/testFull/java/com/nuvio/tv/core/plugin/PluginManagerRefreshTest.kt": "100644 blob 96fac7abf678ef4dbe8ded8d3c2acf73085f09a3"
+      },
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
+    },
+    "6be320cd5e4cf120cf42d1217f57719fc786c416": {
+      "outcome": "integrated",
+      "reason": "f614c1aab removes orphaned plugin scrapers and preserves disabled repositories, ReSeq DNS and package registration.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "1ba2156e6a8eb3d07899cc31587ec0224a6aa0da"
     }
   }
 }

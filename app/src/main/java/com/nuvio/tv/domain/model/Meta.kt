@@ -2,6 +2,10 @@ package com.nuvio.tv.domain.model
 
 import androidx.compose.runtime.Immutable
 import com.nuvio.tv.core.util.isEpisodeReleaseAired
+import com.nuvio.tv.core.util.parseEpisodeReleaseInstant
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 
 @Immutable
 data class Meta(
@@ -61,7 +65,23 @@ data class Meta(
      * excluding entire seasons where the first episode is not yet available
      * (either via the `available` flag or because its release date is in the future).
      */
-    fun watchableEpisodes(): List<Video> = videos.watchableEpisodes()
+    fun watchableEpisodes(): List<Video> = watchableEpisodes(Clock.systemDefaultZone())
+
+    @Volatile private var watchableMemo: WatchableMemo? = null
+
+    internal fun watchableEpisodes(clock: Clock): List<Video> {
+        val now = clock.instant()
+        watchableMemo?.let { cached ->
+            if (cached.zone == clock.zone && now >= cached.from && now < cached.until) return cached.episodes
+        }
+        val episodes = videos.watchableEpisodes(Clock.fixed(now, clock.zone))
+        val nextRelease = videos.asSequence().mapNotNull { parseEpisodeReleaseInstant(it.released, clock.zone) }
+            .filter { it > now }.minOrNull() ?: Instant.MAX
+        watchableMemo = WatchableMemo(clock.zone, now, nextRelease, episodes)
+        return episodes
+    }
+
+    private class WatchableMemo(val zone: ZoneId, val from: Instant, val until: Instant, val episodes: List<Video>)
 }
 
 /**
@@ -87,10 +107,9 @@ fun Meta.isSeriesWithWatchableEpisodes(): Boolean =
     isSeriesLikeType(apiType) &&
         watchableEpisodes().isNotEmpty()
 
-fun List<Video>.watchableEpisodes(): List<Video> {
-    // Android clones timezone rules when creating a default clock. Reuse one snapshot
-    // for the whole catalogue instead of allocating those rules for every episode.
-    val clock = java.time.Clock.systemDefaultZone()
+fun List<Video>.watchableEpisodes(): List<Video> = watchableEpisodes(Clock.systemDefaultZone())
+
+private fun List<Video>.watchableEpisodes(clock: Clock): List<Video> {
     val candidates = filter {
         it.season != null && it.episode != null && (it.displaySeason ?: 0) > 0 && it.hasResolvedSource
     }.distinctEpisodeSources()

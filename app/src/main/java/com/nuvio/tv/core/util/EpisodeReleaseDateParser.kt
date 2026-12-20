@@ -46,6 +46,29 @@ internal fun parseEpisodeReleaseInstant(
 ): Instant? {
     val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
 
+    val key = ReleaseInstantKey(value, zoneId)
+    synchronized(releaseInstantCache) {
+        releaseInstantCache[key]?.let { return it.instant }
+    }
+    val instant = parseUncachedRelease(value, zoneId)
+    synchronized(releaseInstantCache) {
+        releaseInstantCache[key] = ParsedReleaseInstant(instant)
+    }
+    return instant
+}
+
+private const val RELEASE_INSTANT_CACHE_SIZE = 4096
+
+private data class ReleaseInstantKey(val value: String, val zoneId: ZoneId)
+
+private class ParsedReleaseInstant(val instant: Instant?)
+
+private val releaseInstantCache = object : LinkedHashMap<ReleaseInstantKey, ParsedReleaseInstant>(256, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ReleaseInstantKey, ParsedReleaseInstant>?): Boolean =
+        size > RELEASE_INSTANT_CACHE_SIZE
+}
+
+private fun parseUncachedRelease(value: String, zoneId: ZoneId): Instant? {
     // Most date-only metadata is checked for every episode in a season. Avoid throwing
     // three timestamp parse exceptions before reaching the same UTC-midnight result.
     if (value.length == 10 && value[4] == '-' && value[7] == '-') {

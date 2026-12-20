@@ -120,4 +120,16 @@ class EpisodeReleaseDateParserTest {
         }
     }
 
+    @Test
+    fun `repeated parsing keeps results per value and timezone`() {
+        val utc = ZoneId.of("UTC")
+        val local = "2026-07-15T15:00:00"
+
+        assertEquals(Instant.parse("2026-07-15T15:00:00Z"), parseEpisodeReleaseInstant(local, utc))
+        assertEquals(Instant.parse("2026-07-15T19:00:00Z"), parseEpisodeReleaseInstant(local, eastern))
+        assertEquals(Instant.parse("2026-07-15T15:00:00Z"), parseEpisodeReleaseInstant(local, utc))
+        assertEquals(Instant.parse("2026-07-15T19:00:00Z"), parseEpisodeReleaseInstant(" $local ", eastern))
+        assertNull(parseEpisodeReleaseInstant("not-a-date", utc))
+        assertNull(parseEpisodeReleaseInstant("not-a-date", utc))
+    }
 }

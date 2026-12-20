@@ -2,6 +2,9 @@ package com.nuvio.tv.domain.model
 
 import org.junit.Assert.*
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 
 class SeriesWatchActionTest {
     private val first = Video("tt1:1:1", "First", null, null, season = 1, episode = 1, overview = null)
@@ -26,5 +29,19 @@ class SeriesWatchActionTest {
         assertFalse(series.supportsSeriesWatchAction(listOf(first, first.copy(id = "another-item"))))
         assertFalse(series.supportsSeriesWatchAction(listOf(first.copy(id = ""))))
         assertFalse(series.copy(type = ContentType.MOVIE).supportsSeriesWatchAction(listOf(first)))
+    }
+    @Test fun watchableMemoExpiresAtReleaseAndHandlesZoneOrClockChanges() {
+        val video = first.copy(released = "2026-01-01T12:00:00")
+        val meta = series.copy(videos = listOf(video))
+        val utc = ZoneId.of("UTC")
+        val boundary = Instant.parse("2026-01-01T12:00:00Z")
+        val before = Clock.fixed(boundary.minusSeconds(1), utc)
+        val at = Clock.fixed(boundary, utc)
+        assertTrue(meta.watchableEpisodes(before).isEmpty())
+        val aired = meta.watchableEpisodes(at)
+        assertEquals(listOf(video), aired)
+        assertSame(aired, meta.watchableEpisodes(at))
+        assertTrue(meta.watchableEpisodes(before).isEmpty())
+        assertTrue(meta.watchableEpisodes(at.withZone(ZoneId.of("America/New_York"))).isEmpty())
     }
 }

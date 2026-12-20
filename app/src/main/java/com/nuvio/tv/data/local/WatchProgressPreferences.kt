@@ -34,9 +34,14 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
-internal fun latestProgressPerContent(rows: Collection<WatchProgress>): List<WatchProgress> {
+internal fun latestProgressPerContent(rows: Iterable<WatchProgress>): List<WatchProgress> {
     val order = compareBy<WatchProgress>({ it.lastWatched }, { it.season ?: 0 }, { it.episode ?: 0 })
-    return rows.groupBy { it.contentId }.values.map { it.maxWith(order) }.sortedByDescending { it.lastWatched }
+    val latest = linkedMapOf<String, WatchProgress>()
+    for (row in rows) {
+        val previous = latest[row.contentId]
+        if (previous == null || order.compare(row, previous) > 0) latest[row.contentId] = row
+    }
+    return latest.values.sortedByDescending { it.lastWatched }
 }
 
 @Singleton
@@ -49,12 +54,23 @@ class WatchProgressPreferences @Inject constructor(
         private const val TAG = "WatchProgressPrefs"
     }
 
-    private data class ProgressSnapshot(
+    private inner class ProgressSnapshot(
         val recentJson: String,
         val archiveJson: String,
         val recent: Map<String, WatchProgress>,
-        val archive: Map<String, WatchProgress>
-    )
+        private val archiveRevision: ProgressMapCache
+    ) {
+        val archive get() = archiveRevision.entries
+        // Derived lists live only as long as the observed revision. Don't keep per-profile
+        // copies after navigation away, or mix JSON and results from concurrent collectors.
+        val latest by lazy { latestProgressPerContent(rows().asIterable()) }
+        val raw by lazy { rows().toMutableList().apply { sortByDescending { it.lastWatched } } }
+
+        private fun rows() = archive.asSequence().map { recent[it.key] ?: it.value } +
+            recent.asSequence().filter { it.key !in archive }.map { it.value }
+
+        fun records(id: String) = rows().filter { it.contentId == id }
+    }
 
     private data class ProgressMapCache(
         val profileId: Int,
@@ -160,7 +176,7 @@ class WatchProgressPreferences @Inject constructor(
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
 
     @Volatile private var recentMapCache: ProgressMapCache? = null
-    @Volatile private var archiveMapCache: ProgressMapCache? = null
+    private var archiveMapCache = java.lang.ref.WeakReference<ProgressMapCache>(null)
 
     private val hotProgressSnapshots =
         ConcurrentHashMap<Int, kotlinx.coroutines.flow.StateFlow<ProgressSnapshot?>>()
@@ -168,7 +184,7 @@ class WatchProgressPreferences @Inject constructor(
     private fun progressSnapshots(profileId: Int): Flow<ProgressSnapshot> {
         return hotProgressSnapshots.computeIfAbsent(profileId) {
             progressSnapshotsCold(profileId)
-                .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
+                .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(replayExpirationMillis = 0), null)
         }.mapNotNull { it }
     }
 
@@ -216,79 +232,19 @@ class WatchProgressPreferences @Inject constructor(
      * JSON parsing, grouping, and sorting are performed off the main thread.
      * Results are cached — re-parsing only happens when the raw JSON actually changes.
      */
-    @Volatile private var cachedProgressJson: String? = null
-    @Volatile private var cachedProgressArchiveJson: String? = null
-    @Volatile private var cachedProgressResult: List<WatchProgress>? = null
-    @Volatile private var cachedProfileId: Int = -1
-
     val allProgress: Flow<List<WatchProgress>> = profileManager.activeProfileId.flatMapLatest { pid ->
         observeAllProgress(pid)
     }
 
-    fun observeAllProgress(profileId: Int): Flow<List<WatchProgress>> {
-        return progressSnapshots(profileId).map { snapshot ->
-            val recentJson = snapshot.recentJson
-            val archiveJson = snapshot.archiveJson
-
-            // Fast path: if JSON hasn't changed, return cached result immediately.
-            val cached = cachedProgressResult
-            if (
-                recentJson == cachedProgressJson &&
-                archiveJson == cachedProgressArchiveJson &&
-                cached != null &&
-                cachedProfileId == profileId
-            ) {
-                return@map cached
-            }
-
-            val allItems = mergeWatchProgressBuckets(snapshot.recent, snapshot.archive)
-
-            val result = latestProgressPerContent(allItems.values)
-
-            // Cache for next emission
-            cachedProfileId = profileId
-            cachedProgressJson = recentJson
-            cachedProgressArchiveJson = archiveJson
-            cachedProgressResult = result
-            result
-        }.flowOn(Dispatchers.Default)
-    }
-
-    @Volatile private var cachedRawProgressJson: String? = null
-    @Volatile private var cachedRawProgressArchiveJson: String? = null
-    @Volatile private var cachedRawProgressResult: List<WatchProgress>? = null
-    @Volatile private var cachedRawProfileId: Int = -1
+    fun observeAllProgress(profileId: Int): Flow<List<WatchProgress>> =
+        progressSnapshots(profileId).map { it.latest }.flowOn(Dispatchers.Default)
 
     val allRawProgress: Flow<List<WatchProgress>> = profileManager.activeProfileId.flatMapLatest { pid ->
         observeAllRawProgress(pid)
     }
 
-    fun observeAllRawProgress(profileId: Int): Flow<List<WatchProgress>> {
-        return progressSnapshots(profileId).map { snapshot ->
-            val recentJson = snapshot.recentJson
-            val archiveJson = snapshot.archiveJson
-
-            val cached = cachedRawProgressResult
-            if (
-                recentJson == cachedRawProgressJson &&
-                archiveJson == cachedRawProgressArchiveJson &&
-                cached != null &&
-                cachedRawProfileId == profileId
-            ) {
-                return@map cached
-            }
-
-            val result = mergeWatchProgressBuckets(snapshot.recent, snapshot.archive)
-                .values
-                .sortedByDescending { it.lastWatched }
-
-            cachedRawProfileId = profileId
-            cachedRawProgressJson = recentJson
-            cachedRawProgressArchiveJson = archiveJson
-            cachedRawProgressResult = result
-            result
-        }.flowOn(Dispatchers.Default)
-    }
+    fun observeAllRawProgress(profileId: Int): Flow<List<WatchProgress>> =
+        progressSnapshots(profileId).map { it.raw }.flowOn(Dispatchers.Default)
 
     /**
      * Get items that are in progress (not completed)
@@ -302,12 +258,9 @@ class WatchProgressPreferences @Inject constructor(
      */
     fun getProgress(contentId: String, profileId: Int = profileManager.activeProfileId.value): Flow<WatchProgress?> {
         return progressSnapshots(profileId).map { snapshot ->
-            val map = mergeWatchProgressBuckets(snapshot.recent, snapshot.archive)
-            // Try direct key first (movies), then find latest episode entry (series).
-            map[contentId] ?: map.values
-                .filter { it.contentId == contentId }
-                .maxByOrNull { it.lastWatched }
-        }
+            snapshot.recent[contentId] ?: snapshot.archive[contentId]
+                ?: snapshot.records(contentId).maxByOrNull { it.lastWatched }
+        }.flowOn(Dispatchers.Default)
     }
 
     /**
@@ -325,18 +278,15 @@ class WatchProgressPreferences @Inject constructor(
      */
     fun getAllEpisodeProgress(contentId: String, profileId: Int = profileManager.activeProfileId.value): Flow<Map<Pair<Int, Int>, WatchProgress>> {
         return progressSnapshots(profileId).map { snapshot ->
-            val map = mergeWatchProgressBuckets(snapshot.recent, snapshot.archive)
-            map.values
-                .filter { it.contentId == contentId && it.season != null && it.episode != null && it.tvdbContext == null }
+            snapshot.records(contentId)
+                .filter { it.season != null && it.episode != null && it.tvdbContext == null }
                 .associateBy { (it.season!! to it.episode!!) }
-        }
+        }.flowOn(Dispatchers.Default)
     }
 
     fun observeEpisodeRecords(contentId: String, profileId: Int): Flow<List<WatchProgress>> = progressSnapshots(profileId).map { snapshot ->
-        mergeWatchProgressBuckets(snapshot.recent, snapshot.archive).values.filter {
-            it.contentId == contentId && it.season != null && it.episode != null
-        }
-    }
+        snapshot.records(contentId).filter { it.season != null && it.episode != null }.toList()
+    }.flowOn(Dispatchers.Default)
 
     /**
      * Save or update watch progress
@@ -756,7 +706,7 @@ class WatchProgressPreferences @Inject constructor(
             recentJson = recentJson,
             archiveJson = archiveJson,
             recent = parseBucket(profileId, recentJson, true),
-            archive = parseBucket(profileId, archiveJson, false)
+            archiveRevision = bucketRevision(profileId, archiveJson, false)
         )
     }
 
@@ -809,18 +759,22 @@ class WatchProgressPreferences @Inject constructor(
         json: String,
         recent: Boolean
     ): Map<String, WatchProgress> {
-        val cached = if (recent) recentMapCache else archiveMapCache
+        return bucketRevision(profileId, json, recent).entries
+    }
+
+    private fun bucketRevision(profileId: Int, json: String, recent: Boolean): ProgressMapCache {
+        val cached = if (recent) recentMapCache else archiveMapCache.get()
         if (cached != null && cached.profileId == profileId && cached.json == json) {
-            return cached.entries
+            return cached
         }
         val parsed = parseProgressMap(json)
         val updated = ProgressMapCache(profileId, json, parsed)
         if (recent) {
             recentMapCache = updated
         } else {
-            archiveMapCache = updated
+            archiveMapCache = java.lang.ref.WeakReference(updated)
         }
-        return parsed
+        return updated
     }
 
     private suspend fun writeBucketsLocked(
@@ -923,9 +877,13 @@ class WatchProgressPreferences @Inject constructor(
     private fun parseProgressMap(json: String): Map<String, WatchProgress> {
         return try {
             // Parse entry-by-entry so one malformed value doesn't wipe the entire map.
-            val root = gson.fromJson(json, JsonObject::class.java) ?: return emptyMap()
+            // Streaming avoids a second full object tree for a large archive during playback.
+            val reader = gson.newJsonReader(json.reader())
+            reader.beginObject()
             val parsed = mutableMapOf<String, WatchProgress>()
-            root.entrySet().forEach { (key, value) ->
+            while (reader.hasNext()) {
+                val key = reader.nextName()
+                val value = gson.fromJson<JsonElement>(reader, JsonElement::class.java)
                 runCatching {
                     parseWatchProgressFromJson(value)
                 }.onSuccess { watchProgress ->
@@ -934,6 +892,8 @@ class WatchProgressPreferences @Inject constructor(
                     Log.w(TAG, "Skipping malformed watch progress entry for key=$key")
                 }
             }
+            reader.endObject()
+            check(reader.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT)
             parsed
         } catch (e: Exception) {
             Log.e(TAG, "Failed to parse progress data", e)

@@ -40,6 +40,7 @@ object IptvStorageReport {
             StorageCategory("Other Live TV setup files", (bytes(File(context.filesDir, "livetv")) -
                 bytes(File(context.filesDir, "livetv/epg")) - bytes(File(context.filesDir, "livetv/playlists"))).coerceAtLeast(0)),
             StorageCategory("Pending update installers", bytes(File(context.filesDir, "updates"))),
+            StorageCategory("Cached metadata and ratings", bytes(File(context.cacheDir, "lookups_v1"))),
             StorageCategory("Cached artwork", bytes(File(context.cacheDir, "image_cache")) + bytes(File(context.cacheDir, "launcher_img"))),
             StorageCategory("Recordings on this device (kept)", bytes(File(context.filesDir, "recordings")) +
                 (context.getExternalFilesDir(null)?.let { bytes(File(it, "recordings")) } ?: 0L))

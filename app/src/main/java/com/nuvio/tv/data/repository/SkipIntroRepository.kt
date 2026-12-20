@@ -12,7 +12,6 @@ import com.nuvio.tv.data.remote.api.AnimeSkipTimestamp
 import com.nuvio.tv.data.remote.api.IntroDbApi
 import com.nuvio.tv.data.remote.api.IntroDbSegment
 import com.nuvio.tv.data.remote.api.IntroDbSegmentsResponse
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.async
@@ -61,8 +60,8 @@ class SkipIntroRepository @Inject constructor(
     private val animeSkipSettingsDataStore: AnimeSkipSettingsDataStore,
     private val tmdbService: TmdbService
 ) {
-    private val cache = ConcurrentHashMap<String, List<SkipInterval>>()
-    private val animeSkipShowIdCache = ConcurrentHashMap<String, String>()
+    private val cache = com.nuvio.tv.livetv.data.boundedCache<String, List<SkipInterval>>(128)
+    private val animeSkipShowIdCache = com.nuvio.tv.livetv.data.boundedCache<String, String>(128)
     private val introDbConfigured = BuildConfig.INTRODB_API_URL.isNotEmpty()
 
     suspend fun getMovieSkipIntervals(contentId: String?, videoId: String? = null): List<SkipInterval> {

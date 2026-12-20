@@ -26,8 +26,8 @@ class MDBListRepository internal constructor(
         api: MdbListRatingsClient,
         settingsDataStore: MDBListSettingsDataStore,
         tmdbService: TmdbService,
-        @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context
-    ) : this(api, settingsDataStore, tmdbService, MdbListRatingsLoader(api, MdbListRatingsDiskCache(context)))
+        disk: com.nuvio.tv.data.cache.LookupDisk
+    ) : this(api, settingsDataStore, tmdbService, MdbListRatingsLoader(api, MdbListRatingsDiskCache(disk)))
 
     fun isAvailable(settings: MDBListSettings): Boolean = settings.enabled && api.credential(settings.apiKey) != null
 

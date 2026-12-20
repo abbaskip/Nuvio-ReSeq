@@ -119,7 +119,8 @@ data class OnDemandStatus(val loading: Boolean = false, val message: String? = n
 class OnDemandRepository @Inject constructor(
     private val db: OnDemandDatabase,
     private val prefs: LiveTvPreferences,
-    portal: StalkerPortalClient = StalkerPortalClient()
+    portal: StalkerPortalClient = StalkerPortalClient(),
+    disk: com.nuvio.tv.data.cache.LookupDisk? = null
 ) {
     private val stalker = StalkerVod(portal)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -159,7 +160,8 @@ class OnDemandRepository @Inject constructor(
     private val infoLocks = com.google.common.collect.MapMaker().weakValues().makeMap<String, Mutex>()
     private val detailRequests = kotlinx.coroutines.sync.Semaphore(4)
     private class CachedInfo(val info: VodInfo, val fetchedAt: Long = SystemClock.elapsedRealtime())
-    private val infoCache = com.nuvio.tv.livetv.data.boundedCache<String, CachedInfo>(300)
+    private val infoDisk = disk?.let(::VodInfoDiskCache)
+    private val infoCache = com.nuvio.tv.livetv.data.boundedCache<String, CachedInfo>(12)
     private val artworkGate = kotlinx.coroutines.sync.Semaphore(2)
     private val artworkAttempts = ConcurrentHashMap<String, Long>()
     private val artworkInFlight = ConcurrentHashMap.newKeySet<Triple<String, VodKind, String>>()
@@ -763,10 +765,11 @@ class OnDemandRepository @Inject constructor(
         val stored = playlist(item.playlistId) ?: return@withContext null
         if (stored.isM3u && item.id.startsWith("m3u-")) return@withContext if (db.m3u.current(stored)) db.m3u.info(item) else null
         val pl = if (stored.isM3u) db.m3u.login(stored)?.forCatalog(stored) ?: return@withContext null else stored
-        val cacheKey = item.uid + ":" + _version.value + ":" + java.security.MessageDigest.getInstance("SHA-256").digest(
+        val diskKey = "${item.uid}:${item.addedSec}:${stored.lastUpdatedMs}:${stored.isM3u}:" + java.security.MessageDigest.getInstance("SHA-256").digest(
             listOf(pl.xtreamServer, pl.xtreamUsername, pl.xtreamPassword, pl.userAgent, pl.stalkerPortal, pl.stalkerMac,
                 pl.stalkerUsername, pl.stalkerPassword, pl.stalkerSerial, pl.stalkerDeviceId, pl.stalkerDeviceId2)
                 .joinToString("\u0000").toByteArray()).toHexString()
+        val cacheKey = "$diskKey:${_version.value}"
         val refreshable = !pl.isStalker && item.kind == VodKind.SERIES
         fun fresh(entry: CachedInfo) = !refreshable || SystemClock.elapsedRealtime() - entry.fetchedAt < SERIES_INFO_TTL_MS
         val before = infoCache[cacheKey]
@@ -775,17 +778,34 @@ class OnDemandRepository @Inject constructor(
         infoLocks.getOrPut(cacheKey) { Mutex() }.withLock {
             val cached = infoCache[cacheKey]
             if (cached != null && fresh(cached) && (!refresh || cached !== before)) return@withLock cached.info
+            if (!pl.isStalker && !refresh) {
+                infoDisk?.read(diskKey) { episode ->
+                    episodeUrl(pl, item, stored.isM3u, episode.season, episode.episode, episode.id, episode.ext)
+                }?.let { storedInfo ->
+                    if (storedInfo.value.episodes.size <= 200) {
+                        val age = (System.currentTimeMillis() - (storedInfo.expires - SERIES_INFO_TTL_MS)).coerceAtLeast(0)
+                        infoCache[cacheKey] = CachedInfo(storedInfo.value, SystemClock.elapsedRealtime() - age)
+                    }
+                    return@withLock storedInfo.value
+                }
+            }
             val result = if (pl.isStalker) {
                 try { stalker.info(pl, item) }
                 catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                 catch (_: Exception) { null }
             } else fetchXtreamInfo(pl, item, stored.isM3u)
-            if (result != null && (!pl.isStalker || result.episodes.size <= 200)) {
-                infoCache[cacheKey] = CachedInfo(result)
+            if (result != null) {
+                if (result.episodes.size <= 200) infoCache[cacheKey] = CachedInfo(result)
+                else infoCache.remove(cacheKey)
+                if (!pl.isStalker) infoDisk?.save(diskKey, result, pl, System.currentTimeMillis() + SERIES_INFO_TTL_MS)
             }
             result ?: cached?.info
         }
     }
+
+    private fun episodeUrl(pl: PlaylistSource, item: VodItem, fromM3u: Boolean,
+                           season: Int, num: Int, id: String, ext: String) =
+        if (fromM3u) StalkerVod.marker(item, season, num, id, m3u = true) else "${pl.xtreamBase()}/series/${enc(pl.xtreamUsername)}/${enc(pl.xtreamPassword)}/$id.$ext"
 
     private fun fetchXtreamInfo(pl: PlaylistSource, item: VodItem, fromM3u: Boolean): VodInfo? {
         val api = pl.xtreamApiUrl()
@@ -811,7 +831,7 @@ class OnDemandRepository @Inject constructor(
                         title = e.optString("title").ifBlank { "Episode $num" },
                         plot = einfo?.optString("plot")?.takeIf { it.isNotBlank() },
                         image = einfo?.optString("movie_image")?.takeIf { it.startsWith("http") },
-                        url = if (fromM3u) StalkerVod.marker(item, season, num, id, m3u = true) else "${pl.xtreamBase()}/series/${enc(pl.xtreamUsername)}/${enc(pl.xtreamPassword)}/$id.$ext",
+                        url = episodeUrl(pl, item, fromM3u, season, num, id, ext),
                         tech = einfo?.let { parseTech(it) },
                         imdbId = (einfo?.optString("imdb_id") ?: e.optString("imdb_id")).takeIf(IMDB_ID::matches),
                         tmdbId = (einfo?.optString("tmdb_id") ?: e.optString("tmdb_id")).toLongOrNull()?.takeIf { it > 0 },

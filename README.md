@@ -485,7 +485,7 @@ The host can limit playback controls, remove a guest or **End for everyone**. Gu
 - **Settings → Appearance** sets the colour theme, custom colours, AMOLED and pure black surfaces, settings style, font, language and ReSeq's own app icon and banner. In **Ambient Mode → Screensaver**, choose catalogue artwork, your own photos, a photo folder or the TV screensaver. For ReSeq slideshows, set **Start After** and use **Preview screensaver**. The TV screensaver uses the device’s own timer. Photo and folder pickers vary by device.
 - **Settings → Layout → Top navigation** switches to a floating menu. Use **Customize navigation** to choose and order sections. Settings stays accessible. If you hide Home and ReSeq handles your Home button, set **Home button destination** here.
 - **Customize navigation → Section rows** lets you choose Home rows, recently watched channels and app recommendations. In **Shows rows** or **Movies rows**, choose a featured collection or catalogue, rotation interval and whether to show only unwatched titles.
-- **Settings → Layout → Wallpaper** supplies a background when a tile has no backdrop. Choose local artwork, a gallery, a folder, Wikimedia Commons or a public subreddit. Commons includes a preview with photo credits.
+- **Settings → Layout → Wallpaper** sets the background for apps, app recommendations and titles without a backdrop. Featured shows and movies keep their own artwork. Choose local artwork, a gallery, a folder, Wikimedia Commons or a public subreddit. Commons includes a preview with photo credits.
 - **Layout → Home Layout / Home Content** switches between Modern, Classic and Grid. Choose the large featured area (hero), its catalogues and backdrop, poster labels, ratings, descriptions and whether to hide unreleased titles. **Sidebar & Navigation** controls sidebar style, collapse behaviour and Discover placement.
 - **Focused Poster**, **Poster Card** and **Card Depth Effect** control expansion delay, trailer location and sound, size, shape, landscape artwork, glow and badges. **Custom Poster Source** lets you choose where alternate artwork applies. For a quieter Home, turn off trailer autoplay or mute previews.
 - **Detail Page** controls episode options, season posters, spoiler blur, ratings, metadata preference, trailers and their delay, subtitles and background playback. **Streams** controls provider labels, badge packs, positioning and separate player badges. Preview imported badge URLs before enabling them.
@@ -533,6 +533,8 @@ Use this as a map of the TV settings menu. On a secondary profile, return to the
 | **About** | [Version and updates](#install-and-update), [problem reports](#troubleshooting), privacy, licences and attribution |
 
 ## Troubleshooting
+
+ReSeq can reuse artwork, title details, ratings and episode mappings after a restart. The metadata cache uses up to 48 MiB of app cache space, separate from artwork. Android can reclaim these files, so the next visit may need a fresh download. **Clear cache** leaves local watch history and pending sync changes intact. **Clear storage** removes local app data, including unsynced history.
 
 **Settings → Advanced** has a few useful controls for diagnosing a slow TV.
 

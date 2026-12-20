@@ -11,7 +11,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import com.nuvio.tv.domain.model.Meta
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -64,7 +63,7 @@ class SimklRelatedService @Inject constructor(
     private data class TimedCache(val items: List<MetaPreview>, val updatedAtMs: Long)
     private data class ResolvedTarget(val type: String, val simklId: Long)
 
-    private val cache = ConcurrentHashMap<String, TimedCache>()
+    private val cache = com.nuvio.tv.livetv.data.boundedCache<String, TimedCache>(24)
     private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun getRelated(

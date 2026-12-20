@@ -13,7 +13,6 @@ import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -41,7 +40,7 @@ class TraktRelatedService @Inject constructor(
         val updatedAtMs: Long
     )
 
-    private val cache = ConcurrentHashMap<String, TimedCache>()
+    private val cache = com.nuvio.tv.livetv.data.boundedCache<String, TimedCache>(24)
 
     suspend fun getRelated(
         meta: Meta,

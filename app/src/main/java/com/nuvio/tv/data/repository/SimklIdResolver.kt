@@ -6,7 +6,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.concurrent.ConcurrentHashMap
+import com.nuvio.tv.data.cache.LookupDisk
+import com.nuvio.tv.data.cache.lookup
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
@@ -24,7 +25,8 @@ private fun parseRedirectLocation(location: String): RedirectResult? {
 @Singleton
 class SimklIdResolver @Inject constructor(
     @Named("simkl") private val okHttpClient: OkHttpClient,
-    private val simklConfig: SimklApiConfiguration
+    private val simklConfig: SimklApiConfiguration,
+    disk: LookupDisk? = null
 ) {
     private val clientId = simklConfig.clientId
     private val appName = simklConfig.appName
@@ -46,13 +48,13 @@ class SimklIdResolver @Inject constructor(
         val tvdbEpisode: Int
     )
 
-    private val idsCache = ConcurrentHashMap<String, ResolvedIds?>()
-    private val episodeCache = ConcurrentHashMap<Long, List<EpisodeMapping>>()
-    private val animeSeasonCache = ConcurrentHashMap<String, List<AnimeSeasonEntry>>()
+    private val idsCache = disk.lookup<ResolvedIds>("simkl.ids", 256)
+    private val episodeCache = disk.lookup<List<EpisodeMapping>>("simkl.episodes", 512) { it.size }
+    private val animeSeasonCache = disk.lookup<List<AnimeSeasonEntry>>("simkl.seasons", 128) { it.size }
 
     suspend fun resolveIds(source: String, id: String, contentTypeHint: String? = null): ResolvedIds? {
         val cacheKey = if (contentTypeHint != null) "$source:$id:$contentTypeHint" else "$source:$id"
-        idsCache[cacheKey]?.let { return it }
+        idsCache.load(cacheKey)?.let { return it }
         if (clientId.isBlank()) return null
 
         return try {
@@ -70,7 +72,7 @@ class SimklIdResolver @Inject constructor(
                 kitsu = ids?.optString("kitsu")?.takeIf { it.isNotBlank() },
                 imdb = ids?.optString("imdb")?.takeIf { it.isNotBlank() },
                 tvdbSeason = details.optInt("season", -1).takeIf { it > 0 }
-            ).also { idsCache[cacheKey] = it }
+            ).also { idsCache.save(cacheKey, it) }
         } catch (e: Exception) {
             Log.d(TAG, "resolveIds $source:$id failed: ${e.message}")
             null
@@ -78,7 +80,8 @@ class SimklIdResolver @Inject constructor(
     }
 
     suspend fun getEpisodeMapping(simklId: Long, type: String = "anime"): List<EpisodeMapping> {
-        episodeCache[simklId]?.let { return it }
+        val cacheKey = "$type:$simklId"
+        episodeCache.load(cacheKey)?.let { return it }
         if (clientId.isBlank()) return emptyList()
 
         return try {
@@ -95,7 +98,7 @@ class SimklIdResolver @Inject constructor(
                     mapping.add(EpisodeMapping(epNum, tvdbSeason, tvdbEpisode))
                 }
             }
-            mapping.also { episodeCache[simklId] = it }
+            mapping.also { episodeCache.save(cacheKey, it) }
         } catch (e: Exception) {
             Log.d(TAG, "getEpisodeMapping $type:$simklId failed: ${e.message}")
             emptyList()
@@ -135,8 +138,8 @@ class SimklIdResolver @Inject constructor(
     }
 
     private suspend fun resolveSeasonSimklId(parentSimklId: Long, type: String, tvdbSeason: Int): Long? {
-        val cacheKey = "anime_seasons:$parentSimklId"
-        animeSeasonCache[cacheKey]?.let { seasons ->
+        val cacheKey = "anime_seasons:$type:$parentSimklId"
+        animeSeasonCache.load(cacheKey)?.let { seasons ->
             return seasons.firstOrNull { it.tvdbSeason == tvdbSeason }?.simklId
         }
 
@@ -154,7 +157,7 @@ class SimklIdResolver @Inject constructor(
                 val mappedTvdbSeason = entry.optInt("tvdb_season", -1).takeIf { it > 0 } ?: continue
                 seasons.add(AnimeSeasonEntry(simklId, mappedTvdbSeason))
             }
-            animeSeasonCache[cacheKey] = seasons
+            animeSeasonCache.save(cacheKey, seasons)
             seasons.firstOrNull { it.tvdbSeason == tvdbSeason }?.simklId
         } catch (e: Exception) {
             Log.d(TAG, "resolveSeasonSimklId anime:$parentSimklId season:$tvdbSeason failed: ${e.message}")
@@ -163,8 +166,8 @@ class SimklIdResolver @Inject constructor(
     }
 
     private suspend fun resolveIdsBySimklId(simklId: Long, type: String): ResolvedIds? {
-        val cacheKey = "simkl:$simklId"
-        idsCache[cacheKey]?.let { return it }
+        val cacheKey = "simkl:$type:$simklId"
+        idsCache.load(cacheKey)?.let { return it }
 
         return try {
             val detailsBody = httpGet("$baseUrl/$type/$simklId?extended=full&${commonParams()}") ?: return null
@@ -179,7 +182,7 @@ class SimklIdResolver @Inject constructor(
                 kitsu = ids?.optString("kitsu")?.takeIf { it.isNotBlank() },
                 imdb = ids?.optString("imdb")?.takeIf { it.isNotBlank() },
                 tvdbSeason = details.optInt("season", -1).takeIf { it > 0 }
-            ).also { idsCache[cacheKey] = it }
+            ).also { idsCache.save(cacheKey, it) }
         } catch (e: Exception) {
             Log.d(TAG, "resolveIdsBySimklId $type:$simklId failed: ${e.message}")
             null

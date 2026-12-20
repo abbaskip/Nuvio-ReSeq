@@ -25,10 +25,10 @@ class TmdbService @Inject constructor(
     private val tmdbApi: TmdbApi
 ) {
     // Cache: IMDB ID -> TMDB ID (keyed by "$imdbId:$mediaType")
-    private val imdbToTmdbCache = ConcurrentHashMap<String, Int>()
+    private val imdbToTmdbCache = com.nuvio.tv.livetv.data.boundedCache<String, Int>(512)
     
     // Cache: TMDB ID -> IMDB ID (keyed by "$tmdbId:$mediaType")
-    private val tmdbToImdbCache = ConcurrentHashMap<String, String>()
+    private val tmdbToImdbCache = com.nuvio.tv.livetv.data.boundedCache<String, String>(512)
 
     private val imdbToTmdbInFlight = ConcurrentHashMap<String, CompletableDeferred<Int?>>()
     private val tmdbToImdbInFlight = ConcurrentHashMap<String, CompletableDeferred<String?>>()

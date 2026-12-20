@@ -182,26 +182,14 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 val memoryInfo = ActivityManager.MemoryInfo()
                 activityManager.getMemoryInfo(memoryInfo)
                 val totalRamMb = memoryInfo.totalMem / (1024 * 1024)
-                // Low-RAM devices (≤2GB): use 0.15 — larger cache reduces GC pressure
-                // from rapid bitmap eviction during scrolling.
-                // Mid-range devices (≤3GB): use 0.20 for decent image caching.
-                // Normal devices (>3GB): use 0.25 for snappy image loading.
-                val cachePercent = when {
-                    totalRamMb <= 2048 -> 0.15
-                    totalRamMb <= 3072 -> 0.20
-                    else -> 0.25
+                // Leave room for playback and navigation. The larger encoded cache stays on disk.
+                val limitMb = when {
+                    activityManager.isLowRamDevice || totalRamMb <= 2048 -> 24
+                    totalRamMb <= 3072 || MemoryBudget.heapMb <= 384 -> 40
+                    else -> 64
                 }
-                // maxSizePercent takes the share of largeMemoryClass under largeHeap (512 MB on
-                // 1 GB TVs, ~77 MB of bitmaps), so when MemoryBudget sizes from a smaller heap on
-                // such a TV the cache takes its share from that heap too.
-                val budgetHeapBytes = MemoryBudget.heapMb * 1024L * 1024L
-                val builder = MemoryCache.Builder()
-                if (budgetHeapBytes < Runtime.getRuntime().maxMemory()) {
-                    builder.maxSizeBytes((budgetHeapBytes * cachePercent).toLong())
-                } else {
-                    builder.maxSizePercent(context, cachePercent)
-                }
-                builder.build()
+                val budgetMb = minOf(limitMb.toLong(), MemoryBudget.heapMb / 8)
+                MemoryCache.Builder().maxSizeBytes(budgetMb * 1024L * 1024L).build()
             }
             .diskCache {
                 DiskCache.Builder()

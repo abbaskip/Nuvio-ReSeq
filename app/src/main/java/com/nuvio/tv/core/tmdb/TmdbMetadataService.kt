@@ -1,6 +1,8 @@
 package com.nuvio.tv.core.tmdb
 
 import android.util.Log
+import com.nuvio.tv.data.cache.LookupDisk
+import com.nuvio.tv.data.cache.lookup
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.data.remote.api.TmdbAggregateCreditsResponse
 import com.nuvio.tv.data.remote.api.TmdbApi
@@ -50,26 +52,27 @@ private val TALK_SHOW_HOST_CHARACTER_REGEX = Regex("\\b(co-?)?host(s|ess)?\\b", 
 @Singleton
 class TmdbMetadataService(
     private val tmdbApi: TmdbApi,
-    private val ioDispatcher: CoroutineDispatcher
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val disk: LookupDisk? = null
 ) {
     @Inject
-    constructor(tmdbApi: TmdbApi) : this(tmdbApi, Dispatchers.IO)
+    constructor(tmdbApi: TmdbApi, storage: LookupDisk) : this(tmdbApi, Dispatchers.IO, storage)
 
-    // In-memory caches
-    private val enrichmentCache = ConcurrentHashMap<String, TmdbEnrichment>()
-    private val episodeCache = ConcurrentHashMap<String, Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>()
+    // Only decoded public metadata is persisted, never HTTP requests or API keys.
+    private val enrichmentCache = disk.lookup<TmdbEnrichment>("tmdb.enrichment", 32)
+    private val episodeCache = disk.lookup<Map<Int, TmdbEpisodeEnrichment>>("tmdb.season", 256) { it.size }
     private val enrichmentInFlight = ConcurrentHashMap<String, CompletableDeferred<TmdbEnrichment?>>()
     private val episodeInFlight = ConcurrentHashMap<String, CompletableDeferred<Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>>()
-    private val personCache = ConcurrentHashMap<String, PersonDetail>()
-    private val moreLikeThisCache = ConcurrentHashMap<String, List<MetaPreview>>()
-    private val entityHeaderCache = ConcurrentHashMap<String, TmdbEntityHeader>()
-    private val entityRailCache = ConcurrentHashMap<String, List<MetaPreview>>()
-    private val entityBrowseCache = ConcurrentHashMap<String, TmdbEntityBrowseData>()
+    private val personCache = disk.lookup<PersonDetail>("tmdb.person", 8)
+    private val moreLikeThisCache = disk.lookup<List<MetaPreview>>("tmdb.moreLikeThis", 12)
+    private val entityHeaderCache = disk.lookup<TmdbEntityHeader>("tmdb.entityHeader", 16)
+    private val entityRailCache = disk.lookup<List<MetaPreview>>("tmdb.entityRail", 16)
+    private val entityBrowseCache = disk.lookup<TmdbEntityBrowseData>("tmdb.entityBrowse", 4)
 
     /** The original title from an enrichment that is already in memory; TMDB is not asked. */
     fun cachedOriginalTitle(tmdbId: String, contentType: ContentType): String? {
         val prefix = "$tmdbId:${contentType.name}:"
-        return enrichmentCache.entries.firstOrNull { it.key.startsWith(prefix) }?.value?.originalTitle
+        return enrichmentCache.findHot(prefix)?.originalTitle
     }
 
     suspend fun fetchEnrichment(
@@ -604,7 +607,6 @@ class TmdbMetadataService(
     ): Map<Pair<Int, Int>, TmdbEpisodeEnrichment> = withContext(ioDispatcher) {
         val normalizedLanguage = normalizeTmdbLanguage(language)
         val cacheKey = "$tmdbId:${seasonNumbers.sorted().joinToString(",")}:$normalizedLanguage"
-        episodeCache[cacheKey]?.let { return@withContext it }
         episodeInFlight[cacheKey]?.let { return@withContext it.await() }
 
         val numericId = tmdbId.toIntOrNull() ?: return@withContext emptyMap()
@@ -619,6 +621,10 @@ class TmdbMetadataService(
                     async {
                         semaphore.withPermit {
                             try {
+                                val seasonKey = "$tmdbId:$season:$normalizedLanguage"
+                                episodeCache[seasonKey]?.let { cached ->
+                                    return@withPermit cached.mapKeys { season to it.key }
+                                }
                                 val response = tmdbApi.getTvSeasonDetails(
                                     numericId,
                                     season,
@@ -629,8 +635,10 @@ class TmdbMetadataService(
                                 val seasonPoster = body?.posterPath?.takeIf { it.isNotBlank() }?.let { "https://image.tmdb.org/t/p/w500$it" }
                                 body?.episodes.orEmpty().mapNotNull { episode ->
                                     val episodeNumber = episode.episodeNumber ?: return@mapNotNull null
-                                    (season to episodeNumber) to episode.toEnrichment(seasonPoster)
-                                }.toMap()
+                                    episodeNumber to episode.toEnrichment(seasonPoster)
+                                }.toMap().also {
+                                    if (it.isNotEmpty()) episodeCache[seasonKey] = it
+                                }.mapKeys { season to it.key }
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
@@ -644,9 +652,6 @@ class TmdbMetadataService(
 
             val finalResult = buildMap {
                 seasonResults.forEach(::putAll)
-            }
-            if (finalResult.isNotEmpty()) {
-                episodeCache[cacheKey] = finalResult
             }
             requestDeferred.complete(finalResult)
             finalResult
@@ -786,7 +791,7 @@ class TmdbMetadataService(
         }
     }
 
-    private val collectionCache = ConcurrentHashMap<String, TmdbMovieCollection>()
+    private val collectionCache = disk.lookup<TmdbMovieCollection>("tmdb.collection", 8)
 
     suspend fun fetchMovieCollection(
         collectionId: Int,

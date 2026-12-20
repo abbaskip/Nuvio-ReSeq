@@ -268,7 +268,7 @@ class TraktProgressService @Inject constructor(
     private val episodeProgressMutex = Mutex()
     private val inFlightMetadataKeys = mutableSetOf<String>()
     private val inFlightEpisodeProgressKeys = mutableSetOf<String>()
-    private val episodeProgressLastAttemptAtMs = mutableMapOf<String, Long>()
+    private val episodeProgressLastAttemptAtMs = com.nuvio.tv.livetv.data.boundedCache<String, Long>(256)
     private val serviceStartedAtMs = SystemClock.elapsedRealtime()
     /** Grace period after service creation before we allow an empty emission from
      *  [observeAllProgress]. Gives the first Trakt fetch time to complete so the
@@ -2735,6 +2735,9 @@ class TraktProgressService @Inject constructor(
             }
         }
 
+        // Drop episode artwork and runtimes outside the current continue-watching window.
+        // Watched dates, pending writes and provider history are independent of this projection.
+        metadataState.update { current -> current.filterKeys { it in uniqueByContent } }
         uniqueByContent.values.forEach { progress ->
             val contentId = progress.contentId
             if (contentId.isBlank()) return@forEach

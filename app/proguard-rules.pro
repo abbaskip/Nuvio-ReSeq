@@ -179,3 +179,15 @@
 # Audio Sync speech recognition uses JNI to read configuration fields by name.
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -keep interface com.k2fsa.sherpa.onnx.** { *; }
+
+# Versioned lookup cache payloads decoded by Gson, including nested list/enum types.
+-keep class com.nuvio.tv.core.tmdb.Tmdb*Enrichment { *; }
+-keep class com.nuvio.tv.core.tmdb.TmdbEntity* { *; }
+-keep class com.nuvio.tv.core.tmdb.TmdbMovieCollection { *; }
+-keep class com.nuvio.tv.data.repository.SimklIdResolver$* { *; }
+-keep class com.nuvio.tv.data.repository.AnimeSeasonEntry { *; }
+-keep class com.nuvio.tv.data.repository.ExternalEpisodeRating { *; }
+-keep class com.nuvio.tv.data.repository.EpisodeMappingEntry { *; }
+-keep class com.nuvio.tv.livetv.ondemand.VodInfo { *; }
+-keep class com.nuvio.tv.livetv.ondemand.VodEpisode { *; }
+-keep class com.nuvio.tv.livetv.ondemand.VodTech { *; }

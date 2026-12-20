@@ -616,7 +616,6 @@ class LiveTvViewModel @Inject constructor(
     /** Assign EPG's channel lists are being read (only when they weren't saved). */
     val epgListsLoading: StateFlow<Boolean> = repository.epgListsLoading
     /** Assign EPG opened: makes sure it has the guides' channel lists. */
-    fun ensureEpgLists() = repository.ensureSourceLists()
 
     suspend fun maintainVisibleGuide() = kotlinx.coroutines.coroutineScope {
         launch {

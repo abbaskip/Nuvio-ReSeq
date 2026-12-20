@@ -13,7 +13,15 @@ import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.domain.model.WatchedItem
 import com.nuvio.tv.domain.model.WatchedMutationKey
 import com.nuvio.tv.domain.model.mutationKey
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -52,22 +60,51 @@ class WatchedItemsPreferences @Inject constructor(
     // video, so these marks are read alongside it until it reports them or they are unmarked.
     private val pendingProviderMarksKey = stringSetPreferencesKey("pending_provider_watched_marks")
 
+    private val cacheScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     private class DecodeCache {
         val mutex = Mutex()
+        var observers = 0
+        var expiry: Job? = null
         var raw: Set<String>? = null
         var decoded: Map<String, WatchedItem?> = emptyMap()
         var items: List<WatchedItem> = emptyList()
+
+        fun clear() {
+            raw = null
+            decoded = emptyMap()
+            items = emptyList()
+        }
     }
 
     // Startup collectors share one decode per profile. Unchanged JSON entries, including
     // malformed entries, remain cached; removals are dropped with the next stored snapshot.
     private val decodeCaches = ConcurrentHashMap<Int, DecodeCache>()
 
+    // A one-shot startup read often immediately precedes several screen subscriptions.
+    // Share that decode during the handoff, then drop large inactive snapshots.
+    private fun DecodeCache.releaseWhenIdle() {
+        expiry?.cancel()
+        expiry = if (observers == 0 && decoded.size > WATCH_PROGRESS_RECENT_LIMIT) {
+            cacheScope.launch {
+                delay(5_000)
+                mutex.withLock {
+                    ensureActive()
+                    if (observers == 0) clear()
+                    expiry = null
+                }
+            }
+        } else null
+    }
+
     private suspend fun decodeItems(profileId: Int, raw: Set<String>): List<WatchedItem> =
         withContext(Dispatchers.Default) {
-            val cache = decodeCaches.getOrPut(profileId) { DecodeCache() }
+            val cache = decodeCaches.computeIfAbsent(profileId) { DecodeCache() }
             cache.mutex.withLock {
-                if (cache.raw == raw) return@withLock cache.items
+                if (cache.raw == raw) {
+                    cache.releaseWhenIdle()
+                    return@withLock cache.items
+                }
                 val decoded = HashMap<String, WatchedItem?>(raw.size * 2)
                 val items = ArrayList<WatchedItem>(raw.size)
                 raw.forEach { json ->
@@ -79,6 +116,7 @@ class WatchedItemsPreferences @Inject constructor(
                 cache.decoded = decoded
                 cache.raw = raw
                 cache.items = items
+                cache.releaseWhenIdle()
                 items
             }
         }
@@ -123,12 +161,23 @@ class WatchedItemsPreferences @Inject constructor(
     }
 
     fun observeAllItems(profileId: Int): Flow<List<WatchedItem>> {
-        return store(profileId).data
-            .map { preferences -> preferences[watchedItemsKey] ?: emptySet() }
-            // The store also holds push and delta bookkeeping; skip those writes.
-            .distinctUntilChanged()
-            .map { raw -> decodeItems(profileId, raw) }
-            .flowOn(Dispatchers.Default)
+        return flow {
+            val cache = decodeCaches.computeIfAbsent(profileId) { DecodeCache() }
+            cache.mutex.withLock { cache.observers++ }
+            try {
+                store(profileId).data
+                    .map { it[watchedItemsKey] ?: emptySet() }
+                    .distinctUntilChanged()
+                    .collect { emit(decodeItems(profileId, it)) }
+            } finally {
+                withContext(NonCancellable) {
+                    cache.mutex.withLock {
+                        cache.observers--
+                        cache.releaseWhenIdle()
+                    }
+                }
+            }
+        }.flowOn(Dispatchers.Default)
     }
 
     /** The active profile's pending provider marks; see [observePendingProviderMarks]. */
@@ -400,7 +449,7 @@ class WatchedItemsPreferences @Inject constructor(
             preferences.remove(deltaInitializedKey)
             preferences.remove(pendingProviderMarksKey)
         }
-        decodeCaches.remove(profileId)
+        invalidateDecodedItems(profileId)
     }
 
     /**
@@ -423,7 +472,12 @@ class WatchedItemsPreferences @Inject constructor(
             preferences.remove(deltaCursorKey)
             preferences.remove(deltaInitializedKey)
         }
-        decodeCaches.remove(profileId)
+        invalidateDecodedItems(profileId)
+    }
+
+    private suspend fun invalidateDecodedItems(profileId: Int) {
+        val cache = decodeCaches[profileId] ?: return
+        cache.mutex.withLock { cache.clear() }
     }
 
     private fun watchedItemKey(item: WatchedItem): String =

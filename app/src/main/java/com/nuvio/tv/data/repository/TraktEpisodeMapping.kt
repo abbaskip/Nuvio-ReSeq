@@ -112,9 +112,9 @@ private fun remapEpisodeBetweenLists(
     return orderedTargetEpisodes[sourceIndex]
 }
 
-private val normalizedTitleCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+private val normalizedTitleCache = com.nuvio.tv.livetv.data.boundedCache<String, String>(1024)
 
-private fun normalizeEpisodeTitle(title: String?, cache: java.util.concurrent.ConcurrentHashMap<String, String>): String {
+private fun normalizeEpisodeTitle(title: String?, cache: MutableMap<String, String>): String {
     if (title == null) return ""
     return cache.getOrPut(title) {
         title.normalizeForMatching()

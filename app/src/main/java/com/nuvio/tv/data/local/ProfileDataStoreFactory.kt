@@ -195,7 +195,7 @@ class ProfileDataStoreFactory @Inject constructor(
             feature in setOf("player_settings", "layout_settings", "trailer_settings")) {
             listOf(FreshInstallDefaults(feature))
         } else emptyList()
-        val store = PreferenceDataStoreFactory.create(
+        fun open(storeScope: CoroutineScope) = PreferenceDataStoreFactory.create(
             corruptionHandler = androidx.datastore.core.handlers.ReplaceFileCorruptionHandler { ex ->
                 Log.e("ProfileDataStoreFactory", "DataStore corrupted ($fileName): ${ex.message} — attempting shadow copy recovery")
                 val recovered = recoverFromShadowCopy(fileName)
@@ -210,11 +210,16 @@ class ProfileDataStoreFactory @Inject constructor(
                     emptyPreferences()
                 }
             },
-            scope = scope,
+            scope = storeScope,
             migrations = installMigrations + migrations + listOfNotNull(TrailerLayoutDefaultsMigration.forFeature(feature)),
             produceFile = { context.preferencesDataStoreFile(fileName) }
         )
 
+        val store = when (feature) {
+            WATCH_PROGRESS_ARCHIVE_FEATURE, "watched_items_preferences", "simkl_sync", "trakt_library" ->
+                IdlePreferencesStore(scope, open = ::open)
+            else -> open(scope)
+        }
         val wrappedStore = ShadowCopyDataStore(store, scope) { writeShadowCopy(fileName) }
 
         val scoped = ScopedDataStore(wrappedStore, scope, job)

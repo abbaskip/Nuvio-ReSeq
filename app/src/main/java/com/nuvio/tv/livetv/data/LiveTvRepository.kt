@@ -477,11 +477,11 @@ class LiveTvRepository @Inject constructor(
     }
 
     /** Loads the saved lists if they still match the guide files; marks what's in use. */
-    private suspend fun loadSourceLists(targets: List<EpgTarget>) {
+    private suspend fun loadSourceLists(targets: List<EpgTarget>): List<EpgSourceChannels> {
         val f = sourceListsFile
         if (!f.exists()) {
             LIVE_REPORT.add("Assign EPG lists: none saved yet (read when Assign EPG is first opened)")
-            return
+            return emptyList()
         }
         val lists = runCatching {
             java.io.DataInputStream(java.io.BufferedInputStream(java.util.zip.GZIPInputStream(f.inputStream()))).use { input ->
@@ -504,40 +504,45 @@ class LiveTvRepository @Inject constructor(
         }.onFailure { Log.w(TAG, "Couldn't read the guides' channel lists", it) }.getOrNull()
         if (lists == null) {
             LIVE_REPORT.add("Assign EPG lists: saved copy out of date (read when Assign EPG is first opened)")
-            return
+            return emptyList()
         }
         // Which guide channels already feed a playlist channel (matched or assigned).
         val overrides = prefs.userState.first().epgOverrides
         val used = HashMap<String, MutableSet<String>>()
         (_autoMatches.value.values + overrides.values).forEach { used.getOrPut(it.sourceId) { HashSet() } += it.xmltvId }
-        // Only if nothing filled them in the meantime (a guide update in progress wins).
-        if (_epgSources.value.isEmpty()) {
-            _epgSources.value = lists.map { it.copy(usedIds = used[it.sourceId].orEmpty()) }
-            LIVE_REPORT.add("Assign EPG lists: ${lists.size} guide(s) ready from last time")
-        }
+        LIVE_REPORT.add("Assign EPG lists: ${lists.size} guide(s) ready from last time")
+        return lists.map { it.copy(usedIds = used[it.sourceId].orEmpty()) }
     }
 
     /** Stops reading a guide once its channel list has been read (the programmes aren't needed). */
     private class ChannelListRead(val channels: Map<String, XmltvChannel>) : RuntimeException()
 
     private val _epgListsLoading = MutableStateFlow(false)
-    /** Assign EPG's channel lists are being read (see [ensureSourceLists]). */
+    /** Assign EPG's channel lists are being read (only while the assignment dialog is open). */
     val epgListsLoading: StateFlow<Boolean> = _epgListsLoading.asStateFlow()
 
-    /**
-     * Assign EPG opened with no channel lists (no saved copy yet, e.g. the first time after
-     * updating, or the guides changed without being read since): reads just each guide's
-     * channel list, the short part at the top of the file. No programmes, and nothing at
-     * start-up: only when Assign EPG actually needs them.
-     */
-    fun ensureSourceLists() {
-        if (_epgSources.value.isNotEmpty() || _epgListsLoading.value) return
-        _epgListsLoading.value = true
-        scope.launch(Dispatchers.IO) {
-            try {
-                readSourceLists(collectEpgTargets())
-            } finally {
-                _epgListsLoading.value = false
+    // Only the assignment dialog subscribes. A quick return can reuse its directory.
+    init {
+        scope.launch {
+            _epgSources.subscriptionCount.collectLatest { count ->
+                if (count == 0) {
+                    kotlinx.coroutines.delay(10_000)
+                    _epgSources.value = emptyList()
+                } else if (_epgSources.value.isEmpty()) {
+                    _epgListsLoading.value = true
+                    try {
+                        val targets = collectEpgTargets()
+                        val saved = loadSourceLists(targets)
+                        if (saved.isNotEmpty()) _epgSources.compareAndSet(emptyList(), saved)
+                        else readSourceLists(targets)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Log.w(TAG, "Could not load Assign EPG channel lists", error)
+                    } finally {
+                        _epgListsLoading.value = false
+                    }
+                }
             }
         }
     }
@@ -1318,9 +1323,6 @@ class LiveTvRepository @Inject constructor(
         showCommittedWindow(pre ?: GuidePreRead(stored, from, to, emptyMap()))
         _autoMatches.value = runCatching { guideDb.autoMatches() }.getOrDefault(emptyMap())
         epgDetailsPending = true
-        // The guides' channel lists (for Assign EPG), saved last time the guides were read, so
-        // they're ready without a Full Scan.
-        if (_epgSources.value.isEmpty()) scope.launch(Dispatchers.IO) { loadSourceLists(targets) }
         LIVE_REPORT.add("First channels' listings ready: ${_programs.value.size} channels")
         // Only a bounded warm window. Sports reads the indexed database directly; opening it
         // must not materialize 22 hours for every playlist channel behind the matcher.
@@ -2409,8 +2411,9 @@ class LiveTvRepository @Inject constructor(
         LIVE_REPORT.add("Guide: best guide per channel stored in ${(System.currentTimeMillis() - storeStart) / 1000} s")
         runCatching { guideDb.dropStagesExcept(emptyList()) }
         _autoMatches.value = auto
-        _epgSources.value = sourceLists
         saveSourceLists(targets, sourceLists)
+        if (_epgSources.subscriptionCount.value > 0) _epgSources.value = sourceLists
+        else _epgSources.value = emptyList()
         // Each channel's logo in the guide it's matched to (or assigned), for playlists that
         // prefer the guide's logos, and for channels whose playlist has none.
         val iconsBySource = sourceMeta.associate { (target, _, entries) ->
@@ -2568,7 +2571,7 @@ class LiveTvRepository @Inject constructor(
         val autoBack = changes.filterValues { it == null }.keys
         val cands = HashMap<String, MutableList<Cand>>()
         if (autoBack.isNotEmpty()) {
-            val lists = _epgSources.value
+            val lists = _epgSources.value.ifEmpty { loadSourceLists(targets) }
             if (lists.isEmpty()) return@withContext false
             val chans = _channels.value.filter { it.key in autoBack }
             targets.forEachIndexed { order, t ->

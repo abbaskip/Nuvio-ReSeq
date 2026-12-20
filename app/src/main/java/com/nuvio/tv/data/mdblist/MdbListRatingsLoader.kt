@@ -26,7 +26,7 @@ internal class MdbListRatingsLoader(
     private data class CacheEntry(val ratings: MDBListRatings, val expiresAtMs: Long)
 
     private val lock = Any()
-    private val cache = mutableMapOf<RequestKey, CacheEntry>()
+    private val cache = com.nuvio.tv.livetv.data.boundedCache<RequestKey, CacheEntry>(256)
     private val inFlight = mutableMapOf<RequestKey, CompletableDeferred<MDBListRatings?>>()
     private val pending = mutableMapOf<RequestKey, CompletableDeferred<MDBListRatings?>>()
     private var batchScheduled = false
@@ -47,26 +47,8 @@ internal class MdbListRatingsLoader(
             }
             inFlight[key] ?: CompletableDeferred<MDBListRatings?>().also { created ->
                 inFlight[key] = created
-                pending[key] = created
-                if (!batchScheduled) {
-                    batchScheduled = true
-                    scope.launch {
-                        delay(BATCH_WINDOW_MS)
-                        flushPending()
-                    }
-                }
+                scope.launch { resolve(key, diskKey, created) }
             }
-        }
-        // Check disk cache before waiting for network.
-        val diskCached = diskCache?.get(diskKey)
-        if (diskCached != null) {
-            synchronized(lock) {
-                cache[key] = CacheEntry(diskCached, now() + CACHE_TTL_MS)
-                inFlight.remove(key)
-                pending.remove(key)
-            }
-            deferred.complete(diskCached)
-            return diskCached
         }
         val ratings = deferred.await()
         client.checkCredential(credential)
@@ -94,6 +76,27 @@ internal class MdbListRatingsLoader(
         imdbId: String,
         credential: MdbListRatingsCredential
     ): MDBListRatings? = getRatings("imdb", mediaType, imdbId, credential)
+
+    // One disk lookup per flight. A hit never starts a network batch, even on slow storage.
+    private suspend fun resolve(key: RequestKey, diskKey: String, deferred: CompletableDeferred<MDBListRatings?>) {
+        val stored = diskCache?.get(diskKey)
+        synchronized(lock) {
+            if (stored != null) {
+                cache[key] = CacheEntry(stored, now() + CACHE_TTL_MS)
+                inFlight.remove(key)
+                deferred.complete(stored)
+            } else {
+                pending[key] = deferred
+                if (!batchScheduled) {
+                    batchScheduled = true
+                    scope.launch {
+                        delay(BATCH_WINDOW_MS)
+                        flushPending()
+                    }
+                }
+            }
+        }
+    }
 
     private suspend fun flushPending() {
         val requests = synchronized(lock) {
@@ -128,9 +131,11 @@ internal class MdbListRatingsLoader(
                     cache[key] = CacheEntry(result, now() + CACHE_TTL_MS)
                     inFlight.remove(key)
                     deferred.complete(result)
-                    if (!result.isEmpty()) {
-                        diskCache?.put("${key.mediaProvider}:${key.mediaType}:${key.mediaId}", result)
-                    }
+                }
+            }
+            batch.forEach { (key, _) ->
+                ratings[key.mediaId]?.takeUnless { it.isEmpty() }?.let { result ->
+                    diskCache?.put("${key.mediaProvider}:${key.mediaType}:${key.mediaId}", result)
                 }
             }
         } catch (error: Exception) {

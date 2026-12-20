@@ -398,7 +398,6 @@ fun LiveTvGuideScreen(
     var epgPickerFor by remember { mutableStateOf<LiveChannel?>(null) }
     LaunchedEffect(epgPickerFor) { if (epgPickerFor != null) viewModel.ensureEpgDetails() }
     var epgPanelActive by remember { mutableStateOf(false) }
-    val epgSources by viewModel.epgSources.collectAsStateWithLifecycle()
     val epgListsLoading by viewModel.epgListsLoading.collectAsStateWithLifecycle()
     val epgAutoMatches by viewModel.epgAutoMatches.collectAsStateWithLifecycle()
     val menuStyle by viewModel.menuStyle.collectAsStateWithLifecycle()
@@ -1706,7 +1705,7 @@ fun LiveTvGuideScreen(
             }
             BackHandler { closePanel() }
             // The guides' channel lists, if they weren't saved from last time.
-            LaunchedEffect(Unit) { viewModel.ensureEpgLists() }
+            val epgSources by viewModel.epgSources.collectAsStateWithLifecycle()
             // Moving through the channels with the panel open: the panel follows.
             val fc = focusedChannel
             LaunchedEffect(fc?.key, gridFocused, epgPanelActive) {

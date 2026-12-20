@@ -9,22 +9,19 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.util.concurrent.ConcurrentHashMap
+import com.nuvio.tv.data.cache.LookupDisk
+import com.nuvio.tv.data.cache.lookup
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class ImdbEpisodeRatingsRepository @Inject constructor(
-    private val seriesGraphApi: SeriesGraphApi
+    private val seriesGraphApi: SeriesGraphApi,
+    disk: LookupDisk? = null
 ) {
-    private data class CacheEntry(
-        val episodes: List<ExternalEpisodeRating>,
-        val expiresAtMs: Long
-    )
-
     private val tag = "ImdbEpisodeRatingsRepo"
     private val cacheTtlMs = 30L * 60L * 1000L
-    private val cache = ConcurrentHashMap<String, CacheEntry>()
+    private val cache = disk.lookup<List<ExternalEpisodeRating>>("imdb.episodes", 512, cacheTtlMs) { it.size }
     private val inFlight = mutableMapOf<String, kotlinx.coroutines.Deferred<List<ExternalEpisodeRating>>>()
     private val inFlightMutex = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -54,20 +51,12 @@ class ImdbEpisodeRatingsRepository @Inject constructor(
             else -> "tmdb:$normalizedTmdbId"
         }
 
-        val now = System.currentTimeMillis()
-        cache[cacheKey]?.let { cached ->
-            if (cached.expiresAtMs > now) return cached.episodes
-            cache.remove(cacheKey)
-        }
-
+        cache.peek(cacheKey)?.let { return it }
         val deferred = inFlightMutex.withLock {
             inFlight[cacheKey] ?: scope.async {
                 try {
-                    fetchEpisodeRatings(tmdbId = normalizedTmdbId).also { result ->
-                        cache[cacheKey] = CacheEntry(
-                            episodes = result,
-                            expiresAtMs = System.currentTimeMillis() + cacheTtlMs
-                        )
+                    cache[cacheKey] ?: fetchEpisodeRatings(tmdbId = normalizedTmdbId).also { result ->
+                        if (result.isNotEmpty()) cache[cacheKey] = result
                     }
                 } finally {
                     inFlightMutex.withLock {

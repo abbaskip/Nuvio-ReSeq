@@ -7,6 +7,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.nuvio.tv.data.cache.LookupDisk
+import com.nuvio.tv.data.cache.lookup
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,7 +24,8 @@ class TraktEpisodeMappingService @Inject constructor(
     private val traktAuthService: TraktAuthService,
     private val addonEpisodeListService: AddonEpisodeListService,
     private val profiles: com.nuvio.tv.core.profile.ProfileManager,
-    private val orders: com.nuvio.tv.data.tvdb.TvdbOrderStore
+    private val orders: com.nuvio.tv.data.tvdb.TvdbOrderStore,
+    disk: LookupDisk? = null
 ) {
     companion object {
         private const val TAG = "TraktEpMapSvc"
@@ -39,9 +42,9 @@ class TraktEpisodeMappingService @Inject constructor(
     }
 
     private val cacheMutex = Mutex()
-    private val mappingCache = mutableMapOf<String, EpisodeMappingEntry>()
-    private val traktEpisodesCache = mutableMapOf<String, List<EpisodeMappingEntry>>()
-    private val reverseMappingCache = mutableMapOf<String, EpisodeMappingEntry>()
+    private val mappingCache = com.nuvio.tv.livetv.data.boundedCache<String, EpisodeMappingEntry>(256)
+    private val traktEpisodesCache = disk.lookup<List<EpisodeMappingEntry>>("trakt.episodes", 512) { it.size }
+    private val reverseMappingCache = com.nuvio.tv.livetv.data.boundedCache<String, EpisodeMappingEntry>(256)
     private val traktEpisodesInFlight = mutableMapOf<String, CompletableDeferred<List<EpisodeMappingEntry>>>()
 
     internal suspend fun prefetchEpisodeMapping(
@@ -197,21 +200,20 @@ class TraktEpisodeMappingService @Inject constructor(
     private suspend fun getTraktEpisodes(showLookupId: String): List<EpisodeMappingEntry> {
         val deferred = CompletableDeferred<List<EpisodeMappingEntry>>()
         val pending = cacheMutex.withLock {
-            traktEpisodesCache[showLookupId]?.let { return it }
+            traktEpisodesCache.peek(showLookupId)?.let { return it }
             traktEpisodesInFlight.getOrPut(showLookupId) { deferred }
         }
         if (pending !== deferred) return pending.await()
 
         var episodes = emptyList<EpisodeMappingEntry>()
         try {
-            episodes = fetchTraktEpisodes(showLookupId)
+            episodes = traktEpisodesCache.load(showLookupId) ?: fetchTraktEpisodes(showLookupId).also {
+                if (it.isNotEmpty()) traktEpisodesCache.save(showLookupId, it)
+            }
             return episodes
         } finally {
             withContext(NonCancellable) {
                 cacheMutex.withLock {
-                    if (episodes.isNotEmpty()) {
-                        traktEpisodesCache[showLookupId] = episodes
-                    }
                     traktEpisodesInFlight.remove(showLookupId)
                     deferred.complete(episodes)
                 }

@@ -27,7 +27,7 @@ class AddonEpisodeListService @Inject constructor(
     private val profiles: com.nuvio.tv.core.profile.ProfileManager
 ) {
     private val cacheMutex = Mutex()
-    private val episodesCache = mutableMapOf<String, List<EpisodeMappingEntry>>()
+    private val episodesCache = com.nuvio.tv.livetv.data.boundedCache<String, List<EpisodeMappingEntry>>(32)
     // In-flight dedup: prevents multiple concurrent coroutines from fetching
     // the same show's addon episodes simultaneously.
     private val episodesInFlight = mutableMapOf<String, CompletableDeferred<List<EpisodeMappingEntry>>>()
@@ -98,7 +98,7 @@ class AddonEpisodeListService @Inject constructor(
             val meta = fetchSeriesMeta(contentId, contentType)
             val episodes = meta?.takeIf { profiles.activeProfileId.value == profile }?.videos?.toEpisodeMappingEntries().orEmpty()
             if (episodes.isNotEmpty()) {
-                cacheMutex.withLock { episodesCache[cacheKey] = episodes }
+                if (episodes.size <= 256) cacheMutex.withLock { episodesCache[cacheKey] = episodes }
             }
             deferred.complete(episodes)
             episodes

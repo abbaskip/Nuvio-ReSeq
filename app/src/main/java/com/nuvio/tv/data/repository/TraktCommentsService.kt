@@ -55,7 +55,7 @@ class TraktCommentsService @Inject constructor(
     )
 
     private val cacheMutex = Mutex()
-    private val cache = mutableMapOf<String, TimedCache>()
+    private val cache = com.nuvio.tv.livetv.data.boundedCache<String, TimedCache>(16)
 
     suspend fun getCommentsPage(
         meta: Meta,

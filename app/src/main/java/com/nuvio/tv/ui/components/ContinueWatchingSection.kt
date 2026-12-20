@@ -72,6 +72,7 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Text
 import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
 import com.nuvio.tv.ui.screens.home.canMarkWatched
+import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
@@ -188,10 +189,11 @@ fun ContinueWatchingSection(
     Column(modifier = modifier.then(
         if (entryFocusRequester != null) Modifier.focusRequester(entryFocusRequester) else Modifier
     )) {
+        val rowInset = LocalTopNavigationContentGutter.current ?: NuvioTheme.spacing.xxxl
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.lg),
+                .padding(start = rowInset, end = rowInset, bottom = NuvioTheme.spacing.lg),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -206,8 +208,8 @@ fun ContinueWatchingSection(
         val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
         val layoutDirection = LocalLayoutDirection.current
         val isRtl = layoutDirection == LayoutDirection.Rtl
-        val horizontalBringIntoViewSpec = remember(density, defaultBringIntoViewSpec, isRtl) {
-            val startPx = with(density) { NuvioTheme.spacing.xxxl.roundToPx() }
+        val horizontalBringIntoViewSpec = remember(density, defaultBringIntoViewSpec, isRtl, rowInset) {
+            val startPx = with(density) { rowInset.roundToPx() }
             @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
             object : BringIntoViewSpec {
                 override val scrollAnimationSpec: AnimationSpec<Float> =
@@ -249,7 +251,7 @@ fun ContinueWatchingSection(
                         ?: FocusRequester.Default
                 }
                 .focusGroup(),
-            contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xxxl),
+            contentPadding = PaddingValues(horizontal = rowInset),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg),
             state = listState
         ) {

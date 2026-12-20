@@ -14,6 +14,7 @@ import com.nuvio.tv.data.local.setTrailerLayoutSwitch
 import com.nuvio.tv.data.local.trailerPauseOnScrollKey
 import com.nuvio.tv.data.local.trailerPlayInBackgroundKey
 import com.nuvio.tv.domain.model.AmbientModeSettings
+import com.nuvio.tv.domain.model.ScreensaverSource
 import com.nuvio.tv.domain.model.UserProfile
 import com.squareup.moshi.Moshi
 import io.github.jan.supabase.postgrest.Postgrest
@@ -100,6 +101,33 @@ class ProfileSettingsPluginSyncTest {
         val restored = ambient.settings.first()
         assertEquals(1, restored.timeoutMinutes)
         assertFalse(restored.enabled)
+        assertEquals(ScreensaverSource.SYSTEM, restored.source)
+    }
+
+    @Test
+    fun `screensaver files stay on the device and in the selected profile`() = runTest(dispatcher) {
+        val harness = harness()
+        val profileManager = mockk<ProfileManager>()
+        every { profileManager.activeProfileId } returns harness.activeProfileId
+        val ambient = AmbientModeDataStore(harness.factory, profileManager)
+        assertEquals(ScreensaverSource.CATALOGS, ambient.settings.first().source)
+        val files = setOf("content://images/local-photo")
+        ambient.setSource(ScreensaverSource.PHOTOS, files)
+        ambient.setSource(ScreensaverSource.FOLDER, emptySet())
+        assertEquals(ScreensaverSource.PHOTOS, ambient.settings.first().source)
+        assertEquals(files, ambient.settings.first().photoUris)
+        harness.service.pushCurrentProfileToRemote().getOrThrow()
+        assertFalse(harness.remote.getValue(1).toString().contains("local-photo"))
+        harness.activeProfileId.value = 2
+        assertEquals(ScreensaverSource.CATALOGS, ambient.settings.first().source)
+        harness.activeProfileId.value = 1
+        ambient.setSource(ScreensaverSource.FOLDER, setOf("content://images/tree/photos"))
+        assertEquals(ScreensaverSource.FOLDER, ambient.settings.first().source)
+        ambient.setSource(ScreensaverSource.SYSTEM)
+        assertFalse(ambient.settings.first().enabled)
+        ambient.setSource(ScreensaverSource.CATALOGS)
+        assertTrue(ambient.settings.first().photoUris.isEmpty())
+        assertEquals(ScreensaverSource.CATALOGS, ambient.settings.first().source)
     }
 
     @Test

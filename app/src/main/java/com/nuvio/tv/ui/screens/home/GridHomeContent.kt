@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.home
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
 import com.nuvio.tv.ui.navigation.ReportTopNavigationBrowsing
+import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -386,7 +387,10 @@ fun GridHomeContent(
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gridWidth = maxWidth
         // Calculate actual columns from available width (matching GridCells.Adaptive logic)
-        val horizontalPadding = NuvioTheme.spacing.xxxl + NuvioTheme.spacing.xl
+        val topNavigationGutter = LocalTopNavigationContentGutter.current
+        val startPadding = topNavigationGutter ?: NuvioTheme.spacing.xxxl
+        val endPadding = topNavigationGutter ?: NuvioTheme.spacing.xl
+        val horizontalPadding = startPadding + endPadding
         val spacing = NuvioTheme.spacing.md
         val availableWidth = gridWidth - horizontalPadding
         val globalLandscape = LocalLandscapePosterMode.current
@@ -477,8 +481,8 @@ fun GridHomeContent(
                 }
                 .dpadRepeatThrottle(),
             contentPadding = PaddingValues(
-                start = NuvioTheme.spacing.xxxl,
-                end = NuvioTheme.spacing.xl,
+                start = startPadding,
+                end = endPadding,
                 top = topPadding,
                 bottom = NuvioTheme.spacing.xxl
             ),

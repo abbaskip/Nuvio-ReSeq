@@ -59,6 +59,14 @@ class LiveTvHomeRowViewModel @Inject constructor(
         repository.loadChannelsNow(keys)
     }.flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
 
+    internal val recentChannels = combine(
+        channelStore.displayChannels, prefs.userState.distinctUntilChanged(::sameForLists), prefs.settings, ParentalControls.unlocked
+    ) { channels, user, settings, _ ->
+        if (settings.showInSidebar) {
+            repository.buildUi(channels, user, settings, ChannelGroup.RECENT, "", true, exactGroup = true).channels.take(24)
+        } else emptyList()
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
     /** The collapsed row only needs to know whether its Up hint can lead to a card. */
     val available = combine(homeRowChannels, repository.programs, now) { (channels, settings), programs, time ->
         if (!settings.homeRowHidePlaceholders) channels.isNotEmpty() else {

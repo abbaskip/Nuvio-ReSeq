@@ -12,6 +12,11 @@ import com.nuvio.tv.domain.model.CollectionFolder
 import com.nuvio.tv.domain.model.CollectionPlacement
 import com.nuvio.tv.domain.model.MediaHomeSection
 import com.nuvio.tv.domain.model.FeaturedHeroPreferences
+import com.nuvio.tv.domain.model.HomeLayout
+import com.nuvio.tv.domain.model.catalogRowLegacyKey
+import com.nuvio.tv.domain.model.catalogRowStableKey
+import com.nuvio.tv.domain.model.toggleCatalogVisibility
+import com.nuvio.tv.domain.model.toggleCollectionVisibility
 import com.nuvio.tv.domain.model.TvMix
 import com.nuvio.tv.domain.model.TvMixHomeCatalog
 import com.nuvio.tv.domain.model.TvLayoutPreferences
@@ -41,6 +46,88 @@ class MediaHomeProjectionTest {
         assertEquals(listOf("unfinished"), films.continueWatchingItems.map(ContinueWatchingItem::contentId))
         assertEquals(listOf(movies), (films.homeRows.single() as HomeRow.CollectionRow).collection.folders.single().sources)
         assertEquals(listOf(tv, movies), (state.homeRows.first() as HomeRow.CollectionRow).collection.folders.single().sources)
+    }
+
+    @Test fun defaultOrderPlacesCatalogsBeforeCollectionsInBothSections() {
+        val film = catalog("film", listOf(movie("film")))
+        val series = catalog("series", listOf(movie("series").copy(type = ContentType.SERIES)), ContentType.SERIES)
+        val loaded = state.copy(catalogRows = listOf(film.row, series.row))
+
+        val shows = MediaHomeSection.SHOWS.projectHome(loaded, collections, TvLayoutPreferences())
+        val films = MediaHomeSection.MOVIES.projectHome(loaded, collections, TvLayoutPreferences())
+
+        assertEquals(listOf(series.sectionKey(), "collection_mixed", "collection_tv"), shows.homeRows.map(HomeRow::sectionKey))
+        assertEquals(listOf(film.sectionKey(), "collection_mixed"), films.homeRows.map(HomeRow::sectionKey))
+    }
+
+    @Test fun sectionOrderOverridesMatchingAccountRowsAndKeepsUnlistedCatalogsAvailable() {
+        val first = catalog("first", listOf(movie("first")))
+        val second = catalog("second", listOf(movie("second")))
+        val local = catalog("local", listOf(movie("local")))
+        val loaded = state.copy(catalogRows = listOf(local.row, first.row, second.row))
+        val homeOrder = listOf("missing", second.sectionKey(), "collection_mixed", first.sectionKey())
+
+        val inherited = MediaHomeSection.MOVIES.projectHome(loaded, collections, TvLayoutPreferences(), homeOrder = homeOrder)
+        val reordered = MediaHomeSection.MOVIES.projectHome(
+            loaded, collections, TvLayoutPreferences(moviesOrder = listOf(first.sectionKey(), "collection_mixed")),
+            homeOrder = homeOrder
+        )
+
+        assertEquals(listOf(second.sectionKey(), "collection_mixed", first.sectionKey(), local.sectionKey()),
+            inherited.homeRows.map(HomeRow::sectionKey))
+        assertEquals(listOf(first.sectionKey(), "collection_mixed", second.sectionKey(), local.sectionKey()),
+            reordered.homeRows.map(HomeRow::sectionKey))
+    }
+
+    @Test fun deferredCatalogsKeepTheirPositionsAndAreReplacedAfterTheyLoad() {
+        val series = pendingCatalog("later-series", "series")
+        val film = pendingCatalog("later-film", "movie")
+        val firstFilm = catalog("first-film", listOf(movie("first-film")))
+        val pending = state.copy(
+            homeLayout = HomeLayout.CLASSIC,
+            homeRows = listOf(film, firstFilm, series),
+            catalogRows = listOf(firstFilm.row),
+            catalogPlaceholders = listOf(film, series)
+        )
+        val shows = MediaHomeSection.SHOWS.projectHome(pending, emptyList(), TvLayoutPreferences())
+        val films = MediaHomeSection.MOVIES.projectHome(pending, emptyList(), TvLayoutPreferences())
+        assertEquals(listOf(series), shows.homeRows)
+        assertEquals(listOf(film, firstFilm), films.homeRows)
+
+        val loadedFilm = catalog(film.catalogId, listOf(movie("loaded")))
+        val loaded = pending.copy(
+            homeRows = listOf(loadedFilm, firstFilm, series),
+            catalogRows = listOf(loadedFilm.row, firstFilm.row),
+            catalogPlaceholders = listOf(series)
+        )
+        assertEquals(listOf(loadedFilm, firstFilm),
+            MediaHomeSection.MOVIES.projectHome(loaded, emptyList(), TvLayoutPreferences()).homeRows)
+    }
+
+    @Test fun hiddenSectionRowsStayOutOfTheDisplayAndPendingLoadsUntilReenabled() {
+        val both = catalog("mixed-catalog", listOf(movie("film"), movie("show").copy(type = ContentType.SERIES)))
+        val mixedCatalog = HomeRow.Catalog(both.row.copy(type = ContentType.UNKNOWN, rawType = "mixed"))
+        val later = pendingCatalog("later", "mixed")
+        val loaded = state.copy(
+            homeRows = listOf(mixedCatalog, later),
+            catalogRows = listOf(mixedCatalog.row),
+            catalogPlaceholders = listOf(later)
+        )
+        val shows = MediaHomeSection.SHOWS
+        val keys = listOf(mixedCatalog.sectionKey(), later.sectionKey())
+        val hidden = keys.fold(TvLayoutPreferences()) { prefs, key -> prefs.toggleCatalogVisibility(shows, key) }
+            .toggleCollectionVisibility(shows, mixed.id)
+        val hiddenShows = shows.projectHome(loaded, listOf(mixed), hidden)
+        val movies = MediaHomeSection.MOVIES.projectHome(loaded, listOf(mixed), hidden)
+
+        assertEquals(emptyList<HomeRow>(), hiddenShows.homeRows)
+        assertEquals(emptyList<HomeRow.PlaceholderCatalog>(), hiddenShows.catalogPlaceholders)
+        assertEquals(keys + "collection_mixed", movies.homeRows.map(HomeRow::sectionKey))
+        assertEquals(listOf(mixedCatalog, later), loaded.homeRows)
+
+        val reenabled = hidden.toggleCatalogVisibility(shows, later.sectionKey()).toggleCollectionVisibility(shows, mixed.id)
+        assertEquals(listOf(later.sectionKey(), "collection_mixed"),
+            shows.projectHome(loaded, listOf(mixed), reenabled).homeRows.map(HomeRow::sectionKey))
     }
 
     @Test fun collectionVisibilityAndEmptyContinueWatchingApplyOnlyToTheChosenSection() {
@@ -113,10 +200,17 @@ class MediaHomeProjectionTest {
         }
     }
 
-    private fun catalog(id: String, items: List<MetaPreview>) = HomeRow.Catalog(CatalogRow(
+    private fun catalog(id: String, items: List<MetaPreview>, type: ContentType = ContentType.MOVIE) = HomeRow.Catalog(CatalogRow(
         addonId = "catalog", addonName = "Catalog", addonBaseUrl = "https://catalog.test",
-        catalogId = id, catalogName = id, type = ContentType.MOVIE, items = items
+        catalogId = id, catalogName = id, type = type, items = items
     ))
+
+    private fun pendingCatalog(id: String, type: String) = HomeRow.PlaceholderCatalog(
+        catalogKey = catalogRowLegacyKey("catalog", type, id),
+        stableCatalogKey = catalogRowStableKey("catalog", "https://catalog.test", type, id),
+        addonId = "catalog", addonName = "Catalog", addonBaseUrl = "https://catalog.test",
+        catalogId = id, catalogName = id, apiType = type, displayTitle = id
+    )
 
     private fun movie(id: String) = MetaPreview(
         id = id, type = ContentType.MOVIE, name = id, poster = null, posterShape = PosterShape.POSTER,

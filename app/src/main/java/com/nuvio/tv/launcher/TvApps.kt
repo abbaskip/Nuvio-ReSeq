@@ -40,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.compose.AsyncImage
+import com.nuvio.tv.domain.model.HomeRowsPreferences
+import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -216,8 +218,17 @@ internal data class HomeApps(val profile: Int, val rows: List<Pair<Int,TvFeed>>,
 }
 internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emptyList()) }
 
-@Composable internal fun rememberHomeApps(profile: Int, details: ((String,String,String) -> Unit)? = null,
-    play: ((RecommendationTarget) -> Unit)? = null, dedicated: Boolean = false): HomeApps {
+internal fun Context.showsHomeRecommendation(profile: Int, feed: TvFeed, preferences: HomeRowsPreferences?): Boolean =
+    preferences?.recommendationVisibility?.get(feed.placementKey)
+        ?: (preferences?.selectedOnly != true && flag("channels.$profile") && flag("${feed.key}.$profile"))
+
+@Composable internal fun rememberHomeApps(
+    profile: Int,
+    details: ((String, String, String) -> Unit)? = null,
+    play: ((RecommendationTarget) -> Unit)? = null,
+    dedicated: Boolean = false,
+    homeRows: HomeRowsPreferences? = null
+): HomeApps {
     val c = LocalContext.current
     var changes by remember { mutableIntStateOf(0) }
     DisposableEffect(c) {
@@ -225,8 +236,11 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         c.tvPrefs.registerOnSharedPreferenceChangeListener(observer)
         onDispose { c.tvPrefs.unregisterOnSharedPreferenceChangeListener(observer) }
     }
-    val enabled = dedicated || c.flag("apps.$profile", c.flag("home"))
-    val feeds = dedicated || c.flag("channels.$profile")
+    val enabled = dedicated || if (homeRows?.selectedOnly == true) {
+        homeRows.includes(HomeRowsPreferences.APPS)
+    } else c.flag("apps.$profile", c.flag("home"))
+    val feeds = dedicated || homeRows?.recommendationVisibility?.containsValue(true) == true ||
+        (homeRows?.selectedOnly != true && c.flag("channels.$profile"))
     val data = rememberApps(enabled || feeds, feeds)
     // Home can scroll back to the top and dispose the original row while YouTube is open.
     val checkProfile = if (feeds && play != null) key(profile) { rememberYouTubeProfileCheck() } else null
@@ -241,7 +255,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
         value = null
         if (enabled && packId != null) value = withContext(Dispatchers.IO) { c.packIndex(packId) }
     }
-    return remember(profile, data, changes, details, pack, play, checkProfile, dedicated) {
+    return remember(profile, data, changes, details, pack, play, checkProfile, dedicated, homeRows, enabled, feeds) {
         val (hidden, all) = data.apps.partition { tile -> tile.keys().any { c.flag("hidden.$profile.$it") } }
         val selection = c.homeSelection(profile, all)
         val settingsPackage = c.packageManager.resolveActivity(Intent(Settings.ACTION_SETTINGS), 0)?.activityInfo?.packageName
@@ -257,7 +271,7 @@ internal val LocalApps = staticCompositionLocalOf { HomeApps(0, emptyList(), emp
             val saved = c.tvPrefs.getString("shortcuts.$profile", null)?.split('|').orEmpty()
             if (shortcuts.isNotEmpty()) rows += TvFeed("apps", "Apps", orderedShortcuts(shortcuts, saved))
         }
-        if (feeds) data.feeds.filter { dedicated || c.flag("${it.key}.$profile") }.forEach { feed ->
+        if (feeds) data.feeds.filter { dedicated || c.showsHomeRecommendation(profile, it, homeRows) }.forEach { feed ->
             rows += feed.forHome(c.tvPrefs.getInt("limit.$profile.${feed.key}", 0))
                 .copy(preferNuvio = c.flag("playInNuvio.$profile.${feed.key}"))
         }
@@ -310,7 +324,7 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
         if (tile.id == "all") all = true
         else if (!c.openTv(Intent(tile.target))) Toast.makeText(c, "Could not open ${tile.label}", Toast.LENGTH_SHORT).show()
     }
-    val inset = if (onFocused != null) 52.dp else 34.dp
+    val inset = LocalTopNavigationContentGutter.current ?: if (onFocused != null) 52.dp else 34.dp
     Column(Modifier.fillMaxWidth()) {
         Text(feed.title, color = NuvioTheme.colors.TextPrimary, modifier = Modifier.padding(start = inset, bottom = 8.dp),
             style = androidx.tv.material3.MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

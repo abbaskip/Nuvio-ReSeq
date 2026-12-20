@@ -12,6 +12,7 @@ import com.nuvio.tv.data.stash.StashConnection
 import com.nuvio.tv.data.stash.StashStore
 import com.nuvio.tv.data.stash.stashAddress
 import com.nuvio.tv.domain.model.UserProfile
+import com.nuvio.tv.domain.model.HomeRowsPreferences
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.launcher.LauncherRowPlacement
 import com.nuvio.tv.launcher.isPortableLauncherRow
@@ -191,11 +192,24 @@ private fun mergeTvLayout(
         navigationVisibility = choose(before.navigationVisibility, local.navigationVisibility, remote.navigationVisibility),
         showsOrder = choose(before.showsOrder, local.showsOrder, remote.showsOrder),
         moviesOrder = choose(before.moviesOrder, local.moviesOrder, remote.moviesOrder),
+        hiddenShowsCatalogs = choose(before.hiddenShowsCatalogs, local.hiddenShowsCatalogs, remote.hiddenShowsCatalogs),
+        hiddenMoviesCatalogs = choose(before.hiddenMoviesCatalogs, local.hiddenMoviesCatalogs, remote.hiddenMoviesCatalogs),
         collectionVisibility = choose(before.collectionVisibility, local.collectionVisibility, remote.collectionVisibility),
         appRowsOrder = choose(before.appRowsOrder, local.appRowsOrder, remote.appRowsOrder),
         hiddenAppRows = choose(before.hiddenAppRows, local.hiddenAppRows, remote.hiddenAppRows),
         wallpaper = choose(before.wallpaper, local.wallpaper, remote.wallpaper),
         showsFeatured = choose(before.showsFeatured, local.showsFeatured, remote.showsFeatured),
-        moviesFeatured = choose(before.moviesFeatured, local.moviesFeatured, remote.moviesFeatured)
+        moviesFeatured = choose(before.moviesFeatured, local.moviesFeatured, remote.moviesFeatured),
+        homeRows = HomeRowsPreferences(
+            selectedOnly = choose(before.homeRows.selectedOnly, local.homeRows.selectedOnly, remote.homeRows.selectedOnly),
+            selectedRows = choose(before.homeRows.selectedRows, local.homeRows.selectedRows, remote.homeRows.selectedRows),
+            recommendationVisibility = choose(
+                before.homeRows.recommendationVisibility, local.homeRows.recommendationVisibility, remote.homeRows.recommendationVisibility
+            ),
+            recentlyWatchedChannels = choose(
+                before.homeRows.recentlyWatchedChannels, local.homeRows.recentlyWatchedChannels, remote.homeRows.recentlyWatchedChannels
+            )
+        ),
+        homeButtonDestination = choose(before.homeButtonDestination, local.homeButtonDestination, remote.homeButtonDestination)
     )
 }

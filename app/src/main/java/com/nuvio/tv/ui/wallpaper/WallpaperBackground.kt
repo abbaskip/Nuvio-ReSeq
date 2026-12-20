@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.wallpaper
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
 import android.provider.DocumentsContract
@@ -43,8 +44,8 @@ internal val subredditName = Regex("[A-Za-z0-9_]{2,21}")
 internal val LocalHomeAppShortcutFocus = staticCompositionLocalOf<MutableState<String?>?> { null }
 internal val LocalHomeWallpaper = staticCompositionLocalOf { WallpaperPreferences() }
 private const val WALLPAPER_LIMIT = 300
-private const val REDDIT_REFRESH_MS = 60 * 60 * 1_000L
-private const val REDDIT_RETRY_MS = 5 * 60 * 1_000L
+private const val FEED_REFRESH_MS = 60 * 60 * 1_000L
+private const val FEED_RETRY_MS = 5 * 60 * 1_000L
 
 @Composable
 internal fun WallpaperBackground(
@@ -67,9 +68,9 @@ internal fun WallpaperBackground(
         if (!fallback) return@produceState
         delay(140)
         value = preferences to withContext(Dispatchers.IO) { wallpaperCandidates(context, preferences) }
-        if (preferences.source == WallpaperSource.REDDIT) {
+        if (preferences.source == WallpaperSource.REDDIT || preferences.source == WallpaperSource.WIKIMEDIA) {
             while (true) {
-                delay(if (value?.second.isNullOrEmpty()) REDDIT_RETRY_MS else REDDIT_REFRESH_MS)
+                delay(if (value?.second.isNullOrEmpty()) FEED_RETRY_MS else FEED_REFRESH_MS)
                 value = preferences to withContext(Dispatchers.IO) { wallpaperCandidates(context, preferences) }
             }
         }
@@ -92,8 +93,9 @@ internal fun WallpaperBackground(
     val model = media ?: wallpaper
     if (model == null) return
     val animated = media == null && preferences.source == WallpaperSource.ANIMATED
-    val request = remember(context, model, animated) {
-        ImageRequest.Builder(context)
+    val commons = wallpaper != null && preferences.source == WallpaperSource.WIKIMEDIA
+    val request = remember(context, model, animated, commons) {
+        if (commons) commonsImageRequest(context, model) else ImageRequest.Builder(context)
             .data(Uri.parse(model))
             .size(if (animated) 960 else 1920, if (animated) 540 else 1080)
             .memoryCachePolicy(if (animated) CachePolicy.DISABLED else CachePolicy.ENABLED)
@@ -116,14 +118,24 @@ internal fun WallpaperBackground(
 private suspend fun wallpaperCandidates(context: Context, preferences: WallpaperPreferences): List<String> =
     when (preferences.source) {
         WallpaperSource.NONE -> emptyList()
-        WallpaperSource.IMAGE, WallpaperSource.ANIMATED, WallpaperSource.GALLERY -> {
-            val grants = context.contentResolver.persistedUriPermissions.filter { it.isReadPermission }
-                .mapTo(mutableSetOf()) { it.uri.toString() }
-            preferences.locations.take(WALLPAPER_LIMIT).filter(grants::contains).distinct()
-        }
-        WallpaperSource.FOLDER -> folderWallpapers(context, preferences.locations.firstOrNull())
-        WallpaperSource.REDDIT -> RedditWallpapers.images(preferences.subreddit)
+        WallpaperSource.REDDIT -> redditWallpapers.images(preferences.subreddit.lowercase())
+        WallpaperSource.WIKIMEDIA -> commonsWallpapers.images(preferences.commonsCategory).map { it.url }
+        else -> localImageCandidates(context, preferences.locations, preferences.source == WallpaperSource.FOLDER)
     }
+
+internal fun persistImageGrants(context: Context, files: List<Uri>): List<Uri> =
+    files.distinct().take(WALLPAPER_LIMIT).filter { uri ->
+        uri.scheme == "content" && runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }.isSuccess
+    }
+
+internal fun localImageCandidates(context: Context, locations: Collection<String>, folder: Boolean): List<String> {
+    if (folder) return folderWallpapers(context, locations.firstOrNull())
+    val grants = context.contentResolver.persistedUriPermissions.filter { it.isReadPermission }
+        .mapTo(mutableSetOf()) { it.uri.toString() }
+    return locations.take(WALLPAPER_LIMIT).filter(grants::contains).distinct()
+}
 
 private fun folderWallpapers(context: Context, location: String?): List<String> {
     val tree = location?.let(Uri::parse)?.takeIf { it.scheme == "content" } ?: return emptyList()
@@ -143,35 +155,41 @@ private fun folderWallpapers(context: Context, location: String?): List<String> 
     }.getOrDefault(emptyList())
 }
 
-private object RedditWallpapers {
-    private data class Feed(val images: List<String>, val refreshAt: Long)
+private val redditWallpapers = WallpaperFeed(::redditImageUrls) { name ->
+    require(subredditName.matches(name))
+    Request.Builder().url("https://www.reddit.com/r/$name/hot.json?limit=40&raw_json=1")
+        .header("User-Agent", "android:io.github.abbaskip.nuvioreseq:wallpaper (ReSeq TV)")
+        .header("Accept", "application/json")
+        .build()
+}
+
+internal class WallpaperFeed<T>(
+    private val parse: (String) -> List<T>,
+    private val request: (String) -> Request
+) {
+    private data class Feed<T>(val images: List<T>, val refreshAt: Long)
 
     private val mutex = Mutex()
-    private val cache = linkedMapOf<String, Feed>()
+    private val cache = linkedMapOf<String, Feed<T>>()
     private val client by lazy {
         OkHttpClient.Builder().callTimeout(8, TimeUnit.SECONDS).followRedirects(false).build()
     }
 
-    suspend fun images(subreddit: String): List<String> {
-        val name = subreddit.lowercase().takeIf(subredditName::matches) ?: return emptyList()
+    suspend fun images(name: String): List<T> {
         return mutex.withLock {
             val now = SystemClock.elapsedRealtime()
             val previous = cache[name]
             if (previous != null && previous.refreshAt > now) return@withLock previous.images
             val images = runCatching {
-                val request = Request.Builder().url("https://www.reddit.com/r/$name/hot.json?limit=40&raw_json=1")
-                    .header("User-Agent", "android:io.github.abbaskip.nuvioreseq:wallpaper (ReSeq TV)")
-                    .header("Accept", "application/json")
-                    .build()
-                client.newCall(request).execute().use { response ->
+                client.newCall(request(name)).execute().use { response ->
                     check(response.isSuccessful)
                     val source = checkNotNull(response.body).source()
                     source.request(2_000_001)
                     check(source.buffer.size <= 2_000_000)
-                    redditImageUrls(source.readUtf8())
+                    parse(source.readUtf8())
                 }
             }.getOrNull()
-            val feed = Feed(images ?: previous?.images.orEmpty(), now + if (images.isNullOrEmpty()) REDDIT_RETRY_MS else REDDIT_REFRESH_MS)
+            val feed = Feed(images ?: previous?.images.orEmpty(), now + if (images.isNullOrEmpty()) FEED_RETRY_MS else FEED_REFRESH_MS)
             if (cache.size >= 8 && name !in cache) cache.remove(cache.keys.first())
             cache[name] = feed
             feed.images

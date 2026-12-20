@@ -93,6 +93,7 @@ class ProfileDataStoreFactory @Inject constructor(
         "tv_channel_prefs"
     )
     private val localOnlyNonSyncedFeatureNames = setOf(
+        AmbientModeDataStore.LOCAL_PHOTOS,
         PlayerSettingsDataStore.DIAGNOSTICS_FEATURE
     )
 

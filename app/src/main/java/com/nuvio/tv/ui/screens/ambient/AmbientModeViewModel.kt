@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.data.local.AmbientModeDataStore
 import com.nuvio.tv.domain.model.AmbientModeSettings
+import com.nuvio.tv.domain.model.ScreensaverSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -15,7 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -44,10 +44,13 @@ class AmbientModeViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             settings
-                .filter { it.enabled }
-                .map { it.catalogKeys }
+                .map { if (it.source == ScreensaverSource.CATALOGS) it.catalogKeys else null }
                 .distinctUntilChanged()
                 .collectLatest { keys ->
+                    if (keys == null) {
+                        loadJob?.cancel()
+                        return@collectLatest
+                    }
                     delay(PRELOAD_DELAY_MS)
                     refresh(keys)
                 }

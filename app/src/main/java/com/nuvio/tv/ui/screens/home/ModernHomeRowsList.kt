@@ -228,27 +228,24 @@ internal fun ModernHomeRowsList(
     LaunchedEffect(verticalRowListState) {
         val prefetchAheadForLazy = 2
         snapshotFlow {
-            val info = verticalRowListState.layoutInfo
-            val firstVisible = info.visibleItemsInfo.firstOrNull()?.index ?: -1
-            val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: -1
-            firstVisible to lastVisible
-        }.collectLatest { (firstVisible, lastVisible) ->
-            if (lastVisible < 0) return@collectLatest
-            // Debounce: restarts on every new emission during rapid scroll.
-            // Only fires when visible indices stabilize for 240ms.
-            delay(240)
-            val rows = latestCarouselRowsForLazy.value
-            for (idx in firstVisible.coerceAtLeast(0)..(lastVisible + prefetchAheadForLazy)) {
-                val row = rows.list.getOrNull(idx) ?: continue
-                if (row.isLoading && row.items.list.firstOrNull()?.imageUrl.isPlaceholder()) {
-                    val legacyKey = catalogRowLegacyKey(
-                        row.addonId ?: continue,
-                        row.apiType ?: continue,
-                        row.catalogId ?: continue
-                    )
-                    latestOnRequestLazyCatalogLoad.value(legacyKey)
-                }
+            val visibleItems = verticalRowListState.layoutInfo.visibleItemsInfo
+            val firstVisible = visibleItems.firstOrNull()?.index ?: return@snapshotFlow emptyList()
+            val lastVisible = visibleItems.last().index
+            val rows = latestCarouselRowsForLazy.value.list
+            (firstVisible..(lastVisible + prefetchAheadForLazy)).mapNotNull { index ->
+                val row = rows.getOrNull(index) ?: return@mapNotNull null
+                if (!row.isLoading || !row.items.list.firstOrNull()?.imageUrl.isPlaceholder()) return@mapNotNull null
+                catalogRowLegacyKey(
+                    row.addonId ?: return@mapNotNull null,
+                    row.apiType ?: return@mapNotNull null,
+                    row.catalogId ?: return@mapNotNull null
+                )
             }
+        }.collectLatest { keys ->
+            if (keys.isEmpty()) return@collectLatest
+            // Wait for scrolling and row changes to settle before requesting catalogs.
+            delay(240)
+            keys.forEach(latestOnRequestLazyCatalogLoad.value)
         }
     }
 

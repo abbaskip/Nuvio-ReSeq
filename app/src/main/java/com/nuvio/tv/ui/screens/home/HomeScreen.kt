@@ -18,6 +18,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import com.nuvio.tv.livetv.home.LiveTvHomeRow
+import com.nuvio.tv.livetv.home.LocalLiveTvHomeActions
+import com.nuvio.tv.livetv.home.rememberRecentlyWatchedChannels
+import com.nuvio.tv.domain.model.HomeRowsPreferences
+import com.nuvio.tv.launcher.HomeApps
+import com.nuvio.tv.launcher.rememberHomeApps
 import com.nuvio.tv.livetv.home.LiveTvHomeHint
 import com.nuvio.tv.livetv.home.LocalLiveTvHintHere
 import com.nuvio.tv.domain.model.MediaHomeSection
@@ -117,12 +122,21 @@ fun HomeScreen(
     val sectionPresentation = remember(viewModel, sectionState) { sectionState?.let(viewModel::mediaHomePresentation) }
     val baseState by (sectionState ?: viewModel.uiState)
         .collectAsStateWithLifecycle(if (sectionState == null) viewModel.uiState.value else HomeUiState())
-    val modernPresentation by (sectionPresentation ?: viewModel.modernHomePresentation)
+    val basePresentation by (sectionPresentation ?: viewModel.modernHomePresentation)
         .collectAsStateWithLifecycle(
             if (sectionPresentation == null) viewModel.modernHomePresentation.value else ModernHomePresentationState()
         )
     val tvLayout = LocalTvLayoutPreferences.current
     val topNavigation = tvLayout.topNavigation
+    val homeRows = tvLayout.homeRows.takeIf { mediaSection == null }
+    val selectedHomeRows = homeRows?.takeIf { it.selectedOnly }
+    val showLegacyLiveTv = homeRows?.includes(HomeRowsPreferences.LIVE_TV) != false
+    val selectedState = remember(baseState, selectedHomeRows) {
+        selectedHomeRows?.let(baseState::withHomeRowSelection) ?: baseState
+    }
+    val modernPresentation = remember(basePresentation, selectedState.homeRows, selectedHomeRows) {
+        selectedHomeRows?.let { basePresentation.withHomeRowSelection(selectedState.homeRows, it) } ?: basePresentation
+    }
     val preferFeaturedOnEntry = mediaSection?.let { tvLayout.featured(it).enabled } == true
     val canRotateFeatured = remember(mediaSection) { MutableStateFlow(true) }
     val featuredItem = if (mediaSection == null || sectionState == null) {
@@ -137,7 +151,7 @@ fun HomeScreen(
         item
     }
     val music by com.nuvio.tv.launcher.TvSessions.now.collectAsStateWithLifecycle()
-    val playableState = if (featuredItem == null || baseState.error == null) baseState else baseState.copy(error = null)
+    val playableState = if (featuredItem == null || selectedState.error == null) selectedState else selectedState.copy(error = null)
     val uiState = if (music?.playback?.playing == true) playableState.copy(focusedPosterBackdropTrailerMuted = true) else playableState
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
@@ -167,13 +181,10 @@ fun HomeScreen(
     val effectiveAutoplayEnabled by viewModel.effectiveAutoplayEnabled.collectAsStateWithLifecycle(
         initialValue = false
     )
-    val hasCatalogContent = uiState.catalogRows.any { it.items.isNotEmpty() }
+    val hasDeferredSectionCatalogs = (mediaSection != null || selectedHomeRows != null) && uiState.catalogPlaceholders.isNotEmpty()
+    val hasCatalogContent = hasDeferredSectionCatalogs || uiState.catalogRows.any { it.items.isNotEmpty() }
     val hasCollectionContent = uiState.homeRows.any { it is HomeRow.CollectionRow || (it is HomeRow.Catalog && it.row.apiType == "tvmix") }
     val hasHeroContent = featuredItem != null || uiState.heroItems.isNotEmpty()
-    val modernPresentationReady =
-        uiState.homeLayout != HomeLayout.MODERN ||
-            modernPresentation.rows.list.isNotEmpty() || featuredItem != null ||
-            (uiState.heroSectionEnabled && hasHeroContent && !hasCatalogContent && !hasCollectionContent)
     var showHomeContentWithAnimation by rememberSaveable { mutableStateOf(false) }
     var hasShownInitialHomeContent by rememberSaveable { mutableStateOf(false) }
     // Once we've shown stable home content, never go back to loading gate.
@@ -275,10 +286,30 @@ fun HomeScreen(
         }
     }
 
+    val deviceProfile by viewModel.profileManager.activeProfileId.collectAsStateWithLifecycle()
+    val appRows = if (homeRows != null) {
+        rememberHomeApps(deviceProfile, onNavigateToDetailStable, onPlayRecommendation, homeRows = homeRows)
+    } else HomeApps(deviceProfile, emptyList(), emptyList())
+    val recentChannels = if (homeRows?.recentlyWatchedChannels == true) rememberRecentlyWatchedChannels() else null
+    val deviceApps = remember(appRows, recentChannels) {
+        if (recentChannels == null) appRows
+        else appRows.copy(rows = appRows.rows + (0 to recentChannels))
+    }
+    val hasHomeExtras = deviceApps.rows.isNotEmpty() && homeRows != null &&
+        (homeRows.selectedOnly || homeRows.recentlyWatchedChannels || homeRows.recommendationVisibility.containsValue(true))
+    val hasSelectedUpcoming = selectedHomeRows != null && uiState.continueWatchingEnabled && uiState.upcomingItems.isNotEmpty()
+    val homeError = uiState.error.takeUnless { selectedHomeRows != null || hasHomeExtras }
+    val modernPresentationReady =
+        uiState.homeLayout != HomeLayout.MODERN || hasHomeExtras ||
+            modernPresentation.rows.list.isNotEmpty() || featuredItem != null ||
+            (uiState.heroSectionEnabled && hasHeroContent && !hasCatalogContent && !hasCollectionContent)
+
     LaunchedEffect(
         uiState.isLoading,
         hasCatalogContent,
         hasCollectionContent,
+        hasHomeExtras,
+        hasSelectedUpcoming,
         hasHeroContent,
         initialCwResolved,
         uiState.continueWatchingItems.isNotEmpty(),
@@ -290,10 +321,11 @@ fun HomeScreen(
         }
         // The durable CW row can render before unrelated catalogue downloads finish.
         if (!homeStableGateReleased &&
-            homeContentReady(
-                initialCwResolved, uiState.continueWatchingItems.isNotEmpty(), modernPresentationReady,
-                catalogLoadingStarted, uiState.isLoading, hasCatalogContent, uiState.installedAddonsCount
-            )
+            ((hasHomeExtras || hasSelectedUpcoming) && modernPresentationReady ||
+                homeContentReady(
+                    initialCwResolved, uiState.continueWatchingItems.isNotEmpty(), modernPresentationReady,
+                    catalogLoadingStarted, uiState.isLoading, hasCatalogContent, uiState.installedAddonsCount
+                ))
         ) {
             Log.d("HomeGate", "RELEASE: catalogs=$hasCatalogContent cwResolved=$initialCwResolved cwItems=${uiState.continueWatchingItems.size} addons=${uiState.installedAddonsCount}")
             homeStableGateReleased = true
@@ -328,15 +360,15 @@ fun HomeScreen(
 
     val noAddonsError = stringResource(R.string.home_empty_no_sources_title)
     val noCatalogAddonsError = stringResource(R.string.home_error_no_catalog_addons)
-    val hasAnyContent = uiState.catalogRows.isNotEmpty() ||
+    val hasAnyContent = hasHomeExtras || hasSelectedUpcoming || hasDeferredSectionCatalogs || uiState.catalogRows.isNotEmpty() ||
         (uiState.continueWatchingEnabled && uiState.continueWatchingItems.isNotEmpty()) ||
         hasHeroContent || hasCollectionContent
     val showStartupLoader = when {
         !uiState.layoutPreferencesReady -> true
         uiState.isLoading && !hasAnyContent -> true
-        uiState.error == noAddonsError && uiState.catalogRows.isEmpty() && !hasCollectionContent -> !homeStableGateReleased
-        uiState.error == noCatalogAddonsError && uiState.catalogRows.isEmpty() && !hasCollectionContent && !hasHeroContent -> !homeStableGateReleased
-        uiState.error != null && uiState.catalogRows.isEmpty() && !hasCollectionContent -> false
+        homeError == noAddonsError && uiState.catalogRows.isEmpty() && !hasCollectionContent -> !homeStableGateReleased
+        homeError == noCatalogAddonsError && uiState.catalogRows.isEmpty() && !hasCollectionContent && !hasHeroContent -> !homeStableGateReleased
+        homeError != null && uiState.catalogRows.isEmpty() && !hasCollectionContent -> false
         !uiState.isLoading && !hasAnyContent -> !homeStableGateReleased
         else -> !homeStableGateReleased || !modernPresentationReady || !showHomeContentWithAnimation
     }
@@ -356,19 +388,15 @@ fun HomeScreen(
         }
     }
 
-    val deviceProfile by viewModel.profileManager.activeProfileId.collectAsStateWithLifecycle()
     if (mediaSection == null && com.nuvio.tv.BuildConfig.FLAVOR == "full" && deviceProfile == 1 && !showHomeLoader && resumeChoice == null) {
         com.nuvio.tv.launcher.HomeOverrideRecovery()
-    }
-    val deviceApps = if (mediaSection == null) {
-        com.nuvio.tv.launcher.rememberHomeApps(deviceProfile, onNavigateToDetailStable, onPlayRecommendation)
-    } else {
-        com.nuvio.tv.launcher.HomeApps(deviceProfile, emptyList(), emptyList())
     }
     val wallpaper = LocalTvLayoutPreferences.current.wallpaper
     val wallpaperShortcutFocus = remember { mutableStateOf<String?>(null) }
         .takeIf { wallpaper.source != com.nuvio.tv.domain.model.WallpaperSource.NONE }
+    val liveTvActions = LocalLiveTvHomeActions.current
     CompositionLocalProvider(
+        LocalLiveTvHomeActions provides if (showLegacyLiveTv) liveTvActions else liveTvActions.copy(onHome = false),
         com.nuvio.tv.launcher.LocalApps provides deviceApps,
         com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus provides wallpaperShortcutFocus,
         com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper provides wallpaper
@@ -389,13 +417,13 @@ fun HomeScreen(
                 uiState.continueWatchingCardStyle, com.nuvio.tv.ui.components.LocalLandscapePosterMode.current)
         }
         com.nuvio.tv.launcher.AppRows(-2, base = topTileSize)
-        if (showStartupLoader || !hasAnyContent || (uiState.error != null && uiState.catalogRows.isEmpty())) {
+        if (showStartupLoader || !hasAnyContent || (homeError != null && uiState.catalogRows.isEmpty())) {
             deviceApps.rows.firstOrNull { it.second.key == "apps" && it.first != -2 }?.let {
                 com.nuvio.tv.launcher.TileRow(it.second, deviceApps, base = topTileSize)
             }
         }
-        if (!topNavigation && mediaSection == null && !showStartupLoader) LiveTvHomeRow(above = true)
-        if (!topNavigation && uiState.homeLayout != HomeLayout.MODERN) CompositionLocalProvider(LocalLiveTvHintHere provides true) {
+        if (showLegacyLiveTv && !topNavigation && mediaSection == null && !showStartupLoader) LiveTvHomeRow(above = true)
+        if (showLegacyLiveTv && !topNavigation && uiState.homeLayout != HomeLayout.MODERN) CompositionLocalProvider(LocalLiveTvHintHere provides true) {
             LiveTvHomeHint(modifier = Modifier.padding(start = 36.dp, top = 8.dp))
         }
         Box(
@@ -413,7 +441,7 @@ fun HomeScreen(
                     Unit
                 }
 
-                uiState.error == noAddonsError && uiState.catalogRows.isEmpty() -> {
+                homeError == noAddonsError && uiState.catalogRows.isEmpty() -> {
                     if (!homeStableGateReleased) {
                         Unit
                     } else {
@@ -430,7 +458,7 @@ fun HomeScreen(
                     }
                 }
 
-                uiState.error == noCatalogAddonsError && uiState.catalogRows.isEmpty() && !hasCollectionContent && !hasHeroContent -> {
+                homeError == noCatalogAddonsError && uiState.catalogRows.isEmpty() && !hasCollectionContent && !hasHeroContent -> {
                     if (!homeStableGateReleased) {
                         Unit
                     } else {
@@ -447,9 +475,9 @@ fun HomeScreen(
                     }
                 }
 
-                uiState.error != null && uiState.catalogRows.isEmpty() -> {
+                homeError != null && uiState.catalogRows.isEmpty() -> {
                     ErrorState(
-                        message = uiState.error ?: stringResource(R.string.error_generic),
+                        message = homeError ?: stringResource(R.string.error_generic),
                         onRetry = { viewModel.onEvent(HomeEvent.OnRetry) }
                     )
                 }
@@ -465,7 +493,9 @@ fun HomeScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = stringResource(R.string.web_no_catalogs),
+                                text = stringResource(
+                                    if (selectedHomeRows != null) R.string.tv_layout_home_no_selected_rows else R.string.web_no_catalogs
+                                ),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = NuvioTheme.colors.TextSecondary
                             )
@@ -575,7 +605,7 @@ fun HomeScreen(
                 }
             }
 
-            if (!topNavigation && uiState.homeLayout == HomeLayout.MODERN && !showHomeLoader) {
+            if (showLegacyLiveTv && !topNavigation && uiState.homeLayout == HomeLayout.MODERN && !showHomeLoader) {
                 CompositionLocalProvider(LocalLiveTvHintHere provides true) {
                     LiveTvHomeHint(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 22.dp))
                 }
@@ -589,7 +619,7 @@ fun HomeScreen(
                 }
             }
 
-            if (onOpenFlickPick != null && (!hasAnyContent || !showHomeContentWithAnimation || uiState.error != null && uiState.catalogRows.isEmpty())) {
+            if (onOpenFlickPick != null && (!hasAnyContent || !showHomeContentWithAnimation || homeError != null && uiState.catalogRows.isEmpty())) {
                 FlickPickShortcut(onOpenFlickPick, Modifier.align(Alignment.TopEnd).padding(end = 22.dp, top = LocalTopNavigationOverlayHeight.current + 10.dp))
             }
 

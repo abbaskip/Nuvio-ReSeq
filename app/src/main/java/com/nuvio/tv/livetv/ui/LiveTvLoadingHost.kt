@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -49,7 +50,7 @@ interface LoadingEntryPoint {
  * Hidden while something is playing full screen.
  */
 @Composable
-fun LiveTvLoadingHost(navController: NavController) {
+fun LiveTvLoadingHost(navController: NavController, topInset: Dp = 0.dp) {
     val context = LocalContext.current
     val entry = remember {
         runCatching { EntryPointAccessors.fromApplication(context.applicationContext, LoadingEntryPoint::class.java) }.getOrNull()
@@ -96,17 +97,17 @@ fun LiveTvLoadingHost(navController: NavController) {
         }
         if (retainedError != null) completed = false
     }
-    LaunchedEffect(completed) {
-        if (completed) {
-            kotlinx.coroutines.delay(3_000)
-            completed = false
-        }
+    val line = loadingStatusLine(waiting, progress, retainedError, completed)
+    // Expire only the presentation. A pending guide retry and its diagnostics stay intact.
+    var expired by remember(line) { mutableStateOf(false) }
+    LaunchedEffect(line) {
+        val timeout = line?.timeoutMs ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(timeout)
+        expired = true
     }
-    val message = waiting ?: progress ?: retainedError ?:
-        if (completed) "Up to date" else null
     // How long it's been working, so a long first load reads as busy rather than stuck.
-    val busy = progress != null
-    val visible = message != null && !playing
+    val busy = progress != null && waiting == null
+    val visible = line != null && !expired && !playing
     val startedAt = androidx.compose.runtime.remember(busy) { System.currentTimeMillis() }
     val elapsedSec by androidx.compose.runtime.produceState(0L, busy, visible) {
         value = 0L
@@ -143,14 +144,31 @@ fun LiveTvLoadingHost(navController: NavController) {
         }
         AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
             LiveText(
-                message.orEmpty() + elapsed,
-                modifier = Modifier.padding(top = 2.dp, end = 32.dp, start = 32.dp),
-                color = NuvioTheme.colors.TextSecondary,
+                line?.text.orEmpty() + elapsed,
+                modifier = Modifier.padding(top = topInset + 2.dp, end = 32.dp, start = 32.dp),
+                color = NuvioTheme.colors.TextSecondary.let { color ->
+                    if (topInset > 0.dp && line?.error != true) color.copy(alpha = color.alpha * 0.65f) else color
+                },
                 size = 12.sp,
                 maxLines = 1
             )
         }
     }
+}
+
+internal data class LoadingStatusLine(val text: String, val timeoutMs: Long?, val error: Boolean = false)
+
+internal fun loadingStatusLine(
+    waiting: String?,
+    progress: String?,
+    retainedError: String?,
+    completed: Boolean
+): LoadingStatusLine? = when {
+    waiting != null -> LoadingStatusLine(waiting, 30_000L)
+    progress != null -> LoadingStatusLine(progress, null)
+    retainedError != null -> LoadingStatusLine(retainedError, 30_000L, error = true)
+    completed -> LoadingStatusLine("Up to date", 3_000L)
+    else -> null
 }
 
 /** The same spinner, for use next to a status line in settings. */

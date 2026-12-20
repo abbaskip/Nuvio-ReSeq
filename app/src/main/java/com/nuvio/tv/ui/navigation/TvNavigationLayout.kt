@@ -37,6 +37,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -51,12 +52,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.DrawerItem
 import com.nuvio.tv.LocalOpenSidebar
+import com.nuvio.tv.LocalRootContentInset
+import com.nuvio.tv.LocalSidebarRoutes
 import com.nuvio.tv.LocalSidebarExpanded
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.TvLayoutPreferences
@@ -67,8 +71,15 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 internal val LocalTvLayoutPreferences = staticCompositionLocalOf { TvLayoutPreferences() }
 internal val LocalNavigationEditorDefaults = staticCompositionLocalOf { emptySet<String>() }
 internal val LocalTopRootBack = staticCompositionLocalOf<(() -> Unit)?> { null }
+internal val LocalTopNavigationContentGutter = staticCompositionLocalOf<Dp?> { null }
 internal val LocalTopNavigationOverlayHeight = staticCompositionLocalOf { 0.dp }
 internal val LocalMoviesShortcutFocus = staticCompositionLocalOf<FocusRequester?> { null }
+internal val LocalTopNavigationHeroFocus = staticCompositionLocalOf<TopNavigationHeroFocus?> { null }
+
+internal class TopNavigationHeroFocus(val menu: FocusRequester) {
+    var firstAction by mutableStateOf<FocusRequester?>(null)
+}
+
 private val LocalReportTopNavigationBrowsing = staticCompositionLocalOf<((Boolean) -> Unit)?> { null }
 private val TopNavigationHeight = 48.dp
 
@@ -104,8 +115,18 @@ internal fun TvLayoutPreferences.visibleNavigation(
     return sections + items.first { it.route == Screen.Settings.route }
 }
 
-internal fun launchNavigationRoute(routes: List<String>): String =
+internal val homeButtonDestinations = listOf(
+    Screen.Shows, Screen.Movies, Screen.Discover, Screen.Library, Screen.Search,
+    Screen.LiveTv, Screen.Sports, Screen.Calendar, Screen.Apps, Screen.FlickPick, Screen.Settings
+).map(Screen::route)
+
+internal fun launchNavigationRoute(
+    routes: List<String>,
+    preferred: String? = null,
+    discoverEnabled: Boolean = true
+): String =
     Screen.Home.route.takeIf(routes::contains)
+        ?: preferred?.takeIf { it in homeButtonDestinations && (it != Screen.Discover.route || discoverEnabled) }
         ?: routes.firstOrNull { it == Screen.Shows.route || it == Screen.Movies.route || it == Screen.Apps.route }
         ?: routes.firstOrNull() ?: Screen.Settings.route
 
@@ -121,6 +142,7 @@ internal fun TopNavigationScaffold(
     onProfile: () -> Unit,
     onNavigate: (String) -> Unit,
     onExit: () -> Unit,
+    status: @Composable (Dp) -> Unit,
     content: @Composable () -> Unit
 ) {
     val immersive = route in immersiveTopRoutes
@@ -137,6 +159,7 @@ internal fun TopNavigationScaffold(
     )
     var focusRequest by remember(route) { mutableStateOf(0) }
     val tabFocus = remember { FocusRequester() }
+    val heroFocus = remember(route) { TopNavigationHeroFocus(tabFocus) }
     val contentFocus = remember { FocusRequester() }
     val moviesShortcutFocus = remember { FocusRequester() }.takeIf { route == Screen.Movies.route }
     val selectedRoute = items.firstOrNull { it.route == route }?.route
@@ -169,16 +192,22 @@ internal fun TopNavigationScaffold(
                 .focusRequester(contentFocus).focusRestorer().focusGroup()
         ) {
             CompositionLocalProvider(
+                LocalRootContentInset provides 0.dp,
+                LocalSidebarRoutes provides emptySet(),
+                LocalTopNavigationContentGutter provides 24.dp,
                 LocalOpenSidebar provides openBar,
                 LocalSidebarExpanded provides barFocused,
                 LocalTopRootBack provides if (root && !barFocused) openBar else null,
                 LocalTopNavigationOverlayHeight provides overlayHeight,
                 LocalMoviesShortcutFocus provides moviesShortcutFocus,
+                LocalTopNavigationHeroFocus provides heroFocus,
                 LocalReportTopNavigationBrowsing provides reportBrowsing
             ) {
                 content()
             }
         }
+        // Keep status below the tabs even when the menu floats over the hero or guide.
+        status(if (showBar) TopNavigationHeight else 0.dp)
         if (showBar) {
             TopNavigationBar(
                 items = items,
@@ -186,7 +215,7 @@ internal fun TopNavigationScaffold(
                 route = route,
                 selectedRoute = selectedRoute,
                 tabFocus = tabFocus,
-                contentFocus = contentFocus,
+                contentFocus = heroFocus.firstAction ?: contentFocus,
                 moviesShortcutFocus = moviesShortcutFocus,
                 profileName = profileName,
                 profileColor = profileColor,
@@ -318,6 +347,7 @@ private fun TopNavigationButton(
     Box(
         modifier.onFocusChanged { focused = it.isFocused }
             .then(if (circular) Modifier.size(34.dp) else Modifier.height(32.dp))
+            .clip(CircleShape)
             .background(fill, CircleShape)
             .then(if (focused) Modifier.border(1.dp, NuvioTheme.colors.FocusRing, CircleShape) else Modifier)
             .clickable(role = if (circular) Role.Button else Role.Tab, onClick = onClick)

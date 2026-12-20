@@ -1,12 +1,12 @@
 package com.nuvio.tv.ui.screens.settings
 
-import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -14,29 +14,67 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.text.HtmlCompat
+import coil3.compose.AsyncImage
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.WallpaperSource
+import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.components.tvTextFieldNavigation
 import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
+import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.wallpaper.CommonsPhoto
+import com.nuvio.tv.ui.wallpaper.commonsCategoryName
+import com.nuvio.tv.ui.wallpaper.commonsImageRequest
+import com.nuvio.tv.ui.wallpaper.commonsWallpapers
+import com.nuvio.tv.ui.wallpaper.persistImageGrants
 import com.nuvio.tv.ui.wallpaper.subredditName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private val rotationOptions = listOf(1, 5, 15, 30, 60, 180, 360, 720, 1440)
 private val animatedTypes = arrayOf("image/gif", "image/webp")
+private val commonsPresets = linkedMapOf(
+    "Featured pictures of cityscapes" to R.string.tv_wallpaper_commons_cityscapes,
+    "Featured pictures of skylines" to R.string.tv_wallpaper_commons_skylines,
+    "Featured pictures of castles" to R.string.tv_wallpaper_commons_castles,
+    "Featured pictures of bridges" to R.string.tv_wallpaper_commons_bridges,
+    "Featured pictures of mountains" to R.string.tv_wallpaper_commons_mountains,
+    "Featured pictures of lakes" to R.string.tv_wallpaper_commons_lakes,
+    "Featured pictures of waterfalls" to R.string.tv_wallpaper_commons_waterfalls
+)
 
 @Composable
 internal fun WallpaperOptions(viewModel: TvLayoutViewModel) {
     val context = LocalContext.current
     val preferences = LocalTvLayoutPreferences.current.wallpaper
+    val category = preferences.commonsCategory
+    val useCommons = preferences.source == WallpaperSource.WIKIMEDIA
+    var choosingCommons by rememberSaveable { mutableStateOf(false) }
+    var editingCategory by rememberSaveable { mutableStateOf(false) }
+    var customCategory by rememberSaveable { mutableStateOf("") }
+    var preview by rememberSaveable(category) { mutableStateOf(false) }
+    val photos by produceState<List<CommonsPhoto>?>(null, useCommons, category) {
+        value = null
+        if (useCommons) value = withContext(Dispatchers.IO) { commonsWallpapers.images(category) }
+    }
+    fun selectCategory(name: String) {
+        viewModel.update {
+            it.copy(wallpaper = it.wallpaper.copy(
+                source = WallpaperSource.WIKIMEDIA, commonsCategory = name, locations = emptyList()
+            ))
+        }
+    }
     var redditDialog by rememberSaveable { mutableStateOf(false) }
     var subreddit by rememberSaveable { mutableStateOf(preferences.subreddit) }
     val unavailable = stringResource(R.string.tv_wallpaper_access_unavailable)
@@ -44,11 +82,7 @@ internal fun WallpaperOptions(viewModel: TvLayoutViewModel) {
 
     fun saveFiles(source: WallpaperSource, files: List<Uri>) {
         if (files.isEmpty()) return
-        val allowed = files.distinct().take(300).filter { uri ->
-            uri.scheme == "content" && runCatching {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }.isSuccess
-        }
+        val allowed = persistImageGrants(context, files)
         if (allowed.isEmpty()) {
             Toast.makeText(context, unavailable, Toast.LENGTH_SHORT).show()
         } else viewModel.update {
@@ -90,7 +124,11 @@ internal fun WallpaperOptions(viewModel: TvLayoutViewModel) {
             SettingsActionRow(
                 title = stringResource(R.string.tv_wallpaper_source),
                 subtitle = if (filesMissing) unavailable else null,
-                value = if (preferences.source == WallpaperSource.REDDIT) "r/${preferences.subreddit}" else sourceLabel(preferences.source),
+                value = when (preferences.source) {
+                    WallpaperSource.REDDIT -> "r/${preferences.subreddit}"
+                    WallpaperSource.WIKIMEDIA -> commonsPresets[category]?.let { stringResource(it) } ?: category
+                    else -> sourceLabel(preferences.source)
+                },
                 enabled = false,
                 onClick = {}
             )
@@ -101,6 +139,26 @@ internal fun WallpaperOptions(viewModel: TvLayoutViewModel) {
                     it.copy(wallpaper = it.wallpaper.copy(source = WallpaperSource.NONE, locations = emptyList()))
                 }
             })
+        }
+        item {
+            SettingsActionRow(
+                title = sourceLabel(WallpaperSource.WIKIMEDIA),
+                subtitle = stringResource(when {
+                    useCommons && photos == null -> R.string.tv_wallpaper_commons_loading
+                    useCommons && photos.isNullOrEmpty() -> R.string.tv_wallpaper_commons_empty
+                    else -> R.string.tv_wallpaper_commons_hint
+                }),
+                onClick = { choosingCommons = true }
+            )
+        }
+        if (useCommons && !photos.isNullOrEmpty()) {
+            item {
+                SettingsActionRow(
+                    title = stringResource(R.string.tv_wallpaper_commons_preview),
+                    value = photos.orEmpty().size.toString(),
+                    onClick = { preview = true }
+                )
+            }
         }
         item {
             SettingsActionRow(title = sourceLabel(WallpaperSource.IMAGE), onClick = {
@@ -145,6 +203,53 @@ internal fun WallpaperOptions(viewModel: TvLayoutViewModel) {
             )
         }
     }
+    if (choosingCommons) {
+        SettingsSingleChoiceDialog(
+            title = sourceLabel(WallpaperSource.WIKIMEDIA),
+            options = commonsPresets.map { (name, label) -> SettingsPickerOption<String?>(name, stringResource(label)) } +
+                SettingsPickerOption<String?>("", stringResource(R.string.tv_wallpaper_commons_custom),
+                    category.takeUnless(commonsPresets::containsKey)),
+            selectedValue = if (!useCommons) null else category.takeIf(commonsPresets::containsKey).orEmpty(),
+            onOptionSelected = { name ->
+                choosingCommons = false
+                if (name.isNullOrEmpty()) {
+                    customCategory = category.takeUnless(commonsPresets::containsKey).orEmpty()
+                    editingCategory = true
+                } else selectCategory(name)
+            },
+            onDismiss = { choosingCommons = false }
+        )
+    }
+    if (editingCategory) {
+        val name = commonsCategoryName(customCategory)
+        AlertDialog(
+            onDismissRequest = { editingCategory = false },
+            title = { Text(stringResource(R.string.tv_wallpaper_commons_custom)) },
+            text = {
+                OutlinedTextField(
+                    value = customCategory,
+                    onValueChange = { customCategory = it },
+                    modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
+                    label = { Text(stringResource(R.string.tv_wallpaper_commons_category)) },
+                    placeholder = { Text(stringResource(R.string.tv_wallpaper_commons_example)) },
+                    supportingText = { Text(stringResource(R.string.tv_wallpaper_commons_custom_hint)) },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = name != null, onClick = {
+                    name?.let(::selectCategory)
+                    editingCategory = false
+                }) { Text(stringResource(android.R.string.ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingCategory = false }) { Text(stringResource(android.R.string.cancel)) }
+            }
+        )
+    }
+    if (preview && useCommons && !photos.isNullOrEmpty()) {
+        CommonsPreview(photos.orEmpty()) { preview = false }
+    }
     if (redditDialog) {
         val name = subreddit.trim().removePrefix("/").removePrefix("r/")
         AlertDialog(
@@ -182,4 +287,38 @@ private fun sourceLabel(source: WallpaperSource): String = stringResource(when (
     WallpaperSource.GALLERY -> R.string.tv_wallpaper_gallery
     WallpaperSource.FOLDER -> R.string.tv_wallpaper_folder
     WallpaperSource.REDDIT -> R.string.tv_wallpaper_reddit
+    WallpaperSource.WIKIMEDIA -> R.string.tv_wallpaper_commons
 })
+
+@Composable
+private fun CommonsPreview(photos: List<CommonsPhoto>, onDismiss: () -> Unit) {
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    val current = index % photos.size
+    val photo = photos[current]
+    val context = LocalContext.current
+    val artist = remember(photo) {
+        HtmlCompat.fromHtml(photo.artistHtml, HtmlCompat.FROM_HTML_MODE_COMPACT).toString().trim()
+    }
+    NuvioDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.tv_wallpaper_commons_photo, current + 1, photos.size),
+        contentSpacing = 8.dp
+    ) {
+        AsyncImage(
+            model = remember(context, photo) { commonsImageRequest(context, photo.url) },
+            contentDescription = photo.title,
+            modifier = Modifier.fillMaxWidth().height(176.dp),
+            contentScale = ContentScale.Fit
+        )
+        Text(photo.title, color = NuvioTheme.colors.TextPrimary, maxLines = 1)
+        Text(
+            listOf(artist, photo.license, photo.licenseUrl).filter(String::isNotBlank).joinToString(" · "),
+            color = NuvioTheme.colors.TextSecondary, maxLines = 3
+        )
+        Text(stringResource(R.string.tv_wallpaper_commons_crop, photo.pageId), color = NuvioTheme.colors.TextSecondary)
+        SettingsActionRow(
+            title = stringResource(if (photos.size > 1) R.string.tv_wallpaper_commons_next else android.R.string.ok),
+            onClick = { if (photos.size > 1) index = (current + 1) % photos.size else onDismiss() }
+        )
+    }
+}

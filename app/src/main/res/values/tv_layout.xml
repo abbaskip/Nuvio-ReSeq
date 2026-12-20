@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- New TV layout and screensaver labels use English defaults where translations are unavailable. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="screensaver_source">Screensaver</string>
+    <string name="screensaver_catalogs">Catalog artwork</string>
+    <string name="screensaver_photos">My photos</string>
+    <string name="screensaver_folder">Photo folder</string>
+    <string name="screensaver_photos_hint">Choose one or more images on this device</string>
+    <string name="screensaver_folder_hint">Show images from a folder, including new photos you add</string>
+    <string name="screensaver_no_photos">No photos could be opened. Choose photos or a folder again in Appearance.</string>
+    <string name="screensaver_system">TV screensaver</string>
+    <string name="screensaver_system_hint">Let the TV control the screensaver and idle time</string>
+    <string name="screensaver_system_settings">Open TV screensaver settings</string>
+    <string name="screensaver_system_unavailable">This TV does not provide a screensaver shortcut. Check your device settings.</string>
+    <string name="screensaver_preview">Preview screensaver</string>
     <string name="tv_flick_pick_shortcut">✨ Flick Pick</string>
     <string name="tv_featured_shows">Featured Shows</string>
     <string name="tv_featured_movies">Featured Movies</string>
@@ -24,7 +37,19 @@
     <string name="tv_layout_customize_navigation">Customize navigation</string>
     <string name="tv_layout_customize_navigation_description">Choose which sections appear, and change their order.</string>
     <string name="tv_layout_section_rows">Section rows</string>
-    <string name="tv_layout_section_rows_description">Arrange Shows, Movies and app recommendations.</string>
+    <string name="tv_layout_home_rows">Home rows</string>
+    <string name="tv_layout_home_no_selected_rows">No selected Home rows have content yet.</string>
+    <string name="tv_layout_selected_home_rows">Show only selected rows</string>
+    <string name="tv_layout_selected_home_rows_hint">Choose which catalogs, collections and features appear on Home.</string>
+    <string name="tv_layout_home_destination">Home button destination</string>
+    <string name="tv_layout_home_destination_hint">Used when Home is hidden and ReSeq handles the remote Home button.</string>
+    <string name="tv_layout_home_destination_automatic">Automatic</string>
+    <string name="tv_layout_home_continue_watching">Continue Watching</string>
+    <string name="tv_layout_home_upcoming">Upcoming episodes</string>
+    <string name="tv_layout_home_hero">Hero artwork</string>
+    <string name="tv_layout_home_recent_channels">Recently watched channels</string>
+    <string name="tv_layout_home_recommendations">App recommendations</string>
+    <string name="tv_layout_section_rows_description">Choose rows for Home, Shows, Movies and Apps.</string>
     <string name="tv_layout_shows_rows">Shows rows</string>
     <string name="tv_layout_movies_rows">Movies rows</string>
     <string name="tv_layout_app_rows">App recommendations</string>
@@ -50,7 +75,26 @@
     <string name="tv_wallpaper_gallery">Gallery rotation</string>
     <string name="tv_wallpaper_folder">Folder rotation</string>
     <string name="tv_wallpaper_reddit">Reddit subreddit</string>
-    <string name="tv_wallpaper_reddit_hint">Use public image posts from a subreddit.</string>
+    <string name="tv_wallpaper_reddit_hint">Reddit may block public feeds. Try Wikimedia Commons if no photos appear.</string>
+    <string name="tv_wallpaper_commons">Wikimedia Commons</string>
+    <string name="tv_wallpaper_commons_hint">Choose a collection of widescreen photos or enter a Commons category.</string>
+    <string name="tv_wallpaper_commons_cityscapes">Cityscapes</string>
+    <string name="tv_wallpaper_commons_skylines">Skylines</string>
+    <string name="tv_wallpaper_commons_castles">Castles</string>
+    <string name="tv_wallpaper_commons_bridges">Bridges</string>
+    <string name="tv_wallpaper_commons_mountains">Mountains</string>
+    <string name="tv_wallpaper_commons_lakes">Lakes</string>
+    <string name="tv_wallpaper_commons_waterfalls">Waterfalls</string>
+    <string name="tv_wallpaper_commons_custom">Custom category</string>
+    <string name="tv_wallpaper_commons_category">Commons category name</string>
+    <string name="tv_wallpaper_commons_example">Featured pictures of cityscapes</string>
+    <string name="tv_wallpaper_commons_custom_hint">Use a category containing photos directly. Subcategories are skipped.</string>
+    <string name="tv_wallpaper_commons_loading">Looking for widescreen photos…</string>
+    <string name="tv_wallpaper_commons_empty">No widescreen photos loaded. Check your connection or try another category.</string>
+    <string name="tv_wallpaper_commons_preview">Preview photos and credits</string>
+    <string name="tv_wallpaper_commons_photo">Wikimedia Commons · %1$d of %2$d</string>
+    <string name="tv_wallpaper_commons_next">Next photo</string>
+    <string name="tv_wallpaper_commons_crop">Cropped to fit · commons.wikimedia.org/?curid=%1$d</string>
     <string name="tv_wallpaper_source">Current wallpaper</string>
     <string name="tv_wallpaper_rotation">Rotation interval</string>
     <string name="tv_wallpaper_minutes">%1$d min</string>

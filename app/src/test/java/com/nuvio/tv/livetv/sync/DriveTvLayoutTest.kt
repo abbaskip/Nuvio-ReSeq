@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.sync
 import com.nuvio.tv.data.local.HomeRowPlacement
 import com.nuvio.tv.domain.model.CollectionPlacement
 import com.nuvio.tv.domain.model.FeaturedHeroPreferences
+import com.nuvio.tv.domain.model.HomeRowsPreferences
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.WallpaperPreferences
 import com.nuvio.tv.domain.model.WallpaperSource
@@ -17,6 +18,13 @@ class DriveTvLayoutTest {
         navigationVisibility = mapOf("home" to true, "flick_pick" to true),
         showsOrder = listOf("collection_series"),
         moviesOrder = listOf("collection_movies"),
+        hiddenShowsCatalogs = setOf("first_series_catalog"),
+        hiddenMoviesCatalogs = setOf("second_movie_catalog"),
+        homeRows = HomeRowsPreferences(
+            selectedOnly = true, selectedRows = setOf(HomeRowsPreferences.CONTINUE_WATCHING, "collection_series"),
+            recommendationVisibility = mapOf("next.app" to true), recentlyWatchedChannels = true
+        ),
+        homeButtonDestination = "movies",
         collectionVisibility = mapOf("series" to CollectionPlacement(movies = false)),
         appRowsOrder = listOf("next.app"),
         hiddenAppRows = setOf("channel.example"),
@@ -27,6 +35,15 @@ class DriveTvLayoutTest {
 
     @Test fun homeAndTvLayoutRoundTripTogether() {
         val profile = DriveHomeProfile("TV", rows = HomeRowPlacement(listOf("collection_movies")), tvLayout = layout)
+        val backup = DriveHomeBackup(1, mapOf(1 to profile))
+        val decoded = decodeDriveHomeBackup(Json.encodeToString(DriveHomeBackup.serializer(), backup))
+        assertEquals(profile, decoded[1])
+    }
+
+    @Test fun commonsCategoryAndRotationSurviveBackup() {
+        val wallpaper = WallpaperPreferences(source = WallpaperSource.WIKIMEDIA,
+            commonsCategory = "Featured pictures of skylines", rotationMinutes = 5)
+        val profile = DriveHomeProfile("TV", tvLayout = layout.copy(wallpaper = wallpaper))
         val backup = DriveHomeBackup(1, mapOf(1 to profile))
         val decoded = decodeDriveHomeBackup(Json.encodeToString(DriveHomeBackup.serializer(), backup))
         assertEquals(profile, decoded[1])
@@ -46,6 +63,25 @@ class DriveTvLayoutTest {
             """{"format":1,"profiles":{"1":{"name":"TV","tvLayout":{"topNavigation":true}}}}"""
         ).getValue(1)
         assertEquals(TvLayoutPreferences(topNavigation = true), profile.tvLayout)
+    }
+
+    @Test fun independentCatalogVisibilityMergesAcrossDevices() {
+        val base = DriveHomeProfile("TV", tvLayout = layout)
+        val shows = layout.hiddenShowsCatalogs + "another_series_catalog"
+        val movies = emptySet<String>()
+        val local = base.copy(tvLayout = layout.copy(hiddenShowsCatalogs = shows))
+        val remote = base.copy(tvLayout = layout.copy(hiddenMoviesCatalogs = movies))
+        assertEquals(layout.copy(hiddenShowsCatalogs = shows, hiddenMoviesCatalogs = movies),
+            mergeDriveHomeProfile(base, local, remote).tvLayout)
+    }
+
+    @Test fun homeSelectionAndHomeButtonDestinationMergeIndependently() {
+        val base = DriveHomeProfile("TV", tvLayout = layout)
+        val rows = layout.homeRows.copy(recentlyWatchedChannels = false)
+        val local = base.copy(tvLayout = layout.copy(homeRows = rows))
+        val remote = base.copy(tvLayout = layout.copy(homeButtonDestination = "shows"))
+        assertEquals(layout.copy(homeRows = rows, homeButtonDestination = "shows"),
+            mergeDriveHomeProfile(base, local, remote).tvLayout)
     }
 
     @Test fun independentFeaturedSectionsMergeAcrossDevices() {

@@ -150,7 +150,7 @@ internal fun HomeViewModel.observeInstalledAddonsPipeline() {
                     _uiState.update {
                         it.copy(
                             catalogRows = emptyList(), heroItems = emptyList(), gridItems = emptyList(),
-                            homeRows = emptyList(), selectedItemId = null,
+                            homeRows = emptyList(), catalogPlaceholders = emptyList(), selectedItemId = null,
                             modernHomePresentation = ModernHomePresentationState()
                         )
                     }
@@ -753,7 +753,8 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
 
     heroItemOrder = baseHeroItems.map { it.id }
 
-    val (computedHomeRows, nextGridItems) = withContext(Dispatchers.Default) {
+    val (computedHomeRows, nextGridItems, catalogPlaceholders) = withContext(Dispatchers.Default) {
+        val catalogPlaceholders = mutableListOf<HomeRow.PlaceholderCatalog>()
         val computedHomeRows = buildList {
             val displayRowsByKey = displayRows.associateBy { it.legacyKey() }
             // Build a lookup of placeholder descriptors by key for lazy catalogs
@@ -779,25 +780,26 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
                     if (catalogRow != null && catalogRow.items.isNotEmpty()) {
                         add(HomeRow.Catalog(catalogRow))
                     } else {
-                        val placeholder = placeholdersByKey[key]
-                        if (placeholder != null) {
+                        val placeholder = placeholdersByKey[key] ?: continue
+                        val loadingRow = HomeRow.PlaceholderCatalog(
+                            catalogKey = placeholder.catalogKey,
+                            stableCatalogKey = catalogRowStableKey(
+                                placeholder.addonId,
+                                placeholder.addonBaseUrl,
+                                placeholder.apiType,
+                                placeholder.catalogId
+                            ),
+                            addonId = placeholder.addonId,
+                            addonName = placeholder.addonName,
+                            addonBaseUrl = placeholder.addonBaseUrl,
+                            catalogId = placeholder.catalogId,
+                            catalogName = placeholder.catalogName,
+                            apiType = placeholder.apiType,
+                            displayTitle = placeholder.displayTitle
+                        )
+                        catalogPlaceholders.add(loadingRow)
                         if (currentLayout == HomeLayout.MODERN) {
-                            add(HomeRow.PlaceholderCatalog(
-                                catalogKey = placeholder.catalogKey,
-                                stableCatalogKey = catalogRowStableKey(
-                                    placeholder.addonId,
-                                    placeholder.addonBaseUrl,
-                                    placeholder.apiType,
-                                    placeholder.catalogId
-                                ),
-                                addonId = placeholder.addonId,
-                                addonName = placeholder.addonName,
-                                addonBaseUrl = placeholder.addonBaseUrl,
-                                catalogId = placeholder.catalogId,
-                                catalogName = placeholder.catalogName,
-                                apiType = placeholder.apiType,
-                                displayTitle = placeholder.displayTitle
-                            ))
+                            add(loadingRow)
                         } else {
                             val fakeItems = (0 until 8).map { i ->
                                 MetaPreview(
@@ -827,7 +829,6 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
                                 isLoading = true,
                                 hasMore = false
                             )))
-                        }
                     }
                 }
             }
@@ -909,7 +910,7 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
         currentGridItems
     }
 
-        computedHomeRows to nextGridItems
+        Triple(computedHomeRows, nextGridItems, catalogPlaceholders)
     }
 
     // Clear any stale error when content is now available (e.g., hero
@@ -922,6 +923,7 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
             heroItems = if (state.heroItems == baseHeroItems) state.heroItems else baseHeroItems,
             gridItems = if (state.gridItems == nextGridItems) state.gridItems else nextGridItems,
             homeRows = if (state.homeRows == computedHomeRows) state.homeRows else computedHomeRows,
+            catalogPlaceholders = if (state.catalogPlaceholders == catalogPlaceholders) state.catalogPlaceholders else catalogPlaceholders,
             isLoading = false,
             error = if (hasContent) null else state.error
         )

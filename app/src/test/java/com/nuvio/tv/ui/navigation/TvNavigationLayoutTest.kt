@@ -41,6 +41,15 @@ class TvNavigationLayoutTest {
         assertEquals(Screen.Settings.route, launchNavigationRoute(visible))
     }
 
+    @Test fun hiddenHomeUsesTheChosenDestinationWhenAvailable() {
+        val routes = listOf(Screen.Shows.route, Screen.Settings.route)
+        assertEquals(Screen.Movies.route, launchNavigationRoute(routes, Screen.Movies.route))
+        assertEquals(Screen.Discover.route, launchNavigationRoute(routes, Screen.Discover.route))
+        assertEquals(Screen.Shows.route, launchNavigationRoute(routes, Screen.Discover.route, discoverEnabled = false))
+        assertEquals(Screen.Shows.route, launchNavigationRoute(routes, "unrecognized"))
+        assertEquals(Screen.Home.route, launchNavigationRoute(routes + Screen.Home.route, Screen.Movies.route))
+    }
+
     @Test fun hiddenHomeLaunchesAVisibleMediaSection() {
         val prefs = TvLayoutPreferences(
             true,

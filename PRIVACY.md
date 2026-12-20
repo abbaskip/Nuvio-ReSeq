@@ -14,6 +14,8 @@ Signing into a Nuvio account uses Nuvio’s authentication and cloud-sync servic
 
 Profiles, settings, caches, local progress and saved stream references are stored in the app’s private device storage. Personal TVDB keys and supported protected credentials use Android Keystore encryption. Public application client IDs identify the integration; your personal account tokens are separate and are not included in distributed APKs. Some authorisation pages may display the existing Nuvio integration name.
 
+When ReSeq is your launcher, it keeps local counts of active and quiet periods by weekday and hour to schedule guide refreshes and optional sports scans. Screensaver photo and folder selections stay on that device. Layout backups can include wallpaper settings and file references. ReSeq does not upload the selected images to the backup. Choosing Wikimedia Commons or Reddit wallpapers sends requests to the selected service and image hosts.
+
 Local data remains until the app removes or replaces it through its normal controls, a profile is deleted, or Android app data is cleared. Uninstalling or clearing app data removes local settings and resume information. Disconnecting an integration stops its authenticated access; it does not delete history already held by that provider. Manage or delete cloud account data through the relevant service.
 
 Do not include API keys, account tokens, private addon URLs or exported app data in public issues. For ReSeq questions, use [this repository](https://github.com/abbaskip/Nuvio-ReSeq/issues) and redact personal information.

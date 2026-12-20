@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.ui.theme.NuvioMotion
 
+import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.animation.core.Animatable
@@ -549,6 +550,7 @@ internal fun ModernHeroGradientLayer(
     modifier: Modifier
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val topNavigation = LocalTopNavigationContentGutter.current != null
     Box(
         modifier = modifier
             .graphicsLayer {
@@ -556,8 +558,9 @@ internal fun ModernHeroGradientLayer(
             }
             .drawWithCache {
                 val fullScreen = isFullScreen()
-                val horizontalFadeEndX = size.width * if (fullScreen) 0.76f else 0.55f
-                val colorStops = if (fullScreen) {
+                val fullWidth = fullScreen || topNavigation
+                val horizontalFadeEndX = size.width * if (fullWidth) 0.76f else 0.55f
+                val colorStops = if (fullWidth) {
                     arrayOf(
                         0.0f to bgColor,
                         0.19f to bgColor.copy(alpha = 0.92f),

@@ -30,16 +30,22 @@ import androidx.lifecycle.viewModelScope
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.sync.homeCollectionKey
 import com.nuvio.tv.data.local.CollectionsDataStore
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
-import com.nuvio.tv.domain.model.CollectionPlacement
 import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.domain.model.MediaHomeSection
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.featured
+import com.nuvio.tv.domain.model.hiddenCatalogs
+import com.nuvio.tv.domain.model.isCollectionVisible
+import com.nuvio.tv.domain.model.toggleCatalogVisibility
+import com.nuvio.tv.domain.model.toggleCollectionVisibility
 import com.nuvio.tv.domain.model.withFeatured
 import com.nuvio.tv.domain.model.orderedByKeys
 import com.nuvio.tv.domain.model.replaceAvailableOrder
+import com.nuvio.tv.domain.model.rowOrder
 import com.nuvio.tv.launcher.TvFeed
 import com.nuvio.tv.launcher.LISTINGS
 import com.nuvio.tv.launcher.rememberApps
@@ -47,6 +53,7 @@ import com.nuvio.tv.ui.components.TvReorderList
 import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
 import com.nuvio.tv.ui.navigation.LocalNavigationEditorDefaults
 import com.nuvio.tv.ui.navigation.Screen
+import com.nuvio.tv.ui.navigation.homeButtonDestinations
 import com.nuvio.tv.ui.navigation.topNavigationDefaults
 import com.nuvio.tv.ui.screens.addon.CatalogOrderViewModel
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -57,10 +64,13 @@ import javax.inject.Inject
 @HiltViewModel
 internal class TvLayoutViewModel @Inject constructor(
     private val layout: LayoutPreferenceDataStore,
-    collections: CollectionsDataStore
+    collections: CollectionsDataStore,
+    profiles: ProfileManager
 ) : ViewModel() {
     val collections = collections.collections
+    val activeProfileId = profiles.activeProfileId
     val discoverLocation = layout.discoverLocation
+    val homeOrder = layout.homeCatalogOrderKeys
 
     fun update(change: (TvLayoutPreferences) -> TvLayoutPreferences) {
         viewModelScope.launch { layout.updateTvLayout(change) }
@@ -98,6 +108,7 @@ internal fun TvLayoutCustomization(
     BackHandler(onBack = onBack)
     val title = stringResource(when (section) {
         "rows" -> R.string.tv_layout_section_rows
+        "home" -> R.string.tv_layout_home_rows
         "shows" -> R.string.tv_layout_shows_rows
         "movies" -> R.string.tv_layout_movies_rows
         "featured_shows" -> R.string.tv_featured_shows
@@ -111,12 +122,14 @@ internal fun TvLayoutCustomization(
         "collections" -> R.string.tv_layout_collection_visibility_hint
         "wallpaper" -> R.string.tv_layout_wallpaper_hint
         "rows" -> R.string.tv_layout_section_rows_description
+        "home" -> R.string.tv_layout_selected_home_rows_hint
         "featured_shows", "featured_movies" -> R.string.tv_featured_hint
         else -> R.string.tv_layout_move_hint
     })
     SettingsStandaloneScaffold(title, subtitle) {
         SettingsDetailHeader(title, subtitle)
         when (section) {
+            "home" -> HomeRowOptions(viewModel)
             "shows" -> MediaRowOptions(MediaHomeSection.SHOWS, viewModel, { onOpen("featured_shows") })
             "movies" -> MediaRowOptions(MediaHomeSection.MOVIES, viewModel, { onOpen("featured_movies") })
             "featured_shows" -> FeaturedHeroOptions(MediaHomeSection.SHOWS, viewModel)
@@ -126,6 +139,7 @@ internal fun TvLayoutCustomization(
             "wallpaper" -> WallpaperOptions(viewModel)
             "rows" -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val sections = listOf(
+                    "home" to R.string.tv_layout_home_rows,
                     "shows" to R.string.tv_layout_shows_rows,
                     "movies" to R.string.tv_layout_movies_rows,
                     "collections" to R.string.tv_layout_collections,
@@ -140,7 +154,12 @@ internal fun TvLayoutCustomization(
     }
 }
 
-private data class LayoutEditorRow(val key: String, val title: String, val visible: Boolean? = null)
+private data class LayoutEditorRow(
+    val key: String,
+    val title: String,
+    val visible: Boolean? = null,
+    val collectionId: String? = null
+)
 
 @Composable
 private fun NavigationOptions(viewModel: TvLayoutViewModel, onOpenRows: () -> Unit) {
@@ -154,6 +173,28 @@ private fun NavigationOptions(viewModel: TvLayoutViewModel, onOpenRows: () -> Un
         val key = screen.route
         LayoutEditorRow(key, stringResource(title), preferences.navigationVisibility[key] ?: (key in visibleDefaults))
     }.orderedByKeys(defaultOrder, LayoutEditorRow::key)
+    val homeHidden = rows.none { it.key == Screen.Home.route && it.visible == true }
+    val destinationLabels = (sidebarOptions + extraOptions + (Screen.Settings to R.string.nav_settings)).toMap()
+    val automatic = stringResource(R.string.tv_layout_home_destination_automatic)
+    val destinationOptions = listOf(SettingsPickerOption<String?>(value = null, title = automatic)) +
+        homeButtonDestinations.filter { it != Screen.Discover.route || discover != DiscoverLocation.OFF }.mapNotNull { route ->
+            val label = destinationLabels.entries.firstOrNull { it.key.route == route }?.value
+            label?.let { SettingsPickerOption<String?>(value = route, title = stringResource(it)) }
+        }
+    val destination = destinationOptions.find { it.value == preferences.homeButtonDestination } ?: destinationOptions.first()
+    var choosingDestination by rememberSaveable { mutableStateOf(false) }
+    if (homeHidden && choosingDestination) {
+        SettingsSingleChoiceDialog(
+            title = stringResource(R.string.tv_layout_home_destination),
+            options = destinationOptions,
+            selectedValue = destination.value,
+            onOptionSelected = { route ->
+                choosingDestination = false
+                viewModel.update { it.copy(homeButtonDestination = route) }
+            },
+            onDismiss = { choosingDestination = false }
+        )
+    }
     LayoutReorderEditor(
         rows = rows.orderedByKeys(preferences.navigationOrder, LayoutEditorRow::key),
         onOrder = { order -> viewModel.update { it.copy(navigationOrder = replaceAvailableOrder(it.navigationOrder, order)) } },
@@ -162,6 +203,14 @@ private fun NavigationOptions(viewModel: TvLayoutViewModel, onOpenRows: () -> Un
         reset = { viewModel.update { it.copy(navigationOrder = emptyList(), navigationVisibility = emptyMap()) } },
         extraAction = {
             SettingsActionRow(title = stringResource(R.string.tv_layout_section_rows), onClick = onOpenRows)
+            if (homeHidden) {
+                SettingsActionRow(
+                    title = stringResource(R.string.tv_layout_home_destination),
+                    subtitle = stringResource(R.string.tv_layout_home_destination_hint),
+                    value = destination.title,
+                    onClick = { choosingDestination = true }
+                )
+            }
         },
         footer = {
             Text(
@@ -183,16 +232,21 @@ private fun MediaRowOptions(
     val preferences = LocalTvLayoutPreferences.current
     val collections by viewModel.collections.collectAsStateWithLifecycle(emptyList())
     val catalogs by catalogViewModel.uiState.collectAsStateWithLifecycle()
+    val savedHomeOrder by viewModel.homeOrder.collectAsStateWithLifecycle(emptyList())
     val shows = section == MediaHomeSection.SHOWS
-    val order = if (shows) preferences.showsOrder else preferences.moviesOrder
-    val rows = collections.distinctBy { it.id }.filter(section::matches).map {
-        LayoutEditorRow("collection_${it.id}", it.title)
-    } + catalogs.items.filter { (section.matchesCatalog(it.typeLabel) && !it.isDisabled) ||
+    val homeOrder = if (catalogs.followAddonsOrder && savedHomeOrder.isNotEmpty()) {
+        catalogs.items.filterNot { it.isDisabled }.map { it.key }
+    } else savedHomeOrder
+    val hiddenCatalogs = preferences.hiddenCatalogs(section)
+    val catalogRows = catalogs.items.filter { (section.matchesCatalog(it.typeLabel) && !it.isDisabled) ||
         (shows && it.key == com.nuvio.tv.domain.model.TvMixHomeCatalog.key) }.map {
-        LayoutEditorRow(it.key, it.catalogName)
+        LayoutEditorRow(it.key, it.catalogName, visible = it.key !in hiddenCatalogs)
+    }
+    val collectionRows = collections.distinctBy { it.id }.filter(section::matches).map {
+        LayoutEditorRow(homeCollectionKey(it.id), it.title, preferences.isCollectionVisible(section, it.id), collectionId = it.id)
     }
     LayoutReorderEditor(
-        rows = rows.orderedByKeys(order, LayoutEditorRow::key),
+        rows = (catalogRows + collectionRows).orderedByKeys(section.rowOrder(preferences, homeOrder), LayoutEditorRow::key),
         extraAction = {
             SettingsActionRow(
                 title = stringResource(if (shows) R.string.tv_featured_shows else R.string.tv_featured_movies),
@@ -203,6 +257,12 @@ private fun MediaRowOptions(
             viewModel.update {
                 if (shows) it.copy(showsOrder = replaceAvailableOrder(it.showsOrder, keys))
                 else it.copy(moviesOrder = replaceAvailableOrder(it.moviesOrder, keys))
+            }
+        },
+        onToggle = { row ->
+            viewModel.update {
+                if (row.collectionId == null) it.toggleCatalogVisibility(section, row.key)
+                else it.toggleCollectionVisibility(section, row.collectionId)
             }
         },
         reset = { viewModel.update { if (shows) it.copy(showsOrder = emptyList()) else it.copy(moviesOrder = emptyList()) } }
@@ -303,7 +363,6 @@ private fun CollectionPlacementOptions(viewModel: TvLayoutViewModel) {
             Text(stringResource(R.string.tv_layout_no_rows), color = NuvioTheme.colors.TextSecondary)
         }
         items(collections.distinctBy { it.id }, key = { it.id }) { collection ->
-            val placement = preferences.collectionVisibility[collection.id] ?: CollectionPlacement()
             SettingsGroupCard {
                 Column(androidx.compose.ui.Modifier.padding(8.dp)) {
                     Text(collection.title, style = MaterialTheme.typography.titleMedium)
@@ -314,16 +373,8 @@ private fun CollectionPlacementOptions(viewModel: TvLayoutViewModel) {
                             title = stringResource(R.string.tv_layout_visible_in, label),
                             subtitle = if (section.matches(collection)) null
                                 else stringResource(R.string.tv_layout_matching_titles_required),
-                            checked = if (shows) placement.shows else placement.movies,
-                            onToggle = {
-                                viewModel.update {
-                                    val current = it.collectionVisibility[collection.id] ?: CollectionPlacement()
-                                    val updated = if (shows) current.copy(shows = !current.shows) else current.copy(movies = !current.movies)
-                                    val values = if (updated == CollectionPlacement()) it.collectionVisibility - collection.id
-                                        else it.collectionVisibility + (collection.id to updated)
-                                    it.copy(collectionVisibility = values)
-                                }
-                            }
+                            checked = preferences.isCollectionVisible(section, collection.id),
+                            onToggle = { viewModel.update { it.toggleCollectionVisibility(section, collection.id) } }
                         )
                     }
                 }

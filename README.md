@@ -2,13 +2,13 @@
   <img src="branding/Nuvio-ReSeq-logo.png" alt="Nuvio ReSeq" width="640">
 </p>
 
-# Nuvio ReSeq 2.0
+# Nuvio ReSeq 2.2
 
 ReSeq brings your streaming apps, media servers, add-ons and live TV together on Android TV and Google TV. Use it as a player, or make it the screen you see when you press **Home**. You can try the Apps row, build a TV Mix and browse the guide before you change your launcher.
 
 **Bring your own sources.** ReSeq includes catalogue information and subtitles. To play a title or channel, connect a service, server or playlist you have permission to use.
 
-**Android TV** · [TV releases including betas](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=Nuvio+ReSeq+2.0) · [Latest stable TV release](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) · [All releases](https://github.com/abbaskip/Nuvio-ReSeq/releases)
+**Android TV** · [TV releases including betas](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=Nuvio+ReSeq+2.2) · [Latest stable TV release](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) · [All releases](https://github.com/abbaskip/Nuvio-ReSeq/releases)
 
 <!-- mobile-downloads:start -->
 **Android phones and tablets** · [ReSeq Mobile 2.1.1 release notes and checksums](https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/mobile-v2.1.1) · [All mobile releases](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=ReSeq+Mobile)
@@ -35,11 +35,11 @@ Install the [universal APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/dow
 
 ## Install and update
 
-1. On the [releases page](https://github.com/abbaskip/Nuvio-ReSeq/releases), open a **Nuvio ReSeq 2.0** TV release. Choose the **universal APK** if unsure. A smaller architecture-specific APK must match the TV's Android operating system. Some 64-bit boxes run 32-bit Android.
+1. Open the [latest stable TV release](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest). Choose the **universal APK** if unsure. A smaller architecture-specific APK must match the TV's Android operating system. Some 64-bit boxes run 32-bit Android.
 2. Transfer the APK to your TV (Android 7 or later). Open it with a file manager or installer. If Android asks, allow that app to **Install unknown apps**, install ReSeq and remove the permission when done. You can compare the download with the release's **SHA256SUMS.txt**.
 3. To update, install the signed TV APK **over the existing app**. Uninstalling or clearing storage removes local settings and sign-ins. ReSeq TV uses `io.github.abbaskip.nuvioreseq` and can coexist with Nuvio and ReSeq Mobile.
 
-In **Settings → About**, use **Check for updates** or set the check frequency. **Update channel → Stable** waits for a newer final release. **Beta** also includes betas and release candidates. Changing channels won't downgrade the TV. If 2.0 is in beta, the stable download can still be 1.x.
+In **Settings → About**, use **Check for updates** or set the check frequency. **Update channel → Stable** waits for a newer final release. **Beta** also includes betas and release candidates. Changing channels won't downgrade the TV.
 
 For automatic updates, choose a check frequency other than **Never**, then enable the download or install option offered on your device. Grant **Allow ReSeq to install updates** if prompted and choose whether to receive a notification. Android may still ask you to confirm. If you use ReSeq as Home and a download is waiting, return to **About → Install**.
 
@@ -365,7 +365,7 @@ Open **Settings → IPTV → Setup → Playlists & Guides**. Use the details iss
 
 1. For a separate programme guide, open **TV Guides (EPG) → Add EPG Source** and enter the XMLTV URL. A playlist supplies the channels. The electronic programme guide supplies their schedules.
 2. Choose **Update Everything Now**, then open **Live TV**. Large lists can take several minutes. Set separate refresh intervals for playlists and guides. **Update Playlists When Nuvio Opens** also checks on return.
-3. If a channel plays but has the wrong listings, hold **OK** on it, choose **Assign EPG**, find the right guide channel and close the panel to apply changes. Choose **Automatic** to undo a manual match. If every listing is early or late, check the TV time zone and **EPG time shift**.
+3. If a channel plays but has the wrong listings, hold **OK** on it, choose **Assign EPG** and select the right guide channel. Left returns to the channel list. Highlight another channel and press Right to enter the panel again. Press Back to apply your changes. Choose **Automatic** to undo a manual match. If every listing is early or late, check the TV time zone and **EPG time shift**.
 4. Under **Setup**, use **Channel Name Cleanup** for repeated prefixes or suffixes. For parental controls set a 4–8 digit PIN, then hold **OK** on a group and choose **Lock with PIN**. Check the locked groups yourself. Automatic locking depends on names.
 
 ### Live TV guide
@@ -482,7 +482,10 @@ The host can limit playback controls, remove a guest or **End for everyone**. Gu
 
 ### Appearance and layout
 
-- **Settings → Appearance** sets the colour theme, custom colours, AMOLED and pure black surfaces, settings style, font, language and ReSeq's own app icon and banner. For idle artwork, enable **Ambient Mode**, set **Start After** and choose up to three catalogues or use the hero selection.
+- **Settings → Appearance** sets the colour theme, custom colours, AMOLED and pure black surfaces, settings style, font, language and ReSeq's own app icon and banner. In **Ambient Mode → Screensaver**, choose catalogue artwork, your own photos, a photo folder or the TV screensaver. For ReSeq slideshows, set **Start After** and use **Preview screensaver**. The TV screensaver uses the device’s own timer. Photo and folder pickers vary by device.
+- **Settings → Layout → Top navigation** switches to a floating menu. Use **Customize navigation** to choose and order sections. Settings stays accessible. If you hide Home and ReSeq handles your Home button, set **Home button destination** here.
+- **Customize navigation → Section rows** lets you choose Home rows, recently watched channels and app recommendations. In **Shows rows** or **Movies rows**, choose a featured collection or catalogue, rotation interval and whether to show only unwatched titles.
+- **Settings → Layout → Wallpaper** supplies a background when a tile has no backdrop. Choose local artwork, a gallery, a folder, Wikimedia Commons or a public subreddit. Commons includes a preview with photo credits.
 - **Layout → Home Layout / Home Content** switches between Modern, Classic and Grid. Choose the large featured area (hero), its catalogues and backdrop, poster labels, ratings, descriptions and whether to hide unreleased titles. **Sidebar & Navigation** controls sidebar style, collapse behaviour and Discover placement.
 - **Focused Poster**, **Poster Card** and **Card Depth Effect** control expansion delay, trailer location and sound, size, shape, landscape artwork, glow and badges. **Custom Poster Source** lets you choose where alternate artwork applies. For a quieter Home, turn off trailer autoplay or mute previews.
 - **Detail Page** controls episode options, season posters, spoiler blur, ratings, metadata preference, trailers and their delay, subtitles and background playback. **Streams** controls provider labels, badge packs, positioning and separate player badges. Preview imported badge URLs before enabling them.

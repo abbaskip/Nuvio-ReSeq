@@ -1199,7 +1199,8 @@ open class MainActivity : ComponentActivity() {
                     val tvLayout = mainUiPrefs.tvLayout
                     val canOpenDiscover = discoverLocation != DiscoverLocation.OFF &&
                         (tvLayout.topNavigation || discoverLocation == DiscoverLocation.IN_SIDEBAR ||
-                            tvLayout.navigationVisibility[Screen.Discover.route] == true)
+                            tvLayout.navigationVisibility[Screen.Discover.route] == true ||
+                            tvLayout.homeButtonDestination == Screen.Discover.route)
                     val rootRoutes = remember(canOpenDiscover, liveTvFullscreen) {
                         com.nuvio.tv.ui.navigation.rootSidebarRoutes(
                             discoverInSidebar = canOpenDiscover,
@@ -1274,7 +1275,10 @@ open class MainActivity : ComponentActivity() {
                         availableDrawerItems.filterNot { it.route == Screen.Discover.route && discoverLocation == DiscoverLocation.OFF },
                         sidebarDefaults
                     )
-                    val launchRoute = launchNavigationRoute(drawerItems.map(DrawerItem::route))
+                    val launchRoute = launchNavigationRoute(
+                        drawerItems.map(DrawerItem::route), tvLayout.homeButtonDestination,
+                        discoverEnabled = discoverLocation != DiscoverLocation.OFF
+                    )
                     val startDestination = rememberSaveable(navController, layoutChosen, needsExperienceSelection) {
                         when {
                             needsExperienceSelection -> Screen.ExperienceModeSelection.route
@@ -1391,6 +1395,7 @@ open class MainActivity : ComponentActivity() {
                                         route = currentRoute,
                                         rootRoutes = rootRoutes,
                                         modernHome = homeLayout == HomeLayout.MODERN,
+                                        status = { inset -> com.nuvio.tv.livetv.ui.LiveTvLoadingHost(navController, inset) },
                                         items = drawerItems,
                                         profileName = activeProfile?.name.orEmpty(),
                                         profileColor = activeProfile?.avatarColorHex ?: "#1E88E5",
@@ -1438,7 +1443,9 @@ open class MainActivity : ComponentActivity() {
                                 }
                             }
 
-                            com.nuvio.tv.livetv.ui.LiveTvLoadingHost(navController)
+                            if (!tvLayout.topNavigation) {
+                                com.nuvio.tv.livetv.ui.LiveTvLoadingHost(navController)
+                            }
 
                             autoNextOverlay?.let { ov ->
                                 com.nuvio.tv.ui.screens.player.LoadingOverlay(

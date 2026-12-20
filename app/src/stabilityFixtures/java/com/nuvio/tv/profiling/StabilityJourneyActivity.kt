@@ -117,7 +117,7 @@ class StabilityJourneyActivity : ComponentActivity() {
                     when (route) {
                         "m1-screen" -> com.nuvio.tv.livetv.multiview.MultiviewScreen(onBack = { route = "home" })
                         "m1" -> m1.Content()
-                        "home", "trailer" -> HomeScreen(home, { _, _, _ -> })
+                        "home", "trailer" -> HomeScreen(home, onNavigateToDetail = { _, _, _ -> })
                         "sports", "cricket" -> SportsScreen({})
                         "guide" -> com.nuvio.tv.livetv.ui.LiveTvGuideScreen({}, {})
                         "preview" -> AndroidView(factory = { PlayerView(it).apply {

@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.ambient
 import android.content.Context
 import android.os.SystemClock
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -10,9 +11,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -22,8 +24,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
+import com.nuvio.tv.R
+import com.nuvio.tv.domain.model.ScreensaverSource
+import com.nuvio.tv.livetv.ui.KeepScreenAwake
+import com.nuvio.tv.ui.wallpaper.localImageCandidates
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AmbientModeHost(
@@ -52,34 +60,43 @@ fun AmbientModeHost(
 
     val keyboardController = LocalSoftwareKeyboardController.current
     val localView = LocalView.current
-    LaunchedEffect(isShowing) {
-        if (isShowing) {
+    LaunchedEffect(isShowing, settings.source, active) {
+        if (isShowing && active) {
             keyboardController?.hide()
             (localView.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
                 ?.hideSoftInputFromWindow(localView.windowToken, 0)
             onShown()
-            viewModel.onShown()
+            if (settings.source == ScreensaverSource.CATALOGS) viewModel.onShown()
         }
     }
 
-    if (isShowing) {
-        val view = LocalView.current
-        DisposableEffect(view) {
-            view.keepScreenOn = true
-            onDispose { view.keepScreenOn = false }
-        }
-    }
+    KeepScreenAwake(isShowing && active)
 
     AnimatedVisibility(
-        visible = isShowing,
+        visible = isShowing && active,
         enter = fadeIn(tween(900)),
         exit = fadeOut(tween(400))
     ) {
-        AmbientSlideshow(
-            slides = slides,
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) { detectTapGestures { controller.dismiss() } }
-        )
+        val modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { controller.dismiss() } }
+        when (settings.source) {
+            ScreensaverSource.SYSTEM -> Unit
+            ScreensaverSource.CATALOGS -> AmbientSlideshow(slides, modifier)
+            ScreensaverSource.PHOTOS, ScreensaverSource.FOLDER -> key(settings.photoUris, settings.photoFolder) {
+                val context = localView.context
+                fun unavailable() {
+                    controller.dismiss()
+                    Toast.makeText(context, R.string.screensaver_no_photos, Toast.LENGTH_LONG).show()
+                }
+                val selected = settings
+                val photos by produceState<List<AmbientSlide>>(emptyList()) {
+                    value = withContext(Dispatchers.IO) {
+                        localImageCandidates(context, selected.photoUris, selected.photoFolder)
+                            .shuffled().map { AmbientSlide(it, "", it, null, emptyList()) }
+                    }
+                    if (value.isEmpty()) unavailable()
+                }
+                AmbientSlideshow(photos, modifier, onAllFailed = ::unavailable)
+            }
+        }
     }
 }

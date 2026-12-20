@@ -9,15 +9,16 @@ package com.nuvio.tv.ui.screens.home
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
 import com.nuvio.tv.ui.navigation.LocalMoviesShortcutFocus
+import com.nuvio.tv.ui.navigation.LocalTopNavigationHeroFocus
 import com.nuvio.tv.ui.navigation.LocalTopNavigationOverlayHeight
 import com.nuvio.tv.ui.navigation.ReportTopNavigationBrowsing
+import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.gestures.BringIntoViewSpec
@@ -47,7 +48,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.structuralEqualityPolicy
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import com.nuvio.tv.core.player.LocalBackgroundTrailerController
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
@@ -328,14 +329,15 @@ fun ModernHomeContent(
     val backScrollScope = rememberCoroutineScope()
     val contentHasFocus = remember { mutableStateOf(false) }
     ReportTopNavigationBrowsing(contentHasFocus)
-    val featuredEntryFocus = remember { FocusRequester() }
+    val featuredActionFocus = remember { FocusRequester() }
+    val topNavigationHeroFocus = LocalTopNavigationHeroFocus.current
     var browsedSection by rememberSaveable { mutableStateOf(false) }
     var featuredButtonsFocused by remember { mutableStateOf(false) }
     var featuredTrailerEnded by remember(featuredItem?.id) { mutableStateOf(false) }
     val showFeatured = remember(featuredItem, preferFeaturedOnEntry, isSidebarExpanded) {
         derivedStateOf {
-            featuredItem != null && (!contentHasFocus.value || isSidebarExpanded.value ||
-                preferFeaturedOnEntry && !browsedSection)
+            featuredItem != null && (featuredButtonsFocused || !contentHasFocus.value ||
+                isSidebarExpanded.value || preferFeaturedOnEntry && !browsedSection)
         }
     }
     val playFeaturedTrailer = featuredButtonsFocused && !sidebarExpanded && uiState.focusedPosterBackdropTrailerEnabled
@@ -735,6 +737,7 @@ fun ModernHomeContent(
     val screenHeight = localConfiguration.screenHeightDp.dp
 
     val backgroundTrailerController = LocalBackgroundTrailerController.current
+    val topNavigationGutter = LocalTopNavigationContentGutter.current
     val rootBackgroundColor = NuvioTheme.colors.Background
     val tvLayout = com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences.current
     val wallpaperEnabled = com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper.current.source !=
@@ -752,7 +755,7 @@ fun ModernHomeContent(
             }
     ) {
             val posterCardCornerRadius = remember(uiState.posterCardCornerRadiusDp) { uiState.posterCardCornerRadiusDp.dp }
-            val rowHorizontalPadding = 52.dp
+            val rowHorizontalPadding = topNavigationGutter ?: 52.dp
 
             val movieLabel = stringResource(R.string.type_movie)
             val seriesLabel = stringResource(R.string.type_series)
@@ -961,11 +964,10 @@ fun ModernHomeContent(
                 }
             }
             val contentFocusRequester = LocalContentFocusRequester.current
-            val heroMediaWidthPx = remember(screenWidth, localDensity, fullScreenBackdrop) {
-                with(localDensity) {
-                    if (fullScreenBackdrop) screenWidth.roundToPx()
-                    else (screenWidth * MODERN_HERO_MEDIA_WIDTH_FRACTION).roundToPx()
-                }.coerceAtLeast(1)
+            val fullWidthBackdrop = fullScreenBackdrop || topNavigationGutter != null
+            val backdropWidthFraction = if (fullWidthBackdrop) 1f else MODERN_HERO_MEDIA_WIDTH_FRACTION
+            val heroMediaWidthPx = remember(screenWidth, localDensity, backdropWidthFraction) {
+                with(localDensity) { (screenWidth * backdropWidthFraction).roundToPx() }.coerceAtLeast(1)
             }
             val heroMediaHeightPx = remember(heroBackdropHeight, screenHeight, localDensity, fullScreenBackdrop) {
                 with(localDensity) {
@@ -974,12 +976,12 @@ fun ModernHomeContent(
                 }.coerceAtLeast(1)
             }
 
-            val heroMediaModifier = remember(heroBackdropHeight, screenHeight, fullScreenBackdrop) {
-                if (fullScreenBackdrop) {
-                    Modifier.align(Alignment.TopStart).fillMaxWidth().height(screenHeight)
-                } else {
-                    Modifier.align(Alignment.TopEnd).offset(x = NuvioTheme.spacing.huge).fillMaxWidth(MODERN_HERO_MEDIA_WIDTH_FRACTION).height(heroBackdropHeight)
-                }
+            val heroOffset = if (fullWidthBackdrop) 0.dp else NuvioTheme.spacing.huge
+            val heroMediaModifier = remember(heroBackdropHeight, screenHeight, fullScreenBackdrop, backdropWidthFraction, heroOffset) {
+                val position = if (fullWidthBackdrop) Modifier.align(Alignment.TopStart)
+                    else Modifier.align(Alignment.TopEnd).offset(x = heroOffset)
+                position.fillMaxWidth(backdropWidthFraction)
+                    .height(if (fullScreenBackdrop) screenHeight else heroBackdropHeight)
             }
 
             val onTrailerEndedLambda = remember(shouldPlayCollectionHeroVideoState, collectionHeroVideoPlaybackKey, showFeatured, featuredItem?.id) {
@@ -1015,7 +1017,7 @@ fun ModernHomeContent(
             val feed = deviceFeed.takeUnless { showFeatured.value }
             val shortcut = focusedShortcut.value?.takeIf { tile -> feed?.tiles?.any { it.id == tile.id } == true }
                 ?: feed?.tiles?.firstOrNull()
-            val useDeviceArt = feed != null && when {
+            val useDeviceArt = feed != null && feed.key != com.nuvio.tv.livetv.home.RECENT_CHANNELS_FEED && when {
                 !wallpaperEnabled && !tvLayout.topNavigation -> true
                 else -> feed.key != "apps" && shortcut?.art != null
             }
@@ -1063,12 +1065,6 @@ fun ModernHomeContent(
                         .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
                 }
 
-                LaunchedEffect(featuredItem != null, preferFeaturedOnEntry, contentHasFocus.value) {
-                    if (featuredItem != null && preferFeaturedOnEntry && !browsedSection && contentHasFocus.value) {
-                        withFrameNanos { }
-                        if (!browsedSection && !isSidebarExpanded.value) featuredEntryFocus.requestFocus()
-                    }
-                }
                 HeroTitleBlock(
                     previewProvider = { heroSceneStateLambda().preview },
                     logoHeight = 100.dp - logoReduction,
@@ -1077,14 +1073,23 @@ fun ModernHomeContent(
                     mdbListShowOnHero = uiState.mdbListShowOnHero,
                     mdbListRatingOrder = uiState.mdbListRatingOrder,
                     descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                    modifier = if (featuredItem == null) heroMetadataModifier else {
-                        heroMetadataModifier.focusRequester(featuredEntryFocus).focusable()
-                    }
+                    modifier = heroMetadataModifier
                 )
 
             }
 
             if (featuredItem != null) {
+                DisposableEffect(topNavigationHeroFocus) {
+                    topNavigationHeroFocus?.firstAction = featuredActionFocus
+                    onDispose {
+                        if (topNavigationHeroFocus != null && topNavigationHeroFocus.firstAction === featuredActionFocus) {
+                            topNavigationHeroFocus.firstAction = null
+                        }
+                    }
+                }
+                val actionFocus = if (topNavigationHeroFocus != null) {
+                    Modifier.focusProperties { up = topNavigationHeroFocus.menu }
+                } else Modifier
                 Row(
                     modifier = Modifier.align(Alignment.BottomStart)
                         .padding(start = rowHorizontalPadding, bottom = rowsViewportHeight + 6.dp)
@@ -1095,13 +1100,19 @@ fun ModernHomeContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (onPlayFeatured != null) {
-                        Button(onClick = { onPlayFeatured(featuredItem) }) {
+                        Button(
+                            onClick = { onPlayFeatured(featuredItem) },
+                            modifier = actionFocus.focusRequester(featuredActionFocus)
+                        ) {
                             Text(stringResource(R.string.tv_featured_play))
                         }
                     }
-                    Button(onClick = {
-                        onNavigateToDetail(featuredItem.id, featuredItem.apiType, featuredItem.sourceAddonBaseUrl.orEmpty())
-                    }) {
+                    Button(
+                        onClick = {
+                            onNavigateToDetail(featuredItem.id, featuredItem.apiType, featuredItem.sourceAddonBaseUrl.orEmpty())
+                        },
+                        modifier = if (onPlayFeatured == null) actionFocus.focusRequester(featuredActionFocus) else actionFocus
+                    ) {
                         Text(stringResource(R.string.tv_featured_details))
                     }
                 }

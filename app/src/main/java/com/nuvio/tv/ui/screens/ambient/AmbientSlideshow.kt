@@ -75,7 +75,8 @@ private class LoadedSlide(
 @Composable
 fun AmbientSlideshow(
     slides: List<AmbientSlide>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAllFailed: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -93,6 +94,7 @@ fun AmbientSlideshow(
     var motion by remember { mutableStateOf(nextAmbientMotion(null)) }
 
     val latestSlides by rememberUpdatedState(slides)
+    val failed by rememberUpdatedState(onAllFailed)
 
     LaunchedEffect(Unit) {
         coroutineScope {
@@ -119,6 +121,7 @@ fun AmbientSlideshow(
                 if (loaded == null) {
                     misses += 1
                     if (misses >= available.size) {
+                        failed?.invoke()
                         misses = 0
                         delay(ALL_FAILED_RETRY_MS)
                     }
@@ -167,6 +170,7 @@ fun AmbientSlideshow(
                     applyAmbientMotion(motion, motionProgress.value)
                 }
         )
+        if (loaded.slide.title.isEmpty() && loaded.logo == null) return@Box
         Box(
             modifier = Modifier
                 .fillMaxSize()

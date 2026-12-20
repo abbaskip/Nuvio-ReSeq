@@ -16,6 +16,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -81,6 +82,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -394,7 +397,7 @@ fun LiveTvGuideScreen(
     var groupMenu by remember { mutableStateOf<ChannelGroup?>(null) }
     var epgPickerFor by remember { mutableStateOf<LiveChannel?>(null) }
     LaunchedEffect(epgPickerFor) { if (epgPickerFor != null) viewModel.ensureEpgDetails() }
-    var epgPanelFocusTick by remember { mutableIntStateOf(0) }
+    var epgPanelActive by remember { mutableStateOf(false) }
     val epgSources by viewModel.epgSources.collectAsStateWithLifecycle()
     val epgListsLoading by viewModel.epgListsLoading.collectAsStateWithLifecycle()
     val epgAutoMatches by viewModel.epgAutoMatches.collectAsStateWithLifecycle()
@@ -1361,7 +1364,7 @@ fun LiveTvGuideScreen(
                                 if (epgPickerFor != null && event.key == Key.DirectionRight) {
                                     if (event.type == KeyEventType.KeyDown) {
                                         focusedChannel?.let { epgPickerFor = it }
-                                        epgPanelFocusTick++
+                                        epgPanelActive = true
                                     }
                                     return@onPreviewKeyEvent true
                                 }
@@ -1692,19 +1695,22 @@ fun LiveTvGuideScreen(
 
         // ---------------------------------------------------------------- Change EPG panel
         epgPickerFor?.let { ch ->
+            fun returnToChannels() {
+                epgPanelActive = false
+                gridFocus.requestFocus()
+            }
             val closePanel = {
                 epgPickerFor = null
                 viewModel.commitEpgChanges() // the guide updates once, with all your changes
-                scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
-                Unit
+                returnToChannels()
             }
             BackHandler { closePanel() }
             // The guides' channel lists, if they weren't saved from last time.
             LaunchedEffect(Unit) { viewModel.ensureEpgLists() }
             // Moving through the channels with the panel open: the panel follows.
             val fc = focusedChannel
-            LaunchedEffect(fc?.key, gridFocused) {
-                if (gridFocused && fc != null && fc.key != ch.key) epgPickerFor = fc
+            LaunchedEffect(fc?.key, gridFocused, epgPanelActive) {
+                if (!epgPanelActive && gridFocused && fc != null && fc.key != ch.key) epgPickerFor = fc
             }
             EpgSidePanel(
                 channel = ch,
@@ -1724,18 +1730,18 @@ fun LiveTvGuideScreen(
                 // next channel and press Right to assign it too. Back closes the panel.
                 onPick = { src, entry ->
                     viewModel.setChannelEpg(ch, src.sourceId, entry.id)
-                    scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
+                    returnToChannels()
                 },
                 onUnassign = {
                     viewModel.unassignChannelEpg(ch)
-                    scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
+                    returnToChannels()
                 },
                 onAutomatic = {
                     viewModel.resetChannelEpg(ch)
-                    scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
+                    returnToChannels()
                 },
-                onLeft = { runCatching { gridFocus.requestFocus() } },
-                focusTick = epgPanelFocusTick
+                onLeft = ::returnToChannels,
+                active = epgPanelActive && !fullscreen && !sidebarExpanded
             )
         }
 
@@ -1820,7 +1826,7 @@ fun LiveTvGuideScreen(
                         onConfirm = { viewModel.renameChannel(target.channel, it) }
                     )
                 },
-                onChangeEpg = { menuTarget = null; epgPickerFor = target.channel },
+                onChangeEpg = { menuTarget = null; epgPickerFor = target.channel; epgPanelActive = true },
                 onRenumber = {
                     menuTarget = null
                     textPrompt = TextPrompt(
@@ -3327,7 +3333,7 @@ private data class EpgRow(
  * where this channel's name would be. Buttons: Search, Filter by guide, Find, Automatic.
  */
 @Composable
-private fun EpgSidePanel(
+internal fun EpgSidePanel(
     channel: LiveChannel,
     sources: List<com.nuvio.tv.livetv.model.EpgSourceChannels>,
     current: com.nuvio.tv.livetv.model.EpgAssignment?,
@@ -3345,8 +3351,8 @@ private fun EpgSidePanel(
     onAutomatic: () -> Unit,
     /** Left from the list: back to the guide's channels (the panel stays open). */
     onLeft: () -> Unit = {},
-    /** Goes up when the guide asks the panel to take the highlight (Right from the channels). */
-    focusTick: Int = 0
+    /** The guide owns focus after Left or an assignment, even while source data refreshes. */
+    active: Boolean
 ) {
     var query by remember { mutableStateOf("") }
     var sourceFilter by remember { mutableStateOf<String?>(null) }
@@ -3392,48 +3398,34 @@ private fun EpgSidePanel(
 
     val listState = rememberLazyListState()
     var focusIndex by remember { mutableIntStateOf(-1) }
-    val itemFocus = remember { FocusRequester() }
     val buttonsFocus = remember { FocusRequester() }
     val chipsFocus = remember { FocusRequester() }
-    val panelScope = rememberCoroutineScope()
-    // Where the highlight is: in this panel, or back on the guide's channels.
-    var panelFocused by remember { mutableStateOf(false) }
-    var initialFocusDone by remember { mutableStateOf(false) }
+    val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    val canFocus = active && windowFocused && !searchOpen && !modeOpen && !filterOpen
+    var panelHasFocus by remember { mutableStateOf(false) }
+    var pendingRow by remember { mutableStateOf<Int?>(null) }
 
-    /** Into the list: the remembered row if it's on screen, otherwise the first one showing. */
     fun focusList() {
         if (rows.isEmpty()) return
-        panelScope.launch {
-            val visible = listState.layoutInfo.visibleItemsInfo.map { it.index }
-            if (focusIndex !in visible) {
-                if (visible.isEmpty()) listState.scrollToItem(0)
-                focusIndex = visible.firstOrNull() ?: 0
-            }
-            repeat(2) { androidx.compose.runtime.withFrameNanos { } }
-            runCatching { itemFocus.requestFocus() }
-        }
+        pendingRow = focusIndex.takeIf { it in rows.indices } ?: 0
     }
-    LaunchedEffect(focusTick) {
-        if (focusTick == 0) return@LaunchedEffect
-        delay(40)
-        runCatching { itemFocus.requestFocus() }.onFailure { runCatching { buttonsFocus.requestFocus() } }
-    }
-    var jumpToken by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(rows, jumpToken) {
-        val idx = anchorIndex()
-        focusIndex = idx
-        // Only takes the highlight when it opens, or while you're already in the panel: picking
-        // a guide channel changes this list too, and that used to pull the highlight back in
-        // here right after it had gone back to the guide.
-        val takeFocus = panelFocused || !initialFocusDone
-        initialFocusDone = true
-        if (rows.isNotEmpty()) {
-            listState.scrollToItem((idx - 4).coerceAtLeast(0))
-            repeat(2) { androidx.compose.runtime.withFrameNanos { } }
-            if (takeFocus) runCatching { itemFocus.requestFocus() }
-        } else if (takeFocus) {
-            runCatching { buttonsFocus.requestFocus() }
+    // Search stays mounted even while XMLTV is loading. Also recover here if a
+    // background focus restore runs after the channel menu window closes.
+    LaunchedEffect(canFocus, panelHasFocus) {
+        if (canFocus && !panelHasFocus) buttonsFocus.requestFocus()
+    }
+    LaunchedEffect(canFocus, channel.key, rows, current, automatic) {
+        pendingRow = null
+        if (!canFocus) return@LaunchedEffect
+        focusIndex = anchorIndex()
+        if (rows.isEmpty()) buttonsFocus.requestFocus()
+        focusList()
+    }
+    LaunchedEffect(canFocus, pendingRow) {
+        val index = pendingRow ?: return@LaunchedEffect
+        if (canFocus && index in rows.indices && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
+            listState.scrollToItem(index)
         }
     }
 
@@ -3462,7 +3454,13 @@ private fun EpgSidePanel(
 
     Column(
         modifier = modifier
-            .onFocusChanged { panelFocused = it.hasFocus }
+            .onFocusChanged { panelHasFocus = it.hasFocus }
+            .focusProperties {
+                onExit = {
+                    if (active && requestedFocusDirection != FocusDirection.Enter) cancelFocusChange()
+                }
+            }
+            .focusGroup()
             .fillMaxHeight()
             .width(if (classic) 440.dp else 480.dp)
             .then(if (classic) Modifier else Modifier.padding(top = 24.dp, bottom = 16.dp, end = 20.dp))
@@ -3538,7 +3536,7 @@ private fun EpgSidePanel(
                             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                             when {
                                 // Keep the highlight inside the panel.
-                                e.key == Key.DirectionLeft && i == 0 -> true
+                                e.key == Key.DirectionLeft && i == 0 -> { onLeft(); true }
                                 e.key == Key.DirectionRight && i == buttons.lastIndex -> true
                                 e.key == Key.DirectionUp -> true
                                 // Down: to the guide choices, or straight to the list. (Left to
@@ -3560,7 +3558,7 @@ private fun EpgSidePanel(
             val chips = listOf<Pair<String?, String>>(null to "All guides") +
                 sources.map { it.sourceId to "${it.name} (${it.channels.size})" }
             androidx.compose.foundation.lazy.LazyRow(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                modifier = Modifier.focusRequester(chipsFocus).fillMaxWidth().padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 itemsIndexed(chips, key = { _, c -> c.first ?: "__all__" }) { i, (id, label) ->
@@ -3570,11 +3568,10 @@ private fun EpgSidePanel(
                         style = style,
                         modifier = Modifier
                             .widthIn(min = 104.dp)
-                            .then(if (i == 0) Modifier.focusRequester(chipsFocus) else Modifier)
                             .onPreviewKeyEvent { e ->
                                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                                 when {
-                                    e.key == Key.DirectionLeft && i == 0 -> true
+                                    e.key == Key.DirectionLeft && i == 0 -> { onLeft(); true }
                                     e.key == Key.DirectionRight && i == chips.lastIndex -> true
                                     e.key == Key.DirectionUp -> { runCatching { buttonsFocus.requestFocus() }; true }
                                     e.key == Key.DirectionDown -> { focusList(); true }
@@ -3633,11 +3630,20 @@ private fun EpgSidePanel(
             // Some guides list the same channel id twice: index keeps the keys unique.
             itemsIndexed(rows, key = { i, r -> r.source.sourceId + "|" + r.entry.id + "|" + i }) { index, r ->
                 val selected = current != null && current.sourceId == r.source.sourceId && current.xmltvId == r.entry.id
+                val itemFocus = remember { FocusRequester() }
+                // Only the composed target can finish the handoff. A fixed delay misses rows
+                // far down a guide, especially on TVs with a short viewport or large text.
+                if (canFocus && pendingRow == index) {
+                    LaunchedEffect(Unit) {
+                        if (!itemFocus.requestFocus()) buttonsFocus.requestFocus()
+                        pendingRow = null
+                    }
+                }
                 EpgPanelRow(
                     row = r,
                     selected = selected,
                     style = style,
-                    modifier = (if (index == focusIndex) Modifier.focusRequester(itemFocus) else Modifier)
+                    modifier = Modifier.focusRequester(itemFocus)
                         .onFocusChanged { if (it.isFocused) focusIndex = index },
                     onClick = { onPick(r.source, r.entry) }
                 )

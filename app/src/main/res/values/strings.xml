@@ -380,7 +380,7 @@
     <string name="appearance_launcher_artwork">Launcher Artwork</string>
     <string name="appearance_launcher_artwork_subtitle">Choose how Nuvio ReSeq appears on your TV home screen</string>
     <string name="ambient_mode_title">Ambient Mode</string>
-    <string name="ambient_mode_subtitle">Show artwork from your catalogs while the TV sits idle</string>
+    <string name="ambient_mode_subtitle">Choose what appears when the TV is idle</string>
     <string name="ambient_mode_enabled_subtitle">Fill the screen with backdrops after a period with no remote input</string>
     <string name="ambient_mode_timeout">Start After</string>
     <string name="ambient_mode_timeout_subtitle">How long to wait before Ambient Mode starts</string>

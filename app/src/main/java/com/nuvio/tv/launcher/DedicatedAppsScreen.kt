@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.orderedByKeys
 import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
@@ -59,7 +60,7 @@ internal fun DedicatedAppsScreen(
                     title = stringResource(R.string.tv_layout_app_rows),
                     onClick = onCustomize,
                     onFocused = { focusedArt = null },
-                    modifier = Modifier.padding(horizontal = 34.dp)
+                    modifier = Modifier.padding(horizontal = LocalTopNavigationContentGutter.current ?: 34.dp)
                 )
             }
         }

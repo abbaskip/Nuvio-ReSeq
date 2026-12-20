@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.data.local.AmbientModeDataStore
 import com.nuvio.tv.domain.model.AmbientModeSettings
+import com.nuvio.tv.domain.model.ScreensaverSource
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.ui.screens.ambient.AmbientCatalog
@@ -35,8 +36,8 @@ class AmbientModeSettingsViewModel @Inject constructor(
         AmbientModeSettingsUiState(settings = settings, catalogs = catalogs)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AmbientModeSettingsUiState())
 
-    fun setEnabled(enabled: Boolean) {
-        viewModelScope.launch { dataStore.setEnabled(enabled) }
+    fun setSource(source: ScreensaverSource, uris: Set<String> = emptySet()) {
+        viewModelScope.launch { dataStore.setSource(source, uris) }
     }
 
     fun setTimeoutMinutes(minutes: Int) {

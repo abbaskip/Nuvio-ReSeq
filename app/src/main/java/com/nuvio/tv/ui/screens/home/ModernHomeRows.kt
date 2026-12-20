@@ -4,6 +4,7 @@ package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
+import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.view.KeyEvent as AndroidKeyEvent
@@ -571,8 +572,9 @@ internal fun ModernRowSection(
         }
         val rowTitle = row.title
         val textColor = NuvioTheme.colors.TextPrimary
-        val textModifier = remember(rowTitleBottom) {
-            Modifier.padding(start = 52.dp, bottom = rowTitleBottom)
+        val rowStartPadding = LocalTopNavigationContentGutter.current ?: 52.dp
+        val textModifier = remember(rowTitleBottom, rowStartPadding) {
+            Modifier.padding(start = rowStartPadding, bottom = rowTitleBottom)
         }
         Text(
             text = rowTitle,
@@ -678,7 +680,6 @@ internal fun ModernRowSection(
         }
 
         val density = LocalDensity.current
-        val rowStartPadding = 52.dp
         val context = LocalContext.current
         val imageLoader = context.imageLoader
 

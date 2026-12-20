@@ -29585,6 +29585,72 @@
         "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListScrobbleServiceTest.kt": "100644 blob 57cbfab6e84186b338836cfa2b257cfcd3099ff0"
       },
       "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+    },
+    "9283c08d8936aec6103c0031d34a9506be3190b4": {
+      "outcome": "integrated",
+      "reason": "Recent-search submission keeps focus on the chosen term. ReSeq SearchScreen retains the existing manual search and keyboard controls.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchScreen.kt": "100644 blob 17af5f5f3399c92ece5026fa7b15365a9b4ebba2"
+      },
+      "reviewed_head": "45f82856a0db1884f6f94e9824d79d2861352a94"
+    },
+    "8413a4c1348478c373eb41319ae6a8fb0b084004": {
+      "outcome": "integrated",
+      "reason": "Recent-search submission keeps focus on the chosen term. ReSeq SearchScreen retains the existing manual search and keyboard controls.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "45f82856a0db1884f6f94e9824d79d2861352a94"
+    },
+    "fc636a19aa7e393df726e68a9f63bd275e004ed9": {
+      "outcome": "integrated",
+      "reason": "SearchScreen chooses text direction from the voice result while retaining the existing query and focus state.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/search/SearchScreen.kt": "100644 blob 17af5f5f3399c92ece5026fa7b15365a9b4ebba2"
+      },
+      "reviewed_head": "45f82856a0db1884f6f94e9824d79d2861352a94"
+    },
+    "2783184b6afc48a7e75998812f62b73412cacea2": {
+      "outcome": "integrated",
+      "reason": "Manage Lists requests focus after dialog attachment, list options lead to Save with the directional end key, and StreamScreen uses the selected theme ring for both solid and gradient themes. No stream-selection changes.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/library/LibraryListDialogs.kt": "100644 blob 12f1d2d492ef66c7f3b26e45dd903bae9198f565"
+      },
+      "reviewed_head": "45f82856a0db1884f6f94e9824d79d2861352a94"
+    },
+    "1da569dd71114a64f953ad05f81a792cd8c72936": {
+      "outcome": "integrated",
+      "reason": "Manage Lists requests focus after dialog attachment, list options lead to Save with the directional end key, and StreamScreen uses the selected theme ring for both solid and gradient themes. No stream-selection changes.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterListPickerDialog.kt": "100644 blob c8627de2d75cf78e2f1d2ab66fe64f49b3f5560f"
+      },
+      "reviewed_head": "45f82856a0db1884f6f94e9824d79d2861352a94"
+    },
+    "0584399e8fa1979ac35264342e5d2fd1f8b0ec74": {
+      "outcome": "integrated",
+      "reason": "Manage Lists requests focus after dialog attachment, list options lead to Save with the directional end key, and StreamScreen uses the selected theme ring for both solid and gradient themes. No stream-selection changes.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/stream/StreamScreen.kt": "100644 blob adad5e0f84c55d83ae2d365867a884db15c9f3d6"
+      },
+      "reviewed_head": "45f82856a0db1884f6f94e9824d79d2861352a94"
+    },
+    "6c002d18bf001c844dd5117073b69c2d4bea0162": {
+      "outcome": "integrated",
+      "reason": "Manage Lists requests focus after dialog attachment, list options lead to Save with the directional end key, and StreamScreen uses the selected theme ring for both solid and gradient themes. No stream-selection changes.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "45f82856a0db1884f6f94e9824d79d2861352a94"
     }
   }
 }

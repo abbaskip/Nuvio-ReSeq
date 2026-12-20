@@ -543,7 +543,7 @@ internal fun MetaPreview.toCatalogHeroPreview(
         yearText = extractYearText(item.type, item.releaseInfo, item.released, showFullReleaseDate),
         runtimeText = formatHeroRuntime(item.runtime),
         imdbText = item.imdbRating
-            ?.let { String.format("%.1f", it) },
+            ?.let { String.format(java.util.Locale.getDefault(), "%.1f", it) },
         ageRatingText = item.ageRating,
         statusText = item.status,
         countryText = item.country,

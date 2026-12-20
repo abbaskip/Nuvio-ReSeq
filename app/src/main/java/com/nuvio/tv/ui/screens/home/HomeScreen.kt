@@ -120,12 +120,16 @@ fun HomeScreen(
     val chooseWatchedDate = com.nuvio.tv.ui.components.rememberWatchedDatePicker()
     val sectionState = remember(viewModel, mediaSection) { mediaSection?.let(viewModel::mediaHomeState) }
     val sectionPresentation = remember(viewModel, sectionState) { sectionState?.let(viewModel::mediaHomePresentation) }
-    val baseState by (sectionState ?: viewModel.uiState)
-        .collectAsStateWithLifecycle(if (sectionState == null) viewModel.uiState.value else HomeUiState())
-    val basePresentation by (sectionPresentation ?: viewModel.modernHomePresentation)
-        .collectAsStateWithLifecycle(
-            if (sectionPresentation == null) viewModel.modernHomePresentation.value else ModernHomePresentationState()
-        )
+    val baseState by if (sectionState == null) {
+        viewModel.uiState.collectAsStateWithLifecycle()
+    } else {
+        sectionState.collectAsStateWithLifecycle(HomeUiState())
+    }
+    val basePresentation by if (sectionPresentation == null) {
+        viewModel.modernHomePresentation.collectAsStateWithLifecycle()
+    } else {
+        sectionPresentation.collectAsStateWithLifecycle(ModernHomePresentationState())
+    }
     val tvLayout = LocalTvLayoutPreferences.current
     val topNavigation = tvLayout.topNavigation
     val homeRows = tvLayout.homeRows.takeIf { mediaSection == null }

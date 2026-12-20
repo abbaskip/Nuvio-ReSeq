@@ -44,7 +44,7 @@ class ModernHomeGeometryTvTest {
                     route = Screen.Detail.route, rootRoutes = setOf(Screen.Movies.route), modernHome = true,
                     items = listOf(DrawerItem(Screen.Movies.route, "Movies"), DrawerItem(Screen.Settings.route, "Settings")),
                     profileName = "TV", profileColor = "#4266A0", avatarUrl = null,
-                    onProfile = {}, onNavigate = {}, onExit = {}
+                    onProfile = {}, onNavigate = {}, onExit = {}, status = {}
                 ) {
                     Box(Modifier.fillMaxSize().testTag("artwork"))
                 }

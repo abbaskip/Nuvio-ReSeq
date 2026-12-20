@@ -2,14 +2,11 @@ package com.nuvio.tv.data.local
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verifySequence
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,7 +38,6 @@ class ProfileDataStoreFactoryStartupIoTest {
         val target = File(dir, "startup_p2.preferences_pb")
         assertFalse(dir.exists())
 
-        dir.mkdirs()
         assertTrue(store.data.first().asMap().isEmpty())
 
         val key = stringPreferencesKey("theme")

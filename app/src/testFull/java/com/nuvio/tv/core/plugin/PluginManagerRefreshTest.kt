@@ -331,7 +331,8 @@ class PluginManagerRefreshTest {
             ),
         )
         val savedSlot = slot<List<ScraperInfo>>()
-        coEvery { dataStore.saveScrapers(capture(savedSlot)) } returns Unit
+        every { dataStore.writablePluginProfile() } returns 1
+        coEvery { dataStore.storeExternalDownloads(1, any(), capture(savedSlot), true) } returns repo
 
         val repoParser = mockk<ExternalRepoParser>()
         coEvery { repoParser.tryParse(repo.url) } returns ExternalRepoParseResult(
@@ -352,13 +353,13 @@ class PluginManagerRefreshTest {
         )
         val extensionLoader = mockk<ExternalExtensionLoader>(relaxed = true)
         val fakeFile = mockk<File>(relaxed = true)
-        coEvery { extensionLoader.downloadExtension(any(), any()) } returns fakeFile
+        coEvery { extensionLoader.downloadExtension(any(), any(), null) } returns fakeFile
 
         newManager(
             dataStore = dataStore,
             externalRepoParser = repoParser,
             externalExtensionLoader = extensionLoader,
-        ).refreshRepository("repo-dex-off")
+        ).refreshRepository("repo-dex-off").getOrThrow()
 
         assertEquals(2, savedSlot.captured.size)
         assertFalse(savedSlot.captured.any { it.enabled })

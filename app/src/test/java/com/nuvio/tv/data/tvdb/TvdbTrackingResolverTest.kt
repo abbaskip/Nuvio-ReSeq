@@ -278,8 +278,8 @@ class TvdbTrackingResolverTest {
             harness.http.reply(body = """{"action":"scrobble","progress":80,"watched_at":"$MDBLIST_TEST_TIME"}""")
             stopAt(80.0)
             stopAt(100.0)
-            val requests = harness.http.engine.requests.filter { it.path.startsWith("/scrobble/") }
-            assertEquals(listOf("/scrobble/stop", "/scrobble/stop"), requests.map { it.path })
+            val requests = harness.http.engine.requests.filter { it.path.startsWith("/v2/scrobble/") }
+            assertEquals(listOf("/v2/scrobble/stop", "/v2/scrobble/stop"), requests.map { it.path })
             assertEquals(listOf(35.0, 80.0), requests.map { request ->
                 val body = mdbListResponseElement(request.body).objectValue()
                 val show = requireNotNull(body.objectValue("show"))
@@ -328,7 +328,7 @@ class TvdbTrackingResolverTest {
             assertTrue(coordinator.scrobble(TrackingScrobbleAction.STOP, play).isEmpty())
         }
         assertEquals(listOf("/tvdb/show/73244/", "/shows/2316/tvdb-map", "/shows/2316/seasons/7/air-dates",
-            "/scrobble/stop", "/scrobble/stop"), harness.http.engine.requests.map { it.path })
+            "/v2/scrobble/stop", "/v2/scrobble/stop"), harness.http.engine.requests.map { it.path })
         val watched = harness.repository.currentSnapshot()!!.watched.single()
         assertEquals(7 to 4, watched.season to watched.episode)
         assertEquals(170269L, watched.episodeTmdbId)

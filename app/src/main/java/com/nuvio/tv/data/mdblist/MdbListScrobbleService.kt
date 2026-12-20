@@ -2,6 +2,9 @@ package com.nuvio.tv.data.mdblist
 
 import com.nuvio.tv.core.tracking.TrackingScrobbleAction
 import com.nuvio.tv.core.tracking.TrackingScrobbleEvent
+import com.nuvio.tv.BuildConfig
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -44,9 +47,13 @@ class MdbListScrobbleService @Inject constructor(
             val projection = sync.currentProjection().takeIf { it !== MdbListProgressProjection.Empty }
             val target = snapshot.mutationTarget(event.media, projection) ?: return@write snapshot to false
             if (target.type == MdbListItemType.SHOW || !target.scrobbleCoordinatesResolved) return@write snapshot to false
+            val body = JsonObject(target.scrobbleBody(event.progressPercent.coerceIn(0.0, 100.0)) + mapOf(
+                "app_name" to JsonPrimitive("Nuvio ReSeq"),
+                "app_version" to JsonPrimitive(BuildConfig.VERSION_NAME)
+            ))
             val response = api.post(
-                "/scrobble/${action.wireValue}",
-                target.scrobbleBody(event.progressPercent.coerceIn(0.0, 100.0)).toString(),
+                "/v2/scrobble/${action.wireValue}",
+                body.toString(),
                 scope,
                 query = mapOf(MDBLIST_MIN_PROGRESS_QUERY_KEY to completionThresholdPercent.toString())
             )

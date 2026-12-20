@@ -136,10 +136,10 @@ class MdbListHistoryService @Inject constructor(
 internal fun MdbListMutationTarget.covers(session: MdbListPlayback): Boolean = when (type) {
     MdbListItemType.SHOW -> session.type == MdbListItemType.EPISODE &&
         media.ids.matches(session.media.ids) && (season == null || season == session.season)
-    MdbListItemType.EPISODE -> session.type == MdbListItemType.EPISODE && media.ids.matches(session.media.ids) && (
-        (episodeTmdbId != null && episodeTmdbId == session.episodeTmdbId) ||
-            (episodeTvdbId != null && episodeTvdbId == session.episodeTvdbId) ||
-            (season == session.season && episode == session.episode)
-        )
+    MdbListItemType.EPISODE -> session.type == type && media.ids.matches(session.media.ids) && when {
+        episodeTvdbId != null && session.episodeTvdbId != null -> episodeTvdbId == session.episodeTvdbId
+        episodeTmdbId != null && session.episodeTmdbId != null -> episodeTmdbId == session.episodeTmdbId
+        else -> scrobbleCoordinatesResolved && season == session.season && episode == session.episode
+    }
     else -> matches(session)
 }

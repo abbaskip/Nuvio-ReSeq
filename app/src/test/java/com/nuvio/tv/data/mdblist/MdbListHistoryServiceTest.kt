@@ -13,6 +13,15 @@ import org.junit.Test
 
 class MdbListHistoryServiceTest {
     @Test
+    fun `a conflicting TVDB episode cannot clear another pause at the same coordinates`() {
+        val pause = mdbListTestPlayback().copy(type = MdbListItemType.EPISODE, season = 1, episode = 2, episodeTvdbId = 22L)
+        val target = MdbListMutationTarget(pause.type, pause.media, 1, 2, episodeTvdbId = 11L)
+        assertFalse(target.covers(pause))
+        assertTrue(target.copy(episodeTvdbId = 22L, episode = 3).covers(pause))
+        assertFalse(target.copy(scrobbleCoordinatesResolved = false).covers(pause.copy(episodeTvdbId = null)))
+    }
+
+    @Test
     fun `confirmed history is saved without refreshing unrelated buckets`() = runTest {
         val harness = MdbListSyncTestHarness(backgroundScope)
         harness.http.reply(body = """{"updated":{"movies":1},"plays":[{"type":"movie","ids":{"imdb":"tt1","tmdb":1,"mdblist":"public"},"watched_at":"2026-09-06T00:00:00Z","added":true}]}""")

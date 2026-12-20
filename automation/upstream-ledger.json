@@ -31156,6 +31156,36 @@
         "app/src/main/generated/baselineProfiles/baseline-prof.txt": "100644 blob 3c52e70c9e18ad07551644bf81a54e491b4a2bcb"
       },
       "reviewed_head": "b673e8301849709f942148f543520411fcbba279"
+    },
+    "5d3e4802aebcf7893180621fe27467f219e51d96": {
+      "outcome": "integrated",
+      "reason": "55bc9e16a separates optimistic/confirmed series badges, binds pending actions to the original item and profile, and retains custom watch dates, CW cache seeds and TVDB profile leases. Added profile and poster rollback coverage.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/local/WatchedSeriesStateHolder.kt": "100644 blob 6a99f8b1a0d8c9a99b0f73b9ec85f17ac8b3e404",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryRepositoryImpl.kt": "100644 blob d968687c5921393ff9eb29cc0b8a803d6458e026",
+        "app/src/main/java/com/nuvio/tv/data/repository/LibraryStatusAutomation.kt": "100644 blob 9009f090f8af5a7e5cef67265f7a949198c6b6da",
+        "app/src/main/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsController.kt": "100644 blob 614f89293507316fcac25faafc64912fefc76574",
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSync.kt": "100644 blob d88b6d2e5918b1a93d4fbce110ae055f5e77bc40",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt": "100644 blob 4085aeeafa99c989132267c9d5e97efa99dbfb11",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelContinueWatching.kt": "100644 blob 2f65a3fd9d971280b688be18342637ef3e182a91",
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelLibraryActions.kt": "100644 blob 184a11973900a88e9280ce2b0c692aa0ff96ff27",
+        "app/src/test/java/com/nuvio/tv/data/local/WatchedSeriesStateHolderProfileTest.kt": "100644 blob feb92af0e08bfbbc8ce4a4eb714e070382465d4f",
+        "app/src/test/java/com/nuvio/tv/data/repository/LibraryRepositoryTrackingTest.kt": "100644 blob 96a645e63c72c316b2a399b7b90f96ab91cf0b90",
+        "app/src/test/java/com/nuvio/tv/ui/components/posteroptions/PosterOptionsControllerSeriesRollbackTest.kt": "100644 blob 59d5b0a3e37f2c293ea97c4a9c2b3c9219f9a2b0",
+        "app/src/test/java/com/nuvio/tv/ui/screens/detail/SeriesWatchedBadgeSyncTest.kt": "100644 blob c49c728c4ccbc243900162e52fae0aaec716390f",
+        "app/src/test/java/com/nuvio/tv/ui/screens/home/HomeProfileSwitchIsolationTest.kt": null
+      },
+      "reviewed_head": "55bc9e16af5b654ddcc88428c84f5f058d0175f4"
+    },
+    "b5adb7c73dbffbac6093dc902944ce5031fc8b34": {
+      "outcome": "integrated",
+      "reason": "55bc9e16a separates optimistic/confirmed series badges, binds pending actions to the original item and profile, and retains custom watch dates, CW cache seeds and TVDB profile leases. Added profile and poster rollback coverage.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "55bc9e16af5b654ddcc88428c84f5f058d0175f4"
     }
   }
 }

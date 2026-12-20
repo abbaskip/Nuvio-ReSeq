@@ -5160,71 +5160,84 @@
     },
     "7bc69ea4249d44c46f91b5b48cdf8fd72c03ed57": {
       "outcome": "declined",
-      "reason": "ReSeq keeps forced subtitles and autosync optional. A fresh-install default change affects subtitle behaviour and supplies no independent implementation improvement.",
-      "run": "20261209T150101Z-c89f7e",
-      "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
+      "reason": "The forced-subtitle/AutoSync activation and thorough-search controls in ReSeq preserve user-selectable behavior. Changing defaults or removing a live switch would change playback.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
       "requires_decision": false,
       "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
       "previous_review": {
         "outcome": "declined",
         "reason": "ReSeq keeps forced subtitles and autosync optional. A fresh-install default change affects subtitle behaviour and supplies no independent implementation improvement.",
-        "run": "20261207T070310Z-0abd6a",
-        "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+        "run": "20261209T150101Z-c89f7e",
+        "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
         "requires_decision": false,
         "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
         "previous_review": {
           "outcome": "declined",
           "reason": "ReSeq keeps forced subtitles and autosync optional. A fresh-install default change affects subtitle behaviour and supplies no independent implementation improvement.",
-          "run": "20261206T150457Z-8bc7b2",
-          "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+          "run": "20261207T070310Z-0abd6a",
+          "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
           "requires_decision": false,
           "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
           "previous_review": {
             "outcome": "declined",
-            "reason": "Changes fresh-install defaults for forced subtitle selection and audio synchronization. ReSeq keeps both controls user-selectable; changing preselection provides no new playback capability.",
-            "run": "20261130T215141Z-be5d39",
-            "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
+            "reason": "ReSeq keeps forced subtitles and autosync optional. A fresh-install default change affects subtitle behaviour and supplies no independent implementation improvement.",
+            "run": "20261206T150457Z-8bc7b2",
+            "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
             "requires_decision": false,
             "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
             "previous_review": {
-              "run": "20261108T221656Z-e8f1f6",
-              "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-              "outcome": "irrelevant",
-              "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
+              "outcome": "declined",
+              "reason": "Changes fresh-install defaults for forced subtitle selection and audio synchronization. ReSeq keeps both controls user-selectable; changing preselection provides no new playback capability.",
+              "run": "20261130T215141Z-be5d39",
+              "base": "0bdcbab39f5a6cf5a11b95f48854dca201b7d026",
               "requires_decision": false,
               "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
-              "historical_review_before_maintainer_disposition": {
+              "previous_review": {
                 "run": "20261108T221656Z-e8f1f6",
                 "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
-                "outcome": "held",
-                "reason": "Forced subtitles and AutoSync become enabled for profiles without saved values. Existing controls already support opt-in; retain ReSeq defaults pending a product decision.",
-                "requires_decision": true,
-                "decision_context": "Forced subtitles and AutoSync become enabled for profiles without saved values. Existing controls already support opt-in; retain ReSeq defaults pending a product decision."
-              }
+                "outcome": "irrelevant",
+                "reason": "Maintainer declined this upstream behaviour on 9 November 2026. Keep ReSeq playback completion, Continue Watching threshold and existing subtitle defaults.",
+                "requires_decision": false,
+                "decision_context": "Maintainer explicitly chose to retain existing ReSeq behaviour on 9 November 2026.",
+                "historical_review_before_maintainer_disposition": {
+                  "run": "20261108T221656Z-e8f1f6",
+                  "base": "d60d2fcc9461416e4a3c7be490d05751c3eec082",
+                  "outcome": "held",
+                  "reason": "Forced subtitles and AutoSync become enabled for profiles without saved values. Existing controls already support opt-in; retain ReSeq defaults pending a product decision.",
+                  "requires_decision": true,
+                  "decision_context": "Forced subtitles and AutoSync become enabled for profiles without saved values. Existing controls already support opt-in; retain ReSeq defaults pending a product decision."
+                }
+              },
+              "reviewed_files": {
+                "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob acf645f387c8ec0e2dd84c9f6f63a65273228a63",
+                "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659"
+              },
+              "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
             },
             "reviewed_files": {
-              "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob acf645f387c8ec0e2dd84c9f6f63a65273228a63",
+              "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob 885b6fffc5474a3212119d0218f08a92ba5e9a1e",
               "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659"
             },
-            "reviewed_head": "fd40634add8a904e4b0aca9c6554c7ad1224654e"
+            "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
           },
           "reviewed_files": {
-            "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob 885b6fffc5474a3212119d0218f08a92ba5e9a1e",
+            "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob f3393c7c9946b22139481736cb91411b0c16dfe7",
             "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659"
           },
-          "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+          "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
         },
         "reviewed_files": {
-          "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob f3393c7c9946b22139481736cb91411b0c16dfe7",
+          "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob cf8142185e170b6d589c9bf306b43b17ff6d7676",
           "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659"
         },
-        "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
+        "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob cf8142185e170b6d589c9bf306b43b17ff6d7676",
+        "app/src/main/java/com/nuvio/tv/data/local/PlayerSettingsDataStore.kt": "100644 blob 26617f22af42824e196e95465748654439c0d6a1",
         "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659"
       },
-      "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
     },
     "9b778ac4741d0efad4f826c3bae7eeaf8307794b": {
       "outcome": "equivalent",
@@ -21998,42 +22011,60 @@
     },
     "39609959148300cc75e5d9c61256be17fb6b9dde": {
       "outcome": "declined",
-      "reason": "ReSeq\u2019s launcher-aware TV updater already supports optional automatic installs with startup profiles, preserves a system-installer fallback and defers during playback/recording. An additional prompt on the foreground installation path duplicates those controls.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reason": "ReSeq uses the system installer for foreground updates, with its own APK-only fallback and separate idle installer. An additional foreground install prompt duplicates configuration and changes the upgrade flow.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
       "previous_review": {
         "outcome": "declined",
-        "reason": "ReSeq already handles updates with the system installer and an APK-only fallback. Upstream changes foreground/manual installer behaviour without a separate needed fix.",
-        "run": "20261209T150101Z-c89f7e",
-        "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
+        "reason": "ReSeq\u2019s launcher-aware TV updater already supports optional automatic installs with startup profiles, preserves a system-installer fallback and defers during playback/recording. An additional prompt on the foreground installation path duplicates those controls.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a",
         "previous_review": {
           "outcome": "declined",
           "reason": "ReSeq already handles updates with the system installer and an APK-only fallback. Upstream changes foreground/manual installer behaviour without a separate needed fix.",
-          "run": "20261207T070310Z-0abd6a",
-          "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
+          "run": "20261209T150101Z-c89f7e",
+          "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
           "previous_review": {
             "outcome": "declined",
             "reason": "ReSeq already handles updates with the system installer and an APK-only fallback. Upstream changes foreground/manual installer behaviour without a separate needed fix.",
-            "run": "20261206T150457Z-8bc7b2",
-            "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+            "run": "20261207T070310Z-0abd6a",
+            "base": "2f0d794ca4163595e7a82515fcda5e36c71dc1fa",
             "previous_review": {
               "outcome": "declined",
-              "partial_reuse": "Reused viewport-relative D-pad scrolling for release notes and large-text layout for the existing unknown-sources explanation. ReSeq keeps its installer and confirmation flow.",
-              "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
-              "run": "20261202T150130Z-79f90a",
-              "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+              "reason": "ReSeq already handles updates with the system installer and an APK-only fallback. Upstream changes foreground/manual installer behaviour without a separate needed fix.",
+              "run": "20261206T150457Z-8bc7b2",
+              "base": "ac65e4cf74602689501e2fa16495e10cdfc1f4c4",
+              "previous_review": {
+                "outcome": "declined",
+                "partial_reuse": "Reused viewport-relative D-pad scrolling for release notes and large-text layout for the existing unknown-sources explanation. ReSeq keeps its installer and confirmation flow.",
+                "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
+                "run": "20261202T150130Z-79f90a",
+                "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+                "reviewed_files": {
+                  "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
+                  "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017",
+                  "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
+                  "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob 52b64836233f786dd840e9f55663392f97459859",
+                  "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 02bc92587456346323b4e5de2d0e9512c5593fa9",
+                  "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 449d480ef2c6ca942a03a0fdefc3b39c35b26189",
+                  "app/src/main/res/values/strings.xml": "100644 blob b15077299843334a3a168e286def3fa3b4c9a15f",
+                  "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
+                  "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
+                },
+                "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+              },
               "reviewed_files": {
                 "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
                 "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017",
                 "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
-                "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob 52b64836233f786dd840e9f55663392f97459859",
-                "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 02bc92587456346323b4e5de2d0e9512c5593fa9",
-                "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 449d480ef2c6ca942a03a0fdefc3b39c35b26189",
-                "app/src/main/res/values/strings.xml": "100644 blob b15077299843334a3a168e286def3fa3b4c9a15f",
+                "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
+                "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob b79e04312eef3b174b27e1259fa7ae9eef41041c",
+                "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob d974e377cb767c15ebb5d9f8ce4c1a16e14bd75d",
+                "app/src/main/res/values/strings.xml": "100644 blob 8e8dad7c9892fb5cc6d8f30e264bbf43596a0949",
                 "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
                 "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
               },
-              "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+              "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
             },
             "reviewed_files": {
               "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
@@ -22041,71 +22072,81 @@
               "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
               "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
               "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob b79e04312eef3b174b27e1259fa7ae9eef41041c",
-              "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob d974e377cb767c15ebb5d9f8ce4c1a16e14bd75d",
-              "app/src/main/res/values/strings.xml": "100644 blob 8e8dad7c9892fb5cc6d8f30e264bbf43596a0949",
+              "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 6f72c7d0923718be14a1e30d268b277fd6c08277",
+              "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
               "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
               "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
             },
-            "reviewed_head": "68a8109bac2ca0d631d337e16c01b39e08475fe7"
+            "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
           },
           "reviewed_files": {
-            "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 2af92b26e5be986f9f072a3a45af0a2da9b98f99",
-            "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017",
+            "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 7f90836179c2082beae320a3cbe0771ff98336c4",
+            "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob 1b10a77d7cf3bab9f62ada74f6c8790e38ebc66a",
             "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
             "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
-            "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob b79e04312eef3b174b27e1259fa7ae9eef41041c",
-            "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 6f72c7d0923718be14a1e30d268b277fd6c08277",
-            "app/src/main/res/values/strings.xml": "100644 blob e4794f1227af900922b45d2ab005b7f13daf93b5",
+            "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob c2ad15d52240f3faeb50aa1f6980697793282647",
+            "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob e0b29c44b29cb9619f042f885d71422d076e42d4",
+            "app/src/main/res/values/strings.xml": "100644 blob afbc646a3fcb1788b2dda4a731f9467ee5b378e7",
             "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
             "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
           },
-          "reviewed_head": "3a4025aba52f4492619d689561fe72be0575f5fd"
+          "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
         },
         "reviewed_files": {
-          "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob 7f90836179c2082beae320a3cbe0771ff98336c4",
-          "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob 1b10a77d7cf3bab9f62ada74f6c8790e38ebc66a",
+          "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob d73b0a693295af0d3977b99879cc7e35031221a7",
+          "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob a04f8887f93c61e675f23fe5b7d5985c1a61da9b",
           "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
           "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
-          "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob c2ad15d52240f3faeb50aa1f6980697793282647",
+          "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob d2131f804b31420c4f263a5c3417de67937cff92",
           "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob e0b29c44b29cb9619f042f885d71422d076e42d4",
-          "app/src/main/res/values/strings.xml": "100644 blob afbc646a3fcb1788b2dda4a731f9467ee5b378e7",
+          "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b",
           "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
           "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
         },
-        "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
+        "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
       },
       "reviewed_files": {
         "app/src/full/java/com/nuvio/tv/updater/UpdatePreferences.kt": "100644 blob d73b0a693295af0d3977b99879cc7e35031221a7",
         "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob a04f8887f93c61e675f23fe5b7d5985c1a61da9b",
         "app/src/full/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": "100644 blob 76c43e2c14d71fd2cbd2aed3e43da4cb4350083a",
         "app/src/full/java/com/nuvio/tv/updater/ui/UpdateDialogs.kt": "100644 blob dd0d34a957e1c9f21ce33adbf4819106b28fd42a",
-        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob d2131f804b31420c4f263a5c3417de67937cff92",
-        "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob e0b29c44b29cb9619f042f885d71422d076e42d4",
-        "app/src/main/res/values/strings.xml": "100644 blob 0403e58c741257c0819c2b5ca496c511141fcd9b",
+        "app/src/main/java/com/nuvio/tv/MainActivity.kt": "100644 blob 378b19c65c4538da2c2608837d5b328f4523910c",
+        "app/src/main/res/values-pt-rPT/strings.xml": "100644 blob 2745211836a01ebc237c84fa96715d7c58bbc2ea",
+        "app/src/main/res/values/strings.xml": "100644 blob 96120071e3cb40f6ad18dafcc1756d33a9122b8f",
         "app/src/playstore/java/com/nuvio/tv/updater/UpdateViewModel.kt": null,
         "app/src/playstore/java/com/nuvio/tv/updater/ui/UpdateBannerHost.kt": null
       },
-      "reviewed_head": "3917e5ac5db0c4776c1f9774978d63195bd468e5"
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
     },
     "a64f5d130bb9cc649b955ae6246af36f8bf1f160": {
       "outcome": "declined",
-      "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
-      "run": "20261209T150101Z-c89f7e",
-      "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
+      "reason": "ReSeq uses the system installer for foreground updates, with its own APK-only fallback and separate idle installer. An additional foreground install prompt duplicates configuration and changes the upgrade flow.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
       "previous_review": {
         "outcome": "declined",
         "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
-        "run": "20261202T150130Z-79f90a",
-        "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
-        "reviewed_files": {
-          "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017"
+        "run": "20261209T150101Z-c89f7e",
+        "base": "e6072fe1c1796d5168434c06b967c6922c7f3798",
+        "previous_review": {
+          "outcome": "declined",
+          "reason": "ReSeq already uses Android system install with an APK-only session fallback for manual updates (d7d86b34f). Its idle installation is separately controlled. Restoring an optimised foreground install option adds another manual path with blocking and compatibility risk for limited benefit.",
+          "run": "20261202T150130Z-79f90a",
+          "base": "3b33a59f414fa1bf12a345b9425b3f998c5ea22e",
+          "reviewed_files": {
+            "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob ca0699bf135ccc8a9295b220bb798f219bc04017"
+          },
+          "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
         },
-        "reviewed_head": "3ef6c55f6ec5eb5d04c149905e814019e1c5ca6f"
+        "reviewed_files": {
+          "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob 1b10a77d7cf3bab9f62ada74f6c8790e38ebc66a"
+        },
+        "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
       },
       "reviewed_files": {
-        "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob 1b10a77d7cf3bab9f62ada74f6c8790e38ebc66a"
+        "app/src/full/java/com/nuvio/tv/updater/UpdateViewModel.kt": "100644 blob a04f8887f93c61e675f23fe5b7d5985c1a61da9b"
       },
-      "reviewed_head": "9f2ea5f337208437edef5c851ad9a20a76eb11eb"
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
     },
     "6404595b4abacd11e308eb23bce0f1a15aeda3de": {
       "outcome": "integrated",
@@ -26586,15 +26627,27 @@
     },
     "6bef9fe636d4c316ed0e55ab24fcf7f88c1895ce": {
       "outcome": "declined",
-      "reason": "Keep the existing thorough subtitle search switch and stored preference. ReSeq users can still choose either confidence threshold, including in progressive searches.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+      "reason": "The forced-subtitle/AutoSync activation and thorough-search controls in ReSeq preserve user-selectable behavior. Changing defaults or removing a live switch would change playback.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "previous_review": {
+        "outcome": "declined",
+        "reason": "Keep the existing thorough subtitle search switch and stored preference. ReSeq users can still choose either confidence threshold, including in progressive searches.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d",
+          "app/src/main/java/com/nuvio/tv/ui/screens/settings/AutoSyncSettingsItems.kt": "100644 blob af099114f5bf8b2328ef60f1b5ebc66a85aaf89a"
+        },
+        "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+      },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutoSyncPreferences.kt": "100644 blob 4844cb5851b83ce137ebe3d99cc59004ef1d7659",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob 4dd67064e5146e4f08c9ad6070da95928121885d",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/autosync/AutomaticSubtitleSync.kt": "100644 blob e20ef8c1ce768d6de368bcac605e7056ae951136",
         "app/src/main/java/com/nuvio/tv/ui/screens/settings/AutoSyncSettingsItems.kt": "100644 blob af099114f5bf8b2328ef60f1b5ebc66a85aaf89a"
       },
-      "reviewed_head": "300f752fd817ed8f3ca6d441e94f07a6db2d7a3c"
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
     },
     "245ad4bf22a7788dafe3087585050a336bcb3468": {
       "outcome": "integrated",
@@ -27784,13 +27837,23 @@
     },
     "049346a33e1a691932f62750332f8f13e1abe46c": {
       "outcome": "declined",
-      "reason": "ModernHomeRows preloads its first poster when a row opens; its subsequent collector starts at lastVisibleIndex + 1. Removing the initial loop would remove the only explicit preheat of that first poster for ReSeq.",
-      "run": "20261214T071452Z-9130b6",
-      "base": "06cb167282a6de0cc38d6b684875afa25240351a",
-      "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob bf8c74f62d59355c9507573a37233744153da797"
+      "reason": "ModernHomeRows initially warms item zero; the subsequent collector begins at lastVisibleIndex + 1. Dropping the initial loop would discard the first card prefetch.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "previous_review": {
+        "outcome": "declined",
+        "reason": "ModernHomeRows preloads its first poster when a row opens; its subsequent collector starts at lastVisibleIndex + 1. Removing the initial loop would remove the only explicit preheat of that first poster for ReSeq.",
+        "run": "20261214T071452Z-9130b6",
+        "base": "06cb167282a6de0cc38d6b684875afa25240351a",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob bf8c74f62d59355c9507573a37233744153da797"
+        },
+        "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
       },
-      "reviewed_head": "20f785178c06e771f1ce864cc087c75d8054c539"
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt": "100644 blob 23be8ddd15b195f251935492b1deb46134f3021b"
+      },
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
     },
     "8cbde85f7ac72b9a4616e6daa6172bb9878f7054": {
       "outcome": "declined",
@@ -28029,17 +28092,42 @@
     },
     "66acd39ecd0c8b9f79a3f97ec2792b526002ae9f": {
       "outcome": "declined",
-      "reason": "ReSeq Account Stats uses the Trakt account endpoint for actual watched time and a short-lived cache. Upstream estimates episode minutes using the show runtime times play count; variable-runtime episodes and missing runtimes would reduce accuracy.",
-      "run": "20261217T025418Z-3d26e6",
-      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reason": "TraktApi uses users/{id}/stats for actual watched time. Episode count multiplied by a series runtime would reduce accuracy.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
       "previous_review": {
-        "outcome": "held",
-        "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
-        "run": "20261214T071452Z-9130b6",
-        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+        "outcome": "declined",
+        "reason": "ReSeq Account Stats uses the Trakt account endpoint for actual watched time and a short-lived cache. Upstream estimates episode minutes using the show runtime times play count; variable-runtime episodes and missing runtimes would reduce accuracy.",
+        "run": "20261217T025418Z-3d26e6",
+        "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+          "run": "20261214T071452Z-9130b6",
+          "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+        },
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 80dd07020fe09f7cfd0adcb2243e9b064f83d372",
+          "app/src/main/java/com/nuvio/tv/data/trakt/TraktStatsService.kt": null,
+          "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncEngine.kt": null,
+          "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncModels.kt": null,
+          "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncRemote.kt": null,
+          "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingProviderDialogs.kt": "100644 blob 2b5b0db68dc98277f641b7129246d943deaf9a7a",
+          "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob 17a1c0f9a781563fcdec5899358c9d9f547fc1ac",
+          "app/src/main/java/com/nuvio/tv/ui/screens/settings/TraktViewModel.kt": "100644 blob 9a9cb3d7836491fef94de055ed5cd977155f4ae5",
+          "app/src/test/java/com/nuvio/tv/data/trakt/TraktApiSyncRemoteTest.kt": null,
+          "app/src/test/java/com/nuvio/tv/data/trakt/TraktHistoryServiceTest.kt": null,
+          "app/src/test/java/com/nuvio/tv/data/trakt/TraktMutationReceiptTest.kt": null,
+          "app/src/test/java/com/nuvio/tv/data/trakt/TraktRatingsTest.kt": null,
+          "app/src/test/java/com/nuvio/tv/data/trakt/TraktSnapshotProjectionTest.kt": null,
+          "app/src/test/java/com/nuvio/tv/data/trakt/TraktStatsTest.kt": null,
+          "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncEngineTest.kt": null,
+          "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncRepositoryTest.kt": null
+        },
+        "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
       },
       "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 80dd07020fe09f7cfd0adcb2243e9b064f83d372",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 5df92d75b6279ba0014e2ab5ffc73a82d57e03e5",
         "app/src/main/java/com/nuvio/tv/data/trakt/TraktStatsService.kt": null,
         "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncEngine.kt": null,
         "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncModels.kt": null,
@@ -28056,7 +28144,7 @@
         "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncEngineTest.kt": null,
         "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncRepositoryTest.kt": null
       },
-      "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
     },
     "cd68a892268d7d07054683e573854b21a28518bc": {
       "outcome": "integrated",
@@ -28143,24 +28231,39 @@
     },
     "2d1f2a135ad7d97537f3d2729b3fb618e4b214f8": {
       "outcome": "declined",
-      "reason": "The upstream disk mapping is keyed by profile and episode coordinates, with an age limit. It does not invalidate on a changed TVDB order or altered add-on metadata. ReSeq already persists resolved Continue Watching offers; reusing saved numbering guesses for fresh history could put the wrong episode on a card. Live resolution remains keyed by profile/order.",
-      "run": "20261217T025418Z-3d26e6",
-      "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+      "reason": "An age-limited disk cache keyed by profile and provider episode numbers cannot safely represent ReSeq TVDB order changes. Continue Watching already persists resolved offers.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
       "previous_review": {
-        "outcome": "held",
-        "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
-        "run": "20261214T071452Z-9130b6",
-        "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+        "outcome": "declined",
+        "reason": "The upstream disk mapping is keyed by profile and episode coordinates, with an age limit. It does not invalidate on a changed TVDB order or altered add-on metadata. ReSeq already persists resolved Continue Watching offers; reusing saved numbering guesses for fresh history could put the wrong episode on a card. Live resolution remains keyed by profile/order.",
+        "run": "20261217T025418Z-3d26e6",
+        "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+        "previous_review": {
+          "outcome": "held",
+          "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+          "run": "20261214T071452Z-9130b6",
+          "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+        },
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/core/di/TrackingModule.kt": "100644 blob 9428de903e7e22270b01ba26b315881234ef2885",
+          "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+          "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob e5ef34a577d5ad8fc6dd866a08d4aa7da4bac163",
+          "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingStorage.kt": null,
+          "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProgressProvider.kt": "100644 blob d35eeaa21b26da571db8723cafd8c3ed237cda05",
+          "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingProgressProviderTest.kt": null
+        },
+        "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
       },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/core/di/TrackingModule.kt": "100644 blob 9428de903e7e22270b01ba26b315881234ef2885",
         "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
-        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob e5ef34a577d5ad8fc6dd866a08d4aa7da4bac163",
+        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob dd52cf993fb7ea06f8aa3fe6335b73f04bd879d8",
         "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingStorage.kt": null,
         "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProgressProvider.kt": "100644 blob d35eeaa21b26da571db8723cafd8c3ed237cda05",
         "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingProgressProviderTest.kt": null
       },
-      "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
     },
     "e8aab51668011b684bcec769182226121a058bf8": {
       "outcome": "integrated",
@@ -30766,6 +30869,38 @@
       "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
       "reviewed_files": {},
       "reviewed_head": "fc5756eab18097b6620b1353b2e3a2721b3f4a5c"
+    },
+    "b977868c6d22c61447634f11e060bd3c541c590d": {
+      "outcome": "equivalent",
+      "reason": "ReSeq TraktAccountDialog does not declare upstream's onSync parameter; the two instrumentation calls match the actual ReSeq signature.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/androidTest/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsOverviewTest.kt": "100644 blob 7a191adff81f275719be09671044920d5828c154"
+      },
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
+    },
+    "9706bbc2533f753eed1bbee75f2f437e8ff36c11": {
+      "outcome": "declined",
+      "reason": "ReSeq PlayerRuntimeControllerMpv.releaseForBackground saves position and emits a pause even while buffering, whereas an actual exit flushes a stop. Sending a completion stop for backgrounding and converting any HTTP 409 to a successful watch conflicts with that distinction and verified MDBList history.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {
+        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListScrobbleService.kt": "100644 blob 01665c68492886c40a44da5a0b58a3b458ee92ef",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob bcdde4cab72b78e5e36c24cb5c251fc5a8559692",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 79f0768a12b076eeac0d9c564f14da2106ab7c45",
+        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerViewModel.kt": "100644 blob d3ce093b7720cd678d6b5f17a18dcebeb4b0f7e1",
+        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListScrobbleServiceTest.kt": "100644 blob d7e2b8612b1264ab498a26820194932fb0af42d3"
+      },
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
+    },
+    "8c66b128d866b79eeab412caf5e1f1d2a96c4bbc": {
+      "outcome": "declined",
+      "reason": "ReSeq PlayerRuntimeControllerMpv.releaseForBackground saves position and emits a pause even while buffering, whereas an actual exit flushes a stop. Sending a completion stop for backgrounding and converting any HTTP 409 to a successful watch conflicts with that distinction and verified MDBList history.",
+      "run": "20261220T150022Z-b12aea",
+      "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_files": {},
+      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
     }
   }
 }

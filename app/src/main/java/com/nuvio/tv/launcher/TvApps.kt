@@ -313,7 +313,7 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
 @Composable internal fun TileRow(feed: TvFeed, apps: HomeApps, onFocused: ((TvTile) -> Unit)? = null,
     base: DpSize = defaultTileSize, choose: ((TvTile) -> Boolean)? = null) {
     val c = LocalContext.current
-    val shortcutFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus.current
+    val appTileFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppTileFocus.current
     var selected by remember { mutableStateOf<TvTile?>(null) }
     var all by remember { mutableStateOf(false) }
     val openGoogleHome = rememberGoogleHomeAction()
@@ -360,16 +360,16 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
                     }
                     var focused by remember { mutableStateOf(false) }
                     val shortcut = tile.target.component != null || tile.pkg.isEmpty()
-                    val wallpaperFocusKey = "${feed.key}:${tile.id}".takeIf { shortcutFocus != null && (shortcut || tile.art == null) }
                     val circle = apps.circles && shortcut
                     val size = tileSize(base, if (shortcut) apps.sizePercent else apps.recommendationSize, circle)
                     Column(Modifier.width(if (circle) size.width.coerceAtLeast(92.dp) else size.width)
                         .focusRequester(requester)
                         .onFocusChanged {
                             focused = it.isFocused
-                            if (wallpaperFocusKey != null) {
-                                if (focused) shortcutFocus?.value = wallpaperFocusKey
-                                else if (shortcutFocus?.value == wallpaperFocusKey) shortcutFocus.value = null
+                            if (appTileFocus != null) {
+                                val wallpaperFocusKey = "${feed.key}:${tile.id}"
+                                if (focused) appTileFocus.value = wallpaperFocusKey
+                                else if (appTileFocus.value == wallpaperFocusKey) appTileFocus.value = null
                             }
                             if (it.isFocused) onFocused?.invoke(tile)
                         }
@@ -442,6 +442,15 @@ internal val defaultTileSize = DpSize(220.dp, 124.dp)
             contentScale = if (image?.second == true || circle) ContentScale.Crop else ContentScale.Fit)
     }
 }
+
+// App recommendations only supply tile art. Prefer the user's wallpaper over enlarging it.
+internal fun showAppRowArtwork(
+    feedKey: String,
+    tileArt: String?,
+    wallpaperEnabled: Boolean,
+    showShortcutIcons: Boolean = false
+): Boolean = !wallpaperEnabled && feedKey != com.nuvio.tv.livetv.home.RECENT_CHANNELS_FEED &&
+    (showShortcutIcons || (feedKey != "apps" && tileArt != null))
 
 // Device content owns its backdrop. A cached film still must never appear behind an app.
 @Composable internal fun DeviceHero(

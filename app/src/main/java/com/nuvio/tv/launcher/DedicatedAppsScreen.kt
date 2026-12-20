@@ -19,6 +19,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.R
+import com.nuvio.tv.domain.model.WallpaperSource
 import com.nuvio.tv.domain.model.orderedByKeys
 import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
@@ -40,7 +41,10 @@ internal fun DedicatedAppsScreen(
     val rows = feeds.filter { it.key == "apps" } + recommendations
     var focusedFeed by remember(profile) { mutableStateOf<String?>(null) }
     var focusedArt by remember(profile) { mutableStateOf<String?>(null) }
-    val art = focusedArt.takeIf { focus -> focus != null && recommendations.any { it.key == focusedFeed } }
+    val wallpaperEnabled = preferences.wallpaper.source != WallpaperSource.NONE
+    val art = focusedArt?.takeIf { image ->
+        recommendations.any { it.key == focusedFeed && showAppRowArtwork(it.key, image, wallpaperEnabled) }
+    }
 
     Box(Modifier.fillMaxSize()) {
         WallpaperBackground(mediaBackdrop = art, preferences = preferences.wallpaper)

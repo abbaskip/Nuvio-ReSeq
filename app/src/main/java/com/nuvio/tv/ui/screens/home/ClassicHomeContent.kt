@@ -357,7 +357,7 @@ fun ClassicHomeContent(
     var focusedArtwork by remember { mutableStateOf<ClassicFocusArtwork?>(null) }
     val wallpaperEnabled = com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper.current.source !=
         com.nuvio.tv.domain.model.WallpaperSource.NONE
-    val shortcutFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus.current
+    val appTileFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppTileFocus.current
     val trackFocusArtwork = uiState.classicFocusGradientEnabled || wallpaperEnabled
     var activeHeroItem by remember(uiState.heroItems.firstOrNull()?.id) {
         mutableStateOf(uiState.heroItems.firstOrNull())
@@ -479,8 +479,8 @@ fun ClassicHomeContent(
         derivedStateOf { immersiveBackdropAlpha.value > 0f }
     }
     val backgroundColor = NuvioTheme.colors.Background
-    val shortcutFocused = shortcutFocus?.value != null
-    val focusedBackdrop = focusedArtwork?.backdropUrl.takeUnless { shortcutFocused }
+    val appTileFocused = appTileFocus?.value != null
+    val focusedBackdrop = focusedArtwork?.backdropUrl.takeUnless { appTileFocused }
     val heroHasBackdrop = activeHeroItem?.let { it.background ?: it.landscapePoster } != null
     val showGradient = uiState.classicFocusGradientEnabled && (!wallpaperEnabled || !focusedBackdrop.isNullOrBlank())
     CompositionLocalProvider(
@@ -494,12 +494,12 @@ fun ClassicHomeContent(
             .background(backgroundColor)
     ) {
     if (wallpaperEnabled) {
-        val useFallback = shortcutFocused || !heroVisible || !heroHasBackdrop || !immersiveBackdropVisible.value
+        val useFallback = appTileFocused || !heroVisible || !heroHasBackdrop || !immersiveBackdropVisible.value
         if (useFallback && (!showGradient || !catalogFocusBackdropVisible.value)) {
             com.nuvio.tv.ui.wallpaper.WallpaperBackground(mediaBackdrop = focusedBackdrop)
         }
     }
-    if (heroVisible && !shortcutFocused) {
+    if (heroVisible && !appTileFocused) {
         activeHeroItem?.takeUnless { wallpaperEnabled && !heroHasBackdrop }?.let { item ->
             Box(
                 modifier = Modifier

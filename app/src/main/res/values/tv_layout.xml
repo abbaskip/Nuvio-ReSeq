@@ -67,7 +67,7 @@
     <string name="tv_layout_moving">Moving %1$s</string>
     <string name="tv_layout_always_visible">Always visible</string>
     <string name="tv_layout_wallpaper">Wallpaper</string>
-    <string name="tv_layout_wallpaper_hint">Choose a fallback when a tile has no media backdrop.</string>
+    <string name="tv_layout_wallpaper_hint">Show wallpaper behind apps, app recommendations and titles without a backdrop.</string>
     <string name="tv_wallpaper_none">Theme background</string>
     <string name="tv_wallpaper_image">Static image</string>
     <string name="tv_wallpaper_animated">Animated image</string>

@@ -396,13 +396,13 @@ fun HomeScreen(
         com.nuvio.tv.launcher.HomeOverrideRecovery()
     }
     val wallpaper = LocalTvLayoutPreferences.current.wallpaper
-    val wallpaperShortcutFocus = remember { mutableStateOf<String?>(null) }
+    val wallpaperAppTileFocus = remember { mutableStateOf<String?>(null) }
         .takeIf { wallpaper.source != com.nuvio.tv.domain.model.WallpaperSource.NONE }
     val liveTvActions = LocalLiveTvHomeActions.current
     CompositionLocalProvider(
         LocalLiveTvHomeActions provides if (showLegacyLiveTv) liveTvActions else liveTvActions.copy(onHome = false),
         com.nuvio.tv.launcher.LocalApps provides deviceApps,
-        com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus provides wallpaperShortcutFocus,
+        com.nuvio.tv.ui.wallpaper.LocalHomeAppTileFocus provides wallpaperAppTileFocus,
         com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper provides wallpaper
     ) {
     Column(modifier = Modifier.fillMaxSize()) {

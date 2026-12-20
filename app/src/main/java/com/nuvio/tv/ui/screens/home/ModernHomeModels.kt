@@ -80,8 +80,11 @@ private fun firstHeroImage(vararg images: String?): String? =
 internal val HeroPreview.backdropImage: String?
     get() = firstHeroImage(backdrop, frozenBackdropUrl, imageUrl, poster)
 
-internal val HeroPreview.wallpaperCompatibleBackdrop: String?
-    get() = firstHeroImage(backdrop?.takeUnless { it == poster }, frozenBackdropUrl?.takeUnless { it == poster })
+internal fun HeroPreview.heroBackdrop(wallpaperEnabled: Boolean, featured: Boolean): String? {
+    // Featured titles already have a validated backdrop, even when the provider reuses its poster URL.
+    if (featured || !wallpaperEnabled) return backdropImage
+    return firstHeroImage(backdrop?.takeUnless { it == poster }, frozenBackdropUrl?.takeUnless { it == poster })
+}
 
 internal fun ContinueWatchingItem.wallpaperMediaBackdrop(): String? = when (this) {
     is ContinueWatchingItem.InProgress -> firstHeroImage(progress.backdrop, episodeThumbnail)

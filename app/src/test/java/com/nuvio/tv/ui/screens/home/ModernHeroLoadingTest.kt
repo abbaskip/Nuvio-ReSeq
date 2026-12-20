@@ -25,6 +25,14 @@ class ModernHeroLoadingTest {
         assertEquals("scene", card.withEnrichment(null).backdropImage)
     }
 
+    @Test fun featuredArtworkWinsEvenWhenThePosterUsesTheSameImage() {
+        val shared = card.copy(backdrop = "poster", frozenBackdropUrl = "poster")
+        assertEquals("poster", shared.heroBackdrop(wallpaperEnabled = true, featured = true))
+        assertNull(shared.heroBackdrop(wallpaperEnabled = true, featured = false))
+        assertEquals("poster", shared.heroBackdrop(wallpaperEnabled = false, featured = false))
+        assertEquals("scene", card.heroBackdrop(wallpaperEnabled = true, featured = false))
+    }
+
     @Test fun incompleteResponseKeepsAvailableFieldsAndDoesNotDowngradeBackdropToPoster() {
         assertEquals(card, card.withEnrichment(partial))
         val update = card.withEnrichment(partial.copy(background = "wide", logo = "localized", name = "Title"))

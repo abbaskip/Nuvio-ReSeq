@@ -41,7 +41,7 @@ import java.net.URI
 import java.util.concurrent.TimeUnit
 
 internal val subredditName = Regex("[A-Za-z0-9_]{2,21}")
-internal val LocalHomeAppShortcutFocus = staticCompositionLocalOf<MutableState<String?>?> { null }
+internal val LocalHomeAppTileFocus = staticCompositionLocalOf<MutableState<String?>?> { null }
 internal val LocalHomeWallpaper = staticCompositionLocalOf { WallpaperPreferences() }
 private const val WALLPAPER_LIMIT = 300
 private const val FEED_REFRESH_MS = 60 * 60 * 1_000L

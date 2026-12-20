@@ -133,7 +133,7 @@ fun GridHomeContent(
     val focusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     val lastFocusedGridItemKey = remember { mutableStateOf(gridFocusState.focusedItemKey) }
     var focusedBackdrop by remember { mutableStateOf<String?>(null) }
-    val shortcutFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus.current
+    val appTileFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppTileFocus.current
     var restoredSavedGridFocus by remember { mutableStateOf(false) }
     // Saveable so the rows come back where they were left after navigating away and
     // returning. The restorer falls back to the first card when the remembered one is
@@ -381,7 +381,7 @@ fun GridHomeContent(
         if (com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper.current.source !=
             com.nuvio.tv.domain.model.WallpaperSource.NONE
         ) {
-            com.nuvio.tv.ui.wallpaper.WallpaperBackground(mediaBackdrop = focusedBackdrop.takeIf { shortcutFocus?.value == null })
+            com.nuvio.tv.ui.wallpaper.WallpaperBackground(mediaBackdrop = focusedBackdrop.takeIf { appTileFocus?.value == null })
         }
         val contentFocusRequester = LocalContentFocusRequester.current
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {

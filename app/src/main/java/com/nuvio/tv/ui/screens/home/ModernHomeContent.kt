@@ -95,6 +95,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
 import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.launcher.showAppRowArtwork
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.ContinueWatchingOptionsDialog
 import com.nuvio.tv.LocalSidebarExpanded
@@ -742,7 +743,7 @@ fun ModernHomeContent(
     val tvLayout = com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences.current
     val wallpaperEnabled = com.nuvio.tv.ui.wallpaper.LocalHomeWallpaper.current.source !=
         com.nuvio.tv.domain.model.WallpaperSource.NONE
-    val externalShortcutFocused = com.nuvio.tv.ui.wallpaper.LocalHomeAppShortcutFocus.current
+    val appTileFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppTileFocus.current
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -884,7 +885,7 @@ fun ModernHomeContent(
                     val (heroMediaUrl, heroMediaAudioUrl, heroMediaPlaybackKey) =
                         if (playFeatured) latestFeaturedMedia else if (featured) Triple(null, null, null) else heroMediaDataState.value
                     ModernHeroSceneState(
-                        heroBackdrop = if (wallpaperEnabled) preview?.wallpaperCompatibleBackdrop else preview?.backdropImage,
+                        heroBackdrop = preview?.heroBackdrop(wallpaperEnabled, featured),
                         preview = preview,
                         shouldPlayTrailer = if (featured) playFeatured else shouldPlayHeroTrailerState.value,
                         trailerFirstFrameRendered = latestFirstFrame,
@@ -900,22 +901,22 @@ fun ModernHomeContent(
             // Freeze only the visible card while scrolling. Keep trailer playback and the
             // current row snapshot live, even if the catalog is rebuilt during a scroll.
             val latestScene by rememberUpdatedState(liveHeroSceneState)
-            val settledPreview = remember { mutableStateOf<HeroPreview?>(null) }
+            val settledScene = remember { mutableStateOf<ModernHeroSceneState?>(null) }
             val navigating = remember(verticalRowListState) {
                 derivedStateOf { verticalRowListState.isScrollInProgress || isRapidHorizontalNav.value }
             }
             LaunchedEffect(navigating) {
-                snapshotFlow { if (navigating.value) null else latestScene.value.preview }
-                    .collect { if (it != null) settledPreview.value = it }
+                snapshotFlow { if (navigating.value) null else latestScene.value }
+                    .collect { if (it?.preview != null) settledScene.value = it }
             }
-            val heroSceneStateLambda = remember(navigating, wallpaperEnabled, showFeatured) {
+            val heroSceneStateLambda = remember(navigating, showFeatured) {
                 {
                     val live = latestScene.value
-                    val frozen = settledPreview.value.takeIf { navigating.value && !showFeatured.value }
+                    val frozen = settledScene.value.takeIf { navigating.value && !showFeatured.value }
                     if (frozen == null) live
                     else live.copy(
-                        preview = frozen,
-                        heroBackdrop = if (wallpaperEnabled) frozen.wallpaperCompatibleBackdrop else frozen.backdropImage
+                        preview = frozen.preview,
+                        heroBackdrop = frozen.heroBackdrop
                     )
                 }
             }
@@ -1014,13 +1015,13 @@ fun ModernHomeContent(
                     deviceRows.firstOrNull { "device:" + it.second.key == active }?.second
                 }
             }
-            val feed = deviceFeed.takeUnless { showFeatured.value }
+            val feed = deviceFeed.takeUnless { showingFeatured }
+            val appTileFocused = !showingFeatured && appTileFocus?.value != null
             val shortcut = focusedShortcut.value?.takeIf { tile -> feed?.tiles?.any { it.id == tile.id } == true }
                 ?: feed?.tiles?.firstOrNull()
-            val useDeviceArt = feed != null && feed.key != com.nuvio.tv.livetv.home.RECENT_CHANNELS_FEED && when {
-                !wallpaperEnabled && !tvLayout.topNavigation -> true
-                else -> feed.key != "apps" && shortcut?.art != null
-            }
+            val useDeviceArt = feed != null && showAppRowArtwork(
+                feed.key, shortcut?.art, wallpaperEnabled, showShortcutIcons = !tvLayout.topNavigation
+            )
             val failedBackdrop = remember { mutableStateOf<String?>(null) }
             if (wallpaperEnabled) {
                 IsolatedReadScope {
@@ -1028,7 +1029,7 @@ fun ModernHomeContent(
                     val heroUnavailable = (scene.heroBackdrop == null || scene.heroBackdrop == failedBackdrop.value) &&
                         !scene.trailerFirstFrameRendered
                     com.nuvio.tv.ui.wallpaper.WallpaperBackground(
-                        visible = if (feed == null) heroUnavailable || externalShortcutFocused?.value != null else !useDeviceArt
+                        visible = feed != null || appTileFocused || heroUnavailable
                     )
                 }
             }
@@ -1036,7 +1037,7 @@ fun ModernHomeContent(
                 com.nuvio.tv.launcher.DeviceHero(feed, focusedShortcut, rowHorizontalPadding,
                     Modifier.align(Alignment.TopStart).fillMaxWidth().height(screenHeight - rowsViewportHeight),
                     showArtwork = useDeviceArt)
-            } else if (externalShortcutFocused?.value == null) {
+            } else if (!appTileFocused) {
                 ModernHeroSection(
                     heroSceneState = heroSceneStateLambda,
                     isFullScreen = isFullScreenLambda,

@@ -506,7 +506,9 @@ fun LibraryScreen(
                     posterCardStyle = posterCardStyle,
                     isWatched = if (isSeries) item.id in watchedSeriesIds else item.id in watchedMovieIds,
                     isInLibrary = false,
-                    focusRequester = posterFocusRequesters.getOrPut(focusKey) { FocusRequester() },
+                    focusRequester = remember(visibleItemKeys, focusKey) {
+                        posterFocusRequesters.getOrPut(focusKey) { FocusRequester() }
+                    },
                     showLabel = true,
                     onFocused = {
                         lastFocusedPosterKey = focusKey

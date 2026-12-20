@@ -3676,10 +3676,14 @@
 
     <plurals name="player_report_loading_issue_prompt">
         <item quantity="one">Stále sa načítava po %1$d sekunde</item>
+        <item quantity="few">Stále sa načítava po %1$d sekundách</item>
+        <item quantity="many">Stále sa načítava po %1$d sekundách</item>
         <item quantity="other">Stále sa načítava po %1$d sekundách</item>
     </plurals>
     <plurals name="debrid_selection_count_value">
         <item quantity="one">Vybraté: %d</item>
+        <item quantity="few">Vybraté: %d</item>
+        <item quantity="many">Vybraté: %d</item>
         <item quantity="other">Vybraté: %d</item>
     </plurals>
 </resources>

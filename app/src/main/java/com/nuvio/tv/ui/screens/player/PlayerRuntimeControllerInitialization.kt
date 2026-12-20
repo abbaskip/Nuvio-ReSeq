@@ -69,6 +69,7 @@ import com.nuvio.tv.core.player.decodeRawPgs
 import com.nuvio.tv.core.player.DolbyVisionCodecFallback
 import com.nuvio.tv.core.player.DolbyVisionBaseLayerPolicy
 import com.nuvio.tv.core.player.BitrateAwareLoadControl
+import com.nuvio.tv.core.player.TvStockLoadControl
 import com.nuvio.tv.core.player.DolbyVisionConversionConfig
 import com.nuvio.tv.core.player.DolbyVisionConversionStats
 import com.nuvio.tv.core.player.DolbyVisionExtractorsFactory
@@ -671,9 +672,13 @@ internal fun PlayerRuntimeController.initializePlayer(
                     "BUFFER_GATE: engine=exo-stock master=off; DefaultLoadControl " +
                             "(1.5s back buffer, no VOD cache) host=${url.safeHost()}"
                 )
-                DefaultLoadControl.Builder()
-                    .setBackBuffer(1_500, /* retainBackBufferFromKeyframe = */ true)
-                    .build()
+                if (com.nuvio.tv.BuildConfig.FLAVOR == "full" && MemoryBudget.isLowRamTier) {
+                    TvStockLoadControl()
+                } else {
+                    DefaultLoadControl.Builder()
+                        .setBackBuffer(1_500, /* retainBackBufferFromKeyframe = */ true)
+                        .build()
+                }
             }
             _loadControl = loadControl
 

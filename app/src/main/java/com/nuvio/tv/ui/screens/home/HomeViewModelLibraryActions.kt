@@ -417,6 +417,7 @@ fun HomeViewModel.togglePosterSeriesWatched(item: MetaPreview, watchedAt: Long?)
 }
 
 private suspend fun HomeViewModel.markSeriesWatched(item: MetaPreview, watchedAt: Long) {
+    val profileId = profileManager.activeProfileId.value
     val episodes = fetchSeriesEpisodes(item)
     // Without episodes the only mark left is a show-level one, which trackers answer by marking
     // every episode watched. Fail instead so the optimistic badge is reverted.
@@ -446,13 +447,15 @@ private suspend fun HomeViewModel.markSeriesWatched(item: MetaPreview, watchedAt
     }
     if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") watchProgressRepository.markAsCompletedBatch(progressList, watchedAt)
     else watchProgressRepository.markAsCompletedBatch(progressList)
-    fullyWatchedSeriesIds.updateWithValidation(
-        fullyWatchedSeriesIds.fullyWatchedSeriesIds.value + item.id,
-        setOf(item.id)
-    )
+    fullyWatchedSeriesIds.updateIdsWithValidation(
+        validatedIds = setOf(item.id),
+        profileId = profileId,
+        forceValidation = true
+    ) { ids -> ids + item.id }
 }
 
 private suspend fun HomeViewModel.unmarkSeriesWatched(item: MetaPreview) {
+    val profileId = profileManager.activeProfileId.value
     val episodes = fetchSeriesEpisodes(item)
     if (episodes.isEmpty()) {
         watchProgressRepository.removeFromHistory(item.id, videoId = item.imdbId)
@@ -464,10 +467,11 @@ private suspend fun HomeViewModel.unmarkSeriesWatched(item: MetaPreview) {
         videoId = item.imdbId,
         episodes = episodes.map { Triple(it.season!!, it.episode!!, it.id) }
     )
-    fullyWatchedSeriesIds.updateWithValidation(
-        fullyWatchedSeriesIds.fullyWatchedSeriesIds.value - item.id,
-        setOf(item.id)
-    )
+    fullyWatchedSeriesIds.updateIdsWithValidation(
+        validatedIds = setOf(item.id),
+        profileId = profileId,
+        forceValidation = true
+    ) { ids -> ids - item.id }
 }
 
 private suspend fun HomeViewModel.fetchSeriesEpisodes(item: MetaPreview): List<com.nuvio.tv.domain.model.Video> {

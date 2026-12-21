@@ -8,6 +8,7 @@ import com.nuvio.tv.data.mediaserver.ServerStreams
 import com.nuvio.tv.data.mediaserver.ServersUiState
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.AddonResource
+import com.nuvio.tv.domain.model.PluginRepository
 import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.domain.repository.MetaRepository
@@ -38,11 +39,13 @@ class PlaybackAvailabilityViewModelTest {
         try {
             val addons = MutableStateFlow<List<Addon>>(emptyList())
             val scrapers = MutableStateFlow<List<ScraperInfo>>(emptyList())
+            val repositories = MutableStateFlow<List<PluginRepository>>(emptyList())
             val pluginsEnabled = MutableStateFlow(true)
             val addonRepository = mockk<AddonRepository>()
             val pluginDataStore = mockk<PluginDataStore>()
             val metaRepository = mockk<MetaRepository>()
             every { addonRepository.getInstalledAddons() } returns addons
+            every { pluginDataStore.repositories } returns repositories
             every { pluginDataStore.scrapers } returns scrapers
             every { pluginDataStore.pluginsEnabled } returns pluginsEnabled
             every { metaRepository.getCachedMeta(any(), any()) } returns null
@@ -84,6 +87,9 @@ class PlaybackAvailabilityViewModelTest {
                 supportedTypes = listOf("movie"), enabled = true, manifestEnabled = true, logo = null,
                 contentLanguage = emptyList(), repositoryId = "repo", formats = null
             ))
+            runCurrent()
+            assertFalse(viewModel.availability.value.canStream("movie", "tt123"))
+            repositories.value = listOf(PluginRepository("repo", "Fixture", "https://example.test/repo.json"))
             runCurrent()
             assertTrue(viewModel.availability.value.canStream("movie", "tt123") == AppFeaturePolicy.pluginsEnabled)
             pluginsEnabled.value = false

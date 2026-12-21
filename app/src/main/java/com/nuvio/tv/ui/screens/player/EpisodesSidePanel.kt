@@ -95,6 +95,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch as coroutineLaunch
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.util.toAbsoluteAlignment
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -881,6 +882,18 @@ private fun EpisodeItem(
             verticalAlignment = Alignment.Top
         ) {
             // Thumbnail with episode badge
+            val context = LocalContext.current
+            val thumbnailRequest = remember(context, episode.thumbnail, shouldBlur) {
+                ImageRequest.Builder(context)
+                    .data(episode.thumbnail)
+                    .crossfade(true)
+                    .apply {
+                        if (shouldBlur) {
+                            transformations(com.nuvio.tv.ui.util.BlurTransformation())
+                        }
+                    }
+                    .build()
+            }
             Box(
                 modifier = Modifier
                     .width(130.dp)
@@ -889,15 +902,7 @@ private fun EpisodeItem(
                     .background(NuvioTheme.colors.SurfaceVariant)
             ) {
                 AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(episode.thumbnail)
-                        .crossfade(true)
-                        .apply {
-                            if (shouldBlur) {
-                                transformations(com.nuvio.tv.ui.util.BlurTransformation())
-                            }
-                        }
-                        .build(),
+                    model = thumbnailRequest,
                     contentDescription = episodeTitle,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
@@ -964,7 +969,8 @@ private fun EpisodeItem(
             ) {
                 Text(
                     text = episodeTitle,
-                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.align(episodeTitle.contentTextDirection().toAbsoluteAlignment()),
+                    style = MaterialTheme.typography.titleMedium.copy(textDirection = episodeTitle.contentTextDirection()),
                     color = NuvioTheme.colors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

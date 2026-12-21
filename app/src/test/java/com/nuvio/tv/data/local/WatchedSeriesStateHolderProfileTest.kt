@@ -55,6 +55,15 @@ class WatchedSeriesStateHolderProfileTest {
         holder = WatchedSeriesStateHolder(factory, profileManager)
     }
 
+    @Test fun optimisticBadgeNeverLeaksIntoConfirmedOrAcrossProfiles() = runTest {
+        val pending = requireNotNull(holder.beginSeriesToggle("tt_series", true))
+        assertEquals(setOf("tt_series"), holder.fullyWatchedSeriesIds.value)
+        assertEquals(emptySet<String>(), holder.confirmedSeriesIds.value)
+        activeProfileFlow.value = 2
+        holder.finishSeriesToggle(pending, true)
+        assertEquals(emptySet<String>(), holder.fullyWatchedSeriesIds.value)
+    }
+
     @Test
     fun changedSeedIgnoresFreshValidationForThePreviousEpisode() = runTest {
         profileReady.value = true

@@ -18,6 +18,8 @@ import com.nuvio.tv.domain.model.skipStep
 import com.nuvio.tv.domain.model.stableKey
 import com.nuvio.tv.domain.model.WatchedItem
 import com.nuvio.tv.domain.model.isSeriesLikeType
+import com.nuvio.tv.domain.model.isHomeRequestEligible
+import com.nuvio.tv.domain.model.requiredExtraDefaults
 import com.nuvio.tv.domain.model.supportsExtra
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -271,7 +273,7 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
                 addon.catalogs
                     .filter { catalog ->
                         val key = catalogKey(addonId = addon.id, type = catalog.apiType, catalogId = catalog.id)
-                        key in heroCatalogSet && key !in alreadyLoadingKeys && !catalog.isSearchOnlyCatalog()
+                        key in heroCatalogSet && key !in alreadyLoadingKeys && catalog.isHomeRequestEligible()
                     }
                     .map { catalog -> addon to catalog }
             }
@@ -425,7 +427,7 @@ internal fun HomeViewModel.loadHeroCatalogsPipeline() {
         addon.catalogs
             .filter { catalog ->
                 val key = catalogKey(addonId = addon.id, type = catalog.apiType, catalogId = catalog.id)
-                key in missingHeroKeys && !catalog.isSearchOnlyCatalog()
+                key in missingHeroKeys && catalog.isHomeRequestEligible()
             }
             .map { catalog -> addon to catalog }
     }
@@ -470,6 +472,7 @@ internal fun HomeViewModel.loadCatalogPipeline(
                 type = catalog.apiType,
                 skip = 0,
                 skipStep = skipStep,
+                extraArgs = catalog.requiredExtraDefaults(),
                 supportsSkip = supportsSkip
             ).collect { result ->
                 if (generation != catalogLoadGeneration) return@collect
@@ -584,6 +587,7 @@ internal fun HomeViewModel.loadMoreCatalogItemsPipeline(catalogId: String, addon
             type = currentRow.apiType,
             skip = nextSkip,
             skipStep = currentRow.skipStep,
+            extraArgs = currentRow.extraArgs.filterKeys { !it.equals("skip", ignoreCase = true) },
             supportsSkip = currentRow.supportsSkip
         ).collect { result ->
             when (result) {
@@ -1053,6 +1057,7 @@ internal fun HomeViewModel.reconcilePosterStatusObserversPipeline(rows: List<Cat
     // This piggybacks on the meta lookups CW already performs — no extra network calls.
     if (allSeriesItemsByKey.isNotEmpty()) {
         seriesWatchedObserverJob?.cancel()
+        val badgeProfile = profileManager.activeProfileId.value
         seriesWatchedObserverJob = viewModelScope.launch {
             combine(
                 fullyWatchedSeriesIds.fullyWatchedSeriesIds,
@@ -1068,7 +1073,7 @@ internal fun HomeViewModel.reconcilePosterStatusObserversPipeline(rows: List<Cat
                     reconcileFullyWatchedFromLocalItems(
                         fullyWatched = fullyWatched,
                         watchedItems = watchedItems,
-                        seriesContentIds = allSeriesItemsByKey.values
+                        seriesContentIds = allSeriesItemsByKey.values, profileId = badgeProfile
                     )
                 }
                 val seriesStatus = buildMap {
@@ -1101,10 +1106,11 @@ internal fun HomeViewModel.reconcilePosterStatusObserversPipeline(rows: List<Cat
     }
 }
 
-private fun HomeViewModel.reconcileFullyWatchedFromLocalItems(
+internal fun HomeViewModel.reconcileFullyWatchedFromLocalItems(
     fullyWatched: Set<String>,
     watchedItems: List<WatchedItem>,
-    seriesContentIds: Iterable<String>
+    seriesContentIds: Iterable<String>,
+    profileId: Int = profileManager.activeProfileId.value
 ): Set<String> {
     val watchedEpisodesByContentId = watchedItems
         .filter { it.season != null && it.episode != null }
@@ -1124,11 +1130,9 @@ private fun HomeViewModel.reconcileFullyWatchedFromLocalItems(
         }
     }
     if (cacheResolvedIds.isEmpty()) return fullyWatched
-    val mergedHolderIds = (fullyWatched - cacheResolvedIds) + cacheResolvedFullyWatched
-    if (mergedHolderIds != fullyWatchedSeriesIds.fullyWatchedSeriesIds.value) {
-        fullyWatchedSeriesIds.updateWithValidation(mergedHolderIds, cacheResolvedIds)
-    }
-    return mergedHolderIds
+    return fullyWatchedSeriesIds.updateIdsWithValidation(cacheResolvedIds, profileId = profileId) { ids ->
+        (ids - cacheResolvedIds) + cacheResolvedFullyWatched
+    } ?: emptySet()
 }
 
 /**
@@ -1220,7 +1224,7 @@ internal fun HomeViewModel.refreshVisibleCatalogsPipeline(requestedByUser: Boole
     val toRefresh = addonsCache.flatMap { addon ->
         addon.catalogs
             .filter { catalog ->
-                !catalog.isSearchOnlyCatalog() && catalogKey(
+                catalog.isHomeRequestEligible() && catalogKey(
                     addonId = addon.id,
                     type = catalog.apiType,
                     catalogId = catalog.id

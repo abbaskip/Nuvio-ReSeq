@@ -655,7 +655,7 @@
     <string name="sub_not_set">Nenastavené</string>
     <string name="sub_forced_lang">Vynútené</string>
     <string name="sub_preferred_lang">Preferovaný jazyk titulkov</string>
-    <string name="sub_secondary_lang">Sekundárny jazyk titulkov</string>
+    <string name="sub_secondary_lang">Sekundárny preferovaný jazyk</string>
     <string name="sub_use_forced_subtitles">Použiť vynútené titulky</string>
     <string name="sub_use_forced_subtitles_desc">Uprednostniť vynútené titulky, keď sa jazyk audia zhoduje s jazykom titulkov; ak nie sú dostupné, nevyberať nič.</string>
     <string name="sub_show_only_preferred_languages">Zobraziť iba preferované jazyky</string>
@@ -3673,4 +3673,17 @@
     <string name="home_checking_episode">Kontroluje sa epizóda…</string>
     <string name="playback_queue_title">Poradie prehrávania</string>
     <string name="library_added_to_status">Pridané do %1$s</string>
+
+    <plurals name="player_report_loading_issue_prompt">
+        <item quantity="one">Stále sa načítava po %1$d sekunde</item>
+        <item quantity="few">Stále sa načítava po %1$d sekundách</item>
+        <item quantity="many">Stále sa načítava po %1$d sekundách</item>
+        <item quantity="other">Stále sa načítava po %1$d sekundách</item>
+    </plurals>
+    <plurals name="debrid_selection_count_value">
+        <item quantity="one">Vybraté: %d</item>
+        <item quantity="few">Vybraté: %d</item>
+        <item quantity="many">Vybraté: %d</item>
+        <item quantity="other">Vybraté: %d</item>
+    </plurals>
 </resources>

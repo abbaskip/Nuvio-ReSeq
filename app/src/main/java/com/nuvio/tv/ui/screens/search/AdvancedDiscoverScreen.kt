@@ -376,7 +376,7 @@ fun AdvancedDiscoverScreen(
                                 items = state.items,
                                 posterCardStyle = PosterCardStyle(width = cardWidth, height = cardWidth * 1.5f,
                                     cornerRadius = state.cardCornerRadiusDp.dp, fitPoster = true),
-                                focusResults = false, firstItemFocusRequester = firstItemFocus, focusedItemIndex = focusedIndex,
+                                focusResults = false, firstItemFocusRequester = firstItemFocus, focusedItemIndexProvider = { focusedIndex },
                                 shouldRestoreFocusedItem = restoreGrid, onRestoreFocusedItemHandled = { restoreGrid = false },
                                 onItemFocused = { focusedIndex = it }, pendingCount = 0,
                                 canLoadMore = state.hasMore && state.error == null && !state.filteringWatched,

@@ -135,8 +135,9 @@ internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit,
             }
         }
         val selectedFocus = Modifier.focusRequester(contentFocus).focusRequester(focus)
-        val leftEdge = Modifier.onPreviewKeyEvent {
-            if (it.type == KeyEventType.KeyDown && it.key == Key.DirectionLeft) { openSidebar(); true } else false
+        val sidebarKey = if (com.nuvio.tv.ui.util.isRtlLayout()) Key.DirectionRight else Key.DirectionLeft
+        val startEdge = Modifier.onPreviewKeyEvent {
+            if (it.type == KeyEventType.KeyDown && it.key == sidebarKey) { openSidebar(); true } else false
         }
         val open: (CalendarItem) -> Unit = { item ->
             item.contentId?.let { id ->
@@ -189,7 +190,7 @@ internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit,
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 CalendarFilter.entries.forEach { choice ->
                     val navigation = when (choice) {
-                        CalendarFilter.ALL -> leftEdge
+                        CalendarFilter.ALL -> startEdge
                         CalendarFilter.SPORTS -> Modifier.focusRequester(sportsFilter).focusProperties { right = if (shortcuts.isEmpty()) dayMode else firstShortcut }
                             .onFocusChanged { sportsFilterFocused = it.isFocused }
                         else -> Modifier
@@ -236,7 +237,7 @@ internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit,
                     val date = LocalDate.ofEpochDay(day)
                     CalendarPill(if (date == today) stringResource(R.string.calendar_today_number, date.dayOfMonth) else short.format(date), selected == day,
                         Modifier.weight(1f).then(if (day == selected) selectedFocus else Modifier)
-                            .then(if (day == week.first) leftEdge else Modifier)) { picked = date }
+                            .then(if (day == week.first) startEdge else Modifier)) { picked = date }
                 }
             }
             when {

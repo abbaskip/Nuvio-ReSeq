@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -206,6 +207,20 @@ class TrackingSettingsOverviewTest {
     }
 
     @Test
+    fun connectedTraktDialogCanRefreshTheAccount() {
+        var synced = false
+        composeRule.setContent {
+            NuvioTheme {
+                TraktAccountDialog(TraktUiState(mode = TraktConnectionMode.CONNECTED),
+                    onStartConnection = {}, onRetryPolling = {}, onSync = { synced = true },
+                    onDisconnect = {}, onDismiss = {})
+            }
+        }
+        composeRule.onNodeWithText(context.getString(R.string.simkl_sync_now)).performClick()
+        composeRule.runOnIdle { assertTrue(synced) }
+    }
+
+    @Test
     fun disconnectedDeviceAuthorizationShowsRetryAction() {
         composeRule.setContent {
             NuvioTheme {
@@ -213,6 +228,7 @@ class TrackingSettingsOverviewTest {
                     state = TraktUiState(),
                     onStartConnection = {},
                     onRetryPolling = {},
+                    onSync = {},
                     onDisconnect = {},
                     onDismiss = {}
                 )
@@ -220,6 +236,7 @@ class TrackingSettingsOverviewTest {
         }
 
         composeRule.onNodeWithText(context.getString(R.string.action_retry)).assertExists()
+        composeRule.onNodeWithText(context.getString(R.string.simkl_sync_now)).assertDoesNotExist()
     }
 
     @Test
@@ -235,6 +252,7 @@ class TrackingSettingsOverviewTest {
                     ),
                     onStartConnection = {},
                     onRetryPolling = {},
+                    onSync = {},
                     onDisconnect = {},
                     onDismiss = {}
                 )

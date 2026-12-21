@@ -176,23 +176,10 @@ class ProfileDataStoreFactory @Inject constructor(
         } else {
             emptyList()
         }
-        // Ensure the datastore directory exists — prevents ENOENT on first read
-        // when a profile-scoped file hasn't been created yet.
-        val dataStoreDir = File(context.filesDir, "datastore")
-        if (!dataStoreDir.exists()) {
-            dataStoreDir.mkdirs()
-        }
-        // DataStore 1.1.x (okio-based) can throw FileNotFoundException if the file
-        // doesn't exist yet and a race condition occurs. Pre-create an empty file
-        // to avoid this edge case (DataStore will overwrite on first write).
-        val targetFile = File(dataStoreDir, "$fileName.preferences_pb")
-        val existingSettingsFile = targetFile.exists()
-        if (!existingSettingsFile) {
-            try { targetFile.createNewFile() } catch (_: Exception) { }
-        }
         val feature = fileName.replace(Regex("_p[0-9]+$"), "")
-        val installMigrations = if (freshInstallDefaultsEnabled && !existingSettingsFile &&
-            feature in setOf("player_settings", "layout_settings", "trailer_settings")) {
+        val installMigrations = if (freshInstallDefaultsEnabled &&
+            feature in setOf("player_settings", "layout_settings", "trailer_settings") &&
+            !context.preferencesDataStoreFile(fileName).exists()) {
             listOf(FreshInstallDefaults(feature))
         } else emptyList()
         fun open(storeScope: CoroutineScope) = PreferenceDataStoreFactory.create(
@@ -212,7 +199,12 @@ class ProfileDataStoreFactory @Inject constructor(
             },
             scope = storeScope,
             migrations = installMigrations + migrations + listOfNotNull(TrailerLayoutDefaultsMigration.forFeature(feature)),
-            produceFile = { context.preferencesDataStoreFile(fileName) }
+            produceFile = {
+                context.preferencesDataStoreFile(fileName).also { file ->
+                    file.parentFile?.mkdirs()
+                    if (!file.exists()) file.createNewFile()
+                }
+            }
         )
 
         val store = when (feature) {
@@ -298,7 +290,11 @@ internal class ShadowCopyDataStore(
     }
 
     override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
-        val result = delegate.updateData(transform)
+        var changed = false
+        val result = delegate.updateData { before ->
+            transform(before).also { changed = it != before }
+        }
+        if (!changed && requested.get()) return result
         requested.set(true)
         writes.trySend(Unit)
         return result

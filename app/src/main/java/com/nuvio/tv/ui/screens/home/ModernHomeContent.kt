@@ -484,6 +484,13 @@ fun ModernHomeContent(
                     if (rowKey == activeRowKey.value) {
                         focusHolder.activeItemIndex = relocatedIndex
                         activeItemIndex.intValue = relocatedIndex
+                        rowListStates[rowKey]?.let { state ->
+                            if (relocatedIndex < state.firstVisibleItemIndex ||
+                                (relocatedIndex == state.firstVisibleItemIndex && state.firstVisibleItemScrollOffset > 0)
+                            ) {
+                                state.requestScrollToItem(relocatedIndex)
+                            }
+                        }
                     }
                     // Focus restored on return can still be waiting for its card, as when playback
                     // returns to Home before Continue Watching moves the watched card to the front.

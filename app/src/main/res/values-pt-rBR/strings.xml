@@ -3581,4 +3581,27 @@
     <string name="home_checking_episode">Verificando o episódio…</string>
     <string name="playback_queue_title">Fila de reprodução</string>
     <string name="library_added_to_status">Adicionado a %1$s</string>
+
+    <string name="autosync_status_partial">Parcialmente sincronizada</string>
+    <string name="autosync_status_disabled">Desativada</string>
+    <string name="subtitle_sync_panel_title">Sincronização de legendas</string>
+    <string name="subtitle_sync_force_audio">Sincronizar com o áudio</string>
+    <string name="subtitle_sync_force_audio_desc">Ignora as legendas incorporadas e ajusta esta legenda aos diálogos</string>
+    <string name="subtitle_sync_use_embedded">Sincronizar com as legendas incorporadas</string>
+    <string name="subtitle_sync_use_embedded_desc">Volta à sincronização ajustada com as legendas do vídeo</string>
+    <string name="subtitle_sync_disable">Desativar a sincronização automática</string>
+    <string name="subtitle_sync_disable_desc">Mostra esta legenda com a sincronização original</string>
+    <string name="subtitle_sync_enable">Ativar a sincronização automática</string>
+    <string name="subtitle_sync_enable_desc">Sincroniza esta legenda de novo</string>
+    <string name="subtitle_sync_stat_source">Sincronizada com</string>
+    <string name="subtitle_sync_source_embedded">Legendas incorporadas</string>
+    <string name="subtitle_sync_source_audio">Áudio</string>
+    <string name="subtitle_sync_stat_offset">Deslocamento atual</string>
+    <string name="subtitle_sync_stat_offset_kept">Deslocamento medido (não aplicado)</string>
+    <string name="subtitle_sync_stat_speed">Correção de velocidade</string>
+    <string name="subtitle_sync_stat_segments">Partes com deslocamentos diferentes</string>
+    <string name="subtitle_sync_stat_coverage">Linhas correspondidas</string>
+    <string name="subtitle_sync_stat_user_delay">Seu atraso</string>
+    <string name="player_subtitles_turned_on">Legendas ativadas</string>
+    <string name="player_subtitles_turned_off">Legendas desativadas</string>
 </resources>

@@ -39,7 +39,8 @@ class MdbListScrobbleServiceTest {
                 service(harness).scrobble(harness.repository.currentScope(), action, TrackingScrobbleEvent(media, progress))
 
                 val request = harness.http.engine.requests.last()
-                assertEquals("/scrobble/${action.wireValue}", request.path)
+                assertEquals("/v2/scrobble/${action.wireValue}", request.path)
+                assertEquals("Nuvio ReSeq", mdbListResponseElement(request.body).objectValue().text("app_name"))
                 assertEquals(expected, mdbListResponseElement(request.body).objectValue().text("progress")!!.toDouble(), 0.0)
                 assertTrue(harness.repository.currentSnapshot()!!.watched.isEmpty())
                 if (start) assertTrue(harness.repository.currentSnapshot()!!.playback.isEmpty())
@@ -60,7 +61,7 @@ class MdbListScrobbleServiceTest {
 
         assertTrue(harness.repository.currentSnapshot()?.watched?.isEmpty() == true)
         assertTrue(harness.repository.currentSnapshot()?.playback?.isEmpty() == true)
-        assertEquals(listOf("/scrobble/start"), harness.http.engine.requests.map { it.path })
+        assertEquals(listOf("/v2/scrobble/start"), harness.http.engine.requests.map { it.path })
     }
 
     @Test
@@ -300,6 +301,37 @@ class MdbListScrobbleServiceTest {
             assertEquals(if (disappearedDuringRemoval) 2 else 1, harness.http.engine.requests.size)
         }
     }
+    @Test fun duplicateStopNeedsTheSameSessionAndLatestServerPlayForTheExactItem() = runTest {
+        val movie = event(95.0).media.copy(ids = TrackingExternalIds(tmdb = 7))
+        val episode = movie.copy(kind = TrackingMediaKind.SHOW, episode = TrackingEpisode(1, 3, tmdbId = 501))
+        for ((media, type, id) in listOf(Triple(movie, "movie", 7), Triple(episode, "episode", 501))) {
+            for (scenario in listOf("confirmed", "old play", "wrong item", "different session", "other conflict", "pause")) {
+                val harness = MdbListSyncTestHarness(backgroundScope)
+                val service = service(harness)
+                val scope = harness.repository.currentScope()
+                val play = TrackingScrobbleEvent(media, 95.0, playbackId = 123)
+                harness.http.reply(body = """{"action":"scrobble","progress":95,"watched_at":"$MDBLIST_TEST_TIME"}""")
+                assertTrue(service.scrobble(scope, TrackingScrobbleAction.PAUSE, play))
+                val before = harness.repository.currentSnapshot()!!.watched
+                val error = if (scenario == "other conflict") "conflict" else "Item already scrobbled"
+                harness.http.reply(409, """{"error":"$error"}""")
+                val date = if (scenario == "old play") "2020-01-01T00:00:00Z" else MDBLIST_TEST_TIME
+                val responseId = if (scenario == "wrong item") 999 else id
+                harness.http.reply(body = """{"type":"$type","provider":"tmdb","id":$responseId,"truncated":false,
+                    "play_count":1,"plays":[{"play_id":4,"watched_at":"$date"}]}""")
+                val action = if (scenario == "pause") TrackingScrobbleAction.PAUSE else TrackingScrobbleAction.STOP
+                val attempt = play.copy(playbackId = if (scenario == "different session") 124 else 123)
+                if (scenario == "confirmed") assertTrue(service.scrobble(scope, action, attempt))
+                else expectMdbListFailure<MdbListApiException> { service.scrobble(scope, action, attempt) }
+                val paths = harness.http.engine.requests.map { it.path }
+                if (scenario in setOf("confirmed", "old play", "wrong item")) {
+                    assertEquals(listOf("/v2/scrobble/pause", "/v2/scrobble/stop", "/sync/history/$type/tmdb/$id"), paths)
+                } else assertEquals(2, paths.size)
+                assertEquals(before, harness.repository.currentSnapshot()!!.watched)
+            }
+        }
+    }
+
     private fun event(progress: Double) = TrackingScrobbleEvent(
         TrackingMediaReference(TrackingMediaKind.MOVIE, "Movie", ids = TrackingExternalIds(imdb = "tt1")), progress
     )

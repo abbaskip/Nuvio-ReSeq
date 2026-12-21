@@ -20,6 +20,19 @@ class ShadowCopyDataStoreTest {
             transform(data.value).also { data.value = it }
     }
 
+    @Test fun identicalEditsAfterSuccessfulBackupAvoidAnotherWrite() = runTest {
+        var copies = 0
+        val store = ShadowCopyDataStore(delegate, backgroundScope) { copies++; true }
+        store.data.first()
+        runCurrent()
+        repeat(2) { store.edit { it[key] = 1 } }
+        runCurrent()
+        assertEquals(1, copies)
+        store.edit { it[key] = 2 }
+        runCurrent()
+        assertEquals(2, copies)
+    }
+
     @Test fun manyReadersAndRapidEditsCopyOnlyTheLatestCommittedState() = runTest {
         val copies = mutableListOf<Int?>()
         val store = ShadowCopyDataStore(delegate, backgroundScope) {

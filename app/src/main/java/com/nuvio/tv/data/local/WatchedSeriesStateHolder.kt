@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,7 +98,8 @@ class WatchedSeriesStateHolder internal constructor(
         val deadlines: Map<String, Long> = emptyMap(),
         val seeds: Map<String, String> = emptyMap(),
         val loaded: Boolean = false,
-        val pending: PendingWrites = PendingWrites()
+        val pending: PendingWrites = PendingWrites(),
+        val optimistic: Map<String, SeriesToggle> = emptyMap()
     )
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -111,7 +113,10 @@ class WatchedSeriesStateHolder internal constructor(
     private val writes = Channel<QueuedWrite>(Channel.UNLIMITED)
 
     /** The active profile's ids; another profile's ids are never returned, even right after a switch. */
-    val fullyWatchedSeriesIds: StateFlow<Set<String>> = ActiveProfileIds()
+    val fullyWatchedSeriesIds: StateFlow<Set<String>> = ActiveProfileIds(includePending = true)
+
+    /** Library automation must never persist the result of an unconfirmed poster action. */
+    internal val confirmedSeriesIds: StateFlow<Set<String>> = ActiveProfileIds(includePending = false)
 
     val revalidationDeadlines = combine(memory, profileManager.activeProfileId) { current, active ->
         if (current.profileId == active) current.deadlines else emptyMap()
@@ -192,8 +197,70 @@ class WatchedSeriesStateHolder internal constructor(
 
     private fun isActive(profileId: Int) = profileManager.activeProfileId.value == profileId
 
-    private fun visibleIds(current: Memory, activeProfileId: Int): Set<String> =
-        if (current.profileId == activeProfileId) current.ids else emptySet()
+    private fun visibleIds(current: Memory, activeProfileId: Int, includePending: Boolean): Set<String> {
+        if (current.profileId != activeProfileId) return emptySet()
+        if (!includePending || current.optimistic.isEmpty()) return current.ids
+        return current.ids.toMutableSet().apply {
+            current.optimistic.forEach { (id, toggle) ->
+                if (toggle.watched) add(id) else remove(id)
+            }
+        }
+    }
+
+    // A pending click changes only what readers see. Disk loads and other writers can still
+    // update the underlying ids, so failure just reveals the latest value for this series.
+    internal class SeriesToggle(val profileId: Int, val id: String, val watched: Boolean)
+
+    @Synchronized
+    internal fun beginSeriesToggle(id: String, watched: Boolean, originalId: String? = null): SeriesToggle? {
+        val profileId = profileManager.activeProfileId.value
+        // The IO collector may still hold the previous profile when the menu opens.
+        releaseMemoryOfOtherProfile(profileId)
+        val current = claimMemoryFor(profileId) ?: return null
+        val ids = setOfNotNull(id, originalId)
+        if (ids.any { it in current.optimistic }) return null
+        val toggle = SeriesToggle(profileId, id, watched)
+        memory.value = current.copy(optimistic = current.optimistic + ids.associateWith { toggle })
+        return toggle
+    }
+
+    /** A TMDB lookup that failed when opening the menu may succeed on the retry at click time. */
+    @Synchronized
+    internal fun includeCanonicalId(toggle: SeriesToggle, canonicalId: String): Boolean {
+        if (!isCurrent(toggle)) return false
+        val current = memory.value
+        current.optimistic[canonicalId]?.let { return it === toggle }
+        memory.value = current.copy(optimistic = current.optimistic + (canonicalId to toggle))
+        return true
+    }
+
+    internal fun pendingSeriesToggle(id: String): Flow<Boolean> =
+        combine(memory, profileManager.activeProfileId) { current, active ->
+            current.profileId == active && id in current.optimistic
+        }.distinctUntilChanged()
+
+    internal fun isCurrent(toggle: SeriesToggle): Boolean =
+        isActive(toggle.profileId) && memory.value.optimistic[toggle.id] === toggle
+
+    @Synchronized
+    internal fun finishSeriesToggle(toggle: SeriesToggle, succeeded: Boolean) {
+        val current = memory.value
+        if (current.optimistic[toggle.id] !== toggle) return
+        val affected = current.optimistic.filterValues { it === toggle }.keys
+        val cleared = current.copy(optimistic = current.optimistic - affected)
+        if (!succeeded || !isActive(toggle.profileId)) {
+            memory.value = cleared
+            return
+        }
+        // An old negative result may have a permanent deadline. Let Home recalculate it
+        // from the aired episodes, including when the old deadline is still on disk.
+        val ids = if (toggle.watched) current.ids + affected else current.ids - affected
+        write(
+            cleared, ids, current.deadlines - affected,
+            removedDeadlines = if (current.loaded) affected.intersect(current.deadlines.keys) else affected,
+            removedIds = if (toggle.watched) emptySet() else affected
+        )
+    }
 
     /** The deadlines while they belong to the active profile. */
     private fun activeDeadlines(): Map<String, Long> {
@@ -208,14 +275,14 @@ class WatchedSeriesStateHolder internal constructor(
      * its collector ran. Collectors get the same value, deduplicated, so a write that changes only
      * deadlines emits nothing to them. (Implementing StateFlow needs an opt-in from coroutines 1.9 on.)
      */
-    private inner class ActiveProfileIds : StateFlow<Set<String>> {
+    private inner class ActiveProfileIds(private val includePending: Boolean) : StateFlow<Set<String>> {
         override val value: Set<String>
-            get() = visibleIds(memory.value, profileManager.activeProfileId.value)
+            get() = visibleIds(memory.value, profileManager.activeProfileId.value, includePending)
         override val replayCache: List<Set<String>>
             get() = listOf(value)
 
         override suspend fun collect(collector: FlowCollector<Set<String>>): Nothing {
-            combine(memory, profileManager.activeProfileId, ::visibleIds)
+            combine(memory, profileManager.activeProfileId) { current, active -> visibleIds(current, active, includePending) }
                 .distinctUntilChanged()
                 .collect(collector)
             awaitCancellation()
@@ -309,7 +376,7 @@ class WatchedSeriesStateHolder internal constructor(
                             loadedRevalidateMap - pending.removedDeadlines
                         }
                         val seeds = (loadedSeeds - pending.removedSeeds).filterKeys(baseDeadlines::containsKey) + current.seeds
-                        Memory(profileId, baseIds + pending.addedIds, baseDeadlines + current.deadlines, seeds, loaded = true)
+                        Memory(profileId, baseIds + pending.addedIds, baseDeadlines + current.deadlines, seeds, loaded = true, optimistic = current.optimistic)
                     }
                 }
             } finally {
@@ -395,6 +462,7 @@ class WatchedSeriesStateHolder internal constructor(
             memory.value = if (current.profileId == profileId) {
                 current.copy(
                     ids = emptySet(),
+                    optimistic = emptyMap(),
                     pending = current.pending.copy(addedIds = emptySet(), removedIds = emptySet(), idsCleared = true)
                 )
             } else {
@@ -426,8 +494,8 @@ class WatchedSeriesStateHolder internal constructor(
      * the profile's load changes only what it added or removed. Called with the lock held.
      *
      * Before the load, [current] holds only the ids written since, not the persisted ones. A write then
-     * can add ids, or remove ids added since, but cannot remove a persisted id it has not seen: a caller
-     * that removes waits for the load first ([awaitLoaded]).
+     * can normally remove only ids added since. A successful explicit unmark supplies [removedIds]
+     * so its known aliases are removed even if they are still on disk only.
      */
     private fun write(
         current: Memory,
@@ -435,11 +503,11 @@ class WatchedSeriesStateHolder internal constructor(
         deadlines: Map<String, Long>,
         removedDeadlines: Set<String> = current.deadlines.keys - deadlines.keys,
         deadlinesCleared: Boolean = false,
-        nextUpSeeds: Map<String, String> = emptyMap()
+        nextUpSeeds: Map<String, String> = emptyMap(),
+        removedIds: Set<String> = current.ids - ids
     ) {
         val profileId = current.profileId ?: return
         val addedIds = ids - current.ids
-        val removedIds = current.ids - ids
         val setDeadlines = deadlines.filter { (id, deadline) -> current.deadlines[id] != deadline }
         val pending = if (current.loaded) {
             current.pending
@@ -526,6 +594,16 @@ class WatchedSeriesStateHolder internal constructor(
         nextUpSeeds: Map<String, String> = emptyMap()
     ) {
         val current = claimMemoryFor(profileId) ?: return
+        applyValidation(current, ids, validatedIds, revalidateAt, nextUpSeeds)
+    }
+
+    private fun applyValidation(
+        current: Memory,
+        ids: Set<String>,
+        validatedIds: Set<String>,
+        revalidateAt: Map<String, Long>,
+        nextUpSeeds: Map<String, String>
+    ) {
         val idsChanged = current.ids != ids
         val now = System.currentTimeMillis()
         val defaultDeadline = now + DEFAULT_TTL_MS
@@ -545,19 +623,27 @@ class WatchedSeriesStateHolder internal constructor(
     /**
      * [updateWithValidation] with the ids [transform] makes of [profileId]'s ids in memory, under the lock,
      * as [updateIds] does: a write for another series that lands between a caller's read of the ids and its
-     * own write is kept. Does nothing when [transform] leaves the ids unchanged, so [validatedIds] are
-     * re-validated only by a change.
+     * own write is kept. By default it does nothing when [transform] leaves the ids unchanged. Callers that
+     * refresh deadlines even for unchanged ids can set [forceValidation]. Returns the visible ids
+     * after the change, or null if the profile could not claim the holder.
      */
     @Synchronized
     fun updateIdsWithValidation(
         validatedIds: Set<String>,
         profileId: Int = profileManager.activeProfileId.value,
+        revalidateAt: Map<String, Long> = emptyMap(),
+        forceValidation: Boolean = false,
+        nextUpSeeds: Map<String, String> = emptyMap(),
         transform: (Set<String>) -> Set<String>
-    ) {
-        val current = claimMemoryFor(profileId) ?: return
+    ): Set<String>? {
+        val current = claimMemoryFor(profileId) ?: return null
         val ids = transform(current.ids)
-        if (ids == current.ids) return
-        updateWithValidation(ids, validatedIds, profileId = profileId)
+        if (!isActive(profileId)) return null
+        if (forceValidation || ids != current.ids) {
+            applyValidation(current, ids, validatedIds, revalidateAt, nextUpSeeds)
+        }
+        if (!isActive(profileId)) return null
+        return visibleIds(memory.value, profileId, includePending = true)
     }
 
     /**

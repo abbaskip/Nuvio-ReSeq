@@ -626,7 +626,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                 // also validates its badge; never download all watched history just for badges.
                 launch(Dispatchers.IO) {
                     cwLastShowIdSiblings = watchProgressRepository.getShowIdSiblings()
-                    publishBadgeUpdate(watchProgressRepository.getWatchedShowEpisodes())
+                    publishBadgeUpdate(watchProgressRepository.getWatchedShowEpisodes(), pipelineProfileId)
                 }
 
                 // --- CW next-up injection ---
@@ -718,6 +718,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                                             FullyWatchedNextUpAction.KEEP_AND_CLEAR_BADGE
                                         ) {
                                             clearStaleFullyWatchedForAiredNextUp(
+                                                profileId = pipelineProfileId,
                                                 contentId = seed.contentId,
                                                 nextSeason = item.info.season,
                                                 nextEpisode = item.info.episode
@@ -785,11 +786,11 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                                             )
                                             val nextContentMs = cwBadgeNextSeasonMs[seed.contentId]
                                             val deadline = noNextUpRecheckAt(nextContentMs, System.currentTimeMillis())
-                                            fullyWatchedSeriesIds.updateWithValidation(
-                                                fullyWatchedSeriesIds.fullyWatchedSeriesIds.value,
-                                                setOf(seed.contentId), mapOf(seed.contentId to deadline),
+                                            fullyWatchedSeriesIds.updateIdsWithValidation(
+                                                profileId = pipelineLease.profileId,
+                                                validatedIds = setOf(seed.contentId), revalidateAt = mapOf(seed.contentId to deadline), forceValidation = true,
                                                 nextUpSeeds = mapOf(seed.contentId to seedKey)
-                                            )
+                                            ) { ids -> ids }
                                         }
                                     }
                                     kotlinx.coroutines.yield()
@@ -800,7 +801,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                                 // discovered during async inject and persists their
                                 // deadlines so they're skipped on next launch.
                                 val asyncWatchedEpisodes = watchProgressRepository.getWatchedShowEpisodes()
-                                publishBadgeUpdate(asyncWatchedEpisodes)
+                                publishBadgeUpdate(asyncWatchedEpisodes, pipelineProfileId)
 
                                 if (conclusivelyProcessedOlderContentIds.isNotEmpty()) {
                                     val itemsToInject = if (cutoffMs != null) {
@@ -1263,6 +1264,7 @@ private suspend fun HomeViewModel.buildLightweightNextUpItems(
                     when (fullyWatchedNextUpAction(nextUp.info.hasAired)) {
                         FullyWatchedNextUpAction.KEEP_AND_CLEAR_BADGE -> {
                             clearStaleFullyWatchedForAiredNextUp(
+                                profileId = pipelineProfileId,
                                 contentId = progress.contentId,
                                 nextSeason = nextUp.info.season,
                                 nextEpisode = nextUp.info.episode
@@ -1607,12 +1609,12 @@ private suspend fun HomeViewModel.buildNextUpItem(
         if (cachedMeta != null) {
             val nextContentMs = cwBadgeNextSeasonMs[progress.contentId]
             val deadline = noNextUpRecheckAt(nextContentMs, System.currentTimeMillis())
-            fullyWatchedSeriesIds.updateWithValidation(
-                fullyWatchedSeriesIds.fullyWatchedSeriesIds.value,
-                setOf(progress.contentId),
-                mapOf(progress.contentId to deadline),
+            fullyWatchedSeriesIds.updateIdsWithValidation(
+                profileId = pipelineLease.profileId,
+                validatedIds = setOf(progress.contentId),
+                revalidateAt = mapOf(progress.contentId to deadline), forceValidation = true,
                 nextUpSeeds = mapOf(progress.contentId to buildNextUpSeedCacheKey(progress, showUnairedNextUp))
-            )
+            ) { ids -> ids }
         }
         if (cachedMeta == null) continueWatchingRepository.episodeLookupUnavailable(pipelineLease, progress.contentId)
         return null
@@ -2595,6 +2597,7 @@ internal suspend fun HomeViewModel.applyContinueWatchingEnrichmentOverlay(
  * [publishBadgeUpdate] pass does not re-add the badge from a stale aired list.
  */
 private fun HomeViewModel.clearStaleFullyWatchedForAiredNextUp(
+    profileId: Int,
     contentId: String,
     nextSeason: Int?,
     nextEpisode: Int?
@@ -2607,14 +2610,11 @@ private fun HomeViewModel.clearStaleFullyWatchedForAiredNextUp(
             }
         }
     }
-    val current = fullyWatchedSeriesIds.fullyWatchedSeriesIds.value
-    if (toRemove.any { it in current }) {
-        fullyWatchedSeriesIds.updateWithValidation(
-            ids = current - toRemove,
-            validatedIds = toRemove,
-            revalidateAt = toRemove.associateWith { Long.MAX_VALUE }
-        )
-    }
+    fullyWatchedSeriesIds.updateIdsWithValidation(
+        validatedIds = toRemove,
+        profileId = profileId,
+        revalidateAt = toRemove.associateWith { Long.MAX_VALUE }
+    ) { ids -> ids - toRemove }
     synchronized(cwBadgeEpisodeCache) {
         listOf("series:$contentId", "tv:$contentId").forEach { key ->
             val existing = cwBadgeEpisodeCache[key] ?: return@forEach
@@ -2634,7 +2634,7 @@ private fun HomeViewModel.clearStaleFullyWatchedForAiredNextUp(
 }
 
 private fun HomeViewModel.publishBadgeUpdate(
-    allWatchedEpisodes: Map<String, Set<Pair<Int, Int>>>
+    allWatchedEpisodes: Map<String, Set<Pair<Int, Int>>>, profileId: Int
 ) {
     val validatedNotFullyWatched = mutableSetOf<String>()
     val updatedFullyWatched = allWatchedEpisodes.keys
@@ -2689,12 +2689,7 @@ private fun HomeViewModel.publishBadgeUpdate(
             }
         }
     }
-    val current = fullyWatchedSeriesIds.fullyWatchedSeriesIds.value
-    val merged = (current - expandedNotFullyWatched) + expandedFullyWatched
-    // Publishing badges from cached catalogues is not a fresh metadata validation.
-    // Preserve the actual fetch deadline instead of extending it on every progress update.
-    if (merged != current) fullyWatchedSeriesIds.update(merged)
-
+    fullyWatchedSeriesIds.updateIds(profileId) { ids -> (ids - expandedNotFullyWatched) + expandedFullyWatched }
 }
 
 /**

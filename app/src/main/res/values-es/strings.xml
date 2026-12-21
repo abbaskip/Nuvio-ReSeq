@@ -3611,4 +3611,22 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="home_checking_episode">Comprobando el episodio…</string>
     <string name="playback_queue_title">Cola de reproducción</string>
     <string name="library_added_to_status">Añadido a %1$s</string>
+
+    <string name="audio_night_mode">Modo nocturno</string>
+    <string name="audio_night_mode_sub">Realza los diálogos y los sonidos suaves para que puedas mantener el volumen bajo</string>
+    <string name="audio_night_mode_desc">Realza los diálogos y los sonidos suaves; las escenas fuertes se quedan como se mezclaron. Funciona con el audio que decodifica la aplicación. El Dolby y el DTS enviados a un receptor o barra de sonido en passthrough se dejan como están.</string>
+    <string name="audio_night_mode_value">Modo nocturno: %1$s</string>
+    <string name="audio_night_mode_off">Desactivado</string>
+    <string name="audio_night_mode_light">Suave</string>
+    <string name="audio_night_mode_light_desc">Realce ligero, hasta +6 dB</string>
+    <string name="audio_night_mode_medium">Medio</string>
+    <string name="audio_night_mode_medium_desc">Diálogos claramente realzados, hasta +10 dB</string>
+    <string name="audio_night_mode_strong">Fuerte</string>
+    <string name="audio_night_mode_strong_desc">Hasta +15 dB, para ver de noche con el volumen bajo</string>
+    <string name="audio_downmix_lfe_level">Nivel de LFE en la mezcla reducida</string>
+    <string name="audio_downmix_lfe_level_sub">Mezcla el canal del subwoofer (LFE) en los demás altavoces en lugar de descartarlo. Solo para distribuciones sin LFE, como 2.0.</string>
+    <string name="audio_downmix_lfe_level_desc">Se usa cuando la distribución de la mezcla reducida no tiene canal LFE. Se aplica a partir de la siguiente reproducción.</string>
+    <string name="audio_downmix_lfe_level_off">Desactivado</string>
+    <string name="audio_downmix_lfe_level_half">50%</string>
+    <string name="audio_downmix_lfe_level_full">100%</string>
 </resources>

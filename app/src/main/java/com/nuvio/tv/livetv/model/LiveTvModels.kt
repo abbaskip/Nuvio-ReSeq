@@ -55,7 +55,9 @@ data class PlaylistSource(
     val addonCatalogType: String = "",
     val addonCatalogId: String = "",
     val addonInstallKey: String = "",
-    val addonHasGuide: Boolean = false
+    val addonHasGuide: Boolean = false,
+    /** Stable type/id references. Null follows the entire catalogue, including future channels. */
+    val addonChannelRefs: Set<String>? = null
 ) {
     fun vodCategories(series: Boolean): Set<String>? = if (series) vodSeriesCategories else vodMovieCategories
     fun vodImportPolicy(): String {

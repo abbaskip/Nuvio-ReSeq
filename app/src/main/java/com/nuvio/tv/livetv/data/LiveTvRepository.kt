@@ -277,23 +277,54 @@ class LiveTvRepository @Inject constructor(
 
     suspend fun addonCatalogs() = addonChannels.catalogs()
 
-    suspend fun addAddonPlaylist(catalog: AddonLiveChannels.Catalog) {
-        val id = UUID.randomUUID().toString()
+    internal suspend fun addonCatalog(source: PlaylistSource) = addonChannels.catalog(source)
+
+    internal suspend fun addonChoices(catalog: AddonLiveChannels.Catalog) =
+        withContext(Dispatchers.IO) { addonChannels.choices(catalog) }
+
+    /** A new import, an explicit edit, or one extra channel from a catalogue long press. */
+    internal suspend fun saveAddonChannels(
+        catalog: AddonLiveChannels.Catalog,
+        selection: Set<String>?,
+        editing: PlaylistSource? = null,
+        pin: String? = null
+    ): String? {
+        require(selection == null || selection.isNotEmpty())
         val catalogs = addonChannels.catalogs()
         val current = catalogs.firstOrNull { it.installKey == catalog.installKey &&
-            it.descriptor.id == catalog.descriptor.id && it.descriptor.apiType == catalog.descriptor.apiType } ?: return
-        var added = false
+            it.addon.id == catalog.addon.id && it.descriptor.id == catalog.descriptor.id &&
+            it.descriptor.apiType == catalog.descriptor.apiType }
+            ?: throw java.io.IOException("Enable the add-on and try again.")
+        var id = UUID.randomUUID().toString()
+        var changed = false
         prefs.updatePlaylists { list ->
-            added = current in AddonLiveChannels.availableCatalogs(catalogs, list)
-            if (!added) list else list + PlaylistSource(
-                id = id, name = current.title, url = "",
-                addonId = current.addon.id, addonCatalogType = current.descriptor.apiType,
-                addonCatalogId = current.descriptor.id, addonHasGuide = current.hasGuide, addonInstallKey = current.installKey
-            )
+            val old = AddonLiveChannels.matchingSource(current, catalogs, list)
+            if (pin == null && (old?.id != editing?.id || old?.addonChannelRefs != editing?.addonChannelRefs)) {
+                throw java.io.IOException("The playlist changed. Reopen it and try again.")
+            }
+            if (pin != null && old?.enabled == false) {
+                throw java.io.IOException("Enable ${old.name} in Playlists & Guides first.")
+            }
+            if (old == null) {
+                changed = true
+                list + PlaylistSource(
+                    id = id, name = current.title, url = "",
+                    addonId = current.addon.id, addonCatalogType = current.descriptor.apiType,
+                    addonCatalogId = current.descriptor.id, addonHasGuide = current.hasGuide,
+                    addonInstallKey = current.installKey, addonChannelRefs = pin?.let { setOf(it) } ?: selection
+                )
+            } else {
+                id = old.id
+                // Pinning a channel in a full import must never narrow that import.
+                val refs = if (pin != null) old.addonChannelRefs?.plus(pin) else selection
+                changed = old.addonChannelRefs != refs
+                list.map { if (it.id == id) it.copy(addonChannelRefs = refs) else it }
+            }
         }
-        if (added) {
+        if (changed || (pin != null && channels.value.none { it.key == "$id|$pin" })) {
             scope.launch { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOf(id)) }
         }
+        return pin?.let { prefs.pinAddonChannel("$id|$it") }
     }
 
     suspend fun addXtream(
@@ -786,7 +817,8 @@ class LiveTvRepository @Inject constructor(
         // Rebuild the channel catalogue, then check what the guide actually uses.
         var guideChanged = addonGuideChanged
         val previousTargets = if (changed) collectEpgTargets() else null
-        if (changed || _channels.value.isEmpty()) {
+        // An edit may change only the selection, even when the cached M3U is unchanged.
+        if (changed || _channels.value.isEmpty() || playlists.any { it.isAddon && it.id in forceIds }) {
             val previousChannels = _channels.value
             outOfTheWay()
             setStatus(loading = true, message = "Reading channels…")
@@ -931,6 +963,11 @@ class LiveTvRepository @Inject constructor(
         val sb = StringBuilder().append(CHANNELS_CACHE_VERSION).append('|')
         prefs.currentPlaylists().filter { it.liveEnabled }.forEach { pl ->
             val f = playlistFile(pl.id)
+            pl.addonChannelRefs?.let { refs ->
+                val digest = MessageDigest.getInstance("SHA-256")
+                refs.sorted().forEach { digest.update(it.toByteArray()); digest.update(0.toByte()) }
+                sb.append(digest.digest().toHexString()).append(':')
+            }
             sb.append(pl.id).append(':').append(pl.name.hashCode()).append(':').append(pl.userAgent.hashCode())
                 .append(':').append(f.length()).append(':').append(contentStamp(f)).append(',')
         }
@@ -2009,7 +2046,8 @@ class LiveTvRepository @Inject constructor(
             val parsed = runCatching {
                 openMaybeGzip(file).reader().buffered(64 * 1024).use { reader ->
                     M3uParser.parseChecked(reader, acceptUrl = {
-                        if (pl.isAddon) AddonLiveChannels.isReference(it) else !isVodEntry(it)
+                        if (pl.isAddon) AddonLiveChannels.isReference(it) && pl.addonChannelRefs?.contains(it) != false
+                        else !isVodEntry(it)
                     }, checkpoint = {
                         BackgroundWork.yieldToNavigation()
                         while (BackgroundWork.playbackUnstable) delay(250)

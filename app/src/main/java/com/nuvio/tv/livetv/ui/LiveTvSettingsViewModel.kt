@@ -2,6 +2,7 @@ package com.nuvio.tv.livetv.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.livetv.data.AddonLiveChannels
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.data.LiveTvStatus
@@ -106,8 +107,13 @@ class LiveTvSettingsViewModel @Inject constructor(
 
     suspend fun addonCatalogs() = repository.addonCatalogs()
 
-    fun addAddonPlaylist(catalog: com.nuvio.tv.livetv.data.AddonLiveChannels.Catalog) =
-        viewModelScope.launch { repository.addAddonPlaylist(catalog) }
+    internal suspend fun addonCatalog(source: PlaylistSource) = repository.addonCatalog(source)
+
+    internal suspend fun addonChoices(catalog: AddonLiveChannels.Catalog) = repository.addonChoices(catalog)
+
+    internal suspend fun saveAddonChannels(catalog: AddonLiveChannels.Catalog, refs: Set<String>?, source: PlaylistSource?) {
+        repository.saveAddonChannels(catalog, refs, source)
+    }
 
     fun addStalker(source: PlaylistSource) =
         viewModelScope.launch {

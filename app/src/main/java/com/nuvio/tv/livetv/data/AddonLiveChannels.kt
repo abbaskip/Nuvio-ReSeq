@@ -46,7 +46,7 @@ class AddonLiveChannels @Inject constructor(
 
     suspend fun catalogs(): List<Catalog> = channelCatalogs(addons.awaitInstalledAddons())
 
-    private suspend fun catalog(source: PlaylistSource): Catalog {
+    internal suspend fun catalog(source: PlaylistSource): Catalog {
         val installed = addons.awaitInstalledAddons(setOf(source.addonId)).filter { it.id == source.addonId }
         val original = installed.firstOrNull { fingerprint(it.baseUrl) == source.addonInstallKey }
         val candidates = channelCatalogs(original?.let(::listOf) ?: installed).filter { it.sameList(source) }
@@ -56,11 +56,29 @@ class AddonLiveChannels @Inject constructor(
 
     internal suspend fun writePlaylist(source: PlaylistSource, out: Appendable): Catalog {
         val catalog = catalog(source)
+        out.appendLine("#EXTM3U")
+        visitChannels(catalog) { choice, id, logo ->
+            val (ref, title, group) = choice
+            // Keep the original ID for XMLTV matching and the URL for stable playback identity.
+            out.append("#EXTINF:-1 tvg-id=\"").append(attribute(id)).append('"')
+            out.append(" group-title=\"").append(attribute(group)).append('"')
+            if (logo != null) out.append(" tvg-logo=\"").append(attribute(logo)).append('"')
+            out.append(',').appendLine(title).appendLine(ref)
+        }
+        return catalog
+    }
+
+    data class Choice(val ref: String, val title: String, val group: String)
+
+    internal suspend fun choices(catalog: Catalog): List<Choice> = buildList {
+        visitChannels(catalog) { choice, _, _ -> add(choice) }
+    }
+
+    private suspend fun visitChannels(catalog: Catalog, emit: (Choice, String, String?) -> Unit) {
         val descriptor = catalog.descriptor
         val genres = descriptor.genreOptions()
         val today = Instant.now().atOffset(UTC).toLocalDate().toString()
         val seen = HashSet<Pair<String, String>>()
-        out.appendLine("#EXTM3U")
 
         suspend fun read(date: String?) {
             for (genre in genres.ifEmpty { listOf(null) }) {
@@ -78,11 +96,7 @@ class AddonLiveChannels @Inject constructor(
                         if (!seen.add(type to id)) continue
                         val group = genre ?: item.genres?.firstOrNull()?.takeIf { it.isNotBlank() } ?: descriptor.name
                         val logo = item.logo?.toHttpUrlOrNull() ?: item.poster?.toHttpUrlOrNull()
-                        // Keep the original ID for XMLTV matching and the URL for stable playback identity.
-                        out.append("#EXTINF:-1 tvg-id=\"").append(attribute(id)).append('"')
-                        out.append(" group-title=\"").append(attribute(group)).append('"')
-                        if (logo != null) out.append(" tvg-logo=\"").append(attribute(logo.toString())).append('"')
-                        out.append(',').appendLine(singleLine(title)).appendLine(ref)
+                        emit(Choice(ref, singleLine(title), group), id, logo?.toString())
                     }
                     seen.size < MAX_CHANNELS
                 }
@@ -99,8 +113,7 @@ class AddonLiveChannels @Inject constructor(
             }
         }
         if (seen.isEmpty() && catalog.hasGuide) read(today)
-        if (seen.isEmpty()) throw IOException("The add-on returned no channels for ${source.name}.")
-        return catalog
+        if (seen.isEmpty()) throw IOException("The add-on returned no channels for ${catalog.title}.")
     }
 
     internal suspend fun writeGuide(
@@ -271,13 +284,16 @@ class AddonLiveChannels @Inject constructor(
         private fun fingerprint(url: String) =
             MessageDigest.getInstance("SHA-256").digest(url.toByteArray(Charsets.UTF_8)).toHexString()
 
+        internal fun isChannelType(type: String?) = type?.lowercase(Locale.ROOT) in channelTypes
+
+        internal fun matchingSource(catalog: Catalog, catalogs: List<Catalog>, playlists: List<PlaylistSource>): PlaylistSource? {
+            val matches = playlists.filter { catalog.sameList(it) }
+            return matches.firstOrNull { it.addonInstallKey == catalog.installKey }
+                ?: matches.singleOrNull()?.takeIf { source -> catalogs.count { it.sameList(source) } == 1 }
+        }
+
         internal fun availableCatalogs(catalogs: List<Catalog>, playlists: List<PlaylistSource>): List<Catalog> =
-            catalogs.filter { catalog ->
-                playlists.none { source ->
-                    catalog.sameList(source) && (source.addonInstallKey == catalog.installKey ||
-                        catalogs.count { it.sameList(source) } == 1)
-                }
-            }
+            catalogs.filter { matchingSource(it, catalogs, playlists) == null }
 
         internal fun channelCatalogs(addons: List<Addon>): List<Catalog> = addons.filter { it.enabled }.flatMap { addon ->
             addon.catalogs.mapNotNull { descriptor ->

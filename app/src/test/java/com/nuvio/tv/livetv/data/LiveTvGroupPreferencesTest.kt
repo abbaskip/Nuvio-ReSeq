@@ -39,6 +39,28 @@ class LiveTvGroupPreferencesTest {
             every { context.filesDir } returns files
         }
     }
+    @Test fun `add-on picks restore separately from unrestricted lists and pin only once`() = runBlocking {
+        val profiles = mockk<ProfileManager>()
+        every { profiles.activeProfileId } returns MutableStateFlow(1)
+        val prefs = LiveTvPreferences(context(), profiles)
+        val ref = AddonLiveChannels.reference("channel", "news:1")
+        val full = PlaylistSource("one", "One", "", addonId = "fixture", addonCatalogId = "all")
+        val partial = full.copy(id = "two", addonCatalogId = "pick", addonChannelRefs = setOf(ref))
+        prefs.updatePlaylists { listOf(full, partial) }
+        repeat(2) { prefs.pinAddonChannel("two|$ref") }
+        val group = prefs.userState.first().customGroups.single()
+        assertEquals(listOf("two|$ref"), group.channelKeys)
+        prefs.setGroupName(group.id, "Weekend")
+        assertEquals("Weekend", prefs.pinAddonChannel("two|$ref"))
+        val data = driveBackupData(JSONObject().put("format", 1).put("data", prefs.exportForSync()))
+        prefs.importFromSync(JSONObject())
+        prefs.importFromSync(data)
+        val restored = prefs.currentPlaylists()
+        assertNull(restored.first().addonChannelRefs)
+        assertEquals(setOf(ref), restored.last().addonChannelRefs)
+        assertEquals(group.channelKeys, prefs.userState.first().customGroups.single().channelKeys)
+    }
+
     @Test fun `the overlay channel list closes by default and remembers the choice when overlay mode is toggled`() = runBlocking {
         val profiles = mockk<ProfileManager>()
         every { profiles.activeProfileId } returns MutableStateFlow(1)

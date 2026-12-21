@@ -1025,7 +1025,8 @@ internal fun ModernRowSection(
                                 payload is ModernPayload.Catalog && metaPreview != null -> remember(metaPreview, payload.addonBaseUrl, row, onCatalogItemLongPress) {
                                     {
                                         onCatalogItemLongPress(metaPreview, payload.addonBaseUrl, CatalogMixSource(row.title,
-                                            row.items.list.mapNotNull { it.metaPreview }.filterNot { it.id.startsWith("__placeholder_") }))
+                                            row.items.list.mapNotNull { it.metaPreview }.filterNot { it.id.startsWith("__placeholder_") },
+                                            com.nuvio.tv.livetv.ui.ChannelOrigin(payload.addonBaseUrl, row.catalogId.orEmpty(), row.apiType.orEmpty())))
                                         Unit
                                     }
                                 }

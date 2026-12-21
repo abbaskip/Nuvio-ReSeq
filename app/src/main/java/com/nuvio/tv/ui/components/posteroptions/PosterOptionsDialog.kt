@@ -67,6 +67,12 @@ fun PosterOptionsDialog(
             Text(stringResource(R.string.cw_action_go_to_details))
         }
 
+        if (source?.origin != null && mixItem != null) {
+            com.nuvio.tv.livetv.ui.AddonChannelAction(source.origin, mixItem, onDismiss) { label, add ->
+                Button(onClick = add, modifier = Modifier.fillMaxWidth()) { Text(label) }
+            }
+        }
+
         Button(
             onClick = onToggleLibrary,
             enabled = !isLibraryPending,

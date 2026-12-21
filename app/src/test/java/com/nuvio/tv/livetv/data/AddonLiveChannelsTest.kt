@@ -140,6 +140,67 @@ class AddonLiveChannelsTest {
     }
 
     @Test
+    fun selectedImportsAndPinsSurviveRefreshAndUseOnePlaylistPerInstallation() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val profiles = mockk<com.nuvio.tv.core.profile.ProfileManager>()
+        every { profiles.activeProfileId } returns MutableStateFlow(1)
+        val settings = LiveTvPreferences(context, profiles)
+        val first = addon.copy(behaviorHints = null)
+        val second = first.copy(baseUrl = "https://second.example/setup")
+        coEvery { addons.awaitInstalledAddons(any()) } returns listOf(first, second)
+        val news = LiveCatalogChannelDto("news/hd:1", "News", "tv", genres = listOf("Local"))
+        val sport = news.copy(id = "sport", name = "Sport")
+        var rows = listOf(news, sport, news)
+        coEvery { api.getLiveCatalog(any()) } coAnswers {
+            val page = if (firstArg<String>().contains("skip=")) emptyList() else rows
+            Response.success(LiveCatalogResponseDto(metas = page))
+        }
+        val db = EpgDatabase(context)
+        try {
+            val repo = LiveTvRepository(context, settings, db, mockk(relaxed = true), AddonLiveChannels(addons, api, settings))
+            val (a, b) = repo.addonCatalogs()
+            val choices = repo.addonChoices(a)
+            assertEquals(listOf("News", "Sport"), choices.map { it.title })
+            val (one, two) = choices.map { it.ref }
+            suspend fun waitForNames(vararg expected: String) {
+                withTimeout(15_000) { repo.channels.first { list -> list.map { it.name } == expected.toList() } }
+            }
+            repo.saveAddonChannels(a, setOf(one))
+            waitForNames("News")
+            val original = settings.currentPlaylists().single()
+            assertEquals(setOf(one), original.addonChannelRefs)
+            val key = repo.channels.value.single().key
+            assertEquals("${original.id}|$one", key)
+
+            // Switching the selection on an identical M3U must invalidate the saved channel list.
+            repo.saveAddonChannels(a, setOf(two), original)
+            waitForNames("Sport")
+            rows = listOf(news.copy(name = "Renamed"), sport, news.copy(id = "new", name = "New"))
+            repo.refreshInternal(forcePlaylists = true, forceEpg = false)
+            assertEquals(listOf("Sport"), repo.channels.value.map { it.name })
+            assertEquals("My Channels", repo.saveAddonChannels(a, null, pin = one))
+            waitForNames("Renamed", "Sport")
+            repo.saveAddonChannels(a, null, pin = one)
+            repo.saveAddonChannels(b, null, pin = one)
+            waitForNames("Renamed", "Sport", "Renamed")
+            val sources = settings.currentPlaylists()
+            assertEquals(2, sources.size)
+            assertEquals(setOf(one, two), sources.first().addonChannelRefs)
+            assertEquals(setOf(one), sources.last().addonChannelRefs)
+            assertEquals(listOf(key, "${sources.last().id}|$one"), settings.userState.first().customGroups.single().channelKeys)
+
+            repo.saveAddonChannels(a, null, sources.first())
+            waitForNames("Renamed", "Sport", "New", "Renamed")
+            repo.saveAddonChannels(a, null, pin = two)
+            assertNull(settings.currentPlaylists().first().addonChannelRefs)
+            repo.refreshInternal(forcePlaylists = true, forceEpg = false)
+            assertTrue(repo.loadSavedChannels())
+            assertEquals(4, repo.channels.value.size)
+            coVerify(exactly = 0) { api.getStreams(any()) }
+        } finally { db.close() }
+    }
+
+    @Test
     fun discoveryFiltersEventsAndSearchOnlyCatalogs() {
         val sports = descriptor.copy(id = "upcoming-events", name = "Upcoming events")
         val search = descriptor.copy(id = "search", extra = listOf(CatalogExtra("search", isRequired = true)))

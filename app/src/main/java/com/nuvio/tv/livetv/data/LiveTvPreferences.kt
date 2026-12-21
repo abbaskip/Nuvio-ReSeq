@@ -718,6 +718,22 @@ class LiveTvPreferences @Inject constructor(
         store.edit { it[my(Keys.groupOrder)] = encodeStringList(order) }
     }
 
+    /** Use a stable group ID so a rename, or another group with this name, is harmless. */
+    internal suspend fun pinAddonChannel(key: String): String {
+        val id = com.nuvio.tv.livetv.model.ChannelGroup.CUSTOM_PREFIX + "addon-picks"
+        var label = "My Channels"
+        updateCustomGroups { groups ->
+            val group = groups.firstOrNull { it.id == id }
+            if (group == null) groups + CustomGroup(id, label, listOf(key))
+            else {
+                label = group.name
+                if (key in group.channelKeys) groups
+                else groups.map { if (it.id == id) it.copy(channelKeys = it.channelKeys + key) else it }
+            }
+        }
+        return label
+    }
+
     suspend fun createCustomGroup(name: String): String {
         val id = com.nuvio.tv.livetv.model.ChannelGroup.CUSTOM_PREFIX + java.util.UUID.randomUUID().toString().take(8)
         updateCustomGroups { it + CustomGroup(id, name.trim().ifBlank { "My group" }) }
@@ -1211,7 +1227,8 @@ class LiveTvPreferences @Inject constructor(
                                         l.stalkerDeviceId != r.stalkerDeviceId || l.stalkerDeviceId2 != r.stalkerDeviceId2 ||
                                         l.userAgent != r.userAgent || l.streamFormat != r.streamFormat ||
                                         l.addonId != r.addonId || l.addonCatalogType != r.addonCatalogType ||
-                                        l.addonCatalogId != r.addonCatalogId || l.addonInstallKey != r.addonInstallKey
+                                        l.addonCatalogId != r.addonCatalogId || l.addonInstallKey != r.addonInstallKey ||
+                                        l.addonChannelRefs != r.addonChannelRefs
                                     ) changed += r.id
                                     r.copy(
                                         lastUpdatedMs = l.lastUpdatedMs, lastError = l.lastError, channelCount = l.channelCount,
@@ -1272,6 +1289,9 @@ class LiveTvPreferences @Inject constructor(
                     addonCatalogId = o.optString("addonCatalogId"),
                     addonInstallKey = o.optString("addonInstallKey"),
                     addonHasGuide = o.optBoolean("addonHasGuide"),
+                    addonChannelRefs = o.optJSONArray("addonChannelRefs")?.let { refs ->
+                        (0 until refs.length()).mapTo(linkedSetOf()) { refs.getString(it) }
+                    },
                     vodMovies = o.optBoolean("vodMovies", true),
                     vodSeries = o.optBoolean("vodSeries", true),
                     vodSourceOnly = o.optBoolean("vodSourceOnly", false),
@@ -1315,6 +1335,7 @@ class LiveTvPreferences @Inject constructor(
                             put("addonCatalogId", s.addonCatalogId)
                             put("addonInstallKey", s.addonInstallKey)
                             put("addonHasGuide", s.addonHasGuide)
+                            s.addonChannelRefs?.let { put("addonChannelRefs", JSONArray(it)) }
                         }
                     }
             )

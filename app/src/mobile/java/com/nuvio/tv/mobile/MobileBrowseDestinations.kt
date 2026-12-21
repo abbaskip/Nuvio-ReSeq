@@ -57,7 +57,7 @@ internal fun NavGraphBuilder.mobileBrowseDestinations(nav: NavHostController, op
         val row = state.catalogRows.find { it.addonId == args?.getString("addonId") && it.catalogId == args.getString("catalogId") && it.apiType == args.getString("type") }
         Column { BrowseHeading(row?.catalogName ?: "Catalogue", back)
             if (row == null) Label("This catalogue is unavailable.")
-            else MobilePosterGrid(row.items, open, row.addonBaseUrl, row.hasMore && row.supportsSkip && !row.isLoading) {
+            else MobilePosterGrid(row, open, row.hasMore && row.supportsSkip && !row.isLoading) {
                 vm.onEvent(HomeEvent.OnLoadMoreCatalog(row.catalogId, row.addonId, row.apiType))
             }
         }
@@ -79,7 +79,16 @@ internal fun MobileTextInput(label: String, value: String, update: (String) -> U
 }
 
 @Composable
-internal fun MobilePosterGrid(titles: List<MetaPreview>, open: OpenMobileTitle, addon: String? = null, hasMore: Boolean = false, more: () -> Unit = {}) {
+internal fun MobileChannelAction(row: com.nuvio.tv.domain.model.CatalogRow, item: MetaPreview, close: () -> Unit) {
+    com.nuvio.tv.livetv.ui.AddonChannelAction(com.nuvio.tv.livetv.ui.ChannelOrigin(row), item, close) { label, add ->
+        Action(label, Modifier.fillMaxWidth(), onClick = add)
+    }
+}
+
+@Composable
+internal fun MobilePosterGrid(row: com.nuvio.tv.domain.model.CatalogRow, open: OpenMobileTitle, hasMore: Boolean, more: () -> Unit) {
+    val titles = row.items
+    val addon = row.addonBaseUrl
     var menu by remember { mutableStateOf<MetaPreview?>(null) }
     LazyVerticalGrid(GridCells.Adaptive(104.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -89,7 +98,12 @@ internal fun MobilePosterGrid(titles: List<MetaPreview>, open: OpenMobileTitle, 
         }
         if (hasMore) item(span = { GridItemSpan(maxLineSpan) }) { Action("Load more", onClick = more) }
     }
-    menu?.let { item -> VideoActions(item.name, { menu = null }) { menu = null; open(item, item.sourceAddonBaseUrl ?: addon, it) } }
+    menu?.let { item ->
+        VideoActions(item.name, { menu = null }, extra = { MobileChannelAction(row, item) { menu = null } }) {
+            menu = null
+            open(item, item.sourceAddonBaseUrl ?: addon, it)
+        }
+    }
 }
 
 @Composable
@@ -188,7 +202,7 @@ private fun MobileFolder(back: () -> Unit, open: OpenMobileTitle, vm: FolderDeta
         if (state.isLoading || tab?.isLoading == true) LinearProgressIndicator()
         tab?.error?.let { Label(it) }
         val row = tab?.catalogRow
-        if (row != null) MobilePosterGrid(row.items, open, row.addonBaseUrl, row.hasMore && !row.isLoading) { vm.loadMoreItems(state.selectedTabIndex) }
+        if (row != null) MobilePosterGrid(row, open, row.hasMore && !row.isLoading) { vm.loadMoreItems(state.selectedTabIndex) }
     }
 }
 

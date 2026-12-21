@@ -205,6 +205,7 @@ private val CLOCK_SIZES = listOf("small" to "Small", "medium" to "Medium", "larg
 private sealed interface LiveDialog {
     data object AddM3u : LiveDialog
     data object AddAddonChannels : LiveDialog
+    data class ChooseChannels(val target: AddonChannelTarget) : LiveDialog
     data object AddStalker : LiveDialog
     data object AddXtream : LiveDialog
     data object AddEpg : LiveDialog
@@ -1582,6 +1583,7 @@ internal fun LiveTvSettingsContent(
     val close = { dialog = null }
     when (val d = dialog) {
         null -> Unit
+        is LiveDialog.ChooseChannels -> AddonChannelPicker(d.target, viewModel, close)
         LiveDialog.AddAddonChannels -> {
             val catalogs by produceState<List<com.nuvio.tv.livetv.data.AddonLiveChannels.Catalog>?>(null, viewModel) {
                 value = viewModel.addonCatalogs()
@@ -1592,8 +1594,7 @@ internal fun LiveTvSettingsContent(
                     title = "Add channels from an add-on",
                     actions = available.map { catalog ->
                         (catalog.title + if (catalog.hasGuide) " · Includes guide" else "") to {
-                            viewModel.addAddonPlaylist(catalog)
-                            close()
+                            dialog = LiveDialog.ChooseChannels(AddonChannelTarget.New(catalog))
                         }
                     },
                     onDismiss = close
@@ -1658,6 +1659,9 @@ internal fun LiveTvSettingsContent(
                     )
                     ("Account: " + parts.joinToString(" · ")) to { viewModel.updatePlaylistNow(d.source); close() }
                 },
+                if (d.source.isAddon) "Choose channels" to {
+                    dialog = LiveDialog.ChooseChannels(AddonChannelTarget.Edit(d.source))
+                } else null,
                 "Edit" to { dialog = LiveDialog.EditPlaylist(d.source) },
                 "Update now" to { viewModel.updatePlaylistNow(d.source); close() },
                 (if (d.source.enabled) "Disable" else "Enable") to { viewModel.setPlaylistEnabled(d.source.id, !d.source.enabled); close() },

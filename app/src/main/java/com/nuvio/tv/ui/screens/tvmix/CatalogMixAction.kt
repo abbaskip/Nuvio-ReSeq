@@ -4,13 +4,14 @@ import androidx.compose.runtime.*
 import androidx.tv.material3.Button
 import androidx.tv.material3.Text
 import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.livetv.ui.ChannelOrigin
 import com.nuvio.tv.domain.model.isSeriesLikeType
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.search.GeminiPrompt
 import java.io.IOException
 
-data class CatalogMixSource(val name: String, val items: List<MetaPreview>) {
-    constructor(row: com.nuvio.tv.domain.model.CatalogRow) : this(row.catalogName, row.items)
+data class CatalogMixSource(val name: String, val items: List<MetaPreview>, val origin: ChannelOrigin? = null) {
+    constructor(row: com.nuvio.tv.domain.model.CatalogRow) : this(row.catalogName, row.items, ChannelOrigin(row))
 }
 
 @Composable

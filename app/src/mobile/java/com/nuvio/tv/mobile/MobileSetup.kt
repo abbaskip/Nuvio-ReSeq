@@ -22,6 +22,8 @@ import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.ui.screens.settings.LegacyUsenetImportDialog
 import com.nuvio.tv.ui.screens.settings.TvheadendSettingsContent
 import com.nuvio.tv.ui.theme.LocalTouchSettings
+import com.nuvio.tv.ui.screens.settings.AddonChannelPicker
+import com.nuvio.tv.ui.screens.settings.AddonChannelTarget
 import java.util.UUID
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -60,6 +62,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
     var playbackRestore by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val keyVm: com.nuvio.tv.livetv.sync.ProviderKeyTransferViewModel = hiltViewModel()
     val keyState by keyVm.state.collectAsStateWithLifecycle()
+    var channelTarget by remember { mutableStateOf<AddonChannelTarget?>(null) }
     var removal by remember { mutableStateOf<SourceRemoval?>(null) }
     var playlist by remember { mutableStateOf<com.nuvio.tv.livetv.model.PlaylistSource?>(null) }
     var epg by remember { mutableStateOf<com.nuvio.tv.livetv.model.EpgSource?>(null) }
@@ -73,6 +76,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
                 removal = SourceRemoval(source.name) { vm.removePlaylist(source.id) }
             }) { vm.setPlaylistEnabled(source.id, it) }
             LazyRow {
+                if (source.isAddon) item { Action("Choose channels") { channelTarget = AddonChannelTarget.Edit(source) } }
                 item { Action("Edit playlist") { playlist = source } }
                 item { Action("Update now") { vm.updatePlaylistNow(source) } }
                 if (index > 0) item { Action("Move up") { vm.movePlaylist(source.id, -1) } }
@@ -122,6 +126,11 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
         item { Action("Mobile source") { uri.openUri("https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/tree/cbd3d8575217d85ff251d831b6cf72b90c1e4b4d") } }
         }
     }
+    channelTarget?.let { target ->
+        CompositionLocalProvider(LocalTouchSettings provides true) {
+            AddonChannelPicker(target, vm) { channelTarget = null }
+        }
+    }
     if (addAddonChannels) {
         val catalogs by produceState<List<com.nuvio.tv.livetv.data.AddonLiveChannels.Catalog>?>(null, vm) {
             value = vm.addonCatalogs()
@@ -139,7 +148,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
                 }
                 items(available) { catalog ->
                     Action(catalog.title + if (catalog.hasGuide) " · Includes guide" else "", Modifier.fillMaxWidth()) {
-                        vm.addAddonPlaylist(catalog)
+                        channelTarget = AddonChannelTarget.New(catalog)
                         addAddonChannels = false
                     }
                 }

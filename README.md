@@ -364,6 +364,11 @@ Open **Settings → IPTV → Setup → Playlists & Guides**. Use the details iss
 | **Add M3U Playlist** | Name, playlist URL and optional user agent | Use a linked guide if supplied, or add XMLTV below. After saving, **Edit playlist** to opt into movies and series. |
 | **Add Xtream Codes Login** | Name, server URL including port, username and password | Select **Include TV channels** and/or **Include movies & series (On Demand)**. Load the built-in guide where available. |
 | **Add Stalker / Ministra Portal** | Portal URL and provider-authorised MAC address | Enter login, serial and device IDs only if your provider requires them. Select channels and/or On Demand. Guide and archive support vary by portal. |
+| **Add channels from an add-on** | Choose a compatible live channel list from an enabled add-on | **Add all channels** follows the whole list, including new channels. **Select individual channels** lets you search by name or group, tick channels and save. |
+
+To change an add-on playlist later, open it and select **Choose channels**. ReSeq remembers your selection across updates. On TV, press Right from a channel to reach **Save**.
+
+You can also hold **OK** on a channel in a compatible Home row or its full catalogue and choose **Add to Live TV**. On mobile, long-press the channel. Open **Live TV → My Channels** to see picks from different add-ons together. The playlist is shared across profiles, while the group belongs to the active profile. Removing a channel from the group leaves the playlist intact. Keep the add-on enabled for playback and guide updates. Event-only lists are unsupported.
 
 1. For a separate programme guide, open **TV Guides (EPG) → Add EPG Source** and enter the XMLTV URL. A playlist supplies the channels. The electronic programme guide supplies their schedules.
 2. Choose **Update Everything Now**, then open **Live TV**. Large lists can take several minutes. Set separate refresh intervals for playlists and guides. **Update Playlists When Nuvio Opens** also checks on return.

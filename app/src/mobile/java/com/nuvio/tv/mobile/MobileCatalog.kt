@@ -380,7 +380,7 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
         catalog.downloads.observeSaved(profile).collect { value = it }
     }
     val connected by LocalTrailerNetwork.current.hasNetwork.collectAsStateWithLifecycle()
-    var menu by remember { mutableStateOf<Pair<MetaPreview,String?>?>(null) }
+    var menu by remember { mutableStateOf<Pair<MetaPreview, com.nuvio.tv.domain.model.CatalogRow?>?>(null) }
     var resumeMenu by remember { mutableStateOf<Pair<MobileVideo, ContinueWatchingItem>?>(null) }
     var manage by remember { mutableStateOf<OfflineFile?>(null) }
     var removeDownload by remember { mutableStateOf<OfflineFile?>(null) }
@@ -540,7 +540,7 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
                 items(row.items) { item ->
                     val cover = remember(item, homePattern) { if (item.isTvMix) item else item.withCustomPosterUrl(homePattern) }
                     Poster(cover, Modifier.width(posterWidth), open = { open(item, row.addonBaseUrl, VideoAction.Details) },
-                        more = { if (item.isTvMix) open(item, null, VideoAction.Details) else menu = item to row.addonBaseUrl }, showCaption = showCaptions, corners = corners)
+                        more = { if (item.isTvMix) open(item, null, VideoAction.Details) else menu = item to row }, showCaption = showCaptions, corners = corners)
                 }
                 if (row.hasMore && row.supportsSkip) item {
                     Action("More titles") { vm.onEvent(HomeEvent.OnLoadMoreCatalog(row.catalogId, row.addonId, row.apiType)) }
@@ -549,10 +549,12 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
             Spacer(Modifier.height(6.dp))
         }
     }
-    menu?.let { (item, addon) ->
+    menu?.let { (item, row) ->
+        val addon = row?.addonBaseUrl
         val key = homeItemStatusKey(item.id, item.apiType)
         val singleItem = canMarkSingleVideoType(item.apiType)
         VideoActions(item.name, { menu = null }, extra = {
+            if (row != null) MobileChannelAction(row, item) { menu = null }
             if (singleItem || item.apiType in setOf("series", "tv")) {
                 val watched = state.movieWatchedStatus[key] == true
                 val ready = key !in state.movieWatchedPending

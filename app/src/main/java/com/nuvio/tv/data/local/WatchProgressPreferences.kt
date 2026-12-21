@@ -185,7 +185,11 @@ class WatchProgressPreferences @Inject constructor(
         return hotProgressSnapshots.computeIfAbsent(profileId) {
             progressSnapshotsCold(profileId)
                 .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(replayExpirationMillis = 0), null)
-        }.mapNotNull { it }
+        }.mapNotNull { it }.distinctUntilChanged { previous, current ->
+            // A quick resubscription can replay a snapshot and then reread the same buckets.
+            // Compare revisions here so restarting the shared reader cannot reset this check.
+            previous.recentJson == current.recentJson && previous.archiveJson == current.archiveJson
+        }
     }
 
     /** Persisted timestamp of the last successful push to remote. */
@@ -691,10 +695,6 @@ class WatchProgressPreferences @Inject constructor(
                     storageMutex.withLock {
                         readSnapshotLocked(profileId)
                     }
-                }
-                .distinctUntilChanged { previous, current ->
-                    previous.recentJson == current.recentJson &&
-                        previous.archiveJson == current.archiveJson
                 }
         )
     }

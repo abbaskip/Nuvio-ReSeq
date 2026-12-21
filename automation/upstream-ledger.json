@@ -28091,23 +28091,49 @@
       "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
     },
     "66acd39ecd0c8b9f79a3f97ec2792b526002ae9f": {
-      "outcome": "declined",
-      "reason": "TraktApi uses users/{id}/stats for actual watched time. Episode count multiplied by a series runtime would reduce accuracy.",
+      "outcome": "integrated",
+      "reason": "Adapted the connected TV account's Sync now button with TraktViewModel.onSyncNow. Keep Trakt's account statistics and watched-time calculation.",
       "run": "20261220T150022Z-b12aea",
       "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_head": "d11d85a4182b961e5063dff6f199c445947e0503",
       "previous_review": {
         "outcome": "declined",
-        "reason": "ReSeq Account Stats uses the Trakt account endpoint for actual watched time and a short-lived cache. Upstream estimates episode minutes using the show runtime times play count; variable-runtime episodes and missing runtimes would reduce accuracy.",
-        "run": "20261217T025418Z-3d26e6",
-        "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+        "reason": "TraktApi uses users/{id}/stats for actual watched time. Episode count multiplied by a series runtime would reduce accuracy.",
+        "run": "20261220T150022Z-b12aea",
+        "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
         "previous_review": {
-          "outcome": "held",
-          "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
-          "run": "20261214T071452Z-9130b6",
-          "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+          "outcome": "declined",
+          "reason": "ReSeq Account Stats uses the Trakt account endpoint for actual watched time and a short-lived cache. Upstream estimates episode minutes using the show runtime times play count; variable-runtime episodes and missing runtimes would reduce accuracy.",
+          "run": "20261217T025418Z-3d26e6",
+          "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+          "previous_review": {
+            "outcome": "held",
+            "reason": "The 44-file Trakt snapshot change replaces TraktProgressService, including sync and history writers. ReSeq resolves canonical Trakt episodes using explicit identities and TVDB alternate orders. Stage the snapshot reader alongside that path and compare history, account stats, account changes and offline replay with fixtures before changing the writer.",
+            "run": "20261214T071452Z-9130b6",
+            "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+          },
+          "reviewed_files": {
+            "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 80dd07020fe09f7cfd0adcb2243e9b064f83d372",
+            "app/src/main/java/com/nuvio/tv/data/trakt/TraktStatsService.kt": null,
+            "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncEngine.kt": null,
+            "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncModels.kt": null,
+            "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncRemote.kt": null,
+            "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingProviderDialogs.kt": "100644 blob 2b5b0db68dc98277f641b7129246d943deaf9a7a",
+            "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob 17a1c0f9a781563fcdec5899358c9d9f547fc1ac",
+            "app/src/main/java/com/nuvio/tv/ui/screens/settings/TraktViewModel.kt": "100644 blob 9a9cb3d7836491fef94de055ed5cd977155f4ae5",
+            "app/src/test/java/com/nuvio/tv/data/trakt/TraktApiSyncRemoteTest.kt": null,
+            "app/src/test/java/com/nuvio/tv/data/trakt/TraktHistoryServiceTest.kt": null,
+            "app/src/test/java/com/nuvio/tv/data/trakt/TraktMutationReceiptTest.kt": null,
+            "app/src/test/java/com/nuvio/tv/data/trakt/TraktRatingsTest.kt": null,
+            "app/src/test/java/com/nuvio/tv/data/trakt/TraktSnapshotProjectionTest.kt": null,
+            "app/src/test/java/com/nuvio/tv/data/trakt/TraktStatsTest.kt": null,
+            "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncEngineTest.kt": null,
+            "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncRepositoryTest.kt": null
+          },
+          "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
         },
         "reviewed_files": {
-          "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 80dd07020fe09f7cfd0adcb2243e9b064f83d372",
+          "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 5df92d75b6279ba0014e2ab5ffc73a82d57e03e5",
           "app/src/main/java/com/nuvio/tv/data/trakt/TraktStatsService.kt": null,
           "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncEngine.kt": null,
           "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncModels.kt": null,
@@ -28124,27 +28150,9 @@
           "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncEngineTest.kt": null,
           "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncRepositoryTest.kt": null
         },
-        "reviewed_head": "1a3e6f87339481c77d665ab45542b68a811662e8"
+        "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
       },
-      "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/repository/TraktProgressService.kt": "100644 blob 5df92d75b6279ba0014e2ab5ffc73a82d57e03e5",
-        "app/src/main/java/com/nuvio/tv/data/trakt/TraktStatsService.kt": null,
-        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncEngine.kt": null,
-        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncModels.kt": null,
-        "app/src/main/java/com/nuvio/tv/data/trakt/TraktSyncRemote.kt": null,
-        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingProviderDialogs.kt": "100644 blob 2b5b0db68dc98277f641b7129246d943deaf9a7a",
-        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TrackingSettingsScreen.kt": "100644 blob 17a1c0f9a781563fcdec5899358c9d9f547fc1ac",
-        "app/src/main/java/com/nuvio/tv/ui/screens/settings/TraktViewModel.kt": "100644 blob 9a9cb3d7836491fef94de055ed5cd977155f4ae5",
-        "app/src/test/java/com/nuvio/tv/data/trakt/TraktApiSyncRemoteTest.kt": null,
-        "app/src/test/java/com/nuvio/tv/data/trakt/TraktHistoryServiceTest.kt": null,
-        "app/src/test/java/com/nuvio/tv/data/trakt/TraktMutationReceiptTest.kt": null,
-        "app/src/test/java/com/nuvio/tv/data/trakt/TraktRatingsTest.kt": null,
-        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSnapshotProjectionTest.kt": null,
-        "app/src/test/java/com/nuvio/tv/data/trakt/TraktStatsTest.kt": null,
-        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncEngineTest.kt": null,
-        "app/src/test/java/com/nuvio/tv/data/trakt/TraktSyncRepositoryTest.kt": null
-      },
-      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
+      "integration_status": "review_branch"
     },
     "cd68a892268d7d07054683e573854b21a28518bc": {
       "outcome": "integrated",
@@ -28230,40 +28238,48 @@
       "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
     },
     "2d1f2a135ad7d97537f3d2729b3fb618e4b214f8": {
-      "outcome": "declined",
-      "reason": "An age-limited disk cache keyed by profile and provider episode numbers cannot safely represent ReSeq TVDB order changes. Continue Watching already persists resolved offers.",
+      "outcome": "integrated",
+      "reason": "Persist only unique title matches for Trakt-to-addon mapping, keyed by both catalogue contents, profile and selected order. Position-only matches remain in memory. Direct default-metadata matches and TVDB handling retain their priority.",
       "run": "20261220T150022Z-b12aea",
       "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+      "reviewed_head": "d11d85a4182b961e5063dff6f199c445947e0503",
       "previous_review": {
         "outcome": "declined",
-        "reason": "The upstream disk mapping is keyed by profile and episode coordinates, with an age limit. It does not invalidate on a changed TVDB order or altered add-on metadata. ReSeq already persists resolved Continue Watching offers; reusing saved numbering guesses for fresh history could put the wrong episode on a card. Live resolution remains keyed by profile/order.",
-        "run": "20261217T025418Z-3d26e6",
-        "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+        "reason": "An age-limited disk cache keyed by profile and provider episode numbers cannot safely represent ReSeq TVDB order changes. Continue Watching already persists resolved offers.",
+        "run": "20261220T150022Z-b12aea",
+        "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
         "previous_review": {
-          "outcome": "held",
-          "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
-          "run": "20261214T071452Z-9130b6",
-          "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+          "outcome": "declined",
+          "reason": "The upstream disk mapping is keyed by profile and episode coordinates, with an age limit. It does not invalidate on a changed TVDB order or altered add-on metadata. ReSeq already persists resolved Continue Watching offers; reusing saved numbering guesses for fresh history could put the wrong episode on a card. Live resolution remains keyed by profile/order.",
+          "run": "20261217T025418Z-3d26e6",
+          "base": "43e528fe103db29750bb7d42d3e7730a81e47e35",
+          "previous_review": {
+            "outcome": "held",
+            "reason": "These cache playback separately, persist add-on episode mappings, and only map paused episodes. They depend on the new TraktSyncStorage and snapshot projection; the ReSeq adaptation must include the profile, add-on identity and canonical order in persistence and preserve rewatch/next-up reconstruction. The independent ICU and search fixes are on the candidate.",
+            "run": "20261214T071452Z-9130b6",
+            "base": "06cb167282a6de0cc38d6b684875afa25240351a"
+          },
+          "reviewed_files": {
+            "app/src/main/java/com/nuvio/tv/core/di/TrackingModule.kt": "100644 blob 9428de903e7e22270b01ba26b315881234ef2885",
+            "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
+            "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob e5ef34a577d5ad8fc6dd866a08d4aa7da4bac163",
+            "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingStorage.kt": null,
+            "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProgressProvider.kt": "100644 blob d35eeaa21b26da571db8723cafd8c3ed237cda05",
+            "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingProgressProviderTest.kt": null
+          },
+          "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
         },
         "reviewed_files": {
           "app/src/main/java/com/nuvio/tv/core/di/TrackingModule.kt": "100644 blob 9428de903e7e22270b01ba26b315881234ef2885",
           "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
-          "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob e5ef34a577d5ad8fc6dd866a08d4aa7da4bac163",
+          "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob dd52cf993fb7ea06f8aa3fe6335b73f04bd879d8",
           "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingStorage.kt": null,
           "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProgressProvider.kt": "100644 blob d35eeaa21b26da571db8723cafd8c3ed237cda05",
           "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingProgressProviderTest.kt": null
         },
-        "reviewed_head": "968fba893201e953e580f12d0681398aeb2a1671"
+        "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
       },
-      "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/core/di/TrackingModule.kt": "100644 blob 9428de903e7e22270b01ba26b315881234ef2885",
-        "app/src/main/java/com/nuvio/tv/data/cw/ContinueWatchingRepository.kt": "100644 blob 074543d82ab57e8e7b85b08b2f1865f58693fe14",
-        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingService.kt": "100644 blob dd52cf993fb7ea06f8aa3fe6335b73f04bd879d8",
-        "app/src/main/java/com/nuvio/tv/data/repository/TraktEpisodeMappingStorage.kt": null,
-        "app/src/main/java/com/nuvio/tv/data/repository/TraktTrackingProgressProvider.kt": "100644 blob d35eeaa21b26da571db8723cafd8c3ed237cda05",
-        "app/src/test/java/com/nuvio/tv/data/repository/TraktTrackingProgressProviderTest.kt": null
-      },
-      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
+      "integration_status": "review_branch"
     },
     "e8aab51668011b684bcec769182226121a058bf8": {
       "outcome": "integrated",
@@ -30881,26 +30897,42 @@
       "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
     },
     "9706bbc2533f753eed1bbee75f2f437e8ff36c11": {
-      "outcome": "declined",
-      "reason": "ReSeq PlayerRuntimeControllerMpv.releaseForBackground saves position and emits a pause even while buffering, whereas an actual exit flushes a stop. Sending a completion stop for backgrounding and converting any HTTP 409 to a successful watch conflicts with that distinction and verified MDBList history.",
+      "outcome": "integrated",
+      "reason": "Reconcile a duplicate completion STOP only for an explicit already-scrobbled conflict with the same session's server receipt and exact latest play on read-back. Keep background pause and genuine conflict handling.",
       "run": "20261220T150022Z-b12aea",
       "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
-      "reviewed_files": {
-        "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListScrobbleService.kt": "100644 blob 01665c68492886c40a44da5a0b58a3b458ee92ef",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob bcdde4cab72b78e5e36c24cb5c251fc5a8559692",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 79f0768a12b076eeac0d9c564f14da2106ab7c45",
-        "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerViewModel.kt": "100644 blob d3ce093b7720cd678d6b5f17a18dcebeb4b0f7e1",
-        "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListScrobbleServiceTest.kt": "100644 blob d7e2b8612b1264ab498a26820194932fb0af42d3"
+      "reviewed_head": "d11d85a4182b961e5063dff6f199c445947e0503",
+      "previous_review": {
+        "outcome": "declined",
+        "reason": "ReSeq PlayerRuntimeControllerMpv.releaseForBackground saves position and emits a pause even while buffering, whereas an actual exit flushes a stop. Sending a completion stop for backgrounding and converting any HTTP 409 to a successful watch conflicts with that distinction and verified MDBList history.",
+        "run": "20261220T150022Z-b12aea",
+        "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/data/mdblist/MdbListScrobbleService.kt": "100644 blob 01665c68492886c40a44da5a0b58a3b458ee92ef",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt": "100644 blob bcdde4cab72b78e5e36c24cb5c251fc5a8559692",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt": "100644 blob 79f0768a12b076eeac0d9c564f14da2106ab7c45",
+          "app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerViewModel.kt": "100644 blob d3ce093b7720cd678d6b5f17a18dcebeb4b0f7e1",
+          "app/src/test/java/com/nuvio/tv/data/mdblist/MdbListScrobbleServiceTest.kt": "100644 blob d7e2b8612b1264ab498a26820194932fb0af42d3"
+        },
+        "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
       },
-      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
+      "integration_status": "review_branch"
     },
     "8c66b128d866b79eeab412caf5e1f1d2a96c4bbc": {
-      "outcome": "declined",
-      "reason": "ReSeq PlayerRuntimeControllerMpv.releaseForBackground saves position and emits a pause even while buffering, whereas an actual exit flushes a stop. Sending a completion stop for backgrounding and converting any HTTP 409 to a successful watch conflicts with that distinction and verified MDBList history.",
+      "outcome": "integrated",
+      "reason": "Merge of 9706bbc25. Its verified duplicate STOP adaptation is included. Backgrounding still pauses playback and generic conflicts remain failures.",
       "run": "20261220T150022Z-b12aea",
       "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
-      "reviewed_files": {},
-      "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
+      "reviewed_head": "d11d85a4182b961e5063dff6f199c445947e0503",
+      "previous_review": {
+        "outcome": "declined",
+        "reason": "ReSeq PlayerRuntimeControllerMpv.releaseForBackground saves position and emits a pause even while buffering, whereas an actual exit flushes a stop. Sending a completion stop for backgrounding and converting any HTTP 409 to a successful watch conflicts with that distinction and verified MDBList history.",
+        "run": "20261220T150022Z-b12aea",
+        "base": "299ab7a8f8730a0a4d51a4b3c0a1bdf911451929",
+        "reviewed_files": {},
+        "reviewed_head": "4f4fdc3f32a10c154a67fd13c1236385b7ae2c10"
+      },
+      "integration_status": "review_branch"
     },
     "4d028bf4d4c1bc628bed0b675e424bbf30e0b175": {
       "outcome": "integrated",

@@ -36,7 +36,10 @@ class MdbListHttpResponse(
 
     fun errorCode(): String? = runCatching {
         (Json.parseToJsonElement(body) as? JsonObject)?.get("error")?.jsonPrimitive?.contentOrNull
-    }.getOrNull()?.takeIf { it.matches(Regex("[a-z_]{1,64}")) }
+    }.getOrNull()?.let { error ->
+        if (status == 409 && error.equals("Item already scrobbled", ignoreCase = true)) "already_scrobbled"
+        else error.takeIf { it.matches(Regex("[a-z_]{1,64}")) }
+    }
 
     override fun toString(): String = "MdbListHttpResponse(status=$status)"
 }

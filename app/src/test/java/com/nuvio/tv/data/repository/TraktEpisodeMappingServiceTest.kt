@@ -23,6 +23,35 @@ import retrofit2.Response
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TraktEpisodeMappingServiceTest {
+    @get:org.junit.Rule val folder = org.junit.rules.TemporaryFolder()
+
+    @Test fun verifiedReverseMatchSurvivesRestartAndInvalidatesOnCatalogProfileOrOrderChange() = kotlinx.coroutines.runBlocking {
+        val directory = folder.newFolder()
+        val api = traktApi(listOf(3)) { _, e -> "Chapter $e" }
+        val chapters = chapterTitles(listOf(1, 2))
+        val first = com.nuvio.tv.data.cache.LookupDisk(directory)
+        fun serviceOn(disk: com.nuvio.tv.data.cache.LookupDisk, profile: Int = 1,
+                      order: com.nuvio.tv.data.tvdb.TvdbOrderPreference? = null,
+                      titles: (Int, Int) -> String? = chapters) =
+            service(api, listOf(1, 2), titles, disk, profile, order)
+        suspend fun lookup(service: TraktEpisodeMappingService) =
+            service.resolveAddonEpisodeMapping("tt1", "series", 1, 3, "Chapter 3")
+        assertEquals(2, lookup(serviceOn(first))?.episode)
+        first.cache.shutdown()
+        val next = io.mockk.spyk(com.nuvio.tv.data.cache.LookupDisk(directory))
+        try {
+            assertEquals(2, lookup(serviceOn(next))?.episode)
+            io.mockk.verify(exactly = 0) { next.write(match { it.startsWith("trakt.verifiedReverse") }, any(), any()) }
+            lookup(serviceOn(next, profile = 2))
+            lookup(serviceOn(next, order = com.nuvio.tv.data.tvdb.TvdbOrderPreference(4, "dvd")))
+            val changed = lookup(serviceOn(next) { s, e -> if (s == 2) "Chapter ${4-e}" else "Chapter 1" })
+            assertEquals(1, changed?.episode)
+            io.mockk.verify(exactly = 3) { next.write(match { it.startsWith("trakt.verifiedReverse") }, any(), any()) }
+        } finally {
+            next.cache.shutdown()
+        }
+    }
+
     @Test
     fun `episodes the addon has keep their numbers when another season's count differs`() = runTest {
         // The Daily Show: Trakt and Cinemeta disagree on season 1's episode count, which used
@@ -143,7 +172,10 @@ class TraktEpisodeMappingServiceTest {
     private fun service(
         traktApi: TraktApi,
         addonSeasons: List<Int>,
-        addonTitle: (season: Int, episode: Int) -> String? = { _, _ -> null }
+        addonTitle: (season: Int, episode: Int) -> String? = { _, _ -> null },
+        disk: com.nuvio.tv.data.cache.LookupDisk? = null,
+        profile: Int = 1,
+        order: com.nuvio.tv.data.tvdb.TvdbOrderPreference? = null
     ): TraktEpisodeMappingService {
         val authService = mockk<TraktAuthService> {
             coEvery { getCurrentAuthState() } returns TraktAuthState(accessToken = "a", refreshToken = "r")
@@ -159,12 +191,12 @@ class TraktEpisodeMappingServiceTest {
             }
         }
         val profiles = mockk<com.nuvio.tv.core.profile.ProfileManager> {
-            io.mockk.every { activeProfileId } returns kotlinx.coroutines.flow.MutableStateFlow(1)
+            io.mockk.every { activeProfileId } returns kotlinx.coroutines.flow.MutableStateFlow(profile)
         }
         val orders = mockk<com.nuvio.tv.data.tvdb.TvdbOrderStore> {
-            coEvery { selected(any(), any()) } returns null
+            coEvery { selected(any(), any()) } returns order
         }
-        return TraktEpisodeMappingService(traktApi, authService, addonEpisodeListService, profiles, orders)
+        return TraktEpisodeMappingService(traktApi, authService, addonEpisodeListService, profiles, orders, disk)
     }
 
     private fun traktApi(

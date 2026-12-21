@@ -44,7 +44,9 @@ class TraktEpisodeMappingService @Inject constructor(
     private val cacheMutex = Mutex()
     private val mappingCache = com.nuvio.tv.livetv.data.boundedCache<String, EpisodeMappingEntry>(256)
     private val traktEpisodesCache = disk.lookup<List<EpisodeMappingEntry>>("trakt.episodes", 512) { it.size }
-    private val reverseMappingCache = com.nuvio.tv.livetv.data.boundedCache<String, EpisodeMappingEntry>(256)
+    private val reverseMappingCache = disk.lookup<EpisodeMappingEntry>("trakt.verifiedReverse.v1", 256)
+    private val catalogs = EpisodeCatalogFingerprints()
+    private val positionalMatches = com.nuvio.tv.livetv.data.boundedCache<String, EpisodeMappingEntry>(256)
     private val traktEpisodesInFlight = mutableMapOf<String, CompletableDeferred<List<EpisodeMappingEntry>>>()
 
     internal suspend fun prefetchEpisodeMapping(
@@ -87,10 +89,6 @@ class TraktEpisodeMappingService @Inject constructor(
             episode = requestedEpisode,
             title = episodeTitle
         )
-        cacheMutex.withLock {
-            reverseMappingCache[reverseKey]?.let { return it }
-        }
-
         val addonEpisodes = getAddonEpisodes(resolvedContentId, resolvedContentType)
         if (addonEpisodes.isEmpty()) return null
 
@@ -101,23 +99,27 @@ class TraktEpisodeMappingService @Inject constructor(
         val showLookupId = resolveShowLookupId(contentId = resolvedContentId, videoId = null) ?: return null
         val traktEpisodes = getTraktEpisodes(showLookupId)
         if (traktEpisodes.isEmpty()) return null
-        val sameStructure = hasSameSeasonStructure(addonEpisodes, traktEpisodes)
-        if (addonHasEpisode && sameStructure) {
+        if (addonHasEpisode && hasSameSeasonStructure(addonEpisodes, traktEpisodes)) {
             return null
         }
 
+        val key = "$reverseKey|${catalogs.of(addonEpisodes)}|${catalogs.of(traktEpisodes)}"
+        (cacheMutex.withLock { positionalMatches[key] } ?: reverseMappingCache.load(key))?.let { cached ->
+            return cached.takeIf { mappingScope(resolvedContentId).first == scope }
+        }
+        var matchedByTitle = false
         val mapped = reverseRemapEpisodeByTitleOrIndex(
             requestedSeason = requestedSeason,
             requestedEpisode = requestedEpisode,
             requestedTitle = episodeTitle,
             addonEpisodes = addonEpisodes,
-            traktEpisodes = traktEpisodes
+            traktEpisodes = traktEpisodes,
+            onUniqueTitle = { matchedByTitle = true }
         ) ?: return null
 
         if (mappingScope(resolvedContentId).first != scope) return null
-        cacheMutex.withLock {
-            reverseMappingCache[reverseKey] = mapped
-        }
+        if (matchedByTitle) reverseMappingCache.save(key, mapped)
+        else cacheMutex.withLock { positionalMatches[key] = mapped }
         return mapped
     }
 
@@ -279,8 +281,8 @@ class TraktEpisodeMappingService @Inject constructor(
         episode: Int,
         title: String?
     ): String {
-        val normalizedTitle = title?.trim()?.lowercase().orEmpty()
-        return "reverse|${contentType.trim().lowercase()}|${contentId.trim()}|$season|$episode|$normalizedTitle"
+        return listOf(contentType.trim().lowercase(), contentId.trim(), season.toString(), episode.toString(), title)
+            .joinToString("") { value -> "${value?.length ?: -1}:${value.orEmpty()}" }
     }
 
     private fun resolveShowLookupId(contentId: String?, videoId: String?): String? {

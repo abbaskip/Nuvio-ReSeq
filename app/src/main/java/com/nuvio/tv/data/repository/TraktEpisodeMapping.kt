@@ -35,7 +35,8 @@ internal fun reverseRemapEpisodeByTitleOrIndex(
     requestedVideoId: String? = null,
     requestedTitle: String? = null,
     addonEpisodes: List<EpisodeMappingEntry>,
-    traktEpisodes: List<EpisodeMappingEntry>
+    traktEpisodes: List<EpisodeMappingEntry>,
+    onUniqueTitle: () -> Unit = {}
 ): EpisodeMappingEntry? {
     return remapEpisodeBetweenLists(
         requestedSeason = requestedSeason,
@@ -43,7 +44,8 @@ internal fun reverseRemapEpisodeByTitleOrIndex(
         requestedVideoId = requestedVideoId,
         requestedTitle = requestedTitle,
         sourceEpisodes = traktEpisodes,
-        targetEpisodes = addonEpisodes
+        targetEpisodes = addonEpisodes,
+        onUniqueTitle = onUniqueTitle
     )
 }
 
@@ -66,7 +68,8 @@ private fun remapEpisodeBetweenLists(
     requestedTitle: String?,
     sourceEpisodes: List<EpisodeMappingEntry>,
     targetEpisodes: List<EpisodeMappingEntry>,
-    preferSameNumberOverIndex: Boolean = false
+    preferSameNumberOverIndex: Boolean = false,
+    onUniqueTitle: () -> Unit = {}
 ): EpisodeMappingEntry? {
     if (sourceEpisodes.isEmpty() || targetEpisodes.isEmpty()) return null
 
@@ -94,6 +97,7 @@ private fun remapEpisodeBetweenLists(
             normalizeEpisodeTitle(it.title, normalizedTitleCache) == normalizedTitle
         }
         if (titleMatches.size == 1) {
+            onUniqueTitle()
             return titleMatches.first()
         }
     }

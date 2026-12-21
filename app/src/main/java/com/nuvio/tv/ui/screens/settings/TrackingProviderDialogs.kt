@@ -72,6 +72,7 @@ internal fun TraktAccountDialog(
     state: TraktUiState,
     onStartConnection: () -> Unit,
     onRetryPolling: () -> Unit,
+    onSync: () -> Unit,
     onDisconnect: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -103,6 +104,7 @@ internal fun TraktAccountDialog(
                     )
                 },
                 stats = state.connectedStats,
+                onSync = onSync,
                 isStatsLoading = state.isStatsLoading
             )
         }

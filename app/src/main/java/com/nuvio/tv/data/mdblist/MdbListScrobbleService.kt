@@ -13,6 +13,33 @@ class MdbListScrobbleService @Inject constructor(
     private val api: MdbListApiClient,
     private val sync: MdbListSyncRepository
 ) {
+    private data class SessionWatch(val scope: MdbListAuthScope, val playbackId: Long, val item: HistoryItem)
+    private data class HistoryItem(val type: String, val provider: String, val id: String)
+    private val acknowledged = com.nuvio.tv.livetv.data.boundedCache<SessionWatch, Long>(32)
+
+    private fun MdbListMutationTarget.historyItem(): HistoryItem? = when (type) {
+        MdbListItemType.MOVIE -> media.ids.tmdb?.let { HistoryItem("movie", "tmdb", it.toString()) }
+            ?: media.ids.imdb?.takeIf(String::isMdbListImdbId)?.let { HistoryItem("movie", "imdb", it) }
+        MdbListItemType.EPISODE -> episodeTmdbId?.let { HistoryItem("episode", "tmdb", it.toString()) }
+        else -> null
+    }
+
+    private suspend fun stillLatestWatch(key: SessionWatch, watchedAt: Long): Boolean {
+        val item = key.item
+        val path = "/sync/history/${item.type}/${item.provider}/${item.id}"
+        val body = mdbListResponseElement(api.get(path, scope = key.scope).body).objectValue()
+        if (body.text("type") != item.type || body.text("provider") != item.provider ||
+            body.text("id") != item.id || body.flag("truncated") != false) return false
+        val plays = body.arrayValue("plays")
+        if (plays.isEmpty() || body.integer("play_count") != plays.size) return false
+        val dates = plays.map { play ->
+            val row = play.objectValue()
+            if ((row.number("play_id") ?: 0L) <= 0L) return false
+            mdbListTimestamp(row.timestamp("watched_at") ?: return false)
+        }
+        return dates.maxOrNull() == watchedAt && dates.count { it == watchedAt } == 1
+    }
+
     suspend fun clearDatedEpisodePause(scope: MdbListAuthScope, media: com.nuvio.tv.core.tracking.TrackingMediaReference,
         event: com.nuvio.tv.core.tracking.TrackingWatchEvent): Boolean {
         val episode = requireNotNull(media.episode)
@@ -51,15 +78,30 @@ class MdbListScrobbleService @Inject constructor(
                 "app_name" to JsonPrimitive("Nuvio ReSeq"),
                 "app_version" to JsonPrimitive(BuildConfig.VERSION_NAME)
             ))
-            val response = api.post(
-                "/v2/scrobble/${action.wireValue}",
-                body.toString(),
-                scope,
-                query = mapOf(MDBLIST_MIN_PROGRESS_QUERY_KEY to completionThresholdPercent.toString())
-            )
+            val session = target.historyItem()?.takeIf { event.playbackId != 0L }?.let {
+                SessionWatch(scope, event.playbackId, it)
+            }
+            val response = try {
+                api.post("/v2/scrobble/${action.wireValue}", body.toString(), scope,
+                    query = mapOf(MDBLIST_MIN_PROGRESS_QUERY_KEY to completionThresholdPercent.toString()))
+            } catch (error: MdbListApiException) {
+                if (error.status != 409 || error.code != "already_scrobbled" ||
+                    action != TrackingScrobbleAction.STOP || !event.allowCompletion ||
+                    event.progressPercent < completionThresholdPercent || session == null) throw error
+                val watchedAt = synchronized(acknowledged) { acknowledged[session] } ?: throw error
+                if (!stillLatestWatch(session, watchedAt)) throw error
+                return@write snapshot to true
+            }
             val receipt = decodeMdbListScrobbleReceipt(
                 response, target, action, System.currentTimeMillis(), completionThresholdPercent.toFloat()
             )
+            if (session != null && receipt.isWatched && receipt.target.historyItem() == session.item &&
+                receipt.target.season == target.season && receipt.target.episode == target.episode) {
+                // A server watch timestamp can identify this play. A client clock or HTTP Date cannot.
+                mdbListResponseElement(response.body).objectValue().timestamp("watched_at")?.let {
+                    synchronized(acknowledged) { acknowledged[session] = mdbListTimestamp(it) }
+                }
+            }
             snapshot.applyScrobble(receipt, projection?.mediaIndex) to receipt.isWatched
         }
     }

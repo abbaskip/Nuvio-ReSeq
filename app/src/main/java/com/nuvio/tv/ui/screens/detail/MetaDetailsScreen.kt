@@ -2905,7 +2905,8 @@ private fun MetaDetailsContent(
                             selectedTabFocusRequester = selectedSeasonFocusRequester,
                             upFocusRequester = heroPlayFocusRequester,
                             downFocusRequester = seasonDownFocusRequester,
-                            isFocusEnabled = pendingRestoreType != RestoreTarget.EPISODE,
+                            isFocusEnabled = pendingRestoreType != RestoreTarget.EPISODE &&
+                                !awaitingEntryEpisodeFocus && !returnEpisodeRowPending,
                             posterStyle = seasonPosterStyle
                         )
                     }

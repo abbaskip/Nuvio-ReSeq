@@ -8,9 +8,11 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.UUID
+import kotlinx.serialization.encodeToString
 import javax.inject.Inject
 import javax.inject.Singleton
 import javax.net.ssl.SSLSocket
@@ -33,6 +35,28 @@ internal data class SavedTv(val scope: String, val pin: String, val name: String
     }
 }
 
+internal fun rememberedTvs(identity: ConnectIdentity, latest: SavedTv?, history: List<SavedTv>) =
+    (listOfNotNull(latest) + history).filter { it.approvedBy(identity) }.distinctBy { it.pin }.take(32)
+
+// A reachable saved address needs no discovery. On the next attempt resolve a moved TV,
+// then alternate so stale DNS-SD answers cannot permanently mask the known address.
+internal suspend fun savedEndpoint(tv: SavedTv, attempt: Int, local: (InetSocketAddress) -> Boolean,
+    resolve: suspend (String) -> InetSocketAddress): InetSocketAddress {
+    val direct = ConnectLan.parse(tv.address)?.takeIf(local)
+    if (direct != null && attempt % 2 == 0) return direct
+    val resolved = try {
+        tv.service?.let { resolve(it) }?.takeIf(local)
+    } catch (_: TimeoutCancellationException) {
+        currentCoroutineContext().ensureActive()
+        null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+    return resolved ?: direct ?: throw java.io.IOException("No local address for this TV")
+}
+
 @Singleton
 class ConnectController @Inject constructor(@ApplicationContext private val context: Context, internal val enrollment: ConnectEnrollment) {
     private val nsd = context.getSystemService(NsdManager::class.java)
@@ -52,6 +76,11 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
     private var generation = 0L
     private var selecting = false
     private val saved by lazy { context.getSharedPreferences("connect_destination", Context.MODE_PRIVATE) }
+    private val history = MutableStateFlow<List<SavedTv>>(emptyList())
+    internal val paired = combine(history, enrollment.devices, enrollment.eligibility) { tvs, identity, _ ->
+        if (identity == null || !identity.sameScope(enrollment.current())) emptyList()
+        else tvs.filter { it.approvedBy(identity) }
+    }
     private val activeTarget = MutableStateFlow<String?>(null)
     internal val target = activeTarget.asStateFlow()
 
@@ -141,29 +170,40 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
         return true
     }
 
-    private suspend fun findSavedEndpoint(tv: SavedTv): InetSocketAddress {
-        val info = tv.service?.let { name -> NsdServiceInfo().apply { serviceName = name; serviceType = NativeReceiver.SERVICE } }
-        val resolved = try { info?.let { resolve(it) } } catch (_: TimeoutCancellationException) { null }
-            catch (_: java.io.IOException) { null }
-        return resolved ?: requireNotNull(ConnectLan.parse(tv.address))
+    @Synchronized internal fun reconnect(tv: SavedTv) {
+        if (enrollment.current()?.let(tv::approvedBy) != true) return
+        attach(tv.name, tv.service, tv)
+    }
+
+    private fun readHistory(identity: ConnectIdentity, latest: SavedTv?): List<SavedTv> {
+        val raw = saved.getString("paired." + SavedTv.scopeOf(identity), null)
+        val previous = raw?.let { runCatching { ConnectFrames.json.decodeFromString<List<SavedTv>>(it) }.getOrNull() }
+        return rememberedTvs(identity, latest, previous.orEmpty())
     }
 
     internal fun resumeSaved() {
         val expected = synchronized(this) { if (request?.isActive == true) return; generation }
         scope.launch {
-            val raw = saved.getString("tv", null) ?: return@launch
+            val raw = saved.getString("tv", null)
+            if (raw == null && saved.all.isEmpty()) return@launch
             val refreshed = try { enrollment.refresh() } catch (e: CancellationException) { throw e } catch (_: Exception) { false }
             if (!refreshed) return@launch
-            val tv = runCatching { ConnectFrames.json.decodeFromString<SavedTv>(raw) }.getOrNull() ?: return@launch
-            val directory = enrollment.current()?.takeIf(tv::approvedBy) ?: return@launch
+            val tv = raw?.let { runCatching { ConnectFrames.json.decodeFromString<SavedTv>(it) }.getOrNull() }
+            val directory = enrollment.current() ?: return@launch
             synchronized(this@ConnectController) {
                 if (generation != expected || request?.isActive == true || !directory.sameScope(enrollment.current())) return@launch
-                attach(tv.name, tv.service, tv) { findSavedEndpoint(tv) }
+                history.value = readHistory(directory, tv)
+                if (tv != null && tv.approvedBy(directory)) {
+                    // Migrate the legacy single destination before switching TVs or disconnecting.
+                    saved.edit().putString("paired." + tv.scope, ConnectFrames.json.encodeToString(history.value)).apply()
+                    reconnect(tv)
+                }
             }
         }
     }
 
-    @Synchronized private fun attach(label: String, service: String? = null, restore: SavedTv? = null, endpoint: suspend () -> InetSocketAddress) {
+    @Synchronized private fun attach(label: String, service: String? = null, restore: SavedTv? = null,
+        endpoint: (suspend () -> InetSocketAddress)? = null) {
         suspendConnection()
         if (restore == null) saved.edit().remove("tv").apply()
         if (!enrollment.available()) { status.value = "Sign in and unlock the same profile on both devices."; return }
@@ -184,7 +224,11 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
                     check(restore == null || restore.approvedBy(directory))
                     previousDirectory?.let { check(it.sameScope(directory)) }
                     val lan = ConnectLan.current(context) ?: throw java.io.IOException("Local network unavailable")
-                    val address = lan.endpoint(lastTarget?.let { findSavedEndpoint(it) } ?: endpoint())
+                    val address = lan.endpoint(lastTarget?.let { tv ->
+                        savedEndpoint(tv, retries, { lan.contains(it.address) }) { name ->
+                            resolve(NsdServiceInfo().apply { serviceName = name; serviceType = NativeReceiver.SERVICE })
+                        }
+                    } ?: requireNotNull(endpoint).invoke())
                     val tls = ConnectKeys.pairingTls(enrollment::current)
                     val raw = Socket()
                     transport = raw
@@ -290,7 +334,12 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
         val host = requireNotNull(address.address.hostAddress).substringBefore('%')
         val endpoint = if (':' in host) "[$host]:${address.port}" else "$host:${address.port}"
         val tv = SavedTv(SavedTv.scopeOf(directory), pin, label, service, endpoint)
-        saved.edit().putString("tv", ConnectFrames.json.encodeToString(SavedTv.serializer(), tv)).apply()
+        // Pairing may have added this key since the handshake began.
+        val approved = requireNotNull(enrollment.current())
+        check(directory.sameScope(approved) && tv.approvedBy(approved))
+        history.value = readHistory(approved, tv)
+        saved.edit().putString("tv", ConnectFrames.json.encodeToString(tv))
+            .putString("paired." + tv.scope, ConnectFrames.json.encodeToString(history.value)).apply()
         return tv
     }
 
@@ -322,6 +371,12 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
     @Synchronized fun disconnect() {
         saved.edit().remove("tv").apply()
         suspendConnection()
+    }
+
+    @Synchronized internal fun clearDestinations() {
+        suspendConnection()
+        saved.edit().clear().apply()
+        history.value = emptyList()
     }
 
     @Synchronized internal fun cancelPairing() { if (selecting) disconnect() }

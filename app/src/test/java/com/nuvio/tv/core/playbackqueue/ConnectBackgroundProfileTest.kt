@@ -3,12 +3,14 @@ package com.nuvio.tv.core.playbackqueue
 import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.data.local.ProfileLockStateDataStore
 import com.nuvio.tv.domain.model.AuthState
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,6 +23,41 @@ import org.robolectric.annotation.ConscryptMode
 @Config(manifest = Config.NONE, sdk = [28])
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ConnectBackgroundProfileTest {
+    @Test fun disconnectedPhoneKeepsPairedTvsUntilForgotten() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("connect_destination", 0)
+        val owner = QueueScope("issuer", "account", 2)
+        val identity = ConnectIdentity(owner.issuer, owner.account, "2", "phone", setOf("bedroom", "living"))
+        val scope = SavedTv.scopeOf(identity)
+        val bedroom = SavedTv(scope, "bedroom", "Bedroom", "Bedroom", "192.168.1.8:42310")
+        val living = SavedTv(scope, "living", "Living", "Living", "192.168.1.9:43312")
+        val activeIdentity = MutableStateFlow<ConnectIdentity?>(identity)
+        val activeOwner = MutableStateFlow<QueueScope?>(owner)
+        val enrollment = mockk<ConnectEnrollment>(relaxed = true) {
+            every { devices } returns activeIdentity
+            every { eligibility } returns activeOwner
+            every { available() } returns true
+            every { current() } answers { activeIdentity.value }
+            coEvery { refresh() } returns true
+        }
+        val json = ConnectFrames.json
+        prefs.edit().clear().putString("paired." + scope,
+            json.encodeToString(listOf(bedroom, living))).commit()
+        val controller = ConnectController(context, enrollment)
+        withTimeout(5000) { controller.paired.first { it == listOf(bedroom, living) } }
+        controller.disconnect()
+        assertTrue(prefs.contains("paired." + scope))
+        assertNull(controller.attached.value)
+        activeIdentity.value = identity.copy(approvedKeys = setOf("living"))
+        assertEquals(listOf(living), controller.paired.first())
+        activeIdentity.value = null
+        assertTrue(controller.paired.first().isEmpty())
+        controller.clearDestinations()
+        assertTrue(prefs.all.isEmpty())
+        activeIdentity.value = identity
+        assertTrue(controller.paired.first().isEmpty())
+    }
+
     @Test fun closingTheActivityRetainsOnlyTheConnectedUnlockedScope() = runBlocking {
         val owner = QueueScope("issuer", "account", 2)
         val queues = MutableStateFlow<ScopedQueue?>(ScopedQueue(owner, PlaybackQueue()))

@@ -6,6 +6,7 @@ import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
 import com.google.gson.Gson
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.playbackqueue.SavedTv
 import com.nuvio.tv.livetv.model.LiveChannel
 import io.mockk.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +22,17 @@ import org.json.JSONObject
 @org.robolectric.annotation.ConscryptMode(org.robolectric.annotation.ConscryptMode.Mode.OFF)
 @Config(manifest = Config.NONE, sdk = [28], application = Application::class)
 class MobileCastingTest {
+    @Test fun savedBedroomRemainsSelectableWhenOnlyLivingRoomAdvertises() {
+        val bedroom = SavedTv("profile", "a", "Bedroom", "Bedroom", "192.168.1.8:43210")
+        val living = SavedTv("profile", "b", "Living", "Living", "192.168.1.9:42001")
+        val paired = listOf(bedroom, living)
+        assertEquals(paired, savedTvRows(paired, emptyList()))
+        assertEquals(listOf(bedroom), savedTvRows(paired, listOf("Living")))
+        assertTrue(savedTvRows(paired, listOf("Living", "Bedroom")).isEmpty())
+        val sameNames = listOf(bedroom, living.copy(service = "Bedroom"))
+        assertEquals(sameNames, savedTvRows(sameNames, listOf("Bedroom")))
+    }
+
     private val context = RuntimeEnvironment.getApplication() as Application
     private val video = MobileVideo(2, "series", "tt1234567", "tt1234567:2:4", "Test series", 2, 4, "A title", "provider")
     private val profiles = mockk<ProfileManager> { every { activeProfileId } returns MutableStateFlow(2) }

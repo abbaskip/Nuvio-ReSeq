@@ -83,16 +83,16 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
         val server = requireNotNull(NativeReceiver.foreground(context, name, enrollment, destination))
         val endpoint = server.address
         address.value = endpoint
-        status.value = "Ready. Select this TV from the Connect icon on your phone."
         try {
             coroutineScope {
                 launch { com.nuvio.tv.launcher.TvSessions.now.collect { server.publish() } }
                 launch { player.changes.collect { server.publish() } }
                 launch { queues.state.collect { if (it?.owner == owner) server.publish() } }
                 while (isActive) {
+                    status.value = if (server.ensureAdvertised()) "Ready. Select this TV from the Connect icon on your phone."
+                        else "Waiting for discovery. On your phone, choose Enter TV address to connect directly."
                     delay(3_000)
                     check(server.available() && enrollment.current() != null)
-                    server.retryAdvertisement(name)
                 }
             }
         } finally { server.close(); address.compareAndSet(endpoint, null) }

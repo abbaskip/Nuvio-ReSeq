@@ -5,6 +5,7 @@ import android.media.MediaMetadata
 import android.media.session.*
 import android.os.*
 import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +29,13 @@ class TvSessions : NotificationListenerService() {
         internal fun refresh() { active?.select() }
         internal val now = MutableStateFlow<OtherMedia?>(null)
         internal val connected = MutableStateFlow(false)
+        // Only a revision crosses the service boundary. The launcher reads the current
+        // snapshot on demand, independently of media access and ReSeq Connect.
+        internal val notificationRevision = MutableStateFlow(0L)
+        internal fun currentNotifications(): Array<StatusBarNotification>? {
+            val service = active ?: return null
+            return runCatching { service.activeNotifications }.getOrNull()?.takeIf { active === service }
+        }
         @Volatile private var active: TvSessions? = null
         internal fun perform(token: String?, action: String, position: Long? = null): Boolean {
             val service = active ?: return false
@@ -78,17 +86,29 @@ class TvSessions : NotificationListenerService() {
         }
     }
     override fun onListenerConnected() {
-        if (active === this) return select()
+        val alreadyObserving = active === this && connected.value
         active = this
+        notificationRevision.value++
+        if (alreadyObserving) return select()
         runCatching { manager.addOnActiveSessionsChangedListener(listener, component, handler) }
-            .onSuccess { connected.value = true; select() }.onFailure { release() }
+            .onSuccess { connected.value = true; select() }
+    }
+    override fun onNotificationPosted(sbn: StatusBarNotification) = notificationsChanged()
+    override fun onNotificationRemoved(sbn: StatusBarNotification) = notificationsChanged()
+    private fun notificationsChanged() {
+        if (active === this && flag("home")) notificationRevision.value++
     }
     override fun onListenerDisconnected() = release()
     override fun onDestroy() { release(); super.onDestroy() }
     private fun release() {
         runCatching { manager.removeOnActiveSessionsChangedListener(listener) }
         observe(emptyList())
-        if (active === this) { active = null; connected.value = false; clear() }
+        if (active === this) {
+            active = null
+            notificationRevision.value++
+            connected.value = false
+            clear()
+        }
     }
     private fun clear() {
         handler.removeCallbacks(tick)
@@ -98,7 +118,7 @@ class TvSessions : NotificationListenerService() {
         metadata = null
     }
     private fun select() {
-        if (active !== this) return
+        if (active !== this || !connected.value) return
         val sessions = runCatching { manager.getActiveSessions(component) }.getOrNull().orEmpty()
         observe(sessions)
         val selected = sessions.filter { it.playbackState?.state in listOf(PlaybackState.STATE_PLAYING,PlaybackState.STATE_PAUSED) }

@@ -42,6 +42,10 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     var suggestPhone by remember { mutableStateOf(false) }
 
+    val launcher = rememberLauncherEnabled()
+    val needsNotifications = launcher && !rememberNotificationAccess()
+    val finished = result == LocalNavigationAdb.Result.Enabled ||
+        result == LocalNavigationAdb.Result.ManualNotifications || (connected && !needsNotifications && !running)
     val port = if (wireless) connectPort.toIntOrNull()?.takeIf { it in 1..65535 } else LocalNavigationAdb.NETWORK_PORT
     val pairPort = pairingPort.toIntOrNull()?.takeIf { it in 1..65535 }
     val canApprove = port != null && (!wireless || pairPort != null && pairPort != port && code.length == 6)
@@ -52,7 +56,13 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
-                    connected || result == LocalNavigationAdb.Result.Enabled -> {
+                    finished -> {
+                        if (needsNotifications) {
+                            Text("Allow notification access for ReSeq Now Playing to show notifications in the launcher.")
+                            TextButton({ context.tvSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }) {
+                                Text("Open notification access")
+                            }
+                        }
                         Text(if (connected) "ReSeq TV navigation is connected. You can turn off debugging."
                              else "Android enabled ReSeq TV navigation. Check Accessibility if the service does not connect.")
                         TextButton({ context.tvSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) }) {
@@ -94,8 +104,11 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
                         }
                     }
                 }
+                if (needsNotifications && !finished) {
+                    Text("Step 2 also enables notification access for ReSeq Now Playing so the launcher can show TV notifications.")
+                }
                 message?.let { Text(it) }
-                if (!running && result != LocalNavigationAdb.Result.Enabled && !connected && (suggestPhone || fireTv)) {
+                if (!running && !finished && (suggestPhone || fireTv)) {
                     Text(if (fireTv) "Fire TV may block ADB from this device. On your Android phone, open ReSeq Mobile → Settings → Set up TV Home."
                          else "You can also finish from your Android phone in ReSeq Mobile → Settings → Set up TV Home.")
                 }
@@ -106,7 +119,7 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
             TextButton({
                 if (running) return@TextButton
                 when {
-                    connected || result == LocalNavigationAdb.Result.Enabled -> close()
+                    finished -> close()
                     result == LocalNavigationAdb.Result.PermissionAllowed -> context.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                     else -> {
                         running = true
@@ -149,9 +162,9 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
                         }
                     }
                 }
-            }, enabled = !running && (connected || result != null || confirmedPort != null || canApprove)) {
+            }, enabled = !running && (finished || result != null || confirmedPort != null || canApprove)) {
                 Text(when {
-                    connected || result == LocalNavigationAdb.Result.Enabled -> "Done"
+                    finished -> "Done"
                     result == LocalNavigationAdb.Result.PermissionAllowed -> "Open Accessibility"
                     confirmedPort != null -> "Step 2 · Enable ReSeq navigation"
                     else -> "Step 1 · Approve ADB"
@@ -159,7 +172,7 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
             }
         },
         dismissButton = {
-            if (!connected && result != LocalNavigationAdb.Result.Enabled) {
+            if (!finished) {
                 Row {
                     TextButton(close) { Text(if (running) "Cancel" else "Close") }
                     if (!running && result == null && approvedPort == null) {

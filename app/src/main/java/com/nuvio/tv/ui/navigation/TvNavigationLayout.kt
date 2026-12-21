@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
@@ -63,6 +64,9 @@ import com.nuvio.tv.LocalRootContentInset
 import com.nuvio.tv.LocalSidebarRoutes
 import com.nuvio.tv.LocalSidebarExpanded
 import com.nuvio.tv.R
+import com.nuvio.tv.launcher.NotificationDrawer
+import com.nuvio.tv.launcher.rememberLauncherEnabled
+import com.nuvio.tv.launcher.rememberTvNotifications
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.orderedByKeys
 import com.nuvio.tv.ui.components.ProfileAvatarCircle
@@ -255,6 +259,7 @@ private fun TopNavigationBar(
     val background = NuvioTheme.colors.Background
     var profileFocused by remember { mutableStateOf(false) }
     val settings = items.last()
+    val launcher = rememberLauncherEnabled()
     BoxWithConstraints(
         modifier.fillMaxWidth().height(TopNavigationHeight)
             .onFocusChanged { onFocus(it.hasFocus) }
@@ -263,7 +268,7 @@ private fun TopNavigationBar(
         val inset = 16.dp
         val moveDownIntoContent = Modifier.focusProperties { down = contentFocus }
         if (items.size > 1) Row(
-            modifier = Modifier.align(Alignment.Center).widthIn(max = (maxWidth - 110.dp).coerceAtLeast(48.dp))
+            modifier = Modifier.align(Alignment.Center).widthIn(max = (maxWidth - if (launcher) 192.dp else 110.dp).coerceAtLeast(48.dp))
                 .background(
                     Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.64f))),
                     CircleShape
@@ -314,6 +319,9 @@ private fun TopNavigationBar(
                 overflow = TextOverflow.Ellipsis
             )
         }
+        if (launcher) {
+            NotificationBell(Modifier.align(Alignment.CenterEnd).padding(end = inset + 41.dp).then(moveDownIntoContent))
+        }
         TopNavigationButton(
             label = settings.label,
             selected = settings.route == route,
@@ -326,6 +334,30 @@ private fun TopNavigationBar(
             Icon(Icons.Default.Settings, null, Modifier.size(19.dp))
         }
     }
+}
+
+@Composable
+internal fun NotificationBell(modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    val notifications = rememberTvNotifications(open)
+    val count = notifications?.count ?: 0
+    TopNavigationButton(
+        label = if (count == 0) "Notifications" else "Notifications ($count)",
+        selected = open,
+        onClick = { open = true },
+        modifier = modifier,
+        circular = true
+    ) {
+        Box {
+            Icon(Icons.Default.Notifications, null, Modifier.size(19.dp))
+            if (count > 0) {
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-1).dp)
+                    .size(8.dp).background(NuvioTheme.colors.Info, CircleShape)
+                    .border(1.dp, NuvioTheme.colors.BackgroundElevated, CircleShape))
+            }
+        }
+    }
+    if (open) NotificationDrawer(notifications) { open = false }
 }
 
 @Composable

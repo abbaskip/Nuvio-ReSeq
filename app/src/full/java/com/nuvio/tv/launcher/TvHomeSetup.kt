@@ -26,6 +26,7 @@ class TvHomeSetup : BroadcastReceiver() {
                 when (withTimeoutOrNull(3_000) { profiles.currentPersistedActiveProfileId() }) {
                     1 -> {
                         when (action) {
+                            CHECK -> if (context.flag("home")) pending.resultData = HOME_ACTIVE
                             ENABLE -> HomeMode.enable(context, 1)
                             OVERRIDE -> context.flagSet("override", true)
                         }
@@ -41,6 +42,7 @@ class TvHomeSetup : BroadcastReceiver() {
     }
 
     companion object {
+        internal const val HOME_ACTIVE = "RESEQ_HOME_ACTIVE"
         internal const val CHECK = "com.nuvio.tv.action.CHECK_TV_HOME_SETUP"
         internal const val ENABLE = "com.nuvio.tv.action.ENABLE_TV_HOME"
         internal const val OVERRIDE = "com.nuvio.tv.action.ENABLE_TV_HOME_OVERRIDE"

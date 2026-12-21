@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.platform.LocalContext
@@ -100,15 +101,22 @@ import com.nuvio.tv.ui.screens.settings.*
     val first = if (focus != null) Modifier.focusRequester(focus) else Modifier
     val prefs = remember(revision) { c.tvPrefs.all }
     val enabled = prefs["home"] == true
+    val notificationAccess = !rowsOnly && rememberNotificationAccess()
     val dashboard = remember(revision) { c.hasGoogleTvDashboard() }
     val openGoogleHome = rememberGoogleHomeAction()
     var setup by remember { mutableStateOf(false) }
+    var explainNotifications by rememberSaveable { mutableStateOf(false) }
     var offerOverride by remember { mutableStateOf(false) }
     fun checkHome() {
         revision++
-        if (!c.flag("home") || HomeMode.current(c) == c.packageName) return
+        if (!c.flag("home")) return
+        if (HomeMode.current(c) == c.packageName) {
+            explainNotifications = !c.hasNotificationAccess()
+            return
+        }
         if (!c.flag("override")) offerOverride = true
         else if (TvKeys.active == null) setup = true
+        else explainNotifications = !c.hasNotificationAccess()
     }
     val chooseHome = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         checkHome()
@@ -132,20 +140,38 @@ import com.nuvio.tv.ui.screens.settings.*
             offerOverride = false
             c.flagSet("override", true)
             if (TvKeys.active == null) setup = true
+            else explainNotifications = !c.hasNotificationAccess()
         }) { Text("Use Home override") } },
         dismissButton = { TextButton({ offerOverride = false }) { Text("Cancel") } }
     )
     if (setup) NavigationSetup { setup = false }
+    if (explainNotifications && enabled && p == 1 && !setup && !offerOverride) AlertDialog(
+        onDismissRequest = { explainNotifications = false },
+        title = { Text("Show TV notifications?") },
+        text = { Text("Turn on notification access for ReSeq Now Playing to see Android notifications under the bell. Anyone using this TV can read them. You can also enable access later in Launcher settings.") },
+        confirmButton = { TextButton({
+            explainNotifications = false
+            c.tvSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+        }) { Text("Open notification access") } },
+        dismissButton = { TextButton({ explainNotifications = false }) { Text("Later") } }
+    )
     val prior = c.tvPrefs.getString("prior", null) ?: "another installed Home app"
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(12.dp)) {
         if (!rowsOnly) {
             item {
-                SettingsToggleRow("Use ReSeq as TV launcher", state, enabled, {
+                SettingsToggleRow("Use ReSeq as TV launcher",
+                    if (notificationAccess) state else "$state · The bell needs notification access.", enabled, {
                     if (enabled) HomeMode.disable(c) else {
                         HomeMode.enable(c, p)
                         configureHome()
                     }
                 }, if (p == 1) first else Modifier, enabled = p == 1)
+            }
+            if (enabled && p == 1) item("notification_access") {
+                SettingsActionRow("Notification access",
+                    if (notificationAccess) "On · ReSeq Now Playing can show TV notifications under the bell."
+                    else "Turn on ReSeq Now Playing to see Android notifications under the bell.",
+                    onClick = { c.tvSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) })
             }
             if (dashboard) item("google_home") {
                 SettingsActionRow("Google Home", GOOGLE_HOME_HINT, onClick = openGoogleHome,
@@ -153,9 +179,16 @@ import com.nuvio.tv.ui.screens.settings.*
             }
             item("navigation_setup") {
                 SettingsActionRow("ReSeq TV navigation",
-                    if (connected) "Connected · Manage Accessibility permissions" else "Set up Accessibility or fix a switch that turns off.",
+                    when {
+                        enabled && p == 1 && !notificationAccess -> "Set up Accessibility and notification access with ADB."
+                        connected -> "Connected · Manage Accessibility permissions"
+                        else -> "Set up Accessibility or fix a switch that turns off."
+                    },
                     modifier = if (p != 1 && !dashboard) first else Modifier,
-                    onClick = { if (connected) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) else setup = true })
+                    onClick = {
+                        if (connected && !(enabled && p == 1 && !notificationAccess)) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        else setup = true
+                    })
             }
             if (enabled && p == 1) {
                 item { SettingsActionRow("Choose default Home", "Android may restrict launcher changes.", onClick = {

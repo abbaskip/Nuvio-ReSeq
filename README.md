@@ -66,6 +66,8 @@ On the **primary profile**, open **Settings → Profiles → Manage Profiles** t
 
 **Open ReSeq on startup** is available on TVs that permit an app to start at boot. **Return to ReSeq on wake** requires ReSeq TV navigation and skips active audio playback. Test waking the TV separately from pressing Home.
 
+**TV notifications.** In launcher mode, select the bell beside Settings in the top menu. With sidebar navigation, the bell appears at the top right of Home. A dot means there are active notifications. Use Up and Down to read them and Back to close the drawer. Anyone using the TV can see them. To grant or revoke access, open **Settings → Launcher → Notification access** and select **ReSeq Now Playing**. This is the same access used for media controls.
+
 ### Accessibility
 
 Open **Settings → Launcher → ReSeq TV navigation → Open Accessibility**. Select **ReSeq TV navigation**, confirm it, then return to ReSeq and check for **Connected**. If the switch turns itself off, open ReSeq’s App info in the TV’s system settings and use **More → Allow restricted settings** if available, then try Accessibility again. [Android’s guide to restricted settings](https://support.google.com/android/answer/12623953)
@@ -74,7 +76,7 @@ The same ReSeq dialog has a setup wizard for TVs that allow a local ADB connecti
 
 1. If Developer options is hidden, choose **Open About** and press OK on **Android TV OS build** seven times. Then choose **Open Developer options** and turn on **Network debugging** or **ADB Debugging**. If the TV offers **Wireless debugging** with a pairing code, choose **My TV uses a pairing code** and enter the connection port, pairing port, and code shown on the TV.
 2. Select **Step 1 · Approve ADB**. If the TV asks, choose **Always allow from this computer** and then **Allow** so ReSeq can reconnect for Step 2.
-3. Select **Step 2 · Enable ReSeq navigation**. ReSeq allows restricted settings where Android requires it and enables its Accessibility service. Once **ReSeq TV navigation** says **Connected**, you can turn debugging off.
+3. Select **Step 2 · Enable ReSeq navigation**. ReSeq allows restricted settings where Android requires it and enables its Accessibility service. With launcher mode enabled on the owner profile, this step also enables notification access. Once **ReSeq TV navigation** says **Connected**, you can turn debugging off.
 
 **Override Home button using Accessibility** redirects Home by filtering keys or detecting when the built-in launcher opens. **Phone navigation via Accessibility** is a separate option for [ReSeq Connect](#reseq-connect). The service cannot retrieve screen contents. [Full TV navigation guide](docs/tv-accessibility.md)
 
@@ -86,7 +88,7 @@ The same ReSeq dialog has a setup wizard for TVs that allow a local ADB connecti
 
 1. On the Fire Stick, turn on **Settings → My Fire TV → Developer Options → ADB Debugging**. If **Developer Options** is hidden, open **My Fire TV → About**, highlight the device name, press OK seven times, then go back. [Amazon’s setup steps](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device)
 2. Open ReSeq on the TV in the primary profile. On your Android phone or tablet, open **ReSeq Mobile → Settings → Set up TV Home**. The dialog uses the name and address of your connected ReSeq TV. If you’re using the manual IP field, find the address under **My Fire TV → About → Network**.
-3. To set up Home in the same action, turn on **More options → Also set up ReSeq as TV Home**, then tap **Enable navigation and Home**. Approve the debugging request on the Fire Stick if it appears. If Fire OS keeps its default launcher, ReSeq sets up the Accessibility Home redirect. For Accessibility alone, tap **Enable ReSeq navigation**.
+3. To set up Home in the same action, turn on **More options → Also set up ReSeq as TV Home**, then tap **Enable navigation and Home**. Approve the debugging request on the Fire Stick if it appears. If Fire OS keeps its default launcher, ReSeq sets up the Accessibility Home redirect. Home setup also turns on notification access. **Enable ReSeq navigation** includes notification access if the owner has already enabled launcher mode on the TV. If the TV blocks access, select the bell to finish manually.
 4. Press **Home** from another app to test the result. You can turn off **ADB Debugging** once setup is complete.
 
 If you don't have an Android mobile, be better... JK! 😂 You can use the manual setup below from Windows, macOS, or iOS.
@@ -464,7 +466,7 @@ If automatic discovery stalls, Mobile can still show a paired TV marked **Saved*
 | Optional permission | What it enables |
 | --- | --- |
 | **Phone navigation via Accessibility** | Follow [Accessibility setup](#accessibility) for navigation outside ReSeq. D-pad and OK require Android 13 or later and TV support. You can leave the Home override off. |
-| **Now Playing → Grant notification access → ReSeq Now Playing** | Access to Android media sessions. A paired phone can receive the app name, title, playback state, timing, supported controls and public artwork URL. ReSeq ignores notification contents. Apps can restrict available actions. |
+| **Now Playing → Grant notification access → ReSeq Now Playing** | Access to Android media sessions. A paired phone can receive the app name, title, playback state, timing, supported controls and public artwork URL. Only the TV launcher displays notification text. ReSeq Connect does not send it to the phone. Apps can restrict available actions. |
 
 Keep these permissions off on shared TVs if those details should stay private. Revoke them from Android Settings. Switching ReSeq profiles does not revoke Android permissions.
 

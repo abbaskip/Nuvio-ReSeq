@@ -611,7 +611,8 @@ fun HomeScreen(
 
             if (showLegacyLiveTv && !topNavigation && uiState.homeLayout == HomeLayout.MODERN && !showHomeLoader) {
                 CompositionLocalProvider(LocalLiveTvHintHere provides true) {
-                    LiveTvHomeHint(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 22.dp))
+                    val end = if (com.nuvio.tv.launcher.rememberLauncherEnabled()) 58.dp else 22.dp
+                    LiveTvHomeHint(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = end))
                 }
             }
             if (showHomeLoader) {

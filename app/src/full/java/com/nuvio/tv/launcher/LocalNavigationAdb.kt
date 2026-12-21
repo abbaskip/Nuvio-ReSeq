@@ -20,10 +20,12 @@ internal object LocalNavigationAdb {
     private const val PACKAGE = "io.github.abbaskip.nuvioreseq"
     private const val OP = "ACCESS_RESTRICTED_SETTINGS"
     private const val SERVICE = "$PACKAGE/com.nuvio.tv.launcher.TvKeys"
+    private const val NOTIFICATIONS = "$PACKAGE/com.nuvio.tv.launcher.TvSessions"
     private const val HOME = "$PACKAGE/com.nuvio.tv.launcher.TvHome"
     private const val HOME_SETUP = "$PACKAGE/com.nuvio.tv.launcher.TvHomeSetup"
 
-    enum class Result { Enabled, PermissionAllowed }
+    enum class Result { Enabled, PermissionAllowed, ManualNotifications }
+    data class RemoteSetup(val result: RemoteResult, val manualNotifications: Boolean)
     enum class RemoteResult {
         NavigationEnabled, DefaultHome, HomeRedirect, PermissionAllowed, TvUpdateRequired, OwnerProfileRequired,
         ReSeqMissing, NotTv, Denied
@@ -51,15 +53,20 @@ internal object LocalNavigationAdb {
         require(packageName == PACKAGE)
         return when (run(LOOPBACK, port, null, null, localCommand)) {
             "RESEQ_ENABLED" -> Result.Enabled
+            "RESEQ_ENABLED_MANUAL" -> Result.ManualNotifications
             "RESEQ_ALLOWED" -> Result.PermissionAllowed
             else -> throw IOException("Android did not confirm the permission change")
         }
     }
 
-    fun setUpFromPhone(address: String, port: Int, pairingPort: Int?, code: String?, setHome: Boolean): RemoteResult {
+    fun setUpFromPhone(address: String, port: Int, pairingPort: Int?, code: String?, setHome: Boolean): RemoteSetup {
         require(isLocalAddress(address))
         val command = if (setHome) homeCommand else remoteNavigationCommand
-        return when (run(address, port, pairingPort, code, command)) {
+        return parseRemoteSetup(run(address, port, pairingPort, code, command))
+    }
+
+    internal fun parseRemoteSetup(response: String): RemoteSetup {
+        val result = when (response.removeSuffix("_MANUAL")) {
             "RESEQ_ENABLED" -> RemoteResult.NavigationEnabled
             "RESEQ_DEFAULT" -> RemoteResult.DefaultHome
             "RESEQ_REDIRECT" -> RemoteResult.HomeRedirect
@@ -71,6 +78,7 @@ internal object LocalNavigationAdb {
             "RESEQ_DENIED" -> RemoteResult.Denied
             else -> throw IOException("The TV did not confirm ReSeq setup")
         }
+        return RemoteSetup(result, response.endsWith("_MANUAL"))
     }
 
     fun isLocalAddress(address: String): Boolean {
@@ -189,16 +197,43 @@ internal object LocalNavigationAdb {
         $enableService
     """.trimIndent()
 
+    // Avoid replacing the user's other listeners. Some TV builds accept the command
+    // but silently deny the grant, so report a manual step separately from Home.
+    private val notificationSetup = """
+        notify_reseq() {
+            am broadcast --user "${'$'}user" -a "${'$'}1" -n '$HOME_SETUP' 2>/dev/null
+        }
+        has_listener() {
+            listeners=${'$'}(settings --user "${'$'}user" get secure enabled_notification_listeners)
+            case ":${'$'}listeners:" in *':$NOTIFICATIONS:'*) return 0;; *) return 1;; esac
+        }
+        finish_home_setup() {
+            if ! has_listener; then
+                cmd notification allow_listener '$NOTIFICATIONS' "${'$'}user" >/dev/null 2>&1
+                has_listener || sleep 1
+            fi
+            if has_listener; then echo "${'$'}1"; else echo "${'$'}{1}_MANUAL"; fi
+        }
+    """.trimIndent()
+
     private val navigationCommand = """
         $verifyDevicePolicy
-        on_navigation_enabled() { echo RESEQ_ENABLED; }
+        $notificationSetup
+        on_navigation_enabled() {
+            if notify_reseq '${TvHomeSetup.CHECK}' | grep -q 'result=-1.*${TvHomeSetup.HOME_ACTIVE}'; then
+                finish_home_setup RESEQ_ENABLED
+            else
+                echo RESEQ_ENABLED
+            fi
+        }
         $enablePermissions
     """.trimIndent()
 
-    private val localCommand = "$currentUser\n$navigationCommand"
-    private val remoteNavigationCommand = "$currentUser\n$verifyTv\n$navigationCommand"
+    internal val localCommand = "$currentUser\n$navigationCommand"
+    internal val remoteNavigationCommand = "$currentUser\n$verifyTv\n$navigationCommand"
 
-    private val homeCommand = """
+    // Drop indentation so the shell request fits older ADB transports' 4 KiB limit.
+    internal val homeCommand = """
         $currentUser
         $verifyTv
         $verifyDevicePolicy
@@ -207,9 +242,7 @@ internal object LocalNavigationAdb {
             cmd package resolve-activity --brief --user "${'$'}user" \
                 -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | grep -Fxq '$HOME'
         }
-        notify_reseq() {
-            am broadcast --user "${'$'}user" -a "${'$'}1" -n '$HOME_SETUP' 2>/dev/null
-        }
+        $notificationSetup
         check=${'$'}(notify_reseq '${TvHomeSetup.CHECK}')
         case "${'$'}check" in
             *'Broadcast completed: result=-1'*) ;;
@@ -225,16 +258,16 @@ internal object LocalNavigationAdb {
                 cmd package set-home-activity --user "${'$'}user" '$HOME' >/dev/null 2>&1
             fi
             if reseq_is_home; then
-                echo RESEQ_DEFAULT
+                finish_home_setup RESEQ_DEFAULT
             elif notify_reseq '${TvHomeSetup.OVERRIDE}' | grep -q 'Broadcast completed: result=-1'; then
-                echo RESEQ_REDIRECT
+                finish_home_setup RESEQ_REDIRECT
             else
                 echo RESEQ_DENIED
             fi
         }
 
         $enablePermissions
-    """.trimIndent()
+    """.trim().lines().joinToString("\n") { it.trimStart() }
 
     class ManagedTvException : IOException()
     class TvPolicyUnknownException : IOException()

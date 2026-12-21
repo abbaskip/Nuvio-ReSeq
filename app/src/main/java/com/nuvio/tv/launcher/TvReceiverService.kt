@@ -153,6 +153,6 @@ internal class CrossControls(private val c: Context, private val enrollment: Con
     val connected by TvSessions.connected.collectAsStateWithLifecycle()
     TextButton({ c.tvSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }) {
         Text("Now Playing · " + (if (connected) "Connected" else "Grant notification access") +
-            ". Android requires access to list media sessions. ReSeq ignores notification contents.")
+            ". Android requires access to list media sessions. In launcher mode, the bell also shows TV notifications. Notification text stays on the TV.")
     }
 }

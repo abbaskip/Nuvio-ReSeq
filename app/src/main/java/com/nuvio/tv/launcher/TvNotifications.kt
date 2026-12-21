@@ -1,0 +1,196 @@
+package com.nuvio.tv.launcher
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.SharedPreferences
+import android.os.Build
+import android.provider.Settings
+import android.service.notification.StatusBarNotification
+import android.text.format.DateUtils
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Button
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.ui.theme.NuvioTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
+
+@Composable
+internal fun rememberLauncherEnabled(): Boolean {
+    if (BuildConfig.FLAVOR != "full") return false
+    val prefs = LocalContext.current.tvPrefs
+    var enabled by remember(prefs) { mutableStateOf(prefs.getBoolean("home", false)) }
+    DisposableEffect(prefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "home" || key == null) enabled = prefs.getBoolean("home", false)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return enabled
+}
+
+internal fun Context.hasNotificationAccess(): Boolean = runCatching {
+    val component = ComponentName(this, TvSessions::class.java)
+    if (Build.VERSION.SDK_INT >= 27) {
+        getSystemService(NotificationManager::class.java)?.isNotificationListenerAccessGranted(component) == true
+    } else {
+        Settings.Secure.getString(contentResolver, "enabled_notification_listeners").orEmpty()
+            .split(':').any { ComponentName.unflattenFromString(it) == component }
+    }
+}.getOrDefault(false)
+
+@Composable
+internal fun rememberNotificationAccess(): Boolean {
+    val context = LocalContext.current
+    val connected by TvSessions.connected.collectAsStateWithLifecycle()
+    var granted by remember { mutableStateOf(context.hasNotificationAccess()) }
+    LifecycleResumeEffect(context, connected) {
+        granted = context.hasNotificationAccess()
+        onPauseOrDispose {}
+    }
+    return granted
+}
+
+internal data class TvNotice(val key: String, val app: String, val time: Long, val title: String?, val text: String?)
+internal data class TvNotifications(val count: Int, val entries: List<TvNotice>)
+
+internal fun notificationLines(title: CharSequence?, vararg bodies: CharSequence?): Pair<String?, String?> {
+    val heading = title?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+    val body = bodies.firstNotNullOfOrNull { line ->
+        line?.toString()?.trim()?.takeIf { it.isNotEmpty() && it != heading }
+    }
+    return heading?.take(180) to body?.take(600)
+}
+
+private fun Context.notice(sbn: StatusBarNotification): TvNotice {
+    val name = runCatching {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
+    }.getOrDefault(sbn.packageName)
+    val (title, text) = runCatching {
+        val extras = sbn.notification.extras
+        notificationLines(
+            extras.getCharSequence(Notification.EXTRA_TITLE),
+            extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
+            extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n"),
+            extras.getCharSequence(Notification.EXTRA_TEXT),
+            extras.getCharSequence(Notification.EXTRA_SUB_TEXT),
+            sbn.notification.tickerText
+        )
+    }.getOrDefault(null to null)
+    return TvNotice(sbn.key, name, sbn.postTime, title, text)
+}
+
+// Keep only the count while the drawer is shut. Never retain intents, remote views or a history.
+@Composable
+internal fun rememberTvNotifications(open: Boolean): TvNotifications? {
+    val context = LocalContext.current.applicationContext
+    val snapshots = remember(context, open) {
+        TvSessions.notificationRevision.map {
+            val active = TvSessions.currentNotifications() ?: return@map null
+            val visible = active.filter { item ->
+                item.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
+            }
+            TvNotifications(visible.size, if (open) visible.sortedByDescending { it.postTime }.map { context.notice(it) }
+                else emptyList())
+        }
+    }
+    return key(open) {
+        snapshots.collectAsStateWithLifecycle(initialValue = null, context = Dispatchers.IO).value
+    }
+}
+
+@Composable
+internal fun NotificationDrawer(notifications: TvNotifications?, close: () -> Unit) {
+    val context = LocalContext.current
+    val colors = NuvioTheme.colors
+    val offset = with(LocalDensity.current) { IntOffset(-16.dp.roundToPx(), 48.dp.roundToPx()) }
+    Popup(alignment = Alignment.TopEnd, offset = offset, onDismissRequest = close,
+        properties = PopupProperties(focusable = true)) {
+        val entrance = remember { Animatable(0f) }
+        LaunchedEffect(Unit) { entrance.animateTo(1f, tween(170)) }
+        val shape = RoundedCornerShape(18.dp)
+        Column(
+            Modifier.width(350.dp).heightIn(max = 380.dp).graphicsLayer {
+                alpha = entrance.value
+                translationY = -14.dp.toPx() * (1f - entrance.value)
+            }.background(colors.BackgroundElevated, shape).border(1.dp, colors.Border, shape).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Notifications", Modifier.weight(1f), color = colors.TextPrimary, style = MaterialTheme.typography.titleMedium)
+                if (notifications != null) Text(notifications.count.toString(), color = colors.TextSecondary)
+            }
+            val focus = remember { FocusRequester() }
+            when {
+                notifications == null -> {
+                    val granted = rememberNotificationAccess()
+                    Text(if (granted) "Waiting for ReSeq Now Playing to connect."
+                         else "Turn on notification access for ReSeq Now Playing to see TV notifications here.",
+                        color = colors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
+                    Button({ context.tvSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }, Modifier.focusRequester(focus)) {
+                        Text("Notification access")
+                    }
+                }
+                notifications.count == 0 -> Text("No notifications", Modifier.focusRequester(focus).focusable(),
+                    color = colors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
+                else -> LazyColumn(Modifier.focusRequester(focus), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(notifications.entries, key = { it.key }) { NoticeRow(it) }
+                }
+            }
+            LaunchedEffect(notifications == null, notifications?.entries?.isEmpty()) {
+                withFrameNanos { }
+                focus.requestFocus()
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoticeRow(item: TvNotice) {
+    val colors = NuvioTheme.colors
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(12.dp)
+    Column(Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusable()
+        .background(if (focused) colors.FocusBackground else colors.BackgroundCard, shape)
+        .then(if (focused) Modifier.border(1.dp, colors.FocusRing, shape) else Modifier)
+        .padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(item.app, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelMedium, color = colors.PaleFocus)
+            Text(DateUtils.getRelativeTimeSpanString(item.time).toString(),
+                style = MaterialTheme.typography.labelSmall, color = colors.TextSecondary)
+        }
+        item.title?.let { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.titleSmall, color = colors.TextPrimary) }
+        item.text?.let { Text(it, maxLines = if (focused) 6 else 2, overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodyMedium, color = colors.TextSecondary) }
+    }
+}

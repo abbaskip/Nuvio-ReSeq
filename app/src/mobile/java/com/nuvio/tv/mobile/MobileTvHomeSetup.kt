@@ -121,6 +121,8 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                         }
                     }
                     Text("ReSeq will allow restricted settings where required and enable its Accessibility service.")
+                    Text(if (setHome) "Setup also enables notification access for ReSeq Now Playing so the launcher can show TV notifications."
+                         else "If ReSeq is already set up as TV Home, setup also enables notification access for the launcher bell.")
                 }
                 message?.let { Text(it) }
             }
@@ -150,12 +152,13 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                 showStatus(if (usePairing) "Connecting to the TV…" else "When the TV asks to allow debugging, choose Allow.")
                 scope.launch {
                     try {
-                        val result = runInterruptible(Dispatchers.IO) {
+                        val setup = runInterruptible(Dispatchers.IO) {
                             LocalNavigationAdb.setUpFromPhone(host, port, targetPairPort, targetCode, targetSetHome)
                         }
+                        val result = setup.result
                         done = result == RemoteResult.NavigationEnabled || result == RemoteResult.DefaultHome ||
                             result == RemoteResult.HomeRedirect
-                        showStatus(when (result) {
+                        val status = when (result) {
                             RemoteResult.NavigationEnabled -> "ReSeq TV navigation is enabled. You can turn off debugging on the TV."
                             RemoteResult.DefaultHome -> "The TV reports ReSeq as its default Home. Press Home on the TV to verify, then turn off debugging."
                             RemoteResult.HomeRedirect -> "ReSeq TV navigation and Home override are enabled. Press Home on the TV to verify, then turn off debugging."
@@ -165,7 +168,10 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                             RemoteResult.ReSeqMissing -> "Install ReSeq TV on this device, then try again."
                             RemoteResult.NotTv -> "This address did not identify an Android TV or Fire TV. Check the TV’s IP address."
                             RemoteResult.Denied -> "The TV did not confirm setup. Check ReSeq → Settings → Launcher on the TV before retrying."
-                        })
+                        }
+                        showStatus(if (setup.manualNotifications)
+                            "$status On the TV, open the bell and allow notification access for ReSeq Now Playing."
+                            else status)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: LocalNavigationAdb.ManagedTvException) {

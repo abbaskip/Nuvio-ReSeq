@@ -10,6 +10,12 @@ In **Settings → Launcher**, turn on **Use ReSeq as TV launcher**. Approve the 
 
 If Android later turns the service off, the owner profile offers to restore it on the next visit to ReSeq Home. Closing that prompt leaves the service off. To try again, open **Settings → Launcher → ReSeq TV navigation**. Android requires you to confirm the service yourself.
 
+## TV notifications
+
+The launcher bell needs Android notification access for **ReSeq Now Playing**. ReSeq offers a shortcut when you set Home. You can also open **Settings → Launcher → Notification access**. The drawer shows current TV notifications across ReSeq profiles. Press Back to close it. Notification text stays on the TV.
+
+On the owner profile, the TV and mobile ADB setup buttons also request this permission when setting up Home or when launcher mode is already on. If the TV blocks the grant, open the bell and finish in Android settings. Turning off launcher mode hides the bell. Revoke notification access separately if you no longer use Now Playing.
+
 ## Turn on TV navigation
 
 1. In ReSeq open **Settings → Launcher** and open the navigation setup. Choose **Open Accessibility**.

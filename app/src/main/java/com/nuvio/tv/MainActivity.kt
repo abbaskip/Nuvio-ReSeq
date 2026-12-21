@@ -1444,7 +1444,13 @@ open class MainActivity : ComponentActivity() {
                             }
 
                             if (!tvLayout.topNavigation) {
-                                com.nuvio.tv.livetv.ui.LiveTvLoadingHost(navController)
+                                val showBell = currentRoute == Screen.Home.route && com.nuvio.tv.launcher.rememberLauncherEnabled()
+                                if (showBell) {
+                                    com.nuvio.tv.ui.navigation.NotificationBell(
+                                        Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 16.dp)
+                                    )
+                                }
+                                com.nuvio.tv.livetv.ui.LiveTvLoadingHost(navController, if (showBell) 48.dp else 0.dp)
                             }
 
                             autoNextOverlay?.let { ov ->

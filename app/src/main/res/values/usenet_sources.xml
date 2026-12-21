@@ -25,6 +25,9 @@
     <string name="nzbindex_incomplete">Incomplete</string>
     <string name="nzbindex_split">Split files</string>
     <string name="nzbindex_search_failed">NZBIndex could not complete this search. Try again later.</string>
+    <string name="nzbindex_search_hint">Search NZBIndex by title or filename</string>
+    <string name="nzbindex_searching">Searching NZBIndex…</string>
+    <string name="nzbindex_play_failed">Could not open this Usenet post. Try another result.</string>
     <string name="usenet_drive_backup">Back up Direct Usenet</string>
     <string name="usenet_drive_restore">Restore Direct Usenet</string>
     <string name="usenet_drive_description">Use an encrypted backup for providers, indexers, ranking, source order and autoplay. Use the same Google account and matching ReSeq profiles to restore a TV or mobile backup.</string>

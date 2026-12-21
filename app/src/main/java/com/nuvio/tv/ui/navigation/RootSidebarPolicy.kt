@@ -1,7 +1,18 @@
 package com.nuvio.tv.ui.navigation
 
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavHostController
 import com.nuvio.tv.livetv.record.LiveTvRecording
 import com.nuvio.tv.livetv.record.RecordingStatus
+
+/** Only Play in Nuvio pushes Search as a child of Apps. Opening the Search tab is still root navigation. */
+internal fun NavHostController.appsSearchBackAction(
+    entry: NavBackStackEntry,
+    recommendationQuery: String?
+): (() -> Unit)? {
+    if (recommendationQuery == null || previousBackStackEntry?.destination?.route != Screen.Apps.route) return null
+    return { if (currentBackStackEntry == entry) popBackStack() }
+}
 
 internal fun showRecordingsInSidebar(enabled: Boolean, recordings: List<LiveTvRecording>): Boolean =
     enabled && recordings.any { it.durationSec > 0 && it.status != RecordingStatus.FAILED }

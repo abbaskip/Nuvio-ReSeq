@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.search
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.screens.home.HeroBackdropState
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 
 import android.Manifest
 import android.content.Intent
@@ -148,8 +149,13 @@ fun SearchScreen(
     onOpenAdvancedDiscover: () -> Unit = {},
     onOpenFlickPick: (() -> Unit)? = null,
     recommendationQuery: String? = null,
+    onBackToApps: (() -> Unit)? = null,
+    onPlayNzbIndex: (String, String) -> Unit,
     onOpenIptvSearch: () -> Unit = {}
 ) {
+    val nzbIndex: NzbIndexSearchViewModel = hiltViewModel()
+    val nzbIndexEnabled by nzbIndex.enabled.collectAsState()
+    val nzbIndexFocus = remember { FocusRequester() }
     val uiState by viewModel.uiState.collectAsState()
     val watchedMovieIds by viewModel.watchedMovieIds.collectAsState()
     val watchedSeriesIds by viewModel.watchedSeriesIds.collectAsState()
@@ -609,11 +615,15 @@ fun SearchScreen(
     ) {
         val listState = rememberLazyListState()
 
-        // Step back within Search before falling through to the root handler.
+        // A recommendation lookup is a child of Apps, even though it uses the Search tab.
+        val returnToApps = onBackToApps != null && !com.nuvio.tv.LocalSidebarExpanded.current
+        BackHandler(enabled = returnToApps) { onBackToApps?.invoke() }
+
+        // Step back within regular Search before falling through to the root handler.
         val focusedRowKey = lastFocusedRowKey
         val focusedItemIndex = focusedResultItemIndex.intValue
         BackHandler(
-            enabled = !inputRowHasFocus && !backToFieldLatched &&
+            enabled = onBackToApps == null && !inputRowHasFocus && !backToFieldLatched &&
                 (isRecentSearchSectionFocused || (!isDiscoverMode && focusedRowKey != null))
         ) {
             if (!isRecentSearchSectionFocused && focusedItemIndex > 0 && focusedRowKey != null) {
@@ -668,8 +678,11 @@ fun SearchScreen(
         ) {
             item(key = "search_shortcuts") {
                 if (trimmedQuery.isNotBlank() && trimmedQuery != recommendationQuery) com.nuvio.tv.launcher.SearchApps(trimmedQuery, onNavigateToDetail)
-                Row(modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl),
-                    horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+                androidx.compose.foundation.layout.FlowRow(
+                    modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl),
+                    horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+                ) {
                     Button(onClick = onOpenAdvancedDiscover) {
                         Text(stringResource(R.string.advanced_discover_title))
                     }
@@ -686,6 +699,15 @@ fun SearchScreen(
                     }, modifier = Modifier.focusRequester(iptvSearchFocusRequester)
                         .focusProperties { down = topInputFocusRequester }) {
                         Text(stringResource(R.string.vod_search_hint))
+                    }
+                    if (nzbIndexEnabled) {
+                        Button(onClick = {
+                            keyboardController?.hide()
+                            nzbIndex.open(trimmedQuery)
+                        }, modifier = Modifier.focusRequester(nzbIndexFocus)
+                            .focusProperties { down = topInputFocusRequester }) {
+                            Text(com.nuvio.tv.core.usenet.NzbIndex.NAME)
+                        }
                     }
                 }
             }
@@ -1004,6 +1026,13 @@ fun SearchScreen(
                     }
                 }
             }
+        }
+    }
+
+    if (nzbIndexEnabled && nzbIndex.visible) {
+        NzbIndexSearchDialog(nzbIndex, onPlayNzbIndex) {
+            nzbIndex.close()
+            coroutineScope.launch { nzbIndexFocus.requestFocusAfterFrames() }
         }
     }
 

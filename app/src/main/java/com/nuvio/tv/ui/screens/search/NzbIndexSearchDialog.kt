@@ -1,0 +1,118 @@
+@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
+
+package com.nuvio.tv.ui.screens.search
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.tv.material3.Button
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.nuvio.tv.R
+import com.nuvio.tv.core.usenet.NzbIndex
+import com.nuvio.tv.core.usenet.UsenetRelease
+import com.nuvio.tv.core.usenet.nzbIndexLabel
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
+import com.nuvio.tv.ui.screens.settings.LibraryCard
+import com.nuvio.tv.ui.screens.settings.LibraryInput
+import com.nuvio.tv.ui.theme.NuvioTheme
+
+@Composable
+internal fun NzbIndexSearchDialog(
+    model: NzbIndexSearchViewModel,
+    onPlay: (String, String) -> Unit,
+    close: () -> Unit
+) {
+    var opening by remember { mutableStateOf<UsenetRelease?>(null) }
+    fun back() {
+        if (opening != null) opening = null else close()
+    }
+    Dialog(onDismissRequest = ::back, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val keyboard = LocalSoftwareKeyboardController.current
+        val input = remember { FocusRequester() }
+        val search = remember { FocusRequester() }
+        val resultFocus = remember { FocusRequester() }
+        val list = rememberLazyListState()
+        var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
+        fun submit() {
+            keyboard?.hide()
+            selectedIndex = 0
+            model.submit()
+        }
+        LaunchedEffect(opening) {
+            val release = opening ?: return@LaunchedEffect
+            model.play(release, onPlay)
+            opening = null
+        }
+        LaunchedEffect(model.results.isNotEmpty(), model.message, opening) {
+            when {
+                opening != null -> return@LaunchedEffect
+                model.results.isNotEmpty() -> {
+                    selectedIndex = selectedIndex.coerceIn(model.results.indices)
+                    list.scrollToItem(selectedIndex)
+                    resultFocus.requestFocusAfterFrames()
+                }
+                model.message != null -> search.requestFocusAfterFrames()
+                model.query.isBlank() -> input.requestFocusAfterFrames()
+            }
+        }
+        Column(
+            Modifier.width(680.dp).fillMaxHeight(0.9f)
+                .background(NuvioTheme.colors.Background, RoundedCornerShape(18.dp)).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(NzbIndex.NAME, style = MaterialTheme.typography.headlineSmall, color = NuvioTheme.colors.TextPrimary)
+            if (opening == null) {
+                LibraryInput(model.query, model::edit, stringResource(R.string.nzbindex_search_hint),
+                    onImeAction = ::submit, modifier = Modifier.focusRequester(input))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (opening == null) {
+                    Button(onClick = ::submit, modifier = Modifier.focusRequester(search),
+                        enabled = model.query.isNotBlank() && !model.loading) {
+                        Text(stringResource(R.string.nav_search))
+                    }
+                }
+                Button(onClick = ::back) { Text(stringResource(R.string.action_back)) }
+            }
+            val status = when {
+                opening != null -> stringResource(R.string.usenet_opening)
+                model.loading -> stringResource(R.string.nzbindex_searching)
+                else -> model.message
+            }
+            if (status != null) Text(status, color = NuvioTheme.colors.TextSecondary)
+            if (opening == null) {
+                LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    itemsIndexed(model.results, key = { _, item -> requireNotNull(item.releaseGuid) }) { i, item ->
+                        LibraryCard(onClick = {
+                            selectedIndex = i
+                            opening = item
+                        }, modifier = Modifier.fillMaxWidth()
+                            .then(if (i == selectedIndex) Modifier.focusRequester(resultFocus) else Modifier)) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(item.nzbIndexLabel(LocalContext.current), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

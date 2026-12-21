@@ -11,9 +11,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [28])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class AppsSearchBackTest {
     @Test fun recommendationBackRestoresTheSameAppsEntryAndDoesNotPopItTwice() {
         val nav = NavHostController(RuntimeEnvironment.getApplication())

@@ -9,6 +9,8 @@ import android.os.Build
 import android.provider.Settings
 import android.service.notification.StatusBarNotification
 import android.text.format.DateUtils
+import android.view.KeyEvent
+import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -16,7 +18,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +28,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,6 +42,7 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
@@ -79,7 +84,9 @@ internal fun rememberNotificationAccess(): Boolean {
     return granted
 }
 
-internal data class TvNotice(val key: String, val app: String, val time: Long, val title: String?, val text: String?)
+internal data class TvNotice(
+    val key: String, val app: String, val time: Long, val title: String?, val text: String?, val clearable: Boolean
+)
 internal data class TvNotifications(val count: Int, val entries: List<TvNotice>)
 
 internal fun notificationLines(title: CharSequence?, vararg bodies: CharSequence?): Pair<String?, String?> {
@@ -105,7 +112,7 @@ private fun Context.notice(sbn: StatusBarNotification): TvNotice {
             sbn.notification.tickerText
         )
     }.getOrDefault(null to null)
-    return TvNotice(sbn.key, name, sbn.postTime, title, text)
+    return TvNotice(sbn.key, name, sbn.postTime, title, text, sbn.isClearable)
 }
 
 // Keep only the count while the drawer is shut. Never retain intents, remote views or a history.
@@ -115,9 +122,7 @@ internal fun rememberTvNotifications(open: Boolean): TvNotifications? {
     val snapshots = remember(context, open) {
         TvSessions.notificationRevision.map {
             val active = TvSessions.currentNotifications() ?: return@map null
-            val visible = active.filter { item ->
-                item.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
-            }
+            val visible = active.filter { it.shownInDrawer }
             TvNotifications(visible.size, if (open) visible.sortedByDescending { it.postTime }.map { context.notice(it) }
                 else emptyList())
         }
@@ -128,7 +133,12 @@ internal fun rememberTvNotifications(open: Boolean): TvNotifications? {
 }
 
 @Composable
-internal fun NotificationDrawer(notifications: TvNotifications?, close: () -> Unit) {
+internal fun NotificationDrawer(
+    notifications: TvNotifications?,
+    onOpen: (TvNotice) -> Boolean = { TvSessions.openNotification(it) },
+    onClear: (List<TvNotice>) -> Boolean = { TvSessions.clearNotifications(it) },
+    close: () -> Unit
+) {
     val context = LocalContext.current
     val colors = NuvioTheme.colors
     val offset = with(LocalDensity.current) { IntOffset(-16.dp.roundToPx(), 48.dp.roundToPx()) }
@@ -136,6 +146,19 @@ internal fun NotificationDrawer(notifications: TvNotifications?, close: () -> Un
         properties = PopupProperties(focusable = true)) {
         val entrance = remember { Animatable(0f) }
         LaunchedEffect(Unit) { entrance.animateTo(1f, tween(170)) }
+        val entries = notifications?.entries.orEmpty()
+        val clearable = remember(entries) { entries.filter { it.clearable } }
+        val focus = remember { FocusRequester() }
+        val list = rememberLazyListState()
+        var focusedKey by remember { mutableStateOf<String?>(null) }
+        var lastIndex by remember { mutableIntStateOf(0) }
+        var clearAllFocused by remember { mutableStateOf(false) }
+        val currentIndex = entries.indexOfFirst { it.key == focusedKey }
+        val targetIndex = if (currentIndex >= 0) currentIndex else minOf(lastIndex, entries.lastIndex)
+        fun message(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        fun clear(items: List<TvNotice>) {
+            if (!onClear(items)) message("Could not clear notifications")
+        }
         val shape = RoundedCornerShape(18.dp)
         Column(
             Modifier.width(350.dp).heightIn(max = 380.dp).graphicsLayer {
@@ -147,8 +170,18 @@ internal fun NotificationDrawer(notifications: TvNotifications?, close: () -> Un
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Notifications", Modifier.weight(1f), color = colors.TextPrimary, style = MaterialTheme.typography.titleMedium)
                 if (notifications != null) Text(notifications.count.toString(), color = colors.TextSecondary)
+                if (clearable.isNotEmpty()) {
+                    Spacer(Modifier.width(12.dp))
+                    Button(onClick = {
+                        focusedKey = null
+                        lastIndex = 0
+                        clear(clearable)
+                    },
+                        modifier = Modifier.onFocusChanged { clearAllFocused = it.isFocused }) {
+                        Text("Clear all")
+                    }
+                }
             }
-            val focus = remember { FocusRequester() }
             when {
                 notifications == null -> {
                     val granted = rememberNotificationAccess()
@@ -159,26 +192,65 @@ internal fun NotificationDrawer(notifications: TvNotifications?, close: () -> Un
                         Text("Notification access")
                     }
                 }
-                notifications.count == 0 -> Text("No notifications", Modifier.focusRequester(focus).focusable(),
+                entries.isEmpty() -> Text("No notifications", Modifier.focusRequester(focus).focusable(),
                     color = colors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
-                else -> LazyColumn(Modifier.focusRequester(focus), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(notifications.entries, key = { it.key }) { NoticeRow(it) }
+                else -> LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    itemsIndexed(entries, key = { _, item -> item.key }) { index, item ->
+                        NoticeRow(
+                            item,
+                            modifier = if (index == targetIndex) Modifier.focusRequester(focus) else Modifier,
+                            onFocused = {
+                                focusedKey = item.key
+                                lastIndex = index
+                            },
+                            onOpen = { if (onOpen(item)) close() else message("Could not open ${item.app}") },
+                            onClear = {
+                                if (item.clearable) clear(listOf(item))
+                                else message("This notification cannot be cleared")
+                            }
+                        )
+                    }
                 }
             }
-            LaunchedEffect(notifications == null, notifications?.entries?.isEmpty()) {
-                withFrameNanos { }
-                focus.requestFocus()
+            // If the focused post disappears, stay at its position or move up from the last row.
+            LaunchedEffect(notifications == null, entries.map { it.key }, clearable.isEmpty()) {
+                if (clearAllFocused && clearable.isNotEmpty() && focusedKey != null) return@LaunchedEffect
+                if (currentIndex >= 0 && !clearAllFocused) {
+                    lastIndex = currentIndex
+                    return@LaunchedEffect
+                }
+                if (targetIndex >= 0) list.scrollToItem(targetIndex)
+                focus.requestFocusAfterFrames()
             }
         }
     }
 }
 
+internal fun handleNoticeKey(event: KeyEvent, onOpen: () -> Unit, onClear: () -> Unit): Boolean {
+    val action = when (event.keyCode) {
+        KeyEvent.KEYCODE_DPAD_LEFT -> onOpen
+        KeyEvent.KEYCODE_DPAD_RIGHT -> onClear
+        else -> return false
+    }
+    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) action()
+    return true
+}
+
 @Composable
-private fun NoticeRow(item: TvNotice) {
+private fun NoticeRow(
+    item: TvNotice,
+    modifier: Modifier,
+    onFocused: () -> Unit,
+    onOpen: () -> Unit,
+    onClear: () -> Unit
+) {
     val colors = NuvioTheme.colors
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
-    Column(Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusable()
+    Column(modifier.fillMaxWidth().onFocusChanged {
+        focused = it.isFocused
+        if (focused) onFocused()
+    }.onPreviewKeyEvent { handleNoticeKey(it.nativeKeyEvent, onOpen, onClear) }.focusable()
         .background(if (focused) colors.FocusBackground else colors.BackgroundCard, shape)
         .then(if (focused) Modifier.border(1.dp, colors.FocusRing, shape) else Modifier)
         .padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -192,5 +264,11 @@ private fun NoticeRow(item: TvNotice) {
             style = MaterialTheme.typography.titleSmall, color = colors.TextPrimary) }
         item.text?.let { Text(it, maxLines = if (focused) 6 else 2, overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodyMedium, color = colors.TextSecondary) }
+        if (focused) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("← Open", style = MaterialTheme.typography.labelSmall, color = colors.PaleFocus)
+                if (item.clearable) Text("Clear →", style = MaterialTheme.typography.labelSmall, color = colors.PaleFocus)
+            }
+        }
     }
 }

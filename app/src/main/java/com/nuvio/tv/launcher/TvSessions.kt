@@ -36,6 +36,8 @@ class TvSessions : NotificationListenerService() {
             val service = active ?: return null
             return runCatching { service.activeNotifications }.getOrNull()?.takeIf { active === service }
         }
+        internal fun openNotification(item: TvNotice): Boolean = active?.openNotice(item) == true
+        internal fun clearNotifications(items: List<TvNotice>): Boolean = active?.clearNotices(items) == true
         @Volatile private var active: TvSessions? = null
         internal fun perform(token: String?, action: String, position: Long? = null): Boolean {
             val service = active ?: return false

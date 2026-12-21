@@ -66,7 +66,7 @@ On the **primary profile**, open **Settings → Profiles → Manage Profiles** t
 
 **Open ReSeq on startup** is available on TVs that permit an app to start at boot. **Return to ReSeq on wake** requires ReSeq TV navigation and skips active audio playback. Test waking the TV separately from pressing Home.
 
-**TV notifications.** In launcher mode, select the bell beside Settings in the top menu. With sidebar navigation, the bell appears at the top right of Home. A dot means there are active notifications. Use Up and Down to read them and Back to close the drawer. Anyone using the TV can see them. To grant or revoke access, open **Settings → Launcher → Notification access** and select **ReSeq Now Playing**. This is the same access used for media controls.
+**TV notifications.** In launcher mode, select the bell beside Settings in the top menu. With sidebar navigation, the bell appears at the top right of Home. A dot means there are active notifications. Use Up and Down to browse, Left to open a notification, Right to clear it, and Back to close the drawer. Select **Clear all** at the top to dismiss all clearable notifications. Anyone using the TV can see them. To grant or revoke access, open **Settings → Launcher → Notification access** and select **ReSeq Now Playing**. This is the same access used for media controls.
 
 ### Accessibility
 

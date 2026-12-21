@@ -3,6 +3,7 @@ package com.nuvio.tv.launcher
 import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
@@ -14,6 +15,7 @@ import com.nuvio.tv.DrawerItem
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.navigation.TopNavigationScaffold
 import com.nuvio.tv.ui.theme.NuvioTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -22,6 +24,38 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class NotificationDrawerTvTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun arrowsAndClearAllKeepFocusOnTheRemainingNotifications() {
+        val entries = mutableStateOf(listOf("First", "Second", "Third", "Ongoing").map {
+            TvNotice(it, "Test", 1L, it, null, clearable = it != "Ongoing")
+        })
+        val cleared = mutableListOf<List<String>>()
+        var opened: String? = null
+        val visible = mutableStateOf(true)
+        compose.setContent {
+            NuvioTheme {
+                if (visible.value) NotificationDrawer(
+                    TvNotifications(entries.value.size, entries.value),
+                    onOpen = { opened = it.key; true },
+                    onClear = { items ->
+                        cleared += items.map { it.key }
+                        entries.value = entries.value - items.toSet()
+                        true
+                    }
+                ) { visible.value = false }
+            }
+        }
+        fun row(title: String) = compose.onNode(isFocused() and hasAnyDescendant(hasText(title)))
+        row("First").performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onNodeWithText("First").assertDoesNotExist()
+        row("Second").performKeyInput { pressKey(Key.DirectionUp) }
+        compose.onNodeWithText("Clear all").assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
+        compose.onNodeWithText("Clear all").assertDoesNotExist()
+        row("Ongoing").performKeyInput { pressKey(Key.DirectionLeft) }
+        compose.onNodeWithText("Notifications").assertDoesNotExist()
+        assertEquals(listOf(listOf("First"), listOf("Second", "Third")), cleared)
+        assertEquals("Ongoing", opened)
+    }
 
     @Test fun launcherBellTracksAccessAndLivePostsAndReturnsFocusOnBack() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()

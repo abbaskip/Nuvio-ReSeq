@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -21,7 +22,6 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.search.suggestionRank
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
 import com.nuvio.tv.ui.screens.settings.SettingsToggleRow
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -72,7 +72,7 @@ internal fun rememberInAppsSearch(query: String, vm: ConnectViewModel = hiltView
     if (!context.flag("appSearch.$profile", true)) return InAppsSearch(apps, shortcuts)
     val installed = apps.all.associateBy { it.pkg }
     val targets = appTargets(installed.keys) { context.flag(it.preference(profile), true) }
-    val region = context.tvPrefs.getString("region.$profile", null) ?: Locale.getDefault().country
+    val region = context.tvPrefs.getString("region.$profile", null) ?: LocalConfiguration.current.locales[0].country
     // A new query/profile must clear the old cards immediately, even while the new call is pending.
     val remote = key(profile, query, targets, region) {
         var matches by remember { mutableStateOf<List<AppMatch>?>(if (targets.isEmpty()) emptyList() else null) }

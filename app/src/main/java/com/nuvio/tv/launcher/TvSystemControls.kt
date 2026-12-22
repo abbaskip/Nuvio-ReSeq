@@ -118,15 +118,8 @@ internal fun HomeOverrideRecovery() {
                 val requested = context.flag("override")
                 val dismissed = context.flag(HOME_REPAIR_DISMISSED)
                 if (!home || !requested || dismissed) return@withContext false
-                val service = android.content.ComponentName(context, TvKeys::class.java)
                 // Do not mistake an inaccessible list or a slow connection for revoked consent.
-                val enabled = try {
-                    Settings.Secure.getString(context.contentResolver,
-                        Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':')
-                        .any { android.content.ComponentName.unflattenFromString(it) == service }
-                } catch (_: SecurityException) {
-                    return@withContext false
-                }
+                val enabled = HomeMode.navigationEnabled(context) ?: return@withContext false
                 needsHomeRepair(home, requested, dismissed, HomeMode.current(context) == context.packageName, enabled)
             }
         }

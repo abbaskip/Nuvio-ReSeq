@@ -50,13 +50,13 @@ class UpdateInstallResultReceiver : BroadcastReceiver() {
                 if (background) {
                     runCatching { context.packageManager.packageInstaller.abandonSession(sessionId) }
                 } else {
-                    confirmationIntent(intent)?.let { confirm ->
-                        runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                            .onFailure {
-                                Log.w(TAG, "Install confirmation screen unavailable", it)
-                                runCatching { context.packageManager.packageInstaller.abandonSession(sessionId) }
-                                retryAfterFailure(context, apkFile, background = false, withDexMetadata = false)
-                            }
+                    runCatching {
+                        val confirm = checkNotNull(confirmationIntent(intent)) { "Missing install confirmation" }
+                        context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }.onFailure {
+                        Log.w(TAG, "Install confirmation screen unavailable", it)
+                        runCatching { context.packageManager.packageInstaller.abandonSession(sessionId) }
+                        retryAfterFailure(context, apkFile, background = false, withDexMetadata = false)
                     }
                 }
             }
@@ -66,6 +66,7 @@ class UpdateInstallResultReceiver : BroadcastReceiver() {
     }
 
     private fun retryAfterFailure(context: Context, apkFile: File?, background: Boolean, withDexMetadata: Boolean, autoInstallTag: String? = null) {
+        if (!background) UpdateRelaunchReceiver.cancelReopen(context)
         if (apkFile == null || !apkFile.exists()) return
         runCatching {
             when {

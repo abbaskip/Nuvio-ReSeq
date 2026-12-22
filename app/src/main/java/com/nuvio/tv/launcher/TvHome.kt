@@ -57,12 +57,33 @@ internal object HomeMode {
         return Intent(Settings.ACTION_HOME_SETTINGS)
     }
 
+    // A package replacement restarts the service. An enabled service may still be binding.
+    fun navigationEnabled(c: Context): Boolean? = try {
+        val service = ComponentName(c, TvKeys::class.java)
+        Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            .orEmpty().split(':').any { ComponentName.unflattenFromString(it) == service }
+    } catch (_: SecurityException) {
+        null
+    }
+
     fun state(c: Context) = when {
         !c.flag("home") -> "Off"
         current(c) == c.packageName -> "Default Home"
         c.flag("override") && TvKeys.active != null -> "Accessibility override"
+        c.flag("override") && navigationEnabled(c) == true -> "Waiting for TV navigation"
         else -> "Setup needed"
     }
+
+    fun checkAfterUpdate(c: Context) {
+        if (!c.flag("home") || c.flag("restore")) return
+        // Only repair a reset to the manifest default. Respect an explicit disable.
+        val entry = ComponentName(c, TvHome::class.java)
+        if (c.packageManager.getComponentEnabledSetting(entry) == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) {
+            component(c, true)
+        }
+        android.util.Log.i("UpdateInstall", "Home after update: ${state(c)}, navigation enabled=${navigationEnabled(c)}")
+    }
+
     fun enable(c: Context, profile: Int) {
         val before = current(c)
         if (before != null && before != c.packageName) c.tvPrefs.edit().putString("prior", before).apply()

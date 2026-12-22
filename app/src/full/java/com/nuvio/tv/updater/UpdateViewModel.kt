@@ -335,13 +335,9 @@ class UpdateViewModel @Inject constructor(
 
         _uiState.update { it.copy(showUnknownSourcesDialog = false, errorMessage = null) }
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching { ApkInstaller.launchSystemInstaller(context, apkFile) }
-                .recoverCatching { error ->
-                    Log.w(TAG, "Could not open the system installer, trying an APK-only session", error)
-                    ApkInstaller.install(context, apkFile, background = false, withDexMetadata = false)
-                }
+            runCatching { installManualUpdate(context, apkFile, tv = BuildConfig.FLAVOR == "full") }
                 .onFailure { error ->
-                    Log.w(TAG, "Could not start the install session", error)
+                    Log.w(TAG, "Could not start the update", error)
                     _uiState.update {
                         it.copy(errorMessage = error.localizedMessage ?: context.getString(R.string.error_generic), showBanner = true)
                     }

@@ -9,9 +9,23 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import androidx.core.content.FileProvider
 import com.nuvio.tv.BuildConfig
 import java.io.File
+
+// Opening the APK as a local file can reapply Android's restricted settings to TV
+// navigation. Prefer a foreground self-update session, keeping Android's confirmation UI.
+internal fun installManualUpdate(context: Context, apkFile: File, tv: Boolean) {
+    try {
+        if (tv) ApkInstaller.install(context, apkFile, background = false, withDexMetadata = false)
+        else ApkInstaller.launchSystemInstaller(context, apkFile)
+    } catch (error: Exception) {
+        Log.w("UpdateInstall", "Could not start manual update, trying alternate installer", error)
+        if (tv) ApkInstaller.launchSystemInstaller(context, apkFile)
+        else ApkInstaller.install(context, apkFile, background = false, withDexMetadata = false)
+    }
+}
 
 object ApkInstaller {
 

@@ -21,6 +21,65 @@ import org.robolectric.annotation.ConscryptMode
 @Config(manifest = Config.NONE, sdk = [28], application = android.app.Application::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class UpdateInstallCancellationTest {
+    @Test fun tvStartsAForegroundSessionAndMobileKeepsTheFileInstaller() {
+        val context = RuntimeEnvironment.getApplication()
+        val apk = File(context.filesDir, "manual.apk")
+        mockkObject(ApkInstaller)
+        try {
+            every { ApkInstaller.install(context, apk, false, false) } just Runs
+            every { ApkInstaller.launchSystemInstaller(context, apk) } just Runs
+            installManualUpdate(context, apk, tv = true)
+            verify(exactly = 1) { ApkInstaller.install(context, apk, false, false) }
+            verify(exactly = 0) { ApkInstaller.launchSystemInstaller(any(), any()) }
+            installManualUpdate(context, apk, tv = false)
+            verify(exactly = 1) { ApkInstaller.launchSystemInstaller(context, apk) }
+            verify(exactly = 1) { ApkInstaller.install(context, apk, false, false) }
+        } finally {
+            unmockkObject(ApkInstaller)
+        }
+    }
+
+    @Test fun tvFallsBackWhenSessionCreationFails() {
+        val context = RuntimeEnvironment.getApplication()
+        val apk = File(context.filesDir, "manual.apk")
+        mockkObject(ApkInstaller)
+        try {
+            every { ApkInstaller.install(context, apk, false, false) } throws SecurityException()
+            every { ApkInstaller.launchSystemInstaller(context, apk) } just Runs
+            installManualUpdate(context, apk, tv = true)
+            verify(exactly = 1) { ApkInstaller.launchSystemInstaller(context, apk) }
+        } finally {
+            unmockkObject(ApkInstaller)
+        }
+    }
+
+    @Test fun foregroundConfirmationUsesTheSessionPrompt() {
+        val context = RuntimeEnvironment.getApplication()
+        val apk = File(context.filesDir, "manual.apk")
+        val intent = callback(apk, PackageInstaller.STATUS_PENDING_USER_ACTION, false, false)
+            .putExtra(Intent.EXTRA_INTENT, Intent("confirm.session"))
+        UpdateInstallResultReceiver().onReceive(context, intent)
+        val launched = org.robolectric.Shadows.shadowOf(context).nextStartedActivity
+        assertEquals("confirm.session", launched.action)
+        assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK, launched.flags and Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    @Test fun missingSessionPromptFallsBackOnlyForManualInstalls() {
+        val context = RuntimeEnvironment.getApplication()
+        val apk = File(context.filesDir, "waiting.apk").apply { writeText("pending") }
+        mockkObject(ApkInstaller)
+        try {
+            every { ApkInstaller.launchSystemInstaller(context, apk) } just Runs
+            val receiver = UpdateInstallResultReceiver()
+            receiver.onReceive(context, callback(apk, PackageInstaller.STATUS_PENDING_USER_ACTION, true, false))
+            verify(exactly = 0) { ApkInstaller.launchSystemInstaller(any(), any()) }
+            receiver.onReceive(context, callback(apk, PackageInstaller.STATUS_PENDING_USER_ACTION, false, false))
+            verify(exactly = 1) { ApkInstaller.launchSystemInstaller(context, apk) }
+        } finally {
+            unmockkObject(ApkInstaller)
+        }
+    }
+
     @Test fun cancellationNeverStartsAnotherInstallerAndPreservesTheDownload() {
         val context = RuntimeEnvironment.getApplication()
         val directory = File(context.filesDir, "updates").apply { mkdirs() }

@@ -97,10 +97,7 @@ internal fun PrivateUsenetDialog(
         submitted = null
         message = 0
     }
-    fun back() {
-        if (selected == null) close() else selected = null
-    }
-    PrivateWindow(::back) {
+    PrivateWindow(close) {
         LaunchedEffect(Unit) {
             if (!touch) (if (initial.isBlank()) input else search).requestFocusAfterFrames()
         }
@@ -115,12 +112,12 @@ internal fun PrivateUsenetDialog(
         Column(Modifier.width(660.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.private_usenet_search), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.private_usenet_info), style = MaterialTheme.typography.bodyMedium)
-            if (!loading && selected == null) {
+            if (!loading) {
                 LibraryInput(query, ::edit, stringResource(R.string.private_usenet_query),
                     keyboardType = KeyboardType.Ascii, modifier = Modifier.focusRequester(input))
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 14.dp)) {
-                if (!loading && selected == null) {
+                if (!loading) {
                     PrivateButton(modifier = Modifier.focusRequester(search), enabled = query.isNotBlank(), onClick = {
                         submitted = query.trim()
                         attempt++
@@ -133,34 +130,39 @@ internal fun PrivateUsenetDialog(
                         }) { Text(stringResource(R.string.private_usenet_filename)) }
                     }
                 }
-                PrivateButton(onClick = ::back) { Text(stringResource(R.string.action_back)) }
+                PrivateButton(onClick = close) { Text(stringResource(R.string.action_back)) }
             }
-            if (submitted != null && selected == null) tabs.Tabs()
+            if (submitted != null) tabs.Tabs()
             when {
                 loading -> Text(stringResource(R.string.private_loading))
-                selected != null -> Text(stringResource(R.string.private_usenet_open))
                 message != 0 -> Text(stringResource(message))
                 tabs.failed -> Text(stringResource(R.string.private_usenet_failed))
                 submitted != null && results.isEmpty() -> Text(stringResource(R.string.private_usenet_empty))
             }
-            if (selected == null) {
-                key(results) {
-                    LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        itemsIndexed(results) { i, result ->
-                            PrivateButton(onClick = { selected = result }, modifier = Modifier.fillMaxWidth()
-                                .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
-                                PrivateReleaseLabel(result)
-                            }
+            key(results) {
+                LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    itemsIndexed(results) { i, result ->
+                        PrivateButton(onClick = { selected = result }, modifier = Modifier.fillMaxWidth()
+                            .then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
+                            PrivateReleaseLabel(result)
                         }
                     }
                 }
             }
         }
+        // Keep the list and its focused button mounted beneath the playback windows.
         selected?.let { release ->
-            PrivateReleasePlayer(client, usenet, release, video) { failed ->
-                if (failed) message = R.string.private_play_error
-                selected = null
+            val cancel = { selected = null }
+            PrivateWindow(cancel) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.private_usenet_open))
+                    PrivateButton(onClick = cancel) { Text(stringResource(R.string.action_back)) }
+                }
+                PrivateReleasePlayer(client, usenet, release, video) { failed ->
+                    if (failed) message = R.string.private_play_error
+                    selected = null
+                }
             }
         }
     }

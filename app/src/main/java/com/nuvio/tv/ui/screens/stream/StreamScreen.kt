@@ -104,6 +104,7 @@ import com.nuvio.tv.ui.components.SourceChipStatus
 import com.nuvio.tv.ui.components.P2pConsentDialog
 import com.nuvio.tv.ui.components.StreamBadgeChips
 import com.nuvio.tv.ui.components.StreamsSkeletonList
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.player.LoadingOverlay
 import com.nuvio.tv.ui.screens.player.AddonFilterChips
 import com.nuvio.tv.ui.screens.player.focusChip
@@ -553,7 +554,8 @@ fun StreamScreen(
                     },
                     onStreamSelected = ::selectStream,
                     focusedStreamIndex = focusedStreamIndex,
-                    shouldRestoreFocusedStream = restoreFocusedStream,
+                    // Suppress initial first-row focus on the very first frame back from playback.
+                    shouldRestoreFocusedStream = restoreSourceSelection || restoreFocusedStream,
                     onRestoreFocusedStreamHandled = {
                         restoreFocusedStream = false
                         if (restoreSourceSelection) {
@@ -889,6 +891,7 @@ private fun RightStreamSection(
     LaunchedEffect(shouldRestoreFocusedStream) {
         if (shouldRestoreFocusedStream) {
             userMovedFromFirstResult = true
+            firstStreamFocusRequestId = 0
         }
     }
     LaunchedEffect(isLoading, firstStreamKey, userMovedFromFirstResult, firstResultFocusAssigned) {
@@ -1226,7 +1229,7 @@ private fun StreamsList(
 
     // Reset scroll position to the top when the addon filter changes (#2538).
     LaunchedEffect(selectedAddonFilter) {
-        streamListState.scrollToItem(0)
+        if (!shouldRestoreFocusedStream) streamListState.scrollToItem(0)
     }
 
     LaunchedEffect(firstStreamFocusRequestId) {
@@ -1262,12 +1265,12 @@ private fun StreamsList(
             return@LaunchedEffect
         }
         repeat(2) { withFrameNanos { } }
-        try {
-            streamListState.scrollToItem(targetIndex)
-            withFrameNanos { }
-            restoreFocusRequester.requestFocus()
-        } catch (_: Exception) {
+        val listIndex = targetIndex + if (sharedStream == null) 0 else 1
+        // Preserve the saved viewport when the selected card is already on screen.
+        if (streamListState.layoutInfo.visibleItemsInfo.none { it.index == listIndex }) {
+            streamListState.scrollToItem(listIndex)
         }
+        restoreFocusRequester.requestFocusAfterFrames(frames = 1)
         onRestoreFocusedStreamHandled()
     }
 

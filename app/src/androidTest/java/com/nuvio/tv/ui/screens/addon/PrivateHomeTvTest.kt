@@ -9,15 +9,21 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.profile.ProfileCipher
 import com.nuvio.tv.core.usenet.*
+import com.nuvio.tv.data.privatehome.PrivateAddonClient
 import com.nuvio.tv.data.privatehome.PrivateUsenet
 import fi.iki.elonen.NanoHTTPD
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
 import com.nuvio.tv.ui.theme.NuvioTheme
+import kotlin.concurrent.thread
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +32,84 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PrivateHomeTvTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun backFromNzbIndexPlaybackKeepsScrolledResultAndRemoteFocus() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val clip = instrumentation.context.assets.open("thumbnail-test.mp4").use { it.readBytes() }
+        // Serve the test clip as a single yEnc article on the emulator.
+        val article = buildString {
+            append("=ybegin line=128 size=${clip.size} name=Film.mp4\r\n")
+            for (chunk in clip.asList().chunked(64)) {
+                for (byte in chunk) {
+                    val value = (byte.toInt() + 42) and 255
+                    if (value in listOf(0, 10, 13, 46, 61)) append('=').append((value + 64).toChar())
+                    else append(value.toChar())
+                }
+                append("\r\n")
+            }
+            append("=yend size=${clip.size}\r\n.\r\n")
+        }.toByteArray(Charsets.ISO_8859_1)
+        val news = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
+        thread(isDaemon = true) {
+            val socket = try { news.accept() } catch (_: java.net.SocketException) { return@thread }
+            socket.use {
+                val output = it.getOutputStream()
+                output.write("200 ready\r\n".toByteArray())
+                if (it.getInputStream().bufferedReader().readLine() == "BODY <clip@fixture>") {
+                    output.write("222 article\r\n".toByteArray())
+                    output.write(article)
+                }
+            }
+        }
+        val posts = (1..30).joinToString(",") { """{"id":"$it","name":"Film-$it.mp4","fileCount":1}""" }
+        val source = object : NanoHTTPD("127.0.0.1", 0) {
+            override fun serve(session: IHTTPSession): Response = newFixedLengthResponse(when (session.uri) {
+                "/search" -> """{"data":{"content":[$posts]}}"""
+                "/download/12.nzb" -> """<nzb><file subject='"Film.mp4" yEnc'><segments><segment bytes="${article.size}" number="1">clip@fixture</segment></segments></file></nzb>"""
+                else -> ""
+            })
+        }
+        val client = PrivateAddonClient()
+        source.start()
+        try {
+            val provider = UsenetProvider(host = "127.0.0.1", port = news.localPort, tls = false, connections = 1)
+            val config = UsenetSourceConfiguration(nzbIndexEnabled = true, providers = listOf(provider))
+            val index = NzbIndex(NzbIndexClient("http://127.0.0.1:${source.listeningPort}/".toHttpUrl(), 0))
+            val usenet = PrivateUsenet(config, UsenetConfiguration(allowPrivateNetwork = true),
+                NewznabClient(object : NewznabStateStorage {
+                    override fun load(): String? = null
+                    override fun save(value: String) = Unit
+                }), index)
+            compose.setContent {
+                NuvioTheme { PrivateUsenetDialog(client, usenet, "Film", null, null) {} }
+            }
+            fun press(key: Key) {
+                compose.onNode(isFocused()).performKeyInput { pressKey(key) }
+                compose.waitForIdle()
+            }
+            compose.onNode(hasText("Search Usenet") and hasClickAction()).assertIsFocused()
+            press(Key.DirectionCenter)
+            compose.waitUntil(10_000) {
+                compose.onAllNodes(hasText("Film-1.mp4") and isFocused()).fetchSemanticsNodes().isNotEmpty()
+            }
+            repeat(11) { press(Key.DirectionDown) }
+            val row = compose.onNodeWithText("Film-12.mp4").assertIsFocused()
+            val top = row.fetchSemanticsNode().boundsInRoot.top
+            press(Key.DirectionCenter)
+            compose.waitUntil(15_000) {
+                compose.onAllNodesWithContentDescription("Pause").fetchSemanticsNodes().isNotEmpty()
+            }
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            compose.waitUntil(5_000) { !PlayerSessionTracker.hasOpenSession }
+            assertEquals(top, row.assertIsFocused().fetchSemanticsNode().boundsInRoot.top, 1f)
+            press(Key.DirectionDown)
+            compose.onNodeWithText("Film-13.mp4").assertIsFocused()
+        } finally {
+            client.close()
+            source.stop()
+            news.close()
+        }
+    }
 
     @Test fun protectedValueCannotBeOpenedAsAnotherProfile() {
         val cipher = ProfileCipher("com.nuvio.tv.privatehome.instrumentation")

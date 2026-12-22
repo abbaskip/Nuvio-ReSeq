@@ -30,6 +30,48 @@ class SportsNavigationTvTest {
         compose.waitForIdle()
     }
 
+    @Test fun openingFollowsEarlierFixturesUntilTheViewerMoves() {
+        val now = java.time.Instant.parse("2026-12-22T18:00:00+11:00").toEpochMilli()
+        val tomorrow = SportsEvent("tomorrow", "basketball/nba", now + 12 * 3_600_000L, true,
+            GameState.PRE, "Tomorrow game", null, null, null, null)
+        val tonight = (1..6).map { i ->
+            tomorrow.copy(id = "tonight-$i", title = "Tonight $i", startMs = now + i * 1_800_000L)
+        }
+        val games = mutableStateOf(listOf(tomorrow))
+        val entry = mutableStateOf(0)
+        val cursor = SportsRowCursor()
+        val requests = mutableMapOf<String, FocusRequester>()
+        val column = LazyListState()
+        val row = LazyListState()
+        val header = FocusRequester()
+        compose.setContent {
+            NuvioTheme {
+                val page = SportsRows.build(games.value, SportsFollows(), now) { true }
+                MyTeamsRows(page, loading = false, sport = null, follows = SportsFollows(), settings = SportsSettings(),
+                    matches = emptyMap(), now = now, use24h = true, playingKey = null, videoOn = false,
+                    videoSlot = {}, previewFocus = null, header = {
+                        SportsAction("Filters", Modifier.focusRequester(header)) {}
+                    }, columnState = column, rowState = { _, _ -> row },
+                    requesterFor = { requests.getOrPut(it) { FocusRequester() } }, cursor = cursor, filtersFocus = header,
+                    autoFocus = true, returning = false, onReturned = {}, entryRequest = entry.value,
+                    onOpen = {}, onQuickWatch = {}, onPick = {})
+            }
+        }
+        fun focused(game: SportsEvent) {
+            compose.onNode(isFocused() and hasText(game.title)).assertExists()
+            assertEquals("up", cursor.rowKey)
+        }
+        focused(tomorrow)
+        compose.runOnIdle { games.value = tonight.drop(1) + tomorrow }
+        focused(tonight[1])
+        press(Key.DirectionRight)
+        focused(tonight[2])
+        compose.runOnIdle { games.value = tonight + tomorrow }
+        focused(tonight[2])
+        compose.runOnIdle { entry.value++ }
+        focused(tonight.first())
+    }
+
     @Test fun verticalMovesSkipEmptyRowsAndBackRestoresTheExactGameOrShow() {
         val cursor = SportsRowCursor()
         val requests = mutableMapOf<String, FocusRequester>()

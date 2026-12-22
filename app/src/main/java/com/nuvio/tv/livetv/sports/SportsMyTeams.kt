@@ -174,11 +174,21 @@ internal fun MyTeamsRows(
         return runCatching { requesterFor(fallback).requestFocus() }.getOrDefault(false)
     }
 
-    // One entry per selection. A temporarily missing projection during a refresh isn't a
-    // new click, and returning from details mustn't race a second delayed entry request.
-    var handled by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(entryRequest, autoFocus, returning, returnEventId, first, hero != null, loading) {
-        if (entryRequest == null || handled == entryRequest || (!autoFocus && entryRequest == 0)) return@LaunchedEffect
+    // LazyRow keeps the focused card by ID when earlier games are inserted ahead of it.
+    // Follow the opening fixture only until the viewer navigates or returns from details.
+    val entry = remember { SportsRowEntry() }
+    val opening = first?.let { rows[it] }?.let { it.events.getOrNull(it.startIndex) }
+    LaunchedEffect(entryRequest, autoFocus, returning, returnEventId, first, opening?.id, hero != null, loading) {
+        if (entryRequest == null) return@LaunchedEffect
+        if (entry.handled == entryRequest) {
+            if (first == null || opening == null || !entry.shouldRefocus(opening)) return@LaunchedEffect
+            withFrameNanos { }
+            if (entry.shouldRefocus(opening) && focusCard(first, rows[first].startIndex)) {
+                entry.complete(entryRequest, opening)
+            }
+            return@LaunchedEffect
+        }
+        if (!autoFocus && entryRequest == 0) return@LaunchedEffect
         if (first == null && hero == null && loading && !follows.isEmpty) return@LaunchedEffect
         val origin = cursor.openedFrom.takeIf { returning }
         val previous = rows.indexOfFirst { origin?.rowKey == it.key && it.events.isNotEmpty() }.takeIf { it >= 0 }
@@ -187,6 +197,9 @@ internal fun MyTeamsRows(
         if (fromHero) {
             heroId = eventId
             cursor.heroId = eventId
+        } else if (!returning) {
+            heroId = null
+            cursor.heroId = null
         }
         val matchingRow = eventId?.let { id ->
             rows.indexOfFirst { row -> row.events.any { it.id == id } }.takeIf { it >= 0 }
@@ -205,7 +218,7 @@ internal fun MyTeamsRows(
         } == true
         if (!found) runCatching { heroReq.requestFocus() }
         if (returning) cursor.openedFrom = null
-        handled = entryRequest
+        entry.complete(entryRequest, opening.takeIf { found && !returning })
         onReturned()
     }
 
@@ -258,7 +271,10 @@ internal fun MyTeamsRows(
     }
 
     // Stops above the hint line at the bottom, so it never sits over a row.
-    Column(Modifier.fillMaxSize().padding(start = 56.dp, end = 28.dp, top = 20.dp, bottom = 24.dp)) {
+    Column(Modifier.fillMaxSize().onPreviewKeyEvent {
+        if (it.type == KeyEventType.KeyDown) entry.stopFollowing()
+        false
+    }.padding(start = 56.dp, end = 28.dp, top = 20.dp, bottom = 24.dp)) {
         header()
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().height(168.dp)) {

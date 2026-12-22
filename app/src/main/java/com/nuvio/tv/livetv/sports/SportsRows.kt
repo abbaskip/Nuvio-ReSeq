@@ -28,6 +28,25 @@ internal fun SportsRow.focusKey(index: Int): String? = events.getOrNull(index)?.
 
 internal data class SportsRowSelection(val rowKey: String?, val eventId: String)
 
+/** A saved schedule can be missing earlier fixtures when My Sports first opens. */
+internal class SportsRowEntry {
+    var handled: Int? = null
+        private set
+    private var opening: SportsEvent? = null
+
+    fun complete(request: Int, event: SportsEvent?) {
+        handled = request
+        opening = event?.takeIf { it.state == GameState.PRE }
+    }
+
+    fun stopFollowing() { opening = null }
+
+    fun shouldRefocus(first: SportsEvent): Boolean {
+        val previous = opening ?: return false
+        return first.id != previous.id && (first.state == GameState.LIVE || first.startMs < previous.startMs)
+    }
+}
+
 /** Kept outside the lazy rows so scrolling one off screen or opening a game doesn't lose its place. */
 internal class SportsRowCursor {
     private val events = mutableMapOf<String, String>()

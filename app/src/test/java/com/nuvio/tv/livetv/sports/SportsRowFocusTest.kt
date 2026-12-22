@@ -8,6 +8,40 @@ class SportsRowFocusTest {
         events = ids.map { SportsEvent(it, "cricket/19430", 0, true, GameState.PRE, it, null, null, null, null) },
         startIndex = start)
 
+    @Test fun earlierGamesLoadedAfterTomorrowsCachedFixtureBecomeTheOpeningCard() {
+        val now = java.time.Instant.parse("2026-12-22T18:00:00+11:00").toEpochMilli()
+        val tonight = row("tonight").events.single().copy(startMs = now + 3_600_000L)
+        val tomorrow = tonight.copy(id = "tomorrow", startMs = now + 12 * 3_600_000L)
+        fun first(vararg games: SportsEvent): SportsEvent {
+            val page = SportsRows.build(games.toList(), SportsFollows(), now) { true }
+            val row = page.rows.first()
+            return row.events[row.startIndex]
+        }
+        val entry = SportsRowEntry()
+        entry.complete(0, first(tomorrow))
+        val refreshed = first(tomorrow, tonight)
+        assertEquals(tonight.id, refreshed.id)
+        assertTrue(entry.shouldRefocus(refreshed))
+        entry.complete(0, refreshed)
+        assertFalse(entry.shouldRefocus(tonight))
+        assertFalse(entry.shouldRefocus(tomorrow))
+    }
+
+    @Test fun remoteNavigationAndReturningFromDetailsKeepTheChosenCard() {
+        val tonight = row("tonight").events.single()
+        val tomorrow = tonight.copy(id = "tomorrow", startMs = 86_400_000L)
+        val entry = SportsRowEntry()
+        entry.complete(0, tomorrow)
+        entry.stopFollowing()
+        assertFalse(entry.shouldRefocus(tonight))
+        entry.complete(1, null)
+        assertFalse(entry.shouldRefocus(tonight))
+        entry.complete(2, tomorrow)
+        assertTrue(entry.shouldRefocus(tonight))
+        entry.complete(2, tomorrow.copy(state = GameState.LIVE))
+        assertFalse(entry.shouldRefocus(tonight))
+    }
+
     @Test fun cursorRestoresOffscreenCardsByIdAndSkipsEmptyRows() {
         val cursor = SportsRowCursor()
         val games = row("first", "second", "third")

@@ -19,7 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveTvSettingsViewModel
 import com.nuvio.tv.livetv.model.PlaylistSource
-import com.nuvio.tv.ui.screens.settings.UsenetBackupPassphraseDialog
+import com.nuvio.tv.ui.screens.settings.LegacyUsenetImportDialog
 import com.nuvio.tv.ui.screens.settings.TvheadendSettingsContent
 import com.nuvio.tv.ui.theme.LocalTouchSettings
 import java.util.UUID
@@ -56,7 +56,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
     var addAddonChannels by remember { mutableStateOf(false) }
     var confirmation by remember { mutableStateOf<String?>(null) }
     var importOlderKeys by remember { mutableStateOf(false) }
-    var usenetTransfer by remember { mutableStateOf<Boolean?>(null) }
+    var importLegacyUsenet by remember { mutableStateOf(false) }
     var playbackRestore by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val keyVm: com.nuvio.tv.livetv.sync.ProviderKeyTransferViewModel = hiltViewModel()
     val keyState by keyVm.state.collectAsStateWithLifecycle()
@@ -95,7 +95,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
         item { Action("Guide and recordings") { options = true } }
         (status.error ?: status.message)?.let { item { Label(it) } }
         } else {
-        item { Label("Connect the same Google account as your other device. The backup includes Home row positions, Private Home add-on URLs and PINs, Stash logins and other settings. Anyone with access to the backup files can read the saved credentials.", Modifier.padding(8.dp)) }
+        item { Label(stringResource(R.string.drive_setup_description), Modifier.padding(8.dp)) }
         if (!backup.available) item { Label("Google Drive sign-in is unavailable in this build.") }
         else if (!backup.connected) item { Action("Connect Google Drive", onClick = drive::beginSignIn) }
         else {
@@ -107,20 +107,10 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
             }
             item { SectionTitle("TV Mix and Shuffle") }
             item { SettingsLink("Restore TV Mix and Shuffle") { playbackRestore = true } }
-            item { SectionTitle("Provider API keys"); Label("Transfer this profile’s keys using your standard Google Drive backup.", small = true) }
-            if (!keyState.busy) item { Row {
-                Action("Back up keys") { keyVm.transferStandard(true) }
-                Action("Restore keys") { keyVm.transferStandard(false) }
-            } } else item { LinearProgressIndicator() }
             if (!keyState.busy) item { SettingsLink("Import older encrypted keys") { importOlderKeys = true } }
             keyState.message?.let { item { Label(it) } }
-            item {
-                SectionTitle(stringResource(R.string.usenet_title))
-                Label(stringResource(R.string.usenet_drive_description), small = true)
-            }
-            if (!backup.busy) {
-                item { SettingsLink(stringResource(R.string.usenet_drive_backup)) { usenetTransfer = true } }
-                item { SettingsLink(stringResource(R.string.usenet_drive_restore)) { usenetTransfer = false } }
+            if (backup.legacyUsenetAvailable && !backup.busy) item {
+                SettingsLink(stringResource(R.string.drive_import_legacy_usenet)) { importLegacyUsenet = true }
             }
         }
         backup.message?.let { item { Label(it, small = true) } }
@@ -267,8 +257,8 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
             title = { Label("$action?", strong = true) }, text = {
                 Label(when (action) {
                     "Restore" -> listOfNotNull(remote?.let { "Latest Drive save by " + it.device + " on " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it.savedAtMs)) },
-                        "Restore saved Home row positions, Private Home add-ons and PINs, Stash logins and other ReSeq settings for matching profiles.").joinToString("\n\n")
-                    "Back up" -> "Save this device’s ReSeq configuration to Google Drive, including Private Home add-on URLs and PINs and Stash logins."
+                        "Restore saved Home row positions, Private Home add-ons and PINs, Usenet, Tvheadend and Stash logins, provider keys and other ReSeq settings for matching profiles.").joinToString("\n\n")
+                    "Back up" -> "Save this device’s ReSeq configuration to Google Drive, including Private Home add-on URLs and PINs, Usenet, Tvheadend and Stash logins, and provider keys."
                     else -> "Stop syncing this device with Google Drive."
                 })
             }, confirmButton = { Action(action) {
@@ -277,11 +267,11 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
             } }, dismissButton = { Action("Cancel") { confirmation = null } })
     }
     if (playbackRestore && backup.connected) MobilePlaybackRestore(drive) { playbackRestore = false }
-    usenetTransfer?.let { upload ->
+    if (importLegacyUsenet) {
         CompositionLocalProvider(LocalTouchSettings provides true) {
-            UsenetBackupPassphraseDialog(upload, onDismiss = { usenetTransfer = null }) { passphrase ->
-                drive.transferUsenetBackup(upload, passphrase)
-                usenetTransfer = null
+            LegacyUsenetImportDialog(onDismiss = { importLegacyUsenet = false }) { passphrase ->
+                drive.importLegacyUsenet(passphrase)
+                importLegacyUsenet = false
             }
         }
     }

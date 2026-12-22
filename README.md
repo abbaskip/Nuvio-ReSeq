@@ -45,7 +45,7 @@ For automatic updates, choose a check frequency other than **Never**, then enabl
 
 ## First run and profiles
 
-1. Sign in with the on-screen Nuvio code for account sync and phone pairing, or continue locally. Choose your profile. **Restoring a TV?** [Restore your backup](#google-drive-backup-and-sync) before turning on automatic sync.
+1. Sign in with the on-screen Nuvio code for account sync and phone pairing, or continue locally. Choose your profile. **Restoring a TV?** [Connect Google Drive](#google-drive-backup-and-sync) after your Nuvio profiles load.
 2. Choose **Essential** for simplified controls or **Advanced** for the full player settings. You can change this later in **Settings → Advanced → Switch to Advanced** or **Switch to Essential**. This guide uses the Advanced labels.
 3. Pick one starting point. For a home library, [connect a media server](#media-servers). For channels, [add a playlist](#iptv-setup). For installed apps, [show the Apps row](#apps-and-recommendations). For a compatible catalogue or playback service, [install its add-on](#add-ons-and-plugins).
 4. Try a title in **Search → Details** or open **Live TV**. To inspect the results before anything plays, set **Settings → Playback → Stream Selection → Auto Stream Selection → Manual**. You can add [discovery keys](#tmdb-and-ai-keys) later.
@@ -199,7 +199,7 @@ Use **Settings → Integrations → Usenet**. An **indexer** searches for listin
 5. Under **Search results**, choose a sorting profile, set preferred language, resolution, age, size, bitrate and result limits, then preview **Edit sorting rules**. Try relaxing filters before increasing the fetch limit. **Automatic** search tries identifiers first, **Forced Query** uses text and **Both** combines them.
 6. Use **Tune connections** within the account allowance. **Playback and engine** controls the overall connection cap, prefetch, cache and retries. **Diagnostics** separates indexer searches and quota errors from provider speed and missing data. **AVAILABLE** and **UNAVAILABLE** reflect previous playback attempts. **Show available releases first** promotes known working results.
 
-For display changes, open **IPTV and Usenet stream format**, edit the name and description templates and check the preview. Use **Restore Default** to undo the formatting. The indexers appear together in one **Direct Usenet** group. [Move that group](#reorder-sources), [opt into each autoplay stage](#three-autoplay-priorities) and [back up its credentials separately](#google-drive-backup-and-sync).
+For display changes, open **IPTV and Usenet stream format**, edit the name and description templates and check the preview. Use **Restore Default** to undo the formatting. The indexers appear together in one **Direct Usenet** group. [Move that group](#reorder-sources), [opt into each autoplay stage](#three-autoplay-priorities) and [sync its credentials with Google Drive](#google-drive-backup-and-sync).
 
 ## Reorder sources
 
@@ -496,21 +496,20 @@ The host can limit playback controls, remove a guest or **End for everyone**. Gu
 
 ## Google Drive backup and sync
 
-**Moving to a new TV? Back up on the old TV first. Restore on the new one before enabling sync.** Signing into Nuvio can restore supported profiles, add-ons, settings, library and progress. Google Drive carries additional ReSeq configuration.
+**Moving to a new TV or phone?** Sign in to the same Nuvio account, wait for your profiles, then connect the same Google account in **Settings → Backup & Sync**. Nuvio restores supported profiles, add-ons, settings, library and progress. Google Drive restores the additional ReSeq settings below. Sign in to OAuth trackers on each device.
 
-1. On the primary profile of the configured TV, open **Settings → Backup & Sync → Connect Google Drive**. Scan or enter the displayed code, approve the intended Google account and wait for the TV to show **Connected**. Choose **Back Up Now** and check the result.
-2. If you use Direct Usenet, also choose **Back Up Direct Usenet**, enter and confirm a backup passphrase and keep it somewhere safe. The ordinary backup alone won't restore that setup.
-3. On the new TV, sign into the same Nuvio account and check the profile names and IDs. Make sure the same add-ons are installed. Connect the same Google account. New and renewed Drive connections start with **Sync Automatically** off.
-4. Select **Restore from Google Drive**. Read the confirmation because this replaces local setup. For Usenet, also select **Restore Direct Usenet** and enter the passphrase. Check the guide, sources, mix names and individual profiles before turning on automatic sync on each TV.
-5. Automatic checks run while ReSeq is open. If a conflict stops sync, compare the TVs, decide which copy to keep and use a deliberate backup or restore. **Disconnect** stops access on that TV and leaves the files in Drive.
+On the configured device, use a version that includes Usenet in standard sync. If automatic sync is off, choose **Back Up Now** once before moving. On the new device, ReSeq checks Drive first, merges compatible settings for matching profile names and IDs, then enables automatic sync. If changes conflict, review the devices before choosing **Restore** to use the saved copy. **Disconnect** stops sync on that device and leaves the files in Drive.
+
+If your only Usenet copy is an older encrypted backup, use **Import older encrypted Usenet backup** with the original passphrase. The next standard sync includes the imported settings.
 
 | Data | How it moves |
 | --- | --- |
 | Playlists and logins, guide mappings, channel edits, sports preferences and seek preview settings | Standard Drive backup |
 | Saved TV Mixes, per-series Shuffle and TVDB order choices, mixed source order and disabled playlist or built-in choices | Standard Drive backup for matching profiles. Add-on addresses in the order list are represented by hashes. A mismatch can stop restore. |
 | TVDB, TMDB, Gemini, connected cloud service, MDBList and Anime-Skip credentials | Supported keys travel in separate private files as part of standard Drive backup. Protect the Google account and file access. Anyone who can read these files can read the keys. |
-| Direct Usenet providers, indexers, credentials, ranking, order and autoplay | Separate passphrase-encrypted Direct Usenet backup and restore |
-| Claude, OpenAI and Grok keys, AI provider choice, Stash login, phone pairing, Android Home and permissions | Set up on each device. Reconnect tracker accounts and check local app settings. |
+| Direct Usenet providers and logins, indexer keys, filters, ranking, order, autoplay and playback tuning | Standard Drive backup |
+| Tvheadend login, Claude, OpenAI and Grok keys, AI provider choice, Home layout, Private Home URLs and PINs, Stash login | Standard Drive sync for matching profiles |
+| OAuth tracker sessions, phone pairing, Android Home and permissions | Set up on each device |
 
 The standard backup uses no backup passphrase. Keep playlist URLs, credential files, pairing codes and backups private. Recordings and playback caches do not move with the settings.
 
@@ -524,7 +523,7 @@ Use this as a map of the TV settings menu. On a secondary profile, return to the
 | --- | --- |
 | **Android Settings** | Opens the TV's own settings, including [Accessibility](#accessibility), apps and permissions |
 | **Account** · **Profiles** | [Sign-in, sharing, copying settings and PINs](#first-run-and-profiles) |
-| **Backup & Sync** | [Google Drive and Direct Usenet restore](#google-drive-backup-and-sync) |
+| **Backup & Sync** | [Google Drive backup and sync](#google-drive-backup-and-sync) |
 | **Watch party** | [Join or manage a party](#watch-party) when available |
 | **Appearance** · **Layout** | [Theme, artwork, Ambient Mode, posters and trailers](#appearance-and-layout) · [Continue Watching](#continue-watching) |
 | **Launcher** | [Home and startup](#launcher) · [App tiles](#apps-and-recommendations) · [Offer filters](#streaming-app-filters) |

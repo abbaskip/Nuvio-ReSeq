@@ -47,7 +47,7 @@ data class UsenetConfiguration(
     val downloadAgent: String get() = downloadUserAgent.trim().ifEmpty { NUVIO_USER_AGENT }
 }
 
-/** Device-local tuning; never contains provider credentials or NZB URLs. */
+/** Playback tuning shared by all profiles; never contains provider credentials or NZB URLs. */
 @Singleton
 class UsenetSettings @Inject constructor(@ApplicationContext private val context: Context) {
     private val preferences = context.getSharedPreferences("usenet_performance", Context.MODE_PRIVATE)

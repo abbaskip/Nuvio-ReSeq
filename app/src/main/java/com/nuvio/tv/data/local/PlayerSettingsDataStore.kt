@@ -2,6 +2,7 @@ package com.nuvio.tv.data.local
 
 import com.nuvio.tv.core.player.DoviBridge
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.booleanOrNull
@@ -1650,6 +1651,11 @@ class PlayerSettingsDataStore @Inject constructor(
             streamAutoPlayAddonsEnabledKey,
             streamAutoPlayPluginsEnabledKey,
             streamAutoPlayPlaylistsEnabledKey,
+            streamAutoPlayFallbackStartupTimeoutSecondsKey,
+            streamAutoPlayFallbackMaxSourcesKey,
+            streamAutoPlayFallbackOnFailureKey,
+            streamAutoPlayImmediatePlaylistsEnabledKey,
+            streamAutoPlayFallbackPlaylistsEnabledKey,
             directUsenetAutoPlayKey,
             streamAutoPlaySourceKey,
             streamAutoPlaySelectedAddonsKey,
@@ -1670,6 +1676,10 @@ class PlayerSettingsDataStore @Inject constructor(
         ).associateBy { it.name }
     }
 
+    internal fun autoplayChanges(profileId: Int) = store(profileId).data
+        .map { it.asMap().filterKeys { key -> key.name in usenetBackupAutoplayKeys } }
+        .distinctUntilChanged().map { Unit }
+
     internal suspend fun exportUsenetAutoplay(profileId: Int): Map<String, kotlinx.serialization.json.JsonElement> =
         store(profileId).data.first().asMap().filterKeys { it.name in usenetBackupAutoplayKeys }.mapKeys { it.key.name }
             .mapValues { (_, value) ->
@@ -1689,6 +1699,9 @@ class PlayerSettingsDataStore @Inject constructor(
                 streamAutoPlayAddonsEnabledKey.name,
                 streamAutoPlayPluginsEnabledKey.name,
                 streamAutoPlayPlaylistsEnabledKey.name,
+                streamAutoPlayFallbackOnFailureKey.name,
+                streamAutoPlayImmediatePlaylistsEnabledKey.name,
+                streamAutoPlayFallbackPlaylistsEnabledKey.name,
                 streamAutoPlayNextEpisodeEnabledKey.name,
                 streamAutoPlayNextEpisodeFallbackEnabledKey.name,
                 streamAutoPlayPreferBingeGroupForNextEpisodeKey.name,
@@ -1698,6 +1711,8 @@ class PlayerSettingsDataStore @Inject constructor(
                 preloadNextEpisodeSourcesKey.name,
                 streamReuseLastLinkEnabledKey.name -> requireNotNull((value as? JsonPrimitive)?.booleanOrNull)
                 streamAutoPlayTimeoutSecondsKey.name,
+                streamAutoPlayFallbackStartupTimeoutSecondsKey.name,
+                streamAutoPlayFallbackMaxSourcesKey.name,
                 streamAutoPlayAnySourceFallbackSecondsKey.name,
                 streamReuseLastLinkCacheHoursKey.name -> requireNotNull((value as? JsonPrimitive)?.intOrNull)
                 streamAutoPlaySelectedAddonsKey.name,

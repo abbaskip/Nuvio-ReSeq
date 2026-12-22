@@ -7,8 +7,8 @@ this source. Existing addon sources can still be used alongside it.
 The first time a profile turns it on in Usenet settings, a
 notice explains that searches and downloads go directly from the device with
 the user's own accounts: indexers and providers see the device's IP address,
-keys and logins stay in the profile, and every search uses API hits on each
-enabled indexer. **Turn on** accepts it and enables the source; **Cancel**
+optional Google Drive sync includes the profile's keys and logins, and every
+search uses API hits on each enabled indexer. **Turn on** accepts it and enables the source; **Cancel**
 leaves it off. It is not shown again in that profile, and switching off never
 asks.
 
@@ -150,8 +150,11 @@ indexer** to check an indexer's capabilities and API key: after the
 capabilities, it makes a one-result search (one API hit), because many indexers
 serve capabilities without checking the key. Each source can be edited,
 disabled, deleted, reprioritized or reordered. Credentials are stored as AES-GCM
-ciphertext protected by Android Keystore, separately for each profile. They
-are device-local and are not included in account/profile synchronization.
+ciphertext protected by Android Keystore, separately for each profile.
+Optional Google Drive sync includes provider logins, indexer API keys, search
+and ranking settings, source order, autoplay and shared playback settings.
+Anyone with access to the Drive backup can read these credentials. Nuvio
+account sync alone does not transfer provider logins.
 
 ### Tune connections
 

@@ -37,7 +37,7 @@ internal class BackupSyncSettingsViewModel @Inject constructor(val drive: LiveTv
     init { drive.start() }
 }
 
-private enum class BackupDialog { BACK_UP, RESTORE, DISCONNECT, BACK_UP_USENET, RESTORE_USENET }
+private enum class BackupDialog { BACK_UP, RESTORE, DISCONNECT, IMPORT_LEGACY }
 
 @Composable
 internal fun BackupSyncSettingsContent(
@@ -50,7 +50,7 @@ internal fun BackupSyncSettingsContent(
     var dialog by remember { mutableStateOf<BackupDialog?>(null) }
     val close = { dialog = null }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-        SettingsDetailHeader(title = "Backup & Sync", subtitle = "Home row positions, Private Home, Stash, playback and Live TV settings")
+        SettingsDetailHeader(title = "Backup & Sync", subtitle = "Home, playback, Live TV, Usenet and provider logins")
         LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 DriveSyncCard(
@@ -59,15 +59,14 @@ internal fun BackupSyncSettingsContent(
                     onConnect = drive::beginSignIn, onAutoSync = drive::setAutoSync,
                     onBackUp = { dialog = BackupDialog.BACK_UP }, onRestore = { dialog = BackupDialog.RESTORE },
                     onDisconnect = { dialog = BackupDialog.DISCONNECT },
-                    onBackUpUsenet = { dialog = BackupDialog.BACK_UP_USENET },
-                    onRestoreUsenet = { dialog = BackupDialog.RESTORE_USENET }
+                    onImportLegacy = { dialog = BackupDialog.IMPORT_LEGACY }
                 )
             }
         }
     }
     when (dialog) {
         BackupDialog.BACK_UP -> ConfirmDeleteDialog(
-            title = "Back up now?", message = "Save this TV's configuration to Google Drive, including Home row positions, Private Home add-on URLs and PINs, Stash logins and configured provider keys. Anyone with access to the backup files can read the saved credentials.",
+            title = "Back up now?", message = "Save this TV's configuration to Google Drive, including Home row positions, Private Home add-on URLs and PINs, Stash, Tvheadend and Usenet logins, indexer API keys and other provider keys. Anyone with access to the backup files can read the saved credentials.",
             onDismiss = close, onConfirm = { drive.backUpNow(); close() }, confirmLabel = "Back Up")
         BackupDialog.DISCONNECT -> ConfirmDeleteDialog(
             title = "Disconnect Google Drive?", message = "This TV stops syncing. Your backup stays in Google Drive and other TVs remain connected.",
@@ -79,12 +78,9 @@ internal fun BackupSyncSettingsContent(
             ConfirmDeleteDialog(title = "Restore from Google Drive?", message = restoreMessage(loaded, info, drive.localChangedAt()),
                 onDismiss = close, onConfirm = { drive.restoreNow(); close() }, confirmLabel = "Restore")
         }
-        BackupDialog.BACK_UP_USENET, BackupDialog.RESTORE_USENET -> {
-            val upload = dialog == BackupDialog.BACK_UP_USENET
-            UsenetBackupPassphraseDialog(upload, close) { password ->
-                drive.transferUsenetBackup(upload, password)
-                close()
-            }
+        BackupDialog.IMPORT_LEGACY -> LegacyUsenetImportDialog(close) { password ->
+            drive.importLegacyUsenet(password)
+            close()
         }
         null -> Unit
     }
@@ -105,8 +101,7 @@ private fun DriveSyncCard(
     onBackUp: () -> Unit,
     onRestore: () -> Unit,
     onDisconnect: () -> Unit,
-    onBackUpUsenet: () -> Unit,
-    onRestoreUsenet: () -> Unit
+    onImportLegacy: () -> Unit
 ) {
     val status = when {
         !state.available -> "Not available in this build"
@@ -132,26 +127,26 @@ private fun DriveSyncCard(
                 )
                 !state.connected -> {
                     Text(
-                        text = "Drive backs up playlists, playback settings, provider keys and Home row positions. It also includes Private Home add-on URLs and PINs and Stash logins for matching profiles. Anyone with access to the backup files can read the saved credentials.",
+                        text = stringResource(R.string.drive_setup_description),
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary
                     )
-                    SettingsActionRow("Connect Google Drive", "Sign in, then choose Restore or Back up. Turn on automatic sync when you want changes shared between devices.", onClick = onConnect)
+                    SettingsActionRow("Connect Google Drive", "Use the same Google account on each device.", onClick = onConnect)
                 }
                 else -> {
                     SettingsActionRow("Account", "The Google account used for your ReSeq backup", state.email ?: "Connected", onClick = {})
                     SettingsToggleRow(
                         "Sync Automatically",
-                        "Sync settings and credentials, including Private Home PINs and Stash logins",
+                        "Include Usenet, Tvheadend, Stash, Private Home and provider keys",
                         state.autoSync,
                         { onAutoSync(!state.autoSync) }
                     )
-                    SettingsActionRow("Back Up Now", "Save this TV's setup to Google Drive", onClick = onBackUp)
-                    SettingsActionRow("Restore from Google Drive", "Replace this TV's setup with the saved copy", onClick = onRestore)
-                    SettingsActionRow("Back Up Direct Usenet", "Encrypt providers, indexers, ranking and autoplay with a passphrase",
-                        enabled = !state.busy, onClick = onBackUpUsenet)
-                    SettingsActionRow("Restore Direct Usenet", "Unlock the saved setup with its backup passphrase",
-                        enabled = !state.busy, onClick = onRestoreUsenet)
+                    SettingsActionRow("Back Up Now", "Save this TV's setup to Google Drive", enabled = !state.busy, onClick = onBackUp)
+                    SettingsActionRow("Restore from Google Drive", "Replace this TV's setup with the saved copy", enabled = !state.busy, onClick = onRestore)
+                    if (state.legacyUsenetAvailable) {
+                        SettingsActionRow(stringResource(R.string.drive_import_legacy_usenet),
+                            "Use the passphrase from an older version of ReSeq", enabled = !state.busy, onClick = onImportLegacy)
+                    }
                     SettingsActionRow("Disconnect", "Stop syncing on this TV (your backup stays in Drive)", onClick = onDisconnect)
                 }
             }
@@ -163,24 +158,21 @@ private fun DriveSyncCard(
 }
 
 @Composable
-internal fun UsenetBackupPassphraseDialog(upload: Boolean, onDismiss: () -> Unit, onSubmit: (CharArray) -> Unit) {
+internal fun LegacyUsenetImportDialog(onDismiss: () -> Unit, onSubmit: (CharArray) -> Unit) {
     var passphrase by remember { mutableStateOf("") }
-    var confirmation by remember { mutableStateOf("") }
     val minimum = com.nuvio.tv.livetv.sync.DriveUsenetBackup.MIN_PASSPHRASE_LENGTH
-    val title = stringResource(if (upload) R.string.usenet_drive_backup else R.string.usenet_drive_restore)
+    val title = stringResource(R.string.drive_import_legacy_usenet)
     NuvioDialog(onDismiss = onDismiss, title = title, width = 560.dp,
         usePlatformDefaultWidth = LocalTouchSettings.current, contentPadding = 16.dp, contentSpacing = 8.dp) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (upload) "Use a passphrase of at least $minimum characters. You’ll need it to restore this setup on another device."
-                else "Enter the backup passphrase to replace the saved profiles’ local Usenet setup and autoplay preferences.")
+            Text("Enter the old backup passphrase to replace local Usenet and autoplay settings. The next standard sync includes these logins without a passphrase.")
             SourceField("Backup passphrase", passphrase, { passphrase = it.take(256) }, secret = true)
-            if (upload) SourceField("Confirm passphrase", confirmation, { confirmation = it.take(256) }, secret = true)
         }
         SettingsDialogActionRow {
             SettingsDialogActionButton("Cancel", onClick = onDismiss)
-            SettingsDialogActionButton(if (upload) "Back Up" else "Restore", primary = true,
-                enabled = passphrase.length >= minimum && (!upload || passphrase == confirmation),
+            SettingsDialogActionButton("Import", primary = true,
+                enabled = passphrase.length >= minimum,
                 onClick = { onSubmit(passphrase.toCharArray()) })
         }
     }
@@ -247,7 +239,7 @@ private fun DriveSignInDialog(prompt: com.nuvio.tv.livetv.sync.SignInPrompt, onC
 }
 
 private fun restoreMessage(loaded: Boolean, info: com.nuvio.tv.livetv.sync.LiveTvDriveSync.BackupInfo?, localChangedAt: Long): String {
-    val base = "Apply the saved Live TV, Sports Hub and playback settings. Home row positions, Private Home add-ons and PINs, Stash logins and provider keys restore to matching profiles when present in the backup."
+    val base = "Apply the saved Live TV, Sports Hub and playback settings. Home row positions, Private Home add-ons and PINs, Stash, Usenet and Tvheadend logins, indexer settings and provider keys restore to matching profiles when present in the backup."
     if (!loaded) return "$base\n\nChecking when it was saved…"
     if (info == null || info.savedAtMs <= 0L) return base
     val now = System.currentTimeMillis()

@@ -4,6 +4,23 @@ import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
 import com.nuvio.tv.core.profile.ProtectedProfilePreferences
+import com.nuvio.tv.core.profile.ProfileCipher
+import com.nuvio.tv.core.usenet.UsenetConfiguration
+import com.nuvio.tv.core.usenet.UsenetIndexer
+import com.nuvio.tv.core.usenet.UsenetProvider
+import com.nuvio.tv.core.usenet.UsenetSettings
+import com.nuvio.tv.core.usenet.UsenetSort
+import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
+import com.nuvio.tv.core.usenet.UsenetSourceSettings
+import com.nuvio.tv.core.player.DirectUsenetAutoPlay
+import com.nuvio.tv.data.local.ProfileDataStoreFactory
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.produceIn
+import kotlinx.coroutines.withTimeout
+import com.nuvio.tv.data.local.PlayerSettingsDataStore
+import com.nuvio.tv.livetv.sports.SportsGeminiCredentials
+import com.nuvio.tv.livetv.tvheadend.TvheadendServerStore
+import kotlinx.coroutines.cancel
 import com.nuvio.tv.data.local.HomeRowPlacement
 import com.nuvio.tv.data.local.PrivateHomeBackup
 import com.nuvio.tv.data.local.ProfileDataStore
@@ -41,7 +58,7 @@ class DriveCrossDeviceKeyTest {
     /** In-memory Drive endpoint. All requests terminate here, including unexpected requests. */
     private class Drive(val name: String = "Nuvio ReSeq TVDB credentials.json") : Interceptor {
         var document: JSONObject? = null
-        var revision = 0
+        @Volatile var revision = 0
         var requests = 0
         private fun RequestBody.json() = JSONObject(Buffer().also { writeTo(it) }.readUtf8())
 
@@ -52,9 +69,10 @@ class DriveCrossDeviceKeyTest {
             val query = req.url
             val result = when {
                 query.encodedPath == "/drive/v3/files" -> {
-                    check(query.queryParameter("q") == "name='$name' and trashed=false")
+                    val matches = query.queryParameter("q") == "name='$name' and trashed=false"
+                    check(matches || name == "Nuvio ReSeq backup.json")
                     check(query.queryParameter("spaces") == "drive")
-                    JSONObject().put("files", JSONArray().apply { if (document != null) put(JSONObject().put("id", "fixture-file")) })
+                    JSONObject().put("files", JSONArray().apply { if (matches && document != null) put(JSONObject().put("id", "fixture-file")) })
                 }
                 req.method == "POST" && query.encodedPath == "/upload/drive/v3/files" -> {
                     check(document == null)
@@ -79,13 +97,14 @@ class DriveCrossDeviceKeyTest {
         }
     }
 
-    private class Device(namespace: String, server: Drive, profileName: String = "Primary") {
+    private class Device(namespace: String, server: Drive, profileName: String = "Primary", realPlayer: Boolean = false) {
         var key: String? = null
         var home = DriveHomeProfile(profileName)
         private var homeBase: String? = null
         private val revision = MutableStateFlow(0L)
         private val ctx = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
             override fun getApplicationContext(): Context = this
+            override fun getFilesDir() = java.io.File(baseContext.filesDir, namespace).apply { mkdirs() }
             override fun getSharedPreferences(name: String, mode: Int) = baseContext.getSharedPreferences("$namespace.$name", mode)
         }
         private val keys = mockk<TvdbCredentialStore> {
@@ -106,11 +125,73 @@ class DriveCrossDeviceKeyTest {
                 home = thirdArg()
             }
         }
+        val sourceRevision = MutableStateFlow(0)
+        var sources = UsenetSourceConfiguration()
+            set(value) {
+                field = value
+                sourceRevision.value++
+            }
+        val playback = MutableStateFlow(UsenetConfiguration())
+        var aiSettings = emptyMap<String, String>()
+        var serverSettings: com.nuvio.tv.livetv.tvheadend.TvheadendServer? = null
+        private val sourceSettings = mockk<UsenetSourceSettings> {
+            every { read(1) } answers { sources }
+            every { update(any(), 1) } answers { sources = firstArg() }
+            every { changes } returns sourceRevision
+        }
+        private val tuning = mockk<UsenetSettings> {
+            every { settings } returns playback
+            every { validate(any()) } just Runs
+            every { update(any()) } answers { playback.value = firstArg() }
+        }
+        val player = if (realPlayer) PlayerSettingsDataStore(ProfileDataStoreFactory(ctx), mockk {
+            every { activeProfileId } returns MutableStateFlow(1)
+        }, ctx) else mockk<PlayerSettingsDataStore> {
+            coEvery { exportUsenetAutoplay(1) } returns emptyMap()
+            every { autoplayChanges(1) } returns flowOf(Unit)
+        }
+        private val ai = mockk<SportsGeminiCredentials> {
+            every { changes } returns MutableStateFlow(0L)
+            every { backupSettings(1) } answers { aiSettings }
+            every { restoreSettings(1, any(), any()) } answers { aiSettings = thirdArg() }
+        }
+        private val tvheadend = mockk<TvheadendServerStore> {
+            every { revision } returns MutableStateFlow(0)
+            every { read(1) } answers { serverSettings }
+            every { save(1, any()) } answers { serverSettings = secondArg() }
+        }
+        val settings = DriveSetupSettings(sourceSettings, tuning, player, tvheadend, ai)
         val sync: LiveTvDriveSync
         init {
             ctx.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE).edit().putString("mode", "file").commit()
-            sync = LiveTvDriveSync(ctx, mockk(), mockk(), keys, mockk(), profiles, mockk(), mockk(), mockk(),
-                mockk { every { observe(1) } returns flowOf(emptyMap()) }, mockk(), mockk(), mockk(), homeSettings)
+            every { homeSettings.changes(any()) } returns flowOf(Unit)
+            sync = LiveTvDriveSync(ctx, mockk(relaxUnitFun = true) {
+                every { changes } returns flowOf(Unit)
+                every { syncHasSources(any()) } returns false
+                coEvery { exportForSync() } coAnswers { JSONObject() }
+                coEvery { removedSourceIds() } returns emptySet()
+                coEvery { importFromSync(any()) } coAnswers {
+                    check(firstArg<JSONObject>().length() == 0)
+                    emptySet()
+                }
+            }, mockk(), keys, mockk(relaxUnitFun = true) {
+                coEvery { exportSelections(any()) } returns emptyMap()
+                every { selectionChanges(any()) } returns flowOf(Unit)
+            }, profiles, mockk(relaxUnitFun = true) {
+                coEvery { exportSelections(1) } returns emptyMap()
+                every { selectionChanges(1) } returns flowOf(Unit)
+            }, mockk(relaxUnitFun = true) {
+                coEvery { export(1) } returns emptyMap()
+                every { observe(1) } returns flowOf(emptyList())
+            }, mockk(relaxUnitFun = true) {
+                coEvery { exportStreamSourceSelections(1) } returns emptyMap()
+                every { streamSourceSelectionChanges(1) } returns flowOf(Unit)
+            }, mockk { every { observe(1) } returns flowOf(emptyMap()) }, settings, homeSettings)
+            val cipher = mockk<ProfileCipher> {
+                every { encrypt(1, any()) } answers { secondArg<String>().reversed() }
+                every { decrypt(1, any()) } answers { secondArg<String>().reversed() }
+            }
+            LiveTvDriveSync::class.java.getDeclaredField("baseCipher").apply { isAccessible = true }.set(sync, cipher)
             val grantStore = mockk<ProtectedProfilePreferences>(relaxUnitFun = true) {
                 every { read(1) } returns "fixture-grant"
                 every { read(2) } answers { homeBase }
@@ -125,10 +206,125 @@ class DriveCrossDeviceKeyTest {
         suspend fun restore() = sync.syncTvdbKeys("fixture", upload = false, restore = true, force = true)
         suspend fun syncHome(upload: Boolean, force: Boolean = false) = sync.syncHomeSettings("fixture", upload, force)
         suspend fun connect() {
-            sync.finishSignIn(JSONObject().put("scope", "https://www.googleapis.com/auth/drive.file")
+            sync.saveGrant(JSONObject().put("scope", "https://www.googleapis.com/auth/drive.file")
                 .put("refresh_token", "fixture-grant").put("access_token", "fixture"), "file")
         }
+        suspend fun signIn() = sync.finishSignIn(JSONObject().put("scope", "https://www.googleapis.com/auth/drive.file")
+            .put("refresh_token", "fixture-grant").put("access_token", "fixture"), "file")
+        fun stop() {
+            val field = LiveTvDriveSync::class.java.getDeclaredField("scope").apply { isAccessible = true }
+            (field.get(sync) as kotlinx.coroutines.CoroutineScope).cancel()
+        }
         fun autoSyncOnDisk() = ctx.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE).getBoolean("auto_sync", true)
+    }
+
+    @Test fun signInRestoresStandardSetupWithoutPlaylistsOrPassphrase() = runBlocking {
+        val drive = Drive("Nuvio ReSeq backup.json")
+        val tv = Device("configured", drive)
+        val phone = Device("fresh", drive)
+        val other = Device("other", drive, "Someone else")
+        try {
+            tv.sources = UsenetSourceConfiguration(enabled = true, firstUseAccepted = true, nzbIndexEnabled = true,
+                providers = listOf(UsenetProvider(name = "News", host = "news.example.org", username = "user", password = "fixture-password")),
+                indexers = listOf(UsenetIndexer(name = "Index", apiUrl = "https://index.example.org",
+                    apiKey = "fixture-key", movieCategories = "2000,2010", timeoutSeconds = 30)),
+                sort = UsenetSort.NEWEST, maxAgeDays = 60)
+            tv.playback.value = UsenetConfiguration(searchUserAgent = "Test/1", maxConnections = 40, prefetchResults = true)
+            tv.signIn()
+            assertTrue(tv.sync.state.value.message, tv.autoSyncOnDisk())
+            assertEquals(tv.sync.state.value.message, 1, drive.revision)
+            phone.signIn()
+            assertTrue(phone.sync.state.value.message, phone.autoSyncOnDisk())
+            assertEquals(tv.sources, phone.sources)
+            assertEquals(tv.playback.value, phone.playback.value)
+            assertEquals(1, drive.revision)
+
+            other.signIn()
+            assertFalse(other.autoSyncOnDisk())
+            assertEquals(UsenetSourceConfiguration(), other.sources)
+            assertEquals(1, drive.revision)
+        } finally {
+            tv.stop()
+            phone.stop()
+            other.stop()
+        }
+    }
+
+    @Test fun standardBackupAndRestoreCarryAutoplayAndLaterCredentialEdits() = runBlocking {
+        val drive = Drive("Nuvio ReSeq backup.json")
+        val tv = Device("edit-source", drive, realPlayer = true)
+        val phone = Device("edit-target", drive, realPlayer = true)
+        try {
+            tv.player.setDirectUsenetAutoPlay(DirectUsenetAutoPlay(immediate = true, approved = true,
+                fallback = true, immediateOrder = listOf("News", "Others")))
+            tv.player.setStreamAutoPlayFallbackPlaylistsEnabled(false)
+            tv.player.setStreamAutoPlayFallbackMaxSources(4)
+            tv.player.setStreamAutoPlayImmediatePlaylistsEnabled(true)
+            tv.player.setStreamAutoPlayFallbackOnFailure(true)
+            tv.sources = UsenetSourceConfiguration(providers = listOf(UsenetProvider(
+                name = "News", host = "news.example.org", username = "user", password = "old")))
+            tv.signIn()
+            phone.signIn()
+            assertEquals(tv.player.exportUsenetAutoplay(1), phone.player.exportUsenetAutoplay(1))
+            assertEquals(5, phone.player.exportUsenetAutoplay(1).size)
+            tv.sources = tv.sources.copy(providers = listOf(tv.sources.providers.single().copy(password = "new")))
+            tv.sync.backUpNow()
+            withTimeout(5_000) { tv.sync.state.first { !it.busy && it.message == "Backed up to Google Drive." } }
+            phone.sync.restoreNow()
+            withTimeout(5_000) { phone.sync.state.first { !it.busy && it.message == "Restored from Google Drive." } }
+            assertEquals("new", phone.sources.providers.single().password)
+            assertEquals(2, drive.revision)
+        } finally {
+            tv.stop()
+            phone.stop()
+        }
+    }
+
+    @Test fun sourceEditsTriggerTheOrdinaryChangeObserver() = runBlocking {
+        val device = Device("observer", Drive())
+        withTimeout(5_000) {
+            val events = device.settings.changes(listOf(UserProfile(1, "Primary", "#ffffff")))
+                .produceIn(this)
+            try {
+                // Source, playback, Tvheadend, AI and autoplay each publish their initial value.
+                repeat(5) { events.receive() }
+                device.sources = UsenetSourceConfiguration(maxAgeDays = 100)
+                events.receive()
+            } finally {
+                events.cancel()
+            }
+        }
+    }
+
+    @Test fun settingsPreserveOlderBackupsAndValidateBeforeApplying() = runBlocking {
+        val device = Device("legacy", Drive())
+        val profiles = listOf(UserProfile(1, "Primary", "#ffffff"))
+        device.sources = UsenetSourceConfiguration(maxAgeDays = 123)
+        device.aiSettings = mapOf("openai" to "fixture", "provider" to "openai")
+        device.serverSettings = com.nuvio.tv.livetv.tvheadend.TvheadendServer.decode(
+            """{"address":"http://local.test:9981/","username":"user","password":"secret"}""")
+        val data = JSONObject().put("reseq_profile:1", JSONObject().put("t", "str").put("v", "Primary"))
+        device.settings.prepare(data, profiles).invoke()
+        assertEquals(123, device.sources.maxAgeDays)
+        device.settings.capture(data, profiles, null)
+        val target = Device("receiving", Drive())
+        target.settings.prepare(data, profiles).invoke()
+        assertEquals(device.aiSettings, target.aiSettings)
+        assertEquals("secret", target.serverSettings?.password)
+
+        val cleared = JSONObject(data.toString())
+        cleared.remove("reseq_setup:1:usenet")
+        device.sources = UsenetSourceConfiguration()
+        device.settings.capture(cleared, profiles, data)
+        target.settings.prepare(cleared, profiles).invoke()
+        assertEquals(UsenetSourceConfiguration(), target.sources)
+
+        data.getJSONObject("reseq_setup:1:usenet").put("v", """{"maxAgeDays":-1,"password":"secret"}""")
+        data.put("reseq_setup:playback", JSONObject().put("t", "str").put("v", """{"maxConnections":99}"""))
+        val error = runCatching { target.settings.prepare(data, profiles).invoke() }.exceptionOrNull()
+        assertNotNull(error)
+        assertFalse(error!!.message.orEmpty().contains("secret"))
+        assertEquals(UsenetConfiguration(), target.playback.value)
     }
 
     @Test fun homeAndStashRestoreAndSyncBetweenInstancesWithoutAStandardBackup() = runBlocking {

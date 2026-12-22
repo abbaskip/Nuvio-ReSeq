@@ -54,6 +54,12 @@ internal fun driveBackupData(envelope: JSONObject): JSONObject {
         }
     }
     data.keys().forEach { key ->
+        if (key.startsWith(SETUP_PREFIX)) {
+            val id = key.removePrefix(SETUP_PREFIX).substringBefore(':').toIntOrNull()
+            require(data.getJSONObject(key).getString("t") == "str" &&
+                (key == SETUP_PLAYBACK || (id in 1..6 && key.startsWith("$SETUP_PREFIX$id:") &&
+                    data.has("reseq_profile:$id")))) { "Invalid setup or missing backup profile" }
+        }
         if (key.startsWith("reseq_mix:")) {
             require(data.has("reseq_mix_version") && key.substringAfter(":").substringBefore(":").toIntOrNull() in 1..6 &&
                 data.getJSONObject(key).getString("t") == "str") { "Invalid profile TV Mix preference" }

@@ -28,12 +28,11 @@
     <string name="nzbindex_search_hint">Search NZBIndex by title or filename</string>
     <string name="nzbindex_searching">Searching NZBIndex…</string>
     <string name="nzbindex_play_failed">Could not open this Usenet post. Try another result.</string>
-    <string name="usenet_drive_backup">Back up Direct Usenet</string>
-    <string name="usenet_drive_restore">Restore Direct Usenet</string>
-    <string name="usenet_drive_description">Use an encrypted backup for providers, indexers, ranking, source order and autoplay. Use the same Google account and matching ReSeq profiles to restore a TV or mobile backup.</string>
     <string name="usenet_builtin_enabled">Search built-in indexers</string>
-    <string name="usenet_builtin_description">Find NZBs and play them directly with your providers. Credentials stay on this device, in this profile.</string>
-    <string name="usenet_notice_body">Nuvio connects to your indexers and Usenet providers directly from this device, with your own accounts. Nothing goes through a Nuvio or shared server.\n\n• Your indexers and providers see this device\'s IP address, like any other app you use at home.\n• API keys and logins stay on this device, in this profile.\n• Every search uses API hits on each enabled indexer. For indexers with low limits, give them a lower priority and turn on Search lower priorities only as fallback.\n• Each indexer and provider still applies its own rules and limits.</string>
+    <string name="drive_setup_description">Sign in to Nuvio first, then connect the same Google account to restore matching profiles and start automatic sync. Drive includes playlists, Usenet logins, indexer keys, autoplay, Tvheadend, Stash, Private Home URLs and PINs, and provider and AI keys. Anyone with access to the backup files can read these credentials. Sign in to trackers separately.</string>
+    <string name="drive_import_legacy_usenet">Import older encrypted Usenet backup</string>
+    <string name="usenet_builtin_description">Find NZBs and play them directly with your providers. Google Drive sync includes credentials for this profile.</string>
+    <string name="usenet_notice_body">Nuvio connects to your indexers and Usenet providers directly from this device, with your own accounts. Nothing goes through a Nuvio or shared server.\n\n• Your indexers and providers see this device\'s IP address, like any other app you use at home.\n• Google Drive sync includes your API keys and logins. Anyone with access to the backup can read them.\n• Every search uses API hits on each enabled indexer. For indexers with low limits, give them a lower priority and turn on Search lower priorities only as fallback.\n• Each indexer and provider still applies its own rules and limits.</string>
     <string name="usenet_notice_turn_on">Turn on</string>
     <string name="usenet_add_provider">Add NNTP provider</string>
     <string name="usenet_add_indexer">Add Newznab indexer</string>

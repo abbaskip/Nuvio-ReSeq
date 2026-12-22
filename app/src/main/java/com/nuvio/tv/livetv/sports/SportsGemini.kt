@@ -67,6 +67,26 @@ class SportsGeminiCredentials @Inject constructor(@ApplicationContext context: C
     @Synchronized internal fun restoreIfUnchanged(profile: Int, expected: String, key: String) {
         if (read(profile).orEmpty() == expected) save(profile, key)
     }
+    // Gemini already travels in the standard provider keys. Keep the other keys and the
+    // explicit provider choice independent so changing one never selects a different service.
+    @Synchronized internal fun backupSettings(profile: Int) = buildMap {
+        choices.getString("profile.$profile", null)?.let { put("provider", it) }
+        for ((provider, store) in this@SportsGeminiCredentials.keys) {
+            if (provider != AiProvider.GEMINI) store.read(profile)?.let { put(provider.id, it) }
+        }
+    }
+
+    @Synchronized internal fun restoreSettings(profile: Int, expected: Map<String, String>, saved: Map<String, String>) {
+        check(backupSettings(profile) == expected)
+        for ((provider, store) in keys) {
+            if (provider != AiProvider.GEMINI && expected[provider.id] != saved[provider.id]) {
+                store.write(profile, saved[provider.id])
+            }
+        }
+        check(choices.edit().putString("profile.$profile", saved["provider"]).commit())
+        revisions.value += 1
+    }
+
     private val matches = SportsDiskCache.directory(context.filesDir, context.cacheDir)
     @Synchronized override fun removeProfile(profileId: Int) {
         keys.values.forEach { it.write(profileId, null) }

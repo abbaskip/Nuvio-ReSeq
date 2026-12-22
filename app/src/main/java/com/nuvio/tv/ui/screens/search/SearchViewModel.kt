@@ -47,6 +47,29 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Splits titles and queries into words. */
+private val WORD_SEPARATOR = Regex("[^\\p{L}\\p{N}]+")
+
+/** Match rank for [title], lower being better, or null when it does not match [queryLower]. */
+internal fun suggestionRank(title: String, queryLower: String): Int? {
+    val titleLower = title.lowercase()
+    if (titleLower == queryLower) return 0
+    if (titleLower.startsWith(queryLower)) return 1
+    if (titleLower.contains(queryLower)) return 2
+
+    // Allow multi-word matches such as "wolf wall" -> "The Wolf of Wall Street".
+    // Each query word must consume a different title word.
+    val queryWords = queryLower.split(WORD_SEPARATOR).filter { it.isNotEmpty() }
+    if (queryWords.size < 2) return null
+    val unmatchedTitleWords = titleLower.split(WORD_SEPARATOR).filterTo(mutableListOf()) { it.isNotEmpty() }
+    val everyWordMatches = queryWords.all { word ->
+        val index = unmatchedTitleWords.indexOfFirst { it.startsWith(word) }
+        if (index >= 0) unmatchedTitleWords.removeAt(index)
+        index >= 0
+    }
+    return if (everyWordMatches) 3 else null
+}
+
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     private val addonRepository: AddonRepository,
@@ -113,8 +136,6 @@ class SearchViewModel @Inject constructor(
         const val LIVE_SEARCH_DEBOUNCE_MS = 350L
 
         const val MAX_SUGGESTIONS = 8
-        /** Splits titles and queries into words. */
-        private val WORD_SEPARATOR = Regex("[^\\p{L}\\p{N}]+")
         const val MAX_RECENT_SEARCHES = 8
     }
 
@@ -332,26 +353,6 @@ class SearchViewModel @Inject constructor(
         }
 
         fetchSuggestions(trimmed)
-    }
-
-    /** Match rank for [title], lower being better, or null when it does not match [queryLower]. */
-    private fun suggestionRank(title: String, queryLower: String): Int? {
-        val titleLower = title.lowercase()
-        if (titleLower == queryLower) return 0
-        if (titleLower.startsWith(queryLower)) return 1
-        if (titleLower.contains(queryLower)) return 2
-
-        // Allow multi-word matches such as "wolf wall" -> "The Wolf of Wall Street".
-        // Each query word must consume a different title word.
-        val queryWords = queryLower.split(WORD_SEPARATOR).filter { it.isNotEmpty() }
-        if (queryWords.size < 2) return null
-        val unmatchedTitleWords = titleLower.split(WORD_SEPARATOR).filterTo(mutableListOf()) { it.isNotEmpty() }
-        val everyWordMatches = queryWords.all { word ->
-            val index = unmatchedTitleWords.indexOfFirst { it.startsWith(word) }
-            if (index >= 0) unmatchedTitleWords.removeAt(index)
-            index >= 0
-        }
-        return if (everyWordMatches) 3 else null
     }
 
     /**

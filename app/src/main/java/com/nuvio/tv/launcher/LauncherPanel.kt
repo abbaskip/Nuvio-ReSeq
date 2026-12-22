@@ -19,45 +19,6 @@ import com.nuvio.tv.ui.components.ConnectViewModel
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.settings.*
 
-@Composable internal fun SearchApps(query: String, details: (String,String,String) -> Unit, vm: ConnectViewModel = hiltViewModel()) {
-    val p by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
-    val apps = rememberHomeApps(p, details)
-    val c = LocalContext.current
-    val matches = remember(apps, query) {
-        val shortcuts = apps.all.filter { it.label.contains(query, true) }
-        val titles = apps.rows.filter { it.second.key != "apps" }.flatMap { it.second.tiles }
-            .groupBy { if (it.imdb != null && it.kind != null) "${it.kind}:${it.imdb}" else it.id }
-            .values.filter { group -> group.any { it.label.contains(query, true) } }
-            .map { group -> group.distinctBy { it.pkg to it.target.data } }
-        shortcuts.map { listOf(it) } + titles
-    }
-    var choice by remember(query, p) { mutableStateOf<String?>(null) }
-    if (matches.isNotEmpty()) {
-        TileRow(TvFeed("search", "Apps & recommendations", matches.map { it.first() }), apps) { tile ->
-            if (tile.imdb == null || tile.kind == null) false else {
-                choice = tile.id
-                true
-            }
-        }
-    }
-    val providers = matches.find { it.first().id == choice } ?: return
-    val title = providers.first()
-    AlertDialog(onDismissRequest = { choice = null }, title = { Text(title.label) }, text = {
-        LazyColumn {
-            items(providers) { tile ->
-                val app = apps.all.firstOrNull { it.pkg == tile.pkg }?.label ?: tile.pkg
-                TextButton({
-                    if (c.openTv(Intent(tile.target))) choice = null
-                    else android.widget.Toast.makeText(c, "Could not open $app", android.widget.Toast.LENGTH_SHORT).show()
-                }) { Text("$app · ${tile.label}") }
-            }
-        }
-    }, confirmButton = { TextButton({
-        choice = null
-        details(requireNotNull(title.imdb), requireNotNull(title.kind), "")
-    }) { Text("ReSeq Details and sources") } })
-}
-
 @Composable internal fun EditTvRows() {
     var open by remember { mutableStateOf(false) }
     SettingsActionRow("Apps & recommendations", "Choose rows here, then move them in the list below.", onClick = { open = true })
@@ -224,6 +185,9 @@ import com.nuvio.tv.ui.screens.settings.*
             SettingsActionRow("Hidden apps", "Unhide apps to restore them to All apps and search.",
                 value = hiddenApps.size.toString(), onClick = { open = true })
             if (open) HiddenAppsDialog(p, hiddenApps) { open = false }
+        }
+        if (!rowsOnly) item("in-apps-search") {
+            AppSearchSettings(p, data.apps - hiddenApps.toSet(), prefs)
         }
         if (showApps) {
             val circles = prefs["circles.$p"] == true

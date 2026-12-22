@@ -117,6 +117,9 @@ import com.nuvio.tv.ui.components.PosterCardDefaults
 import com.nuvio.tv.ui.components.PosterCardStyle
 import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.domain.model.stableKey
+import com.nuvio.tv.launcher.InAppShortcuts
+import com.nuvio.tv.launcher.openAppMatch
+import com.nuvio.tv.launcher.rememberInAppsSearch
 import android.view.inputmethod.CompletionInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.ui.platform.LocalView
@@ -369,16 +372,17 @@ fun SearchScreen(
         viewModel.hasSavedSearchFocus = true
     }
 
-    // Clean up stale keys when the catalog rows change.
-    val visibleRowKeys = remember(uiState.catalogRows) {
-        uiState.catalogRows.mapTo(mutableSetOf()) {
-            it.stableKey()
-        }
+    val inApps = rememberInAppsSearch(trimmedSubmittedQuery.takeIf {
+        it == trimmedQuery && it != recommendationQuery && it.length >= MIN_SEARCH_QUERY_LENGTH
+    }.orEmpty())
+    val appRowKey = inApps.row?.stableKey()
+    val visibleCatalogRows = remember(uiState.catalogRows, inApps.row) {
+        val rows = uiState.catalogRows.filterTo(mutableListOf()) { it.items.isNotEmpty() }
+        inApps.row?.let { rows.add(minOf(1, rows.size), it) }
+        rows
     }
-    // Stable list of non-empty catalog rows — mirrors ClassicHomeContent's
-    // visibleHomeRows pattern so the LazyColumn receives a remember'd list.
-    val visibleCatalogRows = remember(uiState.catalogRows) {
-        uiState.catalogRows.filter { it.items.isNotEmpty() }
+    val visibleRowKeys = remember(visibleCatalogRows) {
+        visibleCatalogRows.mapTo(mutableSetOf()) { it.stableKey() }
     }
     LaunchedEffect(visibleRowKeys) {
         searchRowStates.keys.retainAll(visibleRowKeys)
@@ -413,13 +417,12 @@ fun SearchScreen(
         isDiscoverMode,
         uiState.discoverResults,
         trimmedSubmittedQuery,
-        uiState.catalogRows
+        visibleCatalogRows
     ) {
         if (isDiscoverMode) {
             false
         } else {
-            trimmedSubmittedQuery.length >= MIN_SEARCH_QUERY_LENGTH &&
-                uiState.catalogRows.any { it.items.isNotEmpty() }
+            trimmedSubmittedQuery.length >= MIN_SEARCH_QUERY_LENGTH && visibleCatalogRows.isNotEmpty()
         }
     }
     val submitCurrentQuery: (String) -> Unit = { submittedQuery ->
@@ -562,7 +565,8 @@ fun SearchScreen(
     val latestPendingIptvRestore by rememberUpdatedState(pendingIptvRestoreOnResume)
     val latestInitialFocusRequester by rememberUpdatedState(initialFocusRequester)
     val latestShouldKeepSearchFocus by rememberUpdatedState(
-        focusResults || uiState.isSearching || isVoiceListening
+        focusResults || uiState.isSearching || isVoiceListening ||
+            (lastFocusedRowKey != null && lastFocusedRowKey == appRowKey && !inputRowHasFocus)
     )
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -677,7 +681,7 @@ fun SearchScreen(
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
         ) {
             item(key = "search_shortcuts") {
-                if (trimmedQuery.isNotBlank() && trimmedQuery != recommendationQuery) com.nuvio.tv.launcher.SearchApps(trimmedQuery, onNavigateToDetail)
+                InAppShortcuts(inApps)
                 androidx.compose.foundation.layout.FlowRow(
                     modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl),
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
@@ -826,7 +830,7 @@ fun SearchScreen(
                     // mobile it only applies with an empty screen: mobile swaps results out for
                     // skeletons on every keystroke, which on a remote reads as flicker because each
                     // letter outlasts the debounce, so existing results are kept instead.
-                    (hasPendingUnsubmittedQuery || uiState.isSearching) && visibleCatalogRows.isEmpty() -> {
+                    (hasPendingUnsubmittedQuery || uiState.isSearching || inApps.loading) && visibleCatalogRows.isEmpty() -> {
                         items(SEARCH_SKELETON_ROW_COUNT, key = { "search_skeleton_$it" }) { index ->
                             val skeletonRow = remember(index) {
                                 com.nuvio.tv.domain.model.CatalogRow(
@@ -864,7 +868,7 @@ fun SearchScreen(
                         }
                     }
 
-                    uiState.error != null && uiState.catalogRows.isEmpty() -> {
+                    uiState.error != null && visibleCatalogRows.isEmpty() -> {
                         item {
                             ErrorState(
                                 message = uiState.error ?: stringResource(R.string.search_error_failed),
@@ -887,14 +891,18 @@ fun SearchScreen(
                         itemsIndexed(
                             items = visibleCatalogRows,
                             key = { index, item ->
-                                "${item.stableKey()}_$index"
+                                // Maintain the other rows' keys when the app results arrive.
+                                val key = item.stableKey()
+                                val originalIndex = if (appRowKey != null && index > 1) index - 1 else index
+                                if (key == appRowKey) key else "${key}_$originalIndex"
                             },
                             contentType = { _, _ -> "catalog_row" }
                         ) { index, catalogRow ->
                             val catalogKey = catalogRow.stableKey()
+                            val appRow = catalogKey == appRowKey
                             val isPlaceholder = catalogRow.isLoading &&
                                 catalogRow.items.firstOrNull()?.id?.startsWith("__placeholder_") == true
-                            val hasEnoughForSeeAll = !isPlaceholder && catalogRow.items.size >= 15
+                            val hasEnoughForSeeAll = !appRow && !isPlaceholder && catalogRow.items.size >= 15
 
                             val listState = searchRowStates.getOrPut(catalogKey) {
                                 val saved = viewModel.savedRowScrollPositions[catalogKey]
@@ -910,9 +918,9 @@ fun SearchScreen(
                                 catalogRow = catalogRow,
                                 posterCardStyle = posterCardStyle,
                                 showSeeAll = hasEnoughForSeeAll,
-                                showPosterLabels = uiState.posterLabelsEnabled,
-                                showAddonName = uiState.catalogAddonNameEnabled,
-                                showCatalogTypeSuffix = uiState.catalogTypeSuffixEnabled,
+                                showPosterLabels = appRow || uiState.posterLabelsEnabled,
+                                showAddonName = !appRow && uiState.catalogAddonNameEnabled,
+                                showCatalogTypeSuffix = !appRow && uiState.catalogTypeSuffixEnabled,
                                 enableRowFocusRestorer = true,
                                 rowFocusRequester = rowFocusRequester,
                                 entryFocusRequester = entryFocusRequester,
@@ -957,13 +965,17 @@ fun SearchScreen(
                                     searchRowFocusedItemIndex[catalogKey] = itemIndex
                                     focusedResultItemIndex.intValue = itemIndex
                                     // Prefetch meta for the focused item to warm cache for detail screen.
-                                    catalogRow.items.getOrNull(itemIndex)?.let { item ->
+                                    if (!appRow) catalogRow.items.getOrNull(itemIndex)?.let { item ->
                                         viewModel.prefetchMetaOnFocus(item.id, item.rawType)
                                     }
                                     lastFocusedRowKey = catalogKey
                                 },
-                                onItemClick = { id, type, addonBaseUrl ->
+                                onItemClick = click@{ id, type, addonBaseUrl ->
                                     lastFocusedRowKey = catalogKey
+                                    if (appRow) {
+                                        inApps.titles[id]?.let { context.openAppMatch(it) }
+                                        return@click
+                                    }
                                     saveSearchFocusForDetail(catalogKey)
                                     val clickedItem = catalogRow.items.firstOrNull { it.id == id }
                                     val backdrop = viewModel.getCachedBackdrop(id, type)
@@ -971,7 +983,18 @@ fun SearchScreen(
                                     HeroBackdropState.update(backdrop)
                                     onNavigateToDetail(id, type, addonBaseUrl)
                                 },
-                                onItemLongPress = { item, addonBaseUrl ->
+                                onItemLongPress = hold@{ item, addonBaseUrl ->
+                                    if (appRow) {
+                                        val tile = inApps.titles[item.id] ?: return@hold
+                                        if (tile.imdb != null && tile.kind != null) {
+                                            saveSearchFocusForDetail(catalogKey)
+                                            HeroBackdropState.update(tile.art)
+                                            onNavigateToDetail(tile.imdb, tile.kind, "")
+                                        } else {
+                                            submitRecentSearch(tile.label)
+                                        }
+                                        return@hold
+                                    }
                                     posterOptionsRowKey = catalogKey
                                     viewModel.posterOptions.show(item, addonBaseUrl)
                                 },

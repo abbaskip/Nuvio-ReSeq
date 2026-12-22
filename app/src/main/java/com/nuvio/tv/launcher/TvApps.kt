@@ -227,7 +227,8 @@ internal fun Context.showsHomeRecommendation(profile: Int, feed: TvFeed, prefere
     details: ((String, String, String) -> Unit)? = null,
     play: ((RecommendationTarget) -> Unit)? = null,
     dedicated: Boolean = false,
-    homeRows: HomeRowsPreferences? = null
+    homeRows: HomeRowsPreferences? = null,
+    forSearch: Boolean = false
 ): HomeApps {
     val c = LocalContext.current
     var changes by remember { mutableIntStateOf(0) }
@@ -241,7 +242,7 @@ internal fun Context.showsHomeRecommendation(profile: Int, feed: TvFeed, prefere
     } else c.flag("apps.$profile", c.flag("home"))
     val feeds = dedicated || homeRows?.recommendationVisibility?.containsValue(true) == true ||
         (homeRows?.selectedOnly != true && c.flag("channels.$profile"))
-    val data = rememberApps(enabled || feeds, feeds)
+    val data = rememberApps(enabled || feeds || forSearch, feeds)
     // Home can scroll back to the top and dispose the original row while YouTube is open.
     val checkProfile = if (feeds && play != null) key(profile) { rememberYouTubeProfileCheck() } else null
     val aliases = remember(data.feeds) {

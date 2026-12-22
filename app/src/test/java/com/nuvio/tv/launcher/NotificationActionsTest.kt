@@ -3,6 +3,8 @@ package com.nuvio.tv.launcher
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.view.KeyEvent
@@ -41,9 +43,54 @@ class NotificationActionsTest {
 
     private fun StatusBarNotification.row() = TvNotice(key, "Test", postTime, null, null, isClearable)
 
+    @Test fun onlyIdleGoogleCastIsExcludedFromBothBellAndDrawer() {
+        val app = RuntimeEnvironment.getApplication()
+        val listener = Robolectric.buildService(Listener::class.java).create().get()
+        fun post(pkg: String, id: Int, body: String) {
+            shadowOf(listener).addActiveNotification(pkg, id, Notification().apply {
+                flags = Notification.FLAG_NO_CLEAR
+                extras.putCharSequence(Notification.EXTRA_TITLE, "Cast Receiver")
+                extras.putCharSequence(Notification.EXTRA_TEXT, body)
+            })
+        }
+        val cast = "com.google.android.apps.mediashell"
+        post(cast, 1, "Ready to Cast.")
+        for (open in listOf(false, true)) {
+            assertEquals(TvNotifications(0, emptyList()), app.notificationSnapshot(listener.activeNotifications, open))
+        }
+        post(cast, 2, "Casting from Living Room")
+        post(cast, 3, "Connection lost")
+        post("org.example.other_app", 4, "Ready to Cast.")
+        val active = listener.activeNotifications
+        assertEquals(TvNotifications(3, emptyList()), app.notificationSnapshot(active, open = false))
+        val drawer = app.notificationSnapshot(active, open = true)
+        assertEquals(3, drawer.count)
+        assertEquals(mapOf("Casting from Living Room" to "Google Cast", "Connection lost" to "Google Cast",
+            "Ready to Cast." to "Other App"), drawer.entries.associate { it.text to it.app })
+    }
+
+    @Test fun drawerUsesTheInstalledAppLabelAndSmallIcon() {
+        val app = RuntimeEnvironment.getApplication()
+        val pkg = "org.example.weather"
+        shadowOf(app.packageManager).installPackage(PackageInfo().apply {
+            packageName = pkg
+            applicationInfo = ApplicationInfo().apply {
+                packageName = pkg
+                nonLocalizedLabel = "Daily Forecast"
+                icon = android.R.drawable.ic_dialog_info
+            }
+        })
+        val listener = Robolectric.buildService(Listener::class.java).create().get()
+        shadowOf(listener).addActiveNotification(pkg, 1, Notification())
+        val row = app.notificationSnapshot(listener.activeNotifications, open = true).entries.single()
+        assertEquals("Daily Forecast", row.app)
+        assertNotNull(row.icon)
+    }
+
     @Test fun clearAllOnlyCancelsLiveDismissiblePostsFromTheDrawer() {
         val listener = mockk<NotificationListenerService>()
         fun post(id: String, flags: Int = 0) = mockk<StatusBarNotification> {
+            every { packageName } returns "org.example.test"
             every { key } returns id
             every { postTime } returns 10L
             every { notification } returns Notification().also { it.flags = flags }

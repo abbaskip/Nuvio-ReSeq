@@ -13,6 +13,7 @@ import android.view.KeyEvent
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -21,12 +22,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
@@ -36,9 +41,11 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Button
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.BuildConfig
@@ -85,7 +92,8 @@ internal fun rememberNotificationAccess(): Boolean {
 }
 
 internal data class TvNotice(
-    val key: String, val app: String, val time: Long, val title: String?, val text: String?, val clearable: Boolean
+    val key: String, val app: String, val time: Long, val title: String?, val text: String?, val clearable: Boolean,
+    val icon: ImageBitmap? = null
 )
 internal data class TvNotifications(val count: Int, val entries: List<TvNotice>)
 
@@ -97,22 +105,42 @@ internal fun notificationLines(title: CharSequence?, vararg bodies: CharSequence
     return heading?.take(180) to body?.take(600)
 }
 
-private fun Context.notice(sbn: StatusBarNotification): TvNotice {
-    val name = runCatching {
-        packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
-    }.getOrDefault(sbn.packageName)
-    val (title, text) = runCatching {
-        val extras = sbn.notification.extras
-        notificationLines(
-            extras.getCharSequence(Notification.EXTRA_TITLE),
-            extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
-            extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n"),
-            extras.getCharSequence(Notification.EXTRA_TEXT),
-            extras.getCharSequence(Notification.EXTRA_SUB_TEXT),
-            sbn.notification.tickerText
-        )
-    }.getOrDefault(null to null)
-    return TvNotice(sbn.key, name, sbn.postTime, title, text, sbn.isClearable)
+internal fun Notification.drawerLines(): Pair<String?, String?> = runCatching {
+    notificationLines(
+        extras.getCharSequence(Notification.EXTRA_TITLE),
+        extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
+        extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n"),
+        extras.getCharSequence(Notification.EXTRA_TEXT),
+        extras.getCharSequence(Notification.EXTRA_SUB_TEXT),
+        tickerText
+    )
+}.getOrDefault(null to null)
+
+private data class NoticeApp(val name: String, val icon: ImageBitmap?)
+
+private fun Context.noticeApp(pkg: String): NoticeApp {
+    val pm = packageManager
+    val info = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull()
+    val label = runCatching { info?.loadLabel(pm)?.toString()?.trim() }.getOrNull()
+    val name = label?.takeUnless { it.isBlank() || it == pkg } ?: when (pkg) {
+        GOOGLE_CAST_PACKAGE -> "Google Cast"
+        "android" -> "Android System"
+        else -> pkg.substringAfterLast('.').split('_').joinToString(" ") { it.replaceFirstChar(Char::titlecase) }
+    }
+    val icon = runCatching { info?.loadIcon(pm)?.toBitmap(48, 48)?.asImageBitmap() }.getOrNull()
+    return NoticeApp(name, icon)
+}
+
+internal fun Context.notificationSnapshot(active: Array<StatusBarNotification>, open: Boolean): TvNotifications {
+    val visible = active.filter { it.shownInDrawer }
+    if (!open) return TvNotifications(visible.size, emptyList())
+    val apps = mutableMapOf<String, NoticeApp>()
+    val entries = visible.sortedByDescending { it.postTime }.map { post ->
+        val app = apps.getOrPut(post.packageName) { noticeApp(post.packageName) }
+        val (title, text) = post.notification.drawerLines()
+        TvNotice(post.key, app.name, post.postTime, title, text, post.isClearable, app.icon)
+    }
+    return TvNotifications(visible.size, entries)
 }
 
 // Keep only the count while the drawer is shut. Never retain intents, remote views or a history.
@@ -121,10 +149,7 @@ internal fun rememberTvNotifications(open: Boolean): TvNotifications? {
     val context = LocalContext.current.applicationContext
     val snapshots = remember(context, open) {
         TvSessions.notificationRevision.map {
-            val active = TvSessions.currentNotifications() ?: return@map null
-            val visible = active.filter { it.shownInDrawer }
-            TvNotifications(visible.size, if (open) visible.sortedByDescending { it.postTime }.map { context.notice(it) }
-                else emptyList())
+            TvSessions.currentNotifications()?.let { context.notificationSnapshot(it, open) }
         }
     }
     return key(open) {
@@ -254,7 +279,9 @@ private fun NoticeRow(
         .background(if (focused) colors.FocusBackground else colors.BackgroundCard, shape)
         .then(if (focused) Modifier.border(1.dp, colors.FocusRing, shape) else Modifier)
         .padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (item.icon != null) Image(item.icon, null, Modifier.size(18.dp))
+            else Icon(Icons.Default.Apps, null, Modifier.size(18.dp), tint = colors.PaleFocus)
             Text(item.app, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.labelMedium, color = colors.PaleFocus)
             Text(DateUtils.getRelativeTimeSpanString(item.time).toString(),

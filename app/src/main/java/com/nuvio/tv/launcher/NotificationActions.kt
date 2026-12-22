@@ -7,8 +7,17 @@ import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
+internal const val GOOGLE_CAST_PACKAGE = "com.google.android.apps.mediashell"
+
 internal val StatusBarNotification.shownInDrawer: Boolean
-    get() = notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
+    get() {
+        if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
+        if (packageName != GOOGLE_CAST_PACKAGE) return true
+        // The receiver stays ready even without a sender. Keep playback and error posts.
+        val (title, text) = notification.drawerLines()
+        return !(title.equals("Cast Receiver", ignoreCase = true) &&
+            text?.removeSuffix(".").equals("Ready to Cast", ignoreCase = true))
+    }
 
 // Look up the live post only when the user acts. Android apps can reuse keys for new posts.
 private fun NotificationListenerService.currentPosts(items: List<TvNotice>): List<StatusBarNotification> {

@@ -5,6 +5,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SportsFullscreenPolicyTest {
+    @Test fun backKeepsTheOpenShowWhenTheGuideRefreshesDuringPlayback() {
+        val show = SportsEvent("show", "league", 1000L, true, GameState.LIVE, "Live show",
+            null, null, null, null, source = EventSource.GUIDE)
+        val playback = LivePlaybackState(channelKey = "channel", isPlaying = true, sportsEvent = show)
+        val page: SportsPageLists? = null
+        assertSame(show, page.eventForDetails(show.id, null, playback))
+        assertNull(page.eventForDetails(null, null, playback))
+        assertNull(page.eventForDetails("different", null, playback))
+        assertNull(page.eventForDetails(show.id, null, LivePlaybackState()))
+        val updated = show.copy(title = "Updated listing")
+        assertSame(updated, page.eventForDetails(show.id, updated, playback))
+    }
+
     @Test fun `selecting the current channel expands during playback buffering and an intentional pause`() {
         for (state in listOf(
             LivePlaybackState(channelKey = "channel", isPlaying = true),

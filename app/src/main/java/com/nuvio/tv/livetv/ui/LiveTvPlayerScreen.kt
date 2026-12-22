@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.ui
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -69,6 +70,37 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private enum class PlayerDialog { NONE, OPTIONS, AUDIO, SUBTITLES, SCREEN_SIZE, STREAM_INFO, SLEEP }
+
+internal enum class LivePlayerBackAction { CLOSE_LIST, LEAVE_SCORES, HIDE_CONTROLS, EXIT_FULLSCREEN }
+
+internal fun livePlayerBackAction(
+    listVisible: Boolean,
+    scoresFocused: Boolean,
+    controlsVisible: Boolean
+): LivePlayerBackAction = when {
+    listVisible -> LivePlayerBackAction.CLOSE_LIST
+    scoresFocused -> LivePlayerBackAction.LEAVE_SCORES
+    controlsVisible -> LivePlayerBackAction.HIDE_CONTROLS
+    else -> LivePlayerBackAction.EXIT_FULLSCREEN
+}
+
+// System Back can bypass the focused key handler. Keep both paths inside the player
+// so Sports can shrink to the event preview without popping the Sports destination.
+@Composable
+internal fun Modifier.livePlayerBack(dialogOpen: Boolean, listVisible: Boolean, onBack: () -> Unit): Modifier {
+    BackHandler(enabled = !dialogOpen, onBack = onBack)
+    if (dialogOpen || listVisible) return this // The channel list handles its own remote navigation.
+    val activity = LocalActivity.current as? com.nuvio.tv.MainActivity
+    return onPreviewKeyEvent { event ->
+        if (event.key != Key.Back) return@onPreviewKeyEvent false
+        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+            // Don't let repeats or release reach the preview after it replaces us.
+            activity?.longPressBackHeld?.value = true
+            onBack()
+        }
+        true
+    }
+}
 
 /** The picture size saved in settings, as one of Nuvio's own player modes. */
 internal fun aspectModeOf(name: String): com.nuvio.tv.ui.screens.player.AspectMode =
@@ -336,7 +368,19 @@ fun LiveTvPlayerScreen(
         value = viewModel.posterFor(hintProgram, current)
     }
 
-    BackHandler(enabled = listVisible) { listVisible = false }
+    fun handleBack() {
+        when (livePlayerBackAction(listVisible, scoreFocus.gameId != null,
+            bannerVisible || panelFull || controlFocus != null || browseKey != null)) {
+            LivePlayerBackAction.CLOSE_LIST -> listVisible = false
+            LivePlayerBackAction.LEAVE_SCORES -> { scoreFocus.clear(); showBanner() }
+            LivePlayerBackAction.HIDE_CONTROLS -> {
+                browseKey = null
+                closeFull()
+                bannerVisible = false
+            }
+            LivePlayerBackAction.EXIT_FULLSCREEN -> onBack()
+        }
+    }
 
     CompositionLocalProvider(LocalLiveSolidHighlight provides settings.solidHighlight) {
     Box(
@@ -344,6 +388,7 @@ fun LiveTvPlayerScreen(
             .fillMaxSize()
             .background(if (embedded) Color.Transparent else Color.Black)
             .focusRequester(rootFocus)
+            .livePlayerBack(dialogOpen = dialog != PlayerDialog.NONE, listVisible = listVisible, onBack = ::handleBack)
             .onPreviewKeyEvent { e ->
                 if (listVisible || dialog != PlayerDialog.NONE) {
                     liveRightPressed = false
@@ -379,12 +424,6 @@ fun LiveTvPlayerScreen(
                         showBanner()
                         return@onPreviewKeyEvent true
                     }
-                    if (e.key == Key.Back) {
-                        (context as? com.nuvio.tv.MainActivity)?.longPressBackHeld?.value = true
-                        browseKey = null
-                        bannerVisible = false
-                        return@onPreviewKeyEvent true
-                    }
                 }
                 val archive = playback.catchupTitle != null
                 val shifting = shiftStartedAt != null
@@ -407,10 +446,7 @@ fun LiveTvPlayerScreen(
                     return@onPreviewKeyEvent true
                 }
                 if (scoreFocus.handle(e, sportsHud)) {
-                    if (e.type == KeyEventType.KeyDown) {
-                        if (e.key == Key.Back) (context as? com.nuvio.tv.MainActivity)?.longPressBackHeld?.value = true
-                        showBanner()
-                    }
+                    if (e.type == KeyEventType.KeyDown) showBanner()
                     return@onPreviewKeyEvent true
                 }
                 // ---- the Recent row (Down from the panel's buttons)
@@ -423,7 +459,7 @@ fun LiveTvPlayerScreen(
                             onBack()
                             return@onPreviewKeyEvent true
                         }
-                        return@onPreviewKeyEvent isOk || e.key == Key.Back
+                        return@onPreviewKeyEvent isOk
                     }
                     showBanner()
                     val recentList = viewModel.panelRowChannels(playback.channelKey, panelRow)
@@ -435,10 +471,6 @@ fun LiveTvPlayerScreen(
                         e.key == Key.DirectionRight -> recentFocus = (rf + 1).coerceAtMost(lastTile)
                         e.key == Key.DirectionUp -> recentFocus = null
                         e.key == Key.DirectionDown -> Unit
-                        e.key == Key.Back -> {
-                            (context as? com.nuvio.tv.MainActivity)?.longPressBackHeld?.value = true
-                            closeFull(); bannerVisible = false
-                        }
                         isOk && e.nativeKeyEvent.repeatCount == 0 -> when {
                             // TV Guide: back to the guide.
                             rf == 0 -> guideOnOkUp = true
@@ -463,7 +495,7 @@ fun LiveTvPlayerScreen(
                     val mode = if (archive) PanelMode.CATCHUP else if (shifting) PanelMode.SHIFT else PanelMode.LIVE
                     val paused = playback.userPaused
                     val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek())
-                    if (e.type == KeyEventType.KeyUp) return@onPreviewKeyEvent isOk || e.key == Key.Back
+                    if (e.type == KeyEventType.KeyUp) return@onPreviewKeyEvent isOk
                     showBanner()
                     val buttons = list.filter { it != PanelControl.TIMELINE }
                     val onTimeline = cf == PanelControl.TIMELINE && PanelControl.TIMELINE in list
@@ -497,10 +529,6 @@ fun LiveTvPlayerScreen(
                             if (PanelControl.TIMELINE in list) controlFocus = PanelControl.TIMELINE
                             else if (e.nativeKeyEvent.repeatCount == 0) scoreFocus.enter(sportsHud)
                             return@onPreviewKeyEvent true
-                        }
-                        e.key == Key.Back -> {
-                            (context as? com.nuvio.tv.MainActivity)?.longPressBackHeld?.value = true
-                            closeFull(); bannerVisible = false; return@onPreviewKeyEvent true
                         }
                         e.key == Key.DirectionDown -> {
                             // Down from the buttons: into the Recent row (first channel, else TV Guide).
@@ -615,16 +643,6 @@ fun LiveTvPlayerScreen(
                     }
                     code in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> {
                         if (numberBuffer.length < 5) numberBuffer += (code - AndroidKeyEvent.KEYCODE_0).toString()
-                        true
-                    }
-                    e.key == Key.Back -> {
-                        // Swallow the rest of this Back press (held repeats and letting go), so
-                        // holding Back here can't reach the guide and bounce back to full screen.
-                        (context as? com.nuvio.tv.MainActivity)?.longPressBackHeld?.value = true
-                        // The info bar is up: Back just closes it (a second Back leaves). Before,
-                        // Back always left full screen, so the bar could only be waited out.
-                        if (bannerVisible && e.nativeKeyEvent.repeatCount == 0) bannerVisible = false
-                        else onBack()
                         true
                     }
                     else -> false

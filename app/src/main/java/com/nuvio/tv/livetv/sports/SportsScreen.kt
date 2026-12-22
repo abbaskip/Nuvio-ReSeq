@@ -372,9 +372,7 @@ fun SportsScreen(
             // The same soft glow in the theme colour as the top of the guide.
             ThemeGlow(Modifier.fillMaxWidth().height(SPORTS_GLOW_HEIGHT))
             val computed = projection
-            val selectedFixture = calendarFixture?.takeIf { it.id == openId }
-            val opened = selectedFixture?.takeIf { it.source == EventSource.GUIDE } ?: computed?.opened?.takeIf { it.id == openId }
-                ?: openId?.let { id -> computed?.known?.firstOrNull { it.id == id && it.source != EventSource.GUIDE } } ?: selectedFixture
+            val opened = computed.eventForDetails(openId, calendarFixture, previewState)
             if (initialEventId == null && openId != null && computed?.request == request && opened == null && computed.known.isNotEmpty()) openId = null
             when {
                 onCloseInitialEvent != null && opened == null && tableReq == null -> {

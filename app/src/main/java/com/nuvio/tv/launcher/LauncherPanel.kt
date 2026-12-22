@@ -12,11 +12,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.*
+import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.ConnectViewModel
 import com.nuvio.tv.ui.components.NuvioDialog
+import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
 import com.nuvio.tv.ui.screens.settings.*
 
 @Composable internal fun EditTvRows() {
@@ -57,8 +60,11 @@ import com.nuvio.tv.ui.screens.settings.*
         kotlinx.coroutines.delay(650)
         state = HomeMode.state(c)
     }
-    val data = rememberApps(true, showChannels || c.flag("channels.$p"))
-    val apps = rememberHomeApps(p)
+    val layout = LocalTvLayoutPreferences.current
+    val layoutViewModel: TvLayoutViewModel = hiltViewModel()
+    val listingsAllowed = c.checkSelfPermission(LISTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    val data = rememberApps(true, showChannels || listingsAllowed || c.flag("channels.$p"))
+    val apps = rememberHomeApps(p, homeRows = layout.homeRows)
     val first = if (focus != null) Modifier.focusRequester(focus) else Modifier
     val prefs = remember(revision) { c.tvPrefs.all }
     val enabled = prefs["home"] == true
@@ -216,7 +222,8 @@ import com.nuvio.tv.ui.screens.settings.*
             if (!circles) item("app-radius") { CornerPreference("App corner rounding", "corners.$p", apps.corners) }
         }
         item("get-recommendations") {
-            SettingsActionRow("App recommendations", "Each app supplies its own titles. Switching Nuvio profiles may show the same suggestions.",
+            SettingsActionRow("App recommendations", if (rowsOnly) "Choose which rows appear on Home."
+                else stringResource(R.string.tv_recommendations_placement),
                 value = data.listings, onClick = {
                     if (c.checkSelfPermission(LISTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED) showChannels = true
                     else permission.launch(LISTINGS)
@@ -236,13 +243,27 @@ import com.nuvio.tv.ui.screens.settings.*
                 ?: ordered.indexOf(feed.key).takeIf { it >= 0 } ?: Int.MAX_VALUE
         }
         sources.forEach { feed ->
-            val key = "${feed.key}.$p"
-            val visible = prefs[key] == true
             val limit = prefs["limit.$p.${feed.key}"] as? Int ?: 0
             val shown = feed.forHome(limit)
             item(feed.key) {
-                SettingsToggleRow(feed.title, "Show on Home · ${shown.tiles.size} of ${feed.tiles.size} available",
-                    visible, { c.tvPrefs.edit().putBoolean(key, !visible).putBoolean("channels.$p", true).apply() })
+                SettingsToggleRow(
+                    title = stringResource(R.string.tv_recommendations_show_home),
+                    subtitle = stringResource(R.string.tv_recommendations_count, feed.title, shown.tiles.size, feed.tiles.size),
+                    checked = c.showsHomeRecommendation(p, feed, layout.homeRows),
+                    onToggle = { layoutViewModel.update {
+                        it.withHomeRecommendation(feed.placementKey, !c.showsHomeRecommendation(p, feed, it.homeRows))
+                    } }
+                )
+            }
+            if (!rowsOnly) item("apps.${feed.key}") {
+                SettingsToggleRow(
+                    title = stringResource(R.string.tv_recommendations_show_apps),
+                    subtitle = feed.title,
+                    checked = layout.showsAppRecommendation(feed.placementKey),
+                    onToggle = { layoutViewModel.update {
+                        it.withAppRecommendation(feed.placementKey, !it.showsAppRecommendation(feed.placementKey))
+                    } }
+                )
             }
             item("play.${feed.key}") {
                 val playKey = "playInNuvio.$p.${feed.key}"

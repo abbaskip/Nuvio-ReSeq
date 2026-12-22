@@ -123,9 +123,7 @@ internal fun HomeRowOptions(
                 checked = context.showsHomeRecommendation(profile, feed, rows),
                 onToggle = {
                     viewModel.update {
-                        val home = it.homeRows
-                        val show = context.showsHomeRecommendation(profile, feed, home)
-                        it.copy(homeRows = home.copy(recommendationVisibility = home.recommendationVisibility + (feed.placementKey to !show)))
+                        it.withHomeRecommendation(feed.placementKey, !context.showsHomeRecommendation(profile, feed, it.homeRows))
                     }
                 }
             )

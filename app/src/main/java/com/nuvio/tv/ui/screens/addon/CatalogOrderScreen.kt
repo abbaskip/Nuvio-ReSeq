@@ -78,7 +78,8 @@ fun CatalogOrderScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val profiles = androidx.hilt.navigation.compose.hiltViewModel<com.nuvio.tv.ui.components.ConnectViewModel>().profiles
     val profile by profiles.activeProfileId.collectAsState()
-    val apps = com.nuvio.tv.launcher.rememberHomeApps(profile)
+    val homeRows = com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences.current.homeRows
+    val apps = com.nuvio.tv.launcher.rememberHomeApps(profile, homeRows = homeRows)
     val localRows = apps.rows.map { (slot, feed) -> DeviceRow(feed.placementKey, feed.title, slot) }
     val editor = remember(viewModel, profile) { DeviceOrderEditor(viewModel, profile) }
     androidx.compose.runtime.DisposableEffect(editor) { onDispose { editor.cancel() } }

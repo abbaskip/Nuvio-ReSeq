@@ -36,7 +36,7 @@ internal fun DedicatedAppsScreen(
     val apps = rememberHomeApps(profile, onDetails, onPlay, dedicated = true)
     val preferences = LocalTvLayoutPreferences.current
     val feeds = apps.rows.map { it.second }
-    val recommendations = feeds.filter { it.key != "apps" && it.placementKey !in preferences.hiddenAppRows }
+    val recommendations = feeds.filter { it.key != "apps" && preferences.showsAppRecommendation(it.placementKey) }
         .orderedByKeys(preferences.appRowsOrder, TvFeed::placementKey)
     val rows = feeds.filter { it.key == "apps" } + recommendations
     var focusedFeed by remember(profile) { mutableStateOf<String?>(null) }

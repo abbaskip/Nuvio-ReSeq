@@ -19,7 +19,17 @@ internal data class TvLayoutPreferences(
     val moviesFeatured: FeaturedHeroPreferences = FeaturedHeroPreferences(),
     val homeRows: HomeRowsPreferences = HomeRowsPreferences(),
     val homeButtonDestination: String? = null
-)
+) {
+    fun withHomeRecommendation(key: String, visible: Boolean) = copy(
+        homeRows = homeRows.copy(recommendationVisibility = homeRows.recommendationVisibility + (key to visible))
+    )
+
+    fun showsAppRecommendation(key: String) = key !in hiddenAppRows
+
+    fun withAppRecommendation(key: String, visible: Boolean) = copy(
+        hiddenAppRows = if (visible) hiddenAppRows - key else hiddenAppRows + key
+    )
+}
 
 @Serializable
 internal data class HomeRowsPreferences(

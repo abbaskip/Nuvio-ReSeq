@@ -54,11 +54,15 @@
     <string name="tv_layout_home_upcoming">Upcoming episodes</string>
     <string name="tv_layout_home_hero">Hero artwork</string>
     <string name="tv_layout_home_recent_channels">Recently watched channels</string>
-    <string name="tv_layout_home_recommendations">App recommendations</string>
+    <string name="tv_layout_home_recommendations">App recommendations on Home</string>
     <string name="tv_layout_section_rows_description">Choose rows for Home, Shows, Movies and Apps.</string>
     <string name="tv_layout_shows_rows">Shows rows</string>
     <string name="tv_layout_movies_rows">Movies rows</string>
-    <string name="tv_layout_app_rows">App recommendations</string>
+    <string name="tv_layout_app_rows">App recommendations on the Apps page</string>
+    <string name="tv_recommendations_show_home">Show on Home</string>
+    <string name="tv_recommendations_show_apps">Show on Apps page</string>
+    <string name="tv_recommendations_placement">Choose where each row appears. Home and the Apps page have separate switches.</string>
+    <string name="tv_recommendations_count">%1$s · %2$d of %3$d available</string>
     <string name="tv_layout_collections">Collection visibility</string>
     <string name="tv_layout_matching_titles_required">Appears here when the collection includes matching titles.</string>
     <string name="tv_layout_collection_visibility_hint">Choose where each collection appears. Home and Nuvio account settings are managed separately.</string>

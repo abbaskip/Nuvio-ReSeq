@@ -395,14 +395,12 @@ private fun AppRowOptions(viewModel: TvLayoutViewModel) {
     }
     val feeds = key(listingsAllowed) { rememberApps(enabled = true, channels = true).feeds }
     val rows = feeds.distinctBy(TvFeed::placementKey)
-        .map { LayoutEditorRow(it.placementKey, it.title, it.placementKey !in preferences.hiddenAppRows) }
+        .map { LayoutEditorRow(it.placementKey, it.title, preferences.showsAppRecommendation(it.placementKey)) }
         .orderedByKeys(preferences.appRowsOrder, LayoutEditorRow::key)
     LayoutReorderEditor(
         rows = rows,
         onOrder = { keys -> viewModel.update { it.copy(appRowsOrder = replaceAvailableOrder(it.appRowsOrder, keys)) } },
-        onToggle = { row -> viewModel.update {
-            it.copy(hiddenAppRows = if (row.visible == true) it.hiddenAppRows + row.key else it.hiddenAppRows - row.key)
-        } },
+        onToggle = { row -> viewModel.update { it.withAppRecommendation(row.key, !it.showsAppRecommendation(row.key)) } },
         reset = { viewModel.update { it.copy(appRowsOrder = emptyList()) } },
         emptyLabel = stringResource(R.string.tv_layout_no_app_rows),
         extraAction = if (!listingsAllowed) {

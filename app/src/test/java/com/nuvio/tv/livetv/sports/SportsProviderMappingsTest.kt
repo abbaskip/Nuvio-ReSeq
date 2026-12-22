@@ -96,6 +96,43 @@ class SportsProviderMappingsTest {
         }
     }
 
+    @Test fun bigBashKeepsOneDayPerMatchWithoutRemovingRealMultiDayCricket() {
+        val start = 1797927300L // 22 December 2026, 7:15 pm in Sydney
+        fun record(match: String, day: Int, offset: Int, league: String = "8044", state: Int = 0): String {
+            val time = start + offset * 86400L
+            return """{"i":"espn:cricket/$league:$match~d$day","l":"cricket/$league","s":$time,"m":${time + 30600},
+                "n":"Match $match","t":$state,"u":"Day $day of 2 · Match $match · SCG","H":{"k":"home","s":"133/5"},
+                "c":[["f",7,98,1,$time,${time + 14400},"Events"]]}"""
+        }
+        val body = """{"schema":2,"at":$start,"hosts":{"f":"free.austreams.online"},"teams":{"home":["Sydney Sixers"]},
+            "leagues":{"cricket/8044":{"n":"Big Bash League","s":"BBL","sp":"CRICKET","m":240},
+            "cricket/19430":{"n":"Test Matches","s":"TESTS","sp":"CRICKET"}},
+            "events":[${record("1545506", 2, 1)},${record("1545506", 1, 0, state = 1)},
+                ${record("1545507", 1, 1)},${record("1545507", 2, 2)},${record("1545504", 2, -1)},
+                ${record("10", 2, 1, "19430")}]}"""
+        val base = parseMappingBase(Json.parseToJsonElement(body).jsonObject)
+        assertEquals(setOf("espn:cricket/8044:1545506~d1", "espn:cricket/8044:1545507~d1",
+            "espn:cricket/19430:10~d2"), base.records.keys)
+        val live = base.records.getValue("espn:cricket/8044:1545506~d1")
+        assertEquals("133/5", live.event.home?.score)
+        assertEquals("Match 1545506 · SCG", live.event.subtitle)
+        assertEquals((start + 14400) * 1000, live.event.endMs)
+        assertEquals(7L, live.links.single().stream.id)
+        assertTrue(base.records.getValue("espn:cricket/19430:10~d2").event.subtitle!!.startsWith("Day 2"))
+    }
+
+    @Test fun sharingThePreviewChannelDoesNotMakeTomorrowsFixturePlayNow() {
+        val live = parseMappingBase(Json.parseToJsonElement(catalogue(at, 1)).jsonObject).records.getValue("first").event
+        val now = live.startMs + 60_000
+        val tomorrow = live.copy(id = "tomorrow", state = GameState.PRE, startMs = live.startMs + 86_400_000)
+        val channels = listOf(ChannelMatch(channel, 98, "Scheduled channel", null, null, false))
+        val matches = mapOf(live.id to channels, tomorrow.id to channels)
+        assertTrue(live.isPlayingOn(channel.key, matches, now))
+        assertFalse(live.isPlayingOn("another channel", matches, now))
+        assertFalse(tomorrow.isPlayingOn(channel.key, matches, now))
+        assertFalse(live.copy(state = GameState.POST).isPlayingOn(channel.key, matches, now))
+    }
+
     @Test fun staleProviderScoreLosesLiveBadgeButKeepsTheFixtureAndLinks() {
         val base = parseMappingBase(Json.parseToJsonElement(catalogue(at, 1)).jsonObject)
         val record = base.records.getValue("first")

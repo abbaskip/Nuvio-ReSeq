@@ -142,7 +142,7 @@ internal fun MyTeamsRows(
     onQuickWatch: (SportsEvent) -> Unit,
     onPick: () -> Unit
 ) {
-    fun playing(ev: SportsEvent) = playingKey != null && matches[ev.id]?.any { it.channel.key == playingKey } == true
+    fun playing(ev: SportsEvent) = ev.isPlayingOn(playingKey, matches, now)
     fun channelOf(ev: SportsEvent) = matches[ev.id]?.firstOrNull()?.channel?.name ?: ev.broadcasts.firstOrNull()
     val heroes = page.heroes
     var heroId by remember(cursor) { mutableStateOf(cursor.heroId) }

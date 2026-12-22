@@ -2,6 +2,12 @@ package com.nuvio.tv.livetv.sports
 
 internal data class SportsPageRequest(val day: Int, val chip: String?, val openId: String?)
 
+/** A broadcaster can carry many upcoming fixtures on the same channel. */
+internal fun SportsEvent.isPlayingOn(key: String?, matches: Map<String, List<ChannelMatch>>, now: Long): Boolean {
+    if (key == null || matches[id].orEmpty().none { it.channel.key == key }) return false
+    return state == GameState.LIVE || (state == GameState.PRE && hasTime && now in startMs until endEstimate(this))
+}
+
 internal data class SportsPageFilters(
     val settings: SportsSettings,
     val follows: SportsFollows,
@@ -96,8 +102,8 @@ internal class SportsPageLists(
                 else event
             }
             val playing = if (playingKey == null) null else events.asSequence()
-                .filter { event -> matches[event.id]?.any { it.channel.key == playingKey } == true }
-                .minByOrNull { if (it.state == GameState.LIVE) 0 else if (it.state == GameState.PRE) 1 else 2 }
+                .filter { it.isPlayingOn(playingKey, matches, now) }
+                .minByOrNull { if (it.state == GameState.LIVE) 0 else 1 }
             val ready = scheduleLoaded && (!hasChannels || matched)
             return SportsPageLists(request, filters, events, known, matches, dayEvents, shown,
                 dayEvents.count { it.state == GameState.LIVE && it.localRegion == null },

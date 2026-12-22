@@ -85,6 +85,9 @@ private fun JsonObject.string(key: String) = this[key]?.jsonPrimitive?.contentOr
 private fun JsonArray.num(i: Int) = (getOrNull(i) as? JsonPrimitive)?.longOrNull
 private fun JsonArray.text(i: Int) = (getOrNull(i) as? JsonPrimitive)?.contentOrNull.orEmpty()
 
+private val bigBashDay = Regex("""espn:cricket/\d+:\d+~d(\d+)""")
+private val firstDayLabel = Regex("""^Day 1 of \d+\s*(?:·\s*|$)""")
+
 internal fun parseMappingBase(doc: JsonObject): MappingBase {
     val observedAt = doc.seconds("at")
     require(doc.string("schema") == "2" && observedAt > 0)
@@ -105,6 +108,11 @@ internal fun parseMappingBase(doc: JsonObject): MappingBase {
         val league = leagues[row.string("l")] ?: continue
         val start = row.seconds("s")
         if (id.isEmpty() || start == 0L || row.string("n").isBlank()) continue
+        // The feed sometimes splits a single Big Bash T20 into numbered days, each
+        // with its own channel assignments. Keep the original first-day ID for picks.
+        val day = if (league.sport == Sport.CRICKET && (league.short == "BBL" || league.short == "WBBL"))
+            bigBashDay.matchEntire(id)?.groupValues?.get(1) else null
+        if (day != null && day != "1") continue
         val tuples = row["c"] as? JsonArray ?: continue
         val links = tuples.mapNotNull { value ->
             val tuple = value as? JsonArray ?: return@mapNotNull null
@@ -128,9 +136,13 @@ internal fun parseMappingBase(doc: JsonObject): MappingBase {
                 entry.string("s").ifEmpty { null }, null, false, key == "H")
         }
         val state = when (row.string("t")) { "1" -> GameState.LIVE; "2" -> GameState.POST; else -> GameState.PRE }
+        val subtitle = row.string("u")
+        val end = row.seconds("m").takeIf { it > start }
         val event = SportsEvent(id, league.id, start, row.string("h") != "0", state, row.string("n"),
-            row.string("u").ifBlank { null }, row.string("x").ifBlank { null }, side("A"), side("H"),
-            source = EventSource.MAPPED, updatedAt = observedAt, endMs = row.seconds("m").takeIf { it > start },
+            (if (day == null) subtitle else subtitle.replaceFirst(firstDayLabel, "")).ifBlank { null },
+            row.string("x").ifBlank { null }, side("A"), side("H"),
+            source = EventSource.MAPPED, updatedAt = observedAt,
+            endMs = if (day == null) end else end?.coerceAtMost(start + league.minutes * MAPPING_MINUTE),
             localRegion = row.string("lo").trim().uppercase().ifBlank { null })
         records[id] = MappingRecord(event, row.string("v") != "0", links)
     }

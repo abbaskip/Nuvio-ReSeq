@@ -202,7 +202,6 @@ fun SportsScreen(
         .collectAsStateWithLifecycle(initialValue = null)
     val page = projection?.takeIf { it.request.day == day && it.request.chip == chip &&
         it.filters.follows == follows && it.filters.settings == settings }
-    val events = page?.events.orEmpty()
     val calendarFixture = remember(viewModel, initialEventId) { initialEventId?.let(viewModel::calendarFixture) }
         ?.takeIf { it.source != EventSource.MAPPED || projection?.filters?.hasMappingSource == true }
     val hubMatches = projection?.matches.orEmpty()
@@ -333,7 +332,7 @@ fun SportsScreen(
     var backStartedHere by remember { mutableStateOf(false) }
     fun backToFullscreen() {
         val key = playingKey ?: return
-        events.firstOrNull { ev -> matches[ev.id]?.any { it.channel.key == key } == true }?.let { SportsLaunch.openedFromSports(it.id) }
+        page?.takeIf { it.playingKey == key }?.playing?.let { SportsLaunch.openedFromSports(it.id) }
         expandPreview()
     }
     com.nuvio.tv.livetv.ui.FrameMeter("Sports")
@@ -1000,7 +999,7 @@ private fun GameList(
     onOpen: (SportsEvent) -> Unit,
     onQuickWatch: (SportsEvent) -> Unit
 ) {
-    fun playing(ev: SportsEvent) = playingKey != null && matches[ev.id]?.any { it.channel.key == playingKey } == true
+    fun playing(ev: SportsEvent) = ev.isPlayingOn(playingKey, matches, now)
     LazyColumn(
         state = listState,
         // The occupied video window is a remote target; an empty window is not.

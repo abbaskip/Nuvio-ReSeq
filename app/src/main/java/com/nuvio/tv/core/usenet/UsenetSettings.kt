@@ -1,8 +1,8 @@
 package com.nuvio.tv.core.usenet
 
+import com.nuvio.tv.core.network.defaultNuvioUserAgent
 import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import android.content.Context
-import com.nuvio.tv.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * How Nuvio names itself to indexers and NZB servers, like the app's other HTTP requests.
  * Built from the installed version, so it follows every update.
  */
-internal val NUVIO_USER_AGENT = "Nuvio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}"
+internal val NUVIO_USER_AGENT = defaultNuvioUserAgent
 
 internal const val USER_AGENT = "User-Agent"
 

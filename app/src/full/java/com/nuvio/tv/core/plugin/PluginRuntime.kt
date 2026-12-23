@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.plugin
 
+import com.nuvio.tv.core.network.defaultNuvioUserAgent
 import android.util.Log
 import com.dokar.quickjs.binding.define
 import com.dokar.quickjs.binding.function
@@ -549,7 +550,7 @@ class PluginRuntime @Inject constructor() {
             // Default User-Agent
             if (!headers.containsKey("User-Agent")) {
                 headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" +
-                    " Nuvio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}"
+                    " $defaultNuvioUserAgent"
             }
 
             val requestBuilder = Request.Builder()
@@ -708,7 +709,7 @@ class PluginRuntime @Inject constructor() {
 
     private fun getStaticPolyfillCode(): String {
         val runtimeUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" +
-            " Nuvio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}"
+            " $defaultNuvioUserAgent"
         return """
             // Global constants (using globalThis to avoid redeclaration errors)
             globalThis.SCRAPER_ID = __get_scraper_id();

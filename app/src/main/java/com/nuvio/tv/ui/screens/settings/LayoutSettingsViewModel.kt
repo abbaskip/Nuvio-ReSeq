@@ -69,6 +69,7 @@ data class LayoutSettingsUiState(
     val focusedPosterBackdropTrailerPlaybackTarget: FocusedPosterTrailerPlaybackTarget =
         FocusedPosterTrailerPlaybackTarget.HERO_MEDIA,
     val posterCardWidthDp: Int = 126,
+    val thumbnailCardWidthDp: Int = 126,
     val posterCardHeightDp: Int = 189,
     val posterCardCornerRadiusDp: Int = 12,
     val cardDepthStyle: CardDepthStyle = CardDepthStyle(),
@@ -133,6 +134,7 @@ sealed class LayoutSettingsEvent {
     data class SetFocusedPosterBackdropTrailerPlaybackTarget(
         val target: FocusedPosterTrailerPlaybackTarget
     ) : LayoutSettingsEvent()
+    data class SetThumbnailCardWidth(val widthDp: Int) : LayoutSettingsEvent()
     data class SetPosterCardWidth(val widthDp: Int) : LayoutSettingsEvent()
     data class SetPosterCardCornerRadius(val cornerRadiusDp: Int) : LayoutSettingsEvent()
     data class SetCardDepthEnabled(val enabled: Boolean) : LayoutSettingsEvent()
@@ -326,8 +328,10 @@ class LayoutSettingsViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            layoutPreferenceDataStore.posterCardWidthDp.distinctUntilChanged().collectLatest { widthDp ->
-                updateUiStateIfChanged { it.copy(posterCardWidthDp = widthDp) }
+            layoutPreferenceDataStore.mediaCardSizes.distinctUntilChanged().collectLatest { sizes ->
+                updateUiStateIfChanged {
+                    it.copy(posterCardWidthDp = sizes.posterWidthDp, thumbnailCardWidthDp = sizes.thumbnailWidthDp)
+                }
             }
         }
         viewModelScope.launch {
@@ -516,6 +520,9 @@ class LayoutSettingsViewModel @Inject constructor(
             is LayoutSettingsEvent.SetFocusedPosterTrailerContinueInDetails -> setFocusedPosterTrailerContinueInDetails(event.enabled)
             is LayoutSettingsEvent.SetFocusedPosterBackdropTrailerPlaybackTarget ->
                 setFocusedPosterBackdropTrailerPlaybackTarget(event.target)
+            is LayoutSettingsEvent.SetThumbnailCardWidth -> viewModelScope.launch {
+                layoutPreferenceDataStore.setThumbnailCardWidthDp(event.widthDp)
+            }
             is LayoutSettingsEvent.SetPosterCardWidth -> setPosterCardWidth(event.widthDp)
             is LayoutSettingsEvent.SetPosterCardCornerRadius -> setPosterCardCornerRadius(event.cornerRadiusDp)
             is LayoutSettingsEvent.SetCardDepthEnabled -> setCardDepthEnabled(event.enabled)
@@ -776,7 +783,6 @@ class LayoutSettingsViewModel @Inject constructor(
         if (_uiState.value.posterCardWidthDp == widthDp) return
         viewModelScope.launch {
             layoutPreferenceDataStore.setPosterCardWidthDp(widthDp)
-            layoutPreferenceDataStore.setPosterCardHeightDp((widthDp * 3) / 2)
         }
     }
 
@@ -1016,6 +1022,7 @@ class LayoutSettingsViewModel @Inject constructor(
     private fun resetPosterCardStyle() {
         if (
             _uiState.value.posterCardWidthDp == 126 &&
+            _uiState.value.thumbnailCardWidthDp == 126 &&
             _uiState.value.posterCardHeightDp == 189 &&
             _uiState.value.posterCardCornerRadiusDp == 12
         ) {
@@ -1023,7 +1030,7 @@ class LayoutSettingsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             layoutPreferenceDataStore.setPosterCardWidthDp(126)
-            layoutPreferenceDataStore.setPosterCardHeightDp(189)
+            layoutPreferenceDataStore.setThumbnailCardWidthDp(126)
             layoutPreferenceDataStore.setPosterCardCornerRadiusDp(12)
         }
     }

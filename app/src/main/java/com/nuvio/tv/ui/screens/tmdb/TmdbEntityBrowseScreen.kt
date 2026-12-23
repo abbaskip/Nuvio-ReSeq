@@ -190,7 +190,10 @@ private fun TmdbEntityBrowseContent(
         }
     }
 
+    val posterScale = com.nuvio.tv.ui.components.LocalMediaCardSizes.current.posterScaleFromDefault
     val posterCardStyle = PosterCardDefaults.Style.copy(
+        width = PosterCardDefaults.Style.width * posterScale,
+        height = PosterCardDefaults.Style.height * posterScale,
         cornerRadius = posterCardCornerRadiusDp.dp
     )
     val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current

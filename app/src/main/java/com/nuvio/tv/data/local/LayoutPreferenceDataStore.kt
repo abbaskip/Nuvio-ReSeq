@@ -60,7 +60,7 @@ class LayoutPreferenceDataStore @Inject constructor(
         internal const val DEFAULT_CONTINUE_TRAILER_IN_DETAILS = true
         private const val TAG = "LayoutPreferenceDS"
         private const val FEATURE = "layout_settings"
-        private const val DEFAULT_POSTER_CARD_WIDTH_DP = 126
+        private const val DEFAULT_POSTER_CARD_WIDTH_DP = MediaCardSizes.DEFAULT_WIDTH
         private const val DEFAULT_POSTER_CARD_HEIGHT_DP = 189
         private const val DEFAULT_POSTER_CARD_CORNER_RADIUS_DP = 12
         private const val DEFAULT_FOCUSED_POSTER_BACKDROP_EXPAND_DELAY_SECONDS = 3
@@ -136,6 +136,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val focusedPosterBackdropTrailerPlaybackTargetKey =
         stringPreferencesKey("focused_poster_backdrop_trailer_playback_target")
     private val posterCardWidthDpKey = intPreferencesKey("poster_card_width_dp")
+    private val thumbnailCardWidthDpKey = intPreferencesKey("thumbnail_card_width_dp")
     private val posterCardHeightDpKey = intPreferencesKey("poster_card_height_dp")
     private val posterCardCornerRadiusDpKey = intPreferencesKey("poster_card_corner_radius_dp")
     private val cardDepthEnabledKey = booleanPreferencesKey("card_depth_enabled")
@@ -365,6 +366,11 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     val posterCardWidthDp: Flow<Int> = profileFlow { prefs ->
         positiveOrDefault(prefs[posterCardWidthDpKey], DEFAULT_POSTER_CARD_WIDTH_DP)
+    }
+
+    internal val mediaCardSizes = profileFlow { prefs ->
+        val poster = positiveOrDefault(prefs[posterCardWidthDpKey], DEFAULT_POSTER_CARD_WIDTH_DP)
+        MediaCardSizes(poster, positiveOrDefault(prefs[thumbnailCardWidthDpKey], poster))
     }
 
     val posterCardHeightDp: Flow<Int> = profileFlow { prefs ->
@@ -769,13 +775,19 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     suspend fun setPosterCardWidthDp(widthDp: Int) {
         store().edit { prefs ->
-            prefs[posterCardWidthDpKey] = positiveOrDefault(widthDp, DEFAULT_POSTER_CARD_WIDTH_DP)
+            // Older profiles used the same width for both orientations. Preserve their landscape size.
+            if (prefs[thumbnailCardWidthDpKey] == null) {
+                prefs[thumbnailCardWidthDpKey] = positiveOrDefault(prefs[posterCardWidthDpKey], DEFAULT_POSTER_CARD_WIDTH_DP)
+            }
+            val width = positiveOrDefault(widthDp, DEFAULT_POSTER_CARD_WIDTH_DP)
+            prefs[posterCardWidthDpKey] = width
+            prefs[posterCardHeightDpKey] = (width * 3 + 1) / 2
         }
     }
 
-    suspend fun setPosterCardHeightDp(heightDp: Int) {
+    suspend fun setThumbnailCardWidthDp(widthDp: Int) {
         store().edit { prefs ->
-            prefs[posterCardHeightDpKey] = positiveOrDefault(heightDp, DEFAULT_POSTER_CARD_HEIGHT_DP)
+            prefs[thumbnailCardWidthDpKey] = positiveOrDefault(widthDp, DEFAULT_POSTER_CARD_WIDTH_DP)
         }
     }
 

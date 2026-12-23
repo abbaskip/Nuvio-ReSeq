@@ -68,7 +68,9 @@ import com.nuvio.tv.ui.screens.settings.*
     val first = if (focus != null) Modifier.focusRequester(focus) else Modifier
     val prefs = remember(revision) { c.tvPrefs.all }
     val enabled = prefs["home"] == true
+    val showPill = prefs[NOTIFICATION_PILL] != false
     val notificationAccess = !rowsOnly && rememberNotificationAccess()
+    val needsAccess = enabled && p == 1 && showPill && !notificationAccess
     val dashboard = remember(revision) { c.hasGoogleTvDashboard() }
     val openGoogleHome = rememberGoogleHomeAction()
     var setup by remember { mutableStateOf(false) }
@@ -78,12 +80,12 @@ import com.nuvio.tv.ui.screens.settings.*
         revision++
         if (!c.flag("home")) return
         if (HomeMode.current(c) == c.packageName) {
-            explainNotifications = !c.hasNotificationAccess()
+            explainNotifications = showPill && !c.hasNotificationAccess()
             return
         }
         if (!c.flag("override")) offerOverride = true
         else if (TvKeys.active == null) setup = true
-        else explainNotifications = !c.hasNotificationAccess()
+        else explainNotifications = showPill && !c.hasNotificationAccess()
     }
     val chooseHome = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         checkHome()
@@ -107,12 +109,12 @@ import com.nuvio.tv.ui.screens.settings.*
             offerOverride = false
             c.flagSet("override", true)
             if (TvKeys.active == null) setup = true
-            else explainNotifications = !c.hasNotificationAccess()
+            else explainNotifications = showPill && !c.hasNotificationAccess()
         }) { Text("Use Home override") } },
         dismissButton = { TextButton({ offerOverride = false }) { Text("Cancel") } }
     )
     if (setup) NavigationSetup { setup = false }
-    if (explainNotifications && enabled && p == 1 && !setup && !offerOverride) AlertDialog(
+    if (explainNotifications && needsAccess && !setup && !offerOverride) AlertDialog(
         onDismissRequest = { explainNotifications = false },
         title = { Text("Show TV notifications?") },
         text = { Text("Turn on notification access for ReSeq Now Playing to see Android notifications under the bell. Anyone using this TV can read them. You can also enable access later in Launcher settings.") },
@@ -127,14 +129,18 @@ import com.nuvio.tv.ui.screens.settings.*
         if (!rowsOnly) {
             item {
                 SettingsToggleRow("Use ReSeq as TV launcher",
-                    if (notificationAccess) state else "$state · The bell needs notification access.", enabled, {
+                    if (!needsAccess) state else "$state · The bell needs notification access.", enabled, {
                     if (enabled) HomeMode.disable(c) else {
                         HomeMode.enable(c, p)
                         configureHome()
                     }
                 }, if (p == 1) first else Modifier, enabled = p == 1)
             }
-            if (enabled && p == 1) item("notification_access") {
+            if (enabled && p == 1) item("notification_pill") {
+                SettingsToggleRow("Show notification pill", "Show the notification bell on Home for all profiles. Android notification access stays unchanged.",
+                    showPill, { c.flagSet(NOTIFICATION_PILL, !showPill) })
+            }
+            if (enabled && p == 1 && showPill) item("notification_access") {
                 SettingsActionRow("Notification access",
                     if (notificationAccess) "On · ReSeq Now Playing can show TV notifications under the bell."
                     else "Turn on ReSeq Now Playing to see Android notifications under the bell.",
@@ -147,13 +153,13 @@ import com.nuvio.tv.ui.screens.settings.*
             item("navigation_setup") {
                 SettingsActionRow("ReSeq TV navigation",
                     when {
-                        enabled && p == 1 && !notificationAccess -> "Set up Accessibility and notification access with ADB."
+                        needsAccess -> "Set up Accessibility and notification access with ADB."
                         connected -> "Connected · Manage Accessibility permissions"
                         else -> "Set up Accessibility or fix a switch that turns off."
                     },
                     modifier = if (p != 1 && !dashboard) first else Modifier,
                     onClick = {
-                        if (connected && !(enabled && p == 1 && !notificationAccess)) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        if (connected && !needsAccess) c.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                         else setup = true
                     })
             }
@@ -195,6 +201,16 @@ import com.nuvio.tv.ui.screens.settings.*
         if (!rowsOnly) item("in-apps-search") {
             AppSearchSettings(p, data.apps - hiddenApps.toSet(), prefs)
         }
+        item("tile-size") {
+            SizePreference("App tile size", "Size of app shortcuts relative to Continue Watching.", appSize) {
+                c.tvPrefs.edit().putInt("tileSize.$p", it).apply()
+            }
+        }
+        item("feed-size") {
+            SizePreference("App recommendation size", "Size of posters in app recommendation rows relative to Continue Watching.", feedSize) {
+                c.tvPrefs.edit().putInt("recommendationSize.$p", it).apply()
+            }
+        }
         if (showApps) {
             val circles = prefs["circles.$p"] == true
             item("app-selection") {
@@ -207,11 +223,6 @@ import com.nuvio.tv.ui.screens.settings.*
             if (dashboard) item("dashboard-tile") {
                 val show = prefs["showDashboard.$p"] as? Boolean ?: true
                 SettingsToggleRow("Google Home shortcut", "Show the dashboard shortcut on Home", show, { c.flagSet("showDashboard.$p", !show) })
-            }
-            item("tile-size") {
-                TileSizePreference("App tile size", appSize) { next ->
-                    c.tvPrefs.edit().putInt("tileSize.$p", next).apply()
-                }
             }
             item("icon-pack") { PackPreference(p, prefs["iconPack.$p"] as? String) }
             item("app-shape") {
@@ -230,11 +241,6 @@ import com.nuvio.tv.ui.screens.settings.*
                 })
         }
         if (data.feeds.isNotEmpty() || prefs["channels.$p"] == true) {
-            item("feed-size") {
-                TileSizePreference("Recommendation tile size", feedSize) {
-                    c.tvPrefs.edit().putInt("recommendationSize.$p", it).apply()
-                }
-            }
             item("feed-radius") { CornerPreference("Recommendation corner rounding", "recommendationCorners.$p", apps.recommendationCorners) }
         }
         val ordered = (prefs["rowOrder.$p"] as? String)?.split('|').orEmpty()

@@ -125,6 +125,7 @@ class TvSystemControlsTest {
     @Test fun sizingUsesContinueWatchingAndKeepsCirclesRound() {
         val cw = DpSize(224.dp, 126.dp)
         assertEquals(cw, tileSize(cw, 100, false))
+        assertEquals(DpSize(87.dp, 43.5.dp), tileSize(DpSize(100.dp, 50.dp), 87, false))
         assertEquals(DpSize(168.dp, 94.5.dp), tileSize(cw, 75, false))
         assertEquals(DpSize(126.dp, 126.dp), tileSize(cw, 100, true))
         assertEquals(DpSize(280.dp, 157.5.dp), tileSize(cw, 200, false))

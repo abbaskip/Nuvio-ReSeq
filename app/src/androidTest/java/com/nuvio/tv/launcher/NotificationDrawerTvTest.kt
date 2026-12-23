@@ -63,6 +63,7 @@ class NotificationDrawerTvTest {
         assumeTrue(Build.HARDWARE in listOf("ranchu", "goldfish") && Build.VERSION.SDK_INT >= 30)
         assumeTrue(context.packageName.endsWith(".iptvdebug") && !context.hasNotificationAccess())
         val original = context.tvPrefs.all["home"] as? Boolean
+        val originalPill = context.tvPrefs.all[NOTIFICATION_PILL] as? Boolean
         val tag = "reseq-test-" + android.os.SystemClock.elapsedRealtime()
         val component = context.packageName + "/com.nuvio.tv.launcher.TvSessions"
         fun shell(command: String) {
@@ -86,7 +87,13 @@ class NotificationDrawerTvTest {
                 }
             }
             compose.onNode(bell).assertDoesNotExist()
-            compose.runOnIdle { context.flagSet("home", true) }
+            compose.runOnIdle {
+                context.flagSet(NOTIFICATION_PILL, false)
+                context.flagSet("home", true)
+            }
+            compose.onNode(bell).assertDoesNotExist()
+            compose.runOnIdle { context.flagSet(NOTIFICATION_PILL, true) }
+            compose.onNode(bell).assertExists()
             compose.onNodeWithContentDescription("Settings").performSemanticsAction(SemanticsActions.RequestFocus)
                 .performKeyInput { pressKey(Key.DirectionLeft) }
             compose.onNode(bell).assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
@@ -107,6 +114,8 @@ class NotificationDrawerTvTest {
             listener?.activeNotifications?.firstOrNull { it.tag == tag && it.packageName == "com.android.shell" }
                 ?.let { listener.cancelNotification(it.key) }
             shell("cmd notification disallow_listener " + component)
+            if (originalPill == null) context.tvPrefs.edit().remove(NOTIFICATION_PILL).apply()
+            else context.flagSet(NOTIFICATION_PILL, originalPill)
             if (original == null) context.tvPrefs.edit().remove("home").apply() else context.flagSet("home", original)
         }
     }

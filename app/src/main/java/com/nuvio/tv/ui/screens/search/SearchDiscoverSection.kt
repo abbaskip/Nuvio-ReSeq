@@ -605,7 +605,7 @@ internal fun DiscoverGrid(
     LazyVerticalGrid(
         state = gridState,
         columns = GridCells.Adaptive(
-            minSize = if (globalLandscape) posterCardStyle.height else adaptiveStyle.width
+            minSize = if (globalLandscape) posterCardStyle.thumbnailWidth else adaptiveStyle.width
         ),
         modifier = Modifier.fillMaxSize()
             .restoreGridFocus { itemFocusRequesters[focusedItemIndexProvider()] }

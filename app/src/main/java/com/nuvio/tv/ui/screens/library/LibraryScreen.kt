@@ -317,7 +317,7 @@ fun LibraryScreen(
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(
-            minSize = if (globalLandscape) posterCardStyle.height else posterCardStyle.width
+            minSize = if (globalLandscape) posterCardStyle.thumbnailWidth else posterCardStyle.width
         ),
         state = gridState,
         modifier = Modifier

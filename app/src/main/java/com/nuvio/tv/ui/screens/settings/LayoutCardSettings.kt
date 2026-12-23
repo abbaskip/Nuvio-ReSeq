@@ -58,6 +58,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.data.local.MediaCardSizes
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.domain.model.CardDepthStyle
@@ -282,14 +283,7 @@ internal fun LayoutPosterCardSection(
     uiState: LayoutSettingsUiState,
     onEvent: (LayoutSettingsEvent) -> Unit
 ) {
-    val widthOptions = listOf(
-        PresetOption(stringResource(R.string.layout_preset_compact), 104),
-        PresetOption(stringResource(R.string.layout_preset_dense), 112),
-        PresetOption(stringResource(R.string.layout_preset_standard), 120),
-        PresetOption(stringResource(R.string.layout_preset_balanced), 126),
-        PresetOption(stringResource(R.string.layout_preset_comfort), 134),
-        PresetOption(stringResource(R.string.layout_preset_large), 140)
-    )
+    val sizes = MediaCardSizes(uiState.posterCardWidthDp, uiState.thumbnailCardWidthDp)
     val radiusOptions = listOf(
         PresetOption(stringResource(R.string.layout_preset_sharp), 0),
         PresetOption(stringResource(R.string.layout_preset_subtle), 4),
@@ -298,12 +292,16 @@ internal fun LayoutPosterCardSection(
         PresetOption(stringResource(R.string.layout_preset_pill), 16)
     )
 
-    OptionRow(
-        title = stringResource(R.string.layout_card_width),
-        selectedValue = uiState.posterCardWidthDp,
-        options = widthOptions,
-        onSelected = { width -> onEvent(LayoutSettingsEvent.SetPosterCardWidth(width)) }
-    )
+    SizePreference(
+        stringResource(R.string.layout_poster_size),
+        stringResource(R.string.layout_poster_size_hint),
+        sizes.posterPercent
+    ) { onEvent(LayoutSettingsEvent.SetPosterCardWidth(MediaCardSizes.widthForPercent(it))) }
+    SizePreference(
+        stringResource(R.string.layout_thumbnail_size),
+        stringResource(R.string.layout_thumbnail_size_hint),
+        sizes.thumbnailPercent
+    ) { onEvent(LayoutSettingsEvent.SetThumbnailCardWidth(MediaCardSizes.widthForPercent(it))) }
     OptionRow(
         title = stringResource(R.string.layout_card_radius),
         selectedValue = uiState.posterCardCornerRadiusDp,

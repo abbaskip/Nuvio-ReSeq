@@ -1161,7 +1161,7 @@ private fun EpisodeCard(
                     color = textPrimary,
                 )
 
-                if (description.isNotBlank()) {
+                if (cardMetrics.descriptionMaxLines > 0 && description.isNotBlank()) {
                     Text(
                         text = description,
                         modifier = Modifier.align(description.contentTextDirection().toAbsoluteAlignment()),
@@ -1410,8 +1410,9 @@ private data class EpisodeCardMetrics(
 private fun rememberEpisodeCardMetrics(posterCardCornerRadiusDp: Int = 12): EpisodeCardMetrics {
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val userCornerRadius = posterCardCornerRadiusDp.dp
-    return remember(screenWidthDp, userCornerRadius) {
-        when {
+    val scale = com.nuvio.tv.ui.components.LocalMediaCardSizes.current.thumbnailScaleFromDefault
+    return remember(screenWidthDp, userCornerRadius, scale) {
+        val base = when {
             screenWidthDp >= 1300 -> EpisodeCardMetrics(
                 rowHorizontalPadding = NuvioTheme.spacing.huge,
                 rowVerticalPadding = 18.dp,
@@ -1516,6 +1517,15 @@ private fun rememberEpisodeCardMetrics(posterCardCornerRadiusDp: Int = 12): Epis
                 statusBadgeInset = 10.dp
             )
         }
+        // Keep the episode number, title and metadata readable as the artwork shrinks.
+        val lostLines = ((base.cardHeight.value * (1f - scale)) / base.descriptionLineHeight.value).toInt()
+        base.copy(
+            cardWidth = base.cardWidth * scale,
+            cardHeight = base.cardHeight * scale,
+            contentPadding = base.contentPadding * scale.coerceAtMost(1f),
+            contentBottomPadding = base.contentBottomPadding * scale.coerceAtMost(1f),
+            descriptionMaxLines = (base.descriptionMaxLines - lostLines).coerceIn(0, base.descriptionMaxLines)
+        )
     }
 }
 

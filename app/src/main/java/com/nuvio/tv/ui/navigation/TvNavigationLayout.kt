@@ -65,7 +65,7 @@ import com.nuvio.tv.LocalSidebarRoutes
 import com.nuvio.tv.LocalSidebarExpanded
 import com.nuvio.tv.R
 import com.nuvio.tv.launcher.NotificationDrawer
-import com.nuvio.tv.launcher.rememberLauncherEnabled
+import com.nuvio.tv.launcher.rememberNotificationPillVisible
 import com.nuvio.tv.launcher.rememberTvNotifications
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.orderedByKeys
@@ -259,7 +259,7 @@ private fun TopNavigationBar(
     val background = NuvioTheme.colors.Background
     var profileFocused by remember { mutableStateOf(false) }
     val settings = items.last()
-    val launcher = rememberLauncherEnabled()
+    val showBell = rememberNotificationPillVisible()
     BoxWithConstraints(
         modifier.fillMaxWidth().height(TopNavigationHeight)
             .onFocusChanged { onFocus(it.hasFocus) }
@@ -268,7 +268,7 @@ private fun TopNavigationBar(
         val inset = 16.dp
         val moveDownIntoContent = Modifier.focusProperties { down = contentFocus }
         if (items.size > 1) Row(
-            modifier = Modifier.align(Alignment.Center).widthIn(max = (maxWidth - if (launcher) 192.dp else 110.dp).coerceAtLeast(48.dp))
+            modifier = Modifier.align(Alignment.Center).widthIn(max = (maxWidth - if (showBell) 192.dp else 110.dp).coerceAtLeast(48.dp))
                 .background(
                     Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.64f))),
                     CircleShape
@@ -319,7 +319,7 @@ private fun TopNavigationBar(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        if (launcher) {
+        if (showBell) {
             NotificationBell(Modifier.align(Alignment.CenterEnd).padding(end = inset + 41.dp).then(moveDownIntoContent))
         }
         TopNavigationButton(

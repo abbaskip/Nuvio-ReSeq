@@ -42,7 +42,7 @@ import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.MetaTrailer
 import com.nuvio.tv.domain.model.PosterShape
 import com.nuvio.tv.ui.components.GridContentCard
-import com.nuvio.tv.ui.components.PosterCardStyle
+import com.nuvio.tv.ui.components.PosterCardDefaults
 
 private data class TrailerListItem(
     val trailer: MetaTrailer,
@@ -163,15 +163,7 @@ fun TrailerSection(
         Modifier
     }
 
-    val landscapeStyle = remember(posterCardCornerRadius) {
-        PosterCardStyle(
-            width = 260.dp,
-            height = 146.dp,
-            cornerRadius = posterCardCornerRadius,
-            focusedBorderWidth = NuvioTheme.spacing.xxs,
-            focusedScale = 1.02f
-        )
-    }
+    val landscapeStyle = PosterCardDefaults.detailThumbnail(posterCardCornerRadius)
 
     Column(
         modifier = Modifier

@@ -258,7 +258,10 @@ private fun FolderCard(
     var isFocused by remember { mutableStateOf(false) }
     when (folder.tileShape) {
         PosterShape.POSTER -> { tileWidth = posterCardStyle.width; tileHeight = posterCardStyle.height }
-        PosterShape.LANDSCAPE -> { tileWidth = posterCardStyle.width * (16f / 9f); tileHeight = posterCardStyle.width }
+        PosterShape.LANDSCAPE -> {
+            tileHeight = posterCardStyle.width * LocalMediaCardSizes.current.thumbnailScale
+            tileWidth = tileHeight * (16f / 9f)
+        }
         PosterShape.SQUARE -> { tileWidth = posterCardStyle.width; tileHeight = posterCardStyle.width }
     }
 

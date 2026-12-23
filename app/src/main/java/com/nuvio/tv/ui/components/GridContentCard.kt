@@ -90,7 +90,7 @@ fun GridContentCard(
     val cardHeight = when (effectivePosterShape) {
         PosterShape.POSTER -> posterCardStyle.height
         PosterShape.LANDSCAPE -> {
-            val landscapeWidth = if (globalLandscape) posterCardStyle.height else posterCardStyle.width
+            val landscapeWidth = if (globalLandscape) posterCardStyle.thumbnailWidth else posterCardStyle.width
             landscapeWidth / PosterShape.LANDSCAPE.aspectRatio()
         }
         PosterShape.SQUARE -> posterCardStyle.width
@@ -101,7 +101,7 @@ fun GridContentCard(
     // fillMaxWidth only makes sense inside a grid where cells constrain width.
     val isNativelyLandscape = item.posterShape == PosterShape.LANDSCAPE
 
-    val landscapeCardWidth = if (globalLandscape && !isNativelyLandscape) posterCardStyle.height else posterCardStyle.width
+    val landscapeCardWidth = if (globalLandscape && !isNativelyLandscape) posterCardStyle.thumbnailWidth else posterCardStyle.width
 
     val requestCardWidth = landscapeCardWidth
     val requestWidthPx = remember(density, requestCardWidth) { with(density) { requestCardWidth.roundToPx() }.coerceAtLeast(1) }

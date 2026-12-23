@@ -26,7 +26,10 @@ class TvHomeSetup : BroadcastReceiver() {
                 when (withTimeoutOrNull(3_000) { profiles.currentPersistedActiveProfileId() }) {
                     1 -> {
                         when (action) {
-                            CHECK -> if (context.flag("home")) pending.resultData = HOME_ACTIVE
+                            CHECK -> when {
+                                !context.flag(NOTIFICATION_PILL, true) -> pending.resultData = PILL_HIDDEN
+                                context.flag("home") -> pending.resultData = HOME_ACTIVE
+                            }
                             ENABLE -> HomeMode.enable(context, 1)
                             OVERRIDE -> context.flagSet("override", true)
                         }
@@ -42,6 +45,7 @@ class TvHomeSetup : BroadcastReceiver() {
     }
 
     companion object {
+        internal const val PILL_HIDDEN = "RESEQ_PILL_HIDDEN"
         internal const val HOME_ACTIVE = "RESEQ_HOME_ACTIVE"
         internal const val CHECK = "com.nuvio.tv.action.CHECK_TV_HOME_SETUP"
         internal const val ENABLE = "com.nuvio.tv.action.ENABLE_TV_HOME"

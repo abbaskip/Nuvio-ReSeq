@@ -44,14 +44,6 @@ import com.nuvio.tv.ui.theme.NuvioTheme
     }
 }
 
-@Composable internal fun TileSizePreference(title: String, size: Int, save: (Int) -> Unit) {
-    SettingsActionRow(title, "Select to cycle through sizes relative to Continue Watching.",
-        value = if (size == 100) "Match Continue Watching" else "$size%", onClick = {
-            val sizes = listOf(60, 75, 90, 100, 110, 125)
-            save(sizes[(sizes.indexOf(size) + 1) % sizes.size])
-        })
-}
-
 @Composable internal fun CornerPreference(title: String, preference: String, radius: Int) {
     val c = LocalContext.current
     SettingsActionRow(title, "Select to cycle through corner sizes.",

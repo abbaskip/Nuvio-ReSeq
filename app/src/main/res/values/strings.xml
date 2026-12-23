@@ -1225,8 +1225,8 @@
     <string name="layout_trailer_muted_sub_expanded">Mute trailer audio in expanded cards.</string>
     <string name="layout_trailer_continue_in_details">Continue Trailer in Details</string>
     <string name="layout_trailer_continue_in_details_sub">Keep the trailer playing when you open the details page.</string>
-    <string name="layout_section_card_style">Poster Card</string>
-    <string name="layout_section_card_style_desc">Tune card width and corner radius.</string>
+    <string name="layout_section_card_style">Posters and Thumbnails</string>
+    <string name="layout_section_card_style_desc">Adjust poster size, thumbnail size and corner radius.</string>
     <string name="settings_card_depth_title">Card Depth Effect</string>
     <string name="settings_card_depth_description">Adds a lit top edge and a soft sheen to image cards for a subtle sense of depth.</string>
     <string name="settings_card_depth_enabled">Enable depth effect</string>
@@ -1275,6 +1275,12 @@
     <string name="layout_preset_rounded">Rounded</string>
     <string name="layout_preset_pill">Pill</string>
     <string name="layout_card_width">Width</string>
+    <string name="layout_custom_size">Custom size</string>
+    <string name="layout_custom_size_hint" formatted="false">Choose 60% to 125%. Use left or right on Save to adjust by 1%.</string>
+    <string name="layout_poster_size">Poster size</string>
+    <string name="layout_poster_size_hint">Portrait artwork for movies and shows.</string>
+    <string name="layout_thumbnail_size">Thumbnail size</string>
+    <string name="layout_thumbnail_size_hint">Landscape artwork for movies and shows, including wide Continue Watching cards.</string>
     <string name="layout_card_radius">Corner Radius</string>
     <string name="layout_reset_default">Reset to Default</string>
     <string name="layout_custom">Custom</string>

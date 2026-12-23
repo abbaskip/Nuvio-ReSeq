@@ -208,6 +208,7 @@ internal object LocalNavigationAdb {
             case ":${'$'}listeners:" in *':$NOTIFICATIONS:'*) return 0;; *) return 1;; esac
         }
         finish_home_setup() {
+            case "${'$'}check" in *'${TvHomeSetup.PILL_HIDDEN}'*) echo "${'$'}1"; return;; esac
             if ! has_listener; then
                 cmd notification allow_listener '$NOTIFICATIONS' "${'$'}user" >/dev/null 2>&1
                 has_listener || sleep 1

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.ui.components.LocalMediaCardSizes
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
 import com.nuvio.tv.ui.navigation.ReportTopNavigationBrowsing
@@ -394,7 +395,7 @@ fun GridHomeContent(
         val spacing = NuvioTheme.spacing.md
         val availableWidth = gridWidth - horizontalPadding
         val globalLandscape = LocalLandscapePosterMode.current
-        val landscapeGridMinWidth = posterCardStyle.height // portrait height ≈ good landscape card width
+        val landscapeGridMinWidth = posterCardStyle.thumbnailWidth
         val gridColumnMinSize = if (globalLandscape) landscapeGridMinWidth else posterCardStyle.width
         val actualColumnsPerRow = remember(availableWidth, gridColumnMinSize, spacing) {
             val cols = ((availableWidth + spacing) / (gridColumnMinSize + spacing)).toInt()
@@ -453,7 +454,7 @@ fun GridHomeContent(
             result
         }
 
-        val appBase = gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle)
+        val appBase = gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle, LocalMediaCardSizes.current.thumbnailScaleFromDefault)
         val deviceRows = com.nuvio.tv.launcher.LocalApps.current.rows
         val sections = remember(trimmedPostItems) {
             trimmedPostItems.filter { it.first is GridItem.SectionDivider || it.first is GridItem.CollectionHeader }.map { it.second }
@@ -1225,9 +1226,9 @@ private fun buildSectionMapping(gridItems: List<GridItem>, indexOffset: Int = 0)
 }
 
 internal fun gridWatchingSize(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp,
-    style: ContinueWatchingCardStyle): androidx.compose.ui.unit.DpSize =
+    style: ContinueWatchingCardStyle, thumbnailScale: Float): androidx.compose.ui.unit.DpSize =
     when (style) {
-            ContinueWatchingCardStyle.POSTER -> androidx.compose.ui.unit.DpSize(width, height)
-            ContinueWatchingCardStyle.WIDE -> androidx.compose.ui.unit.DpSize(320.dp, 128.dp)
-            ContinueWatchingCardStyle.CARD -> com.nuvio.tv.launcher.defaultTileSize
-        }
+        ContinueWatchingCardStyle.POSTER -> androidx.compose.ui.unit.DpSize(width, height)
+        ContinueWatchingCardStyle.WIDE -> androidx.compose.ui.unit.DpSize(320.dp * thumbnailScale, 128.dp * thumbnailScale)
+        ContinueWatchingCardStyle.CARD -> androidx.compose.ui.unit.DpSize(220.dp * thumbnailScale, 124.dp * thumbnailScale)
+    }

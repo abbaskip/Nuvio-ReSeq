@@ -54,14 +54,17 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 
+internal const val NOTIFICATION_PILL = "notificationPill"
+
 @Composable
-internal fun rememberLauncherEnabled(): Boolean {
+internal fun rememberNotificationPillVisible(): Boolean {
     if (BuildConfig.FLAVOR != "full") return false
     val prefs = LocalContext.current.tvPrefs
-    var enabled by remember(prefs) { mutableStateOf(prefs.getBoolean("home", false)) }
+    fun visible() = prefs.getBoolean("home", false) && prefs.getBoolean(NOTIFICATION_PILL, true)
+    var enabled by remember(prefs) { mutableStateOf(visible()) }
     DisposableEffect(prefs) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == "home" || key == null) enabled = prefs.getBoolean("home", false)
+            if (key == "home" || key == NOTIFICATION_PILL || key == null) enabled = visible()
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }

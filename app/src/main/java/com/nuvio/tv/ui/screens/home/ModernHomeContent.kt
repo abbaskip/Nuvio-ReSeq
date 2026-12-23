@@ -6,6 +6,7 @@
 
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.ui.components.LocalMediaCardSizes
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
 import com.nuvio.tv.ui.navigation.LocalMoviesShortcutFocus
@@ -732,11 +733,12 @@ fun ModernHomeContent(
     val landscapeModernPosterScale = 1.34f
     val portraitCatalogCardWidth = portraitBaseWidth * 0.84f * portraitModernPosterScale
     val portraitCatalogCardHeight = portraitBaseHeight * 0.84f * portraitModernPosterScale
-    val landscapeCatalogCardWidth = portraitBaseWidth * 1.24f * landscapeModernPosterScale
+    val thumbnailWidth = LocalMediaCardSizes.current.thumbnailWidthDp.dp
+    val landscapeCatalogCardWidth = thumbnailWidth * 1.24f * landscapeModernPosterScale
     val landscapeCatalogCardHeight = landscapeCatalogCardWidth / 1.77f
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
     val continueWatchingStyle = uiState.continueWatchingCardStyle
-    val watchingSize = uiState.modernWatchingSize()
+    val watchingSize = uiState.modernWatchingSize(thumbnailWidth)
     val continueWatchingCardWidth = watchingSize.width
     val continueWatchingCardHeight = watchingSize.height
 
@@ -1341,7 +1343,7 @@ private fun IsolatedReadScope(content: @Composable () -> Unit) {
     content()
 }
 
-internal fun HomeUiState.modernWatchingSize(): androidx.compose.ui.unit.DpSize {
+internal fun HomeUiState.modernWatchingSize(thumbnailWidth: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.DpSize {
     val continueWatchingStyle = continueWatchingCardStyle
     val portraitBaseWidth = posterCardWidthDp.dp
     val portraitCatalogCardWidth = portraitBaseWidth * 0.84f * 1.08f
@@ -1349,9 +1351,8 @@ internal fun HomeUiState.modernWatchingSize(): androidx.compose.ui.unit.DpSize {
     val continueWatchingScale = 1.34f
     val continueWatchingCardWidth = when (continueWatchingStyle) {
         ContinueWatchingCardStyle.POSTER -> portraitCatalogCardWidth
-        // Wide still scales with the poster width setting so it matches the rest of the row.
-        ContinueWatchingCardStyle.WIDE -> portraitBaseWidth * 2.1f
-        ContinueWatchingCardStyle.CARD -> portraitBaseWidth * 1.24f * continueWatchingScale
+        ContinueWatchingCardStyle.WIDE -> thumbnailWidth * 2.1f
+        ContinueWatchingCardStyle.CARD -> thumbnailWidth * 1.24f * continueWatchingScale
     }
     val continueWatchingCardHeight = when (continueWatchingStyle) {
         ContinueWatchingCardStyle.POSTER -> portraitCatalogCardHeight

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.ui.components.LocalMediaCardSizes
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
 import com.nuvio.tv.ui.navigation.ReportTopNavigationBrowsing
@@ -131,7 +132,7 @@ fun ClassicHomeContent(
         )
     }
     val globalLandscape = LocalLandscapePosterMode.current
-    val watching = classicWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle, globalLandscape)
+    val watching = classicWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle, globalLandscape, LocalMediaCardSizes.current.thumbnailWidthDp.dp)
     val classicContinueWatchingCardWidth = watching.width
     val classicContinueWatchingImageHeight = watching.height
 
@@ -991,10 +992,13 @@ private fun CollectionFolder.toClassicFocusArtwork(useBackdrop: Boolean): Classi
 }
 
 internal fun classicWatchingSize(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp,
-    style: ContinueWatchingCardStyle, landscape: Boolean): androidx.compose.ui.unit.DpSize {
+    style: ContinueWatchingCardStyle, landscape: Boolean, thumbnailWidth: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.DpSize {
     val posterHeight = height * CLASSIC_CATALOG_POSTER_SCALE
-    val secondary = width * CLASSIC_SECONDARY_ROW_POSTER_SCALE
-    if (landscape) return androidx.compose.ui.unit.DpSize(posterHeight, posterHeight / (16f / 9f))
+    val secondary = thumbnailWidth * CLASSIC_SECONDARY_ROW_POSTER_SCALE
+    if (landscape) {
+        val landscapeWidth = thumbnailWidth * 1.5f * CLASSIC_CATALOG_POSTER_SCALE
+        return androidx.compose.ui.unit.DpSize(landscapeWidth, landscapeWidth / (16f / 9f))
+    }
     return when (style) {
         ContinueWatchingCardStyle.POSTER -> androidx.compose.ui.unit.DpSize(width * CLASSIC_CATALOG_POSTER_SCALE, posterHeight)
         ContinueWatchingCardStyle.WIDE -> androidx.compose.ui.unit.DpSize(secondary * 2.5f, secondary * 2.5f * 0.4f)

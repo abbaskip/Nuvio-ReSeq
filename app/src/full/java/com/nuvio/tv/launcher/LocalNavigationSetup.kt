@@ -42,8 +42,7 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     var suggestPhone by remember { mutableStateOf(false) }
 
-    val launcher = rememberLauncherEnabled()
-    val needsNotifications = launcher && !rememberNotificationAccess()
+    val needsNotifications = rememberNotificationPillVisible() && !rememberNotificationAccess()
     val finished = result == LocalNavigationAdb.Result.Enabled ||
         result == LocalNavigationAdb.Result.ManualNotifications || (connected && !needsNotifications && !running)
     val port = if (wireless) connectPort.toIntOrNull()?.takeIf { it in 1..65535 } else LocalNavigationAdb.NETWORK_PORT

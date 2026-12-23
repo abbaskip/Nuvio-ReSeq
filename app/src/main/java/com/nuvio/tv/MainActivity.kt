@@ -825,7 +825,11 @@ open class MainActivity : ComponentActivity() {
                             if (showLibraryBadge) libraryRepository.membershipLookup else flowOf(noLibraryMembership)
                         }
                 }.collectAsState(initial = com.nuvio.tv.core.tracking.LibraryMembershipLookup { _, _ -> false })
+                val mediaCardSizes by layoutPreferenceDataStore.mediaCardSizes.collectAsState(
+                    initial = com.nuvio.tv.data.local.MediaCardSizes()
+                )
                 CompositionLocalProvider(
+                    com.nuvio.tv.ui.components.LocalMediaCardSizes provides mediaCardSizes,
                     com.nuvio.tv.ui.components.LocalLibraryMembershipLookup provides libraryMembershipLookup,
                     LocalDensity provides clampedFontScaleDensity,
                     LocalBringIntoViewSpec provides bringIntoViewSpec,
@@ -1444,7 +1448,7 @@ open class MainActivity : ComponentActivity() {
                             }
 
                             if (!tvLayout.topNavigation) {
-                                val showBell = currentRoute == Screen.Home.route && com.nuvio.tv.launcher.rememberLauncherEnabled()
+                                val showBell = currentRoute == Screen.Home.route && com.nuvio.tv.launcher.rememberNotificationPillVisible()
                                 if (showBell) {
                                     com.nuvio.tv.ui.navigation.NotificationBell(
                                         Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 16.dp)

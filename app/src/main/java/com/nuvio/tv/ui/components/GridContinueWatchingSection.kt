@@ -70,6 +70,11 @@ fun GridContinueWatchingSection(
     posterCardHeight: Dp? = null
 ) {
     if (items.isEmpty()) return
+    val size = com.nuvio.tv.ui.screens.home.gridWatchingSize(
+        posterCardWidth ?: posterCardHeight?.let { it * (2f / 3f) } ?: 120.dp,
+        posterCardHeight ?: posterCardWidth?.let { it * 1.5f } ?: 180.dp,
+        cardStyle, LocalMediaCardSizes.current.thumbnailScaleFromDefault
+    )
 
     var optionsItem by remember { mutableStateOf<ContinueWatchingItem?>(null) }
     var lastRequestedFocusIndex by remember { mutableIntStateOf(-1) }
@@ -166,16 +171,8 @@ fun GridContinueWatchingSection(
                                 onItemFocused(index)
                             }
                         },
-                    cardWidth = when (cardStyle) {
-                        ContinueWatchingCardStyle.POSTER -> posterCardWidth ?: posterCardHeight?.let { it * (2f / 3f) } ?: 120.dp
-                        ContinueWatchingCardStyle.WIDE -> 320.dp
-                        ContinueWatchingCardStyle.CARD -> 220.dp
-                    },
-                    imageHeight = when (cardStyle) {
-                        ContinueWatchingCardStyle.POSTER -> posterCardHeight ?: posterCardWidth?.let { it * 1.5f } ?: 180.dp
-                        ContinueWatchingCardStyle.WIDE -> 128.dp
-                        ContinueWatchingCardStyle.CARD -> 124.dp
-                    }
+                    cardWidth = size.width,
+                    imageHeight = size.height
                 )
             }
         }

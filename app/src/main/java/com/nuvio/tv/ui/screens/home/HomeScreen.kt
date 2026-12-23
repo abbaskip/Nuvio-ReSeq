@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.ui.components.LocalMediaCardSizes
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
 import com.nuvio.tv.domain.model.EpisodeCoordinates
@@ -414,11 +415,12 @@ fun HomeScreen(
         }
         com.nuvio.tv.launcher.ConfirmExternal()
         com.nuvio.tv.launcher.NowPlayingStrip()
+        val sizes = LocalMediaCardSizes.current
         val topTileSize = when (uiState.homeLayout) {
-            HomeLayout.MODERN -> uiState.modernWatchingSize()
-            HomeLayout.GRID -> gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle)
+            HomeLayout.MODERN -> uiState.modernWatchingSize(sizes.thumbnailWidthDp.dp)
+            HomeLayout.GRID -> gridWatchingSize(posterCardStyle.width, posterCardStyle.height, uiState.continueWatchingCardStyle, sizes.thumbnailScaleFromDefault)
             HomeLayout.CLASSIC -> classicWatchingSize(posterCardStyle.width, posterCardStyle.height,
-                uiState.continueWatchingCardStyle, com.nuvio.tv.ui.components.LocalLandscapePosterMode.current)
+                uiState.continueWatchingCardStyle, com.nuvio.tv.ui.components.LocalLandscapePosterMode.current, sizes.thumbnailWidthDp.dp)
         }
         com.nuvio.tv.launcher.AppRows(-2, base = topTileSize)
         if (showStartupLoader || !hasAnyContent || (homeError != null && uiState.catalogRows.isEmpty())) {
@@ -611,7 +613,7 @@ fun HomeScreen(
 
             if (showLegacyLiveTv && !topNavigation && uiState.homeLayout == HomeLayout.MODERN && !showHomeLoader) {
                 CompositionLocalProvider(LocalLiveTvHintHere provides true) {
-                    val end = if (com.nuvio.tv.launcher.rememberLauncherEnabled()) 58.dp else 22.dp
+                    val end = if (com.nuvio.tv.launcher.rememberNotificationPillVisible()) 58.dp else 22.dp
                     LiveTvHomeHint(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = end))
                 }
             }

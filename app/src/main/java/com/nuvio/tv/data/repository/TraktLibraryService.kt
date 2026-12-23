@@ -669,8 +669,9 @@ class TraktLibraryService @Inject constructor(
                 async {
                     semaphore.withPermit {
                         val stamp = updatedAt[tab.key]
-                        if (previous != null && stamp != null && previous.listUpdatedAt[tab.key] == stamp &&
-                            previous.listTabs.firstOrNull { it.key == tab.key } == tab
+                        if (previous != null && canReuseTraktPersonalList(
+                                stamp, previous.listUpdatedAt[tab.key], tab, previous.listTabs.firstOrNull { it.key == tab.key }
+                            )
                         ) {
                             previous.entriesByList[tab.key]?.let { return@withPermit tab.key to it }
                         }
@@ -1013,3 +1014,7 @@ class TraktLibraryService @Inject constructor(
         private const val TAG = "TraktLibraryService"
     }
 }
+
+
+internal fun canReuseTraktPersonalList(stamp: String?, cachedStamp: String?, tab: LibraryListTab, cachedTab: LibraryListTab?): Boolean =
+    !stamp.isNullOrBlank() && stamp == cachedStamp && tab == cachedTab

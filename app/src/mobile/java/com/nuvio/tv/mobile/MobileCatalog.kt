@@ -600,6 +600,9 @@ private fun CatalogHome(profile: Int, catalog: MobileCatalogViewModel, openVideo
 @Composable
 internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewModel = hiltViewModel(), close: () -> Unit) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var refreshing by remember(vm) { mutableStateOf(false) }
     var privateOpen by remember { mutableStateOf(false) }
     var movingPrivate by remember { mutableStateOf<com.nuvio.tv.domain.model.Addon?>(null) }
     val trackingInstall by vm.pendingTrackingInstall.collectAsStateWithLifecycle()
@@ -672,7 +675,20 @@ internal fun CatalogSources(vm: com.nuvio.tv.ui.screens.addon.AddonManagerViewMo
                 }
             }
             if (!vm.isReadOnly) {
-                item { Action("Sync sources now", onClick = vm::requestAddonSyncNow) }
+                item {
+                    Action(if (refreshing) "Syncing sources…" else "Sync sources now") {
+                        if (!refreshing) scope.launch {
+                            refreshing = true
+                            try {
+                                val message = if (vm.requestAddonSyncNow()) R.string.addon_refresh_done_subtitle
+                                    else R.string.search_error_load_addons_failed
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            } finally {
+                                refreshing = false
+                            }
+                        }
+                    }
+                }
             }
         }
     }

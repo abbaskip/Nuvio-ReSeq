@@ -497,6 +497,14 @@ configurations.named("mobileImplementation") {
 
 // Globally exclude stock media3 modules — replaced by local :nuvio-exoplayer-engine module
 configurations.all {
+    // bcpkix 1.81 uses ranges for its two companion modules. Resolve the matching
+    // release directly so a build doesn't need Maven Central's version listings.
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.bouncycastle" && requested.version == "[1.81,1.82)" &&
+            (requested.name == "bcutil-jdk15to18" || requested.name == "bcprov-jdk15to18")) {
+            useVersion("1.81")
+        }
+    }
     exclude(group = "androidx.media3", module = "media3-exoplayer")
     exclude(group = "androidx.media3", module = "media3-common")
     exclude(group = "androidx.media3", module = "media3-datasource")

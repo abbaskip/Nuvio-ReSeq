@@ -73,6 +73,15 @@ class NextToWatchProgressTest {
         assertEquals(s4Completed, anchored)
     }
 
+    @Test
+    fun `a stale partial or absent anchor cannot hide a later completion`() {
+        val partial = progress("old", 6, 23, 400, 1000, 1000, 40f)
+        val completed = progress("new", 7, 1, 1000, 1000, 2000, 100f)
+        for (anchor in listOf(partial, null)) {
+            assertEquals(completed, resolveNextToWatchLatestProgress(anchor, listOf(partial, completed)) { !it.isCompleted() })
+        }
+    }
+
     private fun progress(
         videoId: String,
         season: Int,

@@ -16,6 +16,7 @@ import java.nio.ByteBuffer
  * same track's IDR first, then the original CRA at its original time. Media3 sees
  * only the CRA. Never expose the extra picture to the display or frame counters.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class OmxDvPrimingAdapter(
     private val delegate: MediaCodecAdapter,
 ) : MediaCodecAdapter by delegate {

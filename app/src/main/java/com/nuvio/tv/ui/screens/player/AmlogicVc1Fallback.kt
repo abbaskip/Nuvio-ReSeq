@@ -6,6 +6,7 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 
 // Xiaomi TV Box S (2nd Gen) on Android 14 advertises VC-1 as video/vc1, not Media3's video/wvc1.
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun MediaCodecSelector.withAmlogicVc1Fallback(device: String): MediaCodecSelector {
     if (device != "jaws") return this
 

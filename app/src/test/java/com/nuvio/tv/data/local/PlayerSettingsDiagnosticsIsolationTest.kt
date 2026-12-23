@@ -98,6 +98,7 @@ class PlayerSettingsDiagnosticsIsolationTest {
         val initialSettingsReady = CompletableDeferred<Unit>()
         val initialLibassReady = CompletableDeferred<Unit>()
         val sentinelSettingsReady = CompletableDeferred<Unit>()
+        val subtitleSizeSeenByLibass = CompletableDeferred<Unit>()
         val sentinelLibassReady = CompletableDeferred<Unit>()
 
         val settingsJob = launch(Dispatchers.IO) {
@@ -111,6 +112,7 @@ class PlayerSettingsDiagnosticsIsolationTest {
             harness.dataStore.useLibass.collect { enabled ->
                 useLibassEmissions.add(enabled)
                 if (useLibassEmissions.size == 1) initialLibassReady.complete(Unit)
+                if (useLibassEmissions.size == 2) subtitleSizeSeenByLibass.complete(Unit)
                 if (!enabled) sentinelLibassReady.complete(Unit)
             }
         }
@@ -137,9 +139,13 @@ class PlayerSettingsDiagnosticsIsolationTest {
             assertEquals(3, harness.diagnosticsStore(1).updateCount)
             assertEquals(0, harness.playerSettingsStore(1).updateCount)
 
-            // Perform one real player_settings write as a deterministic synchronization barrier
+            // Independent collectors can run at different speeds. Let both observe this
+            // write before StateFlow can conflate it with the next player settings update.
             harness.dataStore.setSubtitleSize(135)
-            withTimeout(5_000) { sentinelSettingsReady.await() }
+            withTimeout(5_000) {
+                sentinelSettingsReady.await()
+                subtitleSizeSeenByLibass.await()
+            }
 
             // Exactly 2 emissions: initial + sentinel subtitle size update (0 from diagnostics writes)
             assertEquals(2, playerSettingsEmissions.size)

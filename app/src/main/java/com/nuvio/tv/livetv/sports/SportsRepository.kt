@@ -244,7 +244,7 @@ class SportsRepository @Inject constructor(
         base?.let { catalog ->
             val active = activeLeagues(sp, mine).mapTo(HashSet()) { it.id }
             catalog to catalog.records.values.asSequence().filter { record ->
-                record.visible && record.event.leagueId !in sp.hiddenLeagues &&
+                record.publishesFixture && record.event.leagueId !in sp.hiddenLeagues &&
                     (record.event.leagueId in active || com.nuvio.tv.livetv.sports.isMine(record.event, mine))
             }.map { it.event.id }.toHashSet()
         }
@@ -276,7 +276,9 @@ class SportsRepository @Inject constructor(
         val visible = visibleSportsChannels(live, user, sp, channels).mapTo(HashSet()) { it.key }
         SportsGuideFixtures.add(list, observations, System.currentTimeMillis(), days.values.asSequence().flatten(), visible::contains)
     }.combine(settings) { list, s ->
-        list.filter { SportsTaxonomy.acceptsEvent(SportsCatalog.league(it.leagueId), it.title, it.subtitle, s.excludedSportsNodes) }
+        // Season lookups and verified guide fixtures arrive after the main schedule merge.
+        list.filter { CricketAustralia.accepts(it) &&
+            SportsTaxonomy.acceptsEvent(SportsCatalog.league(it.leagueId), it.title, it.subtitle, s.excludedSportsNodes) }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /**
@@ -720,6 +722,7 @@ class SportsRepository @Inject constructor(
         val gate = Semaphore(3)
         val failed = java.util.concurrent.atomic.AtomicInteger()
         coroutineScopeFetch(activeLeagues()) { league ->
+            if (SportsCompetitions.canonicalId(league.id) == CricketAustralia.BBL_ID) return@coroutineScopeFetch
             gate.withPermit {
                 val zone = java.time.ZoneId.of(if (league.sport == Sport.CRICKET || league.id.startsWith("tsdb/")) "UTC" else "America/New_York")
                 val dates = SportsDaySchedule.dates(start, end, zone, if (league.id.startsWith("tsdb/")) "yyyy-MM-dd" else "yyyyMMdd")
@@ -1253,7 +1256,7 @@ class SportsRepository @Inject constructor(
                 throw cancelled
             }
         }
-        // BBL remains on SportsDB, at the international five-minute cadence.
+        // Refresh only the remaining SportsDB cricket fixtures.
         known.value.filter { it.source == EventSource.THESPORTSDB &&
             SportsCatalog.league(it.leagueId)?.sport == Sport.CRICKET &&
             it.state != GameState.POST && it.startMs <= now &&
@@ -1274,7 +1277,7 @@ class SportsRepository @Inject constructor(
             freeCached("discovery_${safe(sport)}", 24 * HOUR) { freeDb.get("search_all_leagues.php", "s" to sport) }
                 ?.second?.let { applyFreeLeagues(it) }
         }
-        val active = activeLeagues().filter { it.id.startsWith("tsdb/") }
+        val active = activeLeagues().filter { it.id.startsWith("tsdb/") && SportsCompetitions.canonicalId(it.id) != CricketAustralia.BBL_ID }
         // Prioritise followed leagues, then the stalest; bounded batches leave room for event coverage lookups.
         val mine = followedLeagueIds()
         for (league in active.filter { tsdbData.value[it.id]?.let { d -> now - d.fetchedAt >= 30 * MINUTE } != false }
@@ -1310,7 +1313,7 @@ class SportsRepository @Inject constructor(
     }
 
     suspend fun loadBroadcasts(event: SportsEvent) = withContext(Dispatchers.IO) {
-        if (hasCurrentMapping(event)) return@withContext
+        if (event.leagueId == CricketAustralia.BBL_ID || hasCurrentMapping(event)) return@withContext
         var candidate = event
         if (event.source != EventSource.THESPORTSDB) {
             if (event.sides.size != 2 || !event.hasTime) return@withContext

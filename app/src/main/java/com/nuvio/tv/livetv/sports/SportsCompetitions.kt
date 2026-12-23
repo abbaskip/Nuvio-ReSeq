@@ -54,6 +54,7 @@ internal object SportsCompetitions {
         raw.groupBy(::identity).values.forEach { group ->
             // Keep a real team feed ahead of a guide-only alias, with the built-in ESPN feed first.
             val preferred = group.minBy { when {
+                it.id == CricketAustralia.BBL_ID -> -1
                 it.espnPath != null -> 0
                 it.id.startsWith("tsdb/") && it.kind == LeagueKind.TEAMS -> 1
                 !it.id.startsWith("taxonomy/") -> 2
@@ -61,6 +62,9 @@ internal object SportsCompetitions {
             } }
             group.forEach { canonical[it.id] = preferred.id }
         }
+        // Old pins and follows must work even before either optional catalogue loads.
+        canonical["tsdb/4461"] = CricketAustralia.BBL_ID
+        canonical["cricket/8044"] = CricketAustralia.BBL_ID
         SportsTaxonomy.roots.forEach { root ->
             val guide = "guide/" + root.id
             if (SportsCatalog.leagues.any { it.id == guide }) canonical["taxonomy/" + root.id] = canonical[guide] ?: guide

@@ -78,9 +78,14 @@ class SportsCompetitionsTest {
             val cricket = browse().filter { it.sport == Sport.CRICKET }
             assertEquals(listOf("International Cricket", "Test Matches", "ODIs", "T20 Internationals", "IPL", "BBL", "The Hundred"), cricket.take(7).map { it.name })
             assertEquals(1, cricket.count { it.name == "BBL" })
-            assertEquals("tsdb/4461", cricket.single { it.name == "BBL" }.id)
+            assertEquals("ca/bbl", cricket.single { it.name == "BBL" }.id)
             assertTrue(SportsCompetitions.hasTeams(cricket.single { it.name == "IPL" }.id))
-            assertEquals("tsdb/4461", SportsCompetitions.canonicalId("taxonomy/cricket.franchise-t20-leagues.bbl"))
+            assertEquals("ca/bbl", SportsCompetitions.canonicalId("taxonomy/cricket.franchise-t20-leagues.bbl"))
+            val oldFollows = SportsFollows(leagues = setOf("tsdb/4461", "cricket/8044"))
+            assertEquals(setOf("ca/bbl"), SportsCompetitions.follows(oldFollows).leagues)
+            val followed = FollowedTeam("tsdb/4461", "old", "Sydney Sixers", "SIX", null, null)
+            assertTrue(followed.matches(team("ca/bbl", "109", "Sydney Sixers")))
+            assertFalse(followed.matches(team("ca/bbl", "107", "Sydney Thunder")))
         } finally { SportsCatalog.setExtra(old) }
     }
 

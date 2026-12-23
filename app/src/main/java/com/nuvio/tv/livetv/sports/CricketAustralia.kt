@@ -8,7 +8,7 @@ import java.io.IOException
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 
-/** Secondary fixture/status feed used by cricket.com.au. No account or API key required. */
+/** Official BBL fixtures and supplementary cricket scores from cricket.com.au. */
 internal class CricketAustralia {
     private val http = OkHttpClient.Builder().callTimeout(25, TimeUnit.SECONDS).build()
 
@@ -47,7 +47,10 @@ internal class CricketAustralia {
     }
 
     companion object {
-        val domesticTables = setOf("ca/shield", "ca/one-day")
+        const val BBL_ID = "ca/bbl"
+        private const val DOMESTIC_T20 = 6
+        private val bblName = Regex("""^(?:KFC )?(?:BBL|Big Bash League)\b""", RegexOption.IGNORE_CASE)
+        val domesticTables = setOf("ca/shield", "ca/one-day", BBL_ID)
 
         fun parseTable(leagueId: String, html: String, now: Long): Standings? {
             val doc = org.jsoup.Jsoup.parse(html)
@@ -80,15 +83,21 @@ internal class CricketAustralia {
         }
 
         private const val DAY = 86_400_000L
-        val formats = listOf(1, 2, 3, 4, 5)
+        val formats = listOf(DOMESTIC_T20, 1, 2, 3, 4, 5)
         val leagues = listOf(
             League("ca/test", Sport.CRICKET, "Test Cricket", "TESTS", national = true, minutes = 7200),
             League("ca/odi", Sport.CRICKET, "ODIs", "ODI", guideWords = listOf("ODI Internationals"), national = true, minutes = 540),
             League("ca/t20i", Sport.CRICKET, "T20 Internationals", "T20I", national = true, minutes = 240),
             League("ca/shield", Sport.CRICKET, "Sheffield Shield", "SHIELD", regions = setOf("AU"), minutes = 5760),
-            League("ca/one-day", Sport.CRICKET, "One-Day Cup", "ONE-DAY CUP", regions = setOf("AU"), minutes = 540)
+            League("ca/one-day", Sport.CRICKET, "One-Day Cup", "ONE-DAY CUP", regions = setOf("AU"), minutes = 540),
+            League(BBL_ID, Sport.CRICKET, "BBL", "BBL", guideWords = listOf("Big Bash League", "Australian Big Bash League"),
+                regions = setOf("AU"), minutes = 240)
         )
-        fun interval(format: Int): Long = if (format in 1..3) 5 * 60_000L else 15 * 60_000L
+        fun interval(format: Int): Long = if (format in 1..3 || format == DOMESTIC_T20) 5 * 60_000L else 15 * 60_000L
+
+        // Airings are still needed for TV Now and channel matching. Only CA owns the match.
+        fun accepts(event: SportsEvent): Boolean = event.source == EventSource.GUIDE ||
+            event.source == EventSource.CRICKET_AUSTRALIA || SportsCompetitions.canonicalId(event.leagueId) != BBL_ID
         private fun JsonObject.text(key: String): String? = (get(key) as? JsonPrimitive)?.contentOrNull
         private fun JsonObject.flag(key: String): Boolean = (get(key) as? JsonPrimitive)?.booleanOrNull == true
         private fun JsonObject.number(key: String): Int? = (get(key) as? JsonPrimitive)?.intOrNull
@@ -102,7 +111,8 @@ internal class CricketAustralia {
                 val format = o.number("gameTypeId") ?: return@mapNotNull null
                 if (format !in formats || o.flag("isWomensMatch")) return@mapNotNull null
                 val competition = (o["competition"] as? JsonObject)?.text("name").orEmpty()
-                // Never import BBL or unrelated domestic competitions from this secondary source.
+                // The domestic T20 query also includes unrelated competitions.
+                if (format == DOMESTIC_T20 && !bblName.containsMatchIn(competition)) return@mapNotNull null
                 if (format == 4 && !competition.contains("Sheffield Shield", true)) return@mapNotNull null
                 if (format == 5 && !competition.contains("One-Day Cup", true)) return@mapNotNull null
                 val league = leagues[format - 1]
@@ -140,11 +150,11 @@ internal class CricketAustralia {
                     away, home, situation = o.text("resultText"), source = EventSource.CRICKET_AUSTRALIA,
                     endMs = timestamp(o.text("endDateTime")), updatedAt = checkedAt,
                     caFixtureId = id.toIntOrNull(),
-                    caCompetitionId = (o["competition"] as? JsonObject)?.number("id")?.takeIf { format in 4..5 && it > 0 },
+                    caCompetitionId = (o["competition"] as? JsonObject)?.number("id")?.takeIf { format in 4..6 && it > 0 },
                     venue = (o["venue"] as? JsonObject)?.let { listOfNotNull(it.text("name"), it.text("location")).distinct().joinToString(", ").ifBlank { null } },
                     toss = o.text("tossResult")?.takeIf { it.isNotBlank() },
-                    note = o.number("matchDay")?.takeIf { it > 0 }?.let { "Day $it" })
-            }
+                    note = if (format == DOMESTIC_T20) o.text("name") else o.number("matchDay")?.takeIf { it > 0 }?.let { "Day $it" })
+            }.distinctBy { it.id }
         }
 
         private fun team(name: String) = SportsTaxonomy.normalize(name).removeSuffix(" men")
@@ -155,10 +165,12 @@ internal class CricketAustralia {
 
         /** Retain existing IDs, team identities and channel matches when enriching another provider. */
         fun merge(existing: List<SportsEvent>, secondary: List<SportsEvent>): List<SportsEvent> {
+            val supplementary = secondary.filterNot { it.leagueId == BBL_ID }
             val used = mutableSetOf<String>()
             val merged = existing.mapNotNull { old ->
+                if (!accepts(old)) return@mapNotNull null
                 if (SportsCatalog.league(old.leagueId)?.sport != Sport.CRICKET || old.source == EventSource.GUIDE) return@mapNotNull old
-                val ca = secondary.singleOrNull { same(old, it) } ?: return@mapNotNull old
+                val ca = supplementary.singleOrNull { same(old, it) } ?: return@mapNotNull old
                 if (!used.add(ca.id)) return@mapNotNull null
                 fun score(side: Side?): Side? = side?.let { s -> ca.sides.firstOrNull { team(it.team.fullName.ifBlank { it.team.name }) == team(s.team.fullName.ifBlank { s.team.name }) }
                     ?.let { s.copy(score = it.score, periods = it.periods) } ?: s }

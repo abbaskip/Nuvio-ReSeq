@@ -103,10 +103,18 @@ class CricketAustraliaTest {
         assertTrue(page.heroes.isEmpty())
         assertTrue(page.rows.none { it.key == "up" })
     }
-    @Test fun `domestic coverage excludes BBL and unrelated first class competitions`() {
+    @Test fun `domestic coverage includes mens Big Bash but excludes unrelated competitions`() {
         assertEquals("ca/shield", CricketAustralia.parse(fixture("Stumps", format = 4, competition = "Sheffield Shield 2026-27"), now).single().leagueId)
         assertEquals("ca/one-day", CricketAustralia.parse(fixture("InPlay", format = 5, competition = "One-Day Cup 2026-27"), now).single().leagueId)
-        assertTrue(CricketAustralia.parse(fixture("InPlay", format = 6, competition = "KFC BBL"), now).isEmpty())
+        assertTrue(6 in CricketAustralia.formats)
+        assertEquals(300_000L, CricketAustralia.interval(6))
+        for (name in listOf("KFC BBL|16", "KFC Big Bash League 2026-27", "BBL")) {
+            val raw = fixture("InPlay", format = 6, competition = name)
+            assertEquals("ca/bbl", CricketAustralia.parse(raw, now).single().leagueId)
+            assertTrue(CricketAustralia.parse(raw.replace("\"id\":40986", "\"isWomensMatch\":true,\"id\":40986"), now).isEmpty())
+        }
+        for (other in listOf("WBBL|12", "WPL", "IPL", "County Championship"))
+            assertTrue(CricketAustralia.parse(fixture("InPlay", format = 6, competition = other), now).isEmpty())
         assertTrue(CricketAustralia.parse(fixture("InPlay", format = 4, competition = "County Championship"), now).isEmpty())
         assertEquals(300_000L, CricketAustralia.interval(1))
         assertEquals(900_000L, CricketAustralia.interval(4))

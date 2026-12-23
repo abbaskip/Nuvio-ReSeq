@@ -25,7 +25,10 @@ internal data class MappingSource(val host: String, val user: String?, val passw
 
 internal data class MappingStream(val host: String, val id: Long)
 internal data class MappingLink(val stream: MappingStream, val score: Int, val type: Int, val start: Long, val end: Long)
-internal data class MappingRecord(val event: SportsEvent, val visible: Boolean, val links: List<MappingLink>)
+internal data class MappingRecord(val event: SportsEvent, val visible: Boolean, val links: List<MappingLink>) {
+    // BBL records remain in the time and stream indexes solely to resolve CA fixtures.
+    val publishesFixture: Boolean get() = visible && CricketAustralia.accepts(event)
+}
 internal class MappingBase(val at: Long, val leagues: Map<String, League>, val records: Map<String, MappingRecord>) {
     val hasLiveEvents = records.values.any { it.visible && it.event.state == GameState.LIVE }
     private data class AliasKey(val id: String, val league: String, val start: Long, val home: String, val away: String)
@@ -74,9 +77,10 @@ internal class MappingBase(val at: Long, val leagues: Map<String, League>, val r
             seen.add(event.id)
             val match = record(event)
             if (match != null) seen.add(match.event.id)
-            merged += if (match?.event?.localRegion != null) event.copy(localRegion = match.event.localRegion) else event
+            merged += if (match?.event?.localRegion != null && event.leagueId != CricketAustralia.BBL_ID)
+                event.copy(localRegion = match.event.localRegion) else event
         }
-        for (record in records.values) if (record.visible && record.event.id !in seen && include(record)) merged += record.event
+        for (record in records.values) if (record.publishesFixture && record.event.id !in seen && include(record)) merged += record.event
         return merged
     }
 }

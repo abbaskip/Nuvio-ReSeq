@@ -32,6 +32,7 @@ internal object SportsPageSnapshot {
 
     /** Each fixture has its own observation time; a recent file cannot freshen an old score. */
     fun display(event: SportsEvent, observedAt: Long, now: Long): SportsEvent? {
+        if (!CricketAustralia.accepts(event)) return null
         if (event.source == EventSource.GUIDE) {
             return SportsEventListings.guideAiring(event, now)
         }

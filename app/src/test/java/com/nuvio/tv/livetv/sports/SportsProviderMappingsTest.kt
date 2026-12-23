@@ -121,6 +121,50 @@ class SportsProviderMappingsTest {
         assertTrue(base.records.getValue("espn:cricket/19430:10~d2").event.subtitle!!.startsWith("Day 2"))
     }
 
+    @Test fun bigBashUsesOnlyTheCricketAustraliaFixtureAndResolvesItsMappedChannels() {
+        val start = 1798013700L // Adelaide Strikers v Sydney Thunder, 23 December 2026
+        val now = (start + 900) * 1000
+        val official = """{"fixtures":[{"id":40729,"name":"Match 10","gameTypeId":6,
+            "competition":{"id":4691,"name":"KFC BBL|16"},"venue":{"name":"Adelaide Oval"},
+            "startDateTime":"2026-12-23T08:15:00Z","endDateTime":"2026-12-23T12:45:00Z",
+            "homeTeam":{"id":104,"name":"Adelaide Strikers Men","shortName":"STR"},
+            "awayTeam":{"id":107,"name":"Sydney Thunder Men","shortName":"THU"},
+            "isLive":true,"innings":[{"inningNumber":1,"battingTeamId":104,"runsScored":42,"numberOfWicketsFallen":1}]}]}"""
+        val ca = CricketAustralia.parse(official, now).single()
+        assertEquals("ca:40729", ca.id)
+        assertEquals(4691, ca.caCompetitionId)
+        assertEquals("Adelaide Strikers v Sydney Thunder", ca.title)
+        assertEquals("42/1", ca.home?.score)
+        assertEquals(GameState.LIVE, ca.state)
+
+        fun row(id: String, time: Long, opponent: String = "thunder") =
+            """{"i":"$id","l":"cricket/8044","s":$time,"n":"Mapped fixture","lo":"SA",
+                "A":{"k":"strikers","s":"99/9"},"H":{"k":"$opponent"},
+                "c":[["f",7,98,1,$time,${time + 14400},"Events"]]}"""
+        val mappedId = "espn:cricket/8044:1545507~d1"
+        val body = """{"schema":2,"at":${now / 1000},"hosts":{"f":"free.austreams.online"},
+            "teams":{"strikers":["Adelaide Strikers"],"thunder":["Sydney Thunder"],"sixers":["Sydney Sixers"]},
+            "leagues":{"cricket/8044":{"n":"Big Bash League","s":"BBL","sp":"CRICKET","k":"T","m":240}},
+            "events":[${row(mappedId, start)},${row("different-id", start + 86400)},
+                ${row("espn:cricket/8044:1545506~d2", start)},${row("other", start + 7200, "sixers")}]}"""
+        val base = parseMappingBase(Json.parseToJsonElement(body).jsonObject)
+        assertTrue(base.merge(emptyList()).isEmpty())
+        val stale = ca.copy(id = "tsdb:4461:old", source = EventSource.THESPORTSDB, leagueId = "tsdb/4461")
+        assertNull(SportsPageSnapshot.display(stale, now, now))
+        val guide = stale.copy(id = "guide:airing", source = EventSource.GUIDE)
+        val fixtures = CricketAustralia.merge(listOf(stale, guide), listOf(ca))
+        assertEquals(listOf(guide, ca), base.merge(fixtures))
+        assertSame(ca, base.merge(listOf(ca)).single())
+        val record = requireNotNull(base.record(ca))
+        assertEquals(mappedId, record.event.id)
+        assertNull(base.record(ca.copy(startMs = ca.startMs + 4 * 3600_000)))
+        assertNull(base.record(ca.copy(away = ca.home)))
+        val inventory = MappingInventory(mapOf(MappingStream(FREE_HOST, 7) to listOf(channel)), emptyMap(), emptyMap(), SportsSettings())
+        val up = MappingAvailability(now, base.at, emptySet())
+        assertSame(channel, record.resolve(ca, inventory, base, up, now).single().channel)
+        assertTrue(record.resolve(ca, inventory, base, up.copy(down = setOf(7)), now).isEmpty())
+    }
+
     @Test fun sharingThePreviewChannelDoesNotMakeTomorrowsFixturePlayNow() {
         val live = parseMappingBase(Json.parseToJsonElement(catalogue(at, 1)).jsonObject).records.getValue("first").event
         val now = live.startMs + 60_000

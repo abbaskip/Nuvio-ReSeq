@@ -322,6 +322,11 @@ data class FollowedTeam(
 
     internal fun matches(team: TeamInfo): Boolean {
         if (leagueId == InternationalCricket.LEAGUE_ID) return InternationalCricket.matches(this, team)
+        if (team.leagueId == CricketAustralia.BBL_ID && leagueId != team.leagueId &&
+            SportsCompetitions.same(leagueId, team.leagueId)) {
+            // Previously followed clubs have SportsDB or ESPN IDs.
+            return SportsTaxonomy.normalize(name).removeSuffix(" men") == SportsTaxonomy.normalize(team.fullName)
+        }
         if (teamId != team.id) return false
         if (leagueId == team.leagueId) return true
         val league = SportsCatalog.league(leagueId)

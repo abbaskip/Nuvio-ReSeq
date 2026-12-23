@@ -24,7 +24,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ExternalPanelModel @Inject constructor(val profiles: ProfileManager, val registry: TrackingProviderRegistry,
-    val tracking: ExternalTracking, permissions: TrackingAddonPermissions, addons: AddonRepository) : ViewModel() {
+    val tracking: ExternalTracking, permissions: TrackingAddonPermissions, addons: AddonRepository,
+    auth: com.nuvio.tv.core.auth.AuthManager) : ViewModel() {
+    val account = auth.authState
     val grants = permissions.activeGrants
     val installed = addons.getInstalledAddons()
 }
@@ -37,53 +39,58 @@ class ExternalPanelModel @Inject constructor(val profiles: ProfileManager, val r
     SettingsActionRow("External apps", "Optional viewing history for $profile on this TV", onClick = { open = true })
     if (!open) return
     val grants by vm.grants.collectAsStateWithLifecycle(emptySet())
+    val account by vm.account.collectAsStateWithLifecycle()
     val addons by vm.installed.collectAsStateWithLifecycle(emptyList())
     val results by vm.tracking.results.collectAsStateWithLifecycle()
-    val apps = rememberApps(true,false)
+    val apps = c.visibleSourceApps(p, rememberApps(true,false).apps)
+    val connected = vm.registry.providers().filter { it.isAuthenticated.collectAsStateWithLifecycle().value }
     var revision by remember { mutableIntStateOf(0) }
     val approved = addons.filter { it.enabled && it.hasTrackingConsent(grants) }.joinToString { it.displayName }
     AlertDialog(onDismissRequest = { open = false }, title = { Text("External apps · $profile") }, text = {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             item {
                 MediaAccess()
-                Text("Reports verified viewing to local history, Nuvio Sync when enabled and approved add-ons · " + approved.ifEmpty { "None" })
+                Text("Turn on each app you want to track. Open a title from Sources. If the app doesn't share enough playback details, confirm what you watched when you return.")
+                Text(if (account is com.nuvio.tv.domain.model.AuthState.FullAccount)
+                    "Nuvio Sync saves progress and watched history for $profile. No other tracker is required."
+                    else "Viewing is saved locally. Sign in to Nuvio to sync progress and watched history across devices.")
+                Text("Approved add-ons · " + approved.ifEmpty { "None" })
                 Text("Your streaming account may use another profile. Only enable apps watched by $profile.")
                 val ask = remember(revision,p) { c.flag("ask.$p") }
                 TextButton({ c.flagSet("ask.$p",!ask); revision++ }) {
                     Text("Ask who is watching · " + if (ask) "On" else "Off")
                 }
             }
-            items(VideoApp.entries.filter { service -> apps.apps.any { it.pkg == service.pkg } }) { service ->
+            items(apps, key = { it.pkg }) { service ->
                 val pkg = service.pkg
                 val key = "track.$p.$pkg"
                 val active = remember(revision,key) { c.flag(key) }
-                TextButton({ c.flagSet(key,!active); revision++ }) { Text(service.title + if (active) " · On" else " · Off") }
-                if (active) {
+                TextButton({ c.flagSet(key,!active); revision++ }) { Text(service.label + if (active) " · On" else " · Off") }
+                if (active && connected.isNotEmpty()) {
                     TextButton({
                         val edit = c.tvPrefs.edit()
-                        vm.registry.providers().forEach { edit.remove("mode.$p.$pkg.${it.descriptor.id.storageId}") }
+                        connected.forEach { edit.remove("mode.$p.$pkg.${it.descriptor.id.storageId}") }
                         edit.apply()
                         revision++
                     }) { Text("Use all eligible trackers") }
-                    vm.registry.providers().forEach { provider ->
-                        val signedIn by provider.isAuthenticated.collectAsStateWithLifecycle()
+                    connected.forEach { provider ->
                         val id = provider.descriptor.id
                         val mode = c.mode(p,pkg,id)
                         TextButton({
                             val next = ExternalMode.entries[(mode.ordinal + 1) % ExternalMode.entries.size]
                             c.tvPrefs.edit().putString("mode.$p.$pkg.${id.storageId}",next.name).apply()
                             revision++
-                        }, enabled = signedIn) {
-                            Text(listOfNotNull(provider.descriptor.displayName, if (signedIn) mode.label else "Disconnected",
+                        }) {
+                            Text(listOfNotNull(provider.descriptor.displayName, mode.label,
                                 results["$p.$pkg.${id.storageId}"]).joinToString(" · "))
                         }
-                        if (signedIn && mode == ExternalMode.REPORT && c.tvPrefs.all.keys.any { it.startsWith("pending.view.") }) {
+                        if (mode == ExternalMode.REPORT && c.tvPrefs.all.keys.any { it.startsWith("pending.view.") }) {
                             TextButton({ vm.tracking.retry(p,pkg,id) }) { Text("Check ${provider.descriptor.displayName} history and retry pending watches") }
                         }
                     }
                 }
             }
-            if (apps.apps.none { tile -> VideoApp.entries.any { it.pkg == tile.pkg } }) item { Text("No supported streaming apps found on this TV.") }
+            if (apps.isEmpty()) item { Text("No supported streaming apps are visible on this TV.") }
         }
     }, confirmButton = { TextButton({ open = false }) { Text("Done") } })
 }
@@ -145,6 +152,6 @@ class ExternalPanelModel @Inject constructor(val profiles: ProfileManager, val r
                 vm.tracking.launched(p,pkg,row.copy(duration = 0, position = 0))
                 dismiss()
             } else other()
-        }) { Text("Continue in ${offer.first.title}") } },
+        }) { Text("Continue in ${offer.first.label}") } },
         dismissButton = { TextButton(other) { Text("Other sources") } })
 }

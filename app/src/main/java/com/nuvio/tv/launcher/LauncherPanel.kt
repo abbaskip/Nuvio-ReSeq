@@ -285,20 +285,16 @@ import com.nuvio.tv.ui.screens.settings.*
         if (!rowsOnly) {
             item("streaming-apps") {
                 if (managedByAddon) Text("Streaming apps are managed by your existing WatchHub add-on.")
-                else SettingsToggleRow("Streaming apps", "Include app offers in Sources. WatchHub checks availability by IMDb ID.",
+                else SettingsToggleRow("Streaming apps", "Check WatchHub and enabled In apps catalogues for installed services in Sources.",
                     includeApps, { streaming.toggle(!includeApps) })
             }
             item("offer-filters") { OfferFilterSettings(streaming) }
             item {
                 val deviceRegion = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].country
                 val region = prefs["region.$p"] as? String ?: deviceRegion
-                SettingsActionRow("Streaming region", "Use Australia or device region for add-on country restrictions.", value = region, onClick = {
+                SettingsActionRow("Streaming region", "Use Australia or the device region for international app catalogues and offer filters.", value = region, onClick = {
                     c.tvPrefs.edit().putString("region.$p", if (region == "AU") deviceRegion else "AU").apply()
                 })
-            }
-            if (prefs["subscribedOnly.$p"] != true) items(VideoApp.entries.toList()) { app ->
-                val key = "offers.$p.${app.pkg}"
-                SettingsToggleRow(app.title, "Show this service in Sources", prefs[key] != false, { c.flagSet(key,!c.flag(key,true)) })
             }
             item { ConnectOptions(vm) }
         }

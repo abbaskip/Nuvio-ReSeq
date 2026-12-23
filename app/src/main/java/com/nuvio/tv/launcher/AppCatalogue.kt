@@ -75,7 +75,7 @@ private fun secureHost(url: String): String? = runCatching {
 internal data class AppTarget(val service: SearchService, val pkg: String)
 internal data class AppMatch(
     val target: AppTarget, val title: String, val url: String, val image: String?,
-    val imdb: String? = null, val kind: String = "series"
+    val imdb: String? = null, val kind: String = "series", val price: String? = null
 )
 
 internal fun appTargets(installed: Set<String>, enabled: (SearchService) -> Boolean): List<AppTarget> =
@@ -98,13 +98,13 @@ internal object AppCatalogue {
         val jobs = targets.groupBy { it.service.country ?: region.uppercase(Locale.ROOT) }
             .filterKeys { it.matches(Regex("[A-Z]{2}")) }
             .map { (country, apps) ->
-                async { fetch(justWatchRequest(query, country, apps)) { parseOffers(it, apps) } }
+                async { fetch(justWatchRequest(query, country, apps))?.let { parseOffers(it, apps) }.orEmpty() }
             }.toMutableList()
         targets.firstOrNull { it.service == SearchService.NINE }?.let { nine ->
             jobs += async {
                 val url = "https://tv-api.9now.com.au/v2/pages/search".toHttpUrl().newBuilder()
                     .addQueryParameter("device", "web").addQueryParameter("q", query).build()
-                fetch(Request.Builder().url(url).build()) { parseNine(it, nine) }
+                fetch(Request.Builder().url(url).build())?.let { parseNine(it, nine) }.orEmpty()
             }
         }
         jobs.awaitAll().flatten()
@@ -112,12 +112,16 @@ internal object AppCatalogue {
 
     // Keep the user's query in GraphQL variables. Both the title and offer filters are
     // limited to the services installed and enabled in this profile.
-    internal fun justWatchRequest(query: String, country: String, apps: List<AppTarget>): Request {
+    internal fun justWatchRequest(query: String, country: String, apps: List<AppTarget>, series: Boolean = false): Request {
+        val seasons = if (series) """
+            ... on Show { seasons { id content(country: ${'$'}country, language: "en") { seasonNumber } } }
+        """ else ""
         val document = """
             query AppSearch(${'$'}q: String!, ${'$'}country: Country!, ${'$'}apps: [String!]!) {
               popularTitles(country: ${'$'}country, first: 24, filter: { searchQuery: ${'$'}q, packages: ${'$'}apps }) {
                 edges { node {
                   objectType
+                  $seasons
                   content(country: ${'$'}country, language: "en") {
                     title posterUrl backdrops { backdropUrl } externalIds { imdbId }
                   }
@@ -128,8 +132,12 @@ internal object AppCatalogue {
               }
             }
         """.trimIndent()
+        return request(document, country, apps) { addProperty("q", query) }
+    }
+
+    private fun request(document: String, country: String, apps: List<AppTarget>, extra: JsonObject.() -> Unit): Request {
         val variables = JsonObject().apply {
-            addProperty("q", query)
+            extra()
             addProperty("country", country)
             add("apps", com.google.gson.JsonArray().apply { apps.forEach { it.service.codes.forEach(::add) } })
         }
@@ -139,7 +147,6 @@ internal object AppCatalogue {
     }
 
     internal fun parseOffers(root: JsonObject, apps: List<AppTarget>): List<AppMatch> = buildList {
-        val providers = apps.flatMap { app -> app.service.codes.map { it to app } }.toMap()
         for (edge in root.obj("data")?.obj("popularTitles")?.objects("edges").orEmpty()) {
             val node = edge.obj("node") ?: continue
             val kind = when (node.string("objectType")) {
@@ -155,21 +162,96 @@ internal object AppCatalogue {
                 val size = if (it.startsWith("/backdrop/")) "s640" else "s592"
                 "https://images.justwatch.com" + it.replace("{profile}", size).replace("{format}", "webp")
             }
-            val seen = mutableSetOf<AppTarget>()
-            for (offer in node.objects("offers")) {
-                val target = providers[offer.obj("package")?.string("shortName")] ?: continue
-                if (offer.string("monetizationType") !in setOf("FREE", "ADS", "FLATRATE")) continue
-                val raw = offer.string("standardWebURL") ?: continue
-                val url = when {
-                    target.service == SearchService.NINE && secureHost(raw) == "9now.app.link" ->
-                        raw.toHttpUrlOrNull()?.queryParameter("\$canonical_url") ?: continue
-                    raw.startsWith("http://") -> "https://" + raw.removePrefix("http://")
-                    else -> raw
-                }
-                if (!target.service.accepts(url) || !seen.add(target)) continue
-                add(AppMatch(target, title, url, image, imdb, kind))
-            }
+            addAll(links(node, apps, title, image, imdb, kind))
         }
+    }
+
+    private fun links(node: JsonObject, apps: List<AppTarget>, title: String, image: String?,
+        imdb: String?, kind: String): List<AppMatch> = buildList {
+        val seen = mutableSetOf<AppTarget>()
+        for (offer in node.objects("offers")) {
+            val code = offer.obj("package")?.string("shortName") ?: continue
+            val target = apps.firstOrNull { code in it.service.codes } ?: continue
+            val price = when (offer.string("monetizationType")) {
+                "FREE" -> "Free"
+                "ADS" -> "Free with ads"
+                "FLATRATE" -> "Subscription"
+                else -> continue
+            }
+            val raw = offer.string("standardWebURL") ?: continue
+            val url = when {
+                target.service == SearchService.NINE && secureHost(raw) == "9now.app.link" ->
+                    raw.toHttpUrlOrNull()?.queryParameter("\$canonical_url") ?: continue
+                raw.startsWith("http://") -> "https://" + raw.removePrefix("http://")
+                else -> raw
+            }
+            if (!target.service.accepts(url) || !seen.add(target)) continue
+            add(AppMatch(target, title, url, image, imdb, kind, price))
+        }
+    }
+
+    // Search supplies candidate IDs only. A show's first offer often opens S1 E1,
+    // so look up the requested episode separately and verify both coordinates.
+    suspend fun sources(title: String, type: String, id: String, region: String,
+        targets: List<AppTarget>): List<AppMatch> = coroutineScope {
+        if (!WatchHub.accepts(type, id) || title.isBlank()) return@coroutineScope emptyList()
+        val imdb = id.substringBefore(':')
+        val series = type == "series"
+        targets.groupBy { it.service.country ?: region.uppercase(Locale.ROOT) }
+            .filterKeys { it.matches(Regex("[A-Z]{2}")) }
+            .map { (country, apps) -> async {
+                val root = fetch(justWatchRequest(title.trim().take(200), country, apps, series))
+                    ?: return@async emptyList()
+                if (!series) return@async movieSources(root, apps, imdb)
+                val (_, season, number) = id.split(':')
+                val seasonId = seasonId(root, imdb, season.toInt()) ?: return@async emptyList()
+                val episode = fetch(episodeRequest(country, apps, seasonId, number.toInt()))
+                    ?: return@async emptyList()
+                episodeSources(episode, apps, imdb, season.toInt(), number.toInt())
+            } }.awaitAll().flatten()
+    }
+
+    internal fun movieSources(root: JsonObject, apps: List<AppTarget>, imdb: String) =
+        parseOffers(root, apps).filter { it.kind == "movie" && it.imdb == imdb }
+
+    internal fun seasonId(root: JsonObject, imdb: String, season: Int): String? {
+        for (edge in root.obj("data")?.obj("popularTitles")?.objects("edges").orEmpty()) {
+            val show = edge.obj("node") ?: continue
+            if (show.string("objectType") != "SHOW" ||
+                show.obj("content")?.obj("externalIds")?.string("imdbId") != imdb) continue
+            return show.objects("seasons").firstOrNull {
+                it.obj("content")?.string("seasonNumber")?.toIntOrNull() == season
+            }?.string("id")
+        }
+        return null
+    }
+
+    private fun episodeRequest(country: String, apps: List<AppTarget>, season: String, number: Int): Request {
+        val query = """
+            query AppEpisode(${'$'}id: ID!, ${'$'}offset: Int!, ${'$'}country: Country!, ${'$'}apps: [String!]!) {
+              node(id: ${'$'}id) { ... on Season {
+                episodes(limit: 1, offset: ${'$'}offset) {
+                  content(country: ${'$'}country, language: "en") { title seasonNumber episodeNumber }
+                  offers(country: ${'$'}country, platform: WEB, filter: { packages: ${'$'}apps }) {
+                    package { shortName } standardWebURL monetizationType
+                  }
+                }
+              } }
+            }
+        """.trimIndent()
+        return request(query, country, apps) {
+            addProperty("id", season)
+            addProperty("offset", number - 1)
+        }
+    }
+
+    internal fun episodeSources(root: JsonObject, apps: List<AppTarget>, imdb: String,
+        season: Int, number: Int): List<AppMatch> {
+        val episode = root.obj("data")?.obj("node")?.objects("episodes")?.singleOrNull() ?: return emptyList()
+        val content = episode.obj("content") ?: return emptyList()
+        if (content.string("seasonNumber")?.toIntOrNull() != season ||
+            content.string("episodeNumber")?.toIntOrNull() != number) return emptyList()
+        return links(episode, apps, content.string("title").orEmpty(), null, imdb, "series")
     }
 
     internal fun parseNine(root: JsonObject, target: AppTarget): List<AppMatch> = buildList {
@@ -183,20 +265,20 @@ internal object AppCatalogue {
         }
     }
 
-    private suspend fun fetch(request: Request, parse: (JsonObject) -> List<AppMatch>): List<AppMatch> =
+    private suspend fun fetch(request: Request): JsonObject? =
         suspendCancellableCoroutine { continuation ->
             val call = client.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) = continuation.resume(emptyList())
+                override fun onFailure(call: Call, e: IOException) = continuation.resume(null)
 
                 override fun onResponse(call: Call, response: Response) {
                     val matches = response.use {
-                        if (!it.isSuccessful) return@use emptyList()
+                        if (!it.isSuccessful) return@use null
                         try {
-                            parse(JsonParser.parseReader(it.body.charStream()).asJsonObject)
+                            JsonParser.parseReader(it.body.charStream()).asJsonObject
                         } catch (_: Exception) {
-                            emptyList()
+                            null
                         }
                     }
                     continuation.resume(matches)

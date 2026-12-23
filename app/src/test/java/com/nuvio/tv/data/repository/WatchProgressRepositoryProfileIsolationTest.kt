@@ -227,6 +227,25 @@ class WatchProgressRepositoryProfileIsolationTest {
     }
 
     @Test
+    fun `external viewing queues Nuvio progress and history without tracker accounts`() = runTest {
+        val h = harness(activeProfileId = 1)
+        val movie = progress("tt0102685", position = 100_000L, duration = 900_000L)
+        val noTrackers = com.nuvio.tv.core.tracking.ExternalDestinations(emptySet(),
+            { error("No external account") }, { _, _ -> error("No tracking delivery") })
+        kotlinx.coroutines.withContext(noTrackers) {
+            h.repository.saveProgress(movie, profileId = 1, syncRemote = true)
+            h.repository.markAsCompleted(movie, profileId = 1, broadcastTrackingHistory = true)
+        }
+        coVerify(exactly = 1) { h.mutationStore.queueProgressUpserts(mapOf(movie.contentId to movie), 1) }
+        coVerify(exactly = 1) { h.mutationStore.queueProgressUpserts(match {
+            it[movie.contentId]?.position == movie.duration
+        }, 1) }
+        coVerify(exactly = 1) { h.mutationStore.queueWatchedUpserts(match {
+            it.single().contentId == movie.contentId
+        }, 1) }
+    }
+
+    @Test
     fun `completion queues progress and watched mutations for one profile`() = runTest {
         val harness = harness(activeProfileId = 2)
         val progress = progress("item", position = 2_000L, duration = 10_000L).copy(lastWatched = 946_684_800_000L)

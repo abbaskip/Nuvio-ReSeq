@@ -37,12 +37,38 @@ internal fun verifiedExternalTitle(mediaId: String?, label: String, duration: Lo
     return title
 }
 
+// Only for a recent Sources launch in the same app and profile. Provider IDs are
+// often opaque. Never use a series name alone or override a conflicting IMDb ID.
+private val episodeTag = Regex("""(?i)\bS(?:eason)?\s*0*(\d{1,3})[\s,:.\-]*E(?:pisode|p)?\s*0*(\d{1,5})\b""")
+private val imdbToken = Regex("""(?i)tt\d{7,}""")
+
+internal fun launchedExternalTitle(
+    videoId: String, name: String, mediaId: String?, label: String, duration: Long, ad: Boolean
+): ExternalTitle? {
+    if (name.isBlank() || imdbToken.containsMatchIn(mediaId.orEmpty())) return null
+    val id = verifiedExternalTitle(videoId, label, duration, ad, null, true) ?: return null
+    val title = name.trim()
+    val parts = label.split(" · ").map { it.trim() }
+    if (id.episode == null) {
+        return id.takeIf { parts.first().equals(title, true) && !episodeTag.containsMatchIn(label) }
+    }
+    val tag = episodeTag.findAll(label).singleOrNull() ?: return null
+    if (tag.groupValues[1].toIntOrNull() != id.season || tag.groupValues[2].toIntOrNull() != id.episode) return null
+    val show = label.take(tag.range.first).trimEnd(' ', '·', '-', '–', ':', '|')
+    return id.takeIf { show.equals(title, true) || parts.last().equals(title, true) }
+}
+
 /** Only uninterrupted, observed progression may cross the watched threshold. */
 internal class ViewingClock {
     private var last = -1L
     private var time = 0L
     private var running = false
     private var observed = 0L
+    fun interrupt() {
+        running = false
+        observed = 0L
+    }
+
     fun advance(position: Long, duration: Long, playing: Boolean, at: Long, threshold: Double): Boolean {
         val delta = position - last
         val elapsed = at - time

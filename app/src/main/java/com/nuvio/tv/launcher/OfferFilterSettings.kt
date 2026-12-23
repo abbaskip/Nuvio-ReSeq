@@ -23,19 +23,28 @@ internal fun OfferFilterSettings(vm: StreamingAppsSettings = hiltViewModel()) {
         filters = value
         context.saveOfferFilters(profile,value)
     }
-    val count = filters.subscriptions.size
+    val tv = remember(context) {
+        context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+    }
+    val apps = if (tv && open) context.visibleSourceApps(profile, rememberApps(true, false).apps) else emptyList()
+    val known = remember(profile, open) { context.subscriptionChoices(profile, filters.subscriptions) }
+    val services = if (tv) installedSubscriptions(apps, known) else known
+    val count = if (tv && open) services.count { it in filters.subscriptions } else filters.subscriptions.size
     val summary = buildList {
         if (filters.hidePaid) add(if (filters.allowMixed) "Hide paid-only offers" else "Hide rentals and purchases")
-        if (filters.onlyMine) add(when (count) {
+        if (filters.onlyMine && tv) add("Only my subscriptions")
+        else if (filters.onlyMine) add(when (count) {
             0 -> "Choose your subscriptions"
             1 -> filters.subscriptions.single()
             else -> "$count subscriptions"
         })
     }.joinToString(" · ")
-    SettingsActionRow("Streaming app filters", summary.ifBlank { "Hide rentals and purchases or choose your subscriptions" },
+    SettingsActionRow("Streaming app filters", summary.ifBlank {
+        if (tv) "Choose which installed apps appear in Sources and filter offers"
+        else "Hide rentals and purchases or choose your subscriptions"
+    },
         onClick = { open = true })
     if (!open) return
-    val services = remember(profile) { context.subscriptionChoices(profile, filters.subscriptions) }
     NuvioDialog(onDismiss = { open = false }, title = "Streaming app filters",
         width = 650.dp, usePlatformDefaultWidth = false, contentSpacing = 8.dp) {
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -56,6 +65,17 @@ internal fun OfferFilterSettings(vm: StreamingAppsSettings = hiltViewModel()) {
                     count == 1 -> "Showing subscription offers from one service. Channels are separate."
                     else -> "Showing subscription offers from $count services. Channels are separate."
                 },filters.onlyMine, { update(filters.copy(onlyMine = !filters.onlyMine)) })
+            }
+            if (tv && apps.isEmpty()) item("empty") {
+                androidx.tv.material3.Text("No supported streaming apps are visible on this TV.")
+            }
+            if (tv && !filters.onlyMine) items(apps, key = { it.pkg }) { app ->
+                val key = app.key(profile)
+                var enabled by remember(key) { mutableStateOf(context.flag(key, true)) }
+                SettingsToggleRow(app.label, "Show in Sources", enabled, {
+                    enabled = !enabled
+                    context.flagSet(key, enabled)
+                })
             }
             if (filters.onlyMine) items(services,key = { "service:$it" }) { service ->
                 val selected = service in filters.subscriptions

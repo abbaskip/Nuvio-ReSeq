@@ -65,6 +65,37 @@ class ExternalViewingTest {
         assertNull(check(video = false))
         assertNull(verifiedExternalTitle(episode,"Pilot",45_000,false,null,true))
     }
+    @Test fun recentLaunchCanMatchAnOpaqueMovieIdWithoutTrustingTheLaunchAlone() {
+        fun match(label: String, id: String? = "100066409", ad: Boolean = false, duration: Long = 6_000_000L) =
+            launchedExternalTitle("tt0102685", "Point Break", id, label, duration, ad)
+        assertEquals("tt0102685", match("Point Break")?.videoId)
+        assertEquals("tt0102685", match("POINT BREAK", null)?.videoId)
+        assertNull(match("Point Break", "movie:tt2058673"))
+        assertNull(match("Point Break · S1 E2"))
+        assertNull(match("Point Break · Trailer"))
+        assertNull(match("Point Break", ad = true))
+        assertNull(match("Point Break", duration = 60_000))
+        assertNull(match("Another movie"))
+        assertNull(match(""))
+    }
+
+    @Test fun opaqueEpisodeRequiresTheCorrectSeriesAndEpisode() {
+        fun match(label: String) = launchedExternalTitle(episode, "Mr. Bean", "443846", label, 1_500_000L, false)
+        assertEquals(episode, match("Mr. Bean · S01E02 · The Return of Mr. Bean")?.videoId)
+        assertEquals(episode, match("Mr. Bean - Season 1 Episode 2")?.videoId)
+        assertNull(match("Mr. Bean"))
+        assertNull(match("Another show · S1 E2"))
+        assertNull(match("Mr. Bean · S1 E1"))
+        assertNull(match("Mr. Bean · S1 E2 S2 E3"))
+    }
+
+    @Test fun adBreakStopsTheCompletionClock() {
+        val clock = ViewingClock()
+        for (i in 86..89) assertFalse(clock.advance(i * 10_000L, 1_000_000L, true, i * 10_000L, 90.0))
+        clock.interrupt()
+        assertFalse(clock.advance(900_000L, 1_000_000L, true, 900_000L, 90.0))
+    }
+
     @Test fun firstSampleSeekSessionGapAndPausedTimeDoNotComplete() {
         val clock = ViewingClock()
         assertFalse(clock.advance(910_000,1_000_000,true,0,90.0))

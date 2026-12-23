@@ -15,6 +15,8 @@ import com.nuvio.tv.domain.repository.AddonRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -33,10 +35,33 @@ class StreamingApps @Inject constructor(@ApplicationContext private val context:
 
     suspend fun setEnabled(value: Boolean) = preferences.setPlaylistStreamEnabled(WatchHub.KEY, value)
 
-    internal suspend fun search(type: String, id: String, profile: Int): List<Stream> = withContext(Dispatchers.IO) {
+    internal suspend fun search(
+        type: String, id: String, profile: Int, title: String?, sources: InstalledSources?,
+        managed: (suspend () -> NetworkResult<List<Stream>>)? = null
+    ): List<Stream> = withContext(Dispatchers.IO) {
         if (!WatchHub.accepts(type,id)) return@withContext emptyList()
+        if (sources != null && sources.apps.isEmpty()) return@withContext emptyList()
+        val extra = async {
+            if (sources == null || sources.catalogue.isEmpty() || title.isNullOrBlank()) return@async emptyList()
+            withTimeoutOrNull(5000) {
+                AppCatalogue.sources(title, type, id, sources.region, sources.catalogue)
+            }.orEmpty()
+        }
+        val result = managed?.invoke() ?: watchHub(type, id)
+        val hits = extra.await()
+        if (result !is NetworkResult.Success && hits.isEmpty()) throw IllegalStateException("Streaming app lookup failed")
+        val existing = (result as? NetworkResult.Success)?.data.orEmpty()
+        val streams = if (sources == null) existing else mergeAppOffers(sources,
+            existing.filter { context.offerAllowed(profile, it) }, hits, type, id)
+        context.rememberOfferServices(profile, streams)
+        streams.filter { context.offerAllowed(profile,it) }
+            .distinctBy { it.externalUrl to it.name }
+            .sortedWith(compareBy<Stream> { offerRank(it) }.thenBy { it.description?.startsWith("Choose ") == true })
+    }
+
+    private suspend fun watchHub(type: String, id: String): NetworkResult<List<Stream>> {
         val result = safeApiCall(context) { api.getStreams("${WatchHub.URL}/stream/$type/$id.json") }
-        if (result !is NetworkResult.Success) throw IllegalStateException("Streaming app lookup failed")
+        if (result !is NetworkResult.Success) return NetworkResult.Error("Streaming app lookup failed")
         val tv = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
         val episode = id.takeIf { type == "series" }
         val offers = result.data.streams.orEmpty()
@@ -46,10 +71,7 @@ class StreamingApps @Inject constructor(@ApplicationContext private val context:
             val local = service?.takeUnless { dto.name.orEmpty().contains("Amazon Channel", true) }?.let { published[it] }
             WatchHub.offer(dto, episode, local, tv)
         }
-        context.rememberOfferServices(profile, streams)
-        streams.filter { context.offerAllowed(profile,it) }
-            .distinctBy { it.externalUrl to it.name }
-            .sortedWith(compareBy<Stream> { offerRank(it) }.thenBy { it.description?.startsWith("Choose ") == true })
+        return NetworkResult.Success(streams)
     }
 }
 

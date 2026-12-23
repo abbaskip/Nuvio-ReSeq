@@ -25,7 +25,7 @@ import com.nuvio.tv.ui.screens.settings.SettingsToggleRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private fun SearchService.preference(profile: Int) = "appSearch.$profile.$name"
+internal fun SearchService.preference(profile: Int) = "appSearch.$profile.$name"
 
 @Composable
 internal fun AppSearchSettings(profile: Int, visible: List<TvTile>, prefs: Map<String, *>) {
@@ -40,7 +40,7 @@ internal fun AppSearchSettings(profile: Int, visible: List<TvTile>, prefs: Map<S
         LazyColumn {
             item {
                 SettingsToggleRow("Search installed apps",
-                    "JustWatch receives the search text, country and enabled service codes. 9Now also receives the text when selected.",
+                    "JustWatch receives searches and titles checked in Sources, country and enabled service codes. 9Now receives search text when selected.",
                     enabled, { context.flagSet(key, !enabled) })
             }
             if (enabled) items(installed, key = { it.service.name }) { target ->
@@ -150,11 +150,16 @@ internal fun InAppShortcuts(results: InAppsSearch) {
 internal fun Context.openAppMatch(tile: TvTile) {
     // Keep every fallback inside the selected package. Some TVs only export a launcher activity.
     if (openTv(Intent(tile.target).setPackage(tile.pkg))) return
-    val search = Intent(Intent.ACTION_SEARCH).putExtra(SearchManager.QUERY, tile.label).setPackage(tile.pkg)
-    if (openTv(search)) return
-    val launcher = packageManager.getLeanbackLaunchIntentForPackage(tile.pkg)
-        ?: packageManager.getLaunchIntentForPackage(tile.pkg)
-    val message = if (launcher != null && openTv(launcher)) "Search for “${tile.label}” in the app"
-        else "Could not open ${tile.label}"
-    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    if (!openAppSearch(tile.pkg, tile.label)) {
+        Toast.makeText(this, "Could not open ${tile.label}", Toast.LENGTH_LONG).show()
+    }
+}
+
+internal fun Context.openAppSearch(pkg: String, title: String): Boolean {
+    if (openTv(Intent(Intent.ACTION_SEARCH).putExtra(SearchManager.QUERY, title).setPackage(pkg))) return true
+    val launcher = packageManager.getLeanbackLaunchIntentForPackage(pkg)
+        ?: packageManager.getLaunchIntentForPackage(pkg) ?: return false
+    if (!openTv(launcher)) return false
+    Toast.makeText(this, "Search for “$title” in the app", Toast.LENGTH_LONG).show()
+    return true
 }

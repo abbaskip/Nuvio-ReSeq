@@ -157,7 +157,7 @@ class TvSessions : NotificationListenerService() {
                 has(if (playing) PlaybackState.ACTION_PAUSE else PlaybackState.ACTION_PLAY),
                 duration > 0 && has(PlaybackState.ACTION_SEEK_TO)), has(PlaybackState.ACTION_SKIP_TO_NEXT),
             has(PlaybackState.ACTION_SKIP_TO_PREVIOUS), desc?.iconUri?.takeIf { it.scheme == "https" && it.query == null }?.toString()?.takeIf { it.length < 512 })
-        if (VideoApp.entries.any { it.pkg == session.packageName }) {
+        if (sourceApp(session.packageName) != null) {
             tracking.get().sample(Sample(session.packageName,desc?.mediaId,
                 listOfNotNull(desc?.title,desc?.subtitle).joinToString(" · "),
                 metadata?.getLong("android.media.metadata.ADVERTISEMENT") == 1L,

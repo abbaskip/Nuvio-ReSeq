@@ -1965,6 +1965,7 @@ class StreamScreenViewModel @Inject constructor(
             streamName = stream.name ?: stream.addonName,
             year = year,
             isExternal = stream.isExternal(),
+            sourceAppPackage = stream.sourceAppPackage,
             isTorrent = stream.isTorrent(),
             infoHash = stream.getEffectiveInfoHash(),
             ytId = stream.ytId,
@@ -2563,7 +2564,8 @@ data class StreamPlaybackInfo(
     val tvdbContextJson: String? = null,
     /** The link was taken from the reuse-last-link cache, not picked fresh from add-ons. */
     val fromLinkCache: Boolean = false,
-    val streamType: String? = null
+    val streamType: String? = null,
+    val sourceAppPackage: String? = null
 ) {
     /** A media server link or ClearKey keys cannot be handed to an external player. */
     val forcesInternalPlayer: Boolean get() = isServerStream || clearKeys != null

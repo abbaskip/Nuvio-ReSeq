@@ -551,7 +551,7 @@ fun ContinueWatchingCard(
         }
     }
     val provider = progress?.let { com.nuvio.tv.launcher.ProviderLinks.resume(LocalContext.current,
-        com.nuvio.tv.launcher.LocalApps.current.profile,it)?.first?.title }
+        com.nuvio.tv.launcher.LocalApps.current.profile,it)?.first?.label }
     val badgeText = remember(provider, remainingText, nextUpBadgeText, effectiveNextUpLabel) {
         if (provider != null) listOfNotNull(provider, remainingText).joinToString(" · ")
         else remainingText ?: nextUpBadgeText ?: effectiveNextUpLabel

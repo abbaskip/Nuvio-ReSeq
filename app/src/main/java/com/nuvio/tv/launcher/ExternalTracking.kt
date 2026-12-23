@@ -64,7 +64,8 @@ class ExternalTracking @Inject constructor(
     internal val results = MutableStateFlow<Map<String,String>>(emptyMap())
     private fun eligible(p: Int, pkg: String) = TvSessions.connected.value && !legacy.isTracking &&
         enrollment.unlockedProfile() == p && profiles.activeProfileId.value == p &&
-        c.flag("track.$p.$pkg") && auth.authState.value !is AuthState.Loading
+        sourceApp(pkg) != null && c.flag("track.$p.$pkg") && c.sourceVisible(p,pkg) &&
+        auth.authState.value !is AuthState.Loading
 
     @Volatile private var pendingLaunch: ConfirmViewing? = null
 
@@ -92,11 +93,14 @@ class ExternalTracking @Inject constructor(
         scope.launch { lock.withLock { viewing = null } }
     }
 
-    internal fun sample(s: Sample) {
-        val p = enrollment.unlockedProfile() ?: return reset()
-        if (!eligible(p,s.pkg)) return reset()
+    internal fun sample(s: Sample): Job? {
+        val p = enrollment.unlockedProfile()
+        if (p == null || !eligible(p,s.pkg)) {
+            reset()
+            return null
+        }
         val owner = auth.authState.value
-        scope.launch {
+        return scope.launch {
             lock.withLock {
                 if (owner != auth.authState.value || !eligible(p,s.pkg)) return@withLock
                 runCatching { process(p,owner,s) }.onFailure { viewing = null }
@@ -119,8 +123,19 @@ class ExternalTracking @Inject constructor(
         // The short correlation window can supply metadata. A longer review window
         // only allows an explicit decision and cannot create playback or completion.
         val launch = pending?.intended?.takeIf { s.at - it.at <= 120_000 }
-        val id = verifiedExternalTitle(s.mediaId, s.label, s.duration, s.ad,
-            null, VideoApp.entries.any { it.pkg == s.pkg })
+        val active = viewing?.takeIf { it.profile == p && it.owner == owner && it.pkg == s.pkg &&
+            it.row.duration == s.duration && pending == null }
+        // Ads interrupt observation. Preserve the binding so the same programme can
+        // resume after the break, but never carry the clock across it.
+        if (s.ad) {
+            viewing?.clock?.interrupt()
+            return
+        }
+        val candidate = active?.row ?: launch?.row?.takeIf { s.playing && s.fresh }
+        val id = verifiedExternalTitle(s.mediaId, s.label, s.duration, s.ad, null, sourceApp(s.pkg) != null)
+            ?: candidate?.let {
+                launchedExternalTitle(it.videoId, it.name, s.mediaId, s.label, s.duration, s.ad)
+            }
         if (pending != null && id != null && id.videoId != pending.intended.row.videoId) {
             viewing = null
             val row = pending.intended.row
@@ -136,15 +151,14 @@ class ExternalTracking @Inject constructor(
             return
         }
         if (id == null || s.position !in 0..s.duration ||
-            (id.episode == null && launch == null && s.mediaId?.startsWith("movie:") != true && viewing?.row?.contentId != id.id)) {
+            (id.episode == null && launch == null && s.mediaId?.startsWith("movie:") != true && active?.row?.contentId != id.id)) {
             viewing = null
-            if (pending != null && !s.ad && s.playing && s.duration >= 300_000 && s.label.isNotBlank()) {
+            if (pending != null && s.playing && s.duration >= 300_000 && s.label.isNotBlank()) {
                 confirm.compareAndSet(null,pending.copy(reported = "App reported · " + s.label.take(100)))
             }
             return
         }
-        val current = viewing?.takeIf { it.profile == p && it.owner == owner && it.pkg == s.pkg &&
-            it.row.videoId == id.videoId && it.row.duration == s.duration }
+        val current = active?.takeIf { it.row.videoId == id.videoId }
         if (current == null && !s.playing) return
         val row = current?.row ?: launch?.row ?: WatchProgress(id.id, if (id.episode == null) "movie" else "series",
             s.label, null, null, null, id.videoId, id.season, id.episode, null, 0, s.duration, System.currentTimeMillis())
@@ -167,11 +181,12 @@ class ExternalTracking @Inject constructor(
         // A seek or first sample above the boundary must never create a completed local row or provider event.
         val percent = s.position * 100.0 / s.duration
         if (percent >= minOf(v.threshold,90.0)) return
-        val update = v.row.copy(position = s.position,lastWatched = System.currentTimeMillis())
+        val update = v.row.copy(position = s.position,progressPercent = null,lastWatched = System.currentTimeMillis())
         val changed = v.playing != s.playing
         if (changed || s.at - v.saved >= 15_000) {
             v.saved = s.at
-            if (s.position > 0) repository.saveProgress(update,p)
+            // Nuvio Sync is independent of the external tracker selection.
+            if (s.position > 0 && valid(v)) repository.saveProgress(update, p, syncRemote = true)
         }
         if (changed && valid(v)) {
             v.playing = s.playing

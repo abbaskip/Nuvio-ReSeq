@@ -62,7 +62,7 @@ internal fun offerRank(stream: Stream): Int {
 internal fun providerLabel(stream: Stream): String? {
     if (!stream.isExternal()) return null
     val service = videoApp(stream.externalUrl)
-    if (service == null && stream.queueProviderId != WatchHub.KEY) return null
+    if (service == null && stream.queueProviderId != WatchHub.KEY && stream.sourceAppPackage == null) return null
     val offer = offerTypes(stream).joinToString(" · ")
     val path = runCatching { java.net.URI(stream.externalUrl).path }.getOrNull().orEmpty()
     val action = when {
@@ -82,11 +82,23 @@ internal object ProviderLinks {
     fun open(c: Context, info: StreamPlaybackInfo, tracking: ExternalTracking): Boolean {
         val uri = Uri.parse(info.url ?: return false)
         if (uri.scheme !in setOf("https","http") || uri.host.isNullOrBlank() || uri.userInfo != null) return false
-        val app = videoApp(info.url)
+        val legacy = videoApp(info.url)
         val link = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
-        if (app == null) return c.openTv(link)
-        if (!c.offerFilters(info.profileId).onlyMine && !c.flag("offers.${info.profileId}.${app.pkg}", true)) return false
-        if (!c.openTv(Intent(link).setPackage(app.pkg))) return c.openTv(link)
+        val selected = if (info.sourceAppPackage != null) {
+            sourceApp(info.sourceAppPackage)?.takeIf { it.accepts(info.url) } ?: return false
+        } else {
+            // Other add-ons can also supply a direct provider URL.
+            val service = SearchService.entries.firstOrNull { it.accepts(info.url) }
+            service?.packages?.firstOrNull { c.flag("track.${info.profileId}.$it") }?.let(::sourceApp)
+                ?: legacy?.pkg?.let(::sourceApp) ?: return c.openTv(link)
+        }
+        if (!c.sourceVisible(info.profileId, selected.pkg) ||
+            (!c.offerFilters(info.profileId).onlyMine && !c.flag(selected.key(info.profileId), true))) return false
+        val direct = c.openTv(Intent(Intent.ACTION_VIEW, uri).setPackage(selected.pkg))
+        if (!direct) {
+            if (info.sourceAppPackage == null) return c.openTv(link)
+            if (!c.openAppSearch(selected.pkg, info.contentName ?: info.title)) return false
+        }
         val id = info.contentId ?: return true
         val video = info.videoId ?: id
         val type = info.contentType ?: return true
@@ -94,23 +106,26 @@ internal object ProviderLinks {
         val row = WatchProgress(id,type,info.contentName ?: info.title, info.poster, info.backdrop, info.logo,
             video,info.season,info.episode,info.episodeTitle,0,0,System.currentTimeMillis(),
             tvdbContext = TvdbPlaybackContext.decode(info.tvdbContextJson))
-        tracking.launched(info.profileId,app.pkg,row)
+        tracking.launched(info.profileId,selected.pkg,row)
         // Do not persist signed URLs, redirect parameters or an unverified viewing.
-        if (uri.scheme == "https" && !uri.path.isNullOrBlank() && uri.query == null && uri.fragment == null) {
+        if (direct && uri.scheme == "https" && !uri.path.isNullOrBlank() && uri.query == null && uri.fragment == null) {
             val key = "${resumeKey(row)}.${info.profileId}.${row.storageKey}"
             c.tvPrefs.edit().putString(key,uri.toString())
+                .putString("$key.pkg",selected.pkg)
                 .putString("$key.filters",c.offerSettingsKey(info.profileId)).apply()
         }
         return true
     }
     // Skip old episode URLs that could autoplay an unrelated provider selection.
     private fun resumeKey(row: WatchProgress) = if (row.episode == null) "resume" else "resumeEpisode"
-    fun resume(c: Context, profile: Int, row: WatchProgress): Pair<VideoApp, String>? {
+    fun resume(c: Context, profile: Int, row: WatchProgress): Pair<SourceApp, String>? {
         val key = "${resumeKey(row)}.$profile.${row.storageKey}"
         val url = c.tvPrefs.getString(key,null) ?: return null
         val filters = c.offerFilters(profile)
         if (filters.active && c.tvPrefs.getString("$key.filters",null) != c.offerSettingsKey(profile)) return null
-        val app = videoApp(url) ?: return null
-        return (app to url).takeIf { filters.onlyMine || c.flag("offers.$profile.${app.pkg}",true) }
+        val pkg = c.tvPrefs.getString("$key.pkg",null) ?: videoApp(url)?.pkg ?: return null
+        val app = sourceApp(pkg) ?: return null
+        if (!app.accepts(url) || !c.sourceVisible(profile,pkg)) return null
+        return (app to url).takeIf { filters.onlyMine || c.flag(app.key(profile),true) }
     }
 }

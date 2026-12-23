@@ -47,6 +47,9 @@ data class CwProjection(
     /** Last settled cards. Working membership is never the startup presentation. */
     val presentedMembers: Map<String, CwMember>? = null
 ) {
+    // Only populated on the on-disk copy. Never participates in equality or publication.
+    internal var completionFileId: String? = null
+
     val lease get() = CwLease(profileId, source, epoch, revision)
     val inProgress get() = members.values.mapNotNull { it.inProgress }
     val nextUp get() = members.values.mapNotNull { it.nextUp }

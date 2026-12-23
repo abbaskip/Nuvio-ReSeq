@@ -6,16 +6,16 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 
 /** The tracker pipeline and shuffle may await the same series. One cancelled waiter must
  * not restart the other's lookup. With no waiters the underlying request is cancelled. */
-internal class CwMetadataLoads(val elapsedRealtime: () -> Long = android.os.SystemClock::elapsedRealtime) {
+internal class CwMetadataLoads(
+    private val budget: HomeRefreshBudget = HomeRefreshBudget(),
+    val elapsedRealtime: () -> Long = android.os.SystemClock::elapsedRealtime
+) {
     private data class Key(val profile: Int, val type: String, val id: String)
     private class Load(val result: Deferred<CwMetaSummary?>, var waiters: Int = 0)
     private val active = mutableMapOf<Key, Load>()
-    private val slots = Semaphore(4)
 
     suspend fun await(scope: CoroutineScope, profile: Int, type: String, id: String,
         fetch: suspend () -> CwMetaSummary?): CwMetaSummary? {
@@ -23,7 +23,7 @@ internal class CwMetadataLoads(val elapsedRealtime: () -> Long = android.os.Syst
         val context = currentCoroutineContext().minusKey(Job)
         val load = synchronized(active) {
             active.getOrPut(key) {
-                Load(scope.async(context, start = CoroutineStart.LAZY) { slots.withPermit { fetch() } })
+                Load(scope.async(context, start = CoroutineStart.LAZY) { budget.metadata(fetch) })
             }.also { it.waiters++ }
         }
         try {

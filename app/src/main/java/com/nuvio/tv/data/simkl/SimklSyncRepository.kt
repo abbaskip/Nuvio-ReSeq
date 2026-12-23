@@ -141,7 +141,7 @@ class SimklSyncRepository @Inject constructor(
             if (onlyPlaybackChanged) {
                 storage.savePlayback(profileId, encodePlayback(storedSnapshot))
             } else {
-                storage.save(profileId, encodeSnapshot(storedSnapshot))
+                storage.saveSnapshot(profileId, storedSnapshot)
             }
             if (profileId == profileManager.activeProfileId.value) {
                 _projection.value = projection
@@ -174,7 +174,7 @@ class SimklSyncRepository @Inject constructor(
             if (onlyPlaybackChanged) {
                 storage.savePlayback(profileId, encodePlayback(storedSnapshot))
             } else {
-                storage.save(profileId, encodeSnapshot(storedSnapshot))
+                storage.saveSnapshot(profileId, storedSnapshot)
             }
             if (isCurrent(profileId, generation)) {
                 _projection.value = projection
@@ -199,7 +199,7 @@ class SimklSyncRepository @Inject constructor(
             if (snapshot == current.snapshot) return@withLock
             val projection = buildProjection(snapshot)
             val storedSnapshot = snapshot.withFreshStorageRevision()
-            storage.save(profileId, encodeSnapshot(storedSnapshot))
+            storage.saveSnapshot(profileId, storedSnapshot)
             if (isCurrent(profileId, generation)) {
                 _projection.value = projection
                 _state.value = current.copy(snapshot = storedSnapshot)
@@ -255,7 +255,7 @@ class SimklSyncRepository @Inject constructor(
                 )
                 val projection = buildProjection(snapshot)
                 val storedSnapshot = snapshot.withFreshStorageRevision()
-                storage.save(profileId, encodeSnapshot(storedSnapshot))
+                storage.saveSnapshot(profileId, storedSnapshot)
                 if (isCurrent(profileId, generation)) {
                     _projection.value = projection
                     _state.value = current.copy(snapshot = storedSnapshot)
@@ -293,7 +293,7 @@ class SimklSyncRepository @Inject constructor(
             val snapshot = current.snapshot.copy(rewatchRuns = runs)
             val projection = buildProjection(snapshot)
             val storedSnapshot = snapshot.withFreshStorageRevision()
-            storage.save(profileId, encodeSnapshot(storedSnapshot))
+            storage.saveSnapshot(profileId, storedSnapshot)
             if (isCurrent(profileId, generation)) {
                 _projection.value = projection
                 _state.value = current.copy(snapshot = storedSnapshot)
@@ -312,7 +312,7 @@ class SimklSyncRepository @Inject constructor(
             val snapshot = current.snapshot.withRating(media, rating, ratedAt) ?: return@withLock false
             val projection = buildProjection(snapshot)
             val storedSnapshot = snapshot.withFreshStorageRevision()
-            storage.save(profileId, encodeSnapshot(storedSnapshot))
+            storage.saveSnapshot(profileId, storedSnapshot)
             if (isCurrent(profileId, generation)) {
                 _projection.value = projection
                 _state.value = current.copy(snapshot = storedSnapshot)
@@ -331,7 +331,7 @@ class SimklSyncRepository @Inject constructor(
             if (existing.any { it.watchedAt > edit.receipt.watchedAt } || edit.receipt in existing) return@withLock
             val newest = existing.filter { it.watchedAt == edit.receipt.watchedAt } + edit.receipt
             val updated = snapshot.copy(editedReplays = snapshot.editedReplays + (edit.titleKey to newest))
-            storage.save(scope.profileId, encodeSnapshot(updated))
+            storage.saveSnapshot(scope.profileId, updated)
             if (authStorage.isCurrent(scope)) {
                 _projection.value = buildProjection(updated)
                 _state.value = state.copy(snapshot = updated)
@@ -341,14 +341,20 @@ class SimklSyncRepository @Inject constructor(
 
     private suspend fun loadProfile(profileId: Int) = loadMutex.withLock {
         if (loadedProfileId == profileId) return@withLock
-        val persistedSnapshot = storage.load(profileId)
-            ?.trim()
-            ?.takeIf(String::isNotEmpty)
-            ?.let { payload ->
-                runCatching { decodeSnapshot(payload) }
-                    .onFailure { error -> Log.w(TAG, "Unable to decode Simkl snapshot", error) }
-                    .getOrNull()
-            }
+        val persistedSnapshot = try {
+            storage.loadSnapshot(profileId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: kotlinx.serialization.SerializationException) {
+            Log.w(TAG, "Unable to decode Simkl snapshot", error)
+            null
+        } catch (error: java.io.EOFException) {
+            Log.w(TAG, "Incomplete Simkl snapshot", error)
+            null
+        } catch (error: java.util.zip.ZipException) {
+            Log.w(TAG, "Unable to decompress Simkl snapshot", error)
+            null
+        }
         var snapshot = persistedSnapshot ?: SimklSyncSnapshot()
         val playbackOverride = storage.loadPlayback(profileId)
             ?.trim()
@@ -416,8 +422,14 @@ class SimklSyncRepository @Inject constructor(
         }
         authRepository.synchronizeUserSettings(merged.activities?.settings?.all)
         if (!isCurrent(profileId, generation)) return@withLock
-        val storedSnapshot = merged.withFreshStorageRevision()
-        storage.save(profileId, encodeSnapshot(storedSnapshot))
+        // A watermark poll advances only the in-process check time. It must not
+        // rewrite the library, rotate its revision, or invalidate a playback override.
+        val storedSnapshot = if (previous.snapshot.isInitialized &&
+            merged.copy(lastCheckedAtEpochMs = previous.snapshot.lastCheckedAtEpochMs) == previous.snapshot) {
+            merged
+        } else {
+            merged.withFreshStorageRevision().also { storage.saveSnapshot(profileId, it) }
+        }
         if (isCurrent(profileId, generation)) {
             _projection.value = projection
             _state.value = SimklSyncState(snapshot = storedSnapshot, hasLoaded = true, profileId = profileId)
@@ -454,12 +466,6 @@ class SimklSyncRepository @Inject constructor(
         entryIndex: SimklEntryIndex? = null
     ): SimklSnapshotProjection =
         withContext(Dispatchers.Default) { SimklSnapshotProjection.create(snapshot, entryIndex) }
-
-    private suspend fun decodeSnapshot(payload: String): SimklSyncSnapshot =
-        withContext(Dispatchers.Default) { json.decodeFromString(payload) }
-
-    private suspend fun encodeSnapshot(snapshot: SimklSyncSnapshot): String =
-        withContext(Dispatchers.Default) { json.encodeToString(snapshot) }
 
     private suspend fun decodePlaybackOverride(
         payload: String,

@@ -1,5 +1,8 @@
 package com.nuvio.tv.data.tvdb
 
+import com.nuvio.tv.data.cache.LookupDisk
+import com.nuvio.tv.domain.repository.AddonRepository
+import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.core.di.ProviderMetadata
 import com.nuvio.tv.core.di.RepositoryModule
 import com.nuvio.tv.core.network.NetworkResult
@@ -19,6 +22,38 @@ import org.junit.Test
 import retrofit2.Response
 
 class TvdbTraktMetadataBoundaryTest {
+    @get:org.junit.Rule val folder = org.junit.rules.TemporaryFolder()
+
+    private fun installed(version: String = "1") = mockk<AddonRepository> {
+        every { getInstalledAddons() } returns flowOf(listOf(
+            Addon("fixture", "fixture", version = version, description = null, logo = null,
+                baseUrl = "https://example.invalid", catalogs = emptyList(), types = emptyList(), resources = emptyList())
+        ))
+    }
+
+    @Test fun `large native episode lists reload from disk within their profile and provider configuration`() = runTest {
+        val provider = tvdbFixtureMeta((1..600).map { Video("tt1234567:1:$it", "Episode $it", null, null, season = 1, episode = it, overview = null) })
+        val raw = mockk<MetaRepository> {
+            every { getMetaFromAllAddons(any(), any(), any()) } returns flowOf(NetworkResult.Success(provider))
+        }
+        val active = kotlinx.coroutines.flow.MutableStateFlow(1)
+        val profiles = mockk<com.nuvio.tv.core.profile.ProfileManager> { every { activeProfileId } returns active }
+        val path = folder.newFolder()
+        val first = LookupDisk(path)
+        val expected = AddonEpisodeListService(raw, profiles, installed(), first).episodes("tt1234567", "series")
+        assertEquals(600, expected.size)
+        first.cache.shutdown()
+        val second = LookupDisk(path)
+        val service = AddonEpisodeListService(raw, profiles, installed(), second)
+        assertEquals(expected, service.episodes("tt1234567", "series"))
+        verify(exactly = 1) { raw.getMetaFromAllAddons(any(), any(), any()) }
+        active.value = 2
+        service.episodes("tt1234567", "series")
+        AddonEpisodeListService(raw, profiles, installed("2"), second).episodes("tt1234567", "series")
+        verify(exactly = 3) { raw.getMetaFromAllAddons(any(), any(), any()) }
+        second.cache.shutdown()
+    }
+
     private fun providerEpisodes(): List<Video> {
         val text = javaClass.getResourceAsStream("/tvdb/office-provider-episodes.json")!!.bufferedReader().use { it.readText() }
         return Json.parseToJsonElement(text).jsonArray.map { value ->
@@ -55,7 +90,7 @@ class TvdbTraktMetadataBoundaryTest {
         coEvery { orders.selected(any(), any()) } answers {
             if (selectedOrder) TvdbOrderPreference(1, "alternate") else null
         }
-        val contaminated = TraktEpisodeMappingService(api, auth, AddonEpisodeListService(decorated, profiles), profiles, orders)
+        val contaminated = TraktEpisodeMappingService(api, auth, AddonEpisodeListService(decorated, profiles, installed(), LookupDisk(folder.newFolder())), profiles, orders)
         contaminated.prefetchAddonEpisodes(listOf(provider.id))
         displayed = provider // Returning to Provider Default does not flush the upstream mapper's cache.
         val wrong = contaminated.resolveAddonEpisodeMapping(provider.id, "series", 4, 14)
@@ -71,7 +106,7 @@ class TvdbTraktMetadataBoundaryTest {
         val raw = mockk<MetaRepositoryImpl> {
             every { getMetaFromAllAddons(any(), any(), any()) } returns flowOf(NetworkResult.Success(provider))
         }
-        val isolated = TraktEpisodeMappingService(api, auth, AddonEpisodeListService(raw, profiles), profiles, orders)
+        val isolated = TraktEpisodeMappingService(api, auth, AddonEpisodeListService(raw, profiles, installed(), LookupDisk(folder.newFolder())), profiles, orders)
         isolated.prefetchAddonEpisodes(listOf(provider.id))
         repeat(3) {
             displayed = if (it % 2 == 0) alternate else provider

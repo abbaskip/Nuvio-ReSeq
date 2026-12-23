@@ -31,7 +31,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -65,8 +64,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 private const val CW_MAX_RECENT_PROGRESS_ITEMS = 300
 private const val CW_MAX_NEXT_UP_LOOKUPS = 32
-private const val CW_MAX_NEXT_UP_CONCURRENCY = 4
-private const val CW_MAX_ENRICHMENT_CONCURRENCY = 4
+private const val CW_MAX_NEXT_UP_CONCURRENCY = 2
 private const val CW_PROGRESS_DEBOUNCE_MS = 500L
 private const val CW_SELECTED_ORDER_TIMEOUT_MS = 22_000L
 
@@ -1331,82 +1329,71 @@ private suspend fun HomeViewModel.enrichVisibleContinueWatchingItems(
     if (finalItems.isEmpty()) return@coroutineScope false
 
     val metaCache = cwMetaCache
-    val enrichmentSemaphore = Semaphore(CW_MAX_ENRICHMENT_CONCURRENCY)
     val refreshedNextUp = ConcurrentHashMap.newKeySet<String>()
-    val enrichedItems = finalItems
-        .mapIndexed { index, item ->
-            async(Dispatchers.IO) {
-                enrichmentSemaphore.withPermit {
-                    val enriched = when (item) {
-                        is ContinueWatchingItem.InProgress -> {
-                            val overlay = cwEnrichedInProgressOverlay[item.progress.contentId]
-                            if (overlay != null &&
-                                overlay.progress.videoId == item.progress.videoId &&
-                                overlay.progress.season == item.progress.season &&
-                                overlay.progress.episode == item.progress.episode && !overlay.chooseEpisode &&
-                                overlay.progress.tvdbContext == item.progress.tvdbContext &&
-                                (tvdbOrderStore?.cachedSelection(pipelineProfileId, item.progress.contentId) == null ||
-                                    overlay.progress.tvdbContext != null)
-                            ) {
-                                overlay.copy(
-                                    progress = overlay.progress.copy(
-                                        position = item.progress.position,
-                                        duration = item.progress.duration,
-                                        lastWatched = item.progress.lastWatched,
-                                        progressPercent = item.progress.progressPercent
-                                    )
-                                )
-                            } else {
-                                enrichInProgressItem(item, metaCache, debug)
-                            }
-                        }
-                        is ContinueWatchingItem.NextUp -> {
-                            val overlay = cwEnrichedNextUpOverlay[item.info.contentId]
-                            if (overlay != null &&
-                                item.info.canReuseEnrichment(overlay, item.info.contentId in cwDiskSeededNextUpOverlayIds) &&
-                                (tvdbOrderStore?.cachedSelection(pipelineProfileId, item.info.contentId) == null || overlay.tvdbContext != null)
-                            ) {
-                                // Recalculate hasAired/isReleaseAlert from current time
-                                val freshHasAired = hasEpisodeAired(overlay.released, fallback = overlay.hasAired)
-                                if (freshHasAired != overlay.hasAired) {
-                                    val releaseTimestamp = parseEpisodeReleaseInstant(overlay.released)?.toEpochMilli()
-                                    val nowMs = System.currentTimeMillis()
-                                    val sixtyDaysMs = 60L * 24 * 60 * 60 * 1000
-                                    val isReleaseAlert = freshHasAired &&
-                                        releaseTimestamp != null &&
-                                        releaseTimestamp > overlay.lastWatched &&
-                                        (nowMs - releaseTimestamp) < sixtyDaysMs
-                                    val isNewSeasonRelease = isReleaseAlert &&
-                                        overlay.seedSeason != null &&
-                                        overlay.season != overlay.seedSeason
-                                    val updatedOverlay = overlay.copy(
-                                        hasAired = freshHasAired,
-                                        airDateLabel = if (freshHasAired) null else overlay.airDateLabel,
-                                        sortTimestamp = if (isReleaseAlert && releaseTimestamp != null) releaseTimestamp else overlay.lastWatched,
-                                        releaseTimestamp = releaseTimestamp,
-                                        isReleaseAlert = isReleaseAlert,
-                                        isNewSeasonRelease = isNewSeasonRelease
-                                    )
-                                    cwEnrichedNextUpOverlay[item.info.contentId] = updatedOverlay
-                                    item.copy(info = updatedOverlay)
-                                } else {
-                                    item.copy(info = overlay)
-                                }
-                            } else {
-                                enrichNextUpItem(item, metaCache, debug).also { enriched ->
-                                    if (enriched !== item) refreshedNextUp.add(item.info.contentId)
-                                }
-                            }
-                        }
+    val enrichedItems = enrichInBatches(finalItems, enrich = { item ->
+        when (item) {
+            is ContinueWatchingItem.InProgress -> {
+                val overlay = cwEnrichedInProgressOverlay[item.progress.contentId]
+                if (overlay != null &&
+                    overlay.progress.videoId == item.progress.videoId &&
+                    overlay.progress.season == item.progress.season &&
+                    overlay.progress.episode == item.progress.episode && !overlay.chooseEpisode &&
+                    overlay.progress.tvdbContext == item.progress.tvdbContext &&
+                    (tvdbOrderStore?.cachedSelection(pipelineProfileId, item.progress.contentId) == null ||
+                        overlay.progress.tvdbContext != null)
+                ) {
+                    overlay.copy(
+                        progress = overlay.progress.copy(
+                            position = item.progress.position,
+                            duration = item.progress.duration,
+                            lastWatched = item.progress.lastWatched,
+                            progressPercent = item.progress.progressPercent
+                        )
+                    )
+                } else {
+                    enrichInProgressItem(item, metaCache, debug)
+                }
+            }
+            is ContinueWatchingItem.NextUp -> {
+                val overlay = cwEnrichedNextUpOverlay[item.info.contentId]
+                if (overlay != null &&
+                    item.info.canReuseEnrichment(overlay, item.info.contentId in cwDiskSeededNextUpOverlayIds) &&
+                    (tvdbOrderStore?.cachedSelection(pipelineProfileId, item.info.contentId) == null || overlay.tvdbContext != null)
+                ) {
+                    // Recalculate hasAired/isReleaseAlert from current time
+                    val freshHasAired = hasEpisodeAired(overlay.released, fallback = overlay.hasAired)
+                    if (freshHasAired != overlay.hasAired) {
+                        val releaseTimestamp = parseEpisodeReleaseInstant(overlay.released)?.toEpochMilli()
+                        val nowMs = System.currentTimeMillis()
+                        val sixtyDaysMs = 60L * 24 * 60 * 60 * 1000
+                        val isReleaseAlert = freshHasAired &&
+                            releaseTimestamp != null &&
+                            releaseTimestamp > overlay.lastWatched &&
+                            (nowMs - releaseTimestamp) < sixtyDaysMs
+                        val isNewSeasonRelease = isReleaseAlert &&
+                            overlay.seedSeason != null &&
+                            overlay.season != overlay.seedSeason
+                        val updatedOverlay = overlay.copy(
+                            hasAired = freshHasAired,
+                            airDateLabel = if (freshHasAired) null else overlay.airDateLabel,
+                            sortTimestamp = if (isReleaseAlert && releaseTimestamp != null) releaseTimestamp else overlay.lastWatched,
+                            releaseTimestamp = releaseTimestamp,
+                            isReleaseAlert = isReleaseAlert,
+                            isNewSeasonRelease = isNewSeasonRelease
+                        )
+                        cwEnrichedNextUpOverlay[item.info.contentId] = updatedOverlay
+                        item.copy(info = updatedOverlay)
+                    } else {
+                        item.copy(info = overlay)
                     }
-                    publishCwEnrichment(pipelineLease, listOf(enriched), settled = true)
-                    index to enriched
+                } else {
+                    enrichNextUpItem(item, metaCache, debug).also { enriched ->
+                        if (enriched !== item) refreshedNextUp.add(item.info.contentId)
+                    }
                 }
             }
         }
-        .awaitAll()
-        .sortedBy { it.first }
-        .map { it.second }
+    }, publish = { ready -> publishCwEnrichment(pipelineLease, ready, settled = true) })
 
     // Re-sort if any sortTimestamp changed during enrichment (e.g. release alert
     // detected after TMDB provided a more accurate release date).

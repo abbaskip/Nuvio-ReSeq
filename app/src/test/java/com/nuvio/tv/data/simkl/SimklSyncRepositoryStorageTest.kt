@@ -429,6 +429,53 @@ class SimklSyncRepositoryStorageTest {
         assertNull(syncStore.value[snapshotKey])
     }
 
+    @Test
+    fun `unchanged sync preserves playback revision and skips the library write`() = runTest {
+        val storage = FakeSimklSyncStorage()
+        storage.snapshots[1] = json.encodeToString(SimklSyncSnapshot(
+            isInitialized = true, storageRevision = "a", lastCheckedAtEpochMs = 1L))
+        val engine = mockk<SimklSyncEngine>()
+        coEvery { engine.synchronize(any()) } coAnswers {
+            firstArg<SimklSyncSnapshot>().copy(lastCheckedAtEpochMs = 2L)
+        }
+        withProgressProvider(engine, storage) { repository, _ ->
+            repository.refresh(TrackingRefreshIntent.AUTOMATIC)
+            assertEquals(0, storage.saveSnapshotCalls)
+            assertEquals("a", repository.state.value.snapshot.storageRevision)
+            assertEquals(2L, repository.state.value.snapshot.lastCheckedAtEpochMs)
+        }
+    }
+
+    @Test
+    fun `compressed snapshots migrate atomically and clear with the profile`() = runTest {
+        val log = mutableListOf<String>()
+        val sync = RecordingPreferencesDataStore("sync", emptyPreferences(), log)
+        val playback = RecordingPreferencesDataStore("playback", emptyPreferences(), log)
+        val factory = mockk<ProfileDataStoreFactory> {
+            every { get(1, "simkl_sync") } returns sync
+            every { get(1, "simkl_playback") } returns playback
+        }
+        val storage = AndroidSimklSyncStorage(factory)
+        val value = SimklSyncSnapshot(isInitialized = true, entries = listOf(
+            SimklLibraryEntry(show = SimklMedia(title = "Series", ids = mapOf("simkl" to JsonPrimitive(7))),
+                seasons = listOf(SimklSeason(1, (1..500).map { SimklEpisode(it, "2026-12-01T01:00:00Z") })))
+        ))
+        storage.save(1, json.encodeToString(value))
+        assertEquals(value, storage.loadSnapshot(1))
+        storage.savePlayback(1, "override")
+        sync.failEdits = true
+        expectStorageFailure { storage.saveSnapshot(1, value) }
+        assertEquals("override", storage.loadPlayback(1))
+        assertEquals(value, storage.loadSnapshot(1))
+        sync.failEdits = false
+        storage.saveSnapshot(1, value)
+        assertNull(sync.value[stringPreferencesKey("snapshot")])
+        assertNull(storage.loadPlayback(1))
+        assertEquals(value, AndroidSimklSyncStorage(factory).loadSnapshot(1))
+        storage.remove(1)
+        assertNull(storage.loadSnapshot(1))
+    }
+
     private class RecordingPreferencesDataStore(
         private val name: String,
         initial: Preferences = emptyPreferences(),

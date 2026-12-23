@@ -10,6 +10,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withPermit
 
 private const val ROW_FOCUS_DEBOUNCE_MS = 250L
 
@@ -77,23 +78,26 @@ private suspend fun HomeViewModel.batchFetchRatingsForItems(items: List<MetaPrev
     if (items.isEmpty()) return
 
     try {
-        coroutineScope {
-            items.map { item ->
+        // Keep batched requests, but never launch a coroutine for every poster on Home.
+        for (batch in items.chunked(16)) coroutineScope {
+            batch.map { item ->
                 async(Dispatchers.IO) {
-                    try {
-                        val result = mdbListRepository.getRatingsForMeta(
-                            meta = item.toMdbMeta(),
-                            fallbackItemId = item.id,
-                            fallbackItemType = item.apiType
-                        )
-                        if (result != null) {
-                            updateCatalogItemMdbListRatings(item.id, result.ratings)
-                        } else {
-                            mdbBatchNegativeIds.add(item.id)
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) { }
+                    refreshBudget.ratings.withPermit {
+                        try {
+                            val result = mdbListRepository.getRatingsForMeta(
+                                meta = item.toMdbMeta(),
+                                fallbackItemId = item.id,
+                                fallbackItemType = item.apiType
+                            )
+                            if (result != null) {
+                                updateCatalogItemMdbListRatings(item.id, result.ratings)
+                            } else {
+                                mdbBatchNegativeIds.add(item.id)
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) { }
+                    }
                 }
             }.awaitAll()
         }

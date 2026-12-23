@@ -9,6 +9,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SimklSnapshotProjectionTest {
+    @Test fun `compact seeds preserve both rankings and reuse series metadata`() {
+        val show = entry(type = SimklMediaType.SHOWS, status = SimklListStatus.WATCHING,
+            media = media(1, "tt0000001", tmdb = 101).copy(poster = "poster", year = 2024),
+            episodes = (1..500).map { SimklEpisode(it, "2026-01-01T00:00:00Z") } +
+                SimklEpisode(3, "2026-02-01T00:00:00Z"))
+        val result = SimklSnapshotProjection.create(SimklSyncSnapshot(entries = listOf(show)))
+        val rows = result.watched.items
+        assertEquals(500, rows.size)
+        assertSame(rows.first().poster, rows.last().poster)
+        assertSame(rows.first().releaseInfo, rows.last().releaseInfo)
+        for (furthest in listOf(false, true)) {
+            val expected = com.nuvio.tv.core.tracking.selectPreferredTrackingNextUpSeeds(
+                rows.map { it.toSimklCompletedProgress() }, furthest)
+            assertEquals(expected, result.nextUp(furthest))
+        }
+    }
+
     @Test
     fun `projection preserves existing library watched and playback results`() {
         val show = entry(

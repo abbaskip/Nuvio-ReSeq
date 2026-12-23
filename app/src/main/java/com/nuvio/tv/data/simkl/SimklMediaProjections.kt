@@ -21,7 +21,12 @@ data class SimklWatchedProjection(
 )
 
 fun SimklSyncSnapshot.toSimklWatchedProjection(): SimklWatchedProjection {
-    val watchedItems = mutableListOf<WatchedItem>()
+    val watchedItems = linkedMapOf<String, WatchedItem>()
+    fun record(item: WatchedItem) {
+        val key = watchedKey(item.contentType, item.contentId, item.season, item.episode)
+        val prior = watchedItems[key]
+        if (prior == null || item.watchedAt > prior.watchedAt) watchedItems[key] = item
+    }
     val fullyWatched = linkedSetOf<String>()
     entries.forEach { entry ->
         val media = entry.media ?: return@forEach
@@ -32,9 +37,11 @@ fun SimklSyncSnapshot.toSimklWatchedProjection(): SimklWatchedProjection {
             ?: parseSimklUtcEpochMs(entry.addedToWatchlistAt)
             ?: 0L
 
+        // Poster and tracking URLs belong to the series. Share them across all its episodes.
+        val template = entry.toWatchedItem(contentId, contentType, title, media, watchedAt)
         if (entry.isMovieEntry()) {
             if (entry.lastWatchedAt != null || entry.status == SimklListStatus.COMPLETED) {
-                watchedItems += entry.toWatchedItem(contentId, contentType, title, media, watchedAt)
+                record(template)
             }
             return@forEach
         }
@@ -51,33 +58,25 @@ fun SimklSyncSnapshot.toSimklWatchedProjection(): SimklWatchedProjection {
                 val seasonNumber = episode.tvdb?.season ?: season.number ?: replay?.playbackSeason ?: return@episodeLoop
                 val episodeNumber = episode.tvdb?.episode ?: replay?.playbackEpisode ?: episode.number ?: return@episodeLoop
                 hasEpisodeHistory = true
-                watchedItems += entry.toWatchedItem(
-                    contentId,
-                    contentType,
-                    title,
-                    media,
-                    episodeWatchedAt,
-                    seasonNumber,
-                    episodeNumber,
-                    episode.ids?.tvdbId
-                ).let { item ->
-                    if (replay != null) item.copy(confirmedProviderReplay = true) else item
-                }
+                record(template.copy(
+                    watchedAt = episodeWatchedAt,
+                    season = seasonNumber,
+                    episode = episodeNumber,
+                    tvdbEpisodeId = episode.ids?.tvdbId,
+                    confirmedProviderReplay = replay != null
+                ))
             }
         }
 
         if (entry.status == SimklListStatus.COMPLETED) {
             fullyWatched += watchedKey(contentType, contentId)
             if (!hasEpisodeHistory) {
-                watchedItems += entry.toWatchedItem(contentId, contentType, title, media, watchedAt)
+                record(template)
             }
         }
     }
     return SimklWatchedProjection(
-        items = watchedItems.groupBy { item ->
-            watchedKey(item.contentType, item.contentId, item.season, item.episode)
-        }.mapNotNull { (_, candidates) -> candidates.maxByOrNull(WatchedItem::watchedAt) }
-            .sortedByDescending(WatchedItem::watchedAt),
+        items = watchedItems.values.sortedByDescending(WatchedItem::watchedAt),
         fullyWatchedSeriesKeys = fullyWatched
     )
 }

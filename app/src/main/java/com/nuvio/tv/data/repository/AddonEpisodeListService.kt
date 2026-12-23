@@ -1,19 +1,24 @@
 package com.nuvio.tv.data.repository
 
 import com.nuvio.tv.core.network.NetworkResult
+import com.nuvio.tv.data.cache.LookupDisk
+import com.nuvio.tv.data.cache.lookup
+import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.repository.MetaRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import okio.ByteString.Companion.encodeUtf8
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,10 +29,24 @@ import javax.inject.Singleton
 @Singleton
 class AddonEpisodeListService @Inject constructor(
     @com.nuvio.tv.core.di.ProviderMetadata private val metaRepository: MetaRepository,
-    private val profiles: com.nuvio.tv.core.profile.ProfileManager
+    private val profiles: com.nuvio.tv.core.profile.ProfileManager,
+    private val addons: AddonRepository,
+    disk: LookupDisk
 ) {
     private val cacheMutex = Mutex()
-    private val episodesCache = com.nuvio.tv.livetv.data.boundedCache<String, List<EpisodeMappingEntry>>(32)
+    // Keep only a few hundred episode descriptors hot. Reuse larger lists from the
+    // existing bounded metadata cache without persisting full Meta or stream URLs.
+    private val episodesCache = disk.lookup<List<EpisodeMappingEntry>>("addon.episodes.v1", 512, 300_000L) { it.size }
+    private val publicVideoId = Regex("[A-Za-z0-9:._-]{1,160}")
+
+    private suspend fun providerKey(): String? {
+        val enabled = addons.getInstalledAddons().firstOrNull()?.filter { it.enabled }.orEmpty()
+        if (enabled.isEmpty()) return null
+        // Addon order, language and configuration can change episode numbering.
+        return enabled.joinToString("\n") { "${it.baseUrl}|${it.version}|${it.configVersion}|${it.manifestLanguage}" }
+            .encodeUtf8().sha256().hex()
+    }
+
     // In-flight dedup: prevents multiple concurrent coroutines from fetching
     // the same show's addon episodes simultaneously.
     private val episodesInFlight = mutableMapOf<String, CompletableDeferred<List<EpisodeMappingEntry>>>()
@@ -38,21 +57,22 @@ class AddonEpisodeListService @Inject constructor(
      */
     internal suspend fun prefetch(
         contentIds: List<String>,
-        concurrency: Int = 8
+        concurrency: Int = 2
     ) {
         val unique = contentIds.distinct()
         if (unique.isEmpty()) return
-        val semaphore = Semaphore(concurrency)
+        val workers = minOf(concurrency.coerceIn(1, 2), unique.size)
         supervisorScope {
-            unique.forEach { contentId ->
+            repeat(workers) { worker ->
                 launch {
-                    try {
-                        semaphore.withPermit {
-                            episodes(contentId, "series")
+                    for (index in worker until unique.size step workers) {
+                        try {
+                            episodes(unique[index], "series")
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            // The mapping phase can retry a failed prefetch.
                         }
-                    } catch (_: Exception) {
-                        // Individual prefetch failures are non-fatal. The mapping phase
-                        // will retry or proceed without cached data for this show.
                     }
                 }
             }
@@ -64,49 +84,41 @@ class AddonEpisodeListService @Inject constructor(
         contentType: String
     ): List<EpisodeMappingEntry> {
         val profile = profiles.activeProfileId.value
-        val cacheKey = "$profile|${contentType.trim().lowercase()}|${contentId.trim()}"
+        val providers = providerKey()
+        val cacheKey = "$profile|$providers|${contentType.trim().lowercase()}|${contentId.trim()}"
+        if (profiles.activeProfileId.value != profile) return emptyList()
+        episodesCache.peek(cacheKey)?.let { return it }
 
-        // Fast path: cache hit
-        cacheMutex.withLock {
-            episodesCache[cacheKey]?.let { return it }
-        }
-
-        // Dedup: if another coroutine is already fetching this show, await its result.
-        val existingDeferred = cacheMutex.withLock { episodesInFlight[cacheKey] }
-        if (existingDeferred != null) {
-            return try { existingDeferred.await() } catch (_: Exception) { emptyList() }
-        }
-
-        // Register ourselves as the in-flight fetcher.
         val deferred = CompletableDeferred<List<EpisodeMappingEntry>>()
-        val weOwn = cacheMutex.withLock {
-            // Double-check: cache or another flight may have appeared while we waited.
-            episodesCache[cacheKey]?.let { return it }
-            if (episodesInFlight.containsKey(cacheKey)) {
-                false
-            } else {
-                episodesInFlight[cacheKey] = deferred
-                true
-            }
-        }
-        if (!weOwn) {
-            val other = cacheMutex.withLock { episodesInFlight[cacheKey] }
-            return try { other?.await() ?: emptyList() } catch (_: Exception) { emptyList() }
+        val active = cacheMutex.withLock { episodesInFlight.getOrPut(cacheKey) { deferred } }
+        if (active !== deferred) {
+            val result = active.await()
+            return result.takeIf { profiles.activeProfileId.value == profile }.orEmpty()
         }
 
         return try {
+            episodesCache.load(cacheKey)?.let { cached ->
+                val current = cached.takeIf { profiles.activeProfileId.value == profile && providers == providerKey() }.orEmpty()
+                deferred.complete(current)
+                return current
+            }
             val meta = fetchSeriesMeta(contentId, contentType)
             val episodes = meta?.takeIf { profiles.activeProfileId.value == profile }?.videos?.toEpisodeMappingEntries().orEmpty()
-            if (episodes.isNotEmpty()) {
-                if (episodes.size <= 256) cacheMutex.withLock { episodesCache[cacheKey] = episodes }
+            if (episodes.isNotEmpty() && providers != null && episodes.size <= 4096 &&
+                episodes.all { it.videoId?.matches(publicVideoId) != false && (it.title?.length ?: 0) <= 256 } &&
+                providers == providerKey()) {
+                episodesCache.save(cacheKey, episodes)
             }
             deferred.complete(episodes)
             episodes
-        } catch (e: Exception) {
-            deferred.completeExceptionally(e)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
             emptyList()
         } finally {
-            cacheMutex.withLock { episodesInFlight.remove(cacheKey) }
+            // Release waiters even if the provider fails with a non-Exception throwable.
+            deferred.complete(emptyList())
+            withContext(NonCancellable) { cacheMutex.withLock { episodesInFlight.remove(cacheKey) } }
         }
     }
 
@@ -135,6 +147,8 @@ class AddonEpisodeListService @Inject constructor(
                             .dropWhile { it is NetworkResult.Loading }
                             .firstOrNull()
                     }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (_: Exception) {
                     null
                 } ?: continue

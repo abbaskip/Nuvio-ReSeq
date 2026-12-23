@@ -17,7 +17,7 @@ internal class SimklSnapshotProjection private constructor(
     private val canonicalIdByAlias: Map<String, String>,
     private val watchedItemsByContent: Map<String, List<WatchedItem>>,
     private val watchedKeys: Set<SimklProjectionItemKey>,
-    private val playbackByEpisode: Map<SimklProjectionItemKey, WatchProgress>,
+    private val indexedEpisodes: Map<String, Set<Pair<Int, Int>>>,
     private val hiddenContentIds: Set<String>,
     private val watchedAnimeEpisodes: Map<String, Set<Int>>,
     private val membershipByContent: Map<SimklProjectionMembershipKey, SimklProjectionMembership>,
@@ -27,13 +27,6 @@ internal class SimklSnapshotProjection private constructor(
     fun withUpdatedPlayback(newSnapshot: SimklSyncSnapshot): SimklSnapshotProjection {
         val index = entryIndex.takeIf { it.matchesEntries(newSnapshot.entries) }
         val newProgress = newSnapshot.toSimklProgressEntries(index)
-        val newPlaybackByEpisode = linkedMapOf<SimklProjectionItemKey, WatchProgress>()
-        newProgress.forEach { item ->
-            newPlaybackByEpisode.putIfAbsent(
-                SimklProjectionItemKey(item.contentId.simklLookupKey(), item.season, item.episode),
-                item
-            )
-        }
         return SimklSnapshotProjection(
             library = library,
             watched = watched,
@@ -47,7 +40,7 @@ internal class SimklSnapshotProjection private constructor(
             canonicalIdByAlias = canonicalIdByAlias,
             watchedItemsByContent = watchedItemsByContent,
             watchedKeys = watchedKeys,
-            playbackByEpisode = newPlaybackByEpisode,
+            indexedEpisodes = indexedEpisodes,
             hiddenContentIds = hiddenContentIds,
             watchedAnimeEpisodes = watchedAnimeEpisodes,
             membershipByContent = membershipByContent,
@@ -98,16 +91,15 @@ internal class SimklSnapshotProjection private constructor(
         season: Int?,
         episode: Int?
     ): Boolean {
-        val directKey = SimklProjectionItemKey(contentId.simklLookupKey(), season, episode)
-        // A watch the account recorded is a watch, whatever playback position it kept beside it: a
-        // paused playback of an item already watched is where the user stopped the repeat viewing,
-        // not evidence that the item is unwatched.
-        if (directKey in watchedKeys) return true
-        val resolvedId = canonicalIdByAlias[directKey.contentId]
-        if (resolvedId != null) {
-            val resolvedKey = SimklProjectionItemKey(resolvedId.simklLookupKey(), season, episode)
-            if (resolvedKey in watchedKeys) return true
-        }
+        // A pause beside an existing watch is a repeat viewing.
+        fun recorded(key: String): Boolean = if (season != null && episode != null) {
+            (season to episode) in indexedEpisodes[key].orEmpty()
+        } else SimklProjectionItemKey(key, season, episode) in watchedKeys
+
+        val direct = contentId.simklLookupKey()
+        if (recorded(direct)) return true
+        val resolved = canonicalIdByAlias[direct]?.simklLookupKey()
+        if (resolved != null && resolved != direct && recorded(resolved)) return true
         if (videoId != null && episode != null && isWatchedByVideoId(videoId, episode)) return true
         // No watch was recorded here, so the item is unwatched. A provider playback row below the
         // history is only a resume position; it cannot make a watched item read as unwatched.
@@ -127,6 +119,8 @@ internal class SimklSnapshotProjection private constructor(
         ]?.listKey
 
     companion object {
+        private val recentOrder = compareBy<WatchedItem>({ it.watchedAt }, { it.season }, { it.episode })
+        private val episodeOrder = compareBy<WatchedItem>({ it.season }, { it.episode }, { it.watchedAt })
         val Empty = create(SimklSyncSnapshot())
 
         fun create(
@@ -180,19 +174,27 @@ internal class SimklSnapshotProjection private constructor(
                 }
             }
 
-            val watchedKeys = watched.items.mapTo(linkedSetOf()) { item ->
-                SimklProjectionItemKey(item.contentId.simklLookupKey(), item.season, item.episode)
+            // Reuse the badge episode sets for isWatched. Only unnumbered receipts
+            // need their own index. Keep exact provider IDs for public badge lookups.
+            val watchedKeys = linkedSetOf<SimklProjectionItemKey>()
+            val byShow = linkedMapOf<String, MutableSet<Pair<Int, Int>>>()
+            val watchedItemsByContent = linkedMapOf<String, MutableList<WatchedItem>>()
+            for (item in watched.items) {
+                val key = item.contentId.simklLookupKey()
+                val season = item.season
+                val episode = item.episode
+                if (season == null || episode == null) {
+                    watchedKeys.add(SimklProjectionItemKey(key, season, episode))
+                } else {
+                    byShow.getOrPut(item.contentId) { linkedSetOf() }.add(season to episode)
+                    watchedItemsByContent.getOrPut(key) { mutableListOf() }.add(item)
+                }
             }
-            val playbackByEpisode = linkedMapOf<SimklProjectionItemKey, WatchProgress>()
-            progress.forEach { item ->
-                playbackByEpisode.putIfAbsent(
-                    SimklProjectionItemKey(item.contentId.simklLookupKey(), item.season, item.episode),
-                    item
-                )
+            val indexedEpisodes = mutableMapOf<String, Set<Pair<Int, Int>>>()
+            for ((id, episodes) in byShow) {
+                val key = id.simklLookupKey()
+                indexedEpisodes[key] = indexedEpisodes[key]?.plus(episodes) ?: episodes
             }
-            val watchedItemsByContent = watched.items
-                .filter { item -> item.season != null && item.episode != null }
-                .groupBy { item -> item.contentId.simklLookupKey() }
             val summarySeeds = if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") snapshot.entries.asSequence()
                 .mapNotNull { it.summaryNextUpSeed() }
                 .filter { marker ->
@@ -203,12 +205,22 @@ internal class SimklSnapshotProjection private constructor(
                 .groupBy { it.contentId.simklLookupKey() }
                 .mapValues { (_, markers) -> markers.maxBy(WatchProgress::lastWatched) }
                 else emptyMap()
-            val nextUpCandidates = watched.items.asSequence()
-                .filterNot { item -> item.contentId.simklLookupKey() in hiddenContentIds }
-                .filter { item -> item.season != null && item.episode != null && item.season != 0 }
-                .map(WatchedItem::toSimklCompletedProgress)
-                .plus(summarySeeds.values)
-                .toList()
+            // All Simkl receipts have the same source rank. Only the newest (including
+            // replay ties) and furthest can win. Avoid a WatchProgress and video ID per episode.
+            val nextUpCandidates = buildList {
+                for ((key, episodes) in watchedItemsByContent) {
+                    if (key in hiddenContentIds) continue
+                    val eligible = episodes.filter { it.season != 0 }
+                    if (eligible.isEmpty()) continue
+                    val recent = eligible.maxWith(recentOrder)
+                    val furthest = eligible.maxWith(episodeOrder)
+                    val replay = eligible.firstOrNull { it.confirmedProviderReplay && it.watchedAt == recent.watchedAt }
+                    if (replay != null) add(replay.toSimklCompletedProgress())
+                    if (recent !== replay) add(recent.toSimklCompletedProgress())
+                    if (furthest !== recent && furthest !== replay) add(furthest.toSimklCompletedProgress())
+                }
+                addAll(summarySeeds.values)
+            }
 
             val baseWatchedMovieIds = snapshot.simklBaseWatchedMovieIds()
             return SimklSnapshotProjection(
@@ -216,14 +228,7 @@ internal class SimklSnapshotProjection private constructor(
                 watched = watched,
                 progress = progress,
                 watchedMovieIds = baseWatchedMovieIds,
-                watchedShowEpisodes = watched.items
-                    .filter { item -> item.season != null && item.episode != null }
-                    .groupBy(WatchedItem::contentId)
-                    .mapValues { (_, items) ->
-                        items.mapTo(linkedSetOf()) { item ->
-                            requireNotNull(item.season) to requireNotNull(item.episode)
-                        }
-                    },
+                watchedShowEpisodes = byShow,
                 showIdSiblings = siblings.mapValues { (_, ids) -> ids.toSet() },
                 recentNextUp = com.nuvio.tv.core.tracking.applyRewatchRunPositions(
                     selectPreferredTrackingNextUpSeeds(nextUpCandidates, false), snapshot.rewatchRuns),
@@ -233,7 +238,7 @@ internal class SimklSnapshotProjection private constructor(
                 canonicalIdByAlias = canonicalIdByAlias,
                 watchedItemsByContent = watchedItemsByContent,
                 watchedKeys = watchedKeys,
-                playbackByEpisode = playbackByEpisode,
+                indexedEpisodes = indexedEpisodes,
                 hiddenContentIds = hiddenContentIds,
                 watchedAnimeEpisodes = watchedAnimeEpisodes,
                 membershipByContent = membershipByContent,

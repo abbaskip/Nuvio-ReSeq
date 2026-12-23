@@ -20,6 +20,21 @@ import org.junit.rules.TemporaryFolder
 class LookupCacheTest {
     @get:Rule val folder = TemporaryFolder()
 
+    @Test fun episodeCataloguesEvictByTotalWeightAndKeepTheActiveShow() {
+        val cache = episodeCatalogueCache<Int?>(titles = 3, episodes = 10) { it ?: 0 }
+        cache["first"] = 5
+        cache["second"] = 4
+        assertEquals(5, cache["first"])
+        cache["third"] = 4
+        assertEquals(setOf("first", "third"), cache.keys)
+        cache["first"] = 1
+        cache["negative"] = null
+        cache["fourth"] = 3
+        assertEquals(setOf("first", "negative", "fourth"), cache.keys)
+        cache["large"] = 1000
+        assertEquals(setOf("large"), cache.keys)
+    }
+
     @Test fun navigationAfterRestartOnlyFetchesMissingSeasons() = runBlocking {
         val dir = folder.newFolder()
         val api = mockk<TmdbApi>()

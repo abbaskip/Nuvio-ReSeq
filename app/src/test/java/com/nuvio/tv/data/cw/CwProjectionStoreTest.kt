@@ -101,6 +101,48 @@ class CwProjectionStoreTest {
         assertEquals(restored, CwMembershipReducer.enrich(restored, restored.lease, nextUp = listOf(stale)))
     }
 
+    @Test fun `empty single and split episode IDs round trip without dropping receipt evidence`() {
+        val ids = listOf(emptySet(), setOf(99L), setOf(99L, 102L, 103L))
+        val receipts = ids.mapIndexed { index, keys ->
+            val key = "show:1:$index"
+            key to CwCompletion(key, 1, index, keys, keys.take(1).toSet(), 10, key)
+        }.toMap()
+        val state = CwProjection(profileId = 1, source = "SIMKL", completed = mapOf("show" to receipts))
+        CwProjectionStore(folder.root).write(state)
+        assertEquals(state, CwProjectionStore(folder.root).read(1, "SIMKL"))
+    }
+
+    @Test fun `inline history migrates once and card updates share the durable history`() {
+        val store = CwProjectionStore(folder.root)
+        val state = CwMembershipReducer.progress(CwProjection(profileId = 1, source = "TRAKT"),
+            listOf(p.copy(position = 100)))
+        val target = File(folder.root, "projection_1_TRAKT.json")
+        target.writeText(Gson().toJson(state))
+        val loaded = store.read(1, "TRAKT")
+        assertEquals(state, loaded)
+        store.write(loaded)
+        fun history() = folder.root.listFiles()!!.single { ".history-" in it.name }
+        val original = history()
+        val updated = loaded.copy(revision = loaded.revision + 1, presentedMembers = loaded.members)
+        store.write(updated)
+        assertEquals(original, history())
+        assertEquals(updated, CwProjectionStore(folder.root).read(1, "TRAKT"))
+
+        // Interrupt the second rename, after a changed history has been written.
+        val blocked = File(folder.root, target.name + ".pending")
+        assertTrue(blocked.mkdir())
+        val changed = CwMembershipReducer.progress(updated, listOf(
+            p.copy(position = 100, lastWatched = 5000, episode = 2, videoId = "show:1:2")))
+        assertThrows(java.io.IOException::class.java) { store.write(changed) }
+        assertEquals(updated, CwProjectionStore(folder.root).read(1, "TRAKT"))
+        assertTrue(blocked.delete())
+        store.write(changed)
+        assertNotEquals(original, history())
+        assertEquals(changed, CwProjectionStore(folder.root).read(1, "TRAKT"))
+        store.write(changed.copy(completed = emptyMap()))
+        assertFalse(folder.root.listFiles()!!.any { ".history-" in it.name })
+    }
+
     @Test fun `projection without completion ledger still loads nondestructively`() {
         val store = CwProjectionStore(folder.root)
         val before = CwMembershipReducer.progress(store.read(1, "TRAKT"), listOf(p))

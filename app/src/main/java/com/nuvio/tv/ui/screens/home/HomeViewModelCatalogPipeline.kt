@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.update
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PLACEHOLDER_IMAGE_URL
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.withPermit
 import com.nuvio.tv.core.util.filterReleasedItems
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -453,10 +452,16 @@ internal fun HomeViewModel.loadCatalogPipeline(
     requestedByUser: Boolean = false,
     forceReplace: Boolean = false
 ) {
+    val automatic = isRefresh && !requestedByUser && !forceReplace
+    val requestKey = catalogKey(addonId = addon.id, type = catalog.apiType, catalogId = catalog.id)
+    if (automatic && !refreshBudget.reserve(generation, requestKey)) {
+        pendingCatalogLoads = (pendingCatalogLoads - 1).coerceAtLeast(0)
+        return
+    }
     val loadJob = viewModelScope.launch {
         var hasCountedCompletion = false
-        catalogLoadSemaphore.withPermit {
-            if (generation != catalogLoadGeneration) return@withPermit
+        refreshBudget.catalog(automatic) {
+            if (generation != catalogLoadGeneration) return@catalog
             val supportsSkip = catalog.supportsExtra("skip")
             val skipStep = catalog.skipStep()
             Log.d(
@@ -483,11 +488,12 @@ internal fun HomeViewModel.loadCatalogPipeline(
                             type = catalog.apiType,
                             catalogId = catalog.id
                         )
+                        val previousRow = if (isRefresh) readCatalogRow(key) else null
                         if (!isRefresh || !mergeRefreshedCatalogRow(key, result.data, requestedByUser, forceReplace)) {
                             replaceCatalogRow(key, result.data)
                         }
                         // Trigger MDBList batch for newly loaded catalog data.
-                        onCatalogRowItemsChanged(key)
+                        if (!isRefresh || readCatalogRow(key) !== previousRow) onCatalogRowItemsChanged(key)
                         // Remove placeholder descriptor now that real data is available
                         synchronized(catalogStateLock) {
                             placeholderDescriptors.removeAll { it.catalogKey == key }
@@ -550,6 +556,7 @@ internal fun HomeViewModel.loadCatalogPipeline(
             }
         }
     }
+    if (automatic) loadJob.invokeOnCompletion { refreshBudget.release(generation, requestKey) }
     registerCatalogLoadJob(loadJob)
 }
 
@@ -1207,7 +1214,6 @@ internal fun HomeViewModel.mergeRefreshedCatalogRow(
             HomeViewModel.TAG,
             "Home catalog refresh: +${added.size} item(s) catalogId=${fresh.catalogId}"
         )
-        onCatalogRowItemsChanged(key)
         return true
     }
 

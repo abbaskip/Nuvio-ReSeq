@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.data.mapper.toDomain
+import com.nuvio.tv.data.cache.episodeCatalogueCache
 import com.nuvio.tv.data.mediaserver.ServerCatalog
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.mediaserver.messageRes
@@ -68,16 +69,8 @@ class MetaRepositoryImpl @Inject constructor(
         private const val INSTALLED_ADDONS_WAIT_MS = 750L
     }
 
-    /**
-     * Creates a thread-safe LRU map that evicts oldest entries when [maxSize] is exceeded.
-     */
-    private fun <K, V> createLruCacheMap(maxSize: Int): MutableMap<K, V> {
-        val lru = object : LinkedHashMap<K, V>(maxSize, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean =
-                size > maxSize
-        }
-        return java.util.Collections.synchronizedMap(lru)
-    }
+    private fun createMetaCache(limit: Int) =
+        episodeCatalogueCache<CachedMeta>(limit) { it.meta.videos.size }
 
     /** Internal result type for the deferred meta lookup to distinguish
      *  "fetched meta", "nothing found", and "source addon already provides this data". */
@@ -124,11 +117,11 @@ class MetaRepositoryImpl @Inject constructor(
 
     // In-memory cache: "addonBaseUrl|type:id" -> CachedMeta with TTL.
     // Respects Cache-Control max-age from addon responses.
-    private val metaCache = createLruCacheMap<String, CachedMeta>(MAX_META_CACHE_ENTRIES)
+    private val metaCache = createMetaCache(MAX_META_CACHE_ENTRIES)
     // Separate cache for full meta fetched from addons (bypasses catalog-level cache)
-    private val addonMetaCache = createLruCacheMap<String, CachedMeta>(MAX_META_CACHE_ENTRIES)
-    private val primaryAddonMetaCache = createLruCacheMap<String, CachedMeta>(MAX_PRIMARY_META_CACHE_ENTRIES)
-    private val serverMetaCache = createLruCacheMap<String, CachedMeta>(MAX_META_CACHE_ENTRIES)
+    private val addonMetaCache = createMetaCache(MAX_META_CACHE_ENTRIES)
+    private val primaryAddonMetaCache = createMetaCache(MAX_PRIMARY_META_CACHE_ENTRIES)
+    private val serverMetaCache = createMetaCache(MAX_META_CACHE_ENTRIES)
 
     // In-flight deduplication: prevents concurrent coroutines from firing duplicate requests
     private val inFlightMeta = SharedMetadataRequests<Meta?>(repositoryScope)

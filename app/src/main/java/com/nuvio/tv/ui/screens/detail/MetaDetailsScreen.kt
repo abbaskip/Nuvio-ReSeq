@@ -797,7 +797,7 @@ fun MetaDetailsScreen(
                 val loadingGradientAlpha by animateFloatAsState(
                     targetValue = if (
                         (uiState.isTrailerPlaying && loadingTrailerRendering) ||
-                        entryEpisodeFocus != null || returnFocusEpisode != null
+                        nextUpFocus != null || returnFocusEpisode != null
                     ) 0f else 1f,
                     animationSpec = tween(durationMillis = 800),
                     label = "loadingGradientFade"
@@ -1737,6 +1737,15 @@ private fun MetaDetailsContent(
         }
         return true
     }
+    // ReSeq represents both Next Up entry and playback return with one focus request.
+    val hasReturnEpisodeTarget = remember(meta, detailReturnEpisodeFocusRequest) {
+        val request = detailReturnEpisodeFocusRequest
+        if (request?.entry != null) request.entry.resolve(meta.videos) != null
+        else resolveDetailReturnEpisodeFocusTarget(meta, request) != null
+    }
+    val awaitingReturnEpisode = hasReturnEpisodeTarget && episodesForSeason.isNotEmpty() &&
+        lastReturnFocusRestoreId == null && !returnEpisodeFocusDismissed
+
     val episodeRowStayVerticalResponder = remember(pendingRestoreType) {
         object : BringIntoViewResponder {
             override fun calculateRectForParent(localRect: Rect): Rect {
@@ -2884,7 +2893,7 @@ private fun MetaDetailsContent(
                             upFocusRequester = heroPlayFocusRequester,
                             downFocusRequester = seasonDownFocusRequester,
                             isFocusEnabled = pendingRestoreType != RestoreTarget.EPISODE &&
-                                !awaitingEntryEpisodeFocus && !returnEpisodeRowPending,
+                                !awaitingReturnEpisode,
                             posterStyle = seasonPosterStyle
                         )
                     }

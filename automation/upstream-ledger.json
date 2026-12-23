@@ -31779,19 +31779,45 @@
     },
     "0681ac3f943f13b05d657e9a780a10316d46c773": {
       "outcome": "integrated",
-      "reason": "Ported 1,798 Slovenian resource entries and updated 17, comparing upstream and fork English keys, format arguments and existing translations. Preserved fork-only wording and omitted absent controls.",
+      "reason": "Ported 1,757 Slovenian resource entries and updated 17, comparing upstream and fork English keys, format arguments and existing translations. Preserved fork-only wording and omitted absent controls.",
       "run": "20261223T150039Z-fffc78",
       "base": "74a21dbe59e560b08c5e951646a5c7140c59f6a4",
-      "reviewed_files": {
-        "app/src/main/res/values-sl/strings.xml": "100644 blob 72a92f1981960e83523bafd47b45b061d949b178"
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported 1,798 Slovenian resource entries and updated 17, comparing upstream and fork English keys, format arguments and existing translations. Preserved fork-only wording and omitted absent controls.",
+        "run": "20261223T150039Z-fffc78",
+        "base": "74a21dbe59e560b08c5e951646a5c7140c59f6a4",
+        "reviewed_files": {
+          "app/src/main/res/values-sl/strings.xml": "100644 blob 72a92f1981960e83523bafd47b45b061d949b178"
+        },
+        "reviewed_head": "91b170804db4747f6a03ce731a8132d45c5bc7d9"
       },
-      "reviewed_head": "91b170804db4747f6a03ce731a8132d45c5bc7d9"
+      "reviewed_files": {
+        "app/src/main/res/values-sl/strings.xml": "100644 blob 0393998d9fabab34d9db6839e615f60eb363e772"
+      },
+      "reviewed_head": "f7f6e6155750d8a90504d96773e739235d1219ba"
     },
     "776b2ad4ac48e2cce33a271282688cf80506c16c": {
       "outcome": "integrated",
-      "reason": "Ported 1,798 Slovenian resource entries and updated 17, comparing upstream and fork English keys, format arguments and existing translations. Preserved fork-only wording and omitted absent controls.",
+      "reason": "Ported 1,757 Slovenian resource entries and updated 17, comparing upstream and fork English keys, format arguments and existing translations. Preserved fork-only wording and omitted absent controls.",
       "run": "20261223T150039Z-fffc78",
       "base": "74a21dbe59e560b08c5e951646a5c7140c59f6a4",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported 1,798 Slovenian resource entries and updated 17, comparing upstream and fork English keys, format arguments and existing translations. Preserved fork-only wording and omitted absent controls.",
+        "run": "20261223T150039Z-fffc78",
+        "base": "74a21dbe59e560b08c5e951646a5c7140c59f6a4",
+        "reviewed_files": {
+          "app/src/main/res/values-sl/audio_sync_strings.xml": "100644 blob f52388f71f68592a8816589ef5fd78cfb08d0e5f",
+          "app/src/main/res/values-sl/strings_party.xml": "100644 blob 211f4eb48af1daf2544ffcb802b3fc384c7447a8",
+          "app/src/main/res/values-sl/strings_ratings.xml": "100644 blob 75fb6ca43fd8295ece7e2c7ddf311c0f694c0546",
+          "app/src/main/res/values-sl/strings_servers.xml": "100644 blob cf18860d3189b16067be4e0af12ec7f612d04895",
+          "app/src/main/res/values-sl/usenet.xml": "100644 blob 121c1fa441a6da7e06f559ed5ffe67d46b723d4d",
+          "app/src/main/res/values-sl/usenet_ranking.xml": "100644 blob 6a558d39a8d5a3feac542aeef39e323803ee19b1",
+          "app/src/main/res/values-sl/usenet_sources.xml": "100644 blob 0cf6679a4a920aa517ee766aa8c647bb432fb662"
+        },
+        "reviewed_head": "91b170804db4747f6a03ce731a8132d45c5bc7d9"
+      },
       "reviewed_files": {
         "app/src/main/res/values-sl/audio_sync_strings.xml": "100644 blob f52388f71f68592a8816589ef5fd78cfb08d0e5f",
         "app/src/main/res/values-sl/strings_party.xml": "100644 blob 211f4eb48af1daf2544ffcb802b3fc384c7447a8",
@@ -31801,15 +31827,23 @@
         "app/src/main/res/values-sl/usenet_ranking.xml": "100644 blob 6a558d39a8d5a3feac542aeef39e323803ee19b1",
         "app/src/main/res/values-sl/usenet_sources.xml": "100644 blob 0cf6679a4a920aa517ee766aa8c647bb432fb662"
       },
-      "reviewed_head": "91b170804db4747f6a03ce731a8132d45c5bc7d9"
+      "reviewed_head": "f7f6e6155750d8a90504d96773e739235d1219ba"
     },
     "ae87a8d1f57dba87afba0f5bb7b41bc5a6391623": {
       "outcome": "integrated",
-      "reason": "Ported 1,798 Slovenian resource entries and updated 17, comparing upstream and fork English keys, format arguments and existing translations. Preserved fork-only wording and omitted absent controls.",
+      "reason": "Ported 1,757 Slovenian resource entries and updated 17, comparing upstream and fork English keys, format arguments and existing translations. Preserved fork-only wording and omitted absent controls.",
       "run": "20261223T150039Z-fffc78",
       "base": "74a21dbe59e560b08c5e951646a5c7140c59f6a4",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Ported 1,798 Slovenian resource entries and updated 17, comparing upstream and fork English keys, format arguments and existing translations. Preserved fork-only wording and omitted absent controls.",
+        "run": "20261223T150039Z-fffc78",
+        "base": "74a21dbe59e560b08c5e951646a5c7140c59f6a4",
+        "reviewed_files": {},
+        "reviewed_head": "91b170804db4747f6a03ce731a8132d45c5bc7d9"
+      },
       "reviewed_files": {},
-      "reviewed_head": "91b170804db4747f6a03ce731a8132d45c5bc7d9"
+      "reviewed_head": "f7f6e6155750d8a90504d96773e739235d1219ba"
     },
     "96a5357259e6cdd68e3d5af6eaffdb07cf616314": {
       "outcome": "integrated",

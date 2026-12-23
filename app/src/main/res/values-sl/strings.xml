@@ -1113,7 +1113,7 @@
     <string name="stream_player_picker_title">Kateri predvajalnik naj se uporabi?</string>
     <string name="stream_player_internal">Notranji</string>
     <string name="stream_player_external">Zunanji</string>
-	<string name="stream_filter_all">Vse</string>											 
+	<string name="stream_filter_all">Vse</string>
     <!-- PlayerScreen -->
     <string name="player_no_external_player">Zunanjega predvajalnika ni bilo mogoče najti</string>
 	<string name="player_loading_preparing">Pripravljanje predvajanja…</string>

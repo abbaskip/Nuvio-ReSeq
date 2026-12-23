@@ -291,6 +291,9 @@ class TraktProgressService @Inject constructor(
     private var lastFastSyncRequestMs: Long = 0L
     @Volatile
     private var lastKnownActivityFingerprint: String? = null
+    private data class ActivityCooldown(val profile: Int, val account: String?, val startedMs: Long, val delayMs: Long)
+    @Volatile private var activityCooldown: ActivityCooldown? = null
+
     @Volatile
     private var lastKnownMoviesWatchedAt: String? = null
     @Volatile
@@ -406,6 +409,7 @@ class TraktProgressService @Inject constructor(
         lastKnownMoviesWatchedAt = null
         lastKnownEpisodeActivityFingerprint = null
         activityRefreshPending = false
+        activityCooldown = null
         progressRecheckAtMs = 0L
         lastManualRefreshSignalMs = 0L
         metadataWarmupScheduled = false
@@ -1332,9 +1336,23 @@ class TraktProgressService @Inject constructor(
 
     /** Returns whether last_activities changed since the last read, or null if it could not be read. */
     private suspend fun checkActivityChanged(): Boolean? {
-        val response = traktAuthService.executeAuthorizedRequest { authHeader ->
+        val profile = profileManager.activeProfileId.value
+        val auth = traktAuthService.getCurrentAuthState()
+        val account = auth.userSlug ?: auth.username
+        val limit = activityCooldown
+        if (limit != null && limit.profile == profile && limit.account == account &&
+            SystemClock.elapsedRealtime() - limit.startedMs < limit.delayMs
+        ) return null
+        val response = traktAuthService.executeAuthorizedRequest(retryRateLimit = false) { authHeader ->
             traktApi.getLastActivities(authHeader)
         } ?: return null
+        if (response.code() == 420 || response.code() == 429) {
+            val backoff = com.nuvio.tv.core.network.retryAfterDelayMillis(
+                response.headers()["Retry-After"], System.currentTimeMillis(), 60_000L
+            ).coerceAtLeast(60_000L)
+            activityCooldown = ActivityCooldown(profile, account, SystemClock.elapsedRealtime(), backoff)
+            return null
+        }
         if (!response.isSuccessful) return null
 
         val activities = response.body() ?: return true

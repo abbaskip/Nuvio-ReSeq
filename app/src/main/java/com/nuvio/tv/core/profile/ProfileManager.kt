@@ -32,16 +32,18 @@ class ProfileManager internal constructor(
     private val credentialStores: Set<@JvmSuppressWildcards ProfileScopedCredentialStore>,
     private val context: Context,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val queueStore: dagger.Lazy<com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository>? = null
+    private val queueStore: dagger.Lazy<com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository>? = null,
+    private val downloads: dagger.Lazy<com.nuvio.tv.mobile.MobileOfflineMedia>? = null
 ) {
     @Inject
-    constructor(
+    internal constructor(
         profileDataStore: ProfileDataStore,
         factory: ProfileDataStoreFactory,
         credentialStores: Set<@JvmSuppressWildcards ProfileScopedCredentialStore>,
         @ApplicationContext context: Context,
-        queueStore: dagger.Lazy<com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository>
-    ) : this(profileDataStore, factory, credentialStores, context, Dispatchers.IO, queueStore)
+        queueStore: dagger.Lazy<com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository>,
+        downloads: dagger.Lazy<com.nuvio.tv.mobile.MobileOfflineMedia>
+    ) : this(profileDataStore, factory, credentialStores, context, Dispatchers.IO, queueStore, downloads)
 
     companion object {
         const val MAX_PROFILES = 6
@@ -199,6 +201,7 @@ class ProfileManager internal constructor(
         credentialStores.forEach { store -> store.removeProfile(id) }
         deleteProfileDataAsync(id)
         queueStore?.get()?.removeProfile(id)
+        downloads?.get()?.removeProfile(id)
     }
 
     suspend fun updateProfile(profile: UserProfile): Boolean {

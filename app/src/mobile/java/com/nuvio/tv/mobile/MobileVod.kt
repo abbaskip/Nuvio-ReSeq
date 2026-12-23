@@ -26,10 +26,6 @@ import com.nuvio.tv.data.local.InternalPlayerEngine
 import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.domain.deeplink.AppDeepLink
 import com.nuvio.tv.domain.model.Stream
-import com.nuvio.tv.domain.model.Video
-import com.nuvio.tv.domain.model.sourceEpisode
-import com.nuvio.tv.domain.model.sourceSeason
-import com.nuvio.tv.domain.model.tvdbPlaybackContext
 import com.nuvio.tv.ui.screens.player.*
 import com.nuvio.tv.ui.screens.stream.*
 import kotlinx.coroutines.CancellationException
@@ -209,16 +205,6 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
         Action("Enable and play") { consent = null; vm.enableP2p(); continueWith(info, null, true) }
         Action("Cancel") { consent = null }
     } }
-}
-
-private fun PlayerRuntimeController.downloadIdentity(episode: Video? = null): MobileVideo? {
-    val titleId = contentId ?: return null
-    val type = contentType ?: return null
-    val selection = episode?.id ?: currentVideoId ?: titleId
-    val tvdb = if (episode == null) currentTvdbContext() else episode.tvdbPlaybackContext()
-    return MobileVideo(profileId, type, titleId, selection, contentName.orEmpty(),
-        episode?.sourceSeason ?: currentSeason, episode?.sourceEpisode ?: currentEpisode,
-        episode?.title ?: currentEpisodeTitle, tvdb?.encode())
 }
 
 @Composable

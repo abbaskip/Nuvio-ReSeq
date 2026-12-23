@@ -94,7 +94,7 @@ private const val DIRECT_AUTOPLAY_HARD_TIMEOUT_MS = 60_000L
 private const val STREAM_FILTER_PAGE_SIZE = 100
 
 @HiltViewModel
-class StreamScreenViewModel @Inject constructor(
+class StreamScreenViewModel @Inject internal constructor(
     @ApplicationContext private val context: Context,
     private val streamRepository: StreamRepository,
     private val addonRepository: AddonRepository,
@@ -119,7 +119,9 @@ class StreamScreenViewModel @Inject constructor(
     private val serverStreams: ServerStreams,
     private val serverPlayback: ServerPlayback,
     party: com.nuvio.tv.core.party.PartyRepository,
-    profileManager: com.nuvio.tv.core.profile.ProfileManager,
+    private val profileManager: com.nuvio.tv.core.profile.ProfileManager,
+    private val cloudTransfer: com.nuvio.tv.core.debrid.CloudTransfer,
+    private val offlineMedia: com.nuvio.tv.mobile.MobileOfflineMedia,
     savedStateHandle: SavedStateHandle,
     private val tvdbOrderStore: com.nuvio.tv.data.tvdb.TvdbOrderStore? = null,
     private val iptvSources: com.nuvio.tv.livetv.ondemand.IptvStreamSources? = null,
@@ -213,6 +215,66 @@ class StreamScreenViewModel @Inject constructor(
     private val contentLanguage: String? = savedStateHandle.getOptionalString("contentLanguage")
     private val playbackProfileId: Int = savedStateHandle.get<String>("profileId")?.toIntOrNull()
         ?: profileManager.activeProfileId.value
+    internal val cloudDestinations = cloudTransfer.destinations(playbackProfileId)
+    private var savingSource = false
+
+    internal fun saveSource(stream: Stream, destination: com.nuvio.tv.core.debrid.DebridProvider?) {
+        if (savingSource || profileManager.activeProfileId.value != playbackProfileId) return
+        savingSource = true
+        viewModelScope.launch {
+            fun notify(message: String) = android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+            notify(context.getString(if (destination == null) R.string.tv_download_preparing else R.string.tv_cloud_sending))
+            val failure = if (destination == null) context.getString(R.string.tv_download_failed)
+                else context.getString(R.string.tv_cloud_failed, destination.displayName)
+            try {
+                val message = if (destination != null) {
+                    if (cloudTransfer.submit(playbackProfileId, stream, destination))
+                        context.getString(R.string.tv_cloud_accepted, destination.displayName) else failure
+                } else context.getString(startDownload(stream))
+                if (profileManager.activeProfileId.value == playbackProfileId) notify(message)
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                notify(failure)
+            } finally {
+                savingSource = false
+            }
+        }
+    }
+
+    // Preparing a download must not stop source discovery, save a last-played link or start P2P.
+    private suspend fun startDownload(stream: Stream): Int {
+        val info = attachTvdbContext(sourceInfo(stream))
+        val video = com.nuvio.tv.mobile.MobileVideo(
+            playbackProfileId, contentType, requireNotNull(info.contentId), videoId, contentName ?: title,
+            season, episode, episodeName, info.tvdbContextJson?.takeUnless { it == "provider" }, poster
+        )
+        if (offlineMedia.transfers.value[video.key]?.active == true ||
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { offlineMedia.find(video) != null }
+        ) return R.string.tv_download_exists
+        val prepared = when {
+            stream.serverTarget != null -> {
+                val session = serverPlayback.prepare(stream.serverTarget)
+                info.copy(url = session.url, headers = session.headers)
+            }
+            stream.usenet != null -> sourceInfo(UsenetPlayback.resolve(stream, videoId, season, episode, context))
+            directDebridResolver.shouldResolveToPlayableStream(stream) -> {
+                val resolved = directDebridResolver.resolve(stream, season, episode)
+                    as? DirectDebridResolveResult.Success ?: return R.string.tv_download_failed
+                info.copy(url = resolved.url, headers = null, isTorrent = false, isExternal = false)
+            }
+            else -> info
+        }
+        try {
+            check(profileManager.activeProfileId.value == playbackProfileId)
+            com.nuvio.tv.mobile.MobileDownloadService.enqueue(context, video, prepared, replace = false)
+        } catch (error: Exception) {
+            if (stream.usenet != null) prepared.url?.let(UsenetPlayback::release)
+            throw error
+        }
+        return R.string.tv_download_started
+    }
+
     private val manualSelection: Boolean = savedStateHandle.get<String>("manualSelection")
         ?.toBooleanStrictOrNull()
         ?: false
@@ -1957,9 +2019,7 @@ class StreamScreenViewModel @Inject constructor(
     /**
      * Gets the selected stream for playback
      */
-    fun getStreamForPlayback(stream: Stream, saveLastLink: Boolean = true): StreamPlaybackInfo {
-        cancelStreamsLoad()
-        val playbackInfo = StreamPlaybackInfo(
+    private fun sourceInfo(stream: Stream) = StreamPlaybackInfo(
             url = stream.getStreamUrl(),
             title = _uiState.value.title,
             streamName = stream.name ?: stream.addonName,
@@ -1996,6 +2056,10 @@ class StreamScreenViewModel @Inject constructor(
             clearKeys = stream.behaviorHints?.clearKeys,
             streamType = stream.declaredType
         )
+
+    fun getStreamForPlayback(stream: Stream, saveLastLink: Boolean = true): StreamPlaybackInfo {
+        cancelStreamsLoad()
+        val playbackInfo = sourceInfo(stream)
         StreamSidecarSubtitles.set(playbackUrlFor(playbackInfo), stream.subtitles)
 
         val url = playbackInfo.url

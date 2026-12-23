@@ -11,6 +11,7 @@ import com.nuvio.tv.core.debrid.DirectDebridStreamPreparer
 import com.nuvio.tv.core.cloud.CloudLibraryPlaybackSessionStore
 import com.nuvio.tv.core.cloud.CloudLibraryPlaybackProgressStore
 import com.nuvio.tv.core.cloud.CloudLibraryRepository
+import com.nuvio.tv.mobile.downloadIdentity
 import com.nuvio.tv.core.party.PartyMedia
 import com.nuvio.tv.core.plugin.PluginManager
 import com.nuvio.tv.core.player.StreamAutoPlayPolicy
@@ -50,7 +51,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 @HiltViewModel
-class PlayerViewModel @Inject constructor(
+class PlayerViewModel @Inject internal constructor(
     @ApplicationContext private val context: Context,
     private val watchProgressRepository: WatchProgressRepository,
     private val metaRepository: MetaRepository,
@@ -109,7 +110,8 @@ class PlayerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     mixSession: com.nuvio.tv.core.player.TvMixSession,
     playbackQueue: com.nuvio.tv.core.playbackqueue.PlaybackQueueRepository,
-    remoteTransport: QueuePlayerTransport
+    remoteTransport: QueuePlayerTransport,
+    downloads: dagger.Lazy<com.nuvio.tv.mobile.MobileOfflineMedia>
 ) : ViewModel() {
 
     init {
@@ -171,6 +173,13 @@ class PlayerViewModel @Inject constructor(
     )
 
     init {
+        if (controller.currentStreamUrl.startsWith("file:") && controller.currentStreamUrl.contains("/Movies/ReSeq/")) {
+            controller.downloadedEpisodeSource = { episode ->
+                controller.downloadIdentity(episode)?.let { video ->
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { downloads.get().localStream(video) }
+                }
+            }
+        }
         controller.bindParty()
     }
 

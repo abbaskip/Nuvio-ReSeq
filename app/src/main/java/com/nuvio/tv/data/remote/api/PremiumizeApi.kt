@@ -55,6 +55,13 @@ interface PremiumizeApi {
     ): Response<PremiumizeCacheCheckDto>
 
     @FormUrlEncoded
+    @POST("api/transfer/create")
+    suspend fun createTransfer(
+        @Header("Authorization") authorization: String,
+        @Field("src") source: String
+    ): Response<com.nuvio.tv.data.remote.dto.PremiumizeTransferDto>
+
+    @FormUrlEncoded
     @POST("api/transfer/directdl")
     suspend fun directDownload(
         @Header("Authorization") authorization: String,

@@ -57,10 +57,14 @@ internal class MobileDownloadService : Service() {
         val headers = JSONObject(intent.getStringExtra("headers") ?: "{}")
         val lease = UsenetPlayback.retain(url)
         scope.launch {
+            val transfer = coroutineContext[Job]
             fun status(message: String, active: Boolean) {
-                media.transfers.update { it + (key to DownloadStatus(video, message, active)) }
+                media.transfers.update { statuses ->
+                    if (statuses[key]?.job !== transfer) statuses
+                    else statuses + (key to DownloadStatus(video, message, active, transfer.takeIf { active }))
+                }
             }
-            status("Downloading", true)
+            media.transfers.update { it + (key to DownloadStatus(video, "Downloading", true, transfer)) }
             try {
                 withContext(Dispatchers.IO) {
                     if (intent.getBooleanExtra("replace", false) || media.find(video) == null) saveFile(video, url, headers) { message ->

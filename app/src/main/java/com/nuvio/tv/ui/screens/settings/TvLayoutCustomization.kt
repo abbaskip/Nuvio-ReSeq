@@ -85,6 +85,7 @@ private val sidebarOptions = listOf(
     Screen.Home to R.string.nav_home,
     Screen.Discover to R.string.nav_discover,
     Screen.Library to R.string.nav_library,
+    Screen.Downloads to R.string.tv_downloads,
     Screen.FlickPick to R.string.flick_pick,
     Screen.Search to R.string.nav_search,
     Screen.LiveTv to R.string.tv_nav_live,

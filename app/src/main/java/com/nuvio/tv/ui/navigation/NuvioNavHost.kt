@@ -1766,6 +1766,9 @@ private fun PlaybackNavHost(
             )
         }
 
+        rootComposable(Screen.Downloads.route) {
+            com.nuvio.tv.ui.screens.downloads.DownloadsScreen(onPlay = { route -> navController.navigate(route) })
+        }
         rootComposable(Screen.Library.route) {
             LibraryScreen(
                 onOpenAdvancedDiscover = { navController.navigate(Screen.AdvancedDiscover.route) { launchSingleTop = true } },

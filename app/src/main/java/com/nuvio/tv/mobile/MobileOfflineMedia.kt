@@ -26,6 +26,11 @@ import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
 import com.nuvio.tv.domain.model.streamLinkCacheKeys
 import com.nuvio.tv.ui.navigation.Screen
+import com.nuvio.tv.domain.model.Video
+import com.nuvio.tv.domain.model.sourceEpisode
+import com.nuvio.tv.domain.model.sourceSeason
+import com.nuvio.tv.ui.screens.player.PlayerRuntimeController
+import com.nuvio.tv.ui.screens.player.currentTvdbContext
 import com.nuvio.tv.ui.screens.stream.StreamPlaybackInfo
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.combine
@@ -81,6 +86,16 @@ internal data class MobileVideo(
             contentLanguage = info?.contentLanguage, addonName = info?.addonName, addonLogo = info?.addonLogo,
             streamDescription = info?.streamDescription, startFromBeginning = fromBeginning,
             year = info?.year, logo = info?.logo, backdrop = info?.backdrop, audioDelayMs = info?.audioDelayMs, audioDelayLanguage = info?.audioDelayLanguage)
+}
+
+internal fun PlayerRuntimeController.downloadIdentity(episode: Video? = null): MobileVideo? {
+    val titleId = contentId ?: return null
+    val type = contentType ?: return null
+    val selection = episode?.id ?: currentVideoId ?: titleId
+    val tvdb = if (episode == null) currentTvdbContext() else episode.tvdbPlaybackContext()
+    return MobileVideo(profileId, type, titleId, selection, contentName.orEmpty(),
+        episode?.sourceSeason ?: currentSeason, episode?.sourceEpisode ?: currentEpisode,
+        episode?.title ?: currentEpisodeTitle, tvdb?.encode())
 }
 
 internal fun MobileVideo.matchesCachedWatch(watch: com.nuvio.tv.domain.model.WatchProgress): Boolean {
@@ -203,7 +218,10 @@ private fun OfflineFile.withMetadata(meta: Meta, otherOrders: List<Meta> = empty
         verifiedContext = verifiedContext ?: matched?.tvdb?.takeIf { downloadedVideo.tvdb == null })
 }
 
-internal data class DownloadStatus(val video: MobileVideo, val text: String, val active: Boolean)
+internal data class DownloadStatus(
+    val video: MobileVideo, val text: String, val active: Boolean,
+    val job: kotlinx.coroutines.Job? = null
+)
 
 @Singleton
 internal class MobileOfflineMedia @Inject constructor(@ApplicationContext private val context: Context,
@@ -340,6 +358,18 @@ internal class MobileOfflineMedia @Inject constructor(@ApplicationContext privat
                 if (tmp.renameTo(File(dir, "${current.filename}.jpg"))) changes.update { it + 1 }
             } finally { tmp.delete() }
         }
+    }
+
+    /** Profile numbers can be reused after a local deletion or account sync. */
+    @Synchronized
+    fun removeProfile(profile: Int) {
+        transfers.value.values.filter { it.video.profile == profile }.forEach { it.job?.cancel() }
+        transfers.update { all -> all.filterValues { it.video.profile != profile } }
+        viewedTitles.snapshot().keys.filter { it.first == profile }.forEach(viewedTitles::remove)
+        context.getExternalFilesDir(Environment.DIRECTORY_MOVIES)?.let { movies ->
+            File(movies, "ReSeq/$profile").deleteRecursively()
+        }
+        changes.update { it + 1 }
     }
 
     @Synchronized

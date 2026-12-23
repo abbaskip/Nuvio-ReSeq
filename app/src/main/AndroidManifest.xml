@@ -222,6 +222,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <service android:name=".mobile.MobileDownloadService" android:foregroundServiceType="dataSync" android:exported="false" />
         <service android:name=".livetv.record.LiveTvRecordingService" android:exported="false"
             android:foregroundServiceType="dataSync" />
     </application>

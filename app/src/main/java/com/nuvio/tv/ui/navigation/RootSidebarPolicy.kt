@@ -25,6 +25,7 @@ internal fun rootSidebarRoutes(discoverInSidebar: Boolean, livePlaybackFullscree
     add(Screen.Apps.route)
     add(Screen.Search.route)
     add(Screen.Library.route)
+    add(Screen.Downloads.route)
     add(Screen.FlickPick.route)
     add(Screen.Recordings.route)
     add(Screen.Calendar.route)

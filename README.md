@@ -158,6 +158,13 @@ Open **Settings → Content & Discovery → Addons**. A catalogue gives you rows
 
 **Connected Services** under **Settings → Integrations** connects supported cloud or debrid accounts by browser approval or API key. Choose the account under **Resolve with**, enable **Resolve playable links** if needed and use **Cloud library** for your own files. **Prepare links** controls how many are resolved in advance. Under **Filters & Sorting**, prefer, require or exclude formats, languages and audio, set size and per-quality limits, and preview the name and description in the formatting editor. Strict requirements can leave an empty list.
 
+### Save a source on TV
+
+Open **Sources** for a movie or episode and hold **OK** on a result. A short press still plays it.
+
+- **Save to cloud** sends the torrent’s info hash to the Premiumize or TorBox account you choose in the next step. Connect an account under **Settings → Integrations → Connected Services**. The provider receives the whole torrent, which may include an entire season. Check your provider’s transfers on your PC and download the files there when ready. A result with only a playback URL cannot be sent to the cloud.
+- **Download to TV** saves a video file for the current profile. Open **Downloads** from the TV menu to check progress, cancel a transfer, play a saved file or delete it. Before travelling, wait for **Play** to appear and test playback with Wi-Fi off. A streaming playlist or external player link cannot be saved as a single video. If a transfer is interrupted, start it again from Sources.
+
 ## Media servers
 
 Open **Settings → Content & Discovery → Media servers**. Under **Add server**, choose your server type.

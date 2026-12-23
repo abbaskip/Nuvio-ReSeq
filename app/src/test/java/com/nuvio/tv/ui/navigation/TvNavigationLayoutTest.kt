@@ -22,7 +22,7 @@ class TvNavigationLayoutTest {
         val defaultLayout = TvLayoutPreferences(topNavigation = true)
         val defaults = defaultLayout.visibleNavigation(items, sidebarDefaults).map(DrawerItem::route)
         assertEquals(listOf(Screen.Search, Screen.LiveTv, Screen.Shows, Screen.Movies, Screen.Sports,
-            Screen.Calendar, Screen.Library, Screen.Apps, Screen.Settings).map(Screen::route), defaults)
+            Screen.Calendar, Screen.Library, Screen.Downloads, Screen.Apps, Screen.Settings).map(Screen::route), defaults)
         assertEquals(Screen.Shows.route, launchNavigationRoute(defaults))
 
         val enabled = defaultLayout.copy(

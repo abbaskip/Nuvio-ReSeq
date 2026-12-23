@@ -51,6 +51,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -1215,6 +1216,7 @@ open class MainActivity : ComponentActivity() {
                     val strNavHome = stringResource(R.string.nav_home)
                     val strNavDiscover = stringResource(R.string.nav_discover)
                     val strNavSearch = stringResource(R.string.nav_search)
+                    val strDownloads = stringResource(R.string.tv_downloads)
                     val strNavLibrary = stringResource(R.string.nav_library)
                     val strFlickPick = stringResource(R.string.flick_pick)
                     val strNavSettings = stringResource(R.string.nav_settings)
@@ -1234,7 +1236,7 @@ open class MainActivity : ComponentActivity() {
                         strNavHome,
                         strNavDiscover,
                         strNavSearch,
-                        strNavLibrary,
+                        strNavLibrary, strDownloads,
                         strFlickPick,
                         strNavSettings,
                         strNavCalendar, strNavLive, strNavSports, strNavRecordings, strNavShows, strNavMovies, strNavApps
@@ -1249,6 +1251,7 @@ open class MainActivity : ComponentActivity() {
                             )
                             add(DrawerItem(Screen.Discover.route, strNavDiscover, icon = Icons.Default.Explore))
                             add(DrawerItem(Screen.Library.route, strNavLibrary, iconRes = R.raw.sidebar_library))
+                            add(DrawerItem(Screen.Downloads.route, strDownloads, icon = Icons.Default.Download))
                             add(DrawerItem(Screen.FlickPick.route, strFlickPick, icon = Icons.Default.Movie))
                             add(DrawerItem(Screen.Search.route, strNavSearch, iconRes = R.raw.sidebar_search))
                             add(DrawerItem(Screen.LiveTv.route, strNavLive, icon = Icons.Default.LiveTv, sectionStart = true))

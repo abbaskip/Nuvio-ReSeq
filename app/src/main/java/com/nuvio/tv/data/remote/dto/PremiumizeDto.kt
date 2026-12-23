@@ -15,6 +15,12 @@ data class PremiumizeAccountInfoDto(
 )
 
 @JsonClass(generateAdapter = true)
+data class PremiumizeTransferDto(
+    @Json(name = "status") val status: String? = null,
+    @Json(name = "id") val id: String? = null
+)
+
+@JsonClass(generateAdapter = true)
 data class PremiumizeDirectDownloadDto(
     @Json(name = "status") val status: String? = null,
     @Json(name = "message") val message: String? = null,

@@ -101,7 +101,7 @@ internal fun ReportTopNavigationBrowsing(rowsHaveFocus: State<Boolean>) {
 
 internal val topNavigationDefaults = listOf(
     Screen.Search, Screen.LiveTv, Screen.Shows, Screen.Movies,
-    Screen.Sports, Screen.Calendar, Screen.Library, Screen.Apps
+    Screen.Sports, Screen.Calendar, Screen.Library, Screen.Downloads, Screen.Apps
 ).map(Screen::route)
 
 private val immersiveTopRoutes = setOf(

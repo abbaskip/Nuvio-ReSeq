@@ -101,6 +101,7 @@ import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.ui.components.SourceChipItem
 import com.nuvio.tv.ui.components.SourceChipStatus
+import com.nuvio.tv.core.debrid.cloudMagnet
 import com.nuvio.tv.ui.components.P2pConsentDialog
 import com.nuvio.tv.ui.components.StreamBadgeChips
 import com.nuvio.tv.ui.components.StreamsSkeletonList
@@ -1434,13 +1435,11 @@ private fun StreamCard(
     val density = LocalDensity.current
     val unknownStreamLabel = stringResource(R.string.stream_unknown)
     val queueViewModel: StreamScreenViewModel = hiltViewModel()
-    var sourceMenu by remember(stream) { mutableStateOf(false) }
+    var sourceMenu by remember { mutableStateOf(false) }
     val canPin = remember(stream) { com.nuvio.tv.core.playbackqueue.hasPinCandidate(stream) }
-    if (sourceMenu) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { sourceMenu = false }, title = { Text("Queue this file") },
-        confirmButton = { Button(onClick = { queueViewModel.enqueueSource(stream, false); sourceMenu = false }) { Text("Add to queue") } },
-        dismissButton = { Button(onClick = { queueViewModel.enqueueSource(stream, true); sourceMenu = false }) { Text("Play next") } }
-    )
+    val downloadable = remember(stream) { stream.canDownloadFile() }
+    val hasActions = canPin || downloadable || remember(stream) { stream.cloudMagnet() != null }
+    if (sourceMenu) SourceActions(stream, canPin, downloadable, queueViewModel) { sourceMenu = false }
     val streamName = remember(stream, unknownStreamLabel) { com.nuvio.tv.launcher.providerLabel(stream) ?: stream.getDisplayNameOrNull() ?: unknownStreamLabel }
     val streamDescription = remember(stream) { stream.getDisplayDescription() }
     val hasBadges = stream.badges.isNotEmpty() || (showFileSizeBadges && stream.behaviorHints?.videoSize != null) || reserveBadgeSpace
@@ -1470,7 +1469,7 @@ private fun StreamCard(
     }
 
     Card(
-        onLongClick = if (canPin) ({ sourceMenu = true }) else null,
+        onLongClick = if (hasActions) ({ sourceMenu = true }) else null,
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
@@ -1537,9 +1536,9 @@ private fun StreamCard(
                         ),
                         color = NuvioTheme.colors.TextPrimary
                     )
-                    if (label != null) {
+                    if (label != null || (hasActions && isFocused)) {
                         Text(
-                            text = label,
+                            text = label ?: stringResource(R.string.tv_source_hint),
                             style = MaterialTheme.typography.labelMedium,
                             color = NuvioTheme.colors.Secondary,
                             maxLines = 1

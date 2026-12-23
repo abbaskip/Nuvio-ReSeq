@@ -1,5 +1,24 @@
 package com.nuvio.tv.livetv.data
 
+import com.nuvio.tv.livetv.model.EpgProgram
+
+/** Drop only the extra days prefetched from SQLite for the last group on screen.
+ * Copy the retained prefix so a subList cannot keep the backing array alive. */
+internal fun playbackGuideWindow(
+    programs: Map<String, List<EpgProgram>>,
+    expanded: Set<String>,
+    untilMs: Long
+): Map<String, List<EpgProgram>> {
+    var result: MutableMap<String, List<EpgProgram>>? = null
+    for ((key, list) in programs) {
+        if (key !in expanded || list.isEmpty() || list.last().startMs < untilMs) continue
+        if (result == null) result = HashMap(programs)
+        val kept = list.takeWhile { it.startMs < untilMs }
+        if (kept.isEmpty()) result.remove(key) else result[key] = kept
+    }
+    return result ?: programs
+}
+
 /** Only the requested channel windows live in memory; SQLite owns the complete schedule. */
 internal class GuideWindowResidency(private val limit: Int = 600) {
     init { require(limit>0) }

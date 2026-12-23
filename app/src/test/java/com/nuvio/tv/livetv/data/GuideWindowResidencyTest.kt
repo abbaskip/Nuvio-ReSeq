@@ -5,6 +5,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GuideWindowResidencyTest {
+    @Test fun `movie drops only expanded days and leaves history and the overlapping programme intact`() {
+        val history = EpgProgram(1, 3, "Catch up")
+        val current = EpgProgram(3, 7, "Now")
+        val future = EpgProgram(7, 9, "Tomorrow")
+        val rows = listOf(history, current, future)
+        val original = mapOf("expanded" to rows, "other" to rows, "late" to listOf(future))
+        val result = playbackGuideWindow(original, setOf("expanded", "late"), 7)
+        assertEquals(listOf(history, current), result["expanded"])
+        assertSame(rows, result["other"])
+        assertFalse("late" in result)
+        assertSame(original, playbackGuideWindow(original, emptySet(), 7))
+        assertSame(original, playbackGuideWindow(original, setOf("expanded"), 10))
+        assertEquals(3, original.getValue("expanded").size)
+    }
+
     @Test fun `fifty thousand channels never warm more than six hundred programme windows`() {
         val owner=GuideWindowResidency()
         owner.warm((0 until 50_001).map { "channel$it" })

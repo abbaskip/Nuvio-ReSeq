@@ -20,6 +20,41 @@ import org.junit.Test
 
 class StreamSearchSessionCacheTest {
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `expired results leave memory during playback without a second lookup`() = runTest {
+        val cache = StreamSearchSessionCache(backgroundScope, { testScheduler.currentTime }, 1_000)
+        val key = mediaKey("", "")
+        cache.observe(key, false) { countedResult(AtomicInteger(), "A") }.collect {}
+        testScheduler.advanceTimeBy(500)
+        cache.observe(key.copy(episode = 7), false) { countedResult(AtomicInteger(), "B") }.collect {}
+        testScheduler.advanceTimeBy(501)
+        assertEquals(1, cache.sessionCount())
+        assertEquals("B", cache.peek(key.copy(episode = 7))?.single()?.addonName)
+        testScheduler.advanceTimeBy(500)
+        assertEquals(0, cache.sessionCount())
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `old expiry never cancels an in flight replacement`() = runTest {
+        val cache = StreamSearchSessionCache(backgroundScope, { testScheduler.currentTime }, 1_000)
+        val key = mediaKey("", "")
+        cache.observe(key, false) { countedResult(AtomicInteger(), "A") }.collect {}
+        val result = launch {
+            cache.observe(key, true) {
+                flow {
+                    delay(1_500)
+                    emit(NetworkResult.Success(listOf(AddonStreams("B", null, emptyList()))))
+                }
+            }.collect {}
+        }
+        result.join()
+        assertEquals("B", cache.peek(key)?.single()?.addonName)
+        testScheduler.advanceTimeBy(1_001)
+        assertEquals(0, cache.sessionCount())
+    }
+
     @Test
     fun `full search leaves an in-flight plugin continuation running`() = runTest {
         val cache = StreamSearchSessionCache()

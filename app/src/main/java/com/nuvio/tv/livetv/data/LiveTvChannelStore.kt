@@ -65,27 +65,7 @@ class LiveTvChannelStore @Inject constructor(
         // Channel name editor: prefixes/suffixes removed from names you haven't renamed yourself.
         val terms = com.nuvio.tv.livetv.model.ChannelNameEditor.terms(s.nameRemovals)
         val cleaned = cleanedNames(channels, s.nameRemovals, terms)
-        if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty() && user.groupNames.isEmpty() && terms.isEmpty()) channels
-        else {
-            // Renames and numbers are saved against the channel's key (playlist + tvg-id + name).
-            // Providers often change channel names (event titles, "HD"/"ᴴᴰ" tags, status
-            // markers), which changes the key. So also match by playlist + tvg-id when the
-            // channel has one, which stays the same when the name changes.
-            // Only saved entries whose exact channel no longer exists are carried over, so two
-            // channels sharing a tvg-id (ESPN and ESPN HD) never pick up each other's rename.
-            val currentKeys = channels.mapTo(HashSet()) { it.key }
-            val namesById = stableIndex(user.channelNames.filterKeys { it !in currentKeys })
-            val numbersById = stableIndex(user.channelNumbers.filterKeys { it !in currentKeys })
-            channels.map { c ->
-                val id = stableId(c.key)
-                c.copy(
-                    name = user.channelNames[c.key] ?: id?.let { namesById[it] }
-                        ?: cleaned[c.key] ?: c.name,
-                    number = user.channelNumbers[c.key] ?: id?.let { numbersById[it] } ?: c.number,
-                    group = user.groupNames[c.groupId] ?: c.group
-                )
-            }
-        }
+        applyChannelEdits(channels, user, cleaned)
     }
 
     // Channel name editor results, kept until the channel list or the terms change. Cleaning
@@ -94,7 +74,11 @@ class LiveTvChannelStore @Inject constructor(
     @Volatile private var cleanedCache: Map<String, String> = emptyMap()
 
     private fun cleanedNames(channels: List<LiveChannel>, raw: String, terms: List<String>): Map<String, String> {
-        if (terms.isEmpty()) return emptyMap()
+        if (terms.isEmpty()) {
+            cleanedFor = null
+            cleanedCache = emptyMap()
+            return emptyMap()
+        }
         val key = cleanedFor
         if (key != null && key.first === channels && key.second == raw) return cleanedCache
         // Each name is only worked out once: the results are kept by name (in memory and on
@@ -111,23 +95,19 @@ class LiveTvChannelStore @Inject constructor(
         }
         cleanedCache = out
         cleanedFor = channels to raw
-        if (added) saveMemo(raw, channels)
+        if (added) saveMemo(raw, channels, memo)
         return out
     }
 
-    // Channel name editor results by original name, for the current list of terms.
-    private val memoLock = Any()
-    @Volatile private var memoFor: String? = null
-    private var memo: MutableMap<String, String> = java.util.concurrent.ConcurrentHashMap()
+    // Only the changed names above stay resident. The complete lookup belongs on disk.
     private val memoFile by lazy { java.io.File(java.io.File(context.filesDir, "livetv"), "name_editor_cache.txt") }
     private var saveJob: kotlinx.coroutines.Job? = null
 
     // The cleaning rules are part of the header, so saved results from older rules are dropped.
     private fun memoHeader(raw: String) = "v2|" + raw.replace('\n', ' ')
 
-    private fun nameMemo(raw: String): MutableMap<String, String> = synchronized(memoLock) {
-        if (memoFor == raw) return memo
-        val fresh = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private fun nameMemo(raw: String): MutableMap<String, String> {
+        val fresh = HashMap<String, String>()
         // Saved results only count when they were made with exactly these terms.
         runCatching {
             if (memoFile.exists()) memoFile.bufferedReader().use { r ->
@@ -140,17 +120,14 @@ class LiveTvChannelStore @Inject constructor(
                 }
             }
         }
-        memo = fresh
-        memoFor = raw
-        fresh
+        return fresh
     }
 
     /** Saves the results a few seconds later, keeping only names still in the channel list. */
-    private fun saveMemo(raw: String, channels: List<LiveChannel>) {
+    private fun saveMemo(raw: String, channels: List<LiveChannel>, current: Map<String, String>) {
         saveJob?.cancel()
         saveJob = scope.launch(Dispatchers.IO) {
             kotlinx.coroutines.delay(3_000)
-            val current = synchronized(memoLock) { if (memoFor == raw) memo else return@launch }
             val names = channels.mapTo(HashSet()) { it.name }
             runCatching {
                 memoFile.parentFile?.mkdirs()
@@ -167,16 +144,47 @@ class LiveTvChannelStore @Inject constructor(
         }
     }
 
+}
+
+internal fun applyChannelEdits(
+    channels: List<LiveChannel>,
+    user: com.nuvio.tv.livetv.model.LiveUserState,
+    cleaned: Map<String, String>
+): List<LiveChannel> {
+    if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty() && user.groupNames.isEmpty() && cleaned.isEmpty()) {
+        return channels
+    }
+
     /** "playlist|tvg-id" from a channel key, or null when the channel has no tvg-id. */
-    private fun stableId(key: String): String? {
+    fun stableId(key: String): String? {
         val parts = key.split('|', limit = 3)
         if (parts.size < 3 || parts[1].isBlank()) return null
         return parts[0] + "|" + parts[1]
     }
 
-    private fun <T> stableIndex(byKey: Map<String, T>): Map<String, T> {
+    fun <T> stableIndex(byKey: Map<String, T>): Map<String, T> {
         val out = HashMap<String, T>()
         byKey.forEach { (k, v) -> stableId(k)?.let { out.putIfAbsent(it, v) } }
         return out
+    }
+
+    // Carry edits across provider renames only for keys which disappeared. Two existing
+    // variants sharing a tvg-id must keep separate edits. Index edits, not the full playlist.
+    val missing = HashSet(user.channelNames.keys)
+    missing.addAll(user.channelNumbers.keys)
+    for (channel in channels) {
+        if (missing.isEmpty()) break
+        missing.remove(channel.key)
+    }
+    val namesById = stableIndex(user.channelNames.filterKeys { it in missing })
+    val numbersById = stableIndex(user.channelNumbers.filterKeys { it in missing })
+    val fallback = namesById.isNotEmpty() || numbersById.isNotEmpty()
+    return channels.map { c ->
+        val id = if (fallback) stableId(c.key) else null
+        val name = user.channelNames[c.key] ?: id?.let { namesById[it] } ?: cleaned[c.key] ?: c.name
+        val number = user.channelNumbers[c.key] ?: id?.let { numbersById[it] } ?: c.number
+        val group = user.groupNames[c.groupId] ?: c.group
+        if (name == c.name && number == c.number && group == c.group) c
+        else c.copy(name = name, number = number, group = group)
     }
 }

@@ -73,13 +73,25 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val tokenIndex: java.util.SortedMap<String, List<Int>>,
         val discNames: Set<String>
     )
-    @Volatile private var nameData: NameData? = null
+    // Detach both indexes and the incremental inputs together. An in-flight search can
+    // finish using its own reference without putting a playlist back into the cache.
+    private class Indexes {
+        @Volatile var names: NameData? = null
+        @Volatile var digest: Pair<Map<String, LiveChannel>, String>? = null
+        val memos = java.util.concurrent.ConcurrentHashMap<Pair<Boolean, Boolean>, MatchMemo>()
+    }
+    @Volatile private var indexes: Indexes? = Indexes()
+
+    fun setPlayerOpen(open: Boolean) {
+        if (open) indexes = null else if (indexes == null) indexes = Indexes()
+    }
 
     private fun nameData(channels: List<LiveChannel>, checkpoint: () -> Unit): NameData {
         // The channel list is rebuilt for every search, so it's recognised by its contents.
         var fp = channels.size.toLong()
         for (ch in channels) { checkpoint(); fp = fp * 31 + ch.key.hashCode() * 17L + ch.name.hashCode() }
-        nameData?.let { if (it.fingerprint == fp) return it }
+        val cache = indexes
+        cache?.names?.let { if (it.fingerprint == fp) return it }
         // Separator "channels" ("##### USA SPORTS #####", "==== UK ====") are never a game's channel.
         val names = channels.mapNotNull { ch ->
             checkpoint()
@@ -101,7 +113,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             tokens.forEach { tok -> tokenIndex.getOrPut(tok) { ArrayList() }.add(i) }
         }
         val discNames = names.filter { (_, nn) -> hasWord(nn, "disc golf") }.mapTo(HashSet()) { it.first.key }
-        return NameData(fp, names, java.util.TreeMap<String, List<Int>>(tokenIndex), discNames).also { nameData = it }
+        return NameData(fp, names, java.util.TreeMap<String, List<Int>>(tokenIndex), discNames).also { cache?.names = it }
     }
 
     fun match(input: Input, checkpoint: () -> Unit = {}): Result =
@@ -124,7 +136,6 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val fixtures = HashMap<String, SavedMatch>()
         var slots: Map<String, List<List<Any?>>> = emptyMap()
     }
-    private val matchMemos = java.util.concurrent.ConcurrentHashMap<Pair<Boolean, Boolean>, MatchMemo>()
 
     private fun matchingInputs(e: SportsEvent): List<Any?> = listOf(e.id, e.leagueId, e.title,
         e.startMs, e.endMs, e.hasTime, e.state, e.home?.team, e.away?.team,
@@ -142,14 +153,15 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
 
     private fun matchCached(input: Input, checkpoint: () -> Unit, focused: String? = null,
         priority: ((Result) -> Unit)? = null, beforeRemaining: (() -> Unit)? = null): Result {
+        val matchMemos = indexes?.memos
         if (input.events.isEmpty()) {
-            matchMemos.keys.removeAll { it.first == input.includeGuide }
+            matchMemos?.keys?.removeAll { it.first == input.includeGuide }
             beforeRemaining?.invoke()
             return Result(emptyMap(), "Sports: no fixtures to match")
         }
         val mode = input.includeGuide to input.events.all { it.source == EventSource.GUIDE }
         // Targeted current-airing and replay requests use their supplied programme observations.
-        if (!incremental || input.replay)
+        if (!incremental || input.replay || matchMemos == null)
             return matchInternal(input, checkpoint, focused, priority, beforeRemaining)
         val s = input.settings
         val common = listOf(input.channels, input.quality, input.shiftMs, s.bestChannelFirst,
@@ -716,16 +728,13 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<String, String?>, SportsTaxonomy.Node?>) = size > 4096
         }
 
-    private var guideChannels: Map<String, LiveChannel>? = null
-    private var guideChannelsDigest = ""
-
     private fun channelDigest(channels: Map<String, LiveChannel>): String {
-        if (guideChannels != channels) {
-            guideChannelsDigest = SportsGuideCache.digest(channels.values.sortedBy { it.key }
-                .flatMap { listOf(it.key, it.name, it.group, it.groupId, it.tvgName.orEmpty()) })
-        }
-        guideChannels = channels
-        return guideChannelsDigest
+        val cache = indexes
+        cache?.digest?.let { if (it.first == channels) return it.second }
+        val digest = SportsGuideCache.digest(channels.values.sortedBy { it.key }
+            .flatMap { listOf(it.key, it.name, it.group, it.groupId, it.tvgName.orEmpty()) })
+        cache?.digest = channels to digest
+        return digest
     }
 
     private data class GuideScanKey(val start: Long, val end: Long, val fingerprint: String?, val revision: String?,

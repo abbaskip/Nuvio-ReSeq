@@ -559,19 +559,19 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                         val bufAhead = (player.bufferedPosition - player.currentPosition) / 1000
                         val loading = player.isLoading
                         val runtime = Runtime.getRuntime()
-                        val usedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024)
+                        val heapBytes = runtime.totalMemory() - runtime.freeMemory()
+                        val usedMb = heapBytes / (1024 * 1024)
                         val maxMb = runtime.maxMemory() / (1024 * 1024)
                         Log.d(PlayerRuntimeController.TAG, "BUFFER: ahead=${bufAhead}s, loading=$loading, heap=$usedMb/${maxMb}MB, pos=${pos / 1000}s")
-                        
-                        if (NuvioExoPlayerPerformanceHelper.shouldLogMemoryFootprint()) {
-                            val defaultAllocator = _loadControl?.allocator as? androidx.media3.exoplayer.upstream.DefaultAllocator
-                            val totalFootprintBytes = defaultAllocator?.let { allocator ->
-                                runCatching { allocator.memoryFootprint.toLong() }.getOrDefault(0L)
-                            } ?: 0L
-                            val totalActiveBytes = defaultAllocator?.totalBytesAllocated?.toLong() ?: 0L
-                            val footprintMb = totalFootprintBytes / (1024 * 1024)
-                            val activeMb = totalActiveBytes / (1024 * 1024)
-                            Log.d("ExoMemory", "Off-heap OS ahead: $footprintMb MB, active: $activeMb MB")
+
+                        val pool = _loadControl?.allocator as? androidx.media3.exoplayer.upstream.DefaultAllocator
+                        if (pool != null) {
+                            val native = NuvioExoPlayerPerformanceHelper.shouldLogMemoryFootprint()
+                            val active = pool.totalBytesAllocated.toLong()
+                            val idle = pool.availableBytes.toLong()
+                            val outsidePool = if (native) heapBytes else (heapBytes - active - idle).coerceAtLeast(0)
+                            Log.d("ExoMemory", "native=$native activeMiB=${active shr 20} " +
+                                "idleMiB=${idle shr 20} estimatedOtherHeapMiB=${outsidePool shr 20}")
                         }
                     }
                 }

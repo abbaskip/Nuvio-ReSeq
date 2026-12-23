@@ -5,6 +5,7 @@ import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.Allocator
@@ -30,7 +31,8 @@ class BitrateAwareLoadControl(
     retainBackBufferFromKeyframe: Boolean,
     /** Memory ceiling in bytes. */
     private val budgetBytes: Long,
-    allocator: DefaultAllocator = DefaultAllocator(/* trimOnReset= */ true, C.DEFAULT_BUFFER_SEGMENT_SIZE, 64)
+    allocator: DefaultAllocator = DefaultAllocator(/* trimOnReset= */ true, C.DEFAULT_BUFFER_SEGMENT_SIZE, 64),
+    guardJavaHeap: Boolean = false
 ) : DefaultLoadControl(
     allocator,
     minBufferMs,
@@ -42,6 +44,14 @@ class BitrateAwareLoadControl(
     backBufferDurationMs,
     retainBackBufferFromKeyframe
 ) {
+    private val heapGuard = if (guardJavaHeap) PlaybackHeapGuard(
+        allocator, startupMs = maxOf(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs)
+    ) else null
+
+    override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
+        val load = super.shouldContinueLoading(parameters)
+        return heapGuard?.allowLoading(parameters) != false && load
+    }
 
     // Effective back buffer (µs) when >= 0, else the constructed value.
     @Volatile

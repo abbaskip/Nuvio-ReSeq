@@ -427,6 +427,12 @@ class SportsRepository @Inject constructor(
         if (started) return
         started = true
         scope.launch {
+            PlayerSessionTracker.isSessionOpen.collect { open ->
+                matcher.setPlayerOpen(open)
+                tvNowMatcher.setPlayerOpen(open)
+            }
+        }
+        scope.launch {
             collectMappingUpdates(hasMappingSource, channelLookupAllowed, guideTick,
                 clear = {
                     applyMappingBase(null)

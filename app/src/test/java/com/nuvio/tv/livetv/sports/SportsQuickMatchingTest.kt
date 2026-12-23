@@ -12,6 +12,21 @@ import org.junit.Test
 
 class SportsQuickMatchingTest {
     private fun SportsMatcher.matchIncrementally(input: SportsMatcher.Input) = matchProgressively(input, null, {})
+
+    @Test fun `movie playback discards indexes and the first lookup after exit rebuilds the same matches`() {
+        val db = mockk<EpgDatabase>(relaxed = true)
+        val matcher = SportsMatcher(db, incremental = true)
+        val input = SportsMatcher.Input(listOf(event), listOf(channel("network", "NBA TV HD")),
+            emptyMap(), 0, SportsSettings(), now)
+        val expected = matcher.matchIncrementally(input).matches
+        assertTrue(expected.isNotEmpty())
+        matcher.setPlayerOpen(true)
+        assertEquals(expected, matcher.matchIncrementally(input).matches)
+        io.mockk.clearMocks(db, answers = false)
+        matcher.setPlayerOpen(false)
+        assertEquals(expected, matcher.matchIncrementally(input).matches)
+        verify { db.visitMatchPrograms(any(), any(), any(), any(), any(), any()) }
+    }
     @Test fun `4400 repeated participant fixtures retain the individual channel matches and order`() {
         val db = mockk<EpgDatabase>()
         val channels = listOf(channel("event", "NBA CLE vs ATL HD"), channel("network", "US NBA TV HD"),

@@ -852,8 +852,13 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
 
     fun autoMatches(): Map<String, EpgAssignment> {
         val out = HashMap<String, EpgAssignment>()
+        // A source id is repeated for every channel mapped to that guide.
+        val sources = HashMap<String, String>()
         readableDatabase.rawQuery("SELECT ch, source, xmltv FROM auto", null).use { c ->
-            while (c.moveToNext()) out[c.getString(0)] = EpgAssignment(c.getString(1), c.getString(2))
+            while (c.moveToNext()) {
+                val source = c.getString(1)
+                out[c.getString(0)] = EpgAssignment(sources.getOrPut(source) { source }, c.getString(2))
+            }
         }
         return out
     }

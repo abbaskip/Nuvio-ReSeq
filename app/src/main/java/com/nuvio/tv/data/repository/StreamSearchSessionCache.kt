@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -58,6 +59,9 @@ internal class StreamSearchSessionCache(
 
     private val mutex = Mutex()
     private val sessions = LinkedHashMap<StreamSearchRequestKey, Session>(16, 0.75f, true)
+    private var expiryJob: Job? = null
+
+    internal suspend fun sessionCount(): Int = mutex.withLock { sessions.size }
 
     fun observe(
         key: StreamSearchRequestKey,
@@ -193,6 +197,7 @@ internal class StreamSearchSessionCache(
             if (sessions[key] !== session) return@withLock
             if (session.lastSuccessfulResult != null) {
                 session.completedAtMs = nowMs()
+                scheduleExpiryLocked()
             } else {
                 sessions.remove(key)
             }
@@ -211,6 +216,27 @@ internal class StreamSearchSessionCache(
             if (belongsToAnotherProfile || sourceConfigurationChanged) {
                 iterator.remove()
                 session.cancelAndComplete()
+            }
+        }
+    }
+
+    // A movie can run for hours without another search. One sleeper per cache, holding
+    // neither a result nor a key, also handles refreshes and overlapping searches.
+    private fun scheduleExpiryLocked() {
+        if (expiryJob != null) return
+        expiryJob = scope.launch {
+            var waitMs = completedTtlMs
+            while (true) {
+                delay(waitMs.coerceAtLeast(1))
+                waitMs = mutex.withLock {
+                    removeExpiredLocked()
+                    val oldest = sessions.values.mapNotNull { it.completedAtMs }.minOrNull()
+                    if (oldest == null) {
+                        expiryJob = null
+                        return@launch
+                    }
+                    completedTtlMs - (nowMs() - oldest).coerceAtLeast(0)
+                }
             }
         }
     }

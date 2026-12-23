@@ -68,4 +68,41 @@ class TvStockLoadControlTest {
             pool.release(active)
         }
     }
+
+    @Test fun steadyPressureReusesConsumedSegmentsAndReleasesOnlyExcess() {
+        val segmentCount = 4 * 1024 * 1024 / pool.individualAllocationLength
+        val queued = pool.allocate()
+        val consumed = List(segmentCount * 3) { pool.allocate() }
+        consumed.forEach(pool::release)
+        freeMiB = 45
+        repeat(12) {
+            timeNs += 250_000_000
+            assertTrue(control.shouldContinueLoading(buffered(3)))
+            assertEquals(4 * 1024 * 1024, pool.availableBytes)
+            val next = List(segmentCount) { pool.allocate() }
+            assertTrue(next.all { it in consumed })
+            next.forEach(pool::release)
+        }
+        assertEquals(pool.individualAllocationLength, pool.totalBytesAllocated)
+        pool.release(queued)
+    }
+
+    @Test fun criticalHeadroomLimitsBurstRefillsUntilRecovery() {
+        freeMiB = 12
+        assertTrue(control.shouldContinueLoading(buffered(2)))
+        assertFalse(control.shouldContinueLoading(buffered(3)))
+        assertTrue(control.shouldContinueLoading(buffered(4, 2f)))
+        freeMiB = 30
+        timeNs += 100_000_000
+        assertFalse(control.shouldContinueLoading(buffered(3)))
+        freeMiB = 50
+        timeNs += 100_000_000
+        assertTrue(control.shouldContinueLoading(buffered(3)))
+    }
+
+    @Test fun customRebufferThresholdRemainsReachableEvenAtDoubleSpeed() {
+        val guard = PlaybackHeapGuard(pool, { 10L * 1024 * 1024 }, { timeNs }, startupMs = 8_000)
+        assertTrue(guard.allowLoading(buffered(15, 2f)))
+        assertFalse(guard.allowLoading(buffered(16, 2f)))
+    }
 }

@@ -1586,7 +1586,7 @@ class LiveTvRepository @Inject constructor(
      * top): all days for every channel of every playlist would be too much for smaller boxes.
      */
     fun ensureFullRange(channelKeys: List<String>) {
-        if (!guideInDb || channelKeys.isEmpty()) return
+        if (!guideInDb || channelKeys.isEmpty() || BackgroundWork.isNuvioPlaying) return
         windowResidency.request(channelKeys.take(MAX_FULL_RANGE_CHANNELS))
         val todo = channelKeys.take(MAX_FULL_RANGE_CHANNELS).filter { it !in fullRangeChannels || it !in _programs.value }
         if (todo.isEmpty()) return
@@ -1602,6 +1602,7 @@ class LiveTvRepository @Inject constructor(
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 val got = runCatching { guideDb.range(from, to, light = lightPrograms, channels = batch) }.getOrNull() ?: return@launch
                 rangeMutex.withLock {
+                    if (BackgroundWork.isNuvioPlaying) return@launch
                     val merged = HashMap(_programs.value)
                     batch.forEach { ch ->
                         val list = got[ch].orEmpty()
@@ -1616,9 +1617,9 @@ class LiveTvRepository @Inject constructor(
                             }
                         }
                     }
+                    fullRangeChannels += batch
                     _programs.value = residentWindow(merged)
                 }
-                fullRangeChannels += batch
             }
         }
     }
@@ -2567,13 +2568,44 @@ class LiveTvRepository @Inject constructor(
         return placeholders * 10 >= list.size * 8
     }
 
-    // Guides repeat the same few titles a million times: each is checked once.
-    private val placeholderCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    // Guide imports can check millions of repeated titles. The memoized matches are
+    // disposable, unlike the guide itself. Release the backing table as well as its keys.
+    private val placeholderCache = GuideTitleCache(::isPlaceholderTitle)
 
-    private fun isPlaceholder(title: String): Boolean {
-        if (placeholderCache.size > 50_000) placeholderCache.clear()
-        return placeholderCache.getOrPut(title) { PLACEHOLDER_TITLES.matches(title.trim().lowercase()) }
+    private suspend fun releaseExpandedGuide(): Int = rangeMutex.withLock {
+        if (!guideInDb || fullRangeChannels.isEmpty() || !BackgroundWork.isNuvioPlaying) return@withLock 0
+        val current = _programs.value
+        // Keep the entire advertised range, current programmes and any catch-up history.
+        val until = maxOf(loadedTo, System.currentTimeMillis() + 4 * HOUR)
+        val trimmed = playbackGuideWindow(current, fullRangeChannels, until)
+        if (current === trimmed || !_programs.compareAndSet(current, trimmed)) return@withLock 0
+        fullRangeChannels.clear()
+        current.values.sumOf { it.size } - trimmed.values.sumOf { it.size }
     }
+
+    init {
+        scope.launch {
+            var restore = false
+            BackgroundWork.nuvioPlaying.collect { playing ->
+                if (playing) {
+                    val released = placeholderCache.release()
+                    restore = fullRangeJob?.isActive == true
+                    val removed = releaseExpandedGuide()
+                    restore = restore || removed > 0
+                    Log.d(TAG, "Playback memory: releasedTitleChecks=$released " +
+                        "releasedFuturePrograms=$removed " +
+                        "channels=${_channels.value.size} guideRows=${_programs.value.size} " +
+                        "assignments=${_autoMatches.value.size}")
+                } else if (restore) {
+                    // A still-mounted guide can request its visible days again on return.
+                    rangeMutex.withLock { _guideGeneration.value++ }
+                    restore = false
+                }
+            }
+        }
+    }
+
+    private fun isPlaceholder(title: String): Boolean = placeholderCache.matches(title)
 
     /**
      * Assign EPG changes applied straight to the stored guide instead of reading every guide

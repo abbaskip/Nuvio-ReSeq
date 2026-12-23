@@ -139,6 +139,16 @@ class StalkerPortalClientTest {
         }
     }
 
+    @Test fun `quoted player prefix in create link response is accepted as a fallback`() = runBlocking {
+        MockWebServer().use { server ->
+            login(server)
+            body(server, """{"id":"5","cmd":"'ffmpeg' http://media.example.test:8080/syntheticPathToken/5?play_token=synthetic"}""")
+            val link = StalkerPortalClient(OkHttpClient(), { 0L }).resolve(source(server), marker("'ffmpeg' http://media.example.test/ch/5_") + "&resolve=1")
+            assertEquals("http://media.example.test:8080/syntheticPathToken/5?play_token=synthetic", link.url)
+            assertEquals(3, server.requestCount)
+        }
+    }
+
     @Test fun `empty stream identifiers never reach the player and errors contain no credentials`() = runBlocking {
         MockWebServer().use { server ->
             login(server)

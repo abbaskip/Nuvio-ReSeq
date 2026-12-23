@@ -159,6 +159,7 @@ internal class SeriesNextToWatch(private val localizedContext: Context) {
         val anchoredProgress = resolveNextToWatchLatestProgress(
             latestProgress = latestProgress,
             progressEntries = fallbackProgressMap.values,
+            preferSelectedPause = !isRewatchMode,
             isResumable = ::shouldResumeProgress
         )
 

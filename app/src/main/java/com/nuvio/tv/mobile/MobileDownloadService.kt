@@ -69,7 +69,8 @@ internal class MobileDownloadService : Service() {
                 withContext(Dispatchers.IO) {
                     if (intent.getBooleanExtra("replace", false) || media.find(video) == null) saveFile(video, url, headers) { message ->
                         status(message, true)
-                        getSystemService(NotificationManager::class.java).notify(NOTICE, notification(video.title, message))
+                        // Refresh the existing foreground notice without posting a separate notification.
+                        startForeground(NOTICE, notification(video.title, message))
                     }
                 }
                 status("Downloaded", false)

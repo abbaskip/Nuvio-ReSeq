@@ -52,7 +52,7 @@ internal fun SourceActions(
         if (downloadable) actions += stringResource(R.string.tv_download_action) to { dismiss(); vm.saveSource(stream, null) }
         if (cloud && providers.isNotEmpty()) actions += stringResource(R.string.tv_cloud_action) to { choosing = true }
     }
-    if (actions.isEmpty()) actions += stringResource(R.string.tv_download_close) to dismiss
+    if (actions.isEmpty()) actions += stringResource(R.string.action_close) to dismiss
     DownloadActionDialog(
         title = stringResource(if (choosing) R.string.tv_cloud_action else R.string.tv_source_actions),
         detail = when {

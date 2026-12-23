@@ -80,7 +80,7 @@ private fun DownloadsForProfile(profile: Int, media: MobileOfflineMedia, onPlay:
         if (empty) {
             Text(stringResource(R.string.tv_download_empty), color = NuvioTheme.extendedColors.textSecondary,
                 modifier = Modifier.padding(vertical = 20.dp))
-            Button(onClick = LocalOpenSidebar.current, modifier = firstItem(true)) { Text(stringResource(R.string.tv_download_close)) }
+            Button(onClick = LocalOpenSidebar.current, modifier = firstItem(true)) { Text(stringResource(R.string.action_close)) }
         }
         LazyColumn(contentPadding = PaddingValues(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             itemsIndexed(pending, key = { _, status -> status.video.key }) { index, status ->
@@ -93,7 +93,7 @@ private fun DownloadsForProfile(profile: Int, media: MobileOfflineMedia, onPlay:
                         if (status.active) status.job?.cancel()
                         else media.transfers.update { it - status.video.key }
                     }, modifier = firstItem(index == 0)) {
-                        Text(stringResource(if (status.active) R.string.tv_download_cancel else R.string.tv_download_dismiss))
+                        Text(stringResource(if (status.active) R.string.tv_download_cancel else R.string.web_btn_dismiss))
                     }
                 }
             }
@@ -113,8 +113,8 @@ private fun DownloadsForProfile(profile: Int, media: MobileOfflineMedia, onPlay:
                                 media.changes.update { it + 1 }
                             }
                         }
-                    }, modifier = firstItem(index == 0 && pending.isEmpty())) { Text(stringResource(R.string.tv_download_play)) }
-                    Button(onClick = { remove = entry }) { Text(stringResource(R.string.tv_download_remove)) }
+                    }, modifier = firstItem(index == 0 && pending.isEmpty())) { Text(stringResource(R.string.detail_btn_play)) }
+                    Button(onClick = { remove = entry }) { Text(stringResource(R.string.action_delete)) }
                 }
             }
         }
@@ -123,7 +123,7 @@ private fun DownloadsForProfile(profile: Int, media: MobileOfflineMedia, onPlay:
     remove?.let { entry ->
         DownloadActionDialog(stringResource(R.string.tv_download_confirm), entry.video.label, listOf(
             stringResource(R.string.tv_download_keep) to { remove = null },
-            stringResource(R.string.tv_download_remove) to {
+            stringResource(R.string.action_delete) to {
                 remove = null
                 scope.launch {
                     try { withContext(Dispatchers.IO) { media.remove(entry) } }

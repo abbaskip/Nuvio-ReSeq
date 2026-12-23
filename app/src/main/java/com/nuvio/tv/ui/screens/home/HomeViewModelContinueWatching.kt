@@ -159,10 +159,10 @@ internal data class CwMetaSummary(
      * Used as a revalidation deadline so currently-airing "caught up" series are
      * re-checked the day a new episode drops, instead of waiting the default 7-day TTL.
      */
-    fun earliestUpcomingEpisodeMs(now: Instant = Instant.now()): Long? {
+    fun earliestUpcomingEpisodeMs(now: Instant = Instant.now(), includeUnavailable: Boolean = false): Long? {
         return videos
             .asSequence()
-            .filter { (it.season ?: 0) > 0 && it.available != false }
+            .filter { (it.season ?: 0) > 0 && (includeUnavailable || it.available != false) }
             .mapNotNull { video -> parseEpisodeReleaseInstant(video.released) }
             .filter { it.isAfter(now) }
             .minOrNull()
@@ -170,8 +170,9 @@ internal data class CwMetaSummary(
     }
 
     /** Best revalidation deadline: next episode air time, else next-season window. */
-    fun earliestRevalidationMs(now: Instant = Instant.now()): Long? =
-        listOfNotNull(earliestUpcomingEpisodeMs(now), earliestUpcomingSeasonMs()).minOrNull()
+    fun earliestRevalidationMs(now: Instant = Instant.now(), showUnairedNextUp: Boolean = true): Long? =
+        if (showUnairedNextUp) listOfNotNull(earliestUpcomingEpisodeMs(now), earliestUpcomingSeasonMs()).minOrNull()
+        else earliestUpcomingEpisodeMs(now, includeUnavailable = true)
 }
 
 internal data class CwVideoSummary(
@@ -1442,12 +1443,12 @@ private val upcomingReleaseComparator = compareBy<ContinueWatchingItem, LocalDat
     parseTimedEpisodeReleaseInstant((item as? ContinueWatchingItem.NextUp)?.info?.released)
 }
 
-private fun parseTimedEpisodeReleaseInstant(raw: String?): Instant? {
+private fun parseTimedEpisodeReleaseInstant(raw: String?, zone: ZoneId = ZoneId.systemDefault()): Instant? {
     val value = raw?.trim() ?: return null
     if (runCatching { DateTimeFormatter.ISO_DATE_TIME.parse(value) }.isFailure) {
         return runCatching { Instant.parse(value) }.getOrNull()
     }
-    return parseEpisodeReleaseInstant(value)
+    return parseEpisodeReleaseInstant(value, zone)
 }
 
 internal fun sortContinueWatchingItems(
@@ -1583,7 +1584,7 @@ private suspend fun HomeViewModel.buildNextUpItem(
                     cwBadgeEpisodeCache[cacheKey] = episodes
                 }
             }
-            cachedMeta.earliestRevalidationMs()?.let { ms ->
+            cachedMeta.earliestRevalidationMs(showUnairedNextUp = showUnairedNextUp)?.let { ms ->
                 cwBadgeNextSeasonMs[progress.contentId] = ms
             }
         }
@@ -2045,7 +2046,8 @@ private suspend fun HomeViewModel.findNextUpEpisodeFromMetaSeed(
         null, history, if (meta.tvdbOrder || replay) emptySet() else watchedTimes.keys,
         !replay && layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()) { if (replay) emptyMap() else watchedTimes }
     val shared = meta.videos.firstOrNull { it.id == choice.nextVideoId && it.season == choice.nextSeason &&
-        it.episode == choice.nextEpisode && it.available != false }
+        it.episode == choice.nextEpisode && it.available != false &&
+        (showUnairedNextUp || !isNextUpEpisodeUnaired(it.released, java.time.Clock.systemDefaultZone())) }
     // Keep Home's existing unaired release alerts and legacy single-season addon numbering.
     val finale = choice.completedFinalEpisode
     val nextVideo = if (finale == null) {
@@ -2120,6 +2122,13 @@ private fun resolveNextUpVideoFromMeta(
     meta: CwMetaSummary
 ): CwVideoSummary? = resolveNextUpVideoFromMeta(progress, meta, showUnairedNextUp = true)
 
+internal fun isNextUpEpisodeUnaired(released: String?, clock: java.time.Clock): Boolean {
+    val date = com.nuvio.tv.core.util.parseEpisodeReleaseLocalDate(released, clock.zone) ?: return true
+    val today = LocalDate.now(clock)
+    if (date != today) return date.isAfter(today)
+    return parseTimedEpisodeReleaseInstant(released, clock.zone)?.isAfter(clock.instant()) == true
+}
+
 internal const val CW_NEXT_UP_NEW_SEASON_UNAIRED_WINDOW_DAYS = 7
 
 // An episode with no date is no more watchable than one dated ahead, so a missing date counts as unaired and stays under the same setting instead of passing as aired.
@@ -2179,10 +2188,12 @@ internal fun resolveNextUpVideoFromMeta(
         return null
     }
 
-    val todayLocal = LocalDate.now(ZoneId.systemDefault())
+    val clock = java.time.Clock.systemDefaultZone()
+    val todayLocal = LocalDate.now(clock)
     val watchedEpisodeSeason = episodes[watchedIndex].season
     val nextVideo = episodes.drop(watchedIndex + 1).firstOrNull { video ->
         if (video.season in progress.excludedNextUpSeasons) return@firstOrNull false
+        if (!showUnairedNextUp) return@firstOrNull !isNextUpEpisodeUnaired(video.released, clock)
         val releaseDate = parseEpisodeReleaseDate(video.released)
         val isSeasonRollover = video.season != watchedEpisodeSeason
         if (isSeasonRollover) {

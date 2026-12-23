@@ -65,6 +65,7 @@ internal fun nextEpisodeAfterRun(
     run: RewatchRunPosition,
     showUnairedNextUp: Boolean = true,
     today: LocalDate = LocalDate.now(ZoneId.systemDefault()),
+    clock: java.time.Clock = java.time.Clock.systemDefaultZone(),
 ): Video? =
     episodes
         .filter { video -> video.season != null && video.episode != null }
@@ -73,7 +74,7 @@ internal fun nextEpisodeAfterRun(
             val season = video.season ?: return@firstOrNull false
             val episode = video.episode ?: return@firstOrNull false
             val afterRun = season > run.seasonNumber || (season == run.seasonNumber && episode > run.episodeNumber)
-            afterRun && isRunEpisodeOfferable(video, run.seasonNumber, showUnairedNextUp, today)
+            afterRun && isRunEpisodeOfferable(video, run.seasonNumber, showUnairedNextUp, today, clock)
         }
 
 /**
@@ -94,10 +95,13 @@ private fun isRunEpisodeOfferable(
     runSeasonNumber: Int,
     showUnairedNextUp: Boolean,
     today: LocalDate,
+    clock: java.time.Clock,
 ): Boolean {
     val season = video.season ?: return false
     val releaseDate = parseEpisodeReleaseDate(video.released)
-    if (!isNextUpEpisodeUnaired(releaseDate, today)) return true
+    val unaired = if (today == LocalDate.now(clock)) isNextUpEpisodeUnaired(video.released, clock)
+        else isNextUpEpisodeUnaired(releaseDate, today)
+    if (!unaired) return true
     if (!showUnairedNextUp) return false
     if (season == runSeasonNumber) return true
     val daysUntilRelease = releaseDate?.let { date -> ChronoUnit.DAYS.between(today, date) } ?: return true

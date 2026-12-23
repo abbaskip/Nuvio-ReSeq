@@ -269,15 +269,36 @@ class StartupSyncService @Inject constructor(
     /** Emits after a manual addon refresh, so screens holding catalogs can re-request them. */
     val manualAddonRefreshes: SharedFlow<Unit> = _manualAddonRefreshes.asSharedFlow()
 
-    fun requestAddonSyncNow() {
+    private val manualAddonSync = kotlinx.coroutines.sync.Mutex()
+
+    fun requestAddonSyncNow(): kotlinx.coroutines.Deferred<Boolean> {
         val profileId = profileManager.activeProfileId.value
         Log.d(TAG, "Manual addon sync enqueued for profile $profileId")
-        scope.launch {
+        return scope.async {
+            if (!manualAddonSync.tryLock()) return@async false
+            try {
+                refreshAddons(profileId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Manual manifest refresh failed for profile $profileId")
+                false
+            } finally {
+                manualAddonSync.unlock()
+            }
+        }
+    }
+
+    private suspend fun refreshAddons(profileId: Int): Boolean {
+        var syncSucceeded = true
+        if (profileManager.activeProfileId.value != profileId) return false
+        if (authManager.isAuthenticated) {
             Log.d(TAG, "Manual addon sync starting for profile $profileId")
 
             addonRepository.isSyncingFromRemote = true
             try {
                 val remoteAddonUrls = addonSyncService.getRemoteAddonUrls().getOrElse { throw it }
+                if (profileManager.activeProfileId.value != profileId) return false
 
                 addonRepository.reconcileWithRemoteAddonUrls(
                     remoteUrls = remoteAddonUrls,
@@ -285,15 +306,21 @@ class StartupSyncService @Inject constructor(
                 )
 
                 Log.d(TAG, "Manual addon sync pulled ${remoteAddonUrls.size} addons for profile $profileId")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                syncSucceeded = false
                 Log.e(TAG, "Manual addon sync failed for profile $profileId", e)
             } finally {
                 addonRepository.isSyncingFromRemote = false
-                // The user asked for a refresh, so let screens holding catalogs re-request them
-                // even when the addon list itself came back unchanged.
-                _manualAddonRefreshes.tryEmit(Unit)
             }
         }
+        if (profileManager.activeProfileId.value != profileId) return false
+        // Also refresh locally installed add-ons when signed out or the account sync failed.
+        val refreshed = addonRepository.refreshEnabledManifests()
+        if (profileManager.activeProfileId.value != profileId) return false
+        _manualAddonRefreshes.tryEmit(Unit)
+        return refreshed && syncSucceeded
     }
 
     fun requestRealtimeSurfacePull(profileId: Int, surface: String) {

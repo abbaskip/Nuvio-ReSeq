@@ -98,7 +98,7 @@ class MultiviewViewModel @Inject constructor(
     val pickerGroups: StateFlow<List<MultiviewGroup>> = combine(pickerInput.filterNotNull(), allowedChannels.filterNotNull()) { input, permitted ->
         val ui = buildMultiviewGuide(input.channels, input.user, input.settings, null, "", true, providerRanks = input.ranks)
         val allowed = allowedKeys(ui.allVisibleChannels).intersect(allowedKeys(permitted))
-        val sourceNames = HashMap<String, String>().also { m -> input.channels.forEach { m.putIfAbsent(it.sourceId, it.sourceName) } }
+        val sourceNames = HashMap<String, String>().also { m -> input.channels.forEach { m.putIfAbsent(it.guidePlaylistId, it.sourceName) } }
         ui.groups.asSequence()
             .filter { it.id != ChannelGroup.SEARCH && it.id != ChannelGroup.ALL && !it.locked }
             .map { g ->

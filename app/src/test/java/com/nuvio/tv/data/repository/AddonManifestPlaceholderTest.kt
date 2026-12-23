@@ -6,6 +6,8 @@ import com.nuvio.tv.core.sync.AddonSyncService
 import com.nuvio.tv.data.local.AddonPreferences
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.data.remote.dto.AddonManifestDto
+import com.nuvio.tv.data.remote.dto.CatalogDescriptorDto
+import com.nuvio.tv.livetv.data.AddonLiveChannels
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -277,10 +279,47 @@ class AddonManifestPlaceholderTest {
         )
     }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `manual refresh discovers TV catalogues at the same configured URL during the cache window`() = runTest {
+        val url = "https://addon.example/%7B%22setting%22%3A%22AbC%22%7D"
+        val disabled = "https://disabled.example"
+        val harness = newRepository(
+            reachable = true,
+            installedUrls = flowOf(listOf(url, disabled)),
+            enabledStates = mapOf(disabled to false),
+            dispatcher = UnconfinedTestDispatcher(testScheduler)
+        )
+        val repo = harness.repository
+        assertTrue(repo.awaitInstalledAddons().first().catalogs.isEmpty())
+        val before = harness.manifestCalls.get()
+        val rows = listOf("Channels", "American Football", "Soccer", "Upcoming", "Live Now", "Basketball")
+            .mapIndexed { index, name -> CatalogDescriptorDto("tv", "tv-$index", "$name - TV") }
+        coEvery { harness.api.getManifest("$url/manifest.json") } returns Response.success(
+            AddonManifestDto("test-addon", REAL_NAME, REAL_VERSION, catalogs = rows, types = listOf("movie", "series", "tv"))
+        )
+        repo.reconcileWithRemoteAddonUrls(listOf(url, disabled))
+        assertEquals(before, harness.manifestCalls.get())
+        assertTrue(repo.awaitInstalledAddons().first().catalogs.isEmpty())
+        assertTrue(repo.refreshEnabledManifests())
+        val visible = repo.getInstalledAddons().first()
+        assertEquals(rows.map { it.id }, visible.first().catalogs.map { it.id })
+        val imports = AddonLiveChannels.channelCatalogs(visible).map { it.descriptor.name }
+        assertTrue("Channels - TV" in imports)
+        assertFalse("Upcoming - TV" in imports)
+        assertFalse("Live Now - TV" in imports)
+        coVerify(exactly = 0) { harness.api.getManifest("$disabled/manifest.json") }
+
+        coEvery { harness.api.getManifest("$url/manifest.json") } throws IOException("offline")
+        assertFalse(repo.refreshEnabledManifests())
+        assertEquals(visible, repo.getInstalledAddons().first())
+    }
+
     private fun newContext(): Context = mockk(relaxed = true)
 
     private data class Harness(
         val repository: AddonRepositoryImpl,
+        val api: AddonApi,
         val preferences: AddonPreferences,
         val manifestCalls: AtomicInteger,
         val reachable: AtomicBoolean
@@ -292,6 +331,7 @@ class AddonManifestPlaceholderTest {
         dispatcher: CoroutineDispatcher = Dispatchers.IO,
         clock: () -> Long = System::currentTimeMillis,
         installedUrls: kotlinx.coroutines.flow.Flow<List<String>> = flowOf(listOf(addonUrl)),
+        enabledStates: Map<String, Boolean> = emptyMap(),
         secondManifestGate: CompletableDeferred<Unit>? = null
     ): Harness {
         val manifestCalls = AtomicInteger()
@@ -310,10 +350,11 @@ class AddonManifestPlaceholderTest {
         val preferences = mockk<AddonPreferences>()
         every { preferences.installedAddonUrls } returns installedUrls
         every { preferences.userSetNames } returns userSetNames
-        every { preferences.addonEnabledStates } returns flowOf(emptyMap())
+        every { preferences.addonEnabledStates } returns flowOf(enabledStates)
         coEvery { preferences.removeAddon(any()) } returns true
 
         return Harness(
+            api = api,
             repository = AddonRepositoryImpl(
                 api = api,
                 preferences = preferences,

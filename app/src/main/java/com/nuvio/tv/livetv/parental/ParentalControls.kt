@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.parental
 
+import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,13 @@ object ParentalControls {
     fun isAdult(name: String): Boolean = ADULT.containsMatchIn(name)
 
     fun enabled(s: LiveTvSettings): Boolean = s.parentalPin.length >= 4
+
+    /** A catalogue can contain genres that were separately PIN-protected before grouping. */
+    fun isLocked(channel: LiveChannel, s: LiveTvSettings, lockedIds: Set<String>): Boolean {
+        if (!enabled(s) || channel.groupId in _unlocked.value) return false
+        return channel.groupId in lockedIds || channel.matchesAddonGenre(lockedIds) ||
+            (s.lockAdultContent && (isAdult(channel.group) || channel.addonGenre?.let(::isAdult) == true))
+    }
 
     /** Whether [id] (named [name]) needs the PIN right now. */
     fun isLocked(id: String, name: String, s: LiveTvSettings, lockedIds: Set<String>): Boolean {

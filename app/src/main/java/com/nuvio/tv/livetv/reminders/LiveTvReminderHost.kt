@@ -115,7 +115,7 @@ fun LiveTvReminderHost(navController: NavController) {
                     val channel = entry.liveTvRepository().channels.value.firstOrNull { it.key == r.channelKey }
                     val user = prefs.userState.first()
                     val canTune = channel != null && channel.key !in user.hiddenChannels && channel.groupId !in user.hiddenGroups &&
-                        !ParentalControls.isLocked(channel.groupId, channel.group, prefs.settings.first(), user.lockedGroups)
+                        !ParentalControls.isLocked(channel, prefs.settings.first(), user.lockedGroups)
                     prefs.removeReminder(r.channelKey, r.startMs, profile)
                     if (canTune && channel != null) {
                         entry.liveTvPlayback().play(channel)

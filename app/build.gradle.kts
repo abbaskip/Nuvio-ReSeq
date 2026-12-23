@@ -186,7 +186,7 @@ android {
         targetSdk = 36
         buildConfigField("boolean", "STABILITY_FIXTURES", stabilityFixtures.toString())
         versionCode = 10138
-        versionName = "2.4.0" + (localBetaNumber?.let { ".local.$it" } ?: "")
+        versionName = "2.4.0" + (localBetaNumber?.let { "+local.$it" } ?: "")
 
         buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
         buildConfigField("String", "INTRODB_API_URL", "\"${localProperties.getProperty("INTRODB_API_URL", "")}\"")

@@ -80,7 +80,7 @@ class LiveTvPlayerHooks @Inject constructor(
             .filter { it.key !in backupTried }
             // Local stations: "FOX (WNYW)" isn't a backup for "FOX (KTTV)".
             .filter { c -> val a = stationNote(failed.name); val b = stationNote(c.name); a == null || b == null || a == b }
-            .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, s, user.lockedGroups) }
+            .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it, s, user.lockedGroups) }
             .sortedBy { if (it.sourceId != failed.sourceId) 0 else 1 }
             .firstOrNull() ?: return false
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${failed.name} won't play: switched to ${pick.name} (${pick.group})")

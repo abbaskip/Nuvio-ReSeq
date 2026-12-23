@@ -122,9 +122,7 @@ class AddonManagerViewModel @Inject constructor(
         observeCollections()
     }
 
-    fun requestAddonSyncNow() {
-        startupSyncService.requestAddonSyncNow()
-    }
+    suspend fun requestAddonSyncNow() = startupSyncService.requestAddonSyncNow().await()
 
     fun onInstallUrlChange(url: String) {
         _uiState.update { it.copy(installUrl = url, error = null) }

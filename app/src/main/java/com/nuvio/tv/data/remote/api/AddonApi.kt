@@ -15,6 +15,7 @@ import retrofit2.http.Url
 interface AddonApi {
 
     @GET
+    @Headers("Cache-Control: no-cache")
     suspend fun getManifest(@Url manifestUrl: String): Response<AddonManifestDto>
 
     @GET

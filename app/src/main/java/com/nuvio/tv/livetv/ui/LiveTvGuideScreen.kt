@@ -1095,7 +1095,7 @@ fun LiveTvGuideScreen(
                 onGear = { guideGearOpen = true },
                 onMultiview = { onMultiview(null) },
                 onGearDown = { runCatching { gridFocus.requestFocus() } },
-                playlistName = if (settings.showPlaylistInInfo) headerChannel?.sourceId?.let { playlistNames[it] } else null,
+                playlistName = if (settings.showPlaylistInInfo) headerChannel?.guidePlaylistId?.let { playlistNames[it] } else null,
                 settings = settings,
                 now = now,
                 showPreview = settings.showPreview,

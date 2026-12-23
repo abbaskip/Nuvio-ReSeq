@@ -227,7 +227,7 @@ internal fun hiddenGuideChannelEntries(
             val explicitlyHidden = missing.remove(channel.key)
             val sportsOnly = !user.isHiddenFromSports(channel) && user.isHiddenFromGuide(channel)
             if (!explicitlyHidden && !sportsOnly) continue
-            if (ParentalControls.isLocked(channel.groupId, channel.group, live, user.lockedGroups) ||
+            if (ParentalControls.isLocked(channel, live, user.lockedGroups) ||
                 (ParentalControls.enabled(live) && live.lockAdultContent && ParentalControls.isAdult(channel.name))) continue
             val label = "${channel.number}  ${channel.name}"
             add(channel.key to if (sportsOnly) "$label (Sports Hub only)" else label)

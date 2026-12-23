@@ -27,7 +27,7 @@ internal fun liveTvChannelVisibility(
     val shown = notHidden.filterNot(user::isHiddenFromGuide)
     val lockedIds = HashSet<String>()
     notHidden.distinctBy { it.groupId }.forEach { channel ->
-        if (ParentalControls.isLocked(channel.groupId, channel.group, settings, user.lockedGroups)) {
+        if (ParentalControls.isLocked(channel, settings, user.lockedGroups)) {
             lockedIds += channel.groupId
         }
     }

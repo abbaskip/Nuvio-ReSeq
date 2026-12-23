@@ -201,7 +201,7 @@ fun LiveTvSearchRow(
         itemsIndexed(results.hits, key = { _, h -> h.channel.key }) { index, hit ->
             LiveSearchCard(
                 hit = hit,
-                playlistName = results.playlistNames[hit.channel.sourceId],
+                playlistName = results.playlistNames[hit.channel.guidePlaylistId],
                 posterFor = results.posterFor,
                 posterCardStyle = posterCardStyle,
                 playing = hit.channel.key == results.previewKey,

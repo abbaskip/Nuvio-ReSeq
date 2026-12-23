@@ -57,7 +57,8 @@ data class PlaylistSource(
     val addonInstallKey: String = "",
     val addonHasGuide: Boolean = false,
     /** Stable type/id references. Null follows the entire catalogue, including future channels. */
-    val addonChannelRefs: Set<String>? = null
+    val addonChannelRefs: Set<String>? = null,
+    val addonDisplayName: String = ""
 ) {
     fun vodCategories(series: Boolean): Set<String>? = if (series) vodSeriesCategories else vodMovieCategories
     fun vodImportPolicy(): String {
@@ -74,6 +75,13 @@ data class PlaylistSource(
     val isXtream: Boolean get() = xtreamServer.isNotBlank()
 
     val isAddon: Boolean get() = addonId.isNotBlank()
+    // Keep the physical source ID for channel keys, playback and EPG matching. The guide
+    // collects the catalogues of each configured installation under a single heading.
+    val guidePlaylistId: String get() = if (isAddon) "addon:$addonId:$addonInstallKey" else id
+    val guidePlaylistName: String get() = if (!isAddon) name else
+        addonDisplayName.ifBlank { name.substringBefore(" · ", addonId).ifBlank { addonId } }
+    val guideCatalogName: String get() = name.removePrefix("$guidePlaylistName · ").ifBlank { addonCatalogId }
+
     val isM3u: Boolean get() = !isXtream && !isStalker && !isAddon && url.isNotBlank()
     val supportsVod: Boolean get() = isXtream || isStalker || isM3u
 
@@ -179,8 +187,14 @@ data class LiveChannel(
     val headers: Map<String, String> = emptyMap(),
     val catchup: CatchupInfo? = null,
     /** Protected (DRM) stream details from the playlist, e.g. MPEG-DASH with a license. */
-    val drm: DrmInfo? = null
-)
+    val drm: DrmInfo? = null,
+    val guidePlaylistId: String = sourceId,
+    /** Original add-on genre for pre-existing visibility and parental controls. */
+    val addonGenre: String? = null
+) {
+    fun matchesAddonGenre(ids: Set<String>): Boolean = addonGenre != null && ids.isNotEmpty() &&
+        (addonGenre in ids || "$sourceId::$addonGenre" in ids)
+}
 
 /**
  * DRM for a protected stream, as playlists describe it (Kodi / TiviMate "#KODIPROP" lines):
@@ -500,14 +514,16 @@ data class LiveUserState(
     val groupsHiddenFromGuide = if (sportsOnlyGroups.isEmpty()) hiddenGroups else hiddenGroups + sportsOnlyGroups
 
     fun isHiddenFromGuide(channel: LiveChannel) = isHiddenFromSports(channel) || channel.key in sportsOnlyChannels ||
-        (channel.groupId in sportsOnlyGroups && shownSportsChannels[channel.key] != channel.groupId)
+        ((channel.groupId in sportsOnlyGroups || channel.matchesAddonGenre(sportsOnlyGroups)) &&
+            shownSportsChannels[channel.key] != channel.groupId)
     fun channelVisibility(channel: LiveChannel) = when {
         isHiddenFromSports(channel) -> ChannelVisibility.HIDDEN
         isHiddenFromGuide(channel) -> ChannelVisibility.SPORTS_ONLY
         else -> ChannelVisibility.SHOWN
     }
 
-    fun isHiddenFromSports(channel: LiveChannel) = channel.key in hiddenChannels || channel.groupId in hiddenGroups
+    fun isHiddenFromSports(channel: LiveChannel) = channel.key in hiddenChannels || channel.groupId in hiddenGroups ||
+        channel.matchesAddonGenre(hiddenGroups)
 }
 
 /** "Remind me" on an upcoming show. */

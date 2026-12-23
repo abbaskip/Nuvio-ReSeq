@@ -297,6 +297,15 @@ class AddonRepositoryImpl(
             snapshot.complete || (requiredIds.isNotEmpty() && snapshot.addons.map { it.id }.containsAll(requiredIds))
         }.addons
 
+    /** Server-side settings can change an add-on's catalogues without changing its URL or version. */
+    internal suspend fun refreshEnabledManifests(): Boolean = coroutineScope {
+        val urls = preferences.installedAddonUrls.first()
+        val enabled = preferences.addonEnabledStates.first().mapKeys { canonicalizeUrl(it.key) }
+        urls.map(::canonicalizeUrl).distinct().filter { enabled[it] != false }.map { url ->
+            async { fetchAddon(url) }
+        }.awaitAll().all { it is NetworkResult.Success }
+    }
+
     override suspend fun fetchAddon(baseUrl: String): NetworkResult<Addon> {
         val cleanBaseUrl = canonicalizeUrl(baseUrl)
         val queryStart = cleanBaseUrl.indexOf('?')

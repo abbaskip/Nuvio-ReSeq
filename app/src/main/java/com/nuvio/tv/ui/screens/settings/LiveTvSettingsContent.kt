@@ -384,10 +384,13 @@ internal fun LiveTvSettingsContent(
                     onClick = { showStorage = true; viewModel.measureStorage() })
             }
             if (show(LiveTvPage.MAIN)) item(key = "sources") {
+                val addonPlaylists = playlists.filter { it.isAddon }.groupBy { it.guidePlaylistId }
+                val providers = playlists.filterNot { it.isAddon }
+                val playlistCount = providers.size + addonPlaylists.size
                 LiveSection(
                     title = "Playlists & Guides",
                     summary = if (status.loading) (status.message ?: "Updating…")
-                    else "${playlists.size} ${if (playlists.size == 1) "playlist" else "playlists"} · ${epgs.size} ${if (epgs.size == 1) "guide" else "guides"}",
+                    else "$playlistCount ${if (playlistCount == 1) "playlist" else "playlists"} · ${epgs.size} ${if (epgs.size == 1) "guide" else "guides"}",
                     icon = Icons.AutoMirrored.Filled.PlaylistPlay,
                     open = "sources" in open,
                     onToggle = { toggle("sources") },
@@ -396,11 +399,11 @@ internal fun LiveTvSettingsContent(
                 ) {
                     SubHeading("Playlists")
                     if (status.loading) LoadingLine(status.message ?: "Updating…")
-                    playlists.forEach { pl ->
+                    providers.forEach { pl ->
                         val account = accounts[pl.id]
                         val expiring = pl.enabled && account?.expiringSoon() == true
                         SettingsActionRow(
-                            title = pl.name + if (pl.isStalker) " (Stalker)" else if (pl.isXtream) " (Xtream)" else if (pl.isAddon) " (Add-on)" else "",
+                            title = pl.name + if (pl.isStalker) " (Stalker)" else if (pl.isXtream) " (Xtream)" else "",
                             subtitle = when {
                                 pl.supportsVod && pl.enabled && !pl.liveEnabled && pl.importVod -> "Movies & series only (TV channels off)"
                                 pl.supportsVod && pl.enabled && !pl.liveEnabled && !pl.importVod -> "Nothing included: turn on TV channels or movies & series under Edit"
@@ -435,9 +438,22 @@ internal fun LiveTvSettingsContent(
                         leadingIcon = Icons.Default.Add,
                         onClick = { dialog = LiveDialog.AddXtream }
                     )
+                    SubHeading("Add-on channels")
+                    addonPlaylists.values.forEach { sources ->
+                        val addon = sources.first().guidePlaylistName
+                        sources.forEach { pl ->
+                            SettingsActionRow(
+                                title = "$addon · ${pl.guideCatalogName}",
+                                subtitle = sourceStatus(pl.enabled, pl.lastUpdatedMs, pl.lastError, "${pl.channelCount} channels"),
+                                value = if (pl.enabled) "On" else "Off",
+                                leadingIcon = Icons.Default.LiveTv,
+                                onClick = { dialog = LiveDialog.PlaylistActions(pl) }
+                            )
+                        }
+                    }
                     SettingsActionRow(
                         title = "Add channels from an add-on",
-                        subtitle = "Import a channel list and its guide from an installed add-on.",
+                        subtitle = "Each add-on is a playlist. Each catalogue you import becomes a group in the guide.",
                         leadingIcon = Icons.Default.Add,
                         onClick = { dialog = LiveDialog.AddAddonChannels }
                     )
@@ -1665,7 +1681,7 @@ internal fun LiveTvSettingsContent(
                 "Edit" to { dialog = LiveDialog.EditPlaylist(d.source) },
                 "Update now" to { viewModel.updatePlaylistNow(d.source); close() },
                 (if (d.source.enabled) "Disable" else "Enable") to { viewModel.setPlaylistEnabled(d.source.id, !d.source.enabled); close() },
-                "Delete playlist" to { dialog = LiveDialog.ConfirmDeletePlaylist(d.source) },
+                (if (d.source.isAddon) "Remove group" else "Delete playlist") to { dialog = LiveDialog.ConfirmDeletePlaylist(d.source) },
                 // Whose channel logos to show: the playlist's own or the guide's (each falls back
                 // to the other when it has none).
                 (if (d.source.logoSource == "epg") "Logos: Prefer logos from EPG" else "Logos: Prefer logos from playlist") to {
@@ -1689,12 +1705,13 @@ internal fun LiveTvSettingsContent(
             val src = d.source
             if (src.isAddon) {
                 SourceFormDialog(
-                    title = "Edit add-on playlist",
-                    fields = listOf(FormField("Name", "", src.name)),
+                    title = "Edit add-on group",
+                    fields = listOf(FormField("Group name", "", src.guideCatalogName)),
                     toggle = "Load the add-on's guide" to src.useEmbeddedEpg,
                     onDismiss = close,
                     onSave = { values, useGuide ->
-                        viewModel.savePlaylist(src.copy(name = values[0].ifBlank { src.name }, useEmbeddedEpg = useGuide))
+                        val group = values[0].trim().ifBlank { src.guideCatalogName }
+                        viewModel.savePlaylist(src.copy(name = "${src.guidePlaylistName} · $group", useEmbeddedEpg = useGuide))
                         close()
                     }
                 )

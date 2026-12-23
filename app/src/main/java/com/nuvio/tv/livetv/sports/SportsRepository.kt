@@ -1579,7 +1579,7 @@ class SportsRepository @Inject constructor(
         }
         return channels.filter { ch ->
             (ch.key in picked || !user.isHiddenFromSports(ch)) &&
-                !ParentalControls.isLocked(ch.groupId, ch.group, live, user.lockedGroups) &&
+                !ParentalControls.isLocked(ch, live, user.lockedGroups) &&
                 !(ParentalControls.enabled(live) && live.lockAdultContent && ParentalControls.isAdult(ch.name))
         }
     }

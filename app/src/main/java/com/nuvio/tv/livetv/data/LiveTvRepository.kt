@@ -309,6 +309,7 @@ class LiveTvRepository @Inject constructor(
                 changed = true
                 list + PlaylistSource(
                     id = id, name = current.title, url = "",
+                    addonDisplayName = current.addon.displayName,
                     addonId = current.addon.id, addonCatalogType = current.descriptor.apiType,
                     addonCatalogId = current.descriptor.id, addonHasGuide = current.hasGuide,
                     addonInstallKey = current.installKey, addonChannelRefs = pin?.let { setOf(it) } ?: selection
@@ -759,10 +760,15 @@ class LiveTvRepository @Inject constructor(
                             catalog = addonChannels.writePlaylist(pl, writer)
                             writer.flush()
                         }
-                        if (pl.addonHasGuide != catalog.hasGuide || pl.addonInstallKey != catalog.installKey) {
+                        if (pl.addonHasGuide != catalog.hasGuide || pl.addonInstallKey != catalog.installKey ||
+                            pl.addonDisplayName != catalog.addon.displayName) {
                             prefs.updatePlaylists { list ->
                                 list.map {
-                                    if (it.id == pl.id) it.copy(addonHasGuide = catalog.hasGuide, addonInstallKey = catalog.installKey) else it
+                                    if (it.id == pl.id) it.copy(
+                                        addonHasGuide = catalog.hasGuide, addonInstallKey = catalog.installKey,
+                                        addonDisplayName = catalog.addon.displayName,
+                                        name = "${catalog.addon.displayName} · ${it.guideCatalogName}"
+                                    ) else it
                                 }
                             }
                             addonGuideChanged = addonGuideChanged || pl.addonHasGuide != catalog.hasGuide
@@ -963,6 +969,7 @@ class LiveTvRepository @Inject constructor(
         val sb = StringBuilder().append(CHANNELS_CACHE_VERSION).append('|')
         prefs.currentPlaylists().filter { it.liveEnabled }.forEach { pl ->
             val f = playlistFile(pl.id)
+            if (pl.isAddon) sb.append(pl.guidePlaylistId).append(':').append(pl.guidePlaylistName.hashCode()).append(':')
             pl.addonChannelRefs?.let { refs ->
                 val digest = MessageDigest.getInstance("SHA-256")
                 refs.sorted().forEach { digest.update(it.toByteArray()); digest.update(0.toByte()) }
@@ -1000,6 +1007,8 @@ class LiveTvRepository @Inject constructor(
                 fun shared(): String = table[input.readInt()]
                 fun opt(): String? = if (input.readBoolean()) input.readUTF() else null
                 val count = input.readInt()
+                val playlists = prefs.currentPlaylists().filter { it.liveEnabled }
+                val addonGroups = playlists.filter { it.isAddon }.associate { it.id to (it.guidePlaylistId to it.guideCatalogName) }
                 val list = ArrayList<LiveChannel>(count)
                 repeat(count) {
                     val key = input.readUTF()
@@ -1023,11 +1032,14 @@ class LiveTvRepository @Inject constructor(
                         val lh = HashMap<String, String>().apply { repeat(input.readInt()) { put(input.readUTF(), input.readUTF()) } }
                         com.nuvio.tv.livetv.model.DrmInfo(scheme, license, lh, opt())
                     } else null
-                    list += LiveChannel(key, sourceId, sourceName, name, tvgId, tvgName, logo, groupId, group, number, url, headers, catchup, drm)
+                    // The cache keeps the original genre in the group slot, just like the source M3U.
+                    val addon = addonGroups[sourceId]
+                    list += LiveChannel(key, sourceId, sourceName, name, tvgId, tvgName, logo, groupId, addon?.second ?: group,
+                        number, url, headers, catchup, drm, addon?.first ?: sourceId, if (addon != null) group else null)
                 }
                 embeddedEpgUrls.clear()
                 embeddedEpgUrls.putAll(epg)
-                loadProviderGroupRanks(prefs.currentPlaylists().filter { it.liveEnabled })
+                loadProviderGroupRanks(playlists)
                 _channels.value = list
                 true
             }
@@ -1045,7 +1057,7 @@ class LiveTvRepository @Inject constructor(
             val index = LinkedHashMap<String, Int>()
             fun id(v: String): Int = index.getOrPut(v) { index.size }
             list.forEach { c ->
-                id(c.sourceId); id(c.sourceName); id(c.groupId); id(c.group)
+                id(c.sourceId); id(c.sourceName); id(c.groupId); id(c.addonGenre ?: c.group)
                 c.headers.keys.forEach { id(it) }
                 c.catchup?.let { id(it.type) }
                 c.drm?.let { id(it.scheme) }
@@ -1065,7 +1077,7 @@ class LiveTvRepository @Inject constructor(
                     out.writeInt(index.getValue(c.sourceId)); out.writeInt(index.getValue(c.sourceName))
                     out.writeUTF(c.name)
                     opt(c.tvgId); opt(c.tvgName); opt(c.logo)
-                    out.writeInt(index.getValue(c.groupId)); out.writeInt(index.getValue(c.group))
+                    out.writeInt(index.getValue(c.groupId)); out.writeInt(index.getValue(c.addonGenre ?: c.group))
                     out.writeInt(c.number)
                     out.writeUTF(c.url)
                     out.writeInt(c.headers.size)

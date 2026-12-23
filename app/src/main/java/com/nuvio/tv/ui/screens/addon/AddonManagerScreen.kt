@@ -270,6 +270,8 @@ fun AddonManagerScreen(
 
     val defaultRefreshAddonsSubtitle = stringResource(R.string.addon_refresh_default_subtitle)
     val refreshedAddonsSubtitle = stringResource(R.string.addon_refresh_done_subtitle)
+    val failedRefreshSubtitle = stringResource(R.string.search_error_load_addons_failed)
+    var refreshingAddons by remember { mutableStateOf(false) }
     var refreshAddonsSubtitle by remember(defaultRefreshAddonsSubtitle) {
         mutableStateOf(defaultRefreshAddonsSubtitle)
     }
@@ -713,10 +715,21 @@ fun AddonManagerScreen(
                     AddonActionCard(
                         title = stringResource(R.string.addon_refresh_action),
                         icon = Icons.Default.Refresh,
-                        subtitle = refreshAddonsSubtitle,
+                        subtitle = if (refreshingAddons) stringResource(R.string.supporter_membership_refreshing) else refreshAddonsSubtitle,
                         onClick = {
-                            viewModel.requestAddonSyncNow()
-                            refreshAddonsSubtitle = refreshedAddonsSubtitle
+                            if (!refreshingAddons) {
+                                refreshingAddons = true
+                                refreshAddonsSubtitle = defaultRefreshAddonsSubtitle
+                                coroutineScope.launch {
+                                    try {
+                                        refreshAddonsSubtitle = if (viewModel.requestAddonSyncNow()) {
+                                            refreshedAddonsSubtitle
+                                        } else failedRefreshSubtitle
+                                    } finally {
+                                        refreshingAddons = false
+                                    }
+                                }
+                            }
                         },
                         modifier = Modifier
                             .focusRequester(refreshAddonsFocusRequester)

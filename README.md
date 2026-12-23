@@ -373,7 +373,7 @@ Open **Settings → IPTV → Setup → Playlists & Guides**. Use the details iss
 | **Add Stalker / Ministra Portal** | Portal URL and provider-authorised MAC address | Enter login, serial and device IDs only if your provider requires them. Select channels and/or On Demand. Guide and archive support vary by portal. |
 | **Add channels from an add-on** | Choose a compatible live channel list from an enabled add-on | **Add all channels** follows the whole list, including new channels. **Select individual channels** lets you search by name or group, tick channels and save. |
 
-To change an add-on playlist later, open it and select **Choose channels**. ReSeq remembers your selection across updates. On TV, press Right from a channel to reach **Save**.
+Under **Add-on channels**, each installed add-on appears as one playlist in the guide. Each imported catalogue is a group within that playlist. To change a group later, open its catalogue and select **Choose channels**. ReSeq remembers your selection across updates. On TV, press Right from a channel to reach **Save**.
 
 You can also hold **OK** on a channel in a compatible Home row or its full catalogue and choose **Add to Live TV**. On mobile, long-press the channel. Open **Live TV → My Channels** to see picks from different add-ons together. The playlist is shared across profiles, while the group belongs to the active profile. Removing a channel from the group leaves the playlist intact. Keep the add-on enabled for playback and guide updates. Event-only lists are unsupported.
 

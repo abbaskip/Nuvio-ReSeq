@@ -308,7 +308,7 @@ class LiveTvViewModel @Inject constructor(
             .mapNotNull { channelByKey(it) }
             .filter { ch ->
                 !isAdultChannel(ch) &&
-                    !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, s, user.lockedGroups)
+                    !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch, s, user.lockedGroups)
             }
             .take(limit)
             .toList()
@@ -327,7 +327,7 @@ class LiveTvViewModel @Inject constructor(
             user.favorites.asSequence()
                 .filter { it != currentKey }
                 .mapNotNull { channelByKey(it) }
-                .filter { ch -> !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, s, user.lockedGroups) }
+                .filter { ch -> !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch, s, user.lockedGroups) }
                 .take(60)
                 .toList()
         }
@@ -803,7 +803,7 @@ class LiveTvViewModel @Inject constructor(
 
     /** Playlist id -> name, for the playlist headings in the group list. */
     val playlistNames: StateFlow<Map<String, String>> = prefs.playlists
-        .map { list -> list.filter { it.liveEnabled }.associate { it.id to it.name } }
+        .map { list -> list.filter { it.liveEnabled }.associate { it.guidePlaylistId to it.guidePlaylistName } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** Playlists folded away in the group list (kept while the app is open). */

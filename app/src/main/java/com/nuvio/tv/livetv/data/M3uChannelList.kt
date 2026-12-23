@@ -11,6 +11,10 @@ internal class M3uChannelList(private val multi: Boolean) {
 
     fun appendFrom(pl: PlaylistSource): (M3uEntry) -> Unit {
         val defaultHeaders = if (pl.userAgent.isBlank()) emptyMap() else mapOf("User-Agent" to pl.userAgent)
+        val guideId = pl.guidePlaylistId
+        val playlistName = pl.guidePlaylistName
+        val catalogName = if (pl.isAddon) pl.guideCatalogName else null
+        val catalogGroupId = if (pl.isAddon) "$guideId::${pl.id}" else null
         return { e ->
             val groupTitle = e.group?.ifBlank { null } ?: "Uncategorized"
             val baseKey = if (pl.isAddon && AddonLiveChannels.isReference(e.url)) "${pl.id}|${e.url}"
@@ -28,15 +32,15 @@ internal class M3uChannelList(private val multi: Boolean) {
             channels += LiveChannel(
                 key = key,
                 sourceId = pl.id,
-                sourceName = pl.name,
+                sourceName = playlistName,
+                guidePlaylistId = guideId,
+                addonGenre = if (pl.isAddon) groupTitle else null,
                 name = e.name,
                 tvgId = e.tvgId,
                 tvgName = e.tvgName,
                 logo = e.logo,
-                groupId = if (multi) "${pl.id}::$groupTitle" else groupTitle,
-                // Names stay exactly as the playlist has them (the playlist is shown, if you want
-                // it, with "Group by playlist").
-                group = groupTitle,
+                groupId = catalogGroupId ?: if (multi) "${pl.id}::$groupTitle" else groupTitle,
+                group = catalogName ?: groupTitle,
                 number = number,
                 url = e.url,
                 headers = headers,

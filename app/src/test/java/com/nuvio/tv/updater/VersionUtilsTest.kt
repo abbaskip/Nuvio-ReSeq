@@ -6,6 +6,34 @@ import org.junit.Test
 
 class VersionUtilsTest {
     @Test
+    fun `local TV builds follow the release they were built from`() {
+        for (installed in listOf("2.3.1.local.2", "2.3.1+local.2")) {
+            assertTrue(VersionUtils.isRemoteNewer("v2.4.0", installed))
+            assertTrue(VersionUtils.isRemoteNewer("v2.3.2", installed))
+            assertFalse(VersionUtils.isRemoteNewer("v2.3.1", installed))
+            assertFalse(VersionUtils.isRemoteNewer("v2.3.0", installed))
+            assertFalse(VersionUtils.isPrerelease(installed))
+        }
+    }
+
+    @Test
+    fun `local beta builds keep the beta channel and ordering`() {
+        for (installed in listOf("0.1.0-beta.9.10.local.12", "0.1.0-beta.9.10+local.12")) {
+            assertTrue(VersionUtils.isPrerelease(installed))
+            assertTrue(VersionUtils.isRemoteNewer("v0.1.0-beta.9.11", installed))
+            assertFalse(VersionUtils.isRemoteNewer("v0.1.0-beta.9.10", installed))
+        }
+    }
+
+    @Test
+    fun `legacy handling is limited to installed versions with a valid local number`() {
+        assertFalse(VersionUtils.isRemoteNewer("v2.4.0.local.1", "2.3.1"))
+        for (suffix in listOf("0", "01", "foo", "2.more")) {
+            assertFalse(VersionUtils.isRemoteNewer("v2.4.0", "2.3.1.local.$suffix"))
+        }
+    }
+
+    @Test
     fun `beta users are offered the first ReSeq release candidate only once`() {
         val candidate = "v1.0.0-rc.1"
         val beta = "0.1.0-beta.10.12"

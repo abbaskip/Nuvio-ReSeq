@@ -86,6 +86,7 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
         item { Action("Add M3U playlist") { add = "M3U playlist" } }
         item { Action("Add Xtream account") { add = "Xtream account" } }
         item { Action("Add Stalker portal") { add = "Stalker portal" } }
+        item { SectionTitle("Add-on channels") }
         item { Action("Add channels from an add-on") { addAddonChannels = true } }
         item { SectionTitle("Programme guides") }
         items(guides, key = { "guide-" + it.id }) { source ->

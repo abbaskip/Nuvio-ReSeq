@@ -47,7 +47,7 @@ internal fun MobileReminders(profile: Int, sports: SportsRepository, tune: (Live
         val rules = prefs.settings.first()
         if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) || prefs.guideReminders.first().first != profile) return
         if (channel != null && key !in user.hiddenChannels && channel.groupId !in user.hiddenGroups &&
-            !ParentalControls.isLocked(channel.groupId, channel.group, rules, user.lockedGroups)) watch(channel)
+            !ParentalControls.isLocked(channel, rules, user.lockedGroups)) watch(channel)
         else Toast.makeText(context, "Channel unavailable for this profile.", Toast.LENGTH_SHORT).show()
     }
     LaunchedEffect(profile, saved) {

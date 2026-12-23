@@ -25,8 +25,8 @@ internal fun buildMultiviewGuide(
         val shown = channels.filterNot(user::isHiddenFromGuide)
         // Parental controls: channels in locked groups stay out of every list until unlocked.
         val lockedIds = HashSet<String>()
-        shown.distinctBy { it.groupId }.forEach { c ->
-            if (com.nuvio.tv.livetv.parental.ParentalControls.isLocked(c.groupId, c.group, s, user.lockedGroups)) lockedIds += c.groupId
+        shown.distinctBy { if (it.addonGenre == null) it.groupId else it.groupId to it.addonGenre }.forEach { c ->
+            if (com.nuvio.tv.livetv.parental.ParentalControls.isLocked(c, s, user.lockedGroups)) lockedIds += c.groupId
         }
         user.customGroups.forEach { g ->
             if (com.nuvio.tv.livetv.parental.ParentalControls.isLocked(g.id, g.name, s, user.lockedGroups)) lockedIds += g.id
@@ -44,7 +44,7 @@ internal fun buildMultiviewGuide(
 
         /** Your order from "Reorder channels" wins; channels you haven't placed follow as sorted. */
         fun ordered(groupId: String, list: List<LiveChannel>): List<LiveChannel> {
-            val sourceId = visible.firstOrNull { it.groupId == groupId }?.sourceId
+            val sourceId = visible.firstOrNull { it.groupId == groupId }?.guidePlaylistId
             val order = user.channelOrderFor(groupId, sourceId) ?: return sorted(list)
             val byKeyHere = list.associateBy { it.key }
             val placed = order.mapNotNull { byKeyHere[it] }
@@ -78,7 +78,7 @@ internal fun buildMultiviewGuide(
             playlistGroups[c.groupId] = (cur?.first ?: c.group) to ((cur?.second ?: 0) + 1)
         }
         val groupSource = HashMap<String, String>()
-        shown.forEach { c -> groupSource.putIfAbsent(c.groupId, c.sourceId) }
+        shown.forEach { c -> groupSource.putIfAbsent(c.groupId, c.guidePlaylistId) }
         playlistGroups.forEach { (id, v) ->
             val copied = user.channelCopies[id].orEmpty().count { k -> byKey[k]?.let { it.groupId != id } == true }
             regular += ChannelGroup(id, v.first, v.second + copied, sourceId = groupSource[id], locked = id in lockedIds)

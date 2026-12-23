@@ -44,6 +44,8 @@ internal data class SemanticVersion(
 }
 
 internal object VersionUtils {
+    // Older TV builds appended .local.N to the installed version, before we used +local.N.
+    private val legacyLocalSuffix = Regex("""\.local\.[1-9][0-9]*$""")
     private val versionPattern = Regex(
         "^(\\d+)\\.(\\d+)\\.(\\d+)" +
             "(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?" +
@@ -72,7 +74,7 @@ internal object VersionUtils {
 
     fun isRemoteNewer(remote: String?, local: String?): Boolean {
         val remoteVersion = parse(remote) ?: return false
-        val localVersion = parse(local) ?: return false
+        val localVersion = parse(local?.trim()?.replace(legacyLocalSuffix, "")) ?: return false
         return remoteVersion > localVersion
     }
 }

@@ -142,7 +142,7 @@ internal fun GuideProgrammeResults(
                     Column {
                         LiveText(programme.title, color = focusedTextColor(focused), weight = FontWeight.Bold, maxLines = 2)
                         LiveText(
-                            listOfNotNull(channel.name, playlistNames[channel.sourceId].takeIf { playlistNames.size > 1 })
+                            listOfNotNull(channel.name, playlistNames[channel.guidePlaylistId].takeIf { playlistNames.size > 1 })
                                 .joinToString(" · "),
                             color = focusedTextColor(focused),
                             size = 14.sp,

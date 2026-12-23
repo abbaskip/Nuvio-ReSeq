@@ -44,7 +44,7 @@ class AddonLiveChannelsTest {
         types = listOf(descriptor.type), resources = emptyList(), behaviorHints = AddonBehaviorHints(epgProvider = true)
     )
     private val source = PlaylistSource(
-        id = "addon-source", name = "Fixture channels", url = "", addonId = addon.id, addonCatalogType = "tv",
+        id = "addon-source", name = "Fixture · Channels", url = "", addonId = addon.id, addonCatalogType = "tv",
         addonCatalogId = descriptor.id, addonHasGuide = true
     )
     private val prefs = mockk<LiveTvPreferences>(relaxed = true)
@@ -99,7 +99,9 @@ class AddonLiveChannelsTest {
                 repo.refreshInternal(forcePlaylists = true, forceEpg = false)
                 val imported = repo.channels.value.single { it.tvgId == channel.id }
                 val other = repo.channels.value.single { it.tvgId == weather.id }
-                assertEquals("General", imported.group)
+                assertEquals(addon.displayName, imported.sourceName)
+                assertEquals(descriptor.name, imported.group)
+                assertEquals("General", imported.addonGenre)
                 suspend fun awaitTitle(title: String) = withTimeout(5_000) {
                     repo.programs.first { it[imported.key]?.singleOrNull()?.title == title }
                 }
@@ -194,8 +196,12 @@ class AddonLiveChannelsTest {
             repo.saveAddonChannels(a, null, pin = two)
             assertNull(settings.currentPlaylists().first().addonChannelRefs)
             repo.refreshInternal(forcePlaylists = true, forceEpg = false)
+            val beforeReload = repo.channels.value
             assertTrue(repo.loadSavedChannels())
+            assertEquals(beforeReload, repo.channels.value)
             assertEquals(4, repo.channels.value.size)
+            assertEquals(2, repo.channels.value.map { it.guidePlaylistId }.distinct().size)
+            assertEquals(a.descriptor.name, repo.channels.value.first().group)
             coVerify(exactly = 0) { api.getStreams(any()) }
         } finally { db.close() }
     }

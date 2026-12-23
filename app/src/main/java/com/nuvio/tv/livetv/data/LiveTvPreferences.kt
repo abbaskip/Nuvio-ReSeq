@@ -1288,6 +1288,7 @@ class LiveTvPreferences @Inject constructor(
                     addonCatalogType = o.optString("addonCatalogType"),
                     addonCatalogId = o.optString("addonCatalogId"),
                     addonInstallKey = o.optString("addonInstallKey"),
+                    addonDisplayName = o.optString("addonDisplayName"),
                     addonHasGuide = o.optBoolean("addonHasGuide"),
                     addonChannelRefs = o.optJSONArray("addonChannelRefs")?.let { refs ->
                         (0 until refs.length()).mapTo(linkedSetOf()) { refs.getString(it) }
@@ -1334,6 +1335,7 @@ class LiveTvPreferences @Inject constructor(
                             put("addonCatalogType", s.addonCatalogType)
                             put("addonCatalogId", s.addonCatalogId)
                             put("addonInstallKey", s.addonInstallKey)
+                            put("addonDisplayName", s.addonDisplayName)
                             put("addonHasGuide", s.addonHasGuide)
                             s.addonChannelRefs?.let { put("addonChannelRefs", JSONArray(it)) }
                         }

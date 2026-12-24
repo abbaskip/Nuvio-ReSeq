@@ -102,7 +102,6 @@ import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.ui.components.SourceChipItem
 import com.nuvio.tv.ui.components.SourceChipStatus
 import com.nuvio.tv.core.debrid.cloudMagnet
-import com.nuvio.tv.ui.components.P2pConsentDialog
 import com.nuvio.tv.ui.components.StreamBadgeChips
 import com.nuvio.tv.ui.components.StreamsSkeletonList
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
@@ -166,8 +165,7 @@ fun StreamScreen(
     var pendingRestoreOnResume by rememberSaveable { mutableStateOf(false) }
     var showPlayerChoiceDialog by remember { mutableStateOf(false) }
     var pendingPlaybackInfo by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
-    var showP2pConsentDialog by remember { mutableStateOf(false) }
-    var pendingTorrentPlaybackInfo by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
+    var showP2pDisabled by remember { mutableStateOf(false) }
     val p2pEnabled by viewModel.p2pEnabled.collectAsStateWithLifecycle(initialValue = false)
     val streamBadgeSettings by viewModel.streamBadgeSettings.collectAsStateWithLifecycle(
         initialValue = StreamBadgeSettings()
@@ -223,8 +221,7 @@ fun StreamScreen(
         }
         val preference = if (playbackInfo.forcesInternalPlayer) PlayerPreference.INTERNAL else playerPreference ?: return
         if (playbackInfo.isTorrent && !p2pEnabled) {
-            pendingTorrentPlaybackInfo = playbackInfo
-            showP2pConsentDialog = true
+            showP2pDisabled = true
             return
         }
         when (preference) {
@@ -248,10 +245,8 @@ fun StreamScreen(
             viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
             return
         }
-        // Always check P2P consent for torrents, even in direct auto-play flow
         if (playbackInfo.isTorrent && !p2pEnabled) {
-            pendingTorrentPlaybackInfo = playbackInfo
-            showP2pConsentDialog = true
+            showP2pDisabled = true
             return
         }
         val preference = if (playbackInfo.forcesInternalPlayer) PlayerPreference.INTERNAL else playerPreference ?: return
@@ -379,10 +374,8 @@ fun StreamScreen(
             return@LaunchedEffect
         }
         if (playbackInfo.url != null || (playbackInfo.isTorrent && playbackInfo.infoHash != null)) {
-            // Torrent cached links still need P2P consent
             if (playbackInfo.isTorrent && !p2pEnabled) {
-                pendingTorrentPlaybackInfo = playbackInfo
-                showP2pConsentDialog = true
+                showP2pDisabled = true
                 return@LaunchedEffect
             }
             // Respect player preference for cached links too
@@ -446,7 +439,7 @@ fun StreamScreen(
 
     val sourceTicket = viewModel.queueTicket
     if (sourceTicket != null && uiState.autoPlayDecided && !showOverlay && !showPlayerChoiceDialog &&
-        !showP2pConsentDialog && uiState.autoPlayStream == null && uiState.autoPlayPlaybackInfo == null &&
+        !showP2pDisabled && uiState.autoPlayStream == null && uiState.autoPlayPlaybackInfo == null &&
         viewModel.canChooseQueueSource(sourceTicket)) {
         val connect: com.nuvio.tv.ui.components.ConnectViewModel = hiltViewModel()
         val pick by androidx.compose.runtime.rememberUpdatedState<(Stream) -> Unit>(::selectStream)
@@ -602,21 +595,16 @@ fun StreamScreen(
             )
         }
 
-        if (showP2pConsentDialog && pendingTorrentPlaybackInfo != null) {
-            P2pConsentDialog(
-                onEnableP2p = {
-                    viewModel.enableP2p()
-                    showP2pConsentDialog = false
-                    val info = pendingTorrentPlaybackInfo!!
-                    pendingTorrentPlaybackInfo = null
-                    routePlayback(info)
-                },
-                onDismiss = {
-                    showP2pConsentDialog = false
-                    pendingTorrentPlaybackInfo = null
-                    // Cancelled P2P consent — fall back to manual stream selection
-                    viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
-                }
+        if (showP2pDisabled) {
+            val close = {
+                showP2pDisabled = false
+                viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+            }
+            DownloadActionDialog(
+                title = stringResource(R.string.p2p_consent_title),
+                detail = stringResource(R.string.p2p_disabled_message),
+                actions = listOf(stringResource(R.string.action_close) to close),
+                dismiss = close
             )
         }
 

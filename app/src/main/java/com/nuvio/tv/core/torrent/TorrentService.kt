@@ -19,13 +19,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -61,13 +65,6 @@ class TorrentService @Inject constructor(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    init {
-        scope.launch {
-            if (engine == null) {
-                refreshCacheStateFromDisk()
-            }
-        }
-    }
     private val lifecycleLock = Any()
     private val startMutex = Mutex()
     private var statsJob: Job? = null
@@ -101,6 +98,36 @@ class TorrentService @Inject constructor(
     private var engine: NuvioEngine? = null
     private var engineConfigurationKey: EngineConfigurationKey? = null
     private val knownTorrentIds = mutableSetOf<String>()
+    @Volatile private var starting: Job? = null
+
+    init {
+        scope.launch {
+            if (engine == null) refreshCacheStateFromDisk()
+        }
+        scope.launch {
+            torrentSettings.settings.map { it.p2pEnabled }
+                .retryWhen { error, _ ->
+                    if (error is CancellationException) throw error
+                    emit(false)
+                    delay(1_000)
+                    true
+                }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    if (!enabled) {
+                        starting?.cancel()
+                        // Revocation also overrides a remote player's retained route.
+                        startMutex.withLock { stopStreamNow(shutdownEngine = true) }
+                    }
+                }
+        }
+    }
+
+    private suspend fun requireP2p(): TorrentSettingsData {
+        val settings = torrentSettings.settings.first()
+        check(settings.p2pEnabled) { context.getString(R.string.p2p_disabled_message) }
+        return settings
+    }
 
     suspend fun startStream(
         infoHash: String,
@@ -108,7 +135,17 @@ class TorrentService @Inject constructor(
         filename: String? = null,
         trackers: List<String> = emptyList()
     ): String = withContext(Dispatchers.IO) {
-        startMutex.withLock { startStreamLocked(infoHash, fileIdx, filename, trackers) }
+        startMutex.withLock {
+            requireP2p()
+            coroutineScope {
+                starting = coroutineContext[Job]
+                try {
+                    startStreamLocked(infoHash, fileIdx, filename, trackers)
+                } finally {
+                    starting = null
+                }
+            }
+        }
     }
 
     suspend fun clearCache(): TorrentCacheClearResult = withContext(Dispatchers.IO) {
@@ -118,7 +155,16 @@ class TorrentService @Inject constructor(
             }
             _cacheState.value = _cacheState.value.copy(isClearing = true)
             try {
-                val activeEngine = ensureEngine()
+                // Cache maintenance must never bootstrap a torrent session.
+                val activeEngine = engine
+                if (activeEngine == null || !torrentSettings.settings.first().p2pEnabled) {
+                    stopStreamNow(shutdownEngine = true)
+                    val directory = File(context.cacheDir, "nuvio-engine")
+                    val before = measureTorrentPayloadBytes(directory)
+                    check(File(directory, "payload").deleteRecursively()) { "Could not clear torrent cache" }
+                    updateCacheState(0L, 0L)
+                    return@withLock TorrentCacheClearResult(before, 0L, 0L)
+                }
                 val before = activeEngine.stats.value
                 activeEngine.reclaimDiskCache(0L)
                 delay(SAMPLE_INTERVAL_MS + 100L)
@@ -174,6 +220,7 @@ class TorrentService @Inject constructor(
             startupStatsJob = startStartupStatsPolling(resolvedEngine, generation, phase)
 
             phase.set("add_magnet")
+            requireP2p()
             val canonicalHash = canonicalInfoHash(infoHash)
             val reusedTorrent = canonicalHash in knownTorrentIds
             val torrentId = if (reusedTorrent) {
@@ -185,6 +232,7 @@ class TorrentService @Inject constructor(
             logPhase(startedAtMs, phase.get(), "torrent=${diagnosticId(torrentId)} cached=$reusedTorrent")
 
             phase.set("prepare_stream")
+            requireP2p()
             val stream = resolvedEngine.prepareStream(
                 torrentId = torrentId,
                 fileIndex = fileIdx,
@@ -199,6 +247,7 @@ class TorrentService @Inject constructor(
             currentCoroutineContext().ensureActive()
 
             phase.set("attach_route")
+            requireP2p()
             if (!attachStreamIfCurrent(generation, torrentId, stream.id)) {
                 withContext(NonCancellable) { stopPreparedStream(resolvedEngine, stream.id) }
                 preparedStream = null
@@ -341,7 +390,7 @@ class TorrentService @Inject constructor(
     }
 
     private suspend fun ensureEngine(): NuvioEngine {
-        val settings = torrentSettings.settings.first()
+        val settings = requireP2p()
         val configurationKey = EngineConfigurationKey(
             uploadEnabled = settings.enableUpload,
             torrentProfile = settings.torrentProfile,
@@ -360,6 +409,7 @@ class TorrentService @Inject constructor(
             "Could not create the Nuvio Engine cache directory"
         }
         migrateNestedPayloadDirectory(cacheDirectory)
+        requireP2p()
         return NuvioEngine.create(
             buildTorrentEngineConfig(
                 stateDirectory = stateDirectory,

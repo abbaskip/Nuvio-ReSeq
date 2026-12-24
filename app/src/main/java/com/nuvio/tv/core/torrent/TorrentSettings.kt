@@ -7,11 +7,15 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -56,9 +60,12 @@ class TorrentSettings @Inject constructor(
         val CACHE_SIZE = stringPreferencesKey("cache_size")
     }
 
-    val settings: Flow<TorrentSettingsData> = context.torrentDataStore.data.map { prefs ->
+    private val consentWrites = Mutex()
+    private val optOut = MutableStateFlow<Any?>(null)
+
+    val settings: Flow<TorrentSettingsData> = context.torrentDataStore.data.combine(optOut) { prefs, block ->
         TorrentSettingsData(
-            p2pEnabled = prefs[Keys.P2P_ENABLED] ?: false,
+            p2pEnabled = block == null && prefs[Keys.P2P_ENABLED] == true,
             enableUpload = prefs[Keys.ENABLE_UPLOAD] ?: true,
             hideTorrentStats = prefs[Keys.HIDE_TORRENT_STATS] ?: true,
             torrentProfile = prefs[Keys.TORRENT_PROFILE]
@@ -71,8 +78,15 @@ class TorrentSettings @Inject constructor(
     }
 
     fun setP2pEnabled(enabled: Boolean) {
-        scope.launch {
-            context.torrentDataStore.edit { it[Keys.P2P_ENABLED] = enabled }
+        // Deny immediately, even while DataStore is writing. Only a committed opt-in
+        // can lift the block, and an older write must never undo a newer opt-out.
+        if (!enabled) optOut.value = Any()
+        val previousOptOut = optOut.value
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            consentWrites.withLock {
+                context.torrentDataStore.edit { it[Keys.P2P_ENABLED] = enabled }
+                if (enabled) optOut.compareAndSet(previousOptOut, null)
+            }
         }
     }
 

@@ -65,10 +65,9 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var choice by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
-    var consent by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
     PickerDetailsEffect(state, hasExtraResult = local != null || shared != null,
-        open = onLinkedDetails.takeUnless { download || busy || selected != null || choice != null || consent != null })
-    suspend fun use(info: StreamPlaybackInfo?, save: Boolean, replace: Boolean, override: PlayerPreference? = null, allowedTorrent: Boolean = false) {
+        open = onLinkedDetails.takeUnless { download || busy || selected != null || choice != null })
+    suspend fun use(info: StreamPlaybackInfo?, save: Boolean, replace: Boolean, override: PlayerPreference? = null) {
         if (info == null) return
         val prepared = vm.attachTvdbContext(info)
         val target = video.copy(tvdb = prepared.tvdbContextJson ?: video.tvdb)
@@ -78,7 +77,10 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
             Toast.makeText(context, "Download started", Toast.LENGTH_SHORT).show()
             back()
         } else {
-            if (prepared.isTorrent && !p2p && !allowedTorrent) { consent = prepared; return }
+            if (prepared.isTorrent && !p2p) {
+                message = context.getString(com.nuvio.tv.R.string.p2p_disabled_message)
+                return
+            }
             val url = prepared.url ?: prepared.infoHash?.takeIf { prepared.isTorrent }?.let { "torrent://$it" }
             require(!url.isNullOrBlank()) { "This source did not return a playable file." }
             if (vm.queueTicket == null && destination == null && cast.state.value.device != null) {
@@ -188,22 +190,16 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
             DownloadAction("Download this file", Modifier.fillMaxWidth(), showLabel = true) { selected = null; resolve(stream, null, false, true) }
         }
     } }
-    fun continueWith(info: StreamPlaybackInfo, mode: PlayerPreference?, allow: Boolean) {
+    fun continueWith(info: StreamPlaybackInfo, mode: PlayerPreference) {
         scope.launch {
-            try { use(info, false, false, mode, allow) } catch (e: CancellationException) { throw e }
+            try { use(info, false, false, mode) } catch (e: CancellationException) { throw e }
             catch (_: Exception) { message = "Could not open this player." }
         }
     }
     choice?.let { info -> TouchSheet({ choice = null }) {
         SectionTitle("Choose player")
-        Action("ReSeq player") { choice = null; continueWith(info, PlayerPreference.INTERNAL, false) }
-        Action("External player") { choice = null; continueWith(info, PlayerPreference.EXTERNAL, false) }
-    } }
-    consent?.let { info -> TouchSheet({ consent = null }) {
-        SectionTitle("Peer-to-peer playback")
-        Label("This source connects directly to other peers, who can see your IP address.")
-        Action("Enable and play") { consent = null; vm.enableP2p(); continueWith(info, null, true) }
-        Action("Cancel") { consent = null }
+        Action("ReSeq player") { choice = null; continueWith(info, PlayerPreference.INTERNAL) }
+        Action("External player") { choice = null; continueWith(info, PlayerPreference.EXTERNAL) }
     } }
 }
 

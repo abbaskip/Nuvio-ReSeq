@@ -2474,6 +2474,9 @@ private class SubtitleOffsetRenderersFactory(
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
             .setAudioProcessors(arrayOf(gainAudioProcessor, nightModeAudioProcessor))
+        if (Build.DEVICE == "jarvis2" && !bluetoothForcePcm && !forceOpticalPassthrough) {
+            builder.setAudioTrackProvider(OnnDtsAudioTrackProvider)
+        }
         val baseAudioSink = builder.build()
         // Audio sync hook: tap the base sink so the returned sink stays a PlaybackSpeedAwareAudioSink
         // and buildAudioRenderers keeps installing PlaybackSpeedAwareAudioRenderer.

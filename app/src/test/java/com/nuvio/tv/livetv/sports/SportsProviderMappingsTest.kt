@@ -2,6 +2,8 @@ package com.nuvio.tv.livetv.sports
 
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.PlaylistSource
+import com.nuvio.tv.livetv.model.EpgProgram
+import io.mockk.mockk
 import java.io.ByteArrayOutputStream
 import java.util.zip.GZIPOutputStream
 import kotlinx.coroutines.awaitCancellation
@@ -297,6 +299,63 @@ class SportsProviderMappingsTest {
             }
             assertEquals(CHIP_TV_NOW, filters.chip(CHIP_TV_NOW))
         }
+    }
+
+    @Test fun nuggetsLakersKeepsSpectrumAlongsideEventChannelsAndResolvesThePlayingGuideCard() {
+        val start = 1_798_081_200_000L
+        val now = start + 86 * 60_000L
+        val nba = "basketball/nba"
+        fun side(name: String, code: String, score: String, home: Boolean) =
+            Side(TeamInfo(nba, code, name, name.substringAfterLast(' '), code, null, null, null, null), score, null, false, home)
+        val game = SportsEvent("espn:basketball/nba:401910184", nba, start, true, GameState.LIVE,
+            "Nuggets at Lakers", null, "Halftime", side("Denver Nuggets", "DEN", "71", false),
+            side("Los Angeles Lakers", "LAL", "58", true), espnId = "401910184")
+        val spectrum = LiveChannel("spectrum", "p", "Fixture", "US: Spectrum SportsNet Lakers",
+            null, null, null, "sport", "Sports", 1, "https://example.invalid/live")
+        val p = EpgProgram(start, start + 150 * 60_000L, "NBA Basketball : Denver Nuggets at Los Angeles Lakers Live")
+        val air = SportsEvent("guide:game", nba, start, true, GameState.LIVE, p.title, null, null, null, null,
+            source = EventSource.GUIDE, guideHits = listOf(spectrum.key to p))
+        val events = listOf(air, game)
+        val settings = SportsSettings()
+        val mapped = listOf("NBA 13", "NBA Pass 24").map {
+            ChannelMatch(spectrum.copy(key = it, name = it), 95, "Scheduled channel", null, "HD", false, mapped = true)
+        }
+        val local = SportsMatcher(mockk()).matchCurrent(SportsMatcher.Input(events, listOf(spectrum), emptyMap(),
+            0, settings, now, includeGuide = false, currentGuidePrograms = air.guideHits)).matches
+        val combined = mergeMappedChannels(local, mapOf(game.id to mapped), settings)
+        val channels = combined.getValue(game.id)
+        assertEquals(setOf("NBA 13", "NBA Pass 24", "spectrum"), channels.map { it.channel.key }.toSet())
+        assertEquals(100, channels.single { it.channel == spectrum }.score)
+        assertSame(local, mergeMappedChannels(local, emptyMap(), settings))
+        val page = SportsPageLists.build(SportsPageRequest(0, CHIP_TV_NOW, air.id),
+            SportsPageFilters(settings, SportsFollows(), setOf(nba), emptyList()), SportsDisplayFeed(events, events, now),
+            combined, start, start + 86_400_000L, true, true, spectrum.key)
+        assertEquals(game.sides, page.opened?.sides)
+        assertEquals(channels, page.matches[air.id])
+        for (order in listOf(listOf(air, game), listOf(game, air))) {
+            val cards = SportsCurrentGuide.liveCards(events, order.associate { it.id to combined.getValue(it.id) }, now)
+            assertEquals(game, cards.scored[spectrum.key])
+            assertEquals(game, cards.resolve(cards.byChannel[spectrum.key]))
+            val scores = sportsHudScores(cards.resolve(air), null, events, SportsFollows(), settings, now)
+            assertEquals(listOf(game), scores?.games)
+        }
+    }
+
+    @Test fun duplicateMappingsKeepProgrammeEvidenceAndRespectPicksBlocksAndConfidence() {
+        val p = EpgProgram(10, 30, "Live game")
+        val ch = LiveChannel("shared", "p", "Fixture", "Sports", null, null, null, "sport", "Sports", 1, "https://example.invalid")
+        val scheduled = ChannelMatch(ch, 96, "Scheduled channel", null, "HD", false, mapped = true)
+        val guide = ChannelMatch(ch, 92, "Guide", p, "HD", true)
+        val pick = guide.copy(channel = ch.copy(key = "pick"), score = 200)
+        val local = listOf(guide, pick, guide.copy(channel = ch.copy(key = "guess"), score = 55),
+            guide.copy(channel = ch.copy(key = "blocked")))
+        val mapped = listOf(scheduled, scheduled.copy(channel = ch.copy(key = "blocked")))
+        val result = mergeFixtureChannels("game", local, mapped, SportsSettings(blocked = setOf("game|blocked")))
+        assertEquals(listOf("pick", "shared"), result.map { it.channel.key })
+        assertEquals(scheduled.copy(program = p, catchup = true), result.last())
+        val stronger = guide.copy(score = 100)
+        assertEquals(stronger.copy(mapped = true), mergeFixtureChannels("game", listOf(stronger),
+            listOf(scheduled), SportsSettings()).single())
     }
 
     @Test fun alternativesKeepLocalAccountsAndHonorAnEventSpecificBlock() {

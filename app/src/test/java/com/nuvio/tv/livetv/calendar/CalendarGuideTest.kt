@@ -44,6 +44,19 @@ class CalendarGuideTest {
             assertFalse(title, live(title))
     }
 
+    @Test fun mappedFixtureAlsoKeepsLiveGuideAlternativesWithoutCountingDuplicates() {
+        val air = airing("Live: Boston Celtics at Toronto Raptors")
+        val names = mapOf("event" to "NBA 13", "visible" to "Local sports")
+        for (channels in listOf(listOf("event"), listOf("event", "visible"))) {
+            val row = CalendarLocalListings.sportRows(listOf(game, air), mapOf(nba.id to nba), SportsFollows(),
+                SportsSettings(), mapOf(game.id to channels), names, CalendarWindow(day, day), zone,
+                allSports = true, mapped = setOf(game.id)).single()
+            assertEquals(game.id, row.contentId)
+            assertEquals(2, row.channelCount)
+            assertEquals(air.guideHits, row.fixture?.guideHits)
+        }
+    }
+
     @Test fun aVerifiedLiveAiringOnAVisibleChannelJoinsItsFixtureOnlyOnce() {
         val air = airing("Live: Boston Celtics at Toronto Raptors")
         val items = listOf(game, air, airing("Live: NBA highlights"), airing("NBA Today"), airing("Live: Wizards at Heat", "hidden"))

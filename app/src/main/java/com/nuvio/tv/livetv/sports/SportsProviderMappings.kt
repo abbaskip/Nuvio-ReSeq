@@ -199,6 +199,37 @@ internal data class MappingInventory(val channels: Map<MappingStream, List<LiveC
     }
 }
 
+/** Mappings supply immediate options. Only confirmed local matches supplement a mapped fixture. */
+internal fun mergeMappedChannels(local: Map<String, List<ChannelMatch>>, mapped: Map<String, List<ChannelMatch>>,
+    settings: SportsSettings): Map<String, List<ChannelMatch>> {
+    if (mapped.isEmpty()) return local
+    val result = local.toMutableMap()
+    val rank = SportsMatcher.preferenceRank(settings)
+    for ((id, scheduled) in mapped) {
+        val combined = mergeFixtureChannels(id, local[id].orEmpty(), scheduled, settings, rank)
+        if (combined.isEmpty()) result.remove(id) else result[id] = combined
+    }
+    return result
+}
+
+internal fun mergeFixtureChannels(id: String, local: List<ChannelMatch>, alternatives: List<ChannelMatch>,
+    settings: SportsSettings, rank: (LiveChannel) -> Int = SportsMatcher.preferenceRank(settings)): List<ChannelMatch> {
+    val byKey = alternatives.associateByTo(linkedMapOf()) { it.channel.key }
+    for (match in local) {
+        if (!match.sure) continue
+        val key = match.channel.key
+        val other = byKey[key]
+        // Ranking, programme evidence and mapping provenance can come from different sources.
+        byKey[key] = if (other == null) match else {
+            val best = if (match.score > other.score) match else other
+            val listing = if (match.program != null) match else other
+            best.copy(program = listing.program, catchup = listing.catchup, mapped = other.mapped || match.mapped)
+        }
+    }
+    val allowed = byKey.values.filterNot { "$id|${it.channel.key}" in settings.blocked }
+    return SportsMatcher.sortMatches(allowed, settings.bestChannelFirst, rank).take(SportsMatchLimits.DEFAULT.perFixture)
+}
+
 internal fun MappingRecord.end(link: MappingLink, base: MappingBase): Long {
     if (link.end > 0) return link.end
     val duration = (base.leagues[event.leagueId]?.minutes ?: 180).coerceAtMost(240) * MAPPING_MINUTE

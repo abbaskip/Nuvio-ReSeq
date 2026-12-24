@@ -63,6 +63,13 @@ class CricketGuideRowsTest {
         assertEquals(fixture.title, tvNow.opened?.title)
     }
 
+    @Test fun mappedCricketEventKeepsConfirmedSessionChannels() {
+        val scheduled = channel(tnt).copy(mapped = true, program = null, score = 95)
+        val matches = mapOf(fixture.id to listOf(scheduled), ss.id to listOf(channel(ss)))
+        val coverage = CurrentCricketBroadcasts(listOf(fixture, ss), now).resolve(matches, SportsSettings())
+        assertEquals(setOf(scheduled, channel(ss)), coverage.channels.getValue(fixture.id).toSet())
+    }
+
     @Test fun oneMatchedChannelCannotClaimAnotherGamesBroadcastOnTheSameGuideCard() {
         val other = listing("other", "Test Cricket", "Live: England v Australia, 2nd Test, Day 5")
         val grouped = tnt.copy(guideHits = tnt.guideHits + other.guideHits)

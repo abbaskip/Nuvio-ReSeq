@@ -60,7 +60,6 @@ internal class CurrentCricketBroadcasts(known: List<SportsEvent>, private val no
         for (air in airings) {
             val fixture = bigBash[air.id] ?: confirmed[air.id] ?: scheduled[air.id] ?: continue
             val current = matches[fixture.id].orEmpty()
-            if (current.any { it.mapped }) { linked[air.id] = fixture; continue }
             // One grouped EPG card can contain simultaneous broadcasts of different Tests.
             // A detail-card match on one channel alone cannot assign the other channels to it.
             if (scheduled[air.id]?.id != fixture.id && !air.guideHits.all { (key, p) ->
@@ -77,7 +76,7 @@ internal class CurrentCricketBroadcasts(known: List<SportsEvent>, private val no
                 val existing = current.firstOrNull { it.channel.key == match.channel.key }
                 if (existing != null && existing.program == match.program && existing.sure) continue
                 val byChannel = additions.getOrPut(fixture.id) { mutableMapOf() }
-                byChannel[match.channel.key] = if (existing != null && existing.score >= 100)
+                byChannel[match.channel.key] = if (existing != null && (existing.mapped || existing.score >= 100))
                     existing.copy(program = match.program) else match.copy(score = minOf(100, match.score))
             }
         }

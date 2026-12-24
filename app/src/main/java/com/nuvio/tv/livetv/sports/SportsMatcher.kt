@@ -33,8 +33,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val guideAssignments: Map<String, EpgAssignment> = emptyMap(),
         val includeGuide: Boolean = true,
         /** Already shifted current programmes from TV Now; no extra database scan is needed. */
-        val currentGuidePrograms: List<Pair<String, EpgProgram>> = emptyList(),
-        val resolvedSinceStart: ((String) -> Boolean)? = null
+        val currentGuidePrograms: List<Pair<String, EpgProgram>> = emptyList()
     )
 
     class Result(val matches: Map<String, List<ChannelMatch>>, val summary: String)
@@ -221,7 +220,6 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             if (boundary == Long.MAX_VALUE) boundary else boundary + input.shiftMs
         }
         for (id in due) {
-            if (input.resolvedSinceStart?.invoke(id) == true) { memo.fixtures.remove(id); continue }
             val event = byId.getValue(id)
             val matches = result.matches[id].orEmpty()
             val programmeBoundary = matches.flatMap { match -> match.program?.let { listOf(it.startMs, it.stopMs) }.orEmpty() }
@@ -350,7 +348,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             }
         }
 
-        val teamEvents = wanted.filter { it.source != EventSource.GUIDE && it.source != EventSource.VERIFIED_SCHEDULE && input.resolvedSinceStart?.invoke(it.id) != true }
+        val teamEvents = wanted.filter { it.source != EventSource.GUIDE && it.source != EventSource.VERIFIED_SCHEDULE }
         val terms = teamEvents.associate { ev -> ev.id to termsFor(ev) }
 
         // Tournaments and race weekends running at the same time (several tennis events, two golf
@@ -425,9 +423,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         }
         if (input.includeGuide || input.currentGuidePrograms.isNotEmpty()) teamEvents.groupBy { ev ->
             if (ev.id in pausedCricket || priority(ev) == 0) ev.id else ev.startMs / (30 * MINUTE)
-        }.values.sortedBy { slot -> slot.minOf(::priority) }.forEach { group ->
-            val slot = if (input.resolvedSinceStart == null) group else group.filterNot { input.resolvedSinceStart.invoke(it.id) }
-            if (slot.isEmpty()) return@forEach
+        }.values.sortedBy { slot -> slot.minOf(::priority) }.forEach { slot ->
             if (selected != null && slot.none { it.id in selected }) return@forEach
             checkpoint()
             if (slot.minOf(::priority) >= 3) beginRemainingGuide()
@@ -544,7 +540,6 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val channelSports = HashMap<String, Sport?>()
         val participantNames = com.nuvio.tv.livetv.data.boundedCache<List<Any?>, List<NameHit>>(64)
         for (ev in teamEvents.filter { selected == null || it.id in selected }.sortedBy(::priority)) {
-            if (input.resolvedSinceStart?.invoke(ev.id) == true) continue
             checkpoint()
             if (!input.replay && ev.state == GameState.POST && ev.startMs < input.now - 5 * HOUR) continue
             val t = terms[ev.id] ?: continue
@@ -596,7 +591,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val tNames = System.currentTimeMillis()
 
         // ---- 3. The network ESPN lists, with a sports show on at the time.
-        val networkEvents = teamEvents.filter { input.resolvedSinceStart?.invoke(it.id) != true && it.broadcasts.isNotEmpty() && (input.replay || it.startMs > input.now - 5 * HOUR) }
+        val networkEvents = teamEvents.filter { it.broadcasts.isNotEmpty() && (input.replay || it.startMs > input.now - 5 * HOUR) }
         val candidates = HashMap<String, List<LiveChannel>>()
         // Existing guide assignments can identify the same station under a different playlist label.
         // They broaden suggestions only; they do not prove that a particular game was broadcast.

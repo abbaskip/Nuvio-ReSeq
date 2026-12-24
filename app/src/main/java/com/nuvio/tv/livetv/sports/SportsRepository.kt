@@ -363,7 +363,7 @@ class SportsRepository @Inject constructor(
 
     private val _matches = MutableStateFlow<Map<String, List<ChannelMatch>>>(emptyMap())
     /** Event id -> the channels showing it, best first. */
-    val matches: StateFlow<Map<String, List<ChannelMatch>>> = combine(_matches, known.map { list ->
+    private val localMatches = combine(_matches, known.map { list ->
         list.filter { it.source == EventSource.VERIFIED_SCHEDULE }
     }.distinctUntilChanged(), settings) { local, verified, sp ->
         if (verified.isEmpty()) return@combine local
@@ -376,7 +376,11 @@ class SportsRepository @Inject constructor(
                 .filterNot { ev.id + "|" + it.channel.key in sp.blocked }, sp.bestChannelFirst, SportsMatcher.preferenceRank(sp))
         }
         local + additions
-    }.combine(mappedChannels) { ordinary, resolved -> if (resolved.isEmpty()) ordinary else ordinary + resolved }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    }
+
+    // Keep the two searches independent so a feed refresh cannot cancel or replace guide results.
+    val matches = combine(localMatches, mappedChannels, settings, ::mergeMappedChannels)
+        .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     private val _loading = MutableStateFlow(true)
     val loading: StateFlow<Boolean> = _loading.asStateFlow()
@@ -583,8 +587,8 @@ class SportsRepository @Inject constructor(
                     }
                 }
                 val changes = combine(channelStore.displayChannels, settings, follows, liveRepo.guideGeneration) { _, _, _, _ -> Unit }
-                val fixtures = combine(events, mappedChannels.map { it.keys }.distinctUntilChanged()) { list, resolved ->
-                    list.isEmpty() to SportsCurrentGuide.fixtureKeys(if (resolved.isEmpty()) list else list.filterNot { it.id in resolved })
+                val fixtures = events.map { list ->
+                    list.isEmpty() to SportsCurrentGuide.fixtureKeys(list)
                 }.distinctUntilChanged()
                 val preview = playback.state.map { it.channelKey != null }.distinctUntilChanged()
                 val cadence = SportsGuideCadence()
@@ -674,8 +678,10 @@ class SportsRepository @Inject constructor(
             ChannelMatch(ch, if (picked) 200 else 100, if (picked) "Your pick" else "Guide: ${p?.title.orEmpty()}",
                 p, user.channelQuality[ch.key] ?: SportsMatcher.nameQuality(ch.name), false)
         }
-        SportsMatcher.sortMatches(matches, sports.bestChannelFirst, SportsMatcher.preferenceRank(sports))
-    }.combine(mappedChannels) { guide, resolved -> resolved[event.id] ?: guide }.distinctUntilChanged().flowOn(Dispatchers.Default)
+        sports to matches
+    }.combine(mappedChannels) { (sports, guide), resolved ->
+        mergeFixtureChannels(event.id, guide, resolved[event.id].orEmpty(), sports)
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     /** The Sports page (or a game) is on screen: keep scores fresh. */
     fun setViewing(on: Boolean) {
@@ -1490,8 +1496,8 @@ class SportsRepository @Inject constructor(
     private suspend fun matchLoop() = coroutineScope {
         val trace = SportsMatchTrace()
         val matchingAllowed = sportsBulkMatchingAllowed(viewers).stateIn(this, SharingStarted.Eagerly, false)
-        val fixtures = combine(events, mappedChannels.map { it.keys }.distinctUntilChanged()) { list, resolved ->
-            list.filter { it.source != EventSource.GUIDE && it.id !in resolved }.map { "${it.id}@${it.startMs}:${it.broadcasts.hashCode()}:${it.broadcastCoverage.hashCode()}" }
+        val fixtures = events.map { list ->
+            list.filter { it.source != EventSource.GUIDE }.map { "${it.id}@${it.startMs}:${it.broadcasts.hashCode()}:${it.broadcastCoverage.hashCode()}" }
         }.distinctUntilChanged().onEach(trace::fixtures)
         // User/channel/guide changes invalidate a pass; incoming fixtures only queue the next one.
         val trigger = combine(
@@ -1713,8 +1719,7 @@ class SportsRepository @Inject constructor(
         val shift = live.epgOffsetMinutes * MINUTE
         val protectedIds = s.eventChannels.keys + s.blocked.map { it.substringBefore('|') } +
             f.reminders.map { it.eventId } + listOfNotNull(focusedEvent.value)
-        val scheduled = SportsCurrentGuide.fixtures(events.value)
-        val fixtures = if (mappingSources.value.isEmpty()) scheduled else scheduled.filterNot { it.id in mappedChannels.value || hasCurrentMapping(it) }
+        val fixtures = SportsCurrentGuide.fixtures(events.value)
         if (fixtures.isEmpty() && events.value.isEmpty() && !cacheLoaded.value) return@withContext false
         var publishedFirst = false
         fun publishCandidates(visible: List<Pair<String, com.nuvio.tv.livetv.model.EpgProgram>>) {
@@ -1784,7 +1789,7 @@ class SportsRepository @Inject constructor(
 
     private fun guideReady(): Boolean = !com.nuvio.tv.livetv.data.BackgroundWork.guideBuilding.value || guideDb.fingerprint() != null
 
-    /** Publish inexpensive local suggestions before accessing the guide or any remote service. */
+    /** Avoid optional remote lookups when we already have coverage. Local guide matching always runs. */
     private fun hasCurrentMapping(event: SportsEvent): Boolean {
         if (mappingSources.value.isEmpty()) return false
         val inventory = mappingInventory.value ?: return false
@@ -1802,7 +1807,6 @@ class SportsRepository @Inject constructor(
     }
 
     private suspend fun searchOpenedEvent(event: SportsEvent) = withContext(Dispatchers.Default) {
-        if (!sportsReplayLookup(event, System.currentTimeMillis()) && hasCurrentMapping(event)) return@withContext
         val live = prefs.settings.first()
         val user = prefs.userState.first()
         val sp = settings.value
@@ -1812,7 +1816,6 @@ class SportsRepository @Inject constructor(
         combine(channelStore.displayChannels, liveRepo.status) { channels, status ->
             channels.isNotEmpty() || status.loadedOnce
         }.first { it }
-        if (event.id in mappedChannels.value && !sportsReplayLookup(event, System.currentTimeMillis())) return@withContext
         val now = System.currentTimeMillis()
         val inventory = channelStore.displayChannels.value
         val guideRevision = liveRepo.guideGeneration.value
@@ -1828,7 +1831,7 @@ class SportsRepository @Inject constructor(
             live.epgOffsetMinutes * MINUTE, sp, System.currentTimeMillis(),
             replay = sportsReplayLookup(event, System.currentTimeMillis()),
             guideAssignments = liveRepo.autoMatches.value + user.epgOverrides, includeGuide = guide)
-        fun valid() = event.id !in mappedChannels.value && channelStore.displayChannels.value === inventory &&
+        fun valid() = channelStore.displayChannels.value === inventory &&
             sp == settings.value && liveRepo.guideGeneration.value == guideRevision
         fun publish(result: SportsMatcher.Result, quick: Boolean = false) {
             if (!valid()) return
@@ -1853,7 +1856,6 @@ class SportsRepository @Inject constructor(
         // Save the quick suggestions without making the opened game wait behind a full cache write.
         val savingQuick = launch { saveMatches() }
         // The database retains its committed guide while a replacement is imported.
-        if (event.id in mappedChannels.value) return@withContext
         val detailed = withContext(com.nuvio.tv.livetv.data.BackgroundWork.reads) {
             matcher.matchOpened(input(true), checkpoint) { first ->
                 if (!valid()) return@matchOpened
@@ -1898,8 +1900,7 @@ class SportsRepository @Inject constructor(
         val f = follows.value
         val keys = channels.associateBy { it.key }
         fun input(list: List<SportsEvent>, guide: Boolean) = SportsMatcher.Input(list, channels,
-            user.channelQuality, shift, s, now, includeGuide = guide,
-            resolvedSinceStart = if (mappingSources.value.isEmpty()) null else { id -> id in mappedChannels.value })
+            user.channelQuality, shift, s, now, includeGuide = guide)
         fun keepCurrent(matches: Map<String, List<ChannelMatch>>): Map<String, List<ChannelMatch>> {
             // A slow all-fixture pass must not overwrite newer current-programme discoveries.
             val publishAt = System.currentTimeMillis()
@@ -1918,8 +1919,8 @@ class SportsRepository @Inject constructor(
         }
         // Guide-sourced events already have a dedicated direct-airing pass below. Matching
         // them here as well retained multiple full copies of every confirmed channel list.
-        val current = events.value.filter { it.source != EventSource.GUIDE && it.id !in mappedChannels.value }
-        if (mappingBase.value != null) Log.i(TAG, "Sports mapping: resolved=${mappedChannels.value.size}, fallback=${current.size}, requests=${mappingFeed.requests.get()}, decodes=${mappingFeed.decodes.get()}")
+        val current = events.value.filter { it.source != EventSource.GUIDE }
+        if (mappingBase.value != null) Log.i(TAG, "Sports mapping: resolved=${mappedChannels.value.size}, searched=${current.size}, requests=${mappingFeed.requests.get()}, decodes=${mappingFeed.decodes.get()}")
         _matching.value = !firstMatchingComplete.value
         try {
             val quickStarted = System.currentTimeMillis()
@@ -1972,9 +1973,7 @@ class SportsRepository @Inject constructor(
                 }
                 val matchStarted = System.currentTimeMillis()
                 Log.d(TAG, "Matching ${current.size} events against ${channels.size} channels")
-                val resolved = mappedChannels.value
-                val remaining = if (resolved.isEmpty()) current else current.filterNot { it.id in resolved }
-                val result = matcher.matchProgressively(input(remaining, true), focusedEvent.value, { priority ->
+                val result = matcher.matchProgressively(input(current, true), focusedEvent.value, { priority ->
                     _matches.update { previous ->
                         keepCurrent(SportsCurrentGuide.mergeMatches(previous, emptyMap(), priority.matches, s))
                     }
@@ -1996,21 +1995,9 @@ class SportsRepository @Inject constructor(
 
     /** Channel key -> the live game it's showing (sure matches only), for the Live TV info bar. */
     private fun rebuildLiveScores(listings: List<SportsEvent>, channels: Map<String, List<ChannelMatch>>) {
-        val now = System.currentTimeMillis()
-        val evs = listings.asSequence().filter { it.state == GameState.LIVE }
-            .map { SportsEventListings.currentStatus(it, now) }.associateBy { it.id }
-        val out = HashMap<String, SportsEvent>()
-        val cards = HashMap<String, SportsEvent>()
-        for ((id, list) in channels) {
-            val ev = evs[id] ?: continue
-            if (ev.state != GameState.LIVE) continue
-            list.filter { it.sure }.forEach { m ->
-                cards.putIfAbsent(m.channel.key, ev)
-                if (ev.hasScore) out.putIfAbsent(m.channel.key, ev)
-            }
-        }
-        SportsLive.byChannel.value = out
-        SportsLive.cardByChannel.value = cards
+        val cards = SportsCurrentGuide.liveCards(listings, channels, System.currentTimeMillis())
+        SportsLive.byChannel.value = cards.scored
+        SportsLive.cards.value = cards
     }
 
     /** A team you follow scored: tell the app (Scoring Alerts). */
@@ -2477,8 +2464,7 @@ internal fun noticeScoreIncreases(league: League, before: List<SportsEvent>, aft
 /** Sports data the rest of the app shows: scores on Live TV's info bar, scoring alerts. */
 object SportsLive {
     val byChannel = MutableStateFlow<Map<String, SportsEvent>>(emptyMap())
-    /** Channel key -> the live game on it (with or without a score), for the card on the info panel. */
-    val cardByChannel = MutableStateFlow<Map<String, SportsEvent>>(emptyMap())
+    internal val cards = MutableStateFlow(SportsCurrentGuide.LiveCards())
     val alerts = MutableStateFlow<SportsAlert?>(null)
     fun alert(a: SportsAlert) { alerts.value = a }
 }

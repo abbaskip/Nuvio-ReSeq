@@ -96,16 +96,22 @@ internal class SportsPageLists(
                 else dayEvents
             val sport = sports.firstOrNull { CHIP_SPORT + it.name == chip }
             val teams = if (chip == CHIP_MINE || sport != null) SportsRows.build(known, follows, now, sport, coverage.fixtureByAiring, mine) else null
-            val opened = request.openId?.let { id -> known.firstOrNull { it.id == id } }?.let { event ->
-                if (event.source == EventSource.GUIDE)
-                    SportsCurrentGuide.withFixtures(listOf(event), SportsCurrentGuide.fixtures(known), matches, now).single()
-                else event
+            val selected = request.openId?.let { id -> known.firstOrNull { it.id == id } }
+            val linked = selected?.takeIf { it.source == EventSource.GUIDE }?.let { airing ->
+                SportsCurrentGuide.confirmedFixtures(listOf(airing), known, matches, now)[airing.id]
             }
+            val opened = selected?.let { SportsCurrentGuide.withFixture(it, linked) }
+            // The guide card keeps its picks and times, but the game can also be watched on other feeds.
+            val displayedMatches = if (opened != null && linked != null) {
+                val alternatives = matches[linked.id].orEmpty().filter { it.sure }
+                val direct = matches[opened.id].orEmpty().filterNot { "${linked.id}|${it.channel.key}" in settings.blocked }
+                matches + (opened.id to mergeFixtureChannels(opened.id, direct, alternatives, settings))
+            } else matches
             val playing = if (playingKey == null) null else events.asSequence()
                 .filter { it.isPlayingOn(playingKey, matches, now) }
                 .minByOrNull { if (it.state == GameState.LIVE) 0 else 1 }
             val ready = scheduleLoaded && (!hasChannels || matched)
-            return SportsPageLists(request, filters, events, known, matches, dayEvents, shown,
+            return SportsPageLists(request, filters, events, known, displayedMatches, dayEvents, shown,
                 dayEvents.count { it.state == GameState.LIVE && it.localRegion == null },
                 SportsEventListings.entryIndex(shown, now, ready, today = request.day == 0), ready, teams, opened, playing, playingKey,
                 coverage.fixtureByAiring)

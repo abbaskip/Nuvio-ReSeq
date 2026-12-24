@@ -86,25 +86,54 @@ internal object SportsCurrentGuide {
         if (byProgramme.isEmpty()) return emptyMap()
         return buildMap {
             for (airing in airings) {
-                if (airing.isReplay) continue
                 val candidates = airing.guideHits.flatMap { byProgramme[it].orEmpty() }
                 val strongest = candidates.maxOfOrNull { it.second } ?: continue
+                if (airing.isReplay) continue
                 val fixture = candidates.filter { it.second == strongest }.distinctBy { it.first.id }.singleOrNull()
                 if (fixture != null) put(airing.id, fixture.first)
             }
         }
     }
 
+    /** The player can start on a guide card before the fixture search finishes. */
+    data class LiveCards(
+        val byChannel: Map<String, SportsEvent> = emptyMap(),
+        val byAiring: Map<String, SportsEvent> = emptyMap(),
+        val scored: Map<String, SportsEvent> = emptyMap()
+    ) {
+        fun resolve(event: SportsEvent?): SportsEvent? =
+            if (event?.source == EventSource.GUIDE) byAiring[event.id] ?: event else event
+    }
+
+    fun liveCards(listings: List<SportsEvent>, channels: Map<String, List<ChannelMatch>>, now: Long): LiveCards {
+        val live = listings.asSequence().filter { it.state == GameState.LIVE }
+            .map { SportsEventListings.currentStatus(it, now) }.filter { it.state == GameState.LIVE }.toList()
+        val byId = live.associateBy { it.id }
+        val byChannel = HashMap<String, SportsEvent>()
+        val scored = HashMap<String, SportsEvent>()
+        for ((id, list) in channels) {
+            val event = byId[id] ?: continue
+            val hasScore = event.hasScore
+            for (match in list) {
+                if (!match.sure) continue
+                byChannel.putIfAbsent(match.channel.key, event)
+                if (hasScore) scored.putIfAbsent(match.channel.key, event)
+            }
+        }
+        val confirmed = confirmedFixtures(live.filter { it.source == EventSource.GUIDE }, live, channels, now)
+        return LiveCards(byChannel, confirmed, scored)
+    }
+
     fun withFixtures(airings: List<SportsEvent>, fixtures: List<SportsEvent>,
         matches: Map<String, List<ChannelMatch>>, now: Long): List<SportsEvent> {
         val confirmed = confirmedFixtures(airings, fixtures, matches, now)
-        return airings.map { airing ->
-            val fixture = confirmed[airing.id] ?: return@map airing
-            // Programme IDs/times and GUIDE provenance remain stable for TV Now, picks and reminders.
-            airing.copy(leagueId = fixture.leagueId, title = fixture.title, subtitle = fixture.subtitle,
-                status = fixture.status, away = fixture.away, home = fixture.home, espnId = fixture.espnId,
-                progress = fixture.progress, standings = fixture.standings, note = fixture.note,
-                updatedAt = fixture.updatedAt, state = fixture.state)
-        }
+        return airings.map { airing -> withFixture(airing, confirmed[airing.id]) }
     }
+
+    // Programme IDs/times and GUIDE provenance remain stable for TV Now, picks and reminders.
+    fun withFixture(airing: SportsEvent, fixture: SportsEvent?): SportsEvent =
+        if (fixture == null) airing else airing.copy(leagueId = fixture.leagueId, title = fixture.title,
+            subtitle = fixture.subtitle, status = fixture.status, away = fixture.away, home = fixture.home,
+            espnId = fixture.espnId, progress = fixture.progress, standings = fixture.standings, note = fixture.note,
+            updatedAt = fixture.updatedAt, state = fixture.state)
 }

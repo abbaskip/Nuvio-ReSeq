@@ -369,7 +369,7 @@ internal class CalendarLocalListings @Inject constructor(
             val canonical = preferred.map(tests::canonical).distinctBy { it.id }
             val primary = canonical.filter { wanted(it) || (allSports && matches[it.id].orEmpty().any(names::containsKey)) }
             val primaryIds = primary.mapTo(HashSet()) { it.id }
-            val fixtureGuide = CalendarFixtureBroadcasts(canonical.filterNot { it.id in mapped }, ::league, byId)
+            val fixtureGuide = CalendarFixtureBroadcasts(canonical, ::league, byId)
             val broadcasts = mutableMapOf<String, MutableMap<Long, MutableList<Pair<String, EpgProgram>>>>()
             val extra = mutableListOf<SportsEvent>()
             val liveProgrammes = com.nuvio.tv.livetv.data.boundedCache<EpgProgram, Boolean>(1024)
@@ -422,12 +422,15 @@ internal class CalendarLocalListings @Inject constructor(
                 eventDays += coverage.keys.filter { it in window }
                 for (d in eventDays) {
                     val hits = coverage[d].orEmpty().ifEmpty { event.guideHits }
-                    val channel = if (event.id in mapped) regionalChannel else hits.firstNotNullOfOrNull { names[it.first] } ?: regionalChannel
+                    val channel = if (event.id in mapped) regionalChannel ?: hits.firstNotNullOfOrNull { names[it.first] }
+                        else hits.firstNotNullOfOrNull { names[it.first] } ?: regionalChannel
+                    val channelKeys = hits.mapTo(HashSet()) { it.first }
+                    if (event.id in mapped) matches[event.id].orEmpty().filterTo(channelKeys, names::containsKey)
                     val title = card?.teams?.takeIf { it.isNotEmpty() }?.joinToString(" v ") ?: event.title
                     val fixture = if (title == event.title && (hits === event.guideHits || hits.isEmpty())) event
                         else event.copy(title = title, guideHits = hits.distinctBy { it.first to it.second.startMs })
                     result += CalendarItem("sport/" + event.id + "/" + d, "sports", title.take(240), d, CalendarKind.SPORT,
-                        detail = channel.orEmpty(), channelCount = if (event.id in mapped) matches[event.id].orEmpty().count(names::containsKey) else hits.distinctBy { it.first }.size,
+                        detail = channel.orEmpty(), channelCount = channelKeys.size,
                         matchDay = (d - days.first + 1).takeIf { days.first != days.last || d > days.first },
                         time = event.startMs.takeIf { event.hasTime && d == days.first }
                             ?: coverage[d]?.minOfOrNull { it.second.startMs },

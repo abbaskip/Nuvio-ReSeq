@@ -76,13 +76,14 @@ internal fun rememberSportsHudScores(channelKey: String, picked: SportsEvent?, n
     } ?: return null
     val settings by repo.settings.collectAsStateWithLifecycle()
     if (!settings.showInSidebar || !settings.scoreOnInfoBar) return null
-    val matched by SportsLive.cardByChannel.collectAsStateWithLifecycle()
-    val current = matched[channelKey]
-    if (picked == null && current == null) return null
+    val cards by SportsLive.cards.collectAsStateWithLifecycle()
+    val choice = cards.resolve(picked)
+    val current = cards.resolve(cards.byChannel[channelKey])
+    if (choice == null && current == null) return null
     val listings by repo.events.collectAsStateWithLifecycle()
     val follows by repo.follows.collectAsStateWithLifecycle()
-    return remember(picked, current, listings, follows, settings, now) {
-        sportsHudScores(picked, current, listings, follows, settings, now)
+    return remember(choice, current, listings, follows, settings, now) {
+        sportsHudScores(choice, current, listings, follows, settings, now)
     }
 }
 

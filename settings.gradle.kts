@@ -18,6 +18,12 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        if (providers.environmentVariable("GITHUB_ACTIONS").orNull == "true") {
+            // Gradle fetches this large test JAR before Robolectric's SDK mirror setting applies.
+            maven("https://maven-central.storage-download.googleapis.com/maven2") {
+                content { includeModule("org.robolectric", "nativeruntime-dist-compat") }
+            }
+        }
         mavenCentral()
         maven("https://jitpack.io")
         exclusiveContent {

@@ -53,6 +53,7 @@ class DebridStreamPresentation @Inject constructor(
                 .filterNot { stream -> stream.isInactiveResolverStream(settings) }
                 .filterNot { stream -> stream.isUncachedDebridStream() }
             val debridStreams = visibleStreams.filter { stream -> stream.isManagedDebridStream() }
+                .map { it.withOriginalText() }
             if (debridStreams.isEmpty()) return@map group.copy(streams = visibleStreams)
 
             val presentedDebridStreams = DirectDebridStreamFilter.applyPreferencesWithFacts(debridStreams, settings)

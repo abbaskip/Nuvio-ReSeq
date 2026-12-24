@@ -64,6 +64,22 @@ class DebridStreamPresentationTest {
         )
     }
 
+    @Test
+    fun refreshedRowsUseOriginalMetadataForFiltering() {
+        val source = debridStream("Example.mkv").copy(name = "4K HEVC", description = "5.1 | DD+")
+        val groups = listOf(AddonStreams(addonName = "Addon", addonLogo = null, streams = listOf(source)))
+        val first = presentation.apply(groups, settings.copy(
+            streamNameTemplate = "Example", streamDescriptionTemplate = "Details"
+        ), includeBadgeMatches = false)
+        val refreshed = presentation.apply(first, settings.copy(
+            streamPreferences = DebridStreamPreferences(requiredEncodes = listOf(DebridStreamEncode.HEVC)),
+            streamNameTemplate = "{stream.originalName}",
+            streamDescriptionTemplate = "{stream.originalDescription}"
+        ), includeBadgeMatches = false).single().streams.single()
+        assertEquals(source.name, refreshed.name)
+        assertEquals(source.description, refreshed.description)
+    }
+
     private fun debridStream(filename: String): Stream = Stream(
         name = "TB cached",
         title = "Movie",

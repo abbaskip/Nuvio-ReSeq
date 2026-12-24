@@ -41,7 +41,9 @@ data class Stream(
     val declaredType: String? = null,
     val queueProviderId: String? = null,
     val queueReleaseId: String? = null,
-    val sourceAppPackage: String? = null
+    val sourceAppPackage: String? = null,
+    @Transient val addonMetadata: AddonStreamMetadata? = null,
+    @Transient val originalText: OriginalStreamText? = null
 ) {
     /** Raw search hits require a deliberate choice, including when Direct Usenet autoplay is enabled. */
     val isNzbIndex: Boolean get() = isDirectUsenet && queueProviderId == com.nuvio.tv.core.usenet.NzbIndex.SOURCE_KEY
@@ -212,6 +214,22 @@ data class StreamBadge(
     val tagStyle: String = "",
     val textColor: String = "",
     val borderColor: String = ""
+)
+
+@Immutable
+data class OriginalStreamText(val name: String?, val description: String?)
+
+/** Display fields only. Add-on metadata must never select a resolver or assert a cache hit. */
+@Immutable
+data class AddonStreamMetadata(
+    val addon: String?,
+    val filename: String?,
+    val folderName: String?,
+    val size: Long?,
+    val folderSize: Long?,
+    val indexer: String?,
+    val bitrate: Long?,
+    val parsed: StreamClientResolveParsed
 )
 
 @Immutable

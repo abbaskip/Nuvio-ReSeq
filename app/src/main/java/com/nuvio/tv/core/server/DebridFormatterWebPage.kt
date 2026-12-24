@@ -224,6 +224,7 @@ object DebridFormatterWebPage {
   }
   .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
   }
@@ -232,7 +233,7 @@ object DebridFormatterWebPage {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    flex: 1;
+    flex: 1 1 40%;
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 100px;
@@ -295,6 +296,11 @@ object DebridFormatterWebPage {
     <div class="section-label">${s(R.string.web_debrid_template_fields, "Template fields").html()}</div>
     <div class="chips">
       <span class="chip">{stream.resolution}</span>
+      <span class="chip">{stream.originalName}</span>
+      <span class="chip">{stream.originalDescription}</span>
+      <span class="chip">{stream.originalTitle}</span>
+      <span class="chip">{addon.name}</span>
+      <span class="chip">{addon.installedName}</span>
       <span class="chip">{stream.quality}</span>
       <span class="chip">{stream.visualTags::join(' | ')}</span>
       <span class="chip">{stream.audioTags::join(' | ')}</span>
@@ -370,6 +376,7 @@ object DebridFormatterWebPage {
 
   <div class="actions">
     <button class="btn" id="detailed">${s(R.string.web_debrid_preset_detailed, "Detailed Preset").html()}</button>
+    <button class="btn" id="addon">${s(R.string.web_debrid_preset_addon, "Add-on Details").html()}</button>
     <button class="btn" id="defaults">${s(R.string.web_debrid_restore_default, "Restore Default").html()}</button>
     <button class="btn" id="save">${s(R.string.web_debrid_save_settings, "Save Settings").html()}</button>
   </div>
@@ -512,11 +519,13 @@ document.getElementById('defaults').addEventListener('click',()=>{
   descBox.value = defaults.descriptionTemplate;
   applyPreferences(defaults.streamPreferences);
 });
-document.getElementById('detailed').addEventListener('click',()=>{
-  if(!presets.detailed)return;
-  nameBox.value = presets.detailed.nameTemplate;
-  descBox.value = presets.detailed.descriptionTemplate;
-});
+for(const id of ['detailed','addon']){
+  document.getElementById(id).addEventListener('click',()=>{
+    if(!presets[id])return;
+    nameBox.value = presets[id].nameTemplate;
+    descBox.value = presets[id].descriptionTemplate;
+  });
+}
 renderRules();
 load().catch(()=>{statusBox.textContent='${s(R.string.web_debrid_status_load_error, "Could not load Debrid settings").js()}';statusBox.className='status error';});
 </script>

@@ -25,7 +25,8 @@ data class StreamDto(
     @Json(name = "nzbUrl") val nzbUrl: String? = null,
     @Json(name = "servers") val servers: Any? = null,
     @Json(name = "fileMustInclude") val fileMustInclude: Any? = null,
-    @Json(name = "androidTvUrl") val androidTvUrl: String? = null
+    @Json(name = "androidTvUrl") val androidTvUrl: String? = null,
+    @Json(name = "streamData") val streamData: Any? = null
 ) {
     override fun toString() = "StreamDto(redacted)"
 }

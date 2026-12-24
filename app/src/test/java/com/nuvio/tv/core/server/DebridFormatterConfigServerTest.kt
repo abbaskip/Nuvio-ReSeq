@@ -1,6 +1,8 @@
 package com.nuvio.tv.core.server
 
 import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.nuvio.tv.core.debrid.DebridStreamFormatterDefaults
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.DebridStreamQuality
 import com.nuvio.tv.domain.model.DebridStreamResolution
@@ -12,6 +14,20 @@ import java.io.InputStream
 import java.nio.charset.StandardCharsets
 
 class DebridFormatterConfigServerTest {
+    @Test
+    fun addonPresetIsAvailableWithoutReplacingSavedTemplates() {
+        val server = DebridFormatterConfigServer(
+            currentSettingsProvider = { DebridFormatterSettings("custom", "own description") },
+            onSettingsChanged = { error("Loading the editor must not save a preset") }
+        )
+        val response = server.serve(FakePostSession("", method = NanoHTTPD.Method.GET))
+        val body = response.data.bufferedReader().use { Gson().fromJson(it, JsonObject::class.java) }
+        val addon = body["presets"].asJsonObject["addon"].asJsonObject
+        assertEquals("custom", body["settings"].asJsonObject["nameTemplate"].asString)
+        assertEquals(DebridStreamFormatterDefaults.ADDON_NAME_TEMPLATE, addon["nameTemplate"].asString)
+        assertEquals("{stream.originalDescription}", addon["descriptionTemplate"].asString)
+    }
+
     @Test
     fun `saves formatter templates as utf8 json`() {
         var saved: DebridFormatterSettings? = null
@@ -26,7 +42,7 @@ class DebridFormatterConfigServerTest {
         )
         val body = Gson().toJson(
             mapOf(
-                "nameTemplate" to "🔥4K UHD ☁️",
+                "nameTemplate" to "[TB] ⚡ Instant\n🔥4K UHD ☁️\n5.1 | DD+",
                 "descriptionTemplate" to "🍿 Loki ⚡Ready 🗣️",
                 "streamPreferences" to DebridStreamPreferences(
                     maxResults = 10,
@@ -39,7 +55,7 @@ class DebridFormatterConfigServerTest {
         val response = server.serve(FakePostSession(body))
 
         assertEquals(NanoHTTPD.Response.Status.OK, response.status)
-        assertEquals("🔥4K UHD ☁️", saved?.nameTemplate)
+        assertEquals("[TB] ⚡ Instant\n🔥4K UHD ☁️\n5.1 | DD+", saved?.nameTemplate)
         assertEquals("🍿 Loki ⚡Ready 🗣️", saved?.descriptionTemplate)
         assertEquals(10, saved?.streamPreferences?.maxResults)
         assertEquals(listOf(DebridStreamResolution.P2160), saved?.streamPreferences?.requiredResolutions)
@@ -74,7 +90,8 @@ class DebridFormatterConfigServerTest {
 
     private class FakePostSession(
         body: String,
-        private val uri: String = "/api/settings"
+        private val uri: String = "/api/settings",
+        private val method: NanoHTTPD.Method = NanoHTTPD.Method.POST
     ) : NanoHTTPD.IHTTPSession {
         private val bytes = body.toByteArray(StandardCharsets.UTF_8)
 
@@ -85,7 +102,7 @@ class DebridFormatterConfigServerTest {
             "content-type" to "application/json; charset=utf-8"
         )
         override fun getInputStream(): InputStream = ByteArrayInputStream(bytes)
-        override fun getMethod(): NanoHTTPD.Method = NanoHTTPD.Method.POST
+        override fun getMethod(): NanoHTTPD.Method = method
         override fun getParms(): Map<String, String> = emptyMap()
         override fun getParameters(): Map<String, List<String>> = emptyMap()
         override fun getQueryParameterString(): String? = null

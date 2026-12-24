@@ -7,6 +7,7 @@ import com.nuvio.tv.data.remote.dto.StreamClientResolveRawDto
 import com.nuvio.tv.data.remote.dto.StreamClientResolveStreamDto
 import com.nuvio.tv.data.remote.dto.StreamClientResolveDto
 import com.nuvio.tv.data.remote.dto.StreamDto
+import com.nuvio.tv.domain.model.AddonStreamMetadata
 import com.nuvio.tv.domain.model.ProxyHeaders
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.UsenetSource
@@ -43,6 +44,7 @@ fun StreamDto.toDomain(addonName: String, addonLogo: String?): Stream = Stream(
     addonLogo = addonLogo,
     sources = sources,
     clientResolve = clientResolve?.toDomain(),
+    addonMetadata = (streamData as? Map<*, *>)?.toAddonMetadata(),
     subtitles = subtitles.orEmpty().mapNotNull { dto ->
         val url = dto.url.takeIf { it.isNotBlank() } ?: return@mapNotNull null
         Subtitle(
@@ -57,6 +59,34 @@ fun StreamDto.toDomain(addonName: String, addonLogo: String?): Stream = Stream(
         )
     }
 )
+
+/** AIOStreams may include streamData. Ignore unrelated fields and malformed optional values. */
+private fun Map<*, *>.toAddonMetadata(): AddonStreamMetadata {
+    fun Map<*, *>.text(key: String) = (get(key) as? String)?.trim()?.takeIf { it.isNotEmpty() }?.take(2048)
+    fun positive(key: String) = (get(key) as? Number)?.toLong()?.takeIf { it > 0 }
+    val file = get("parsedFile") as? Map<*, *> ?: emptyMap<String, Any>()
+    fun tags(key: String) = (file[key] as? List<*>)?.take(64)?.mapNotNull {
+        (it as? String)?.trim()?.takeIf(String::isNotEmpty)?.take(128)
+    }
+    fun numbers(key: String) = (file[key] as? List<*>)?.take(128)?.mapNotNull {
+        (it as? Number)?.toInt()?.takeIf { number -> number >= 0 }
+    }
+    return AddonStreamMetadata(
+        addon = text("addon"), filename = text("filename"), folderName = text("folderName"),
+        size = positive("size"), folderSize = positive("folderSize"), indexer = text("indexer"),
+        bitrate = positive("bitrate"),
+        parsed = StreamClientResolveParsed(
+            rawTitle = null, parsedTitle = file.text("title"),
+            year = (file["year"] as? Number)?.toInt() ?: file.text("year")?.toIntOrNull(),
+            resolution = file.text("resolution"), seasons = numbers("seasons"), episodes = numbers("episodes"),
+            quality = file.text("quality"), hdr = tags("visualTags"), codec = file.text("encode"),
+            audio = tags("audioTags"), channels = tags("audioChannels"), languages = tags("languages"),
+            group = file.text("releaseGroup"), network = file.text("network"), edition = tags("editions")?.firstOrNull(),
+            duration = positive("duration"), bitDepth = null, extended = null, theatrical = null,
+            remastered = null, unrated = null
+        )
+    )
+}
 
 fun StreamClientResolveDto.toDomain(): StreamClientResolve = StreamClientResolve(
     type = type,

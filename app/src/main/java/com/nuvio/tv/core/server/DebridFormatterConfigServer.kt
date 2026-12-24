@@ -69,6 +69,10 @@ class DebridFormatterConfigServer(
             "streamPreferences" to defaults.streamPreferences
         )
         val presetsMap = mapOf(
+            "addon" to mapOf(
+                "nameTemplate" to DebridStreamFormatterDefaults.ADDON_NAME_TEMPLATE,
+                "descriptionTemplate" to DebridStreamFormatterDefaults.ADDON_DESCRIPTION_TEMPLATE
+            ),
             "detailed" to mapOf(
                 "nameTemplate" to DebridStreamFormatterDefaults.DETAILED_NAME_TEMPLATE,
                 "descriptionTemplate" to DebridStreamFormatterDefaults.DETAILED_DESCRIPTION_TEMPLATE

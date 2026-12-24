@@ -1,6 +1,14 @@
 package com.nuvio.tv.core.debrid
 
 object DebridStreamFormatterDefaults {
+    val ADDON_NAME_TEMPLATE = """
+        {service.shortName::exists["[{service.shortName}]"||"{addon.name}"]}{stream.type::=Debrid::and::service.cached::istrue[" ⚡ Instant"||""]}
+        {stream.resolution::replace('2160p','4K')}{stream.resolution::exists::and::stream.quality::exists[" | "||""]}{stream.quality::replace('BluRay REMUX','Remux')}
+        {stream.audioChannels::join(' / ')}{stream.audioChannels::exists::and::stream.audioTags::exists[" | "||""]}{stream.audioTags::join(' / ')}
+    """.trimIndent()
+
+    const val ADDON_DESCRIPTION_TEMPLATE = "{stream.originalDescription}"
+
     /**
      * The default templates. "Instant" and "Ready"/"Not Ready" come from a debrid service's cache, so built-in Usenet
      * and media server results (`stream.type` usenet or server) show their service alone; any other result shows

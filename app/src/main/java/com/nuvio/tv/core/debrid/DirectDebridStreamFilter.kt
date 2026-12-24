@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.debrid
 
+import com.nuvio.tv.core.streams.ReleaseAudioCodec
 import com.nuvio.tv.domain.model.DebridSettings
 import com.nuvio.tv.domain.model.DebridStreamAudioChannel
 import com.nuvio.tv.domain.model.DebridStreamAudioTag
@@ -337,8 +338,10 @@ object DirectDebridStreamFilter {
         val text = (parsedAudio + searchText).joinToString(" ").lowercase()
         val tags = mutableListOf<DebridStreamAudioTag>()
         if (text.hasToken("atmos")) tags += DebridStreamAudioTag.ATMOS
-        if (text.contains("dd+") || text.contains("ddp") || text.contains("dolby digital plus")) tags += DebridStreamAudioTag.DD_PLUS
-        if (text.hasToken("dd") || text.contains("ac3") || text.contains("dolby digital")) tags += DebridStreamAudioTag.DD
+        val hasPlus = ReleaseAudioCodec.DDP.pattern.containsMatchIn(text)
+        if (hasPlus) tags += DebridStreamAudioTag.DD_PLUS
+        val remaining = if (hasPlus) ReleaseAudioCodec.DDP.pattern.replace(text, " ") else text
+        if (remaining.hasToken("dd") || remaining.contains("ac3") || remaining.contains("dolby digital")) tags += DebridStreamAudioTag.DD
         if (text.contains("dts:x") || text.contains("dtsx")) tags += DebridStreamAudioTag.DTS_X
         if (text.contains("dts-hd ma") || text.contains("dtshd ma")) tags += DebridStreamAudioTag.DTS_HD_MA
         if (text.contains("dts-hd") || text.contains("dtshd")) tags += DebridStreamAudioTag.DTS_HD

@@ -26,6 +26,7 @@ object StreamTextSizeParser {
     fun effectiveSizeBytes(stream: Stream): Long? =
         stream.clientResolve?.stream?.raw?.size
             ?: stream.behaviorHints?.videoSize
+            ?: stream.addonMetadata?.size
             ?: stream.debridCacheStatus?.cachedSize
             ?: sizeBytesFromStreamText(stream)
 

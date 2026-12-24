@@ -24,6 +24,8 @@ Optional Google Drive backup stores configuration, including playlist URLs, logi
 
 Connecting Google Drive checks for saved settings and starts automatic sync after a successful read. Standard backup and sync include Usenet provider logins, indexer URLs and API keys, search and playback settings, autoplay preferences, Tvheadend connection details, and AI provider choices and keys in `Nuvio ReSeq backup.json`. Anyone with file access can read these values. OAuth tracker sessions stay on the device. Importing an older passphrase-encrypted Usenet backup makes those settings part of subsequent standard syncs.
 
+Drive stores debrid provider priority, link resolution and preparation settings, cloud library preferences, formatter templates, filters and sort order in `Nuvio ReSeq backup.json`. Debrid API keys travel separately in `Nuvio ReSeq provider credentials.json`. Anyone with access to that file can read the keys.
+
 Current builds also include Home row positions, Private Home add-on URLs and PINs, and Stash server addresses and login details for matching profiles in `Nuvio ReSeq Home and Stash.json`. The file is used by manual backup and restore and by automatic sync. ReSeq encrypts the Private Home and Stash credentials in local device storage. Anyone who can read the Drive file can read the backed-up credentials. Disconnecting retains the file in Drive.
 
 Personal ratings are read from and written to the eligible trackers connected to your current profile only when you open rating controls or submit a rating. No separate ReSeq ratings database is created. Tracker-specific effects still apply: for example, Simkl can add newly rated titles to its watchlist automatically.

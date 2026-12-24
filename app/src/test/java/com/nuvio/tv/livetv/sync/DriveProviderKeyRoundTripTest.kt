@@ -31,8 +31,8 @@ class DriveProviderKeyRoundTripTest {
         val profileList = MutableStateFlow(listOf(profile))
         every { profiles.profilesList } returns profileList
         val providers = mockk<DriveProviderKeys>()
-        val original = listOf("tmdb", "gemini", "mdblist", "animeskip",
-            com.nuvio.tv.core.debrid.DebridProviders.all().first().id).associateWith { "fixture-$it" }
+        val original = (listOf("tmdb", "gemini", "mdblist", "animeskip") +
+            com.nuvio.tv.core.debrid.DebridProviders.all().map { it.id }).associateWith { "fixture-$it" }
         val keys = MutableStateFlow(original)
         every { providers.observe(1) } returns keys
         coEvery { providers.restore(1, any(), any(), any()) } coAnswers {

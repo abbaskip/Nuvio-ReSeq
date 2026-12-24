@@ -99,6 +99,7 @@ enum class DebridStreamCodecFilter {
     AV1
 }
 
+@kotlinx.serialization.Serializable
 data class DebridStreamPreferences(
     val maxResults: Int = 0,
     val maxPerResolution: Int = 0,
@@ -253,6 +254,7 @@ enum class DebridStreamLanguage(val code: String, val label: String) {
     UNKNOWN("unknown", "Unknown")
 }
 
+@kotlinx.serialization.Serializable
 data class DebridStreamSortCriterion(
     val key: DebridStreamSortKey = DebridStreamSortKey.RESOLUTION,
     val direction: DebridStreamSortDirection = DebridStreamSortDirection.DESC

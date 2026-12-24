@@ -50,7 +50,7 @@ internal fun BackupSyncSettingsContent(
     var dialog by remember { mutableStateOf<BackupDialog?>(null) }
     val close = { dialog = null }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-        SettingsDetailHeader(title = "Backup & Sync", subtitle = "Home, playback, Live TV, Usenet and provider logins")
+        SettingsDetailHeader(title = "Backup & Sync", subtitle = "Home, playback, Live TV, Usenet, debrid and provider logins")
         LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 DriveSyncCard(
@@ -66,7 +66,7 @@ internal fun BackupSyncSettingsContent(
     }
     when (dialog) {
         BackupDialog.BACK_UP -> ConfirmDeleteDialog(
-            title = "Back up now?", message = "Save this TV's configuration to Google Drive, including Home row positions, Private Home add-on URLs and PINs, Stash, Tvheadend and Usenet logins, indexer API keys and other provider keys. Anyone with access to the backup files can read the saved credentials.",
+            title = "Back up now?", message = "Save this TV's configuration to Google Drive, including debrid priority, templates and filters, Home row positions, Private Home add-on URLs and PINs, Stash, Tvheadend and Usenet logins, indexer API keys and other provider keys. Anyone with access to the backup files can read the saved credentials.",
             onDismiss = close, onConfirm = { drive.backUpNow(); close() }, confirmLabel = "Back Up")
         BackupDialog.DISCONNECT -> ConfirmDeleteDialog(
             title = "Disconnect Google Drive?", message = "This TV stops syncing. Your backup stays in Google Drive and other TVs remain connected.",
@@ -137,7 +137,7 @@ private fun DriveSyncCard(
                     SettingsActionRow("Account", "The Google account used for your ReSeq backup", state.email ?: "Connected", onClick = {})
                     SettingsToggleRow(
                         "Sync Automatically",
-                        "Include Usenet, Tvheadend, Stash, Private Home and provider keys",
+                        "Include debrid settings, Usenet, Tvheadend, Stash, Private Home and provider keys",
                         state.autoSync,
                         { onAutoSync(!state.autoSync) }
                     )
@@ -239,7 +239,7 @@ private fun DriveSignInDialog(prompt: com.nuvio.tv.livetv.sync.SignInPrompt, onC
 }
 
 private fun restoreMessage(loaded: Boolean, info: com.nuvio.tv.livetv.sync.LiveTvDriveSync.BackupInfo?, localChangedAt: Long): String {
-    val base = "Apply the saved Live TV, Sports Hub and playback settings. Home row positions, Private Home add-ons and PINs, Stash, Usenet and Tvheadend logins, indexer settings and provider keys restore to matching profiles when present in the backup."
+    val base = "Apply the saved Live TV, Sports Hub and playback settings. Debrid priority, templates and filters, Home row positions, Private Home add-ons and PINs, Stash, Usenet and Tvheadend logins, indexer settings and provider keys restore to matching profiles when present in the backup."
     if (!loaded) return "$base\n\nChecking when it was saved…"
     if (info == null || info.savedAtMs <= 0L) return base
     val now = System.currentTimeMillis()

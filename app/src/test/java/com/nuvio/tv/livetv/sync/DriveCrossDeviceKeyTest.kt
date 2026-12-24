@@ -14,6 +14,7 @@ import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
 import com.nuvio.tv.core.player.DirectUsenetAutoPlay
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
+import com.nuvio.tv.data.local.DebridSettingsDataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.withTimeout
@@ -27,6 +28,13 @@ import com.nuvio.tv.data.local.ProfileDataStore
 import com.nuvio.tv.data.local.privateHashes
 import com.nuvio.tv.data.tvdb.TvdbCredentialStore
 import com.nuvio.tv.domain.model.UserProfile
+import com.nuvio.tv.domain.model.DebridStreamAudioTag
+import com.nuvio.tv.domain.model.DebridStreamLanguage
+import com.nuvio.tv.domain.model.DebridStreamPreferences
+import com.nuvio.tv.domain.model.DebridStreamResolution
+import com.nuvio.tv.domain.model.DebridStreamSortCriterion
+import com.nuvio.tv.domain.model.DebridStreamSortDirection
+import com.nuvio.tv.domain.model.DebridStreamSortKey
 import com.nuvio.tv.launcher.LauncherRowPlacement
 import com.nuvio.tv.launcher.migrateLauncherRows
 import com.nuvio.tv.launcher.portableLauncherRows
@@ -56,7 +64,11 @@ import org.robolectric.annotation.Config
 @org.robolectric.annotation.ConscryptMode(org.robolectric.annotation.ConscryptMode.Mode.OFF)
 class DriveCrossDeviceKeyTest {
     /** In-memory Drive endpoint. All requests terminate here, including unexpected requests. */
-    private class Drive(val name: String = "Nuvio ReSeq TVDB credentials.json") : Interceptor {
+    private class Drive(
+        val name: String = "Nuvio ReSeq TVDB credentials.json",
+        val fileId: String = "fixture-file",
+        val credentials: Drive? = null
+    ) : Interceptor {
         var document: JSONObject? = null
         @Volatile var revision = 0
         var requests = 0
@@ -67,12 +79,17 @@ class DriveCrossDeviceKeyTest {
             requests++
             check(req.header("Authorization") == "Bearer fixture")
             val query = req.url
+            if (credentials != null && (
+                query.queryParameter("q")?.contains(credentials.name) == true ||
+                query.pathSegments.last() == credentials.fileId ||
+                (req.body as? MultipartBody)?.parts?.first()?.body?.json()?.optString("name") == credentials.name
+            )) return credentials.intercept(chain)
             val result = when {
                 query.encodedPath == "/drive/v3/files" -> {
                     val matches = query.queryParameter("q") == "name='$name' and trashed=false"
                     check(matches || name == "Nuvio ReSeq backup.json")
                     check(query.queryParameter("spaces") == "drive")
-                    JSONObject().put("files", JSONArray().apply { if (matches && document != null) put(JSONObject().put("id", "fixture-file")) })
+                    JSONObject().put("files", JSONArray().apply { if (matches && document != null) put(JSONObject().put("id", fileId)) })
                 }
                 req.method == "POST" && query.encodedPath == "/upload/drive/v3/files" -> {
                     check(document == null)
@@ -80,16 +97,16 @@ class DriveCrossDeviceKeyTest {
                     check(body.parts[0].body.json().getString("name") == name)
                     document = body.parts[1].body.json()
                     revision++
-                    JSONObject().put("id", "fixture-file")
+                    JSONObject().put("id", fileId)
                 }
-                req.method == "PUT" && query.encodedPath == "/upload/drive/v2/files/fixture-file" -> {
+                req.method == "PUT" && query.encodedPath == "/upload/drive/v2/files/$fileId" -> {
                     check(req.header("If-Match") == "\"v$revision\"")
                     document = requireNotNull(req.body).json()
                     revision++
                     JSONObject()
                 }
-                query.encodedPath == "/drive/v2/files/fixture-file" && query.queryParameter("alt") == "media" -> requireNotNull(document)
-                query.encodedPath == "/drive/v2/files/fixture-file" -> JSONObject().put("id", "fixture-file").put("etag", "\"v$revision\"")
+                query.encodedPath == "/drive/v2/files/$fileId" && query.queryParameter("alt") == "media" -> requireNotNull(document)
+                query.encodedPath == "/drive/v2/files/$fileId" -> JSONObject().put("id", fileId).put("etag", "\"v$revision\"")
                 else -> error("Unexpected Drive request")
             }
             return Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(200).message("OK")
@@ -160,7 +177,10 @@ class DriveCrossDeviceKeyTest {
             every { read(1) } answers { serverSettings }
             every { save(1, any()) } answers { serverSettings = secondArg() }
         }
-        val settings = DriveSetupSettings(sourceSettings, tuning, player, tvheadend, ai)
+        val debrid = DebridSettingsDataStore(ProfileDataStoreFactory(ctx), mockk {
+            every { activeProfileId } returns MutableStateFlow(1)
+        })
+        val settings = DriveSetupSettings(sourceSettings, tuning, player, tvheadend, ai, debrid)
         val sync: LiveTvDriveSync
         init {
             ctx.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE).edit().putString("mode", "file").commit()
@@ -186,7 +206,12 @@ class DriveCrossDeviceKeyTest {
             }, mockk(relaxUnitFun = true) {
                 coEvery { exportStreamSourceSelections(1, any()) } returns emptyMap()
                 every { streamSourceSelectionChanges(1) } returns flowOf(Unit)
-            }, mockk { every { observe(1) } returns flowOf(emptyMap()) }, settings, homeSettings)
+            }, mockk {
+                every { observe(1) } returns debrid.providerKeysForProfile(1)
+                coEvery { restore(1, any(), any(), any()) } coAnswers {
+                    debrid.setProviderApiKey(secondArg(), arg(3), 1, thirdArg())
+                }
+            }, settings, homeSettings)
             val cipher = mockk<ProfileCipher> {
                 every { encrypt(1, any()) } answers { secondArg<String>().reversed() }
                 every { decrypt(1, any()) } answers { secondArg<String>().reversed() }
@@ -216,6 +241,57 @@ class DriveCrossDeviceKeyTest {
             (field.get(sync) as kotlinx.coroutines.CoroutineScope).cancel()
         }
         fun autoSyncOnDisk() = ctx.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE).getBoolean("auto_sync", true)
+    }
+
+    @Test fun debridSettingsAndKeysTravelTogetherInSeparateFiles() = runBlocking {
+        val keys = Drive("Nuvio ReSeq provider credentials.json", "credential-file")
+        val drive = Drive("Nuvio ReSeq backup.json", credentials = keys)
+        val tv = Device("debrid-source", drive)
+        val phone = Device("debrid-receiver", drive)
+        try {
+            tv.debrid.setTorboxApiKey("fixture-tb-key")
+            tv.debrid.setPremiumizeApiKey("fixture-pm-key")
+            tv.debrid.setResolverPriority(listOf("premiumize", "torbox"))
+            tv.debrid.setEnabled(true)
+            tv.debrid.setCloudLibraryEnabled(false)
+            tv.debrid.setInstantPlaybackPreparationLimit(4)
+            tv.debrid.setFormatServerResults(true)
+            tv.debrid.setStreamTemplates("[{service.shortName}] ⚡\n{stream.resolution}", "")
+            tv.debrid.setStreamPreferences(DebridStreamPreferences(
+                maxResults = 24, maxPerQuality = 3, sizeMinGb = 2, sizeMaxGb = 90,
+                requiredResolutions = listOf(DebridStreamResolution.P2160),
+                preferredLanguages = listOf(DebridStreamLanguage.EN, DebridStreamLanguage.FR),
+                excludedAudioTags = listOf(DebridStreamAudioTag.DTS),
+                requiredReleaseGroups = listOf("Example"),
+                sortCriteria = listOf(DebridStreamSortCriterion(DebridStreamSortKey.SIZE, DebridStreamSortDirection.ASC))
+            ))
+            tv.signIn()
+            assertTrue(tv.sync.state.value.message, tv.autoSyncOnDisk())
+            assertFalse(drive.document.toString().contains("fixture-tb-key"))
+            assertFalse(drive.document.toString().contains("fixture-pm-key"))
+            assertTrue(keys.document.toString().contains("fixture-tb-key"))
+            assertTrue(keys.document.toString().contains("fixture-pm-key"))
+            assertFalse(keys.document.toString().contains("resolver_priority"))
+            phone.signIn()
+            assertTrue(phone.sync.state.value.message, phone.autoSyncOnDisk())
+            assertEquals(tv.debrid.settings.first(), phone.debrid.settings.first())
+            assertEquals("premiumize", phone.debrid.settings.first().activeResolverProviderId)
+            assertEquals(1, drive.revision)
+
+            tv.debrid.setEnabled(false)
+            tv.debrid.setResolverPriority(listOf("torbox"))
+            tv.debrid.setStreamTemplates("", "🎬 {stream.originalDescription}")
+            tv.debrid.setStreamPreferences(DebridStreamPreferences())
+            tv.sync.backUpNow()
+            withTimeout(10_000) { tv.sync.state.first { !it.busy && it.message == "Backed up to Google Drive." } }
+            phone.sync.restoreNow()
+            withTimeout(10_000) { phone.sync.state.first { !it.busy && it.message == "Restored from Google Drive." } }
+            assertEquals(tv.debrid.settings.first(), phone.debrid.settings.first())
+            assertEquals(1, keys.revision)
+        } finally {
+            tv.stop()
+            phone.stop()
+        }
     }
 
     @Test fun signInRestoresStandardSetupWithoutPlaylistsOrPassphrase() = runBlocking {
@@ -286,9 +362,11 @@ class DriveCrossDeviceKeyTest {
             val events = device.settings.changes(listOf(UserProfile(1, "Primary", "#ffffff")))
                 .produceIn(this)
             try {
-                // Source, playback, Tvheadend, AI and autoplay each publish their initial value.
-                repeat(5) { events.receive() }
+                // Source, playback, Tvheadend, AI, autoplay and debrid each publish their initial value.
+                repeat(6) { events.receive() }
                 device.sources = UsenetSourceConfiguration(maxAgeDays = 100)
+                events.receive()
+                device.debrid.setResolverPriority(listOf("premiumize", "torbox"))
                 events.receive()
             } finally {
                 events.cancel()
@@ -304,11 +382,20 @@ class DriveCrossDeviceKeyTest {
         device.serverSettings = com.nuvio.tv.livetv.tvheadend.TvheadendServer.decode(
             """{"address":"http://local.test:9981/","username":"user","password":"secret"}""")
         val data = JSONObject().put("reseq_profile:1", JSONObject().put("t", "str").put("v", "Primary"))
+        device.debrid.setResolverPriority(listOf("premiumize", "torbox"))
         device.settings.prepare(data, profiles).invoke()
         assertEquals(123, device.sources.maxAgeDays)
+        assertEquals(listOf("premiumize", "torbox"), device.debrid.settings.first().resolverPriority)
         device.settings.capture(data, profiles, null)
         val target = Device("receiving", Drive())
+        val invalid = JSONObject(data.toString()).put("reseq_setup:1:debrid:torbox_api_key",
+            JSONObject().put("t", "str").put("v", "\"secret\""))
+        assertTrue(runCatching { target.settings.prepare(invalid, profiles).invoke() }.isFailure)
+        assertEquals(UsenetSourceConfiguration(), target.sources)
+        assertTrue(target.debrid.exportDriveSettings(1).isEmpty())
+        assertTrue(target.debrid.providerKeysForProfile(1).first().isEmpty())
         target.settings.prepare(data, profiles).invoke()
+        assertEquals(device.debrid.settings.first(), target.debrid.settings.first())
         assertEquals(device.aiSettings, target.aiSettings)
         assertEquals("secret", target.serverSettings?.password)
 

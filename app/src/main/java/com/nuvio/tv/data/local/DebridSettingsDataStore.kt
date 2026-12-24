@@ -1,6 +1,8 @@
 package com.nuvio.tv.data.local
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -26,6 +28,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -61,6 +69,95 @@ class DebridSettingsDataStore @Inject constructor(
     private val streamNameTemplateKey = stringPreferencesKey("debrid_stream_name_template")
     private val streamDescriptionTemplateKey = stringPreferencesKey("debrid_stream_description_template")
     private val formatServerResultsKey = booleanPreferencesKey("debrid_format_server_results")
+
+    // Explicitly classify portable fields. Provider credentials travel only through DriveProviderKeys.
+    internal val drivePreferenceKeys = listOf(
+        enabledKey, cloudLibraryEnabledKey, preferredResolverProviderIdKey, resolverPriorityKey,
+        instantPlaybackPreparationLimitKey, streamMaxResultsKey, streamSortModeKey, streamMinimumQualityKey,
+        streamDolbyVisionFilterKey, streamHdrFilterKey, streamCodecFilterKey, streamPreferencesKey,
+        streamNameTemplateKey, streamDescriptionTemplateKey, formatServerResultsKey
+    ).associateBy { it.name }
+
+    /** Use stored values only. A new profile has no edits and blank templates are deliberate strings. */
+    private fun driveValues(prefs: Preferences): Map<String, String> = buildMap {
+        val values = prefs.asMap()
+        for (key in drivePreferenceKeys.values) {
+            // Save one ordered choice even on a profile still using the single-account setting.
+            if (key == preferredResolverProviderIdKey) continue
+            val value = when (key) {
+                resolverPriorityKey -> prefs[resolverPriorityKey] ?: prefs[preferredResolverProviderIdKey]?.takeIf { it.isNotBlank() }
+                streamPreferencesKey -> parseStreamPreferences(prefs[streamPreferencesKey])?.let { gson.toJson(it) }
+                else -> values[key]
+            }
+            if (value == null) continue
+            val encoded = when (value) {
+                is Boolean -> JsonPrimitive(value)
+                is Int -> JsonPrimitive(value)
+                is String -> JsonPrimitive(value)
+                else -> error("Unexpected debrid preference type")
+            }
+            put(key.name, encoded.toString())
+        }
+    }
+
+    internal fun driveChanges(profileId: Int) = store(profileId).data
+        .map(::driveValues).distinctUntilChanged().map { Unit }
+
+    internal suspend fun exportDriveSettings(profileId: Int) = driveValues(store(profileId).data.first())
+
+    /** Prepare the entire edit before any profile is written. A missing field leaves local data alone. */
+    internal fun prepareDriveRestore(profileId: Int, fields: Map<String, String>): suspend () -> Unit {
+        require(profileId in 1..ProfileManager.MAX_PROFILES)
+        val edits = fields.map { (name, raw) ->
+            val key = drivePreferenceKeys.getValue(name)
+            require(key != preferredResolverProviderIdKey)
+            decodeDriveEdit(key, raw)
+        }
+        return { store(profileId).edit { prefs -> edits.forEach { it(prefs) } } }
+    }
+
+    private fun decodeDriveEdit(key: Preferences.Key<*>, raw: String): (MutablePreferences) -> Unit {
+        if (raw.isEmpty()) return { prefs ->
+            prefs.remove(key)
+            if (key == resolverPriorityKey) prefs.remove(preferredResolverProviderIdKey)
+        }
+        val value = Json.parseToJsonElement(raw).jsonPrimitive
+        fun stringValue() = value.also { require(it.isString) }.content
+        fun <T> set(target: Preferences.Key<T>, decoded: T): (MutablePreferences) -> Unit =
+            { prefs -> prefs[target] = decoded }
+        fun number() = value.also { require(!it.isString) }.int
+        fun flag() = value.also { require(!it.isString) }.boolean
+        return when (key) {
+            enabledKey -> set(enabledKey, flag())
+            cloudLibraryEnabledKey -> set(cloudLibraryEnabledKey, flag())
+            formatServerResultsKey -> set(formatServerResultsKey, flag())
+            resolverPriorityKey -> {
+                val order = stringValue().split(',')
+                require(order.distinct() == order && order.all { id -> DebridProviders.visible().any { it.id == id } })
+                return { prefs ->
+                    prefs[resolverPriorityKey] = order.joinToString(",")
+                    prefs[preferredResolverProviderIdKey] = order.first()
+                }
+            }
+            instantPlaybackPreparationLimitKey -> set(instantPlaybackPreparationLimitKey, number().also {
+                require(it == normalizeDebridInstantPlaybackPreparationLimit(it))
+            })
+            streamMaxResultsKey -> set(streamMaxResultsKey, number().also { require(it == normalizeDebridStreamMaxResults(it)) })
+            streamSortModeKey -> set(streamSortModeKey, DebridStreamSortMode.valueOf(stringValue()).name)
+            streamMinimumQualityKey -> set(streamMinimumQualityKey, DebridStreamMinimumQuality.valueOf(stringValue()).name)
+            streamDolbyVisionFilterKey -> set(streamDolbyVisionFilterKey, DebridStreamFeatureFilter.valueOf(stringValue()).name)
+            streamHdrFilterKey -> set(streamHdrFilterKey, DebridStreamFeatureFilter.valueOf(stringValue()).name)
+            streamCodecFilterKey -> set(streamCodecFilterKey, DebridStreamCodecFilter.valueOf(stringValue()).name)
+            streamNameTemplateKey -> set(streamNameTemplateKey, stringValue())
+            streamDescriptionTemplateKey -> set(streamDescriptionTemplateKey, stringValue())
+            streamPreferencesKey -> {
+                val preferences = Json.decodeFromString<DebridStreamPreferences>(stringValue())
+                require(preferences == preferences.normalized())
+                set(streamPreferencesKey, gson.toJson(preferences))
+            }
+            else -> error("Unknown debrid preference")
+        }
+    }
 
     val settings: Flow<DebridSettings> = profileManager.activeProfileId.flatMapLatest { pid ->
         factory.get(pid, FEATURE).data.map { prefs ->
@@ -158,6 +255,9 @@ class DebridSettingsDataStore @Inject constructor(
             if (normalized.isBlank() && !hasAnyVisibleApiKeyAfter(prefs, provider.id)) {
                 prefs[enabledKey] = false
             }
+            // Drive restores keys before settings. Connecting the first key must not create
+            // a competing local priority or replace a choice restored before the keys.
+            if (expected != null) return@edit
             val preferred = preferredResolverProviderId(
                 stored = prefs[preferredResolverProviderIdKey],
                 torboxApiKey = prefs[torboxApiKeyKey] ?: "",

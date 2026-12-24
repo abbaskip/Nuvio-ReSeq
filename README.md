@@ -518,7 +518,7 @@ The host can limit playback controls, remove a guest or **End for everyone**. Gu
 
 **Moving to a new TV or phone?** Sign in to the same Nuvio account, wait for your profiles, then connect the same Google account in **Settings → Backup & Sync**. Nuvio restores supported profiles, add-ons, settings, library and progress. Google Drive restores the additional ReSeq settings below. Sign in to OAuth trackers on each device.
 
-On the configured device, use a version that includes Usenet in standard sync. If automatic sync is off, choose **Back Up Now** once before moving. On the new device, ReSeq checks Drive first, merges compatible settings for matching profile names and IDs, then enables automatic sync. If changes conflict, review the devices before choosing **Restore** to use the saved copy. **Disconnect** stops sync on that device and leaves the files in Drive.
+Update both devices to a version that supports debrid settings in Drive. Choose **Back Up Now** on the configured device before moving. On the new device, ReSeq checks Drive first, merges compatible settings for matching profile names and IDs, then enables automatic sync. If changes conflict, review the devices before choosing **Restore** to use the saved copy. **Disconnect** stops sync on that device and leaves the files in Drive.
 
 If your only Usenet copy is an older encrypted backup, use **Import older encrypted Usenet backup** with the original passphrase. The next standard sync includes the imported settings.
 
@@ -526,6 +526,7 @@ If your only Usenet copy is an older encrypted backup, use **Import older encryp
 | --- | --- |
 | Playlists and logins, guide mappings, channel edits, sports preferences and seek preview settings | Standard Drive backup |
 | Saved TV Mixes, per-series Shuffle and TVDB order choices, add-on and mixed source order, disabled playlist or built-in choices | Standard Drive backup for matching profiles. The order list uses hashes of configured add-on addresses. Drive can restore the order before the add-ons arrive through account sync. It only matches the same configurations and leaves device-only installations in place. |
+| Debrid provider priority, Resolve playable links, Cloud library, link preparation limit, name and description templates, media server formatting, filters, result limits and sort order | Standard Drive backup for matching profiles. Older backups without debrid settings leave these choices unchanged. P2P permission stays on each device. |
 | TVDB, TMDB, Gemini, connected cloud service, MDBList and Anime-Skip credentials | Supported keys travel in separate private files as part of standard Drive backup. Protect the Google account and file access. Anyone who can read these files can read the keys. |
 | Direct Usenet providers and logins, indexer keys, filters, ranking, order, autoplay and playback tuning | Standard Drive backup |
 | Tvheadend login, Claude, OpenAI and Grok keys, AI provider choice, Home layout, Private Home URLs and PINs, Stash login | Standard Drive sync for matching profiles |

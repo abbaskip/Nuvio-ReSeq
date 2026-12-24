@@ -160,6 +160,7 @@ Please make sure your PR is all of the following:
 - Not changing UI unless it fixes a linked glitch/bug or has explicit approval, with visual proof either way
 - Not bundling refactors, cleanups, or drive-by changes with a bug fix
 - Tested manually and/or automatically in a way that matches the risk
+- Included every new or changed portable setting in Google Drive backup, restore and automatic sync. Test the round trip for matching profiles and compatibility with older backups. Use the existing credential files for provider keys and document any device-only exceptions.
 - Linked to an approved feature request issue if large, directional, or non-trivial
 
 PRs will be closed without review if they:

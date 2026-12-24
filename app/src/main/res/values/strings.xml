@@ -1397,6 +1397,7 @@
     <string name="debrid_enable_title">Resolve playable links</string>
     <string name="debrid_enable_subtitle">Ask a connected service for playable links when a result needs it. This may add the item to that service.</string>
     <string name="debrid_resolve_with">Resolve with</string>
+    <string name="debrid_priority_description">Choose one service or a priority order. Both services check availability together. The second takes over if the first cannot provide a link.</string>
     <string name="debrid_resolve_with_description">Choose which connected account handles playable links.</string>
     <string name="debrid_add_key_first">Connect an account first.</string>
     <string name="debrid_section_account">Accounts</string>

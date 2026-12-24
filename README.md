@@ -156,7 +156,9 @@ Open **Settings → Content & Discovery → Addons**. A catalogue gives you rows
 
 **Plugins** have their own page under **Content & Discovery** where supported. Choose **Add repository**, enter a trusted URL or short code, enable the provider and the global plugin switch, then use **Test**. You can group providers by repository, limit source languages and refresh or remove a repository. Review the permissions and origin of any code you install.
 
-**Connected Services** under **Settings → Integrations** connects supported cloud or debrid accounts by browser approval or API key. Choose the account under **Resolve with**, enable **Resolve playable links** if needed and use **Cloud library** for your own files. **Prepare links** controls how many are resolved in advance. Under **Filters & Sorting**, prefer, require or exclude formats, languages and audio, set size and per-quality limits, and preview the name and description in the formatting editor. Strict requirements can leave an empty list.
+**Connected Services** under **Settings → Integrations** connects supported cloud or debrid accounts by browser approval or API key. Enable **Resolve playable links** and use **Cloud library** for your own files. **Prepare links** controls how many are resolved in advance. Under **Filters & Sorting**, prefer, require or exclude formats, languages and audio, set size and per-quality limits, and preview the name and description in the formatting editor. Strict requirements can leave an empty list.
+
+With TorBox and Premiumize connected, open **Resolve with** to choose either account alone or both in priority order. Your current single account stays selected until you choose a pair. **TorBox → Premiumize** checks both caches in parallel and shows one result per matching file within each add-on. TorBox wins when both have it. If only Premiumize has it or TorBox fails to return a link, ReSeq tries Premiumize. This setting belongs to the current profile and leaves P2P streaming and cloud library access unchanged.
 
 ### Save a source on TV
 

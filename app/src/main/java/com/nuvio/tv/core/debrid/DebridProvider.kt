@@ -109,12 +109,8 @@ object DebridProviders {
                 credential.provider.supports(DebridProviderCapability.LocalTorrentResolve)
         }
 
-    fun preferredResolverService(settings: DebridSettings): DebridServiceCredential? {
-        val services = configuredResolverServices(settings)
-        if (services.isEmpty()) return null
-        val preferredId = byId(settings.preferredResolverProviderId)?.id
-        return services.firstOrNull { it.provider.id == preferredId } ?: services.firstOrNull()
-    }
+    fun preferredResolverService(settings: DebridSettings): DebridServiceCredential? =
+        settings.activeResolverCredential
 
     fun configuredSourceNames(settings: DebridSettings): List<String> {
         return configuredServices(settings).map { instantName(it.provider.id) }

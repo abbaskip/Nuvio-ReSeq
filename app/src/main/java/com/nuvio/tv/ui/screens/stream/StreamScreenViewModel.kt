@@ -1674,7 +1674,6 @@ class StreamScreenViewModel @Inject internal constructor(
             )
         }
 
-        val basePlaybackInfo = getStreamForPlayback(stream)
         val result = directDebridResolver.resolve(stream, season, episode)
         val resolveMs = System.currentTimeMillis() - resolveStartMs
         Log.d(TAG, "resolveStreamForPlayback: debrid resolve completed in ${resolveMs}ms result=${result::class.simpleName}")
@@ -1683,6 +1682,7 @@ class StreamScreenViewModel @Inject internal constructor(
             is DirectDebridResolveResult.Success -> {
                 releaseDebridResolveOverlay()
                 cancelStreamsLoad()
+                val basePlaybackInfo = sourceInfo(directDebridResolver.resolvedStream(stream, result))
                 val resolved = basePlaybackInfo.copy(
                     url = result.url,
                     isExternal = false,

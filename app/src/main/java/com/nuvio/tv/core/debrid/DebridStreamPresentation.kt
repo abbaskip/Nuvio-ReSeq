@@ -9,6 +9,7 @@ import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.DebridSettings
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamDebridCacheState
+import com.nuvio.tv.domain.model.StreamDebridCacheStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -48,11 +49,13 @@ class DebridStreamPresentation @Inject constructor(
         val badgeFilters by lazy {
             if (includeBadgeMatches) getBadgeFilters(streamBadgeRules) else emptyList()
         }
+        val priority = settings.activeResolverServices.map { it.provider.id }
         return groups.map { group ->
             val visibleStreams = group.streams
-                .filterNot { stream -> stream.isInactiveResolverStream(settings) }
+                .filterNot { it.isDirectDebrid() && DebridProviders.byId(it.clientResolve?.service)?.id !in priority }
                 .filterNot { stream -> stream.isUncachedDebridStream() }
             val debridStreams = visibleStreams.filter { stream -> stream.isManagedDebridStream() }
+                .let { if (priority.size > 1) it.mergeProviderHits(priority) else it }
                 .map { it.withOriginalText() }
             if (debridStreams.isEmpty()) return@map group.copy(streams = visibleStreams)
 
@@ -87,9 +90,33 @@ class DebridStreamPresentation @Inject constructor(
             DebridProviders.byId(debridCacheStatus?.providerId)?.supports(DebridProviderCapability.LocalTorrentCacheCheck) == true &&
             debridCacheStatus?.state == StreamDebridCacheState.NOT_CACHED
 
-    private fun Stream.isInactiveResolverStream(settings: DebridSettings): Boolean {
-        val streamProviderId = DebridProviders.byId(clientResolve?.service)?.id ?: return false
-        val activeProviderId = settings.activeResolverProviderId ?: return false
-        return isDirectDebrid() && streamProviderId != activeProviderId
+    /** Keep the first position for each release. A season pack may have several distinct files. */
+    private fun List<Stream>.mergeProviderHits(priority: List<String>): List<Stream> {
+        val rows = mutableListOf<Stream>()
+        val positions = mutableMapOf<Pair<String, Int?>, Int>()
+        for (stream in this) {
+            val hash = stream.getEffectiveInfoHash()?.trim()?.lowercase()
+            val position = if (hash.isNullOrEmpty() || stream.getStreamUrl() != null) null
+                else positions.putIfAbsent(hash to stream.getEffectiveFileIdx(), rows.size)
+            if (position == null) {
+                rows += stream
+                continue
+            }
+            val previous = rows[position]
+            val hits = listOf(previous, stream)
+            val provider = priority.firstOrNull { id -> hits.any { it.cacheStateFor(id) == StreamDebridCacheState.CACHED } }
+                ?: continue
+            val best = hits.first { it.cacheStateFor(provider) == StreamDebridCacheState.CACHED }
+            val status = best.debridCacheStatus ?: StreamDebridCacheStatus(
+                provider, DebridProviders.displayName(provider), StreamDebridCacheState.CACHED
+            )
+            val states = priority.mapNotNull { id ->
+                val candidates = hits.mapNotNull { it.cacheStateFor(id) }
+                val state = candidates.firstOrNull { it == StreamDebridCacheState.CACHED } ?: candidates.firstOrNull()
+                state?.let { id to it }
+            }.toMap()
+            rows[position] = best.copy(debridCacheStatus = status.copy(providerStates = states))
+        }
+        return rows
     }
 }

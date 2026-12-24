@@ -114,7 +114,6 @@ fun DebridSettingsContent(
     var showPrepareCountDialog by remember { mutableStateOf(false) }
     val formatterFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
-    val activeResolverProvider = uiState.activeResolverProvider
 
     LaunchedEffect(uiState.serverError) {
         val error = uiState.serverError ?: return@LaunchedEffect
@@ -181,12 +180,12 @@ fun DebridSettingsContent(
                             )
                         }
 
-                        if (uiState.canResolvePlayableLinks && uiState.resolverProviders.size > 1 && activeResolverProvider != null) {
+                        if (uiState.canResolvePlayableLinks && uiState.resolverProviders.size > 1) {
                             item(key = "debrid_resolve_with") {
                                 SettingsActionRow(
                                     title = stringResource(R.string.debrid_resolve_with),
-                                    subtitle = stringResource(R.string.debrid_resolve_with_description),
-                                    value = activeResolverProvider.displayName,
+                                    subtitle = stringResource(R.string.debrid_priority_description),
+                                    value = uiState.resolverPriority.joinToString(" → ") { DebridProviders.displayName(it) },
                                     onClick = { showResolverPicker = true },
                                     enabled = true
                                 )
@@ -421,12 +420,12 @@ fun DebridSettingsContent(
         }
     }
 
-    if (showResolverPicker) {
+    if (showResolverPicker && uiState.resolverProviders.size > 1) {
         DebridResolverProviderDialog(
             providers = uiState.resolverProviders,
-            selectedProviderId = uiState.activeResolverProvider?.id,
-            onSelected = { providerId ->
-                viewModel.setPreferredResolverProviderId(providerId)
+            selectedProviderIds = uiState.resolverPriority,
+            onSelected = { providerIds ->
+                viewModel.setResolverPriority(providerIds)
                 showResolverPicker = false
             },
             onDismiss = { showResolverPicker = false }
@@ -785,23 +784,24 @@ private fun DebridPrepareCountDialog(
 @Composable
 private fun DebridResolverProviderDialog(
     providers: List<DebridProvider>,
-    selectedProviderId: String?,
-    onSelected: (String) -> Unit,
+    selectedProviderIds: List<String>,
+    onSelected: (List<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val selected = selectedProviderId ?: providers.firstOrNull()?.id.orEmpty()
+    val orders = providers.map { first -> listOf(first) + (providers - first) } +
+        providers.map { listOf(it) }
 
     SettingsSingleChoiceDialog(
         title = stringResource(R.string.debrid_resolve_with),
-        subtitle = stringResource(R.string.debrid_resolve_with_description),
-        options = providers.map { provider ->
-            SettingsPickerOption(provider.id, provider.displayName)
+        subtitle = stringResource(R.string.debrid_priority_description),
+        options = orders.map { order ->
+            SettingsPickerOption(order.map { it.id }, order.joinToString(" → ") { it.displayName })
         },
-        selectedValue = selected,
+        selectedValue = selectedProviderIds,
         onOptionSelected = onSelected,
         onDismiss = onDismiss,
-        width = 420.dp,
-        maxHeight = 280.dp
+        width = 480.dp,
+        maxHeight = 360.dp
     )
 }
 

@@ -49,6 +49,7 @@ class DebridSettingsDataStore @Inject constructor(
     private val premiumizeApiKeyKey = stringPreferencesKey("premiumize_api_key")
     private val realDebridApiKeyKey = stringPreferencesKey("real_debrid_api_key")
     private val preferredResolverProviderIdKey = stringPreferencesKey("preferred_resolver_provider_id")
+    private val resolverPriorityKey = stringPreferencesKey("resolver_priority")
     private val instantPlaybackPreparationLimitKey = intPreferencesKey("instant_playback_preparation_limit")
     private val streamMaxResultsKey = intPreferencesKey("stream_max_results")
     private val streamSortModeKey = stringPreferencesKey("stream_sort_mode")
@@ -83,6 +84,7 @@ class DebridSettingsDataStore @Inject constructor(
                 torboxApiKey = prefs[torboxApiKeyKey] ?: "",
                 premiumizeApiKey = prefs[premiumizeApiKeyKey] ?: "",
                 realDebridApiKey = prefs[realDebridApiKeyKey] ?: "",
+                resolverPriority = prefs[resolverPriorityKey]?.split(',').orEmpty(),
                 preferredResolverProviderId = preferredResolverProviderId(
                     stored = prefs[preferredResolverProviderIdKey],
                     torboxApiKey = prefs[torboxApiKeyKey] ?: "",
@@ -128,9 +130,13 @@ class DebridSettingsDataStore @Inject constructor(
         store().edit { it[cloudLibraryEnabledKey] = enabled }
     }
 
-    suspend fun setPreferredResolverProviderId(providerId: String) {
-        val normalized = DebridProviders.byId(providerId)?.id.orEmpty()
-        store().edit { it[preferredResolverProviderIdKey] = normalized }
+    suspend fun setResolverPriority(providerIds: List<String>) {
+        val order = providerIds.mapNotNull { DebridProviders.byId(it)?.takeIf { p -> p.visibleInUi }?.id }.distinct()
+        if (order.isEmpty()) return
+        store().edit { prefs ->
+            prefs[preferredResolverProviderIdKey] = order.first()
+            prefs[resolverPriorityKey] = order.joinToString(",")
+        }
     }
 
     internal fun providerKeysForProfile(profileId: Int) = store(profileId).data.map { prefs ->

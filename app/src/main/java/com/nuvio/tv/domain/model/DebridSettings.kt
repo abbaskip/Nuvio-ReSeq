@@ -22,7 +22,9 @@ data class DebridSettings(
     val streamNameTemplate: String = DebridStreamFormatterDefaults.NAME_TEMPLATE,
     val streamDescriptionTemplate: String = DebridStreamFormatterDefaults.DESCRIPTION_TEMPLATE,
     /** On: media server results are shown with the stream templates too, instead of their usual details. */
-    val formatServerResults: Boolean = false
+    val formatServerResults: Boolean = false,
+    /** Ordered provider IDs. An empty list keeps the profile's legacy single account. */
+    val resolverPriority: List<String> = emptyList()
 ) {
     val hasAnyApiKey: Boolean
         get() = DebridProviders.configuredServices(this).isNotEmpty()
@@ -30,8 +32,16 @@ data class DebridSettings(
     val resolverServices: List<com.nuvio.tv.core.debrid.DebridServiceCredential>
         get() = DebridProviders.configuredResolverServices(this)
 
+    val activeResolverServices: List<com.nuvio.tv.core.debrid.DebridServiceCredential>
+        get() {
+            val connected = resolverServices.associateBy { it.provider.id }
+            return resolverPriority.distinct().mapNotNull(connected::get).ifEmpty {
+                listOfNotNull(connected[preferredResolverProviderId] ?: connected.values.firstOrNull())
+            }
+        }
+
     val activeResolverCredential: com.nuvio.tv.core.debrid.DebridServiceCredential?
-        get() = DebridProviders.preferredResolverService(this)
+        get() = activeResolverServices.firstOrNull()
 
     val activeResolverProviderId: String?
         get() = activeResolverCredential?.provider?.id

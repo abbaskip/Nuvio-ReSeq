@@ -83,8 +83,8 @@ class DebridSettingsViewModel @Inject constructor(
         update { dataStore.setCloudLibraryEnabled(enabled) }
     }
 
-    fun setPreferredResolverProviderId(providerId: String) {
-        update { dataStore.setPreferredResolverProviderId(providerId) }
+    fun setResolverPriority(providerIds: List<String>) {
+        update { dataStore.setResolverPriority(providerIds) }
     }
 
     fun startFormatterQrMode() {
@@ -384,7 +384,7 @@ data class DebridSettingsUiState(
     val torboxApiKey: String = "",
     val premiumizeApiKey: String = "",
     val realDebridApiKey: String = "",
-    val preferredResolverProviderId: String = "",
+    val resolverPriority: List<String> = emptyList(),
     val instantPlaybackPreparationLimit: Int = 0,
     val streamMaxResults: Int = 0,
     val streamSortMode: DebridStreamSortMode = DebridStreamSortMode.DEFAULT,
@@ -419,12 +419,8 @@ data class DebridSettingsUiState(
                         provider.supports(DebridProviderCapability.LocalTorrentResolve))
             }
 
-    val activeResolverProvider: com.nuvio.tv.core.debrid.DebridProvider?
-        get() = resolverProviders.firstOrNull { it.id == preferredResolverProviderId }
-            ?: resolverProviders.firstOrNull()
-
     val hasResolverProvider: Boolean
-        get() = activeResolverProvider != null
+        get() = resolverProviders.isNotEmpty()
 
     val cloudLibraryProviders: List<com.nuvio.tv.core.debrid.DebridProvider>
         get() = DebridProviders.visible()
@@ -451,7 +447,7 @@ data class DebridSettingsUiState(
         torboxApiKey = settings.torboxApiKey,
         premiumizeApiKey = settings.premiumizeApiKey,
         realDebridApiKey = settings.realDebridApiKey,
-        preferredResolverProviderId = settings.preferredResolverProviderId,
+        resolverPriority = settings.activeResolverServices.map { it.provider.id },
         instantPlaybackPreparationLimit = settings.instantPlaybackPreparationLimit,
         streamMaxResults = settings.streamMaxResults,
         streamSortMode = settings.streamSortMode,

@@ -238,7 +238,9 @@ data class StreamDebridCacheStatus(
     val providerName: String,
     val state: StreamDebridCacheState,
     val cachedName: String? = null,
-    val cachedSize: Long? = null
+    val cachedSize: Long? = null,
+    /** Snapshot per provider so playback can skip misses and try both hits without rechecking. */
+    val providerStates: Map<String, StreamDebridCacheState> = emptyMap()
 )
 
 enum class StreamDebridCacheState {

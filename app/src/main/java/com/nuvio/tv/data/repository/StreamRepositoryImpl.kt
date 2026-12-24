@@ -800,7 +800,9 @@ class StreamRepositoryImpl @Inject constructor(
             val discriminator = name?.takeIf { it.isNotBlank() }
             if (discriminator != null) "|$discriminator" else ""
         } else ""
-        return "$base$nameSuffix"
+        // Retain both client-resolve offers until presentation can choose by provider priority.
+        val provider = if (isDirectDebrid()) "|${clientResolve?.service}" else ""
+        return "$base$nameSuffix$provider"
     }
 
     /**

@@ -79,6 +79,12 @@ internal data class RemoteCommand(
 @Serializable
 internal data class RemoteRow(val id: String, val title: String, val season: Int?, val episode: Int?, val details: String? = null, val channel: String? = null)
 
+internal fun RemoteRow.detailLabel(): String {
+    val number = season?.let { "S" + it.toString().padStart(2, '0') }.orEmpty() +
+        episode?.let { "E" + it.toString().padStart(2, '0') }.orEmpty()
+    return listOfNotNull(number.takeIf { it.isNotEmpty() }, details?.takeIf { it.isNotBlank() }).joinToString(" · ")
+}
+
 @Serializable
 internal data class RemoteSource(val id: String, val label: String)
 

@@ -84,7 +84,7 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
         }
     }
     val row = snapshot.current
-    val details = listOfNotNull(row?.season?.let { "S$it" + (row.episode?.let { ep -> " · E$ep" } ?: "") }, row?.details).joinToString(" · ")
+    val details = row?.detailLabel().orEmpty()
     val next = snapshot.showNext
     val playPause = { dispatch(RemoteOperation.SET_PAUSED, paused = p.playing) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp))
@@ -166,6 +166,8 @@ internal class MobileDestinationRouting(val controller: ConnectController) {
                 }
                 itemsIndexed(visibleQueue.items, key = { _, row -> row.id }) { idx, row ->
                     Label((idx + visibleQueue.offset + 1).toString() + ". " + row.title)
+                    val episode = row.detailLabel()
+                    if (episode.isNotEmpty()) Label(episode, small = true)
                     Row {
                         if (idx > 0) Action("Up") { dispatch(RemoteOperation.MOVE, id = row.id, before = visibleQueue.items[idx-1].id) }
                         if (idx < visibleQueue.items.lastIndex) Action("Down") {

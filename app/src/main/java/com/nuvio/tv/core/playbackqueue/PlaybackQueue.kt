@@ -135,7 +135,9 @@ data class PlaybackQueue(
         val reservation = if (pending?.entryId != null && pending.entryId != head?.id) {
             head?.let { PendingPlayback(uuid(), LaunchOrigin.EXPLICIT, it.action, it.id, pending.resumeQueue) }
         } else pending
-        return copy(entries = items, pending = reservation, revision = revision + 1, queueRevision = queueRevision + 1)
+        // A pause belongs to the retained entries. Older versions could leave an empty queue parked.
+        return copy(entries = items, pending = reservation, parked = parked && entries.isNotEmpty() && items.isNotEmpty(),
+            revision = revision + 1, queueRevision = queueRevision + 1)
     }
 
     fun playNow(action: QueueAction, token: String = uuid()) =
@@ -147,7 +149,9 @@ data class PlaybackQueue(
             revision = revision + 1)
     }
 
-    private val hasScheduledNext: Boolean get() = (!parked && entries.isNotEmpty()) || continuation?.next != null ||
+    internal val hasActiveEntries: Boolean get() = !parked && entries.isNotEmpty()
+
+    private val hasScheduledNext: Boolean get() = hasActiveEntries || continuation?.next != null ||
         continuation?.action?.mode == QueueMode.SHUFFLE || continuation?.action?.mode == QueueMode.MIX
 
     private fun manualNext(next: QueueMedia?): QueueMedia? {
@@ -269,7 +273,7 @@ data class PlaybackQueue(
         completedInstance = null, revision = revision + 1)
 
     fun recover() = copy(suspended = current ?: suspended, current = null, pending = null, completedInstance = null,
-        parked = parked || entries.isNotEmpty(), revision = revision + 1)
+        parked = entries.isNotEmpty(), revision = revision + 1)
 
     companion object {
         const val MAX_ENTRIES = 500

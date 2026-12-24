@@ -19,8 +19,8 @@ internal fun shouldEnterStillWatchingPrompt(
     nextEpisodeHasAired &&
     consecutiveAutoPlayCount >= threshold
 
-internal fun PlayerRuntimeController.enterStillWatchingPromptMode() {
-    val nextInfo = _uiState.value.nextEpisode ?: return
+internal fun PlayerRuntimeController.enterStillWatchingPromptMode(nextInfo: NextEpisodeInfo? = _uiState.value.nextEpisode) {
+    if (nextInfo == null) return
     if (_uiState.value.postPlayMode is PostPlayMode.StillWatching && stillWatchingPromptJob?.isActive == true) {
         return
     }
@@ -64,7 +64,7 @@ internal fun PlayerRuntimeController.onStillWatchingContinue() {
     _uiState.update { it.copy(postPlayMode = null) }
     if (queueAwaitingConfirmation) {
         queueAwaitingConfirmation = false
-        handleQueueBoundary(confirmed = true)
+        if (!handleQueueBoundary(confirmed = true)) exitFromStillWatching()
     } else playNextEpisode(userInitiated = true)
 }
 

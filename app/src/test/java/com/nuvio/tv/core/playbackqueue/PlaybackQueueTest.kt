@@ -233,6 +233,17 @@ class PlaybackQueueTest(private val remote: Boolean) {
 
     private fun PlaybackQueue.advanceAfterCurrent() = advance(requireNotNull(current).instance, true)
 
+    @Test fun emptyingAPausedQueueLetsNewItemsPlayAtTheEndOfTheCurrentEpisode() {
+        val parked = PlaybackQueue().enqueue(film, false, "old").stop()
+        for (empty in listOf(parked.clear(), parked.remove("old"), PlaybackQueue(parked = true))) {
+            val playing = play(empty, office).add(frasier, false)
+            assertFalse(playing.parked)
+            assertEquals(frasier, playing.advance(playing.current!!.instance, false).pending?.action)
+        }
+        assertFalse(PlaybackQueue(parked = true).recover().parked)
+        assertTrue(play(parked, office).add(frasier, false).parked)
+    }
+
     @Test fun idleAndParkedQueuesRequireExplicitStart() {
         val idle=PlaybackQueue().enqueue(film,true,"1").enqueue(frasier,true,"2")
         assertNull(idle.pending)

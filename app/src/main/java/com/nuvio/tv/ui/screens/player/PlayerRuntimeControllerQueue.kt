@@ -83,46 +83,77 @@ internal fun PlayerRuntimeController.suppressQueueItemAutoplay(): Boolean {
         (q.current?.instance == ticket && q.current.explicitId != null && q.continuation?.generation != ticket)
 }
 
-internal fun PlayerRuntimeController.queueOwnsBoundary(): Boolean {
-    val scoped = playbackQueue?.state?.value ?: return false
-    val q = scoped.queue
-    if (scoped.owner != queueOwner || q.current?.instance != queueInstance || q.current == null ||
-        isPartyControlLocked || _uiState.value.isLive) return false
-    return (!q.parked && q.entries.isNotEmpty()) || q.current.explicitId != null || queueManagedGenerator
+internal fun PlaybackQueue.ownsBoundary(instance: String?, managedGenerator: Boolean): Boolean {
+    // Some VOD sources have no portable catalogue ID for the first-frame callback.
+    // Only an otherwise idle queue can follow such a player.
+    val playing = current ?: return instance == null && pending == null && suspended == null && hasActiveEntries
+    return playing.instance == instance && (hasActiveEntries || playing.explicitId != null || managedGenerator)
+}
+
+private fun PlayerRuntimeController.boundaryQueue(): PlaybackQueue? {
+    val repo = playbackQueue ?: return null
+    val scoped = repo.state.value ?: return null
+    if (scoped.owner != queueOwner || isPartyControlLocked || _uiState.value.isLive) return null
+    if (queueInstance == null && (queueTicket != null || !repo.acceptsPlayer(queueAdmission))) return null
+    return scoped.queue.takeIf { it.ownsBoundary(queueInstance, queueManagedGenerator) }
+}
+
+internal fun PlayerRuntimeController.queueOwnsBoundary(): Boolean = boundaryQueue() != null
+
+internal fun PlaybackQueue.stopAtBoundary(dismissedSuggestion: Boolean, exiting: Boolean): Boolean =
+    exiting || (dismissedSuggestion && !hasActiveEntries)
+
+internal fun PlaybackQueue.queuedEpisodePrompt(): NextEpisodeInfo? {
+    if (!hasActiveEntries) return null
+    val media = entries.first().action.media
+    return NextEpisodeInfo(
+        videoId = media.videoId, season = media.season ?: return null, episode = media.episode ?: return null,
+        title = media.title, thumbnail = null, overview = null, released = null, hasAired = true, unairedMessage = null
+    )
 }
 
 internal fun PlayerRuntimeController.handleQueueBoundary(confirmed: Boolean = false): Boolean {
-    if (!queueOwnsBoundary()) return false
+    val before = boundaryQueue() ?: return false
     val state = _uiState.value
     val repo = playbackQueue ?: return false
     val owner = queueOwner ?: return false
-    val token = queueInstance ?: return false
+    val token = queueInstance
     nextEpisodeAutoPlayJob?.cancel()
     nextEpisodeAutoPlayJob = null
     queueBoundaryHandled = true
-    if (!confirmed && (state.postPlayDismissedForCurrentEpisode || state.pendingExitReason != null)) {
-        repo.submit(owner) { q -> if (q.current?.instance == token) q.stop() else q }
+    // Back on the suggested episode should leave explicit queue requests intact.
+    if (before.stopAtBoundary(!confirmed && state.postPlayDismissedForCurrentEpisode, state.pendingExitReason != null)) {
+        repo.submit(owner) { q -> if (q.current?.instance == token && q.pending == null) q.stop() else q }
+        _uiState.update { it.copy(postPlayMode = null, playbackEnded = true) }
         return true
     }
-    _uiState.update { it.copy(playbackEnded = false) }
+    _uiState.update { it.copy(postPlayMode = null, playbackEnded = false) }
     if (!confirmed && stillWatchingEnabledSetting && consecutiveAutoPlayCount >= stillWatchingEpisodeThresholdSetting) {
-        if (state.nextEpisode != null) {
+        val prompt = before.queuedEpisodePrompt() ?: state.nextEpisode
+        if (prompt != null) {
             queueAwaitingConfirmation = true
-            enterStillWatchingPromptMode()
+            enterStillWatchingPromptMode(prompt)
         } else {
-            repo.submit(owner) { q -> if (q.current?.instance == token) q.stop() else q }
+            repo.submit(owner) { q -> if (q.current?.instance == token && q.pending == null) q.stop() else q }
             _uiState.update { it.copy(pendingExitReason = PlayerExitReason.StillWatchingPrompt) }
         }
         return true
     }
-    val next = queueNextMedia(nextEpisodeVideo?.takeIf { state.nextEpisode?.hasAired == true })
+    if (token == null) {
+        repo.submit(owner) { q ->
+            if (repo.acceptsPlayer(queueAdmission) && q.ownsBoundary(null, false)) q.startQueue() else q
+        }
+        return true
+    }
+    val next = queueNextMedia(nextEpisodeVideo?.takeIf {
+        !state.postPlayDismissedForCurrentEpisode && state.nextEpisode?.hasAired == true
+    })
     val allowGenerator = streamAutoPlayNextEpisodeEnabledSetting
-    val before = repo.state.value?.queue ?: return false
     val ctx = before.continuation
     val generatorReady = allowGenerator && ctx != null &&
         (ctx.next != null || ctx.action.mode in setOf(QueueMode.SHUFFLE, QueueMode.MIX) ||
             (ctx.anchor.sameSelection(before.current?.media ?: return false) && next != null))
-    if ((before.parked || before.entries.isEmpty()) && !generatorReady) {
+    if (!before.hasActiveEntries && !generatorReady) {
         repo.submit(owner) { q -> q.advance(token, false) }
         _uiState.update { it.copy(postPlayMode = null, nextEpisode = null, playbackEnded = true) }
         return true

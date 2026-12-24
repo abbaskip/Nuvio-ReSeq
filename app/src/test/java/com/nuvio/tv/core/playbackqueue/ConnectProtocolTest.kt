@@ -5,6 +5,9 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.UUID
+import com.nuvio.tv.ui.screens.player.ownsBoundary
+import com.nuvio.tv.ui.screens.player.queuedEpisodePrompt
+import com.nuvio.tv.ui.screens.player.stopAtBoundary
 
 class ConnectProtocolTest {
     private var now = 1000L
@@ -133,6 +136,46 @@ class ConnectProtocolTest {
     private fun attach(key: String) = requireNotNull(receiver.attach(key, CONNECT_MAJOR).session)
     private fun cmd(session: String, op: RemoteOperation) = RemoteCommand(session = session, epoch = receiver.epoch,
         id = UUID.randomUUID().toString(), operation = op, revision = state.queueRevision, stateRevision = state.revision, instance = state.current?.instance)
+
+    @Test fun unregisteredPlayerCanOnlyHandOffAnActiveIdleQueue() {
+        val waiting = PlaybackQueue().enqueue(movie, false)
+        assertTrue(waiting.ownsBoundary(null, false))
+        assertFalse(waiting.ownsBoundary("stale", false))
+        assertFalse(waiting.stop().ownsBoundary(null, false))
+        assertFalse(waiting.startQueue().ownsBoundary(null, false))
+        assertFalse(state.enqueue(movie, false).ownsBoundary(null, false))
+        assertFalse(state.recover().enqueue(movie, false).ownsBoundary(null, false))
+    }
+
+    @Test fun phoneQueuedSpecialWinsAtNaturalEndEvenWithSeriesAutoplayOff() {
+        val episode = QueueMedia("series", "tt4152216", "tt4152216:4:25", "Carnival Eats", 4, 25)
+        val special = QueueMedia("series", "tt1020913", "tt1020913:0:4", "Diners, Drive-Ins and Dives", 0, 4, "Test special")
+        val phone = attach("phone")
+        for (op in listOf(RemoteOperation.ENQUEUE, RemoteOperation.PLAY_NEXT)) {
+            state = PlaybackQueue().playNow(QueueAction(episode), "tv").started("tv", episode)
+            val reply = receiver.command("phone", cmd(phone, op).copy(action = QueueAction(special)))
+            assertEquals("applied", reply.result)
+            val row = requireNotNull(receiver.observe(phone, "phone").snapshot).items.single()
+            assertEquals("S00E04 · Test special", row.detailLabel())
+            assertEquals("S00E04", row.copy(details = null).detailLabel())
+            assertEquals(special.videoId, state.queuedEpisodePrompt()?.videoId)
+            assertNull(state.stop().queuedEpisodePrompt())
+            assertNull(state.pending)
+            assertTrue(state.ownsBoundary("tv", managedGenerator = false))
+            assertFalse(state.ownsBoundary("old", managedGenerator = false))
+            assertFalse(state.stopAtBoundary(dismissedSuggestion = true, exiting = false))
+            assertTrue(state.stopAtBoundary(dismissedSuggestion = false, exiting = true))
+            val reserved = state.advance("tv", allowGenerator = false)
+            val launch = requireNotNull(reserved.pending)
+            assertEquals(special, launch.action.media)
+            assertEquals(row.id, launch.entryId)
+            assertSame(reserved, reserved.advance("tv", allowGenerator = true))
+            val playing = reserved.started(launch.token, special)
+            assertEquals(special, playing.current?.media)
+            assertTrue(playing.entries.isEmpty())
+            assertTrue(playing.stopAtBoundary(dismissedSuggestion = true, exiting = false))
+        }
+    }
 
     @Test fun oldControllersKeepTheirWireShapeAndNavigationRequiresANegotiatedSession() {
         val phone = attach("phone")

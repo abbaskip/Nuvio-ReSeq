@@ -463,7 +463,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                             // Snap the loading-logo fill to 100% once playback is
                             // ready so the logo finishes filling on dismissal.
                             loadingProgress = if (firstFrameReady && state.loadingProgress != null) 1f else state.loadingProgress,
-                            playbackEnded = naturalEnded && !queueBoundaryHandled
+                            playbackEnded = naturalEnded && state.playbackEnded
                         )
                     }
                     if (playingForWatchClock) tryShowParentalGuide()
@@ -474,7 +474,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                     updateMpvChaptersOnTick()
                     recomputeChapterSkipIntervalsIfNeeded()
                     updateActiveSkipInterval(pos)
-                    if (!_playbackTimeline.value.isLive) {
+                    if (!naturalEnded && !_playbackTimeline.value.isLive) {
                         evaluatePostPlayOverlayVisibility(
                             positionMs = pos,
                             durationMs = playerDuration
@@ -871,7 +871,7 @@ private fun PlayerRuntimeController.isShortPlaceholderStream(): Boolean {
  * watched or trigger auto-play next.
  */
 internal fun PlayerRuntimeController.handleNaturalPlaybackEnded() {
-    if (returnToFeatureAfterExtraEnded()) return
+    if (returnToFeatureAfterExtraEnded() || isPlayingDiscExtra()) return
     val position = currentPlaybackPositionMs() ?: 0L
     val duration = getEffectiveDuration(position)
     val hasFatalError = !_uiState.value.error.isNullOrBlank()
@@ -904,7 +904,17 @@ internal fun PlayerRuntimeController.handleNaturalPlaybackEnded() {
     } else {
         saveWatchProgress()
     }
-    if (!handleQueueBoundary()) resetPostPlayStateAfterPlaybackEnded()
+    // Publishing playbackEnded lets the screen leave the player. Check the queue first.
+    val handled = handleQueueBoundary()
+    playbackQueue?.state?.value?.takeIf { it.owner == queueOwner }?.queue?.let { queue ->
+        Log.i(PlayerRuntimeController.TAG, "Queue at natural end: entries=${queue.entries.size} parked=${queue.parked} " +
+            "registered=${queueInstance != null} matched=${queue.current?.instance == queueInstance} " +
+            "pending=${queue.pending != null} handled=$handled")
+    }
+    if (!handled) {
+        _uiState.update { it.copy(playbackEnded = true) }
+        resetPostPlayStateAfterPlaybackEnded()
+    }
 }
 
 /**

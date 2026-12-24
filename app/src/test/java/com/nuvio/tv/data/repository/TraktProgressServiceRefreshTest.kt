@@ -51,6 +51,7 @@ class TraktProgressServiceRefreshTest {
 
     @Volatile
     private var lastActivitiesFails = false
+    private var activityLimited = false
 
     @Volatile
     private var watchedShowsReply: Response<List<TraktWatchedShowItemDto>>? = null
@@ -139,6 +140,15 @@ class TraktProgressServiceRefreshTest {
 
         assertEquals(1, watchedShowsCalls.get())
         assertEquals(1, watchedMoviesCalls.get())
+    }
+
+    @Test
+    fun `repeated refreshes respect an activity rate limit`() = runBlocking {
+        val service = loadedService()
+        activityLimited = true
+        service.refreshRemoteSnapshot()
+        service.refreshRemoteSnapshot()
+        assertEquals(1, lastActivitiesCalls.get())
     }
 
     @Test
@@ -238,7 +248,9 @@ class TraktProgressServiceRefreshTest {
         episodePlayback: List<TraktPlaybackItemDto> = emptyList(), fullyWatched: Set<String> = emptySet()): TraktProgressService {
         coEvery { traktApi.getLastActivities(any()) } answers {
             lastActivitiesCalls.incrementAndGet()
-            if (lastActivitiesFails) {
+            if (activityLimited) {
+                Response.error(429, "".toResponseBody())
+            } else if (lastActivitiesFails) {
                 Response.error(503, "".toResponseBody())
             } else {
                 Response.success(
@@ -285,6 +297,9 @@ class TraktProgressServiceRefreshTest {
         every { authService.isCircuitClosed() } returns true
         coEvery { authService.getCurrentAuthState() } answers {
             if (signedIn) TraktAuthState(accessToken = "access", refreshToken = "refresh") else TraktAuthState()
+        }
+        coEvery { authService.executeAuthorizedRequest<Any?>(false, any()) } coAnswers {
+            secondArg<suspend (String) -> Response<Any?>>().invoke("Bearer test")
         }
         coEvery { authService.executeAuthorizedRequest<Any?>(any()) } coAnswers {
             firstArg<suspend (String) -> Response<Any?>>().invoke("Bearer test")

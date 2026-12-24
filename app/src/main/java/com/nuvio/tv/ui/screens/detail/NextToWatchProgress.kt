@@ -5,6 +5,7 @@ import com.nuvio.tv.domain.model.WatchProgress
 internal fun resolveNextToWatchLatestProgress(
     latestProgress: WatchProgress?,
     progressEntries: Collection<WatchProgress>,
+    preferSelectedPause: Boolean = false,
     isResumable: (WatchProgress) -> Boolean
 ): WatchProgress? {
     val resumeOverride = progressEntries
@@ -14,12 +15,11 @@ internal fun resolveNextToWatchLatestProgress(
                 .thenBy { it.season ?: 0 }
                 .thenBy { it.episode ?: 0 }
         )
-    return when {
-        resumeOverride != null && (
-            latestProgress == null ||
-                resumeOverride.lastWatched >= maxOf(latestProgress.lastWatched,
-                    progressEntries.filter { it.isCompleted() }.maxOfOrNull { it.lastWatched } ?: Long.MIN_VALUE)
-            ) -> resumeOverride
-        else -> latestProgress
-    }
+    val latestCompletion = progressEntries.filter { it.isCompleted() }.maxByOrNull { it.lastWatched }
+    val anchor = if (resumeOverride != null && (latestProgress == null || (!preferSelectedPause && isResumable(latestProgress))) && latestCompletion != null &&
+        (latestProgress == null || latestCompletion.lastWatched > latestProgress.lastWatched)
+    ) latestCompletion else latestProgress
+    return if (resumeOverride != null &&
+        resumeOverride.lastWatched >= maxOf(anchor?.lastWatched ?: Long.MIN_VALUE, latestCompletion?.lastWatched ?: Long.MIN_VALUE)
+    ) resumeOverride else anchor
 }

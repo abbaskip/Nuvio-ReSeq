@@ -1577,7 +1577,8 @@ private fun ModernCarouselCard(
             }
         }
 
-        if ((showLabels || item.metaPreview?.apiType == "tvmix") && item.title.isNotBlank()) {
+        val reservesLabelSpace = showLabels && item.imageUrl.isPlaceholder()
+        if ((showLabels || item.metaPreview?.apiType == "tvmix") && (item.title.isNotBlank() || reservesLabelSpace)) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1592,7 +1593,7 @@ private fun ModernCarouselCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                item.subtitle?.takeIf { it.isNotBlank() }?.let { subtitle ->
+                (item.subtitle?.takeIf { it.isNotBlank() } ?: "".takeIf { reservesLabelSpace })?.let { subtitle ->
                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
                     Text(
                         text = subtitle,

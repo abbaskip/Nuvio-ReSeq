@@ -138,12 +138,24 @@ jobs:
         with:
           path: ${{ runner.temp }}/nuvio-task-cache
           key: ${{ steps.gradle.outputs.task-cache-key }}
+      # The complete lint report can contain source excerpts. Retain only its encrypted form.
+      - name: Archive private lint evidence for the coordinator
+        if: always() && inputs.artifacts_only && hashFiles('app/build/reports/lint-results-fullDebug.xml') != ''
+        env:
+          REPORT_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+        run: |
+          test -n "$REPORT_KEY"
+          mkdir -p build/pipeline
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 --symmetric \
+            --cipher-algo AES256 --output build/pipeline/lint-full.xml.gpg \
+            app/build/reports/lint-results-fullDebug.xml 3<<<"$REPORT_KEY"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: pipeline-validation-timings
           path: |
             build/pipeline/*.json
+            build/pipeline/lint-full.xml.gpg
             build/reports/profile/*
           retention-days: 14
       - name: Remove service inputs

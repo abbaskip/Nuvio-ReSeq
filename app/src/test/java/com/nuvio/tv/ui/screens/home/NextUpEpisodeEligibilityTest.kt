@@ -7,6 +7,14 @@ import java.time.LocalDate
 
 class NextUpEpisodeEligibilityTest {
 
+    @Test
+    fun `exact airtime and plain dates use the local clock`() {
+        val clock = java.time.Clock.fixed(java.time.Instant.parse("2026-12-24T04:00:00Z"), java.time.ZoneId.of("Australia/Sydney"))
+        assertTrue(isNextUpEpisodeUnaired("2026-12-24T15:00:01+11:00", clock))
+        assertFalse(isNextUpEpisodeUnaired("2026-12-24T15:00:00+11:00", clock))
+        assertFalse(isNextUpEpisodeUnaired("2026-12-24", clock))
+    }
+
     private val today: LocalDate = LocalDate.of(2026, 8, 19)
 
     @Test

@@ -364,7 +364,7 @@ class NewznabClientTest {
             client.verify(server.indexer())
             client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt123"), caps)
             assertEquals(NUVIO_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
-            assertTrue(NUVIO_USER_AGENT.startsWith("Nuvio/"))
+            assertEquals(if (com.nuvio.tv.BuildConfig.FLAVOR == "mobile") "Nuvio" else "NuvioTV", NUVIO_USER_AGENT.substringBefore('/'))
             assertEquals(NUVIO_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
             assertEquals(5, server.requestCount)
             repeat(3) { assertEquals("MyClient/1.0", server.takeRequest().getHeader("User-Agent")) }

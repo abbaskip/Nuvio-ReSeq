@@ -121,6 +121,17 @@ class TraktLibraryServiceDiskCacheTest {
     }
 
     @Test
+    fun `only the identical personal list and server revision can reuse entries`() {
+        val tab = com.nuvio.tv.domain.model.LibraryListTab(key = "list:1", title = "Films",
+            type = com.nuvio.tv.domain.model.LibraryListTab.Type.PERSONAL)
+        assertTrue(canReuseTraktPersonalList("stamp", "stamp", tab, tab))
+        assertTrue(!canReuseTraktPersonalList(null, null, tab, tab))
+        assertTrue(!canReuseTraktPersonalList("new", "old", tab, tab))
+        assertTrue(!canReuseTraktPersonalList("stamp", "stamp", tab, tab.copy(sortBy = "title")))
+        assertTrue(!canReuseTraktPersonalList("stamp", "stamp", tab, null))
+    }
+
+    @Test
     fun `profile switch hides the previous profile library while its refresh is still running`() = runBlocking {
         val store = newStore()
         val activeProfileId = MutableStateFlow(1)

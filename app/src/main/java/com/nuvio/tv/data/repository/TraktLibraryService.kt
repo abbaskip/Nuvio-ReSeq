@@ -66,6 +66,7 @@ class TraktLibraryService @Inject constructor(
         val allEntries: List<LibraryEntry> = emptyList(),
         val membershipByContent: Map<String, Set<String>> = emptyMap(),
         val profileId: Int? = null,
+        val listUpdatedAt: Map<String, String> = emptyMap(),
         val updatedAtMs: Long = 0L
     )
 
@@ -452,7 +453,8 @@ class TraktLibraryService @Inject constructor(
             refreshingState.value = true
             try {
                 val refreshed = try {
-                    fetchSnapshot()
+                    val previous = snapshotState.value.takeIf { !force && it.profileId == profileId }
+                    fetchSnapshot(previous)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
@@ -571,10 +573,10 @@ class TraktLibraryService @Inject constructor(
         )
     }
 
-    private suspend fun fetchSnapshot(): Snapshot {
+    private suspend fun fetchSnapshot(previous: Snapshot?): Snapshot {
         val watchlistEntries = fetchWatchlistEntries()
 
-        val personalLists = fetchPersonalLists()
+        val personalLists = fetchPersonalLists(previous)
         val personalTabs = personalLists.tabs
         val personalEntriesByList = personalLists.entriesByList
 
@@ -598,7 +600,7 @@ class TraktLibraryService @Inject constructor(
             }
         }
 
-        return rebuildSnapshot(tabs, rawEntriesByList)
+        return rebuildSnapshot(tabs, rawEntriesByList).copy(listUpdatedAt = personalLists.updatedAt)
     }
 
     private suspend fun fetchWatchlistEntries(): List<LibraryEntry> {
@@ -636,10 +638,11 @@ class TraktLibraryService @Inject constructor(
 
     private data class PersonalListFetchResult(
         val tabs: List<LibraryListTab>,
-        val entriesByList: Map<String, List<LibraryEntry>>
+        val entriesByList: Map<String, List<LibraryEntry>>,
+        val updatedAt: Map<String, String>
     )
 
-    private suspend fun fetchPersonalLists(): PersonalListFetchResult {
+    private suspend fun fetchPersonalLists(previous: Snapshot?): PersonalListFetchResult {
         val response = traktAuthService.executeAuthorizedRequest { authHeader ->
             traktApi.getUserLists(
                 authorization = authHeader,
@@ -654,12 +657,24 @@ class TraktLibraryService @Inject constructor(
         val personal = response.body().orEmpty()
             .filter { it.type.equals("personal", ignoreCase = true) }
 
-        val tabs = personal.mapNotNull { mapListTab(it) }
+        val updatedAt = mutableMapOf<String, String>()
+        val tabs = personal.mapNotNull { list ->
+            mapListTab(list)?.also { tab ->
+                list.updatedAt?.takeIf { it.isNotBlank() }?.let { updatedAt[tab.key] = it }
+            }
+        }
         val entriesByList = coroutineScope {
             val semaphore = Semaphore(listFetchConcurrency)
             tabs.map { tab ->
                 async {
                     semaphore.withPermit {
+                        val stamp = updatedAt[tab.key]
+                        if (previous != null && canReuseTraktPersonalList(
+                                stamp, previous.listUpdatedAt[tab.key], tab, previous.listTabs.firstOrNull { it.key == tab.key }
+                            )
+                        ) {
+                            previous.entriesByList[tab.key]?.let { return@withPermit tab.key to it }
+                        }
                         val listIdPath = tab.traktListId?.toString() ?: tab.slug
                         if (listIdPath.isNullOrBlank()) {
                             tab.key to emptyList()
@@ -690,7 +705,8 @@ class TraktLibraryService @Inject constructor(
 
         return PersonalListFetchResult(
             tabs = tabs,
-            entriesByList = entriesByList
+            entriesByList = entriesByList,
+            updatedAt = updatedAt
         )
     }
 
@@ -998,3 +1014,7 @@ class TraktLibraryService @Inject constructor(
         private const val TAG = "TraktLibraryService"
     }
 }
+
+
+internal fun canReuseTraktPersonalList(stamp: String?, cachedStamp: String?, tab: LibraryListTab, cachedTab: LibraryListTab?): Boolean =
+    !stamp.isNullOrBlank() && stamp == cachedStamp && tab == cachedTab

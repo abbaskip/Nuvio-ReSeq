@@ -1674,4 +1674,7 @@
     <string name="home_checking_episode">Provjera epizode…</string>
     <string name="playback_queue_title">Red za reprodukciju</string>
     <string name="library_added_to_status">Dodano u %1$s</string>
+    <string name="debrid_priority_description">Odaberite jednu uslugu ili redoslijed prioriteta. Obje usluge istovremeno provjeravaju dostupnost. Ako prva ne može dati poveznicu, koristi se druga.</string>
+    <string name="p2p_disabled_message">P2P reprodukcija je isključena. Odaberite drugi izvor ili uključite P2P u postavkama reprodukcije.</string>
+    <string name="web_debrid_preset_addon">Detalji dodatka</string>
 </resources>

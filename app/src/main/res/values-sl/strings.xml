@@ -3525,4 +3525,7 @@
     <string name="autosync_label_synced">Samodejno usklajeno</string>
     <string name="stream_resume_from_time">Nadaljuj od %1$s</string>
     <string name="stream_resume_from_percent">Nadaljuj od %1$d%%</string>
+    <string name="debrid_priority_description">Izberite eno storitev ali prednostni vrstni red. Obe storitvi hkrati preverita razpoložljivost. Če prva ne more zagotoviti povezave, se uporabi druga.</string>
+    <string name="p2p_disabled_message">Predvajanje P2P je izklopljeno. Izberite drug vir ali vklopite P2P v nastavitvah predvajanja.</string>
+    <string name="web_debrid_preset_addon">Podrobnosti dodatka</string>
 </resources>

@@ -2915,4 +2915,7 @@
     <string name="home_checking_episode">Перевірка серії…</string>
     <string name="playback_queue_title">Черга відтворення</string>
     <string name="library_added_to_status">Додано до %1$s</string>
+    <string name="debrid_priority_description">Виберіть один сервіс або порядок пріоритету. Обидва сервіси перевіряють доступність одночасно. Якщо перший не може надати посилання, використовується другий.</string>
+    <string name="p2p_disabled_message">Відтворення P2P вимкнено. Виберіть інше джерело або ввімкніть P2P у налаштуваннях відтворення.</string>
+    <string name="web_debrid_preset_addon">Відомості про додаток</string>
 </resources>

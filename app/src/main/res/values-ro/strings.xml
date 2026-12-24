@@ -3492,4 +3492,7 @@
     <string name="home_checking_episode">Se verifică episodul…</string>
     <string name="playback_queue_title">Coadă de redare</string>
     <string name="library_added_to_status">Adăugat la %1$s</string>
+    <string name="debrid_priority_description">Alege un serviciu sau o ordine de prioritate. Ambele servicii verifică disponibilitatea simultan. Dacă primul nu poate furniza un link, se folosește al doilea.</string>
+    <string name="p2p_disabled_message">Redarea P2P este dezactivată. Alege altă sursă sau activează P2P în setările de redare.</string>
+    <string name="web_debrid_preset_addon">Detalii despre extensie</string>
 </resources>

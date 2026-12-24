@@ -3584,4 +3584,7 @@
     <string name="home_checking_episode">Проверка на епизода…</string>
     <string name="playback_queue_title">Опашка за възпроизвеждане</string>
     <string name="library_added_to_status">Добавено в %1$s</string>
+    <string name="debrid_priority_description">Изберете една услуга или ред на приоритет. Двете услуги проверяват наличността едновременно. Ако първата не може да предостави връзка, се използва втората.</string>
+    <string name="p2p_disabled_message">P2P възпроизвеждането е изключено. Изберете друг източник или включете P2P в настройките за възпроизвеждане.</string>
+    <string name="web_debrid_preset_addon">Подробности за добавката</string>
 </resources>

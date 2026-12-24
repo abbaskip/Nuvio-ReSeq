@@ -1304,4 +1304,7 @@
     <string name="home_checking_episode">Sjekker episode…</string>
     <string name="playback_queue_title">Avspillingskø</string>
     <string name="library_added_to_status">Lagt til i %1$s</string>
+    <string name="debrid_priority_description">Velg én tjeneste eller en prioritert rekkefølge. Begge tjenestene sjekker tilgjengeligheten samtidig. Hvis den første ikke kan levere en lenke, tar den andre over.</string>
+    <string name="p2p_disabled_message">P2P-avspilling er slått av. Velg en annen kilde eller slå på P2P i avspillingsinnstillingene.</string>
+    <string name="web_debrid_preset_addon">Detaljer om tillegget</string>
 </resources>

@@ -3588,4 +3588,7 @@
     <string name="home_checking_episode">Aflevering controleren…</string>
     <string name="playback_queue_title">Afspeelwachtrij</string>
     <string name="library_added_to_status">Toegevoegd aan %1$s</string>
+    <string name="debrid_priority_description">Kies één dienst of een prioriteitsvolgorde. Beide diensten controleren tegelijk de beschikbaarheid. Als de eerste geen link kan leveren, neemt de tweede het over.</string>
+    <string name="p2p_disabled_message">P2P-weergave is uitgeschakeld. Kies een andere bron of schakel P2P in bij de afspeelinstellingen.</string>
+    <string name="web_debrid_preset_addon">Details van de add-on</string>
 </resources>

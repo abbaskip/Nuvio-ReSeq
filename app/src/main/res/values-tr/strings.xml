@@ -3628,4 +3628,7 @@
     <string name="home_checking_episode">Bölüm kontrol ediliyor…</string>
     <string name="playback_queue_title">Oynatma kuyruğu</string>
     <string name="library_added_to_status">%1$s listesine eklendi</string>
+    <string name="debrid_priority_description">Bir hizmet veya öncelik sırası seçin. İki hizmet de kullanılabilirliği aynı anda kontrol eder. İlki bağlantı sağlayamazsa ikincisi devreye girer.</string>
+    <string name="p2p_disabled_message">P2P oynatma kapalı. Başka bir kaynak seçin veya oynatma ayarlarından P2P özelliğini açın.</string>
+    <string name="web_debrid_preset_addon">Eklenti ayrıntıları</string>
 </resources>

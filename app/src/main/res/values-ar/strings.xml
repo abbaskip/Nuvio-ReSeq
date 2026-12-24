@@ -3681,4 +3681,7 @@
     <string name="home_checking_episode">جارٍ التحقق من الحلقة…</string>
     <string name="playback_queue_title">قائمة انتظار التشغيل</string>
     <string name="library_added_to_status">تمت الإضافة إلى %1$s</string>
+    <string name="debrid_priority_description">اختر خدمة واحدة أو حدّد ترتيب الأولوية. تتحقق الخدمتان من التوفر معًا. إذا تعذّر على الأولى توفير رابط، تتولى الثانية المهمة.</string>
+    <string name="p2p_disabled_message">التشغيل من نظير إلى نظير معطّل. اختر مصدرًا آخر أو فعّل P2P في إعدادات التشغيل.</string>
+    <string name="web_debrid_preset_addon">تفاصيل الإضافة</string>
 </resources>

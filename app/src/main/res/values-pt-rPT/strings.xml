@@ -3433,4 +3433,7 @@
     <string name="player_audio_unavailable_hint">Falta a chave DRM para decifrar a faixa de áudio. Pode ver o vídeo sem som.</string>
     <string name="stream_info_dolby_vision">Dolby Vision</string>
     <string name="library_added_to_status">Adicionado a %1$s</string>
+    <string name="debrid_priority_description">Escolha um serviço ou uma ordem de prioridade. Ambos verificam a disponibilidade em simultâneo. Se o primeiro não fornecer uma ligação, é utilizado o segundo.</string>
+    <string name="p2p_disabled_message">A reprodução P2P está desativada. Escolha outra fonte ou ative o P2P nas definições de reprodução.</string>
+    <string name="web_debrid_preset_addon">Detalhes do complemento</string>
 </resources>

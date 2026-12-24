@@ -3397,4 +3397,7 @@
     <string name="home_checking_episode">পর্ব যাচাই করা হচ্ছে…</string>
     <string name="playback_queue_title">প্লেব্যাকের সারি</string>
     <string name="library_added_to_status">%1$s-এ যোগ করা হয়েছে</string>
+    <string name="debrid_priority_description">একটি পরিষেবা বা অগ্রাধিকারের ক্রম বেছে নিন। দুটি পরিষেবাই একসঙ্গে প্রাপ্যতা যাচাই করে। প্রথমটি লিঙ্ক দিতে না পারলে দ্বিতীয়টি ব্যবহার করা হয়।</string>
+    <string name="p2p_disabled_message">পিয়ার-টু-পিয়ার প্লেব্যাক বন্ধ আছে। অন্য উৎস বেছে নিন অথবা প্লেব্যাক সেটিংসে P2P চালু করুন।</string>
+    <string name="web_debrid_preset_addon">অ্যাড-অনের বিবরণ</string>
 </resources>

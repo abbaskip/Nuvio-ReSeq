@@ -2440,4 +2440,7 @@
     <string name="home_checking_episode">அத்தியாயம் சரிபார்க்கப்படுகிறது…</string>
     <string name="playback_queue_title">இயக்க வரிசை</string>
     <string name="library_added_to_status">%1$s இல் சேர்க்கப்பட்டது</string>
+    <string name="debrid_priority_description">ஒரு சேவையைத் தேர்ந்தெடுக்கவும் அல்லது முன்னுரிமை வரிசையை அமைக்கவும். இரு சேவைகளும் ஒரே நேரத்தில் கிடைக்கிறதா எனச் சரிபார்க்கும். முதல் சேவை இணைப்பை வழங்க முடியாவிட்டால் இரண்டாவது சேவை பயன்படுத்தப்படும்.</string>
+    <string name="p2p_disabled_message">P2P இயக்கம் முடக்கப்பட்டுள்ளது. வேறு மூலத்தைத் தேர்ந்தெடுக்கவும் அல்லது இயக்க அமைப்புகளில் P2P ஐ இயக்கவும்.</string>
+    <string name="web_debrid_preset_addon">துணை நிரல் விவரங்கள்</string>
 </resources>

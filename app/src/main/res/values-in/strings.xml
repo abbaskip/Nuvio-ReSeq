@@ -3618,4 +3618,7 @@
     <string name="home_checking_episode">Memeriksa episode…</string>
     <string name="playback_queue_title">Antrean pemutaran</string>
     <string name="library_added_to_status">Ditambahkan ke %1$s</string>
+    <string name="debrid_priority_description">Pilih satu layanan atau urutan prioritas. Kedua layanan memeriksa ketersediaan secara bersamaan. Jika layanan pertama tidak dapat memberikan tautan, layanan kedua akan digunakan.</string>
+    <string name="p2p_disabled_message">Pemutaran P2P dinonaktifkan. Pilih sumber lain atau aktifkan P2P di setelan pemutaran.</string>
+    <string name="web_debrid_preset_addon">Detail pengaya</string>
 </resources>

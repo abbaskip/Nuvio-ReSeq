@@ -1179,4 +1179,7 @@
     <string name="home_checking_episode">एपिसोड की जाँच हो रही है…</string>
     <string name="playback_queue_title">प्लेबैक कतार</string>
     <string name="library_added_to_status">%1$s में जोड़ा गया</string>
+    <string name="debrid_priority_description">एक सेवा या प्राथमिकता क्रम चुनें। दोनों सेवाएँ एक साथ उपलब्धता जाँचती हैं। अगर पहली सेवा लिंक नहीं दे पाती है, तो दूसरी सेवा का इस्तेमाल होता है।</string>
+    <string name="p2p_disabled_message">पीयर-टू-पीयर प्लेबैक बंद है। कोई दूसरा स्रोत चुनें या प्लेबैक सेटिंग में P2P चालू करें।</string>
+    <string name="web_debrid_preset_addon">ऐड-ऑन की जानकारी</string>
 </resources>

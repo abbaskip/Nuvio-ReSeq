@@ -3518,4 +3518,7 @@
     <string name="home_checking_episode">Έλεγχος επεισοδίου…</string>
     <string name="playback_queue_title">Ουρά αναπαραγωγής</string>
   <string name="library_added_to_status">Προστέθηκε: %1$s</string>
+    <string name="debrid_priority_description">Επιλέξτε μία υπηρεσία ή σειρά προτεραιότητας. Και οι δύο υπηρεσίες ελέγχουν τη διαθεσιμότητα ταυτόχρονα. Αν η πρώτη δεν μπορεί να δώσει σύνδεσμο, αναλαμβάνει η δεύτερη.</string>
+    <string name="p2p_disabled_message">Η αναπαραγωγή P2P είναι απενεργοποιημένη. Επιλέξτε άλλη πηγή ή ενεργοποιήστε το P2P στις ρυθμίσεις αναπαραγωγής.</string>
+    <string name="web_debrid_preset_addon">Λεπτομέρειες πρόσθετου</string>
 </resources>

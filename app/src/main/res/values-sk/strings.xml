@@ -3686,4 +3686,7 @@
         <item quantity="many">Vybraté: %d</item>
         <item quantity="other">Vybraté: %d</item>
     </plurals>
+    <string name="debrid_priority_description">Vyberte jednu službu alebo poradie priorít. Obe služby overujú dostupnosť súčasne. Ak prvá nemôže poskytnúť odkaz, použije sa druhá.</string>
+    <string name="p2p_disabled_message">Prehrávanie P2P je vypnuté. Vyberte iný zdroj alebo zapnite P2P v nastaveniach prehrávania.</string>
+    <string name="web_debrid_preset_addon">Podrobnosti o doplnku</string>
 </resources>

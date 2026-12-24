@@ -3650,4 +3650,7 @@
     <string name="home_checking_episode">Vérification de l’épisode…</string>
     <string name="playback_queue_title">File de lecture</string>
     <string name="library_added_to_status">Ajouté à «&#160;%1$s&#160;».</string>
+    <string name="debrid_priority_description">Choisissez un service ou un ordre de priorité. Les deux services vérifient la disponibilité en même temps. Si le premier ne peut pas fournir de lien, le second prend le relais.</string>
+    <string name="p2p_disabled_message">La lecture pair à pair est désactivée. Choisissez une autre source ou activez le P2P dans les paramètres de lecture.</string>
+    <string name="web_debrid_preset_addon">Détails du module</string>
 </resources>

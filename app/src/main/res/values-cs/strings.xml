@@ -3018,4 +3018,7 @@
     <string name="home_checking_episode">Kontrola epizody…</string>
     <string name="playback_queue_title">Fronta přehrávání</string>
     <string name="library_added_to_status">Přidáno do %1$s</string>
+    <string name="debrid_priority_description">Vyberte jednu službu nebo pořadí priorit. Obě služby ověřují dostupnost současně. Pokud první nemůže poskytnout odkaz, použije se druhá.</string>
+    <string name="p2p_disabled_message">Přehrávání P2P je vypnuté. Vyberte jiný zdroj nebo zapněte P2P v nastavení přehrávání.</string>
+    <string name="web_debrid_preset_addon">Podrobnosti o doplňku</string>
 </resources>

@@ -3583,4 +3583,7 @@
     <string name="home_checking_episode">Epizód ellenőrzése…</string>
     <string name="playback_queue_title">Lejátszási sor</string>
     <string name="library_added_to_status">Hozzáadva: %1$s</string>
+    <string name="debrid_priority_description">Válassz egy szolgáltatást vagy prioritási sorrendet. Mindkét szolgáltatás egyszerre ellenőrzi az elérhetőséget. Ha az első nem tud hivatkozást adni, a második lép a helyébe.</string>
+    <string name="p2p_disabled_message">A P2P-lejátszás ki van kapcsolva. Válassz másik forrást, vagy engedélyezd a P2P-t a lejátszási beállításokban.</string>
+    <string name="web_debrid_preset_addon">A kiegészítő részletei</string>
 </resources>

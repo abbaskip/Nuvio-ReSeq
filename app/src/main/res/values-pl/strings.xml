@@ -3736,4 +3736,7 @@
     <string name="home_checking_episode">Sprawdzanie odcinka…</string>
     <string name="playback_queue_title">Kolejka odtwarzania</string>
     <string name="library_added_to_status">Dodano do %1$s</string>
+    <string name="debrid_priority_description">Wybierz jedną usługę lub kolejność priorytetów. Obie usługi jednocześnie sprawdzają dostępność. Jeśli pierwsza nie może dostarczyć linku, używana jest druga.</string>
+    <string name="p2p_disabled_message">Odtwarzanie P2P jest wyłączone. Wybierz inne źródło lub włącz P2P w ustawieniach odtwarzania.</string>
+    <string name="web_debrid_preset_addon">Szczegóły dodatku</string>
 </resources>

@@ -3298,4 +3298,7 @@
     <string name="home_checking_episode">Проверка серии…</string>
     <string name="playback_queue_title">Очередь воспроизведения</string>
     <string name="library_added_to_status">Добавлено в %1$s</string>
+    <string name="debrid_priority_description">Выберите один сервис или задайте порядок приоритета. Оба сервиса проверяют доступность одновременно. Если первый не может предоставить ссылку, используется второй.</string>
+    <string name="p2p_disabled_message">Воспроизведение P2P отключено. Выберите другой источник или включите P2P в настройках воспроизведения.</string>
+    <string name="web_debrid_preset_addon">Сведения о дополнении</string>
 </resources>

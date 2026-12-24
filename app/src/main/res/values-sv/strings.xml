@@ -4109,4 +4109,7 @@
     <string name="home_checking_episode">Kontrollerar avsnittet…</string>
     <string name="playback_queue_title">Uppspelningskö</string>
     <string name="library_added_to_status">Tillagd i %1$s</string>
+    <string name="debrid_priority_description">Välj en tjänst eller en prioritetsordning. Båda tjänsterna kontrollerar tillgängligheten samtidigt. Om den första inte kan ge en länk tar den andra över.</string>
+    <string name="p2p_disabled_message">P2P-uppspelning är avstängd. Välj en annan källa eller aktivera P2P i uppspelningsinställningarna.</string>
+    <string name="web_debrid_preset_addon">Information om tillägget</string>
 </resources>

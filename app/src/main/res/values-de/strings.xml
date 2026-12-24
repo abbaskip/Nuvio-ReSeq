@@ -2453,4 +2453,7 @@
     <string name="home_checking_episode">Folge wird geprüft…</string>
     <string name="playback_queue_title">Wiedergabewarteschlange</string>
     <string name="library_added_to_status">Zu %1$s hinzugefügt</string>
+    <string name="debrid_priority_description">Wähle einen Dienst oder eine Prioritätsreihenfolge. Beide Dienste prüfen die Verfügbarkeit gleichzeitig. Kann der erste keinen Link bereitstellen, übernimmt der zweite.</string>
+    <string name="p2p_disabled_message">Die P2P-Wiedergabe ist deaktiviert. Wähle eine andere Quelle oder aktiviere P2P in den Wiedergabeeinstellungen.</string>
+    <string name="web_debrid_preset_addon">Add-on-Details</string>
 </resources>

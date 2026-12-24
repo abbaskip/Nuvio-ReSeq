@@ -3650,4 +3650,7 @@
     <string name="home_checking_episode">Đang kiểm tra tập…</string>
     <string name="playback_queue_title">Hàng đợi phát</string>
     <string name="library_added_to_status">Đã thêm vào %1$s</string>
+    <string name="debrid_priority_description">Chọn một dịch vụ hoặc thứ tự ưu tiên. Cả hai dịch vụ cùng kiểm tra khả năng cung cấp. Nếu dịch vụ đầu tiên không thể cung cấp liên kết, dịch vụ thứ hai sẽ thay thế.</string>
+    <string name="p2p_disabled_message">Tính năng phát P2P đang tắt. Hãy chọn nguồn khác hoặc bật P2P trong phần cài đặt phát.</string>
+    <string name="web_debrid_preset_addon">Chi tiết tiện ích</string>
 </resources>

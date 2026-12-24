@@ -3604,4 +3604,7 @@
     <string name="subtitle_sync_stat_user_delay">Seu atraso</string>
     <string name="player_subtitles_turned_on">Legendas ativadas</string>
     <string name="player_subtitles_turned_off">Legendas desativadas</string>
+    <string name="debrid_priority_description">Escolha um serviço ou uma ordem de prioridade. Os dois serviços verificam a disponibilidade ao mesmo tempo. Se o primeiro não fornecer um link, o segundo será usado.</string>
+    <string name="p2p_disabled_message">A reprodução P2P está desativada. Escolha outra fonte ou ative o P2P nas configurações de reprodução.</string>
+    <string name="web_debrid_preset_addon">Detalhes do complemento</string>
 </resources>

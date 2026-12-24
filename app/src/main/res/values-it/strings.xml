@@ -3604,4 +3604,7 @@
     <string name="home_checking_episode">Verifica dell’episodio…</string>
     <string name="playback_queue_title">Coda di riproduzione</string>
     <string name="library_added_to_status">Aggiunto a %1$s</string>
+    <string name="debrid_priority_description">Scegli un servizio o un ordine di priorità. Entrambi i servizi verificano la disponibilità contemporaneamente. Se il primo non può fornire un link, interviene il secondo.</string>
+    <string name="p2p_disabled_message">La riproduzione peer-to-peer è disattivata. Scegli un’altra fonte o attiva il P2P nelle impostazioni di riproduzione.</string>
+    <string name="web_debrid_preset_addon">Dettagli del componente aggiuntivo</string>
 </resources>

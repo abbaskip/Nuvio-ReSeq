@@ -3072,4 +3072,7 @@
     <string name="home_checking_episode">Po kontrollohet episodi…</string>
     <string name="playback_queue_title">Radha e luajtjes</string>
     <string name="library_added_to_status">U shtua te %1$s</string>
+    <string name="debrid_priority_description">Zgjidhni një shërbim ose rendin e përparësisë. Të dy shërbimet kontrollojnë disponueshmërinë njëkohësisht. Nëse i pari nuk jep dot një lidhje, përdoret i dyti.</string>
+    <string name="p2p_disabled_message">Luajtja P2P është çaktivizuar. Zgjidhni një burim tjetër ose aktivizoni P2P te cilësimet e luajtjes.</string>
+    <string name="web_debrid_preset_addon">Detajet e shtesës</string>
 </resources>

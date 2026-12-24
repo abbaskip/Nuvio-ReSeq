@@ -3645,4 +3645,7 @@
     <string name="subtitle_sync_stat_user_delay">Tu desfase</string>
     <string name="player_subtitles_turned_on">Subtítulos activados</string>
     <string name="player_subtitles_turned_off">Subtítulos desactivados</string>
+    <string name="debrid_priority_description">Elige un servicio o un orden de prioridad. Ambos servicios comprueban la disponibilidad a la vez. Si el primero no puede proporcionar un enlace, se usa el segundo.</string>
+    <string name="p2p_disabled_message">La reproducción entre pares está desactivada. Elige otra fuente o activa P2P en los ajustes de reproducción.</string>
+    <string name="web_debrid_preset_addon">Detalles del complemento</string>
 </resources>

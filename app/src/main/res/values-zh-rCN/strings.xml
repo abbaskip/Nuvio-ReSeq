@@ -3409,4 +3409,7 @@
     <string name="home_checking_episode">正在检查剧集…</string>
     <string name="playback_queue_title">播放队列</string>
     <string name="library_added_to_status">已添加到%1$s</string>
+    <string name="debrid_priority_description">选择一项服务或设置优先顺序。两项服务会同时检查可用性。如果首选服务无法提供链接，将使用另一项服务。</string>
+    <string name="p2p_disabled_message">已关闭 P2P 播放。请选择其他来源或在播放设置中启用 P2P。</string>
+    <string name="web_debrid_preset_addon">插件详情</string>
 </resources>

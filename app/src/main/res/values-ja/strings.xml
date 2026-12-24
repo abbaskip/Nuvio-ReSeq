@@ -3611,4 +3611,7 @@
     <string name="playback_queue_title">再生キュー</string>
     <string name="library_added_to_status">%1$s に追加しました</string>
 
+    <string name="debrid_priority_description">サービスを1つ選ぶか、優先順位を設定してください。両方のサービスが同時に利用可否を確認し、最初のサービスがリンクを提供できない場合は次のサービスを使用します。</string>
+    <string name="p2p_disabled_message">P2P再生はオフです。別のソースを選ぶか、再生設定でP2Pをオンにしてください。</string>
+    <string name="web_debrid_preset_addon">アドオンの詳細</string>
 </resources>

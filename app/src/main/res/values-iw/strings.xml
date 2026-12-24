@@ -3658,4 +3658,7 @@
     <string name="home_checking_episode">הפרק נבדק…</string>
     <string name="playback_queue_title">תור ההפעלה</string>
     <string name="library_added_to_status">נוסף אל %1$s</string>
+    <string name="debrid_priority_description">בחרו שירות אחד או סדר עדיפויות. שני השירותים בודקים זמינות במקביל. אם הראשון לא יכול לספק קישור, השירות השני נכנס לפעולה.</string>
+    <string name="p2p_disabled_message">הפעלת P2P כבויה. בחרו מקור אחר או הפעילו P2P בהגדרות ההפעלה.</string>
+    <string name="web_debrid_preset_addon">פרטי התוסף</string>
 </resources>

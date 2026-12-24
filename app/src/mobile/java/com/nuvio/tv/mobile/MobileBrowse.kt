@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.core.usenet.NzbIndex
 import com.nuvio.tv.domain.model.*
 import com.nuvio.tv.ui.screens.detail.TvdbOrderControlViewModel
 import com.nuvio.tv.ui.screens.library.*
@@ -32,7 +33,10 @@ import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 
 @Composable
 internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview, String?, VideoAction) -> Unit, advanced: () -> Unit, flickPick: () -> Unit,
-    guide: GuideLookup? = null, back: () -> Unit = {}, onGuideMatch: (MetaPreview, String?) -> Unit = { _, _ -> }, vm: SearchViewModel = hiltViewModel()) {
+    onPlayNzbIndex: (String, String) -> Unit,
+    guide: GuideLookup? = null, back: () -> Unit = {}, onGuideMatch: (MetaPreview, String?) -> Unit = { _, _ -> },
+    vm: SearchViewModel = hiltViewModel(), nzbIndex: NzbIndexSearchViewModel = hiltViewModel()) {
+    val nzbIndexEnabled by nzbIndex.enabled.collectAsStateWithLifecycle()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val pattern by layout.customPosterUrlPattern.collectAsStateWithLifecycle("")
     val screens by layout.customPosterEnabledScreens.collectAsStateWithLifecycle(CustomPosterScreen.ALL)
@@ -63,10 +67,19 @@ internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview,
             Action("Flick Pick", onClick = flickPick)
             Action("Advanced Discover", onClick = advanced)
         }
-        OutlinedTextField(state.query, { autoOpen = false; vm.onEvent(SearchEvent.QueryChanged(it)) }, Modifier.fillMaxWidth(),
-            singleLine = true, shape = RectangleShape, label = { Label("Movies and series") },
-            trailingIcon = { TextButton(onClick = submit) { Text("Find") } },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { submit() }))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(state.query, { autoOpen = false; vm.onEvent(SearchEvent.QueryChanged(it)) }, Modifier.weight(1f),
+                singleLine = true, shape = RectangleShape, label = { Label("Movies and series", lines = 1) },
+                trailingIcon = { TextButton(onClick = submit) { Text("Find") } },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { submit() }))
+            if (nzbIndexEnabled) {
+                Action(NzbIndex.NAME) {
+                    autoOpen = false
+                    keyboard?.hide()
+                    nzbIndex.open(state.query)
+                }
+            }
+        }
         val grid = rememberLazyGridState()
         LaunchedEffect(state.submittedQuery, state.selectedDiscoverCatalogKey) { grid.scrollToItem(0) }
         LazyVerticalGrid(GridCells.Adaptive(104.dp), state = grid, verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -124,6 +137,7 @@ internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview,
             }
         }
     }
+    if (nzbIndexEnabled && nzbIndex.visible) MobileNzbIndexSheet(nzbIndex, onPlayNzbIndex)
     menu?.let { (title, url) -> VideoActions(title.name, { menu = null }) { menu = null; open(title, url, it) } }
     removeRecent?.let { term -> ConfirmAction(if (term.isBlank()) "Clear search history?" else "Remove " + term + "?", "Remove", { removeRecent = null }) {
         vm.onEvent(if (term.isBlank()) SearchEvent.ClearRecentSearches else SearchEvent.RemoveRecentSearch(term))

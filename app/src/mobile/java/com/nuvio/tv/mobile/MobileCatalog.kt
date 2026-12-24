@@ -31,6 +31,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.compose.*
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.usenet.NzbIndex
 import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.core.poster.patternForScreen
 import com.nuvio.tv.core.poster.withCustomPosterUrl
@@ -220,6 +221,11 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             }
         }
     }
+    fun playNzbIndex(url: String, title: String) {
+        nav.navigate(Screen.Player.createRoute(
+            streamUrl = url, title = title, contentName = title, addonName = NzbIndex.NAME
+        ))
+    }
     NavHost(nav, startDestination = "catalog") {
         composable("catalog") {
             when (tab) {
@@ -227,7 +233,8 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                 Tab.CALENDAR -> MobileCalendar(onWatch, onTitle = { id, type, title ->
                     nav.navigate(Screen.Detail.createRoute(id, type) + "&operation=Details&previewTitle=" + Uri.encode(title))
                 })
-                Tab.SEARCH -> MobileSearch(catalog.layout, openTitle, { nav.navigate("advanced") }, { nav.navigate(Screen.FlickPick.route) })
+                Tab.SEARCH -> MobileSearch(catalog.layout, openTitle, { nav.navigate("advanced") },
+                    { nav.navigate(Screen.FlickPick.route) }, onPlayNzbIndex = ::playNzbIndex)
                 Tab.LIBRARY -> MobileLibrary(openTitle, { nav.navigate(Screen.Collections.route) },
                     { nav.navigate(Screen.OnDemand.route) }, { nav.navigate("mobile-recordings") }, { nav.navigate("mobile-party") },
                     { nav.navigate("mobile-cloud") }, { nav.navigate("mobile-servers") }, { nav.navigate("mobile-mix") }, { nav.navigate("downloads") })
@@ -246,7 +253,8 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             MobileSearch(catalog.layout, open = { item, addon, action ->
                 if (action == VideoAction.Details) details(item, addon, false) else openTitle(item, addon, action)
             }, advanced = { nav.navigate("advanced") }, flickPick = { nav.navigate(Screen.FlickPick.route) },
-                guide = listing, back = { nav.popBackStack() }, onGuideMatch = { item, addon -> details(item, addon, true) })
+                onPlayNzbIndex = ::playNzbIndex, guide = listing, back = { nav.popBackStack() },
+                onGuideMatch = { item, addon -> details(item, addon, true) })
         }
         mobileBrowseDestinations(nav, openTitle)
         composable("downloads") { MobileDownloads(profile, catalog.downloads, back = { nav.popBackStack() },

@@ -33,9 +33,10 @@ On TV, phones and tablets, turn on **Enable NZBIndex** in Usenet streaming.
 It starts off for each profile. You need an enabled NNTP provider. You can
 leave **Search built-in indexers** off if you only want NZBIndex.
 
-On TV, choose **NZBIndex** at the top of **Search**. If Search already has
-text, NZBIndex looks it up immediately. You can also enter a title or filename
-in the NZBIndex window and press **Search**. That query goes only to NZBIndex.
+On **Search**, choose **NZBIndex** beside the search field on phones and tablets
+or above it on TV. If the field already has text, NZBIndex looks it up immediately.
+To search only NZBIndex, open it with the field empty, enter a title or filename
+there and press **Search**.
 
 NZBIndex receives the title and, for series, the episode number. Open the
 **NZBIndex** tab to see raw posts. The labels describe the available metadata.

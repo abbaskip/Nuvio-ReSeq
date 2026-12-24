@@ -49,6 +49,9 @@ internal fun MobilePlaylistEditor(source: PlaylistSource, vm: LiveTvSettingsView
                 Action("Only cache artwork for browsed titles", selected = draft.vodSourceOnly) { draft = draft.copy(vodSourceOnly = !draft.vodSourceOnly) }
             }
             if (!source.isAddon) item { MobileTextInput("User agent", draft.userAgent) { draft = draft.copy(userAgent = it) } }
+            item { Action("Use logos from EPG", selected = draft.logoSource == "epg") {
+                draft = draft.copy(logoSource = if (draft.logoSource == "epg") "playlist" else "epg")
+            } }
             item { Action("Use guide from playlist", selected = draft.useEmbeddedEpg) { draft = draft.copy(useEmbeddedEpg = !draft.useEmbeddedEpg) } }
             if (source.isXtream) item { LazyRow { items(listOf("auto", "ts", "m3u8")) { format ->
                 Action(format, selected = draft.streamFormat == format) { draft = draft.copy(streamFormat = format) }
@@ -72,6 +75,17 @@ internal fun MobileGuideSettings(vm: LiveTvSettingsViewModel, close: () -> Unit)
     val storage by vm.storage.collectAsStateWithLifecycle()
     val busy by vm.storageBusy.collectAsStateWithLifecycle()
     val message by vm.storageMessage.collectAsStateWithLifecycle()
+    var reset by remember { mutableStateOf<String?>(null) }
+    val maintenance = remember(vm) { mapOf(
+        "Reset channel names and numbers" to { vm.resetChannelEdits() },
+        "Reset channel order" to { vm.resetChannelOrder() },
+        "Reset group names and order" to { vm.resetGroupEdits() },
+        "Remove all channel copies" to { vm.clearChannelCopies() },
+        "Reset EPG assignments to automatic" to { vm.resetEpgAssignments() },
+        "Unhide all groups" to { vm.unhideAllGroups() },
+        "Clear favourite channels" to { vm.clearFavorites() },
+        "Clear recently watched channels" to { vm.clearRecent() }
+    ) }
     var parental by remember { mutableStateOf(false) }
     if (parental) { MobileParentalSettings(vm) { parental = false }; return }
     TouchSheet(close) {
@@ -99,7 +113,15 @@ internal fun MobileGuideSettings(vm: LiveTvSettingsViewModel, close: () -> Unit)
             items(user.groupsHiddenFromGuide.toList()) { id -> Action("Unhide group · " + vm.groupLabel(id)) { vm.unhideGroup(id) } }
             item { SectionTitle("IPTV storage"); Action(if (busy) "Measuring…" else "Measure storage") { if (!busy) vm.measureStorage() } }
             storage?.let { item { Label(it.readable()) } }
+            item { SectionTitle("Guide maintenance") }
+            items(maintenance.keys.toList()) { label -> Action(label) { reset = label } }
             message?.let { item { Label(it) } }
+        }
+        reset?.let { label ->
+            ConfirmAction("$label for this profile?", "Confirm", { reset = null }) {
+                maintenance.getValue(label).invoke()
+                reset = null
+            }
         }
     }
 }

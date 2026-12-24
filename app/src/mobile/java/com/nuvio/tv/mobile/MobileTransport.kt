@@ -76,6 +76,7 @@ internal fun BoxScope.MobileTransport(state: PlayerUiState, timeline: PlaybackTi
                     event(PlayerEvent.OnTogglePlayerStatsHud)
                 }
             }
+            PlayerIcon("Playback options", Icons.Default.Settings) { tool("Playback options") }
             PlayerIcon("Speed", Icons.Default.Speed) { tool("Speed") }
             PlayerIcon("Aspect", Icons.Default.AspectRatio) { event(PlayerEvent.OnToggleAspectRatio) }
             if (state.discTitles.isNotEmpty()) {

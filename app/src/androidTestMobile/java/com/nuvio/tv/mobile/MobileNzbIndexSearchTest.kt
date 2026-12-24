@@ -24,6 +24,7 @@ class MobileNzbIndexSearchTest {
     @get:Rule val compose = createAndroidComposeRule<MobileActivity>()
 
     @Test fun shortcutUsesCurrentTextAndKeepsFilenameSearchSeparate() {
+        var iptvQuery: String? = null
         val activity = compose.activity
         val context = object : ContextWrapper(activity.applicationContext) {
             override fun getSharedPreferences(name: String, mode: Int) =
@@ -55,7 +56,7 @@ class MobileNzbIndexSearchTest {
                     }
                     MaterialTheme {
                         Box(Modifier.widthIn(max = 360.dp)) {
-                            MobileSearch(catalog.layout, { _, _, _ -> }, {}, {}, { _, _ -> }, nzbIndex = model)
+                            MobileSearch(catalog.layout, { _, _, _ -> }, {}, {}, { _, _ -> }, onIptvSearch = { iptvQuery = it }, nzbIndex = model)
                         }
                     }
                 }
@@ -77,6 +78,8 @@ class MobileNzbIndexSearchTest {
             compose.onNodeWithText(NzbIndex.NAME).assertDoesNotExist()
             compose.onNode(hasSetTextAction()).assert(hasText("A"))
             assertEquals("", model.query)
+            compose.onNodeWithText("Search IPTV").performTouchInput { click() }
+            compose.runOnIdle { assertEquals("A", iptvQuery) }
         } finally {
             server.stop()
             sources.clearAllProfiles()

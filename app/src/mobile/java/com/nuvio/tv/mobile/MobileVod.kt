@@ -1,6 +1,9 @@
 package com.nuvio.tv.mobile
 
 import android.app.Activity
+import com.nuvio.tv.core.debrid.cloudMagnet
+import com.nuvio.tv.core.streams.StreamBadgeSettings
+import com.nuvio.tv.livetv.thumbs.*
 import android.widget.Toast
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -57,6 +60,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
     val destination = com.nuvio.tv.ui.components.LocalQueueDestination.current
     val routing = LocalDestinationRouting.current
     val p2p by vm.p2pEnabled.collectAsStateWithLifecycle(initialValue = false)
+    val badges by vm.streamBadgeSettings.collectAsStateWithLifecycle(StreamBadgeSettings())
     val shared by vm.sharedStream.collectAsStateWithLifecycle()
     val preference by vm.playerPreference.collectAsStateWithLifecycle(null)
     val context = LocalContext.current
@@ -146,6 +150,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
             if (!video.poster.isNullOrBlank()) MediaArt(video.poster, androidx.compose.material.icons.Icons.Default.Movie,
                 Modifier.size(38.dp, 54.dp))
         }
+        state.autoPlayFallback?.let { MobileFallback(it) { vm.onEvent(StreamScreenEvent.OnCancelSourceAutoPlay) } }
         MobileSourceTabs(state.availableAddons, state.selectedAddonFilter) { vm.onEvent(StreamScreenEvent.OnAddonFilterSelected(it)) }
         LazyColumn(Modifier.weight(1f), state = sourceList, contentPadding = PaddingValues(vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -155,7 +160,7 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
             shared?.takeIf { state.selectedAddonFilter == null || it.stream.addonName == state.selectedAddonFilter }?.let {
                 item { Action("Play party’s shared source") { resolve(it.stream, null, false, false) } }
             }
-            items(state.filteredStreams) { stream -> SourceTile(stream, !busy) {
+            items(state.filteredStreams) { stream -> SourceTile(stream, !busy, badges.showAddonLogo, badges.showFileSizeBadges, badges.badgePlacement) {
                 val session = routing?.controller?.attached?.value?.session
                 if (session == null || download || vm.queueTicket != null) selected = stream
                 else scope.launch {
@@ -176,6 +181,16 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
     selected?.let { stream -> TouchSheet({ selected = null }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SourceText(stream)
+            if (remember(stream) { stream.cloudMagnet() != null }) {
+                val destinations by vm.cloudDestinations.collectAsStateWithLifecycle(emptyList())
+                if (destinations.isNotEmpty()) Label(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.tv_cloud_scope), small = true)
+                destinations.forEach { provider ->
+                    Action("Save to " + provider.displayName + " cloud", Modifier.fillMaxWidth()) {
+                        selected = null
+                        vm.saveSource(stream, provider)
+                    }
+                }
+            }
             if (com.nuvio.tv.core.playbackqueue.hasPinCandidate(stream)) {
                 for ((label, next) in listOf("Play this file next" to true, "Add this file to queue" to false)) {
                     Action(label + (destination?.let { " on " + it.name } ?: ""), Modifier.fillMaxWidth()) {
@@ -209,6 +224,7 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
     recommendation: (PostPlayRecommendation, VideoAction) -> Unit,
     mixCompleted: ((Boolean, String?) -> Unit)? = null, vm: PlayerViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    PlayerSeekThumbsHook(vm)
     val timeline by vm.playbackTimeline.collectAsStateWithLifecycle()
     val postPlay by vm.postPlayRecommendationUiState.collectAsStateWithLifecycle()
     val rateMovies by vm.promptToRateAfterWatching.collectAsStateWithLifecycle(false)
@@ -325,6 +341,13 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
             PlayerDebugStatsOverlay(vm, state.currentStreamUrl, Modifier.align(Alignment.TopStart).padding(8.dp))
         }
         if (controls) {
+            if (state.isTorrentStream && !state.hideTorrentStats) {
+                val speed = android.text.format.Formatter.formatShortFileSize(
+                    androidx.compose.ui.platform.LocalContext.current, state.torrentDownloadSpeed)
+                Label("$speed/s · ${state.torrentSeeds} seeds · ${state.torrentPeers} peers",
+                    Modifier.align(Alignment.TopCenter).padding(top = 64.dp).background(Color.Black.copy(alpha = .7f)).padding(4.dp),
+                    small = true)
+            }
             MobileTransport(state, timeline, scrub, { scrub = it }, {
                 scrub?.let { vm.onEvent(PlayerEvent.OnSeekTo((it * timeline.duration).toLong())) }; scrub = null
             }, downloaded = vm.getCurrentStreamUrl().startsWith("file:") && (state.isPlaying || timeline.duration > 0),
@@ -340,9 +363,16 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
                 Action("Back", onClick = back)
             }
         }
+        scrub?.let { fraction ->
+            val position = (timeline.duration * fraction).toLong()
+            SeekThumbAbove(SeekThumbs.Owner.MAIN, position, fraction, seekThumbTime(position),
+                visible = timeline.duration > 0, remote = vm.seekrPreview,
+                modifier = Modifier.align(Alignment.BottomStart).padding(bottom = 124.dp))
+        }
         state.error?.let {
-            Column(Modifier.align(Alignment.Center).background(Color.Black).padding(8.dp)) {
+            Column(Modifier.align(Alignment.Center).background(Color.Black).verticalScroll(rememberScrollState()).padding(8.dp)) {
                 Label(it)
+                MobileRecovery(state, vm::onEvent)
                 Action("Retry") { vm.onEvent(PlayerEvent.OnRetry) }
                 Action("Change source") { vm.onEvent(PlayerEvent.OnShowSourcesPanel) }
             }

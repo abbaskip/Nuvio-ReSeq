@@ -24,8 +24,9 @@ class StreamBadgeConfigServer(
     private val onSettingsChanged: (StreamBadgeSettings) -> Unit,
     private val context: Context? = null,
     private val logoProvider: (() -> ByteArray?)? = null,
-    port: Int = 8091
-) : NanoHTTPD(port) {
+    port: Int = 8091,
+    localOnly: Boolean = false
+) : NanoHTTPD(if (localOnly) "127.0.0.1" else null, port) {
     private val gson = Gson()
     private val settingsMapType = object : TypeToken<Map<String, Any?>>() {}.type
     @OptIn(ExperimentalSerializationApi::class)
@@ -231,7 +232,8 @@ class StreamBadgeConfigServer(
             context: Context? = null,
             logoProvider: (() -> ByteArray?)? = null,
             startPort: Int = 8091,
-            maxAttempts: Int = 10
+            maxAttempts: Int = 10,
+            localOnly: Boolean = false
         ): StreamBadgeConfigServer? {
             for (port in startPort until startPort + maxAttempts) {
                 try {
@@ -240,7 +242,8 @@ class StreamBadgeConfigServer(
                         onSettingsChanged = onSettingsChanged,
                         context = context,
                         logoProvider = logoProvider,
-                        port = port
+                        port = if (localOnly) 0 else port,
+                        localOnly = localOnly
                     )
                     server.start(SOCKET_READ_TIMEOUT, false)
                     return server

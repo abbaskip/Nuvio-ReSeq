@@ -18,21 +18,24 @@ import com.nuvio.tv.livetv.ondemand.*
 import com.nuvio.tv.livetv.record.LiveTvRecording
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 import com.nuvio.tv.ui.navigation.Screen
-import kotlinx.coroutines.delay
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun MobileIptvLibrary(back: () -> Unit, play: (String) -> Unit, vm: OnDemandViewModel = hiltViewModel()) {
+internal fun MobileIptvLibrary(back: () -> Unit, play: (String) -> Unit, initialSearch: String? = null, vm: OnDemandViewModel = hiltViewModel()) {
     val state by vm.ui.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf<VodItem?>(null) }
     var locked by remember { mutableStateOf<OnDemandSection?>(null) }
-    var global by rememberSaveable { mutableStateOf(false) }
+    var global by rememberSaveable { mutableStateOf(initialSearch != null) }
     var categories by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
-    val matches by produceState<List<VodItem>>(emptyList(), global, query) {
-        value = emptyList()
-        if (global && query.trim().length >= 2) { delay(250); value = vm.searchEverywhere(query) }
+    val search: OnDemandLibrarySearchViewModel = hiltViewModel()
+    val results by search.ui.collectAsStateWithLifecycle()
+    var seeded by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(initialSearch) {
+        if (!seeded && initialSearch != null) search.queryChanged(initialSearch)
+        seeded = true
     }
+    val keyboard = LocalSoftwareKeyboardController.current
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
         BrowseHeading("IPTV movies and series", back)
         LazyRow {
@@ -43,8 +46,16 @@ internal fun MobileIptvLibrary(back: () -> Unit, play: (String) -> Unit, vm: OnD
             if (!global) item { Action("Manage categories") { categories = true } }
             if (!global && state.hasGenres) item { Action("Genres", selected = state.byGenre, onClick = vm::toggleGenres) }
         }
-        MobileTextInput(if (global) "Search all IPTV libraries" else "Search this library", if (global) query else state.query) { if (global) query = it else vm.search(it) }
-        if (!global) {
+        if (global) {
+            MobileTextInput("Search all IPTV libraries", results.query, search::queryChanged)
+            LazyRow {
+                items(listOf(null, VodKind.MOVIE, VodKind.SERIES)) { kind ->
+                    Action(when (kind) { null -> "All"; VodKind.MOVIE -> "Movies"; else -> "Series" },
+                        selected = results.kind == kind) { keyboard?.hide(); search.selectKind(kind) }
+                }
+            }
+        } else {
+            MobileTextInput("Search this library", state.query, vm::search)
             LazyRow { items(state.sections) { section ->
                 val title = when (section) { OnDemandSection.All -> "All"; OnDemandSection.Recent -> "Recent"
                     is OnDemandSection.Category -> section.category.name; is OnDemandSection.Genre -> section.name }
@@ -54,18 +65,43 @@ internal fun MobileIptvLibrary(back: () -> Unit, play: (String) -> Unit, vm: OnD
             } }
             LazyRow { items(VodSort.entries.toList()) { sort -> Action(sort.label, selected = sort == state.sort) { vm.setSort(sort) } } }
         }
-        val items = if (global) matches else state.items
-        if (state.loading && !global) LinearProgressIndicator()
-        if (items.isEmpty() && !state.loading) Label(if (global) "Search by movie or series title." else "No titles in this selection. Enable movie and series import for your IPTV source.")
-        LazyVerticalGrid(GridCells.Adaptive(108.dp), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(items.size) { index ->
-                val item = items[index]
-                Column(Modifier.fillMaxWidth().mediaPanel().clickable { selected = item }) {
+        val busy = if (global) results.loading else state.loading
+        if (busy) LinearProgressIndicator()
+        if (global && results.error) Action("Retry search", onClick = search::submit)
+        if (!busy && (if (global) results.rows.all { it.items.isEmpty() } else state.items.isEmpty())) {
+            Label(when {
+                !global -> "No titles in this selection. Enable movie and series import for your IPTV source."
+                results.query.trim().length < 2 -> "Search by movie or series title."
+                else -> "No matching titles."
+            })
+        }
+        fun LazyGridScope.titles(entries: List<VodItem>) {
+            items(entries) { item ->
+                Column(Modifier.fillMaxWidth().mediaPanel().clickable { keyboard?.hide(); selected = item }) {
                     AsyncImage(vm.posterFor(item), null, Modifier.fillMaxWidth().aspectRatio(2f / 3f), contentScale = ContentScale.Crop)
                     Label(vm.nameFor(item), small = true, lines = 2)
                 }
             }
-            if (!global && !state.endReached && !state.loading) item(span = { GridItemSpan(maxLineSpan) }) { Action("Load more", onClick = vm::loadMore) }
+        }
+        key(global, results.query, results.kind) {
+            LazyVerticalGrid(GridCells.Adaptive(108.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (global) {
+                    results.rows.filter { it.items.isNotEmpty() }.forEach { row ->
+                        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(row.playlist.name) }
+                        titles(row.items)
+                        if (row.hasMore) item(span = { GridItemSpan(maxLineSpan) }) {
+                            if (row.loading) LinearProgressIndicator()
+                            else Action("More from " + row.playlist.name) { search.loadMore(row.playlist.id) }
+                        }
+                    }
+                } else {
+                    titles(state.items)
+                    if (!state.endReached && !state.loading && state.query.isBlank()) item(span = { GridItemSpan(maxLineSpan) }) {
+                        Action("Load more", onClick = vm::loadMore)
+                    }
+                }
+            }
         }
     }
     locked?.let { section -> MobilePinPrompt("Unlock category", { locked = null }) { pin ->

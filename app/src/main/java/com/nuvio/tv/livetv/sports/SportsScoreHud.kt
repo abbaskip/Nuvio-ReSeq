@@ -94,6 +94,10 @@ internal class SportsScoreHudFocus {
 
     fun clear() { gameId = null }
 
+    fun next(scores: SportsHudScores) {
+        if (scores.games.size > 1) gameId = scores.games[(scores.indexOf(gameId) + 1) % scores.games.size].id
+    }
+
     fun enter(scores: SportsHudScores?): Boolean {
         if (scores == null || scores.games.size < 2) return false
         gameId = scores.games.first().id
@@ -125,7 +129,7 @@ internal class SportsScoreHudFocus {
 }
 
 @Composable
-internal fun SportsScoreHud(scores: SportsHudScores, focus: SportsScoreHudFocus, use24h: Boolean, modifier: Modifier = Modifier) {
+internal fun SportsScoreHud(scores: SportsHudScores, focus: SportsScoreHudFocus, use24h: Boolean, modifier: Modifier = Modifier, touch: Boolean = false) {
     val focused = focus.gameId != null
     val index = scores.indexOf(focus.gameId)
     val ev = scores.games[index]
@@ -143,7 +147,7 @@ internal fun SportsScoreHud(scores: SportsHudScores, focus: SportsScoreHudFocus,
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LiveText(status, modifier = Modifier.weight(1f), maxLines = 1, size = 10.sp, weight = FontWeight.Bold)
             if (scores.games.size > 1) {
-                LiveText(if (focused) "‹  ${index + 1} / ${scores.games.size}  ›" else "↑ Scores",
+                LiveText(if (touch) "${index + 1} / ${scores.games.size}  ›" else if (focused) "‹  ${index + 1} / ${scores.games.size}  ›" else "↑ Scores",
                     size = 10.sp, weight = FontWeight.SemiBold, color = Color(0xFFD2DAEA))
             }
         }

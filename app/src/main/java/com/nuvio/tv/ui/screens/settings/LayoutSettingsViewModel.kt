@@ -566,14 +566,15 @@ class LayoutSettingsViewModel @Inject constructor(
         }
     }
 
-    fun startStreamBadgeQrMode() {
-        val ip = DeviceIpAddress.get(context)
+    fun startStreamBadgeQrMode(localOnly: Boolean = false) {
+        val ip = if (localOnly) "127.0.0.1" else DeviceIpAddress.get(context)
         if (ip == null) {
             _streamBadgeUiState.update { it.copy(serverError = context.getString(R.string.error_network_required)) }
             return
         }
         stopStreamBadgeServer()
         streamBadgeServer = StreamBadgeConfigServer.startOnAvailablePort(
+            localOnly = localOnly,
             currentSettingsProvider = { _streamBadgeUiState.value.settings },
             onSettingsChanged = { settings ->
                 _streamBadgeUiState.update { it.copy(settings = settings) }
@@ -591,7 +592,7 @@ class LayoutSettingsViewModel @Inject constructor(
         _streamBadgeUiState.update {
             it.copy(
                 isQrModeActive = true,
-                qrCodeBitmap = QrCodeGenerator.generate(url, 512),
+                qrCodeBitmap = if (localOnly) null else QrCodeGenerator.generate(url, 512),
                 serverUrl = url,
                 serverError = null
             )

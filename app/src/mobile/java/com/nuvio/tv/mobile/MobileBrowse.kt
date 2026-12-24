@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.core.usenet.NzbIndex
+import com.nuvio.tv.core.tracking.supportsMembershipFor
+import com.nuvio.tv.ui.components.posteroptions.PosterOptionsController
+import com.nuvio.tv.ui.components.posteroptions.TrackingRemovalConfirmationDialog
 import com.nuvio.tv.domain.model.*
 import com.nuvio.tv.ui.screens.detail.TvdbOrderControlViewModel
 import com.nuvio.tv.ui.screens.library.*
@@ -33,7 +36,7 @@ import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 
 @Composable
 internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview, String?, VideoAction) -> Unit, advanced: () -> Unit, flickPick: () -> Unit,
-    onPlayNzbIndex: (String, String) -> Unit,
+    onPlayNzbIndex: (String, String) -> Unit, onIptvSearch: (String) -> Unit,
     guide: GuideLookup? = null, back: () -> Unit = {}, onGuideMatch: (MetaPreview, String?) -> Unit = { _, _ -> },
     vm: SearchViewModel = hiltViewModel(), nzbIndex: NzbIndexSearchViewModel = hiltViewModel()) {
     val nzbIndexEnabled by nzbIndex.enabled.collectAsStateWithLifecycle()
@@ -42,7 +45,9 @@ internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview,
     val screens by layout.customPosterEnabledScreens.collectAsStateWithLifecycle(CustomPosterScreen.ALL)
     val searchPattern = patternForScreen(pattern, CustomPosterScreen.SEARCH, screens)
     val keyboard = LocalSoftwareKeyboardController.current
-    var menu by remember { mutableStateOf<Pair<MetaPreview, String?>?>(null) }
+    val movies by vm.watchedMovieIds.collectAsStateWithLifecycle()
+    val shows by vm.watchedSeriesIds.collectAsStateWithLifecycle()
+    fun watched(item: MetaPreview) = item.id in (if (isSeriesLikeType(item.apiType)) shows else movies)
     var removeRecent by remember { mutableStateOf<String?>(null) }
     val submit = { vm.onEvent(SearchEvent.SubmitSearch); keyboard?.hide(); Unit }
     var autoOpen by rememberSaveable(guide) { mutableStateOf(guide != null) }
@@ -62,10 +67,13 @@ internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview,
         }
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
-        if (guide != null) BrowseHeading("Find in Nuvio", back) else Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { SectionTitle("Search") }
-            Action("Flick Pick", onClick = flickPick)
-            Action("Advanced Discover", onClick = advanced)
+        if (guide != null) BrowseHeading("Find in Nuvio", back) else SectionTitle("Search")
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            item { Action("Search IPTV") { autoOpen = false; keyboard?.hide(); onIptvSearch(state.query.trim()) } }
+            if (guide == null) {
+                item { Action("Flick Pick", onClick = flickPick) }
+                item { Action("Advanced Discover", onClick = advanced) }
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(state.query, { autoOpen = false; vm.onEvent(SearchEvent.QueryChanged(it)) }, Modifier.weight(1f),
@@ -115,7 +123,7 @@ internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview,
                 }
                 val addon = state.discoverCatalogs.find { it.key == state.selectedDiscoverCatalogKey }?.addonBaseUrl
                 items(state.discoverResults) { item -> Poster(remember(item, searchPattern) { item.withCustomPosterUrl(searchPattern) }, Modifier.fillMaxWidth(),
-                    { open(item, addon, VideoAction.Details) }, { menu = item to addon }) }
+                    { open(item, addon, VideoAction.Details) }, { vm.posterOptions.show(item, addon) }, watched = watched(item)) }
                 if (state.discoverResults.isNotEmpty() && state.discoverHasMore) item(span = { GridItemSpan(maxLineSpan) }) {
                     Action("More titles") { vm.onEvent(SearchEvent.LoadNextDiscoverResults) }
                 }
@@ -126,7 +134,7 @@ internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview,
                 state.catalogRows.forEach { row ->
                     item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(row.catalogName) }
                     items(row.items) { item -> Poster(remember(item, searchPattern) { item.withCustomPosterUrl(searchPattern) }, Modifier.fillMaxWidth(),
-                        { autoOpen = false; open(item, row.addonBaseUrl, VideoAction.Details) }, { autoOpen = false; menu = item to row.addonBaseUrl }) }
+                        { autoOpen = false; open(item, row.addonBaseUrl, VideoAction.Details) }, { autoOpen = false; vm.posterOptions.show(item, row.addonBaseUrl) }, watched = watched(item)) }
                     if (row.hasMore && row.supportsSkip) item(span = { GridItemSpan(maxLineSpan) }) {
                         Action("More from " + row.catalogName) { vm.onEvent(SearchEvent.LoadMoreCatalog(row.catalogId, row.addonId, row.apiType)) }
                     }
@@ -138,7 +146,7 @@ internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview,
         }
     }
     if (nzbIndexEnabled && nzbIndex.visible) MobileNzbIndexSheet(nzbIndex, onPlayNzbIndex)
-    menu?.let { (title, url) -> VideoActions(title.name, { menu = null }) { menu = null; open(title, url, it) } }
+    SearchPosterActions(vm.posterOptions, open)
     removeRecent?.let { term -> ConfirmAction(if (term.isBlank()) "Clear search history?" else "Remove " + term + "?", "Remove", { removeRecent = null }) {
         vm.onEvent(if (term.isBlank()) SearchEvent.ClearRecentSearches else SearchEvent.RemoveRecentSearch(term))
         removeRecent = null
@@ -231,4 +239,49 @@ private fun LibraryShortcut(label: String, icon: androidx.compose.ui.graphics.ve
         Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
         Label(label, strong = true)
     }
+}
+
+@Composable
+private fun SearchPosterActions(controller: PosterOptionsController, open: OpenMobileTitle) {
+    val state by controller.state.collectAsStateWithLifecycle()
+    state.target?.let { item ->
+        val series = isSeriesLikeType(item.apiType)
+        fun watched(date: Long?) {
+            if (series) controller.toggleSeriesWatched(date) else controller.toggleMovieWatched(date)
+            controller.dismiss()
+        }
+        VideoActions(item.name, controller::dismiss, extra = {
+            if (!state.isLibraryPending) Action(if (state.isInLibrary) "Remove from library" else "Add to library", Modifier.fillMaxWidth()) {
+                controller.toggleLibrary()
+                controller.dismiss()
+            }
+            if (state.libraryListTabs.any { it.supportsMembershipFor(item.apiType) }) {
+                Action("Choose lists", Modifier.fillMaxWidth(), onClick = controller::openListPicker)
+            }
+            if (!state.isWatchedPending && (series || canMarkSingleVideoType(item.apiType))) {
+                if (state.isWatched) Action(if (series) "Mark series unwatched" else "Mark unwatched",
+                    Modifier.fillMaxWidth()) { watched(null) }
+                else MarkWatchedAction(if (series) "Mark series watched" else "Mark watched",
+                    item.name, Modifier.fillMaxWidth()) { watched(it) }
+            }
+        }) { action ->
+            controller.dismiss()
+            open(item, state.addonBaseUrl.ifBlank { null }, action)
+        }
+    }
+    if (state.listPickerActive) TouchSheet(controller::dismissListPicker) {
+        BrowseHeading(state.listPickerTitle.orEmpty(), controller::dismissListPicker)
+        LazyColumn(Modifier.weight(1f, fill = false)) {
+            items(state.libraryListTabs.filter { it.supportsMembershipFor(state.listPickerContentType.orEmpty()) }) { tab ->
+                Action(tab.title, Modifier.fillMaxWidth(), selected = state.listPickerMembership[tab.key] == true) {
+                    if (!state.listPickerPending) controller.toggleListMembership(tab.key)
+                }
+            }
+        }
+        state.listPickerError?.let { Label(it) }
+        if (state.listPickerPending) LinearProgressIndicator() else Action("Save lists", onClick = controller::saveListPicker)
+    }
+    if (state.removalConfirmations.isNotEmpty()) TrackingRemovalConfirmationDialog(
+        state.listPickerTitle.orEmpty(), state.removalConfirmations, state.listPickerPending || state.isLibraryPending,
+        controller::confirmDestructiveRemoval, controller::cancelDestructiveRemoval)
 }

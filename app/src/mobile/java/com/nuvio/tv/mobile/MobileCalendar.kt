@@ -23,7 +23,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.calendar.*
-import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.TeamLogo
 import androidx.compose.ui.semantics.semantics
@@ -64,14 +63,14 @@ internal fun CalendarEventArt(entry: CalendarItem) {
 }
 
 @Composable
-internal fun MobileCalendar(onWatch: (LiveChannel) -> Unit, onTitle: (String, String, String) -> Unit, vm: CalendarViewModel = hiltViewModel()) {
+internal fun MobileCalendar(onWatch: WatchFixture, onTitle: (String, String, String) -> Unit, vm: CalendarViewModel = hiltViewModel()) {
     val profile = vm.profile.collectAsStateWithLifecycle(initialValue = null).value ?: return
     key(profile) { CalendarAgenda(vm, profile, onWatch, onTitle) }
 }
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: (LiveChannel) -> Unit, onTitle: (String, String, String) -> Unit) {
+private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: WatchFixture, onTitle: (String, String, String) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val region = locale.country.ifBlank { CalendarRepository.region() }
     val zone = ZoneId.systemDefault()

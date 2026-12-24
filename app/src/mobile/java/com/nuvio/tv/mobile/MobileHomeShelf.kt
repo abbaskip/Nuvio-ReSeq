@@ -54,7 +54,7 @@ internal fun MetaPreview.posterYears(): String? {
 
 @Composable
 internal fun Poster(item: MetaPreview, modifier: Modifier, open: () -> Unit, more: () -> Unit, showCaption: Boolean = true,
-    corners: RoundedCornerShape = posterCorners) {
+    corners: RoundedCornerShape = posterCorners, watched: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.combinedClickable(onClick = open, onLongClickLabel = "Title actions", onLongClick = more)) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(corners).background(colors.surfaceVariant),
@@ -65,6 +65,9 @@ internal fun Poster(item: MetaPreview, modifier: Modifier, open: () -> Unit, mor
                 HomeArtwork(item.name, homeImages(item.poster, item.rawPosterUrl, item.background,
                     item.landscapePoster, logo = item.logo), description = if (showCaption) null else item.name)
             }
+            if (watched) androidx.compose.material3.Text("✓ Watched",
+                Modifier.align(Alignment.TopEnd).background(colors.surface).padding(4.dp),
+                style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
         }
         if (showCaption || item.isTvMix) {
             Text(item.name, Modifier.padding(top = 5.dp), color = colors.onSurface,

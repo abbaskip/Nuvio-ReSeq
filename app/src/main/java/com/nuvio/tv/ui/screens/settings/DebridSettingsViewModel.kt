@@ -87,14 +87,15 @@ class DebridSettingsViewModel @Inject constructor(
         update { dataStore.setResolverPriority(providerIds) }
     }
 
-    fun startFormatterQrMode() {
-        val ip = DeviceIpAddress.get(context)
+    fun startFormatterQrMode(localOnly: Boolean = false) {
+        val ip = if (localOnly) "127.0.0.1" else DeviceIpAddress.get(context)
         if (ip == null) {
             _uiState.update { it.copy(serverError = context.getString(R.string.error_network_required)) }
             return
         }
         stopFormatterServer()
         formatterServer = DebridFormatterConfigServer.startOnAvailablePort(
+            localOnly = localOnly,
             currentSettingsProvider = {
                 val state = _uiState.value
                 DebridFormatterSettings(
@@ -129,7 +130,7 @@ class DebridSettingsViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 isFormatterQrModeActive = true,
-                formatterQrCodeBitmap = QrCodeGenerator.generate(url, 512),
+                formatterQrCodeBitmap = if (localOnly) null else QrCodeGenerator.generate(url, 512),
                 formatterServerUrl = url,
                 serverError = null
             )

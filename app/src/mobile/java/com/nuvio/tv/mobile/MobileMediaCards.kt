@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nuvio.tv.domain.model.*
+import com.nuvio.tv.core.streams.StreamBadgePlacement
+import com.nuvio.tv.ui.components.StreamBadgeChips
 import com.nuvio.tv.ui.screens.detail.formatReleaseDate
 
 internal val mediaCorners = RoundedCornerShape(5.dp)
@@ -136,12 +138,17 @@ internal fun EpisodeTile(episode: Video, watched: Boolean, progress: Float, rati
 }
 
 @Composable
-internal fun SourceTile(stream: Stream, enabled: Boolean, select: () -> Unit) {
+internal fun SourceTile(stream: Stream, enabled: Boolean, logo: Boolean = true, size: Boolean = true,
+    placement: StreamBadgePlacement = StreamBadgePlacement.BOTTOM, select: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().mediaPanel().combinedClickable(enabled = enabled, onClick = select, onLongClick = select)
         .padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-        MediaArt(stream.addonLogo, Icons.Default.VideoLibrary, Modifier.size(44.dp).clip(mediaCorners), ContentScale.Fit)
-        SourceText(stream, Modifier.weight(1f))
+        if (logo) MediaArt(stream.addonLogo, Icons.Default.VideoLibrary, Modifier.size(44.dp).clip(mediaCorners), ContentScale.Fit)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (placement == StreamBadgePlacement.TOP) StreamBadgeChips(stream.badges, stream.behaviorHints?.videoSize, size)
+            SourceText(stream)
+            if (placement == StreamBadgePlacement.BOTTOM) StreamBadgeChips(stream.badges, stream.behaviorHints?.videoSize, size)
+        }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = c.primary)
     }
 }

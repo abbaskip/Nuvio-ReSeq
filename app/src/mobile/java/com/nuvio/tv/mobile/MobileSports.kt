@@ -39,10 +39,12 @@ import com.nuvio.tv.livetv.sports.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+internal typealias WatchFixture = (LiveChannel, SportsEvent) -> Unit
+
 internal val LocalMobileReplay = staticCompositionLocalOf<(SportsLaunch.Catchup) -> Boolean> { { false } }
 
 @Composable
-internal fun MobileSports(onWatch: (LiveChannel) -> Unit, vm: SportsViewModel = hiltViewModel()) {
+internal fun MobileSports(onWatch: WatchFixture, vm: SportsViewModel = hiltViewModel()) {
     var chip by rememberSaveable { mutableStateOf<String?>(null) }
     var day by rememberSaveable { mutableIntStateOf(0) }
     var eventId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -181,7 +183,7 @@ internal fun MobileSportsEventList(
 }
 
 @Composable
-internal fun CalendarFixtureSheet(fixture: SportsEvent, onWatch: (LiveChannel) -> Unit, onClose: () -> Unit,
+internal fun CalendarFixtureSheet(fixture: SportsEvent, onWatch: WatchFixture, onClose: () -> Unit,
     vm: SportsViewModel = hiltViewModel()) {
     val event = remember(vm, fixture) { vm.calendarFixture(fixture.id) ?: fixture }
     val general by vm.matches.collectAsStateWithLifecycle()
@@ -194,7 +196,7 @@ internal fun CalendarFixtureSheet(fixture: SportsEvent, onWatch: (LiveChannel) -
 }
 
 @Composable
-private fun FixtureSheet(event: SportsEvent, channels: List<ChannelMatch>, onWatch: (LiveChannel) -> Unit,
+private fun FixtureSheet(event: SportsEvent, channels: List<ChannelMatch>, onWatch: WatchFixture,
     onClose: () -> Unit, vm: SportsViewModel) {
     val follows by vm.follows.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -242,7 +244,7 @@ private fun FixtureSheet(event: SportsEvent, channels: List<ChannelMatch>, onWat
                 FixtureChannelRow(match.channel.sportsChannelLabel, canRecord = event.state != GameState.POST,
                     canReplay = match.catchup && event.startMs <= System.currentTimeMillis(),
                     onRecord = { recording = match.channel.key },
-                    onWatch = { onClose(); onWatch(match.channel) },
+                    onWatch = { onClose(); onWatch(match.channel, event) },
                     onReplay = {
                         val request = if (vm.watchFromStart(event, match)) SportsLaunch.takeCatchup() else null
                         if (request != null && replay(request)) onClose() else message = "Replay is unavailable on this channel."
@@ -251,7 +253,7 @@ private fun FixtureSheet(event: SportsEvent, channels: List<ChannelMatch>, onWat
             if (!addonMatches.isNullOrEmpty()) {
                 SectionTitle(if (event.state == GameState.POST) "Replays and highlights" else "Sports add-ons")
                 addonMatches.forEach { match ->
-                    Action(match.channel.sportsChannelLabel) { onClose(); onWatch(match.channel) }
+                    Action(match.channel.sportsChannelLabel) { onClose(); onWatch(match.channel, event) }
                 }
             }
             if (message.isNotBlank()) Label(message)

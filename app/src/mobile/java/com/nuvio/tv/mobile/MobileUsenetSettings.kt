@@ -30,37 +30,40 @@ internal fun MobileUsenetSettings(vm: UsenetSourcesViewModel = hiltViewModel()) 
         UsenetSettingsContent(remember { FocusRequester() }, vm)
     }
 
-    editorUrl?.let { url ->
-        TouchSheet(vm::stopPhoneSetup) {
-            BrowseHeading(stringResource(R.string.usenet_ranking_edit), vm::stopPhoneSetup)
-            key(url) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize().imePadding(),
-                    factory = { context ->
-                        val origin = Uri.parse(url)
-                        WebView(context).apply {
-                            settings.javaScriptEnabled = true
-                            settings.allowFileAccess = false
-                            settings.allowContentAccess = false
-                            webViewClient = object : WebViewClient() {
-                                private fun isEditor(uri: Uri): Boolean =
-                                    uri.scheme == origin.scheme && uri.host == origin.host && uri.port == origin.port
+    editorUrl?.let { MobileSettingsEditor(it, stringResource(R.string.usenet_ranking_edit), vm::stopPhoneSetup) }
+}
 
-                                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
-                                    !isEditor(request.url)
+@Composable
+internal fun MobileSettingsEditor(url: String, title: String, close: () -> Unit) {
+    TouchSheet(close) {
+        BrowseHeading(title, close)
+        key(url) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize().imePadding(),
+                factory = { context ->
+                    val origin = Uri.parse(url)
+                    WebView(context).apply {
+                        settings.javaScriptEnabled = true
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        webViewClient = object : WebViewClient() {
+                            private fun isEditor(uri: Uri): Boolean =
+                                uri.scheme == origin.scheme && uri.host == origin.host && uri.port == origin.port
 
-                                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                                    if (isEditor(request.url)) null else WebResourceResponse(null, null, null)
-                            }
-                            loadUrl(url)
+                            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
+                                !isEditor(request.url)
+
+                            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                                if (isEditor(request.url)) null else WebResourceResponse(null, null, null)
                         }
-                    },
-                    onRelease = { view ->
-                        view.stopLoading()
-                        view.destroy()
+                        loadUrl(url)
                     }
-                )
-            }
+                },
+                onRelease = { view ->
+                    view.stopLoading()
+                    view.destroy()
+                }
+            )
         }
     }
 }

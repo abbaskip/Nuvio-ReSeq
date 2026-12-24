@@ -1,6 +1,9 @@
 // Channel switching and panel placement adapted from NuvioPlusIPTV-Mobile. See NOTICE-MOBILE.md.
 package com.nuvio.tv.mobile
 
+import com.nuvio.tv.livetv.sports.SportsScoreHud
+import com.nuvio.tv.livetv.sports.SportsScoreHudFocus
+import com.nuvio.tv.livetv.sports.rememberSportsHudScores
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -45,6 +48,9 @@ internal fun MobilePlayer(vm: LiveTvViewModel, onClose: () -> Unit) {
     val cast = LocalCasting.current
     val castState by cast.state.collectAsStateWithLifecycle()
     com.nuvio.tv.ui.components.FullscreenLiveQueue(state.channelKey, state.isPlaying && state.catchupTitle == null)
+    val recordings by vm.recordings.collectAsStateWithLifecycle()
+    val recording = state.channelKey != null && recordings.any { it.channelKey == state.channelKey && it.isRecording }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val channel = vm.playback.playingChannel
     val streamUrl = vm.playback.playingUrl
     val leaveAfterCast by rememberUpdatedState(onClose)
@@ -111,7 +117,16 @@ internal fun MobilePlayer(vm: LiveTvViewModel, onClose: () -> Unit) {
                 detectVerticalDragGestures(onDragStart = { distance = 0f }, onVerticalDrag = { _, dy -> distance += dy },
                     onDragEnd = { if (abs(distance) >= 48.dp.toPx()) tune(if (distance < 0) 1 else -1) })
             })
+        if (recording) Label("● REC", Modifier.align(Alignment.TopEnd).background(Color(0xFFAB1420)).padding(6.dp), strong = true)
         if (controls && !panel) {
+            if (state.catchupTitle == null && channel != null && !tools) {
+                val focus = remember(channel.key) { SportsScoreHudFocus() }
+                rememberSportsHudScores(channel.key, state.sportsEvent, now)?.let { scores ->
+                    SportsScoreHud(scores, focus, settings.use24HourClock,
+                        Modifier.align(Alignment.CenterEnd).padding(8.dp).clickable(enabled = scores.games.size > 1,
+                            onClickLabel = "Next score") { focus.next(scores) }, touch = true)
+                }
+            }
             Row(Modifier.align(Alignment.TopStart), verticalAlignment = Alignment.CenterVertically) {
                 PlayerIcon("Back", Icons.AutoMirrored.Filled.ArrowBack, onClick = onClose)
                 Label(vm.playback.playingChannel?.name.orEmpty(), Modifier.background(Color.Black.copy(alpha = .7f)).padding(6.dp))
@@ -190,6 +205,13 @@ internal fun MobilePlayer(vm: LiveTvViewModel, onClose: () -> Unit) {
                     PlayerIcon("Rewind 30 seconds", Icons.Default.Replay30) { vm.playback.seekBy(-30_000) }
                     PlayerIcon("Forward 30 seconds", Icons.Default.Forward30) { vm.playback.seekBy(30_000) }
                     vm.playback.playingChannel?.let { channel -> Action("Live") { vm.preview(channel); tools = false } }
+                }
+            }
+            if (channel != null && state.catchupTitle == null) item {
+                Action(if (recording) "Stop recording" else "Record now") {
+                    val result = vm.toggleRecording(channel)
+                    android.widget.Toast.makeText(context, result, android.widget.Toast.LENGTH_SHORT).show()
+                    tools = false
                 }
             }
             item { SectionTitle("Audio") }

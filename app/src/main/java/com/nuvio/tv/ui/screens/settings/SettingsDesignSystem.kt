@@ -1100,6 +1100,7 @@ internal fun <T> SettingsMultiChoiceDialog(
     maxSelections: Int? = null,
     preserveSelectionOrder: Boolean = false
 ) {
+    val touch = LocalTouchSettings.current
     val focusRequester = remember { FocusRequester() }
     val selected = remember(selectedValues) { mutableStateListOf<T>().also { it.addAll(selectedValues) } }
     val firstSelectedIndex = options.indexOfFirst { option -> selectedValues.contains(option.value) }
@@ -1107,7 +1108,7 @@ internal fun <T> SettingsMultiChoiceDialog(
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = firstSelectedIndex)
 
     LaunchedEffect(firstSelectedIndex) {
-        focusRequester.requestFocusAfterFrames()
+        if (!touch) focusRequester.requestFocusAfterFrames()
     }
 
     NuvioDialog(
@@ -1138,14 +1139,16 @@ internal fun <T> SettingsMultiChoiceDialog(
                         key = { index, option -> "$index-${option.value}" }
                     ) { index, option ->
                         val isSelected = selected.contains(option.value)
+                        val toggle: () -> Unit = {
+                            if (isSelected) selected.remove(option.value)
+                            else if (maxSelections == null || selected.size < maxSelections) selected.add(option.value)
+                        }
+                        if (touch) {
+                            SettingsToggleRow(option.title, option.description, isSelected, toggle)
+                            return@itemsIndexed
+                        }
                         Card(
-                            onClick = {
-                                if (isSelected) {
-                                    selected.remove(option.value)
-                                } else if (maxSelections == null || selected.size < maxSelections) {
-                                    selected.add(option.value)
-                                }
-                            },
+                            onClick = toggle,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .then(if (index == firstSelectedIndex) Modifier.focusRequester(focusRequester) else Modifier)

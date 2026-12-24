@@ -49,6 +49,9 @@ internal fun MobileSportsPreferences(vm: SportsViewModel, close: () -> Unit) {
                 } } }
                 TogglePreference("Show only games on my channels", s.onlyOnMyChannels) { v -> vm.repo.updateSettings { it.copy(onlyOnMyChannels = v) } }
                 TogglePreference("Best channel first", s.bestChannelFirst) { v -> vm.repo.updateSettings { it.copy(bestChannelFirst = v) } }
+                TogglePreference("Show scores in the live player", s.scoreOnInfoBar) { enabled ->
+                    vm.repo.updateSettings { it.copy(scoreOnInfoBar = enabled) }
+                }
                 Action("AI provider and key") { editProvider = true }
                 if (note.isNotBlank()) Label(note)
                 Label("Guide matching sends uncertain fixture and programme text to your selected AI provider. API charges may apply.")

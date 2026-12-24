@@ -38,6 +38,7 @@ internal fun MobileMultiview(back: () -> Unit, vm: MultiviewViewModel = hiltView
         }, foreground = MultiviewPlaybackSession::onForeground, background = MultiviewPlaybackSession::onBackground, release = MultiviewPlaybackSession::release)
     }
     val session = owner.session
+    val autoBackup by vm.autoBackup.collectAsStateWithLifecycle()
     DisposableEffect(owner) { onDispose { owner.close(); MultiviewRecovery.left(context) } }
     LifecycleResumeEffect(owner) { owner.onForeground(); onPauseOrDispose { owner.onBackground() } }
     val allowed by vm.allowedChannels.collectAsStateWithLifecycle()
@@ -78,6 +79,9 @@ internal fun MobileMultiview(back: () -> Unit, vm: MultiviewViewModel = hiltView
         LazyRow {
             item { Action("Choose channel") { picker = state.focusedPane } }
             item { Action(if (expanded == null) "Expand" else "All panes") { expanded = if (expanded == null) state.focusedPane else null } }
+            if (autoBackup && state.panes.getOrNull(state.focusedPane)?.channelKey != null) {
+                item { Action("Try backup") { session.tryBackup(state.focusedPane) } }
+            }
             item { Action("Clear pane") { session.clearPane(state.focusedPane) } }
             if (state.panes.getOrNull(state.focusedPane)?.error != null) item { Action("Retry") { session.retryPane(state.focusedPane) } }
         }

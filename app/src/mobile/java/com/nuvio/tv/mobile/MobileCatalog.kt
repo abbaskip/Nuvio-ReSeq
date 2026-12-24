@@ -69,7 +69,7 @@ internal fun mobileDetailRoute(item: MetaPreview, addon: String?, action: VideoA
     Screen.Detail.createRoute(item.id, item.apiType, addon) + "&operation=" + action.name + "&previewTitle=" + Uri.encode(item.name)
 
 @Composable
-internal fun MobileCatalog(tab: Tab, playerVisible: (Boolean) -> Unit, onWatch: (com.nuvio.tv.livetv.model.LiveChannel) -> Unit = {},
+internal fun MobileCatalog(tab: Tab, playerVisible: (Boolean) -> Unit, onWatch: WatchFixture = { _, _ -> },
     guideContent: (@Composable ((GuideLookup) -> Unit) -> Unit)? = null,
     catalog: MobileCatalogViewModel = hiltViewModel(), tracking: TrackingSettingsViewModel = hiltViewModel()) {
     val profile by catalog.profiles.activeProfileId.collectAsStateWithLifecycle()
@@ -78,7 +78,7 @@ internal fun MobileCatalog(tab: Tab, playerVisible: (Boolean) -> Unit, onWatch: 
 
 @Composable
 private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab: Tab, playerVisible: (Boolean) -> Unit,
-    onWatch: (com.nuvio.tv.livetv.model.LiveChannel) -> Unit, tracking: TrackingSettingsViewModel,
+    onWatch: WatchFixture, tracking: TrackingSettingsViewModel,
     guideContent: (@Composable ((GuideLookup) -> Unit) -> Unit)?, mix: TvMixViewModel = hiltViewModel()) {
     val nav = rememberNavController()
     val queueVm: com.nuvio.tv.ui.components.PlaybackQueueViewModel = hiltViewModel()
@@ -234,7 +234,8 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                     nav.navigate(Screen.Detail.createRoute(id, type) + "&operation=Details&previewTitle=" + Uri.encode(title))
                 })
                 Tab.SEARCH -> MobileSearch(catalog.layout, openTitle, { nav.navigate("advanced") },
-                    { nav.navigate(Screen.FlickPick.route) }, onPlayNzbIndex = ::playNzbIndex)
+                    { nav.navigate(Screen.FlickPick.route) }, onPlayNzbIndex = ::playNzbIndex,
+                    onIptvSearch = { nav.navigate(Screen.OnDemandSearch.route + "?q=" + Uri.encode(it)) })
                 Tab.LIBRARY -> MobileLibrary(openTitle, { nav.navigate(Screen.Collections.route) },
                     { nav.navigate(Screen.OnDemand.route) }, { nav.navigate("mobile-recordings") }, { nav.navigate("mobile-party") },
                     { nav.navigate("mobile-cloud") }, { nav.navigate("mobile-servers") }, { nav.navigate("mobile-mix") }, { nav.navigate("downloads") })
@@ -253,7 +254,8 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             MobileSearch(catalog.layout, open = { item, addon, action ->
                 if (action == VideoAction.Details) details(item, addon, false) else openTitle(item, addon, action)
             }, advanced = { nav.navigate("advanced") }, flickPick = { nav.navigate(Screen.FlickPick.route) },
-                onPlayNzbIndex = ::playNzbIndex, guide = listing, back = { nav.popBackStack() },
+                onPlayNzbIndex = ::playNzbIndex, onIptvSearch = { nav.navigate(Screen.OnDemandSearch.route + "?q=" + Uri.encode(it)) },
+                guide = listing, back = { nav.popBackStack() },
                 onGuideMatch = { item, addon -> details(item, addon, true) })
         }
         mobileBrowseDestinations(nav, openTitle)

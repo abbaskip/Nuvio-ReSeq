@@ -70,6 +70,7 @@ import com.nuvio.tv.core.debrid.DebridProvider
 import com.nuvio.tv.core.debrid.DebridProviderAuthMethod
 import com.nuvio.tv.core.debrid.DebridProviders
 import com.nuvio.tv.core.qr.QrCodeGenerator
+import com.nuvio.tv.ui.theme.LocalTouchSettings
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.domain.model.DebridStreamAudioChannel
 import com.nuvio.tv.domain.model.DebridStreamAudioTag
@@ -102,6 +103,7 @@ fun DebridSettingsContent(
     // request. That rests on DebridProviders.visible() having something in it: it filters a fixed
     // list on a compile time flag, so it is empty only if every provider is hidden at once, and
     // this screen has nothing to show at all in that case.
+    val touch = LocalTouchSettings.current
     val entryOnCloudLibrary = uiState.hasCloudLibraryProvider
     val entryOnDebridToggle = !entryOnCloudLibrary && uiState.hasResolverProvider
     // The first visible account row, which is always enabled whatever is connected, so it is the
@@ -123,7 +125,7 @@ fun DebridSettingsContent(
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SettingsDetailHeader(
+        if (!touch) SettingsDetailHeader(
             title = stringResource(R.string.debrid_title),
             subtitle = stringResource(R.string.debrid_subtitle)
         )
@@ -235,6 +237,14 @@ fun DebridSettingsContent(
                                     enabled = true
                                 )
                             }
+                            if (touch && provider.authMethod == DebridProviderAuthMethod.DeviceCode) {
+                                item(key = "manual_" + provider.id) {
+                                    SettingsActionRow(
+                                        title = stringResource(R.string.debrid_api_key_dialog_title, provider.displayName),
+                                        onClick = { activeApiKeyDialog = provider.id }
+                                    )
+                                }
+                            }
                         }
 
                         if (uiState.canResolvePlayableLinks) {
@@ -273,9 +283,9 @@ fun DebridSettingsContent(
                         item(key = "debrid_formatter") {
                             SettingsActionRow(
                                 title = stringResource(R.string.debrid_formatter_title),
-                                subtitle = stringResource(R.string.debrid_formatter_subtitle),
+                                subtitle = if (touch) null else stringResource(R.string.debrid_formatter_subtitle),
                                 value = stringResource(R.string.debrid_formatter_configure),
-                                onClick = { viewModel.startFormatterQrMode() },
+                                onClick = { viewModel.startFormatterQrMode(localOnly = touch) },
                                 modifier = Modifier.focusRequester(formatterFocusRequester),
                                 // Built-in Usenet results can use these templates too, without Debrid.
                                 enabled = true
@@ -373,7 +383,7 @@ fun DebridSettingsContent(
                 }
             }
 
-            if (uiState.isFormatterQrModeActive) {
+            if (uiState.isFormatterQrModeActive && !touch) {
                 QrCodeOverlay(
                     qrBitmap = uiState.formatterQrCodeBitmap,
                     serverUrl = uiState.formatterServerUrl,
@@ -920,6 +930,18 @@ private fun DebridTextListDialog(
         onSelected(value.split('\n', ',').map { it.trim() }.filter { it.isNotBlank() }.distinct())
     }
 
+    if (LocalTouchSettings.current) {
+        NuvioDialog(onDismiss = onDismiss, title = title, scrollOnTouch = true) {
+            androidx.compose.material3.OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.debrid_stream_release_groups_input_subtitle)) })
+            SettingsDialogActionRow {
+                SettingsDialogActionButton(stringResource(R.string.action_cancel), onDismiss)
+                SettingsDialogActionButton(stringResource(R.string.action_save), submit, primary = true)
+            }
+        }
+        return
+    }
+
     LaunchedEffect(Unit) {
         inputFocusRequester.requestFocus()
     }
@@ -1330,6 +1352,7 @@ private fun DebridDeviceAuthDialog(
             provider.displayName
         ),
         width = 620.dp,
+        scrollOnTouch = true,
         titleTextAlign = TextAlign.Center,
         suppressFirstKeyUp = false
     ) {
@@ -1356,25 +1379,32 @@ private fun DebridDeviceAuthDialog(
             }
         } else {
             session?.let { activeSession ->
-                val qrBitmap = remember(activeSession.friendlyVerificationUrl) {
-                    runCatching { QrCodeGenerator.generate(activeSession.friendlyVerificationUrl, 420, margin = 1) }.getOrNull()
-                }
-                Text(
-                    text = stringResource(R.string.debrid_device_auth_instructions),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = NuvioTheme.colors.TextSecondary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (qrBitmap != null) {
-                    Image(
-                        bitmap = qrBitmap.asImageBitmap(),
-                        contentDescription = stringResource(R.string.cd_qr_code),
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .size(196.dp),
-                        contentScale = ContentScale.Fit
+                if (LocalTouchSettings.current) {
+                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                    SettingsDialogActionButton("Open " + provider.displayName, {
+                        runCatching { uriHandler.openUri(activeSession.friendlyVerificationUrl) }
+                    }, primary = true)
+                } else {
+                    val qrBitmap = remember(activeSession.friendlyVerificationUrl) {
+                        runCatching { QrCodeGenerator.generate(activeSession.friendlyVerificationUrl, 420, margin = 1) }.getOrNull()
+                    }
+                    Text(
+                        text = stringResource(R.string.debrid_device_auth_instructions),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = NuvioTheme.colors.TextSecondary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
                     )
+                    if (qrBitmap != null) {
+                        Image(
+                            bitmap = qrBitmap.asImageBitmap(),
+                            contentDescription = stringResource(R.string.cd_qr_code),
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .size(196.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
                 }
                 DebridDeviceAuthCodes(
                     userCode = activeSession.userCode,
@@ -1511,6 +1541,24 @@ private fun DebridApiKeyDialog(
         viewModel.validationError.collect { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    if (LocalTouchSettings.current) {
+        NuvioDialog(onDismiss = onDismiss, title = title, scrollOnTouch = true) {
+            androidx.compose.material3.OutlinedTextField(
+                value, { value = it }, Modifier.fillMaxWidth(), singleLine = true,
+                enabled = !validating, label = { Text(placeholder) },
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+            )
+            if (currentValue.isNotBlank()) SettingsDialogActionButton(
+                stringResource(R.string.action_clear), onClear, enabled = !validating)
+            SettingsDialogActionRow {
+                SettingsDialogActionButton(stringResource(R.string.action_cancel), onDismiss)
+                SettingsDialogActionButton(stringResource(R.string.action_save), submit,
+                    primary = true, enabled = !validating && value.isNotBlank())
+            }
+        }
+        return
     }
 
     NuvioDialog(

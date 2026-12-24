@@ -123,6 +123,7 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                         SettingsPage.IPTV -> MobileIptvSettings()
                         SettingsPage.DRIVE -> MobileSetup(driveOnly = true)
                         SettingsPage.USENET -> MobileUsenetSettings()
+                        SettingsPage.DEBRID -> MobileDebridSettings()
                         SettingsPage.ABOUT -> MobileAbout()
                         else -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -133,7 +134,6 @@ internal fun MobileSettings(openIptv: Boolean, consumed: () -> Unit, catalog: Mo
                                 SettingsPage.PLAYBACK -> PlaybackSettings()
                                 SettingsPage.HOME -> MobileHomeSettings()
                                 SettingsPage.TRACKING -> TrackerSettings()
-                                SettingsPage.DEBRID -> DebridSettings(catalog.debrid)
                                 SettingsPage.THEME -> AppearanceSettings(catalog.themes)
                                 SettingsPage.TMDB -> MobileTmdbSettings()
                                 SettingsPage.GEMINI -> CompositionLocalProvider(LocalTouchSettings provides true) {
@@ -367,8 +367,9 @@ private fun PlaybackSettings(vm: PlaybackSettingsViewModel = hiltViewModel()) {
     }
     SectionTitle("Sources")
     MobileSourcePriorities(state, vm)
-    val torrent by vm.torrentSettingsFlow.collectAsStateWithLifecycle(null)
-    torrent?.let { config -> Row { Label("Peer-to-peer playback", Modifier.weight(1f)); Switch(config.p2pEnabled, vm::setP2pEnabled) } }
+    MobileP2pSettings(vm)
+    MobileBadgeSettings()
+    MobilePreviewSettings()
     MobilePlaybackPreferences(state, vm)
     SectionTitle("Diagnostics")
     MobileCrashReport()
@@ -438,24 +439,6 @@ internal fun trackerName(source: Enum<*>): String = when (source.name) {
     "LOCAL" -> "Nuvio library"
     "NUVIO_SYNC" -> "Nuvio sync"
     else -> source.name.lowercase().replaceFirstChar { it.uppercase() }
-}
-
-@Composable
-private fun DebridSettings(store: DebridSettingsDataStore) {
-    val state by store.settings.collectAsStateWithLifecycle(com.nuvio.tv.domain.model.DebridSettings())
-    val scope = rememberCoroutineScope()
-    Row { Label("Use debrid providers", Modifier.weight(1f)); Switch(state.enabled, { scope.launch { store.setEnabled(it) } }) }
-    Row { Label("Cloud library", Modifier.weight(1f)); Switch(state.cloudLibraryEnabled, { scope.launch { store.setCloudLibraryEnabled(it) } }) }
-    com.nuvio.tv.core.debrid.DebridProviders.all().filter { it.visibleInUi }.forEach { provider ->
-        var value by remember { mutableStateOf("") }
-        SectionTitle(provider.displayName)
-        if (state.apiKeyFor(provider.id).isNotBlank()) Label("API key configured")
-        Field("API key", value, true) { value = it }
-        Action("Save " + provider.displayName + " key") {
-            val key = value.trim()
-            if (key.isNotEmpty()) scope.launch { store.setProviderApiKey(provider.id, key); value = "" }
-        }
-    }
 }
 
 @Composable

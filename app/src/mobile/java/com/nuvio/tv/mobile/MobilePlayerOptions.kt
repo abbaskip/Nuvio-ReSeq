@@ -13,10 +13,21 @@ import com.nuvio.tv.ui.screens.player.*
 
 @Composable
 internal fun MobilePlayerOptions(section: String, state: PlayerUiState, send: (PlayerEvent) -> Unit, close: () -> Unit) {
+    DisposableEffect(section) {
+        if (section == "Playback options") send(PlayerEvent.OnShowStreamInfo)
+        onDispose {
+            if (section == "Playback options") send(PlayerEvent.OnDismissStreamInfo)
+        }
+    }
+    if (section == "Subtitles" && state.showSubtitleTimingDialog) {
+        SubtitleCuePicker(state, send)
+        return
+    }
     TouchSheet(close) {
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             item { BrowseHeading(if (section == "Disc titles") stringResource(R.string.player_disc_titles) else section, close) }
             when (section) {
+                "Playback options" -> item { MobilePlaybackTools(state, send, close) }
                 "Speed" -> items(PLAYBACK_SPEEDS) { speed -> Action("${speed}×", selected = speed == state.playbackSpeed) {
                     send(PlayerEvent.OnSetPlaybackSpeed(speed)); close()
                 } }
@@ -33,6 +44,7 @@ internal fun MobilePlayerOptions(section: String, state: PlayerUiState, send: (P
                     }
                 }
                 "Audio" -> {
+                    item { AudioControls(state, send) }
                     items(state.audioTracks) { track -> Action(track.name, selected = track.isSelected) {
                         send(PlayerEvent.OnSelectAudioTrack(track.index)); close()
                     } }
@@ -53,6 +65,7 @@ internal fun MobilePlayerOptions(section: String, state: PlayerUiState, send: (P
                     item { Steps("Subtitle delay", "${state.subtitleDelayMs} ms",
                         { send(PlayerEvent.OnAdjustSubtitleDelay(-50, false)) }, { send(PlayerEvent.OnAdjustSubtitleDelay(50, false)) }) }
                     item { Action("Reset delay") { send(PlayerEvent.OnResetSubtitleDelay(false)) } }
+                    item { Action("Sync to a subtitle line") { send(PlayerEvent.OnShowSubtitleTimingDialog) } }
                     val style = state.editableSubtitleStyle
                     if (state.isAssSubtitleStyleActive && state.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER) {
                         item { Action(stringResource(R.string.subtitle_style_customize_ass), selected = style.customizeAss) {
@@ -65,6 +78,7 @@ internal fun MobilePlayerOptions(section: String, state: PlayerUiState, send: (P
                         { send(PlayerEvent.OnSetSubtitleVerticalOffset(style.verticalOffset + 1)) }) }
                     item { Action("Bold", selected = style.bold) { send(PlayerEvent.OnSetSubtitleBold(!style.bold)) } }
                     item { Action("Outline", selected = style.outlineEnabled) { send(PlayerEvent.OnSetSubtitleOutlineEnabled(!style.outlineEnabled)) } }
+                    item { SubtitleAppearance(state, send) }
                     item { Action("Reset subtitle style") { send(PlayerEvent.OnResetSubtitleDefaults) } }
                 }
             }
@@ -73,7 +87,7 @@ internal fun MobilePlayerOptions(section: String, state: PlayerUiState, send: (P
 }
 
 @Composable
-private fun Steps(title: String, value: String, minus: () -> Unit, plus: () -> Unit) {
+internal fun Steps(title: String, value: String, minus: () -> Unit, plus: () -> Unit) {
     Row { Label("$title · $value", Modifier.weight(1f).padding(6.dp)); Action("−", onClick = minus); Action("+", onClick = plus) }
 }
 
@@ -90,6 +104,7 @@ internal fun MobilePlayerSources(state: PlayerUiState, local: Stream?, send: (Pl
     }
     TouchSheet(back) {
         BrowseHeading(if (streams) "Sources" else "Episodes", back)
+        if (streams) state.autoPlayFallback?.let { MobileFallback(it) { send(PlayerEvent.OnCancelSourceAutoPlay) } }
         val filter = if (episodes) state.episodeSelectedAddonFilter else state.sourceSelectedAddonFilter
         if (streams) MobileSourceTabs(if (episodes) state.episodeAvailableAddons else state.sourceAvailableAddons, filter) { name ->
             send(if (episodes) PlayerEvent.OnEpisodeAddonFilterSelected(name) else PlayerEvent.OnSourceAddonFilterSelected(name))
@@ -106,7 +121,7 @@ internal fun MobilePlayerSources(state: PlayerUiState, local: Stream?, send: (Pl
                 } }
                 if (loading) item { Label("Finding sources…") }
                 if (error != null) item { Label(error) }
-                items(options) { stream -> SourceTile(stream, enabled = true) {
+                items(options) { stream -> SourceTile(stream, true, state.showAddonLogo, state.showFileSizeBadges, state.streamBadgePlacement) {
                     send(if (episodes) PlayerEvent.OnEpisodeStreamSelected(stream) else PlayerEvent.OnSourceStreamSelected(stream))
                 } }
                 if (!episodes && options.size < state.sourceFilterFullList.size) item { Action("More sources", onClick = expand) }

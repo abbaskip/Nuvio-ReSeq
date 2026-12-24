@@ -38,6 +38,10 @@ internal typealias OpenMobileTitle = (MetaPreview, String?, VideoAction) -> Unit
 
 internal fun NavGraphBuilder.mobileBrowseDestinations(nav: NavHostController, open: OpenMobileTitle) {
     val back: () -> Unit = { nav.popBackStack() }
+    composable(Screen.OnDemandSearch.route + "?q={q}",
+        arguments = listOf(navArgument("q") { defaultValue = "" })) { entry ->
+        MobileIptvLibrary(back, { nav.navigate(it) }, initialSearch = entry.arguments?.getString("q").orEmpty())
+    }
     composable(Screen.OnDemand.route) { MobileIptvLibrary(back, { nav.navigate(it) }) }
     composable("mobile-recordings") { MobileRecordings(back, { nav.navigate(it) }) }
     composable(Screen.Collections.route) {

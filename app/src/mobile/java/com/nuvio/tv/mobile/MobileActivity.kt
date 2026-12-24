@@ -263,11 +263,15 @@ private fun MobileShell(profile: Int, sports: com.nuvio.tv.livetv.sports.SportsR
     var playing by remember { mutableStateOf(false) }
     var multiview by rememberSaveable { mutableStateOf(false) }
     val exitPlayer = { live.playback.stop(); playing = false }
-    val watchFixture: (com.nuvio.tv.livetv.model.LiveChannel) -> Unit = { channel ->
+    val watchFixture: WatchFixture = { channel, event ->
         if (channel.sourceId == SportsAddonSource.SOURCE_ID) {
-            live.playback.playSportsAddon(channel)
+            live.playback.playSportsAddon(channel, event)
             playing = true
-        } else routing.live(channel) { live.preview(channel); playing = true }
+        } else routing.live(channel) {
+            live.preview(channel)
+            live.playback.selectSportsEvent(channel.key, event)
+            playing = true
+        }
     }
     BackHandler(playing || multiview || tab != Tab.HOME) {
         if (multiview) multiview = false else if (playing) exitPlayer() else tab = if (tab.isLiveSection) returnTab else Tab.HOME

@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -48,7 +49,9 @@ internal fun MobileDownloads(profile: Int, media: MobileOfflineMedia, back: () -
     val entries by produceState<List<OfflineFile>?>(null, profile, refresh) {
         media.observeSaved(profile).collect { value = it }
     }
-    val active = transfers.values.filter { it.video.profile == profile && it.active }
+    val pending = transfers.values.filter { status ->
+        status.video.profile == profile && (status.active || entries.orEmpty().none { it.downloadedVideo.key == status.video.key })
+    }
     val colors = MaterialTheme.colorScheme
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
@@ -57,11 +60,21 @@ internal fun MobileDownloads(profile: Int, media: MobileOfflineMedia, back: () -
                 MobileCastButton()
             }
         }
-        if (active.isNotEmpty()) {
-            item { SettingsHeading("Downloading") }
-            items(active, key = { "transfer-" + it.video.key }) { transfer ->
-                Label(transfer.video.label, strong = true)
-                Label(transfer.text, small = true)
+        if (pending.isNotEmpty()) {
+            item { SettingsHeading("Transfers") }
+            items(pending, key = { "transfer-" + it.video.key }) { transfer ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Label(transfer.video.label, strong = true)
+                        Label(transfer.text, small = true)
+                    }
+                    Action(if (transfer.active) "Cancel download" else "Dismiss") {
+                        if (transfer.active) transfer.job?.cancel()
+                        else media.transfers.update { current ->
+                            if (current[transfer.video.key] === transfer) current - transfer.video.key else current
+                        }
+                    }
+                }
             }
         }
         message?.let { item { Label(it) } }

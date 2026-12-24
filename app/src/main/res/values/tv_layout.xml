@@ -123,7 +123,8 @@
     <string name="tv_queue_next">Play next</string>
     <string name="tv_cloud_action">Save to cloud</string>
     <string name="tv_cloud_scope">Choose an account. This sends the entire torrent, including every file in a pack. Your provider’s storage limits apply.</string>
-    <string name="tv_cloud_setup">Connect Premiumize or TorBox in Settings → Integrations → Connected Services to save torrents to the cloud.</string>
+    <string name="tv_cloud_setup">To use Save to cloud, connect TorBox or Premiumize in ReSeq under Settings → Integrations → Connected Services.</string>
+    <string name="tv_cloud_no_torrent">Save to cloud is unavailable. This source has no shareable torrent ID. Try a different torrent source.</string>
     <string name="tv_cloud_sending">Sending to cloud…</string>
     <string name="tv_cloud_accepted">%1$s accepted the transfer. Check your account for progress.</string>
     <string name="tv_cloud_failed">Could not confirm the transfer. Check %1$s before trying again.</string>

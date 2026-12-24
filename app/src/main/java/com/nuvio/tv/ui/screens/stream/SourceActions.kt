@@ -1,9 +1,7 @@
 package com.nuvio.tv.ui.screens.stream
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -12,7 +10,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
@@ -21,6 +18,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.debrid.cloudMagnet
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamDebridCacheState
+import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.theme.NuvioTheme
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -38,7 +36,7 @@ internal fun SourceActions(
 ) {
     val providers by vm.cloudDestinations.collectAsStateWithLifecycle(emptyList())
     var choosing by remember { mutableStateOf(false) }
-    val cloud = stream.cloudMagnet() != null
+    val cloud = remember(stream) { stream.cloudMagnet() != null }
     val actions = mutableListOf<Pair<String, () -> Unit>>()
     if (choosing) {
         providers.forEach { provider ->
@@ -56,7 +54,8 @@ internal fun SourceActions(
     DownloadActionDialog(
         title = stringResource(if (choosing) R.string.tv_cloud_action else R.string.tv_source_actions),
         detail = when {
-            cloud && providers.isEmpty() -> stringResource(R.string.tv_cloud_setup)
+            !cloud -> stringResource(R.string.tv_cloud_no_torrent)
+            providers.isEmpty() -> stringResource(R.string.tv_cloud_setup)
             choosing -> stringResource(R.string.tv_cloud_scope)
             else -> stream.behaviorHints?.filename ?: stream.getDisplayNameOrNull() ?: stream.addonName
         },
@@ -69,21 +68,30 @@ internal fun SourceActions(
 internal fun DownloadActionDialog(
     title: String, detail: String, actions: List<Pair<String, () -> Unit>>, dismiss: () -> Unit
 ) {
-    val first = remember { FocusRequester() }
-    Dialog(onDismissRequest = dismiss) {
-        Column(
-            Modifier.width(390.dp).background(NuvioTheme.colors.BackgroundCard, RoundedCornerShape(16.dp))
-                .verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+    // The opening OK hold can repeat and finish in the dialog window. Require
+    // a fresh press before activating a download or choosing a provider.
+    key(title) {
+        val first = remember { FocusRequester() }
+        NuvioDialog(
+            onDismiss = dismiss,
+            title = title,
+            width = 390.dp,
+            contentPadding = 24.dp,
+            contentSpacing = 12.dp,
+            suppressFirstKeyUp = true
         ) {
-            Text(title, color = NuvioTheme.colors.TextPrimary, style = MaterialTheme.typography.headlineSmall)
-            Text(detail, color = NuvioTheme.extendedColors.textSecondary, style = MaterialTheme.typography.bodyMedium,
-                maxLines = 3, overflow = TextOverflow.Ellipsis)
-            actions.forEachIndexed { index, (label, action) ->
-                Button(onClick = action, modifier = Modifier.fillMaxWidth()
-                    .then(if (index == 0) Modifier.focusRequester(first) else Modifier)) { Text(label) }
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(detail, color = NuvioTheme.extendedColors.textSecondary, style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 5, overflow = TextOverflow.Ellipsis)
+                actions.forEachIndexed { index, (label, action) ->
+                    Button(onClick = action, modifier = Modifier.fillMaxWidth()
+                        .then(if (index == 0) Modifier.focusRequester(first) else Modifier)) { Text(label) }
+                }
             }
+            LaunchedEffect(first) { first.requestFocus() }
         }
-        LaunchedEffect(title) { first.requestFocus() }
     }
 }

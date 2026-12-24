@@ -9,6 +9,7 @@ import com.nuvio.tv.data.remote.dto.TorboxEnvelopeDto
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.ui.screens.stream.canDownloadFile
 import io.mockk.*
+import kotlin.io.encoding.Base64
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -34,6 +35,33 @@ class CloudTransferTest {
         assertEquals(magnet, source.copy(infoHash = null, url = "torrent://$hash/3").cloudMagnet())
         assertNull(source.copy(infoHash = "$hash&tr=private").cloudMagnet())
         assertNull(source.copy(infoHash = null).cloudMagnet())
+    }
+
+    private fun aioSource(fileInfo: String, fallback: String = "-/") = source.copy(
+        addonName = "AIOStreams", infoHash = null,
+        url = "https://example.org/api/v1/debrid/playback/secret/$fallback$fileInfo/meta/movie.mkv?playPath=stremio"
+    )
+
+    @Test fun aioStreamsInlineTorrentWorksWithBothPlaybackPathsWithoutSharingSecrets() {
+        val info = """{"type":"torrent","hash":"$hash","index":1,"sources":["tracker:private"]}"""
+        val encoded = Base64.UrlSafe.encode(info.encodeToByteArray()).trimEnd('=')
+        assertEquals(magnet, aioSource(encoded).cloudMagnet())
+        assertEquals(magnet, aioSource(encoded, fallback = "").cloudMagnet())
+        assertNull(source.copy(infoHash = null, url = "https://example.org/video?path=/api/v1/debrid/playback/secret/-/$encoded/meta/movie").cloudMagnet())
+    }
+
+    @Test fun aioStreamsDoesNotGuessFromUsenetPrivateTorrentsCacheKeysOrMalformedData() {
+        for (info in listOf(
+            """{"type":"usenet","hash":"$hash"}""",
+            """{"type":"torrent","hash":"$hash","private":true}""",
+            """{"type":"torrent","hash":"$hash&tr=secret"}""",
+            """{"hash":"$hash"}""",
+            "{"
+        )) {
+            assertNull(aioSource(Base64.UrlSafe.encode(info.encodeToByteArray())).cloudMagnet())
+        }
+        assertNull(aioSource(hash).cloudMagnet())
+        assertNull(aioSource("!").cloudMagnet())
     }
 
     @Test fun downloadsExcludePlaylistsExternalLinksAndUnresolvedPeerSources() {
@@ -76,6 +104,9 @@ class CloudTransferTest {
             Response.success(TorboxEnvelopeDto(true, TorboxCreateTorrentDataDto(torrentId = 123)))
         }
         assertTrue(transfers.submit(3, source, DebridProviders.Torbox))
+        val info = """{"type":"torrent","hash":"$hash","downloadUrl":"https://example.org/secret"}"""
+        val aio = aioSource(Base64.UrlSafe.encode(info.encodeToByteArray()).trimEnd('='))
+        assertTrue(transfers.submit(3, aio, DebridProviders.Torbox))
         verify { premiumize wasNot Called }
     }
 }

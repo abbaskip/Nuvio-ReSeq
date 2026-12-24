@@ -160,9 +160,9 @@ Open **Settings → Content & Discovery → Addons**. A catalogue gives you rows
 
 ### Save a source on TV
 
-Open **Sources** for a movie or episode and hold **OK** on a result. A short press still plays it.
+Open **Sources** for a movie or episode and hold **OK** on a result. Release **OK**, highlight an action and press **OK** again to select it. A short press on the original result still plays it.
 
-- **Save to cloud** sends the torrent’s info hash to the Premiumize or TorBox account you choose in the next step. Connect an account under **Settings → Integrations → Connected Services**. The provider receives the whole torrent, which may include an entire season. Check your provider’s transfers on your PC and download the files there when ready. A result with only a playback URL cannot be sent to the cloud.
+- **Save to cloud** sends the torrent’s info hash to the Premiumize or TorBox account you choose in the next step. Connect an account in ReSeq under **Settings → Integrations → Connected Services**, even if you already use it in AIOStreams. ReSeq can read the torrent ID from some AIOStreams playback links. If a link only refers to a record on the add-on server, ReSeq cannot identify the torrent. The provider receives the whole torrent, which may include an entire season. Check your provider’s transfers on your PC and download the files there when ready.
 - **Download to TV** saves a video file for the current profile. Open **Downloads** from the TV menu to check progress, cancel a transfer, play a saved file or delete it. Before travelling, wait for **Play** to appear and test playback with Wi-Fi off. A streaming playlist or external player link cannot be saved as a single video. If a transfer is interrupted, start it again from Sources.
 
 ## Media servers

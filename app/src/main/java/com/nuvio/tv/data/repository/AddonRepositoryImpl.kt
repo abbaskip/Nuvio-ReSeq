@@ -422,7 +422,7 @@ class AddonRepositoryImpl(
 
         val currentCanonical = initialLocalUrls.map { canonicalizeUrl(it) }
         if (finalList != currentCanonical) {
-            preferences.setAddonOrder(finalList)
+            preferences.setAddonOrder(finalList, fromAccountSync = true)
         }
     }
 

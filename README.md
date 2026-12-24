@@ -523,7 +523,7 @@ If your only Usenet copy is an older encrypted backup, use **Import older encryp
 | Data | How it moves |
 | --- | --- |
 | Playlists and logins, guide mappings, channel edits, sports preferences and seek preview settings | Standard Drive backup |
-| Saved TV Mixes, per-series Shuffle and TVDB order choices, mixed source order and disabled playlist or built-in choices | Standard Drive backup for matching profiles. Add-on addresses in the order list are represented by hashes. A mismatch can stop restore. |
+| Saved TV Mixes, per-series Shuffle and TVDB order choices, add-on and mixed source order, disabled playlist or built-in choices | Standard Drive backup for matching profiles. The order list uses hashes of configured add-on addresses. Drive can restore the order before the add-ons arrive through account sync. It only matches the same configurations and leaves device-only installations in place. |
 | TVDB, TMDB, Gemini, connected cloud service, MDBList and Anime-Skip credentials | Supported keys travel in separate private files as part of standard Drive backup. Protect the Google account and file access. Anyone who can read these files can read the keys. |
 | Direct Usenet providers and logins, indexer keys, filters, ranking, order, autoplay and playback tuning | Standard Drive backup |
 | Tvheadend login, Claude, OpenAI and Grok keys, AI provider choice, Home layout, Private Home URLs and PINs, Stash login | Standard Drive sync for matching profiles |

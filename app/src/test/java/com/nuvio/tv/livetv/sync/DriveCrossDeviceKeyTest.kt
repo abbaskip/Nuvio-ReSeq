@@ -184,7 +184,7 @@ class DriveCrossDeviceKeyTest {
                 coEvery { export(1) } returns emptyMap()
                 every { observe(1) } returns flowOf(emptyList())
             }, mockk(relaxUnitFun = true) {
-                coEvery { exportStreamSourceSelections(1) } returns emptyMap()
+                coEvery { exportStreamSourceSelections(1, any()) } returns emptyMap()
                 every { streamSourceSelectionChanges(1) } returns flowOf(Unit)
             }, mockk { every { observe(1) } returns flowOf(emptyMap()) }, settings, homeSettings)
             val cipher = mockk<ProfileCipher> {

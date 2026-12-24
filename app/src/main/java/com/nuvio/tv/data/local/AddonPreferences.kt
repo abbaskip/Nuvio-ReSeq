@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.streams.streamSourceKey
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.livetv.ondemand.IptvStreamSources
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -79,18 +80,58 @@ class AddonPreferences @Inject constructor(
     }
 
 
-    private fun sourceSelections(prefs: Preferences): Map<String, String> = buildMap {
-        prefs[streamSourceOrderKey]?.let { raw ->
-            val array = org.json.JSONArray(raw)
-            put("order", org.json.JSONArray((0 until array.length()).map { streamSourceKey(array.getString(it)) }).toString())
+    private fun addonKey(url: String) = streamSourceKey(canonicalizeUrl(url))
+
+    private fun savedSourceKeys(prefs: Preferences): List<String>? = prefs[streamSourceOrderKey]?.let { raw ->
+        gson.fromJson(raw, Array<String>::class.java).map { key ->
+            if (key.startsWith("http://") || key.startsWith("https://")) addonKey(key) else key
+        }.distinct() - prefs[privateSourceKeys].orEmpty()
+    }
+
+    private fun sourceSelections(prefs: Preferences, includeInstalledFallback: Boolean = true): Map<String, String> = buildMap {
+        val saved = savedSourceKeys(prefs)
+        val urls = getCurrentList(prefs)
+        val installed = urls.map(::addonKey).filter { it.matches(ADDON_KEY) }.distinct()
+        // The web manager and account sync can reorder installed add-ons without writing
+        // the mixed list. Use the same groups as the picker, keeping unavailable slots.
+        if (saved != null) {
+            val order = saved.toMutableList()
+            val rank = installed.withIndex().associate { it.value to it.index }
+            var start = 0
+            for (end in 0..order.size) {
+                if (end < order.size && !IptvStreamSources.isVirtual(order[end])) continue
+                val slots = (start until end).filter { order[it] in rank }
+                val sorted = slots.map { order[it] }.sortedBy { rank.getValue(it) }
+                slots.forEachIndexed { i, slot -> order[slot] = sorted[i] }
+                start = end + 1
+            }
+            put("order", org.json.JSONArray(order).toString())
+        } else if (includeInstalledFallback && prefs[orderedUrlsKey] != null &&
+            urls != getDefaultAddons().toList() && installed.isNotEmpty()) {
+            put("order", org.json.JSONArray(installed).toString())
         }
         prefs[disabledPlaylistSourcesKey]?.let { put("disabled", gson.toJson(it.sorted())) }
     }
 
-    suspend fun exportStreamSourceSelections(profileId: Int): Map<String, String> = sourceSelections(store(profileId).data.first())
+    suspend fun exportStreamSourceSelections(profileId: Int, includeInstalledFallback: Boolean = true): Map<String, String> =
+        sourceSelections(store(profileId).data.first(), includeInstalledFallback)
 
     fun streamSourceSelectionChanges(profileId: Int): Flow<Unit> = store(profileId).data
-        .map(::sourceSelections).distinctUntilChanged().map { Unit }
+        .map { sourceSelections(it) }.distinctUntilChanged().map { Unit }
+
+    // Only move matching local entries. Never install a URL from Drive or move device-only entries.
+    private fun restoreMatchingOrder(urls: List<String>, keys: List<String>): List<String> {
+        val rank = keys.withIndex().associate { it.value to it.index }
+        val keyed = urls.map { it to addonKey(it) }
+        val matched = keyed.filter { it.second in rank }.sortedBy { rank.getValue(it.second) }.iterator()
+        return keyed.map { (url, key) -> if (key in rank) matched.next().first else url }
+    }
+
+    private fun appendToMixedOrder(prefs: MutablePreferences, urls: List<String>) {
+        val saved = savedSourceKeys(prefs) ?: return
+        val added = urls.map(::addonKey).filter { it.matches(ADDON_KEY) && it !in saved }.distinct()
+        if (added.isNotEmpty()) prefs[streamSourceOrderKey] = gson.toJson(saved + added)
+    }
 
     suspend fun importStreamSourceSelections(profileId: Int, values: Map<String, String>) {
         require(profileId in 1..ProfileManager.MAX_PROFILES)
@@ -99,17 +140,10 @@ class AddonPreferences @Inject constructor(
             prefs.remove(streamSourceOrderKey)
             prefs.remove(disabledPlaylistSourcesKey)
             values["order"]?.let { order ->
-                val restoredKeys = gson.fromJson(order, Array<String>::class.java).toList()
-                prefs[streamSourceOrderKey] = gson.toJson(restoredKeys - prefs[privateSourceKeys].orEmpty())
-                // The mixed order supplies the positions of built-ins. Within each group
-                // the add-on list supplies the order, so restore matching local entries too.
-                // Neither install a missing URL nor remove or reposition a device-only one.
-                val array = org.json.JSONArray(order)
-                val rank = (0 until array.length()).associate { array.getString(it) to it }
+                val restoredKeys = gson.fromJson(order, Array<String>::class.java).toList() - prefs[privateSourceKeys].orEmpty()
+                prefs[streamSourceOrderKey] = gson.toJson(restoredKeys)
                 val current = getCurrentList(prefs)
-                val matched = current.filter { streamSourceKey(it) in rank }
-                    .sortedBy { rank.getValue(streamSourceKey(it)) }.iterator()
-                val restored = current.map { if (streamSourceKey(it) in rank) matched.next() else it }
+                val restored = restoreMatchingOrder(current, restoredKeys)
                 if (restored != current) prefs[orderedUrlsKey] = gson.toJson(restored)
             }
             values["disabled"]?.let { raw ->
@@ -165,7 +199,12 @@ class AddonPreferences @Inject constructor(
             val normalizedUrl = canonicalizeUrl(url)
             if (preferences.isPrivateSource(normalizedUrl)) return@edit
             if (current.any { canonicalizeUrl(it).equals(normalizedUrl, ignoreCase = true) }) return@edit
-            preferences[orderedUrlsKey] = gson.toJson(current + normalizedUrl)
+            val saved = savedSourceKeys(preferences).orEmpty()
+            val updated = current + normalizedUrl
+            appendToMixedOrder(preferences, listOf(normalizedUrl))
+            preferences[orderedUrlsKey] = gson.toJson(
+                if (addonKey(normalizedUrl) in saved) restoreMatchingOrder(updated, saved) else updated
+            )
             val states = getCurrentEnabledStates(preferences).toMutableMap()
             states[normalizedUrl] = true
             preferences[addonEnabledStatesKey] = gson.toJson(states)
@@ -198,14 +237,21 @@ class AddonPreferences @Inject constructor(
         return changed
     }
 
-    suspend fun setAddonOrder(urls: List<String>): Boolean {
-            val active = profileManager.activeProfile
-            if (active != null && !active.isPrimary && active.usesPrimaryAddons) return false
+    suspend fun setAddonOrder(urls: List<String>, fromAccountSync: Boolean = false): Boolean {
+        val active = profileManager.activeProfile
+        if (active != null && !active.isPrimary && active.usesPrimaryAddons) return false
         var changed = false
         store().edit { preferences ->
-            val orderedUrls = urls.map(::canonicalizeUrl).filterNot { preferences.isPrivateSource(it) }
+            val incoming = urls.map(::canonicalizeUrl).filterNot { preferences.isPrivateSource(it) }
             val currentUrls = getCurrentList(preferences).map(::canonicalizeUrl)
+            // Drive can finish before Nuvio supplies the add-ons. Apply saved positions
+            // as they arrive, without blocking later account-only reorder operations.
+            val saved = if (fromAccountSync) savedSourceKeys(preferences).orEmpty() else emptyList()
+            val orderedUrls = if (saved.isNotEmpty() && incoming.any { it !in currentUrls && addonKey(it) in saved }) {
+                restoreMatchingOrder(incoming, saved)
+            } else incoming
             if (orderedUrls == currentUrls) return@edit
+            if (!fromAccountSync) appendToMixedOrder(preferences, orderedUrls)
             preferences[orderedUrlsKey] = gson.toJson(orderedUrls)
             val currentStates = getCurrentEnabledStates(preferences)
             preferences[addonEnabledStatesKey] = gson.toJson(
@@ -353,6 +399,8 @@ class AddonPreferences @Inject constructor(
     )
 }
 
+private val ADDON_KEY = Regex("addon:[0-9a-f]{64}")
+
 /** Source preferences never populate installed addon URLs or carry a playlist connection. */
 internal fun validateStreamSourceSelections(values: Map<String, String>) {
     require(values.keys.all { it in setOf("order", "disabled") }) { "Invalid stream-source preference" }
@@ -363,7 +411,7 @@ internal fun validateStreamSourceSelections(values: Map<String, String>) {
             val value = array.get(i)
             require(value is String && value.isNotBlank() && seen.add(value)) { "Invalid stream-source entry" }
             val playlist = value.startsWith("iptv-playlist:") && value.removePrefix("iptv-playlist:").isNotBlank()
-            require(playlist || value == com.nuvio.tv.launcher.WatchHub.KEY || key == "order" && value.matches(Regex("addon:[0-9a-f]{64}"))) { "Invalid stream-source key" }
+            require(playlist || value == com.nuvio.tv.launcher.WatchHub.KEY || key == "order" && value.matches(ADDON_KEY)) { "Invalid stream-source key" }
         }
     }
 }

@@ -4,9 +4,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.streams.streamSourceKey
 import com.nuvio.tv.domain.model.UserProfile
 import io.mockk.*
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
@@ -28,6 +32,70 @@ class StreamSourcePreferencesTest {
     }
     private val factory = mockk<ProfileDataStoreFactory> { every { get(any(), any()) } answers { stores.getOrPut(firstArg<Int>() to secondArg<String>(), ::MemoryStore) } }
     private fun store() = AddonPreferences(factory, manager)
+
+    @Test fun installedOnlyOrderTriggersDriveAndRestoresAfterAccountSync() = runTest {
+        val prefs = store()
+        val first = "https://aio.example.test/first?key=private"
+        val second = "https://aio.example.test/second"
+        val extra = "https://local.example.test"
+        prefs.ensureMigrated()
+        assertTrue(prefs.exportStreamSourceSelections(1).isEmpty())
+        prefs.setAddonOrder(listOf(second, first))
+        val changed = async(start = CoroutineStart.UNDISPATCHED) { prefs.streamSourceSelectionChanges(1).drop(1).first() }
+        prefs.setAddonOrder(listOf(first, second))
+        changed.await()
+        val backup = prefs.exportStreamSourceSelections(1)
+        assertEquals(org.json.JSONArray(listOf(first, second).map(::streamSourceKey)).toString(), backup["order"])
+        assertFalse(backup.toString().contains("private"))
+        assertTrue(prefs.exportStreamSourceSelections(1, includeInstalledFallback = false).isEmpty())
+        active.value = 2
+        prefs.importStreamSourceSelections(2, backup)
+        assertFalse(first in prefs.installedAddonUrls.first())
+        prefs.setAddonOrder(listOf(second, extra, first), fromAccountSync = true)
+        assertEquals(listOf(first, extra, second), store().installedAddonUrls.first())
+        assertEquals(backup, store().exportStreamSourceSelections(2))
+        prefs.setAddonOrder(listOf(second, extra, first), fromAccountSync = true)
+        assertEquals(listOf(second, extra, first), store().installedAddonUrls.first())
+    }
+
+    @Test fun installedOrderUpdatesMixedBackupWithoutMovingBuiltInsOrUnavailableSlots() = runTest {
+        val prefs = store()
+        val a = "https://aio.example.test/a"
+        val b = "https://aio.example.test/b"
+        val c = "https://aio.example.test/c"
+        val missing = "https://aio.example.test/missing"
+        val usenet = com.nuvio.tv.core.usenet.BuiltInUsenetService.SOURCE_KEY
+        prefs.setAddonOrder(listOf(a,b,c))
+        prefs.setStreamSourceOrder(listOf(a,missing,b,usenet,c,"iptv-playlist:p1"))
+        val changed = async(start = CoroutineStart.UNDISPATCHED) { prefs.streamSourceSelectionChanges(1).drop(1).first() }
+        prefs.setAddonOrder(listOf(c,b,a))
+        changed.await()
+        val expected = listOf(b,missing,a,usenet,c,"iptv-playlist:p1").map(::streamSourceKey)
+        val backup = prefs.exportStreamSourceSelections(1)
+        assertEquals(org.json.JSONArray(expected).toString(), backup["order"])
+        active.value = 2
+        prefs.setAddonOrder(listOf(a,b,c))
+        prefs.importStreamSourceSelections(2, backup)
+        assertEquals(listOf(b,a,c), store().installedAddonUrls.first())
+        assertEquals(expected, store().mixedStreamSources.first().first)
+        assertEquals(backup, store().exportStreamSourceSelections(2))
+    }
+
+    @Test fun manualInstallsCanArriveAfterDriveInReverseOrder() = runTest {
+        val prefs = store()
+        val a = "https://addons.example.test/one"
+        val b = "https://addons.example.test/two"
+        prefs.setStreamSourceOrder(listOf(b,a))
+        val backup = prefs.exportStreamSourceSelections(1)
+        active.value = 2
+        prefs.importStreamSourceSelections(2, backup)
+        prefs.addAddon(a)
+        prefs.addAddon(b)
+        assertEquals(listOf(b,a), prefs.installedAddonUrls.first().filter { it == a || it == b })
+        val extra = "https://addons.example.test/three"
+        prefs.addAddon(extra)
+        assertTrue(prefs.exportStreamSourceSelections(2).getValue("order").contains(streamSourceKey(extra)))
+    }
 
     // Substitute an opaque token for the Android KeyStore in local JVM tests.
     private val cipher = mockk<com.nuvio.tv.core.profile.ProfileCipher> {

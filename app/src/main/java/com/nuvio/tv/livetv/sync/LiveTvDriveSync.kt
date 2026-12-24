@@ -106,7 +106,7 @@ class LiveTvDriveSync @Inject constructor(
         }
     }
 
-    private suspend fun exportSetup(base: JSONObject? = null): JSONObject = prefs.exportForSync().also { data ->
+    private suspend fun exportSetup(base: JSONObject? = null, firstPull: JSONObject? = null): JSONObject = prefs.exportForSync().also { data ->
         data.put(TVDB_VERSION, JSONObject().put("t", "i").put("v", 1))
         data.put(MIX_VERSION, JSONObject().put("t", "i").put("v", 1))
         data.put(SHUFFLE_VERSION, JSONObject().put("t", "i").put("v", 1))
@@ -115,7 +115,9 @@ class LiveTvDriveSync @Inject constructor(
         setupSettings.capture(data, currentProfiles, base)
         currentProfiles.forEach { profile ->
             data.put("$PROFILE_PREFIX${profile.id}", JSONObject().put("t", "str").put("v", profile.name))
-            addonPreferences.exportStreamSourceSelections(profile.id).forEach { (key, value) ->
+            // A newly synced Nuvio install list isn't a competing edit to a saved Drive order.
+            val hasRemoteOrder = firstPull?.has("$SOURCES_PREFIX${profile.id}:order") == true
+            addonPreferences.exportStreamSourceSelections(profile.id, includeInstalledFallback = !hasRemoteOrder).forEach { (key, value) ->
                 data.put("$SOURCES_PREFIX${profile.id}:$key", JSONObject().put("t", "str").put("v", value))
             }
             mixes.export(profile.id).forEach { (key, value) ->
@@ -557,7 +559,8 @@ class LiveTvDriveSync @Inject constructor(
             // "Restore" replaces this TV's setup; automatic sync keeps changes made on this TV
             // since the last sync and takes everything else from the other TV.
             val data = if (force) remoteData
-            else merge(base, local = exportSetup(base), remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
+            else merge(base, local = exportSetup(base, firstPull = remoteData.takeIf { base == null }),
+                remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
             val playback = if (showSavedShuffle) playbackProfilesFromBackup(json) else emptyList()
             applyLocally(data)
             playback.filter { profile -> profile.shuffle.values.any { it.enabled } }

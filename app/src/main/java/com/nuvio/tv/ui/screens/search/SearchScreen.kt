@@ -81,6 +81,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.ui.util.recompositionHighlighter
 import com.nuvio.tv.ui.util.dpadRepeatThrottle
@@ -1285,7 +1286,7 @@ private fun RecentSearchesSection(
 }
 
 @Composable
-private fun SearchInputField(
+internal fun SearchInputField(
     modifier: Modifier = Modifier,
     query: String,
     canMoveToResults: Boolean,
@@ -1316,11 +1317,13 @@ private fun SearchInputField(
     }
     val editScope = rememberCoroutineScope()
     var pendingEdit by remember { mutableStateOf<Job?>(null) }
+    var awaitingQueryLayout by remember { mutableStateOf(false) }
     val queryEchoes = remember { SearchEditAcknowledgements() }
     val latestQuery by rememberUpdatedState(query)
     val latestOnQueryChanged by rememberUpdatedState(onQueryChanged)
     LaunchedEffect(query) {
         if (!queryEchoes.acknowledge(query) && pendingEdit?.isActive != true && editValue.text != query) {
+            awaitingQueryLayout = editValue.text.isBlank() && query.isNotBlank()
             editValue = TextFieldValue(query, TextRange(query.length))
         }
     }
@@ -1484,8 +1487,13 @@ private fun SearchInputField(
                 .weight(1f)
                 .focusRequester(searchFocusRequester)
                 .focusProperties {
-                    canFocus = isScreenActive
+                    canFocus = isScreenActive && !awaitingQueryLayout
                 }
+                .then(
+                    if (awaitingQueryLayout) {
+                        Modifier.onGloballyPositioned { awaitingQueryLayout = false }
+                    } else Modifier
+                )
                 .onFocusChanged { focusState ->
 
                     onSearchFieldFocusChanged(focusState.isFocused)

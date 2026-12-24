@@ -4,6 +4,8 @@ import com.nuvio.tv.core.streams.StreamRankingCandidate
 import com.nuvio.tv.core.streams.StreamRankingEngine
 import com.nuvio.tv.core.streams.StreamRankingEngines
 import com.nuvio.tv.core.streams.StreamRankingFacts
+import com.nuvio.tv.core.streams.StreamRankingPresets
+import com.nuvio.tv.core.streams.StreamRankingProfile
 import com.nuvio.tv.core.streams.StreamRankingResult
 import com.nuvio.tv.core.streams.StreamRankingField
 import java.io.StringReader
@@ -92,6 +94,10 @@ data class UsenetRelease(
         ?: if (FOUR_K.containsMatchIn(title)) 2160 else 0
     internal val filterTags by lazy(LazyThreadSafetyMode.PUBLICATION) { UsenetReleaseLabels.filterTags(this) }
     val rankingFacts: StreamRankingFacts by lazy(LazyThreadSafetyMode.PUBLICATION) { StreamRankingFacts.parse(title) }
+    // Only title tags contribute, so this survives incremental updates and season size lookups.
+    internal val formatRanking by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        formatEngine.score(StreamRankingCandidate(this, rankingFacts, nzbUrl), now = 0L)
+    }
     /** Its result's text, read once: the list is rebuilt as each indexer answers. */
     internal val labels: UsenetReleaseLabels by lazy(LazyThreadSafetyMode.PUBLICATION) { UsenetReleaseLabels.parse(title) }
     val lowQuality: Boolean = LOW_QUALITY.containsMatchIn(title)
@@ -123,8 +129,9 @@ data class UsenetRelease(
     }
 
     private companion object {
+        val formatEngine = StreamRankingEngine(StreamRankingProfile(rules = StreamRankingPresets.formatRules))
         val RESOLUTION = Regex("(?i)(?<!\\d)(2160|1440|1080|720|576|480|360|240|144)p?(?!\\d)")
-        val FOUR_K = Regex("(?i)\\b4k\\b")
+        val FOUR_K = Regex("(?i)(?<![a-z0-9])(?:4k|uhd)(?![a-z0-9])")
         val LOW_QUALITY = Regex("(?i)(?:^|[ ._-])(?:cam|hdcam|telesync|telecine|hdts|ts|tc|scr|dvdscr)(?:$|[ ._-])")
         val FULL_DISC = Regex("(?i)(?:^|[ ._(\\[-])(?:complete[ ._-]+(?:uhd[ ._-]+)?(?:blu-?ray|bd|dvd|mpeg)|bd(?:25|50|66|100)|bdmv|dvd[59]|iso)(?:$|[ ._)\\]-])")
         // Remuxes, encodes and rips of a disc are single videos, even when named after it.
@@ -771,8 +778,9 @@ object NewznabProtocol {
         val order = config.indexers.mapIndexed { i, indexer -> indexer.id to i }.toMap()
         val byIndexer = compareBy<UsenetRelease> { order[it.indexerId] ?: Int.MAX_VALUE }
         val copyOrder = UsenetResultOrder(config, seasonEpisodes).comparator?.then(byIndexer) ?: byIndexer
-        fun name(release: UsenetRelease) =
-            release.title.lowercase(Locale.ROOT).replace(NON_WORD, " ").trim()
+        // A plus sign in a format is significant, unlike a separator between words.
+        fun name(release: UsenetRelease) = release.title.lowercase(Locale.ROOT)
+            .replace("hdr10+", "hdr10plus").replace("dd+", "ddp").replace(NON_WORD, " ").trim()
         return releases.groupBy(::name).values.map { copies ->
             if (copies.size == 1) return@map copies.first()
             // A preferred copy hidden by a filter (no size, passworded) must not hide the others.
@@ -826,8 +834,8 @@ object NewznabProtocol {
         }
         fun shownSize(release: UsenetRelease) = StreamRankingEngine.sizeAsShown(release.episodeSize(seasonEpisodes))
         val primary = when (config.sort) {
-            // Within a resolution the larger release first, as with Largest first; indexer priority only breaks ties.
-            UsenetSort.QUALITY -> compareByDescending<UsenetRelease> { it.resolution }.thenByDescending(::shownSize)
+            UsenetSort.QUALITY -> compareByDescending<UsenetRelease> { it.resolution }
+                .thenByDescending { it.formatRanking.score }.thenByDescending(::shownSize)
             UsenetSort.LARGEST -> compareByDescending(::shownSize)
             UsenetSort.SMALLEST -> compareBy<UsenetRelease> {
                 if (it.episodeSize(seasonEpisodes) > 0) shownSize(it) else Long.MAX_VALUE
@@ -838,6 +846,9 @@ object NewznabProtocol {
         return filtered.sortedWith(compareBy(rank).then(preferences.comparator?.then(primary) ?: primary).thenBy { priority[it.indexerId] ?: Int.MAX_VALUE }
             .thenByDescending { it.resolution }.thenByDescending { it.episodeSize(seasonEpisodes) }.thenBy { it.title }.thenBy { it.nzbUrl })
             .distinctBy { it.nzbUrl }.take(config.resultLimit)
+            .also { results ->
+                if (config.sort == UsenetSort.QUALITY && onScored != null) results.forEach { onScored(it.formatRanking) }
+            }
     }
 
     private fun document(xml: String): Element {

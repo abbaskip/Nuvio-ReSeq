@@ -2,11 +2,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="usenet_ranking_title">Sorting profile</string>
     <string name="usenet_ranking_original">Current sorting</string>
-    <string name="usenet_ranking_original_desc">Keep your existing sort order and search limits.</string>
+    <string name="usenet_ranking_original_desc">Use your selected sort and search limits. Best resolution first scores picture format, audio and codec before file size.</string>
     <string name="usenet_ranking_balanced">Balanced</string>
-    <string name="usenet_ranking_balanced_desc">Quality tiers and trusted release groups, with a preference for movies under 30 GB and episodes under 5 GB. Larger releases remain available.</string>
+    <string name="usenet_ranking_balanced_desc">Prefer movies up to 30 GB and episodes up to 5 GB. Within each quality tier, score HDR formats, audio, efficient codecs and release groups.</string>
     <string name="usenet_ranking_best">Best Quality</string>
-    <string name="usenet_ranking_best_desc">Prioritize remuxes, high-quality encodes and trusted release groups. 1080p remuxes rank above 4K WEB-DL. No preferred size ceiling.</string>
+    <string name="usenet_ranking_best_desc">Prefer remuxes and high-quality encodes with no size ceiling. Within a tier, favor Dolby Vision, HDR10+, HDR10, Atmos, DTS and HEVC before file size.</string>
     <string name="usenet_ranking_smaller">Smaller Files</string>
     <string name="usenet_ranking_smaller_desc">Prefer 1080p WEB releases and efficient codecs, with movies under 12 GB and episodes under 2 GB. Keep larger alternatives below.</string>
     <string name="usenet_ranking_hd_sdr">1080p / SDR</string>
@@ -70,7 +70,7 @@
     <string name="usenet_ranking_require">Require matches</string>
     <string name="usenet_ranking_minimum">Minimum remaining results</string>
     <string name="usenet_ranking_minimum_hint">0 applies the filter strictly. A higher value keeps existing candidates when filtering would leave fewer eligible results. Known failed releases do not count as alternatives.</string>
-    <string name="usenet_ranking_values_hint">Use comma-separated values for Is / Is not. Quality: REMUX, BLURAY, WEB_DL, WEBRIP, HDTV, DVD, CAM, UNKNOWN. Codec: HEVC, AVC, AV1, UNKNOWN. Visual: HDR, DV, HDR_DV, DV_ONLY, HDR10_PLUS, SDR, NO_HDR_LABEL. NO_HDR_LABEL means no HDR or Dolby Vision label was found. Regex supports case-insensitive regular expressions without lookaround or backreferences.</string>
+    <string name="usenet_ranking_values_hint">Use comma-separated values for Is / Is not. Quality options include REMUX, BLURAY, WEB_DL, WEBRIP, HDTV, DVD, CAM, UNKNOWN. Codecs include HEVC, AVC, AV1, UNKNOWN. Visual tags include DV, HDR_DV, DV_ONLY, HDR10_PLUS, HDR10, HDR, SDR, NO_HDR_LABEL. NO_HDR_LABEL means no HDR or Dolby Vision label was found. Audio tags include ATMOS, DTS_X, TRUEHD, DTS_HD_MA, DTS_HD, DTS_ES, DTS, DDP, DD, PCM, FLAC, AAC, OPUS. Regex supports case-insensitive regular expressions without lookaround or backreferences.</string>
     <string name="usenet_ranking_tier_name">Tier name</string>
     <string name="usenet_ranking_resolutions">Resolutions</string>
     <string name="usenet_ranking_qualities">Qualities</string>

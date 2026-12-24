@@ -140,6 +140,42 @@ data class StreamRankingFacts(
 // The case-sensitive iTunes source tag can appear alongside a separate Italian language tag.
 internal val ITUNES_SOURCE_TAG = Regex("(?<![A-Za-z0-9])iT(?![A-Za-z0-9])")
 
+private fun audioTag(expression: String) =
+    Regex("(?i)(?<![a-z0-9])(?:$expression)(?:[ ._-]?([1-8])[ ._]?([0-2]))?(?![a-z0-9])")
+
+/** Strongest first for display. Match specific variants before their shorter aliases. */
+internal enum class ReleaseAudioCodec(val label: String, private val expression: String) {
+    DTS_X("DTS:X", "dts[ ._:-]?x"),
+    TRUEHD("TrueHD", "true[ ._-]?hd"),
+    DTS_HD_MA("DTS-HD MA", "dts[ ._-]?hd[ ._-]?ma|dts[ ._-]?ma"),
+    DTS_HD("DTS-HD", "dts[ ._-]?hd(?:[ ._-]?hra)?"),
+    FLAC("FLAC", "flac"),
+    PCM("LPCM", "l?pcm"),
+    DTS_ES("DTS-ES", "dts[ ._-]?es"),
+    DTS("DTS", "dts"),
+    DDP("DD+", "ddp|dd\\+|e[ ._-]?ac[ ._-]?3|dolby[ ._-]?digital[ ._-]?(?:plus|\\+)"),
+    DD("DD", "dd|ac[ ._-]?3|dolby[ ._-]?digital"),
+    AAC("AAC", "aac"),
+    OPUS("Opus", "opus");
+
+    val pattern = audioTag(expression)
+
+    companion object {
+        val atmos = audioTag("(?:dolby[ ._-]?)?atmos")
+        private val track = audioTag(entries.joinToString("|") { it.expression })
+
+        inline fun forEachTrack(text: String, consume: (ReleaseAudioCodec, MatchResult) -> Unit) {
+            for (match in track.findAll(text)) {
+                for (codec in entries) {
+                    val detail = codec.pattern.matchEntire(match.value) ?: continue
+                    consume(codec, detail)
+                    break
+                }
+            }
+        }
+    }
+}
+
 /**
  * Its own fixed patterns run on java.util.regex, native on Android and about twice as fast as RE2J
  * for them; they stay linear in the bounded title, since none nests or leaves open a quantifier.
@@ -163,14 +199,10 @@ private object StreamReleaseParser {
     private val avc = token("avc|[xh][ ._-]?264|h264")
     private val av1 = token("av1")
     private val dv = token("dv|dovi|dolby[ ._-]?vision")
-    private val hdr = token("hdr|hdr10|hdr10plus|hdr10\\+|hlg")
-    private val hdrPlus = token("hdr10plus|hdr10\\+")
+    private val hdr = token("hdr|hlg")
+    private val hdr10 = token("hdr[ ._-]?10")
+    private val hdrPlus = token("hdr[ ._-]?10(?:[ ._-]?plus|\\+|p)")
     private val sdr = token("sdr")
-    private val atmos = token("atmos")
-    private val trueHd = token("true[ ._-]?hd")
-    private val dtsHd = token("dts[ ._-]?(?:hd|x)")
-    private val ddp = token("ddp|e[ ._-]?ac3|dd\\+")
-    private val aac = token("aac")
     private val group = pattern("-((?:D-Z0N3)|[a-z0-9][a-z0-9._]{1,31})\\z")
     private val animeGroup = pattern("^\\[([a-z][a-z0-9 _-]{1,30})\\]")
     private val extension = pattern("\\.(?:mkv|mp4|m2ts|ts|nzb)\\z")
@@ -192,7 +224,7 @@ private object StreamReleaseParser {
         // Bound custom/indexer input before applying even linear-time matchers.
         val text = extension.matcher(title.take(2048)).replaceFirst("")
         val match = resolution.matcher(text)
-        val pixels = if (match.find()) match.group(1).toInt() else if (uhd.has(text)) 2160 else 0
+        val pixels = if (match.find()) requireNotNull(match.group(1)).toInt() else if (uhd.has(text)) 2160 else 0
         val quality = when {
             cam.has(text) -> StreamReleaseQuality.CAM
             remux.has(text) -> StreamReleaseQuality.REMUX
@@ -205,21 +237,25 @@ private object StreamReleaseParser {
             else -> StreamReleaseQuality.UNKNOWN
         }
         val hasDv = dv.has(text)
-        val hasHdr = hdr.has(text)
+        val plus = hdrPlus.has(text)
+        val standard = !plus && hdr10.has(text)
+        val hasHdr = plus || standard || hdr.has(text)
         val visual = buildSet {
             if (hasDv) add(if (hasHdr) "HDR_DV" else "DV_ONLY")
             if (hasDv) add("DV")
             if (hasHdr) add("HDR")
-            if (hdrPlus.has(text)) add("HDR10_PLUS")
+            if (plus) add("HDR10_PLUS")
+            if (standard) add("HDR10")
             if (sdr.has(text)) add("SDR")
             if (!hasDv && !hasHdr) add("NO_HDR_LABEL")
         }
         val audio = buildSet {
-            if (atmos.has(text)) add("ATMOS")
-            if (trueHd.has(text)) add("TRUEHD")
-            if (dtsHd.has(text)) add("DTS_HD")
-            if (ddp.has(text)) add("DDP")
-            if (aac.has(text)) add("AAC")
+            if (ReleaseAudioCodec.atmos.containsMatchIn(text)) add("ATMOS")
+            ReleaseAudioCodec.forEachTrack(text) { codec, _ ->
+                add(codec.name)
+                // Older custom profiles use DTS_HD for the whole HD family, including DTS:X.
+                if (codec == ReleaseAudioCodec.DTS_HD_MA || codec == ReleaseAudioCodec.DTS_X) add("DTS_HD")
+            }
         }
         val suffix = group.matcher(text)
         val prefix = animeGroup.matcher(text)
@@ -295,6 +331,12 @@ class StreamRankingEngine(val profile: StreamRankingProfile) {
     private val scoring = rules.filter { it.source.action == StreamRankingAction.BOOST }
     private val filtering = rules.filter { it.source.action != StreamRankingAction.BOOST }
 
+    internal fun <T> score(candidate: StreamRankingCandidate<T>, now: Long, tier: Int = profile.tierOf(candidate.facts)): StreamRankingResult<T> {
+        val matching = scoring.filter { it.matches(candidate.facts, now) }
+        return StreamRankingResult(candidate, matching.sumOf { it.source.score }, profile.tiers.getOrNull(tier)?.name,
+            matching.map { it.source.name })
+    }
+
     fun <T> rank(candidates: List<StreamRankingCandidate<T>>, now: Long = System.currentTimeMillis(),
         preference: Comparator<T>? = null): List<StreamRankingResult<T>> {
         var accepted = candidates
@@ -311,14 +353,13 @@ class StreamRankingEngine(val profile: StreamRankingProfile) {
         }
         val ranked = accepted.map { candidate ->
             val facts = candidate.facts
-            val matching = scoring.filter { it.matches(facts, now) }
-            val score = matching.sumOf { it.source.score }
             val tier = profile.tierOf(facts)
+            val result = score(candidate, now, tier)
             val language = profile.preferredLanguages.indexOfFirst { it in facts.languages }
             val preferredSize = if (facts.mediaType == "series") profile.preferredEpisodeSizeGb else profile.preferredMovieSizeGb
             val keys = mapOf(
                 StreamRankingKey.TIER to (if (tier < 0) 0 else profile.tiers.size - tier).toDouble(),
-                StreamRankingKey.SCORE to score.toDouble(),
+                StreamRankingKey.SCORE to result.score.toDouble(),
                 StreamRankingKey.LANGUAGE to (if (language < 0) 0 else profile.preferredLanguages.size - language).toDouble(),
                 StreamRankingKey.SIZE_PREFERENCE to (if (preferredSize > 0 && facts.sizeBytes != null && facts.sizeBytes > preferredSize * GIB) 0.0 else 1.0),
                 StreamRankingKey.RESOLUTION to facts.resolution.takeIf { it > 0 }?.toDouble(),
@@ -327,7 +368,7 @@ class StreamRankingEngine(val profile: StreamRankingProfile) {
                 StreamRankingKey.AGE to facts.publishedAt?.toDouble(),
                 StreamRankingKey.INDEXER to -candidate.indexerOrder.toDouble()
             )
-            Ranked(StreamRankingResult(candidate, score, profile.tiers.getOrNull(tier)?.name, matching.map { it.source.name }), keys)
+            Ranked(result, keys)
         }.sortedWith { left, right ->
             var compared = priority.compare(left.result.candidate, right.result.candidate)
             for (sort in profile.sort) {

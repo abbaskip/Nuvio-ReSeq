@@ -105,7 +105,8 @@ priority.
   priority only matters through two options, both off by default:
   - **Hide repeated releases** shows a release found by several indexers once:
     among copies that pass the filters, preferred languages come first, then
-    indexer priority and list order. Names are compared ignoring case and punctuation.
+    indexer priority and list order. Names ignore case and separators. The plus
+    signs in HDR10+ and DD+ distinguish those formats from HDR10 and DD.
   - **Search lower priorities only as fallback** searches equal priorities
     together and queries lower ones only when the higher ones produced no
     result that passes the filters (including when they failed). This saves
@@ -281,7 +282,18 @@ independently of addon/plugin searches; if an indexer is slow, it shows what cam
 after 5 seconds and fills in from there. **Show results as each indexer answers**
 (off by default, under Search results) updates the list as each indexer finishes
 instead. Each result is named after its resolution and indexer, such as
-`Usenet • 4K • geek`. Sort by resolution, size, age or indexer priority. Native Balanced, Best Quality, Smaller Files and 1080p / SDR profiles add quality tiers, release-group scores and conditional rules. Choose a preset and an optional preferred language on the TV, or edit and preview a custom profile from the phone setup page. Sorting applies only to this built-in Usenet group; addon-supplied NZBs and other sources keep their existing order. See [Native sorting profiles](docs/USENET_SORTING.md).
+`Usenet • 4K • geek`. The default **Best resolution first** sort scores the picture
+format, strongest audio tag and video codec before comparing file sizes at the
+same resolution. It favors Dolby Vision over HDR10+, then HDR10, other HDR and
+SDR. Atmos and DTS:X lead the audio choices. A smaller H.265 release can beat
+a larger H.264 release with the same picture and audio tags.
+
+You can also sort by size, age or indexer priority. **Balanced**, **Best Quality**
+and **Smaller Files** use format scores within their quality tiers. **1080p / SDR**
+keeps its compatibility preferences. Choose a preset and an optional preferred
+language on the TV, or edit and preview a custom profile from the phone setup page.
+Addon-supplied NZBs and other sources keep their existing order.
+See [Native sorting profiles](docs/USENET_SORTING.md) for the points and examples.
 
 Open **Search results → Filters** to set rules for resolution, quality, encode, visual tags,
 audio tags, audio channels, audio language, subtitle language or indexer. Each category has four lists.

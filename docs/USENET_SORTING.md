@@ -1,7 +1,7 @@
 # Native Usenet sorting profiles
 
 Choose **Settings → Usenet → Search results → Sort priority → Sorting profile**. Existing installations start
-on **Current sorting**, preserving their previous sort order. Selecting a profile does not replace
+on **Current sorting**, keeping their selected sort mode. Selecting a profile does not replace
 providers, indexers, search limits or the saved custom profile.
 
 These profiles apply only to results from Nuvio's **built-in NNTP providers and Newznab indexers**.
@@ -11,9 +11,34 @@ their existing order. There is no global stream sorting hook.
 | Profile | Quality order and preferences |
 | --- | --- |
 | Balanced | 4K remux, 4K Blu-ray encode, 1080p remux, 4K WEB-DL, 4K WEBRip, 1080p Blu-ray, 1080p WEB-DL, 1080p WEBRip, then other results. Movies up to 30 GiB and episodes up to 5 GiB are preferred before the quality tiers. Three results per resolution/source-quality category lead; extras follow. |
-| Best Quality | The same quality tiers, without a preferred size ceiling. Source-specific release-group scores break ties before language and descending size. Four results per category lead. |
-| Smaller Files | Prefer 1080p WEB-DL, WEBRip and Blu-ray encodes, then 4K WEB releases and 720p, with remux alternatives below. Movies up to 12 GiB and episodes up to 2 GiB are preferred. HEVC/AV1 get a small score boost within a quality tier. Two results per category lead. |
+| Best Quality | The same quality tiers, without a preferred size ceiling. Format and release-group scores break ties before descending size. Four results per category lead. |
+| Smaller Files | Prefer 1080p WEB-DL, WEBRip and Blu-ray encodes, then 4K WEB releases and 720p, with remux alternatives below. Movies up to 12 GiB and episodes up to 2 GiB are preferred. Two results per category lead. |
 | 1080p / SDR | Prefer 720p–1080p releases without HDR/Dolby Vision labels. AVC and AAC/DDP receive small boosts. These preferences precede quality tiers, with the same size preferences as Smaller Files. HDR, 4K and unknown formats remain as alternatives. Absence of an HDR label is not proof of SDR or playback compatibility. |
+
+## Format scoring
+
+The default **Best resolution first** sort compares releases at the same resolution by adding
+one picture score, one audio score and one codec score. The larger file wins a tie. **Balanced**,
+**Best Quality** and **Smaller Files** add the same points to their release-group and repack
+scores within a quality tier. Their size preferences and tier order still apply first.
+
+| Category | Points from highest to lowest |
+| --- | --- |
+| Picture | Dolby Vision 8,000 · HDR10+ 6,000 · HDR10 4,000 · generic HDR or HLG 2,000 · explicit SDR 50 |
+| Audio | Atmos 1,440 · DTS:X 1,260 · TrueHD or DTS-HD MA 1,080 · DTS-HD, FLAC or PCM 900 · DTS or DTS-ES 720 · DD+ 540 · DD 360 · AAC or Opus 180 |
+| Video codec | H.265 (HEVC/x265) or AV1 100 · H.264 (AVC/x264) 0 |
+
+Only the strongest tag in each category counts. A hybrid DV/HDR10 release earns the Dolby
+Vision points once. Missing tags earn zero and remain eligible. For example, a 4K HDR10 DD+
+release scores 4,640 with H.265 and 4,540 with H.264. The smaller H.265 file can lead even
+when the H.264 file is twice its size. Open **Preview** on the phone to see totals and matches.
+
+Explicit size, date and indexer sorts, **1080p / SDR** and saved custom profiles keep their own
+priorities. Raw NZBIndex posts stay in their own group. With the default quality sort or the three
+format-scoring presets, they use resolution and format points to break ties after video confidence,
+title or scene match and completeness.
+
+## Preferences and filters
 
 The TV and phone both offer an optional **Preferred language** picker for these four presets.
 Tagged matches lead before quality and size; other languages and unlabelled releases remain eligible.

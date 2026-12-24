@@ -9,6 +9,81 @@ class UsenetRankingIntegrationTest {
     private val gb = 1L shl 30
     private val ranking = StreamRankingSettings(StreamRankingPreset.BALANCED)
 
+    private fun film(tags: String, gib: Int = 4) =
+        UsenetRelease("Film.2026.2160p.WEB-DL.$tags", tags, size = gib * gb)
+
+    @Test fun `dynamic range leads audio and codec within resolution or preset tier`() {
+        val releases = listOf(film("Dolby.Vision.H264", 2), film("HDR10+.Atmos.x265-FLUX", 3),
+            film("HDR10.TrueHD.Atmos.HEVC", 5), film("HDR.DTS-X.HEVC", 6), film("SDR.Atmos.HEVC", 7))
+        for (preset in listOf(StreamRankingPreset.ORIGINAL, StreamRankingPreset.BALANCED,
+            StreamRankingPreset.BEST_QUALITY, StreamRankingPreset.SMALLER_FILES)) {
+            val config = UsenetSourceConfiguration(ranking = StreamRankingSettings(preset))
+            assertEquals(preset.name, releases, NewznabProtocol.arrange(releases.reversed(), config))
+        }
+    }
+
+    @Test fun `audio aliases and attached channels rank by the best track without stacking`() {
+        val releases = listOf("E-AC-3.Atmos5.1", "DTS:X7.1", "DTS-HD.MA.7.1", "DTSHD5.1", "DTS5.1",
+            "DD+5.1", "AC3.5.1", "AAC2.0", "Unknown").mapIndexed { i, tag -> film(tag, i + 1) }
+        assertEquals(releases, NewznabProtocol.arrange(releases.reversed(), UsenetSourceConfiguration()))
+        fun score(tags: String) = film(tags).formatRanking.score
+        assertEquals(score("DTS:X"), score("DTS-X.DTS-HD.MA.DTS.DDP5.1"))
+        assertEquals(score("DTSHDMA7.1"), score("TrueHD7.1"))
+        assertEquals(score("DoVi.DolbyAtmos"), score("DV.HDR10+.HDR.TrueHD.7.1.Atmos.AAC2.0"))
+        assertEquals(0, score("Atmosphere.HDRip.DVDRip.DTSomething"))
+        assertEquals("DTS:X 7.1", film("DDP5.1.DTS:X7.1").labels.audio)
+        assertEquals("DD+ 5.1 Atmos", film("DD+.Atmos5.1").labels.audio)
+    }
+
+    @Test fun `UHD and 4K compete with 2160p while resolution remains first`() {
+        val uhd = UsenetRelease("Movie_UHD_DV_H265", "uhd")
+        val fourK = UsenetRelease("Movie_4K_HDR10", "4k")
+        val hd = UsenetRelease("Movie.1080p.DV.Atmos.HEVC", "hd")
+        val releases = listOf(uhd, fourK, film("SDR"), hd)
+        assertEquals(releases, NewznabProtocol.arrange(releases.reversed(), UsenetSourceConfiguration()))
+    }
+
+    @Test fun `a scarce upscale or heavily compressed copy stays below a clean release despite its tags`() {
+        val clean = film("H264")
+        val copies = listOf(film("DV.HDR10Plus.Atmos.x265-YTS"), film("Upscaled.DV.Atmos.HEVC-FLUX"))
+        val ranked = NewznabProtocol.arrange(copies + clean, UsenetSourceConfiguration(ranking = ranking))
+        assertEquals(clean, ranked.first())
+        assertEquals(3, ranked.size)
+    }
+
+    @Test fun `codec beats size before the limit while explicit sorting and playback outcomes take precedence`() {
+        val big = film("HDR10.DTS.H.264", 10)
+        val small = film("HDR10.DTS.H.265", 3)
+        val pair = listOf(big, small)
+        val config = UsenetSourceConfiguration(maxResults = 1)
+        assertEquals(small, NewznabProtocol.arrange(pair, config).single())
+        assertEquals(big, NewznabProtocol.arrange(pair, config.copy(sort = UsenetSort.LARGEST)).single())
+        assertEquals(big, NewznabProtocol.arrange(pair, config.withRules(UsenetCriterion.ENCODE,
+            UsenetFilterRules(preferred = listOf("AVC")))).single())
+        assertEquals(big, NewznabProtocol.arrange(pair, config) { if (it == small) 2 else 1 }.single())
+        assertEquals(big, NewznabProtocol.arrange(pair, config.copy(ranking = StreamRankingSettings(
+            StreamRankingPreset.CUSTOM, StreamRankingProfile(sort = listOf(StreamRankingSort(StreamRankingKey.SIZE)))))).single())
+        for (tag in listOf("HEVC", "x265", "H265")) {
+            val efficient = film("HDR10.DTS.$tag", 3)
+            assertEquals(efficient, NewznabProtocol.arrange(listOf(big, efficient),
+                config.copy(ranking = StreamRankingSettings(StreamRankingPreset.BEST_QUALITY))).single())
+        }
+    }
+
+    @Test fun `duplicate detection keeps HDR10 plus and Dolby Digital Plus distinct`() {
+        val releases = listOf(film("HDR10.DD"), film("HDR10+.DD"), film("HDR10.DD+"))
+        val config = UsenetSourceConfiguration(hideDuplicates = true)
+        val kept = NewznabProtocol.withoutDuplicates(releases + film("hdr10plus DD"), config)
+        assertEquals(releases, kept)
+        assertEquals(releases[1], NewznabProtocol.arrange(kept, config).first())
+        for (alias in listOf("HDR10P", "HDR10Plus", "HDR10+", "HDR10 Plus")) {
+            val release = film(alias)
+            assertEquals("HDR10+", UsenetReleaseLabels.visual(release.rankingFacts.visual))
+            assertTrue("HDR10+" in UsenetCriterion.VISUAL.tags(release))
+            assertFalse("HDR10" in UsenetCriterion.VISUAL.tags(release))
+        }
+    }
+
     @Test fun `existing saved configuration retains its original order`() {
         val old = Json.decodeFromString<UsenetSourceConfiguration>("""{"sort":"SMALLEST","maxResults":10}""")
         assertEquals(StreamRankingPreset.ORIGINAL, old.ranking.preset)

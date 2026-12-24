@@ -119,8 +119,10 @@ internal object UsenetRankingWebPage {
             <select id="rankingMedia"><option value="movie">${s(R.string.usenet_ranking_movies)}</option><option value="series">${s(R.string.usenet_ranking_episodes)}</option></select>
             <textarea id="rankingSamples" aria-label="${s(R.string.usenet_ranking_preview)}" spellcheck="false">Movie.2025.2160p.UHD.BluRay.REMUX.HDR.TrueHD.Atmos-FraMeSToR | 65 | 120
 Movie.2025.1080p.BluRay.REMUX-CiNEPHiLES | 18 | 90
-Movie.2025.2160p.WEB-DL.DDP.HDR-FLUX | 16 | 20
-Movie.2025.2160p.WEB-DL-Unknown | 8 | 100
+Movie.2025.2160p.WEB-DL.DV.HDR10.DDP5.1.Atmos.HEVC-NTb | 10 | 7
+Movie.2025.2160p.WEB-DL.HDR10+.DTS-HD.MA.x265-FLUX | 14 | 20
+Movie.2025.2160p.WEB-DL.HDR10.DDP5.1.H264-FLUX | 16 | 20
+Movie.2025.2160p.WEB-DL.HDR10.DDP5.1.H265-FLUX | 8 | 100
 Movie.2025.1080p.WEB-DL.HEVC-NTb | 4 | 5
 Movie.2025.720p.WEBRip-Other | 1 | 2</textarea>
             <button class="btn add" type="button" id="previewRanking">${s(R.string.usenet_ranking_preview)}</button>

@@ -273,6 +273,20 @@ class UsenetSourcesConfigServerTest {
         assertTrue(ranking.languages.any { it.code == "nl" })
     }
 
+    @Test fun `default preview explains format points and the editable profile reproduces them`() {
+        val samples = listOf(RankingPreviewSample("Film.2160p.HDR10.AAC.x264", 12.0),
+            RankingPreviewSample("Film.2160p.DV.HDR10+.Atmos.TrueHD.x265", 5.0))
+        val request = RankingPreviewRequest(StreamRankingSettings(), samples)
+        val config = UsenetSourceConfiguration()
+        val preview = UsenetRankingPhone.preview(request, config)
+        val winner = preview.results.first()
+        assertEquals(samples.last().title, winner.title)
+        assertTrue(winner.score > preview.results.last().score)
+        assertEquals(listOf("Dolby Vision", "Dolby Atmos", "HEVC / AV1"), winner.matches)
+        val editable = StreamRankingSettings(StreamRankingPreset.CUSTOM, preview.profile)
+        assertEquals(preview.results, UsenetRankingPhone.preview(request.copy(settings = editable), config).results)
+    }
+
     @Test fun `the current sorting preview mixes equal priorities by size, as results do`() {
         val request = RankingPreviewRequest(StreamRankingSettings(), listOf(
             RankingPreviewSample("Film.2160p.WEB-DL-A1", 30.0, indexer = "First"),

@@ -2,6 +2,7 @@ package com.nuvio.tv.core.usenet
 
 import android.content.Context
 import com.nuvio.tv.R
+import com.nuvio.tv.core.streams.StreamRankingPreset
 import com.nuvio.tv.core.streams.streamSourceKey
 import com.nuvio.tv.domain.model.ProxyHeaders
 import com.nuvio.tv.domain.model.Stream
@@ -65,9 +66,18 @@ class NzbIndex internal constructor(private val client: NzbIndexClient) {
                 .filter(Char::isLetterOrDigit).contains(title, ignoreCase = true)
             found += (if (titleMatch) priority else priority + 1) to release
         }
+        // Raw posts keep confidence, title/scene match and completeness ahead of format tags.
+        val preferFormats = when (config.ranking.preset) {
+            StreamRankingPreset.ORIGINAL -> config.sort == UsenetSort.QUALITY
+            StreamRankingPreset.BALANCED, StreamRankingPreset.BEST_QUALITY, StreamRankingPreset.SMALLER_FILES -> true
+            else -> false
+        }
+        val evidence = compareBy<Pair<Int, UsenetRelease>>({ it.second.nzbIndexVideo?.confidence }, { it.first },
+            { it.second.nzbIndexVideo?.complete == false })
+        val order = if (preferFormats) evidence.thenByDescending { it.second.resolution }
+            .thenByDescending { it.second.formatRanking.score } else evidence
         suspend fun publish() {
-            val ranked = found.sortedWith(compareBy({ it.second.nzbIndexVideo?.confidence }, { it.first },
-                { it.second.nzbIndexVideo?.complete == false })).take(config.resultLimit).map { it.second }
+            val ranked = found.sortedWith(order).take(config.resultLimit).map { it.second }
             if (ranked != shown) {
                 shown = ranked
                 update(ranked)

@@ -50,18 +50,49 @@ object StreamRankingPresets {
     )
     private val compressedGroups = "aXXo,MeGusta,mSD,mHD,nHD,nSD,YIFY,YTS"
     private val upscalePattern = "(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale)(?:$|[ ._-])"
-    private val baseRules = groupRules + listOf(
+    // One award per category, even for hybrid video or several soundtracks. Generate ordinary
+    // profile rules so the phone can explain, edit and export exactly what the TV scores.
+    private fun strongest(field: StreamRankingField, vararg awards: Triple<String, String, Int>): List<StreamRankingRule> {
+        val higher = mutableListOf<String>()
+        return awards.map { (name, tags, points) ->
+            val conditions = buildList {
+                add(condition(field, tags))
+                if (higher.isNotEmpty()) add(StreamRankingCondition(field, StreamRankingOperator.IS_NOT, higher.joinToString(",")))
+            }
+            higher += tags
+            StreamRankingRule(name, score = points, conditions = conditions)
+        }
+    }
+
+    // A picture step beats even Atmos + HEVC + a leading group + proper. Unmarked video
+    // often is SDR too, so an explicit SDR tag only breaks close ties.
+    internal val formatRules = strongest(StreamRankingField.VISUAL,
+        Triple("Dolby Vision", "DV", 8000),
+        Triple("HDR10+", "HDR10_PLUS", 6000),
+        Triple("HDR10", "HDR10", 4000),
+        Triple("HDR / HLG", "HDR", 2000),
+        Triple("SDR", "SDR", 50)
+    ) + strongest(StreamRankingField.AUDIO,
+        Triple("Dolby Atmos", "ATMOS", 1440),
+        Triple("DTS:X", "DTS_X", 1260),
+        Triple("TrueHD / DTS-HD MA", "TRUEHD,DTS_HD_MA", 1080),
+        Triple("DTS-HD / FLAC / PCM", "DTS_HD,FLAC,PCM", 900),
+        Triple("DTS / DTS-ES", "DTS,DTS_ES", 720),
+        Triple("Dolby Digital Plus", "DDP", 540),
+        Triple("Dolby Digital", "DD", 360),
+        Triple("AAC / Opus", "AAC,OPUS", 180)
+    ) + StreamRankingRule("HEVC / AV1", score = 100, conditions = listOf(condition(StreamRankingField.CODEC, "HEVC,AV1")))
+
+    private fun baseRules(compressedPenalty: Int, upscalePenalty: Int) = groupRules + listOf(
         StreamRankingRule("Avoid heavily compressed groups when alternatives exist", action = StreamRankingAction.EXCLUDE,
             minimumRemaining = 5, conditions = listOf(condition(StreamRankingField.GROUP, compressedGroups))),
         StreamRankingRule("Avoid labelled upscales when alternatives exist", action = StreamRankingAction.EXCLUDE,
             minimumRemaining = 5, conditions = listOf(StreamRankingCondition(StreamRankingField.TITLE, StreamRankingOperator.MATCHES, upscalePattern))),
-        StreamRankingRule("Heavily compressed release group", score = -1000,
+        StreamRankingRule("Heavily compressed release group", score = compressedPenalty,
             conditions = listOf(condition(StreamRankingField.GROUP, compressedGroups))),
         StreamRankingRule("Repack / proper", score = 15, conditions = listOf(
             StreamRankingCondition(StreamRankingField.TITLE, StreamRankingOperator.MATCHES, "(?:^|[ ._-])(?:repack[0-9]*|proper[0-9]*)(?:$|[ ._-])"))),
-        StreamRankingRule("Hybrid HDR / Dolby Vision", score = 10, conditions = listOf(condition(StreamRankingField.VISUAL, "HDR_DV"))),
-        StreamRankingRule("Lossless / immersive audio", score = 10, conditions = listOf(condition(StreamRankingField.AUDIO, "ATMOS,TRUEHD,DTS_HD"))),
-        StreamRankingRule("Upscale / AI label", score = -500, conditions = listOf(
+        StreamRankingRule("Upscale / AI label", score = upscalePenalty, conditions = listOf(
             StreamRankingCondition(StreamRankingField.TITLE, StreamRankingOperator.MATCHES, upscalePattern)))
     )
     private fun tier(name: String, resolution: Int, vararg quality: StreamReleaseQuality) =
@@ -82,7 +113,8 @@ object StreamRankingPresets {
     )
     private val balanced = StreamRankingProfile(
         name = "Balanced", tiers = qualityTiers, preferredMovieSizeGb = 30.0, preferredEpisodeSizeGb = 5.0,
-        rules = baseRules, topPerBucket = 3
+        // Keep a scarce upscale or heavily compressed release below even an untagged alternative.
+        rules = baseRules(compressedPenalty = -10000, upscalePenalty = -10000) + formatRules, topPerBucket = 3
     )
     private val best = balanced.copy(name = "Best Quality", preferredMovieSizeGb = 0.0, preferredEpisodeSizeGb = 0.0,
         topPerBucket = 4, sort = listOf(StreamRankingSort(StreamRankingKey.TIER), StreamRankingSort(StreamRankingKey.SCORE),
@@ -100,9 +132,7 @@ object StreamRankingPresets {
             tier("1080p remux", 1080, StreamReleaseQuality.REMUX),
             tier("4K Blu-ray encode", 2160, StreamReleaseQuality.BLURAY),
             tier("4K remux", 2160, StreamReleaseQuality.REMUX)
-        ),
-        rules = baseRules + StreamRankingRule("Efficient video codec", score = 30,
-            conditions = listOf(condition(StreamRankingField.CODEC, "HEVC,AV1")))
+        )
     )
     private val hdSdr = smaller.copy(name = "1080p / SDR", tiers = listOf(
         tier("1080p WEB-DL", 1080, StreamReleaseQuality.WEB_DL),
@@ -113,7 +143,9 @@ object StreamRankingPresets {
     ) + qualityTiers,
         // Preferences rather than filters: keep alternatives when a release has no SDR label.
         sort = listOf(StreamRankingSort(StreamRankingKey.SCORE)) + smaller.sort.filter { it.key != StreamRankingKey.SCORE },
-        rules = baseRules + listOf(
+        rules = baseRules(compressedPenalty = -1000, upscalePenalty = -500) + listOf(
+            StreamRankingRule("Hybrid HDR / Dolby Vision", score = 10, conditions = listOf(condition(StreamRankingField.VISUAL, "HDR_DV"))),
+            StreamRankingRule("Lossless / immersive audio", score = 10, conditions = listOf(condition(StreamRankingField.AUDIO, "ATMOS,TRUEHD,DTS_HD"))),
             StreamRankingRule("Prefer HD without HDR or Dolby Vision labels", score = 3000, conditions = listOf(
                 StreamRankingCondition(StreamRankingField.RESOLUTION, StreamRankingOperator.AT_LEAST, "720"),
                 StreamRankingCondition(StreamRankingField.RESOLUTION, StreamRankingOperator.AT_MOST, "1080"),

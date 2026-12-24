@@ -166,7 +166,7 @@ data class UsenetSourceConfiguration(
     val providers: List<UsenetProvider> = emptyList(),
     val indexers: List<UsenetIndexer> = emptyList(),
     val sort: UsenetSort = UsenetSort.QUALITY,
-    /** Missing in existing settings: retain their exact ordering until a profile is chosen. */
+    /** Existing settings keep their selected sort until a profile is chosen. */
     val ranking: StreamRankingSettings = StreamRankingSettings(),
     val minResolution: Int = 0,
     val maxSizeGb: Int = 0,

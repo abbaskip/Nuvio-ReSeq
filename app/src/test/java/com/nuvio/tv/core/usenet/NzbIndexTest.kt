@@ -111,6 +111,19 @@ class NzbIndexTest {
         }
     }
 
+    @Test fun formatsBreakTiesAfterVideoEvidenceBeforeLimit() = runBlocking {
+        MockWebServer().use { server ->
+            server.reply("""{"content":[
+                {"id":"sdr","name":"Film.2160p.SDR.x264.mkv"},
+                {"id":"hdr","name":"Film.2160p.HDR10Plus.DTS.HEVC.mkv"},
+                {"id":"incomplete","name":"Film.2160p.DV.Atmos.HEVC.mkv","complete":false},
+                {"id":"likely","name":"Film.2160p.DV.Atmos.HEVC","fileCount":1}
+            ]}""")
+            val results = server.source().search("Film", config.copy(maxResults = 2))
+            assertEquals(listOf("hdr", "sdr"), results.map { it.releaseGuid })
+        }
+    }
+
     @Test fun detailBudgetAndTransientRetry() = runBlocking {
         MockWebServer().use { server ->
             val source = server.source()

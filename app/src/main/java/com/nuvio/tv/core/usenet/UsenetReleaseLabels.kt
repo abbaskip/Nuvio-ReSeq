@@ -1,6 +1,8 @@
 package com.nuvio.tv.core.usenet
 
 import com.nuvio.tv.core.streams.ITUNES_SOURCE_TAG
+import com.nuvio.tv.core.streams.ReleaseAudioCodec
+import com.nuvio.tv.core.streams.ReleaseAudioCodec.Companion.atmos
 import com.nuvio.tv.core.streams.StreamRankingFacts
 import com.nuvio.tv.core.streams.StreamReleaseQuality
 import java.util.Locale
@@ -34,11 +36,12 @@ internal data class UsenetReleaseLabels(
             // Case matters for iTunes: "iT" is its tag, "IT" or "ITA" Italian.
             val service = ITUNES_SOURCE_TAG.find(tags)?.let { "iTunes" }
                 ?: SERVICES.firstNotNullOfOrNull { (name, pattern) -> name.takeIf { pattern.containsMatchIn(tags) } }
-            val found = CODECS.firstNotNullOfOrNull { (name, pattern) -> pattern.find(tags)?.let { name to it } }
-            val channels = found?.second?.let { match -> match.groupValues[1].takeIf { it.isNotEmpty() }?.let { "$it.${match.groupValues[2]}" } }
+            val found = ReleaseAudioCodec.entries.firstNotNullOfOrNull { codec -> codec.pattern.find(tags)?.let { codec.label to it } }
+            val immersive = atmos.find(tags)
+            val channels = found?.second?.channels() ?: immersive?.channels()
                 ?: CHANNELS.findAll(tags).map { "${it.groupValues[1]}.${it.groupValues[2]}" }.firstOrNull { it in KNOWN_CHANNELS }
                 ?: CHANNEL_COUNT.find(tags)?.let { SPEAKERS[it.groupValues[1]] }
-            return UsenetReleaseLabels(service, listOfNotNull(found?.first, "Atmos".takeIf { ATMOS.containsMatchIn(tags) }), channels,
+            return UsenetReleaseLabels(service, listOfNotNull(found?.first, "Atmos".takeIf { immersive != null }), channels,
                 StreamRankingFacts.languagesOf(tags).map { it.uppercase(Locale.ROOT) },
                 group(title.take(2048)))
         }
@@ -86,7 +89,13 @@ internal data class UsenetReleaseLabels(
         /** Dolby Vision and the best HDR format named: "DV HDR10+". */
         fun visual(visual: Set<String>): String? = listOfNotNull(
             "DV".takeIf { "DV" in visual },
-            when { "HDR10_PLUS" in visual -> "HDR10+"; "HDR" in visual -> "HDR"; else -> null }
+            when {
+                "HDR10_PLUS" in visual -> "HDR10+"
+                "HDR10" in visual -> "HDR10"
+                "HDR" in visual -> "HDR"
+                "SDR" in visual -> "SDR"
+                else -> null
+            }
         ).joinToString(" ").ifEmpty { null }
 
         fun codec(codec: String): String? = codec.takeIf { it != "UNKNOWN" }
@@ -115,7 +124,9 @@ internal data class UsenetReleaseLabels(
             val visual = buildSet {
                 for ((name, pattern) in VISUAL_TAGS) if (pattern.containsMatchIn(text)) add(name)
                 if ("DV" in facts.visual) add("DV")
-                if ("HDR" in facts.visual || "HDR10" in this || "HDR10+" in this || "HLG" in this) add("HDR")
+                if ("HDR10_PLUS" in facts.visual) add("HDR10+")
+                if ("HDR10" in facts.visual) add("HDR10")
+                if ("HDR" in facts.visual) add("HDR")
                 if ("SDR" in facts.visual) add("SDR")
                 when {
                     "DV" in this && "HDR" in this -> add("HDR+DV")
@@ -125,15 +136,14 @@ internal data class UsenetReleaseLabels(
             }
             val audio = mutableSetOf<String>()
             val channels = mutableSetOf<String>()
-            // Consume the longest codec at each position, so DTS-HD MA is one track.
-            for (match in TRACK.findAll(text)) {
-                val (name, groups) = CODECS.firstNotNullOf { (name, pattern) ->
-                    pattern.matchEntire(match.value)?.let { name to it.groupValues }
-                }
-                audio += if (name == "LPCM") "PCM" else name
-                if (groups[1].isNotEmpty()) channels += "${groups[1]}.${groups[2]}"
+            ReleaseAudioCodec.forEachTrack(text) { codec, match ->
+                audio += if (codec == ReleaseAudioCodec.PCM) "PCM" else codec.label
+                match.channels()?.let { channels += it }
             }
-            if (ATMOS.containsMatchIn(text)) audio += "Atmos"
+            for (match in atmos.findAll(text)) {
+                audio += "Atmos"
+                match.channels()?.let { channels += it }
+            }
             CHANNELS.findAll(text).map { "${it.groupValues[1]}.${it.groupValues[2]}" }.filterTo(channels) { it in KNOWN_CHANNELS }
             CHANNEL_COUNT.findAll(text).mapNotNullTo(channels) { SPEAKERS[it.groupValues[1]] }
             return mapOf(UsenetCriterion.QUALITY to setOfNotNull(quality), UsenetCriterion.ENCODE to setOfNotNull(encode),
@@ -148,20 +158,14 @@ internal data class UsenetReleaseLabels(
         private val OTHER_ENCODES = listOf("VC-1" to token("vc[ ._-]?1"), "XviD" to token("xvid"),
             "DivX" to token("divx"), "MPEG-4" to token("mpeg[ ._-]?4"))
         private val VISUAL_TAGS = listOf(
-            "HDR10+" to token("hdr10(?:[+]|plus)"), "HDR10" to token("hdr10(?![+])"), "HLG" to token("hlg"),
+            "HLG" to token("hlg"),
             "10bit" to token("10[ ._-]?bit"), "3D" to token("3d"), "IMAX" to token("imax"),
             "AI" to token("ai"), "Upscaled" to token("upscal(?:e|ed)"), "H-OU" to token("h[ ._-]?ou"),
             "H-SBS" to token("h[ ._-]?sbs")
         )
 
-        private fun audio(tags: String): String? {
-            val found = CODECS.firstNotNullOfOrNull { (name, pattern) -> pattern.find(tags)?.let { name to it } }
-            val channels = found?.second?.let { match -> match.groupValues[1].takeIf { it.isNotEmpty() }?.let { "$it.${match.groupValues[2]}" } }
-                ?: CHANNELS.findAll(tags).map { "${it.groupValues[1]}.${it.groupValues[2]}" }.firstOrNull { it in KNOWN_CHANNELS }
-                ?: CHANNEL_COUNT.find(tags)?.let { SPEAKERS[it.groupValues[1]] }
-            return listOfNotNull(found?.first, channels, "Atmos".takeIf { ATMOS.containsMatchIn(tags) })
-                .joinToString(" ").ifEmpty { null }
-        }
+        private fun MatchResult.channels() =
+            groupValues[1].takeIf { it.isNotEmpty() }?.let { "$it.${groupValues[2]}" }
 
         private fun token(value: String) = Regex("(?i)(?<![a-z0-9])(?:$value)(?![a-z0-9])")
         private val YEAR = Regex("(?<![0-9a-zA-Z])(?:19|20)[0-9]{2}(?![0-9a-zA-Z])")
@@ -179,30 +183,11 @@ internal data class UsenetReleaseLabels(
             "Peacock" to token("pcok"), "Paramount+" to token("pmtp"), "Crunchyroll" to token("cr"),
             "Stan" to token("stan")
         )
-        /** Best first; the channels may follow without a separator, as in DDP5.1. */
-        private fun audioCodec(value: String) =
-            Regex("(?i)(?<![a-z0-9])(?:$value)(?:[ ._-]?([1-8])[ ._]([0-2]))?(?![a-z0-9])")
-        private val CODECS = listOf(
-            "TrueHD" to audioCodec("true[ ._-]?hd"),
-            "DTS:X" to audioCodec("dts[ ._:-]?x"),
-            "DTS-HD MA" to audioCodec("dts[ ._-]?hd[ ._-]?ma|dts[ ._-]?ma"),
-            "DTS-HD" to audioCodec("dts[ ._-]?hd(?:[ ._-]?hra)?"),
-            "DD+" to audioCodec("ddp|dd\\+|e[ ._-]?ac[ ._-]?3"),
-            "DD" to audioCodec("dd|ac[ ._-]?3"),
-            "DTS-ES" to audioCodec("dts[ ._-]?es"),
-            "DTS" to audioCodec("dts"),
-            "FLAC" to audioCodec("flac"),
-            "LPCM" to audioCodec("l?pcm"),
-            "AAC" to audioCodec("aac"),
-            "Opus" to audioCodec("opus")
-        )
-        private val TRACK = Regex(CODECS.joinToString("|") { it.second.pattern })
         /** Channels apart from their codec, as in TrueHD.Atmos.7.1; not part of a longer number. */
         private val CHANNELS = Regex("(?<![0-9])(?<![0-9][ ._])([1-8])[ ._]([0-2])(?![0-9])(?![ ._][0-9])")
         private val KNOWN_CHANNELS = setOf("1.0", "2.0", "2.1", "5.1", "6.1", "7.1")
         /** A channel count, as in 6CH: the speaker layout it stands for. */
         private val CHANNEL_COUNT = token("([2678])ch")
         private val SPEAKERS = mapOf("2" to "2.0", "6" to "5.1", "7" to "6.1", "8" to "7.1")
-        private val ATMOS = token("atmos")
     }
 }

@@ -4,6 +4,7 @@ Mobile and TV now share version 2.5.0. Use the mobile APK on phones and tablets.
 
 ## Finding and saving videos
 
+- TV Mix names respect the poster caption setting and stay available to TalkBack when hidden.
 - Open **Search IPTV** from Search to reuse your query, filter movies or series and load more results from each playlist. With NZBIndex enabled, search filenames directly from the same page.
 - Search posters show watched status. Hold a result to change watched status, library membership or lists.
 - Connect a debrid account by device code or validated key, clear credentials and configure provider priority, filters, ranking, instant preparation and formatting on the phone.

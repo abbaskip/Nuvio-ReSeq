@@ -27,6 +27,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -60,7 +61,8 @@ internal fun Poster(item: MetaPreview, modifier: Modifier, open: () -> Unit, mor
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(corners).background(colors.surfaceVariant),
             contentAlignment = Alignment.Center) {
             if (item.isTvMix) {
-                TvMixArtwork(item.poster.orEmpty(), modifier = Modifier.fillMaxSize())
+                val artwork = if (showCaption) Modifier else Modifier.semantics { contentDescription = item.name }
+                TvMixArtwork(item.poster.orEmpty(), modifier = artwork.fillMaxSize())
             } else {
                 HomeArtwork(item.name, homeImages(item.poster, item.rawPosterUrl, item.background,
                     item.landscapePoster, logo = item.logo), description = if (showCaption) null else item.name)
@@ -69,7 +71,7 @@ internal fun Poster(item: MetaPreview, modifier: Modifier, open: () -> Unit, mor
                 Modifier.align(Alignment.TopEnd).background(colors.surface).padding(4.dp),
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
         }
-        if (showCaption || item.isTvMix) {
+        if (showCaption) {
             Text(item.name, Modifier.padding(top = 5.dp), color = colors.onSurface,
                 fontSize = 14.sp, lineHeight = 17.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)

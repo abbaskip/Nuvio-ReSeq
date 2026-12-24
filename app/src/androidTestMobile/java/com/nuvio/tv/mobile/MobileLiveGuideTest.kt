@@ -2,7 +2,8 @@ package com.nuvio.tv.mobile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -95,7 +96,8 @@ class MobileLiveGuideTest {
         val listings = mapOf(channel.key to listOf(EpgProgram(0L, 3_600_000L, "Programme")))
         compose.setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = accent)) {
-                Box(Modifier.fillMaxWidth().background(video).testTag("timeline")) {
+                // Keep the sampled pixel inside the two programme slots even on a wide emulator.
+                Box(Modifier.width(320.dp).background(video).testTag("timeline")) {
                     ChannelTimeline(listOf(channel), listings, now = 12_000L, start = 0L, slots = 2,
                         use24h = true, list = rememberLazyListState(), scroll = rememberScrollState(), onTune = {},
                         onProgram = { _, _ -> }, playingKey = channel.key, overlay = true)

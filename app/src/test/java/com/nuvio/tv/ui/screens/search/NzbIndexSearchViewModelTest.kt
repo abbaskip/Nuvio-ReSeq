@@ -65,6 +65,23 @@ class NzbIndexSearchViewModelTest {
         assertEquals("", vm.query)
     }
 
+    @Test fun resubmittingOrClosingClearsThePreviousViewport() = runBlocking {
+        val vm = model()
+        val posts = (1..12).joinToString(",") { """{"id":"$it","name":"Film-$it.mp4"}""" }
+        repeat(2) { server.enqueue(MockResponse().setBody("""{"data":{"content":[$posts]}}""")) }
+        vm.open("Film")
+        withTimeout(5000) { while (vm.loading) delay(10) }
+        val scrolled = NzbIndexPosition(selectedIndex = 11, firstVisibleIndex = 8, scrollOffset = 32)
+        vm.position = scrolled
+        vm.submit()
+        withTimeout(5000) { while (vm.loading) delay(10) }
+        assertEquals(12, vm.results.size)
+        assertEquals(NzbIndexPosition(), vm.position)
+        vm.position = scrolled
+        vm.close()
+        assertEquals(NzbIndexPosition(), vm.position)
+    }
+
     @Test fun emptyInputWaitsForSubmitAndDisablingClosesThePicker() = runBlocking {
         val vm = model()
         vm.open("   ")

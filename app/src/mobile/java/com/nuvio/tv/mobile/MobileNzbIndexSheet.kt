@@ -3,8 +3,8 @@ package com.nuvio.tv.mobile
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -23,12 +23,15 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.usenet.NzbIndex
 import com.nuvio.tv.core.usenet.UsenetRelease
 import com.nuvio.tv.core.usenet.nzbIndexLabel
+import com.nuvio.tv.ui.screens.search.NzbIndexPosition
 import com.nuvio.tv.ui.screens.search.NzbIndexSearchViewModel
 
 @Composable
 internal fun MobileNzbIndexSheet(model: NzbIndexSearchViewModel, onPlay: (String, String) -> Unit) {
     var opening by remember { mutableStateOf<UsenetRelease?>(null) }
-    val list = rememberLazyListState()
+    val list = remember(model.results) {
+        LazyListState(model.position.firstVisibleIndex, model.position.scrollOffset)
+    }
     LaunchedEffect(opening) {
         val release = opening ?: return@LaunchedEffect
         model.play(release, onPlay)
@@ -38,7 +41,6 @@ internal fun MobileNzbIndexSheet(model: NzbIndexSearchViewModel, onPlay: (String
         val keyboard = LocalSoftwareKeyboardController.current
         fun submit() {
             keyboard?.hide()
-            list.requestScrollToItem(0)
             model.submit()
         }
         Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 12.dp),
@@ -64,9 +66,10 @@ internal fun MobileNzbIndexSheet(model: NzbIndexSearchViewModel, onPlay: (String
             model.message?.let { Label(it) }
             LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 12.dp)) {
-                items(model.results, key = { requireNotNull(it.releaseGuid) }) { release ->
+                itemsIndexed(model.results, key = { _, item -> requireNotNull(item.releaseGuid) }) { i, release ->
                     Column(Modifier.fillMaxWidth().mediaPanel().clickable(role = Role.Button) {
                         keyboard?.hide()
+                        model.position = NzbIndexPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
                         opening = release
                     }.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Label(release.title, strong = true, lines = 3)

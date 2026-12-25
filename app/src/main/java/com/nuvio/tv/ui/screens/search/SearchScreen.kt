@@ -1053,7 +1053,7 @@ fun SearchScreen(
     }
 
     if (nzbIndexEnabled && nzbIndex.visible) {
-        NzbIndexSearchDialog(nzbIndex, onPlayNzbIndex) {
+        NzbIndexSearchDialog(nzbIndex, onOpen = { nzbIndex.play(it, onPlayNzbIndex) }) {
             nzbIndex.close()
             coroutineScope.launch { nzbIndexFocus.requestFocusAfterFrames() }
         }

@@ -6,10 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -35,7 +34,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 @Composable
 internal fun NzbIndexSearchDialog(
     model: NzbIndexSearchViewModel,
-    onPlay: (String, String) -> Unit,
+    onOpen: suspend (UsenetRelease) -> Unit,
     close: () -> Unit
 ) {
     var opening by remember { mutableStateOf<UsenetRelease?>(null) }
@@ -47,25 +46,29 @@ internal fun NzbIndexSearchDialog(
         val input = remember { FocusRequester() }
         val search = remember { FocusRequester() }
         val resultFocus = remember { FocusRequester() }
-        val list = rememberLazyListState()
-        var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
+        val position = model.position
+        val list = remember(model.results) {
+            LazyListState(position.firstVisibleIndex, position.scrollOffset)
+        }
         fun submit() {
             keyboard?.hide()
-            selectedIndex = 0
             model.submit()
         }
         LaunchedEffect(opening) {
             val release = opening ?: return@LaunchedEffect
-            model.play(release, onPlay)
+            onOpen(release)
             opening = null
         }
         LaunchedEffect(model.results.isNotEmpty(), model.message, opening) {
             when {
                 opening != null -> return@LaunchedEffect
                 model.results.isNotEmpty() -> {
-                    selectedIndex = selectedIndex.coerceIn(model.results.indices)
-                    list.scrollToItem(selectedIndex)
-                    resultFocus.requestFocusAfterFrames()
+                    // Only reposition if a layout change put the selected row off screen.
+                    if (!resultFocus.requestFocusAfterFrames() &&
+                        list.layoutInfo.visibleItemsInfo.none { it.index == position.selectedIndex }) {
+                        list.scrollToItem(position.selectedIndex)
+                        resultFocus.requestFocusAfterFrames()
+                    }
                 }
                 model.message != null -> search.requestFocusAfterFrames()
                 model.query.isBlank() -> input.requestFocusAfterFrames()
@@ -101,10 +104,10 @@ internal fun NzbIndexSearchDialog(
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     itemsIndexed(model.results, key = { _, item -> requireNotNull(item.releaseGuid) }) { i, item ->
                         LibraryCard(onClick = {
-                            selectedIndex = i
+                            model.position = NzbIndexPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
                             opening = item
                         }, modifier = Modifier.fillMaxWidth()
-                            .then(if (i == selectedIndex) Modifier.focusRequester(resultFocus) else Modifier)) {
+                            .then(if (i == position.selectedIndex) Modifier.focusRequester(resultFocus) else Modifier)) {
                             Column(Modifier.padding(12.dp)) {
                                 Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(item.nzbIndexLabel(LocalContext.current), style = MaterialTheme.typography.bodySmall)

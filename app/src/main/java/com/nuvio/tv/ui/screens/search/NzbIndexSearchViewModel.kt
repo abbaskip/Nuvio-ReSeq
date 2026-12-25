@@ -30,6 +30,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal data class NzbIndexPosition(
+    val selectedIndex: Int = 0,
+    val firstVisibleIndex: Int = 0,
+    val scrollOffset: Int = 0
+)
+
 /** Scoped to the Search entry so returning from the player keeps the direct results. */
 @HiltViewModel
 internal class NzbIndexSearchViewModel @Inject constructor(
@@ -48,6 +54,8 @@ internal class NzbIndexSearchViewModel @Inject constructor(
         private set
     var results by mutableStateOf(emptyList<UsenetRelease>())
         private set
+    // The player can dispose the entire dialog. Keep the viewport with its result set.
+    var position by mutableStateOf(NzbIndexPosition())
     var message by mutableStateOf<String?>(null)
         private set
     private var search: Job? = null
@@ -81,6 +89,7 @@ internal class NzbIndexSearchViewModel @Inject constructor(
         search?.cancel()
         query = text
         results = emptyList()
+        position = NzbIndexPosition()
         message = null
         loading = false
     }

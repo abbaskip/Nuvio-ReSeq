@@ -863,7 +863,9 @@ class WatchProgressPreferences @Inject constructor(
             backdrop = existing.backdrop ?: remote.backdrop,
             logo = existing.logo ?: remote.logo,
             episodeTitle = if (identityConflict) remote.episodeTitle else existing.episodeTitle ?: remote.episodeTitle,
-            addonBaseUrl = remote.addonBaseUrl ?: existing.addonBaseUrl
+            addonBaseUrl = remote.addonBaseUrl ?: existing.addonBaseUrl,
+            completionThresholdOverride = remote.completionThresholdOverride
+                ?: existing.completionThresholdOverride.takeIf { !identityConflict && existing.duration == remote.duration }
         )
     }
 

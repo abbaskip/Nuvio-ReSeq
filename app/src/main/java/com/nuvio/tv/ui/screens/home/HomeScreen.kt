@@ -155,9 +155,11 @@ fun HomeScreen(
         val item by featuredFlow.collectAsStateWithLifecycle()
         item
     }
-    val music by com.nuvio.tv.launcher.TvSessions.now.collectAsStateWithLifecycle()
+    val musicPlaying by com.nuvio.tv.launcher.TvSessions.playing.collectAsStateWithLifecycle(
+        initialValue = com.nuvio.tv.launcher.TvSessions.now.value?.playback?.playing == true
+    )
     val playableState = if (featuredItem == null || selectedState.error == null) selectedState else selectedState.copy(error = null)
-    val uiState = if (music?.playback?.playing == true) playableState.copy(focusedPosterBackdropTrailerMuted = true) else playableState
+    val uiState = if (musicPlaying) playableState.copy(focusedPosterBackdropTrailerMuted = true) else playableState
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
     // look at its catalogs again.
@@ -414,7 +416,7 @@ fun HomeScreen(
             }
         }
         com.nuvio.tv.launcher.ConfirmExternal()
-        com.nuvio.tv.launcher.NowPlayingStrip()
+        if (!topNavigation) com.nuvio.tv.launcher.NowPlayingStrip()
         val sizes = LocalMediaCardSizes.current
         val topTileSize = when (uiState.homeLayout) {
             HomeLayout.MODERN -> uiState.modernWatchingSize(sizes.thumbnailWidthDp.dp)

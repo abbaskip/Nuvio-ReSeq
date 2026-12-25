@@ -9,7 +9,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -260,39 +259,45 @@ private fun TopNavigationBar(
     var profileFocused by remember { mutableStateOf(false) }
     val settings = items.last()
     val showBell = rememberNotificationPillVisible()
-    BoxWithConstraints(
+    Box(
         modifier.fillMaxWidth().height(TopNavigationHeight)
             .onFocusChanged { onFocus(it.hasFocus) }
             .focusGroup()
     ) {
         val inset = 16.dp
         val moveDownIntoContent = Modifier.focusProperties { down = contentFocus }
-        if (items.size > 1) Row(
-            modifier = Modifier.align(Alignment.Center).widthIn(max = (maxWidth - if (showBell) 192.dp else 110.dp).coerceAtLeast(48.dp))
-                .background(
-                    Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.64f))),
-                    CircleShape
-                )
-                .padding(horizontal = 7.dp, vertical = 3.dp)
-                .horizontalScroll(rememberScrollState())
-                .focusRestorer(),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically
+        TopBarCenter(
+            showBell = showBell,
+            contentFocus = contentFocus,
+            tabFocus = tabFocus,
+            modifier = Modifier.align(Alignment.Center)
         ) {
-            items.dropLast(1).forEach { item ->
-                val selected = item.route == route
-                val label = if (item.route == Screen.FlickPick.route) stringResource(R.string.tv_flick_pick_shortcut) else item.label
-                TopNavigationButton(
-                    label = label,
-                    selected = selected,
-                    onClick = { onNavigate(item.route) },
-                    modifier = moveDownIntoContent
-                        .then(if (item.route == selectedRoute) Modifier.focusRequester(tabFocus) else Modifier)
-                ) {
-                    if (item.route == Screen.Search.route) {
-                        Icon(Icons.Default.Search, null, Modifier.size(18.dp))
-                    } else {
-                        Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            if (items.size > 1) Row(
+                modifier = Modifier.background(
+                        Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.64f))),
+                        CircleShape
+                    )
+                    .padding(horizontal = 7.dp, vertical = 3.dp)
+                    .horizontalScroll(rememberScrollState())
+                    .focusRestorer(),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.dropLast(1).forEach { item ->
+                    val selected = item.route == route
+                    val label = if (item.route == Screen.FlickPick.route) stringResource(R.string.tv_flick_pick_shortcut) else item.label
+                    TopNavigationButton(
+                        label = label,
+                        selected = selected,
+                        onClick = { onNavigate(item.route) },
+                        modifier = moveDownIntoContent
+                            .then(if (item.route == selectedRoute) Modifier.focusRequester(tabFocus) else Modifier)
+                    ) {
+                        if (item.route == Screen.Search.route) {
+                            Icon(Icons.Default.Search, null, Modifier.size(18.dp))
+                        } else {
+                            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                        }
                     }
                 }
             }
@@ -361,12 +366,13 @@ internal fun NotificationBell(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TopNavigationButton(
+internal fun TopNavigationButton(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     circular: Boolean = false,
+    role: Role = if (circular) Role.Button else Role.Tab,
     content: @Composable () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -382,7 +388,7 @@ private fun TopNavigationButton(
             .clip(CircleShape)
             .background(fill, CircleShape)
             .then(if (focused) Modifier.border(1.dp, NuvioTheme.colors.FocusRing, CircleShape) else Modifier)
-            .clickable(role = if (circular) Role.Button else Role.Tab, onClick = onClick)
+            .clickable(role = role, onClick = onClick)
             .semantics { contentDescription = label; this.selected = selected }
             .then(if (circular) Modifier else Modifier.padding(horizontal = 8.dp)),
         contentAlignment = Alignment.Center

@@ -29,6 +29,7 @@
     <string name="tv_nav_shows">Shows</string>
     <string name="tv_nav_movies">Movies</string>
     <string name="tv_nav_apps">Apps</string>
+    <string name="tv_next_track">Next track</string>
     <string name="tv_nav_live">Live TV</string>
     <string name="tv_nav_sports">Sports Hub</string>
     <string name="tv_nav_recordings">Recordings</string>

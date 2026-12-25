@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.core.playbackqueue.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 private fun MediaDescription?.sameItem(other: MediaDescription?): Boolean =
@@ -28,6 +29,7 @@ class TvSessions : NotificationListenerService() {
     companion object {
         internal fun refresh() { active?.select() }
         internal val now = MutableStateFlow<OtherMedia?>(null)
+        internal val playing = now.map { it?.playback?.playing == true }
         internal val connected = MutableStateFlow(false)
         // Only a revision crosses the service boundary. The launcher reads the current
         // snapshot on demand, independently of media access and ReSeq Connect.
@@ -123,9 +125,10 @@ class TvSessions : NotificationListenerService() {
         if (active !== this || !connected.value) return
         val sessions = runCatching { manager.getActiveSessions(component) }.getOrNull().orEmpty()
         observe(sessions)
-        val selected = sessions.filter { it.playbackState?.state in listOf(PlaybackState.STATE_PLAYING,PlaybackState.STATE_PAUSED) }
-            .sortedByDescending { it.playbackState?.state == PlaybackState.STATE_PLAYING }.firstOrNull()
-            ?.takeUnless { it.packageName == packageName }
+        // A paused ReSeq player must not hide an external session after the user presses Pause.
+        val playing = sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+        val selected = if (playing != null) playing.takeUnless { it.packageName == packageName }
+        else sessions.firstOrNull { it.packageName != packageName && it.playbackState?.state == PlaybackState.STATE_PAUSED }
         if (selected?.sessionToken != controller?.sessionToken) {
             clear()
             controller = selected?.let { observed[it.sessionToken] ?: it }

@@ -1669,6 +1669,7 @@ private fun PlaybackNavHost(
                                     ?.toBooleanStrictOrNull() == true,
                                 returnToHomeOnBack = args?.getString("returnToHomeOnBack")
                                     ?.toBooleanStrictOrNull() == true,
+                                contentLanguage = args?.getString("contentLanguage"),
                                 profileId = args?.getString("profileId")?.toIntOrNull(),
                                 tvdbContext = args?.getString("tvdbContext")
                             )

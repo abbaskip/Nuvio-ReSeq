@@ -223,7 +223,8 @@ internal fun mergeFixtureChannels(id: String, local: List<ChannelMatch>, alterna
         byKey[key] = if (other == null) match else {
             val best = if (match.score > other.score) match else other
             val listing = if (match.program != null) match else other
-            best.copy(program = listing.program, catchup = listing.catchup, mapped = other.mapped || match.mapped)
+            best.copy(program = listing.program, catchup = listing.catchup, mapped = other.mapped || match.mapped,
+                mappedStartMs = other.mappedStartMs ?: match.mappedStartMs)
         }
     }
     val allowed = byKey.values.filterNot { "$id|${it.channel.key}" in settings.blocked }
@@ -238,12 +239,14 @@ internal fun MappingRecord.end(link: MappingLink, base: MappingBase): Long {
 
 internal fun MappingRecord.resolve(event: SportsEvent, inventory: MappingInventory, base: MappingBase,
     availability: MappingAvailability?, now: Long): List<ChannelMatch> {
-    if (!base.fresh(now) || event.state == GameState.POST || event.state == GameState.OFF) return emptyList()
+    if (!base.fresh(now) || event.state == GameState.POST ||
+        (event.state == GameState.OFF && (!event.hasCricketDelay() || now >= event.cricketEndMs()))) return emptyList()
     val sp = inventory.settings
     val found = LinkedHashMap<String, ChannelMatch>()
-    fun add(ch: LiveChannel, score: Int, reason: String) {
+    fun add(ch: LiveChannel, score: Int, reason: String, start: Long? = null) {
         if (event.id + "|" + ch.key in sp.blocked || (found[ch.key]?.score ?: -1) >= score) return
-        found[ch.key] = ChannelMatch(ch, score, reason, null, inventory.quality[ch.key] ?: SportsMatcher.nameQuality(ch.name), false, mapped = true)
+        found[ch.key] = ChannelMatch(ch, score, reason, null, inventory.quality[ch.key] ?: SportsMatcher.nameQuality(ch.name),
+            false, mapped = true, mappedStartMs = start ?: found[ch.key]?.mappedStartMs)
     }
     for (link in links) {
         val available = inventory.channels[link.stream] ?: continue
@@ -260,7 +263,7 @@ internal fun MappingRecord.resolve(event: SportsEvent, inventory: MappingInvento
         if (current && link.stream.host == FREE_HOST && (availability == null || availability.base != base.at || availability.at < base.at ||
                 now - availability.at !in -2 * MAPPING_MINUTE..10 * MAPPING_MINUTE || link.stream.id in availability.down)) continue
         if (!base.exclusive(this, link, maxOf(now, link.start, event.startMs))) continue
-        for (ch in available) add(ch, link.score, "Scheduled channel")
+        for (ch in available) add(ch, link.score, "Scheduled channel", link.start)
     }
     if (found.isEmpty()) return emptyList()
     fun pick(key: String?, score: Int, label: String) { inventory.picks[key]?.let { add(it, score, label) } }

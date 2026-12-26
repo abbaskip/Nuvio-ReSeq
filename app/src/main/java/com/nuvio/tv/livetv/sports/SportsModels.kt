@@ -208,9 +208,12 @@ data class ChannelMatch(
     val program: EpgProgram?,
     val quality: String?,
     val catchup: Boolean,
-    val mapped: Boolean = false
+    val mapped: Boolean = false,
+    /** Scheduled coverage from the provider, independent of the local guide and first ball. */
+    val mappedStartMs: Long? = null
 ) {
     val sure: Boolean get() = score >= 80
+    val airingStartMs: Long? get() = program?.startMs ?: mappedStartMs
 }
 
 // ------------------------------------------------------------------ settings and follows

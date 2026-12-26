@@ -142,6 +142,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
 
     private fun matchingStart(e: SportsEvent, now: Long, replay: Boolean = false): Long? {
         if (e.isPausedOngoingCricket(now)) return now
+        if (e.state == GameState.OFF && !e.isDelayedCricketStart(now)) return null
         if (!replay && e.state == GameState.LIVE && e.startMs < now && (e.endMs == null || e.endMs > now) &&
             longSessionSport(SportsCatalog.league(e.leagueId)?.sport)) return now
         if (e.hasTime) return e.startMs
@@ -173,9 +174,8 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         saved?.let { memo.fixtures.putAll(it.fixtures) }
         fun eligible(e: SportsEvent): Boolean {
             val start = matchingStart(e, input.now) ?: return false
-            return (e.state != GameState.OFF || e.isPausedOngoingCricket(input.now)) &&
-                ((e.source == EventSource.GUIDE && e.guideHits.any { (_, p) -> input.now >= p.startMs && input.now < p.stopMs }) ||
-                    start in (input.now - 8 * HOUR)..(input.now + AHEAD_MS))
+            return (e.source == EventSource.GUIDE && e.guideHits.any { (_, p) -> input.now >= p.startMs && input.now < p.stopMs }) ||
+                start in (input.now - 8 * HOUR)..(input.now + AHEAD_MS)
         }
         fun slot(e: SportsEvent): String = if (input.includeGuide && (e.id == focused || e.isPausedOngoingCricket(input.now)))
             "fixture:${e.id}" else "time:${(matchingStart(e, input.now) ?: e.startMs) / (30 * MINUTE)}"
@@ -326,14 +326,13 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             }
         }
         val wanted = events.filter { ev ->
-            (ev.state != GameState.OFF || ev.id in pausedCricket) &&
-                ((ev.source == EventSource.GUIDE && ev.guideHits.any { (_, p) -> input.now >= p.startMs && input.now < p.stopMs }) ||
-                    (input.replay && ev.startMs < input.now && byKey.isNotEmpty()) || ev.startMs in (input.now - 8 * HOUR)..(input.now + AHEAD_MS))
+            (ev.source == EventSource.GUIDE && ev.guideHits.any { (_, p) -> input.now >= p.startMs && input.now < p.stopMs }) ||
+                (input.replay && ev.startMs < input.now && byKey.isNotEmpty()) || ev.startMs in (input.now - 8 * HOUR)..(input.now + AHEAD_MS)
         }
         // A channel you picked yourself shows straight away, however far off the game is (the
         // search above only looks a couple of days ahead).
         val picked = events.filter { ev ->
-            (ev.state != GameState.OFF || ev.id in pausedCricket) && (input.replay || ev.startMs >= input.now - 8 * HOUR) &&
+            (input.replay || ev.startMs >= input.now - 8 * HOUR) &&
                 (ev.id in input.settings.eventChannels || ev.leagueId in input.settings.leagueChannels ||
                     (input.settings.teamChannels.isNotEmpty() && ev.sides.any { teamChannelKey(ev.leagueId, it.team.id) in input.settings.teamChannels }))
         }

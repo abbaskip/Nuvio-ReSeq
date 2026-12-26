@@ -336,6 +336,7 @@ class SportsRepository @Inject constructor(
                         if (event.source == EventSource.GUIDE) continue
                         val record = base.record(event) ?: continue
                         expire(event.startMs)
+                        if (event.hasCricketDelay()) expire(event.cricketEndMs())
                         for (link in record.links) {
                             expire(link.start)
                             expire(record.end(link, base))
@@ -357,6 +358,7 @@ class SportsRepository @Inject constructor(
     private fun SportsEvent.sameMappingInputs(other: SportsEvent) = this === other ||
         (id == other.id && leagueId == other.leagueId && source == other.source && startMs == other.startMs &&
             endMs == other.endMs && hasTime == other.hasTime && title == other.title && state == other.state &&
+            (state != GameState.OFF || status == other.status) &&
             home?.team?.key == other.home?.team?.key && away?.team?.key == other.away?.team?.key &&
             home?.team?.fullName == other.home?.team?.fullName && away?.team?.fullName == other.away?.team?.fullName &&
             broadcasts == other.broadcasts)
@@ -1821,6 +1823,7 @@ class SportsRepository @Inject constructor(
         val guideRevision = liveRepo.guideGeneration.value
         val replay = sportsReplayLookup(event, now)
         val signature = listOf(event.id, event.startMs, event.endMs, event.state, event.title, event.home?.team?.key,
+            event.status.takeIf { event.state == GameState.OFF },
             event.away?.team?.key, event.guideHits, enriched.broadcasts, enriched.broadcastCoverage, replay, guideRevision,
             System.identityHashCode(inventory), live.epgOffsetMinutes, live.lockAdultContent, user.hiddenChannels,
             user.hiddenGroups, user.lockedGroups, user.channelQuality, user.epgOverrides, ParentalControls.unlocked.value,

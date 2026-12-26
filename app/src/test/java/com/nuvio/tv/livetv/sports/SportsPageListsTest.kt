@@ -12,6 +12,22 @@ class SportsPageListsTest {
     private fun event(id: String, start: Long, state: GameState, source: EventSource = EventSource.ESPN) =
         SportsEvent(id, nba, start, true, state, id, null, null, null, null, source = source)
 
+    @Test fun followedFixturesStayInMySportsThroughKickoffAcrossTheCatalogue() {
+        for (league in SportsCatalog.all.distinctBy { it.sport }) {
+            val follows = SportsFollows(pins = listOf(league.id))
+            val next = event("next", now + 10 * 60_000L, GameState.PRE).copy(leagueId = league.id)
+            val live = next.copy(id = "live", startMs = now - hour, state = GameState.LIVE)
+            val cancelled = next.copy(id = "cancelled", state = GameState.OFF, status = "Cancelled")
+            val final = live.copy(id = "finished", state = GameState.POST)
+            for (sport in listOf(null, league.sport)) {
+                val page = SportsRows.build(listOf(next, live, cancelled, final), follows, now, sport,
+                    isMine = followsForPage(follows))
+                assertEquals(league.id, listOf(live, next), page.rows.single { it.key == "up" }.events)
+                assertEquals(league.id, listOf(live, next), page.heroes)
+            }
+        }
+    }
+
     @Test fun cachedScheduleOpensAtNextKickoffThenMovesToConfirmedLiveGame() {
         val live = event("live", now - hour, GameState.LIVE)
         val next = event("next", now + hour, GameState.PRE)

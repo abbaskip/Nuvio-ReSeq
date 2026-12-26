@@ -851,6 +851,7 @@ internal fun SportsChannelRow(
     val accent = NuvioTheme.colors.Secondary
     val ink = Color.White
     val sub = SportsLook.Dim
+    val upcoming = m.airingStartMs?.takeIf { !finished && (m.sure || paused) && it > now }
     Box(
         modifier
             .fillMaxWidth()
@@ -889,8 +890,8 @@ internal fun SportsChannelRow(
                     else -> m.program?.title?.takeIf { it != m.channel.name } ?: m.channel.group
                 }.let { base ->
                     val p = m.program
-                    if (paused && p != null && p.startMs > now)
-                        "${dayWord(p.startMs, now)} ${com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h)} · $base"
+                    if (upcoming != null)
+                        "${dayWord(upcoming, now)} ${com.nuvio.tv.livetv.ui.formatClock(upcoming, use24h)} · $base"
                     else if (p != null && eventStartMs != null && kotlin.math.abs(p.startMs - eventStartMs) > 20 * 60_000L)
                         "Airs ${com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h)} · $base" else base
                 }
@@ -900,7 +901,7 @@ internal fun SportsChannelRow(
             when {
                 playing -> SportsBadge("▶ PLAYING", accent, NuvioTheme.colors.OnSecondary)
                 m.channel.groupId == SportsAddonSource.REPLAY_GROUP -> SportsBadge("REPLAY", accent, NuvioTheme.colors.OnSecondary)
-                paused && m.program?.startMs?.let { it > now } == true -> SportsBadge("UPCOMING", accent, NuvioTheme.colors.OnSecondary)
+                upcoming != null -> SportsBadge("UPCOMING", accent, NuvioTheme.colors.OnSecondary)
                 m.sure -> SportsBadge("SHOWING IT", accent, NuvioTheme.colors.OnSecondary)
                 else -> LiveText(
                     "MAYBE",

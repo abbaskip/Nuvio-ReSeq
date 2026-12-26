@@ -36,6 +36,10 @@ internal object SportsPageSnapshot {
         if (event.source == EventSource.GUIDE) {
             return SportsEventListings.guideAiring(event, now)
         }
+        // Older pages saved the toss as OFF, including CA updates merged into ESPN fixtures.
+        if (event.state == GameState.OFF && event.caFixtureId != null && CricketAustralia.isPrematch(event.status)) {
+            return display(event.copy(state = GameState.PRE), observedAt, now)
+        }
         if (event.state == GameState.POST) return event.takeIf { it.startMs >= now - MAX_AGE }
         val crossedKickoff = event.state == GameState.PRE && event.startMs <= now &&
             (observedAt < event.startMs || event.status == "Live score pending")

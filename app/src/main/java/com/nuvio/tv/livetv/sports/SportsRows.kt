@@ -155,7 +155,7 @@ internal object SportsRows {
         // ---- Live & Upcoming: everything you follow, on now or in the next week
         val soon = known.filter(isMine).asFixtures().filter { ev ->
             updatingCurrent(ev, now) || ev.state == GameState.LIVE || ongoingCricket(ev, now) ||
-                (ev.state == GameState.PRE && ev.startMs in (now - 3 * HOUR)..(now + 8 * DAY))
+                ((ev.state == GameState.PRE || ev.isDelayedCricketStart(now)) && ev.startMs in (now - 3 * HOUR)..(now + 8 * DAY))
         }.sortedWith(compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }.thenBy { it.startMs })
         val upcoming = soon.groupBy(::category)
         val fixtures = upcoming[Category.LIVE].orEmpty()
@@ -198,7 +198,8 @@ internal object SportsRows {
         }
 
         // The big card: games and events at a set time (not a week-long tournament).
-        val heroes = fixtures.filter { it.hasTime && (updatingCurrent(it, now) || it.state == GameState.LIVE || ongoingCricket(it, now) || (it.state == GameState.PRE && it.startMs >= now - HOUR)) }.take(8)
+        val heroes = fixtures.filter { it.hasTime && (updatingCurrent(it, now) || it.state == GameState.LIVE ||
+            ongoingCricket(it, now) || it.isDelayedCricketStart(now) || (it.state == GameState.PRE && it.startMs >= now - HOUR)) }.take(8)
         // Your order (Arrange My Sports); Live & Upcoming always first.
         rowKeys(follows).forEach { rows += sections[it].orEmpty() }
         return MyTeamsPage(heroes, rows)

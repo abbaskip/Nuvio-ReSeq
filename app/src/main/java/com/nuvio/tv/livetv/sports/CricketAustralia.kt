@@ -49,6 +49,8 @@ internal class CricketAustralia {
     companion object {
         const val BBL_ID = "ca/bbl"
         private const val DOMESTIC_T20 = 6
+        private val prematch = Regex("pre[ -]?match", RegexOption.IGNORE_CASE)
+        fun isPrematch(status: String?) = status != null && prematch.matches(status.trim())
         private val bblName = Regex("""^(?:KFC )?(?:BBL|Big Bash League)\b""", RegexOption.IGNORE_CASE)
         val domesticTables = setOf("ca/shield", "ca/one-day", BBL_ID)
 
@@ -118,14 +120,17 @@ internal class CricketAustralia {
                 val league = leagues[format - 1]
                 val id = o.text("id") ?: return@mapNotNull null
                 val start = timestamp(o.text("startDateTime")) ?: return@mapNotNull null
-                val status = o.text("gameStatusId").orEmpty()
+                val label = o.text("gameStatus")?.trim()?.takeIf { it.isNotEmpty() }
+                val status = o.text("gameStatusId")?.trim()?.takeIf { it.isNotEmpty() } ?: label
                 val state = when {
                     status in setOf("Abandoned", "Cancelled", "Postponed") -> GameState.OFF
                     o.flag("isCompleted") -> GameState.POST
-                    status in setOf("Stumps", "RainDelay", "Delayed", "Suspended", "BadLight") -> GameState.OFF
+                    // CA sets isInProgress at the toss, before the first ball.
+                    isPrematch(status) -> GameState.PRE
+                    status == "Stumps" || status in cricketDelays -> GameState.OFF
                     status in setOf("InPlay", "Drinks", "Lunch", "Tea", "InningsBreak") -> GameState.LIVE
                     o.flag("isLive") -> GameState.LIVE
-                    o.flag("isInProgress") -> GameState.OFF
+                    o.flag("isInProgress") && checkedAt >= start -> GameState.OFF
                     else -> GameState.PRE
                 }
                 fun side(home: Boolean): Side? {
@@ -146,7 +151,7 @@ internal class CricketAustralia {
                 val away = side(false)
                 SportsEvent("ca:$id", league.id, start, true, state,
                     if (home != null && away != null) "${home.team.name} v ${away.team.name}" else o.text("name") ?: competition,
-                    competition, o.text("gameStatus") ?: if (state == GameState.OFF) "In progress" else null,
+                    competition, label ?: if (state == GameState.OFF) status ?: "In progress" else null,
                     away, home, situation = o.text("resultText"), source = EventSource.CRICKET_AUSTRALIA,
                     endMs = timestamp(o.text("endDateTime")), updatedAt = checkedAt,
                     caFixtureId = id.toIntOrNull(),

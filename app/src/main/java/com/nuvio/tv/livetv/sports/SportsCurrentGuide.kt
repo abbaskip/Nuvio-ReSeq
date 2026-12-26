@@ -17,9 +17,7 @@ internal object SportsCurrentGuide {
         val title: String, val teams: List<TeamInfo>)
 
     private fun hasCurrentStatus(event: SportsEvent): Boolean = event.source != EventSource.GUIDE &&
-        (event.state == GameState.LIVE || (event.state == GameState.OFF &&
-            SportsCatalog.league(event.leagueId)?.sport == Sport.CRICKET &&
-            event.status in setOf("Stumps", "Awaiting update", "In progress", "Rain Delay", "RainDelay", "Suspended")))
+        (event.state == GameState.LIVE || (event.state == GameState.OFF && event.hasCricketPauseStatus()))
 
     fun fixtures(events: List<SportsEvent>): List<SportsEvent> =
         events.filter(::hasCurrentStatus)

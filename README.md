@@ -2,26 +2,53 @@
   <img src="branding/Nuvio-ReSeq-logo.png" alt="Nuvio ReSeq" width="640">
 </p>
 
-# Nuvio ReSeq 2.2
+# Nuvio ReSeq
 
-ReSeq brings your streaming apps, media servers, add-ons and live TV together on Android TV and Google TV. Use it as a player, or make it the screen you see when you press **Home**. You can try the Apps row, build a TV Mix and browse the guide before you change your launcher.
+Nuvio ReSeq is an open-source media player for **Android TV, Google TV, Android phones and tablets**. Watch your media library, follow live sport and choose the episode order that matches your files. When TheTVDB matches a DVD episode to its aired version, ReSeq can search by the DVD number and track the aired episode.
 
 **Bring your own sources.** ReSeq includes catalogue information and subtitles. To play a title or channel, connect a service, server or playlist you have permission to use.
 
-**Android TV** · [TV releases including betas](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=Nuvio+ReSeq+2.2) · [Latest stable TV release](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) · [All releases](https://github.com/abbaskip/Nuvio-ReSeq/releases)
+## Downloads
+
+### ReSeq TV
+
+[Download for Android TV and Google TV](https://github.com/abbaskip/Nuvio-ReSeq/releases/latest) · [TV setup](#install-and-update) · [All releases and betas](https://github.com/abbaskip/Nuvio-ReSeq/releases)
+
+Use the remote to switch between apps, server libraries and Live TV. Try the Apps row first, then make ReSeq your [Home launcher](#launcher) if you want it to open when you press **Home**.
+
+### ReSeq Mobile
+
+Watch directly on an **Android phone or tablet**, even without a TV. Download an episode for the train, cast it to a Chromecast or use [ReSeq Connect](#reseq-connect) to queue the next one on your TV.
 
 <!-- mobile-downloads:start -->
-**Android phones and tablets** · [ReSeq Mobile 2.5.2 release notes and checksums](https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/mobile-v2.5.2) · [All mobile releases](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=ReSeq+Mobile)
+[ReSeq Mobile 2.5.2 release notes and checksums](https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/mobile-v2.5.2) · [All mobile releases](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=ReSeq+Mobile)
 
-Install the [universal APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/download/mobile-v2.5.2/Nuvio-ReSeq-Mobile-v2.5.2-universal.apk) if you’re unsure which to choose. For ARM64 phones and tablets, the [ARM64 APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/download/mobile-v2.5.2/Nuvio-ReSeq-Mobile-v2.5.2-arm64-v8a.apk) is a smaller download. Either APK updates an existing signed ReSeq Mobile installation and can be installed alongside ReSeq TV. [Mobile features and build instructions](docs/reseq-mobile.md)
+Install the [universal APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/download/mobile-v2.5.2/Nuvio-ReSeq-Mobile-v2.5.2-universal.apk) if you’re unsure which to choose. For ARM64 phones and tablets, the [ARM64 APK](https://github.com/abbaskip/Nuvio-ReSeq/releases/download/mobile-v2.5.2/Nuvio-ReSeq-Mobile-v2.5.2-arm64-v8a.apk) is a smaller download. Either APK updates an existing signed ReSeq Mobile installation and can be installed alongside ReSeq TV. [Mobile setup and features](docs/reseq-mobile.md)
 <!-- mobile-downloads:end -->
 
 [Report an issue](https://github.com/abbaskip/Nuvio-ReSeq/issues) · [Project website](https://abbaskip.github.io/Nuvio-ReSeq/) · [Privacy Policy](https://abbaskip.github.io/Nuvio-ReSeq/privacy.html) · [Terms of Service](https://abbaskip.github.io/Nuvio-ReSeq/terms.html)
+
+## Features on TV and Mobile
+
+Use the [Mobile guide](docs/reseq-mobile.md) for touch controls or the [TV guide](#contents) for remote controls and launcher setup.
+
+| What you want to do | How ReSeq helps |
+| --- | --- |
+| Follow a series in DVD, aired or absolute order | [TheTVDB episode orders](#thetvdb-episode-order) let you search by one numbering scheme and [track](#tracking-and-ratings) the matched episode with Trakt, Simkl or MDBList. |
+| Pick something for tonight | Filter by genre, runtime and more in [Advanced Discover](#advanced-discover), let [Flick Pick](#flickpick) choose from a list or describe a mood in your own words with [optional AI suggestions](#tmdb-and-ai-keys). |
+| Mix favourite shows | Save a [TV Mix](#tv-mix) and let ReSeq choose episodes across series. Limit the mix to unwatched episodes when you want something new. |
+| Find a game and its channel | [Sports Hub](#sports-hub) matches fixtures to your own [Live TV guide](#live-tv-guide). Watch simultaneous games in [Multiview](#multiview) or use [recording and catch-up](#recording-and-catch-up) where supported. |
+| Browse your sources together | Connect [Plex, Jellyfin, Emby or Silo](#media-servers), [Stremio-compatible add-ons](#add-ons-and-plugins), [IPTV on demand](#on-demand) and [Direct Usenet](#direct-usenet). |
+| Watch offline or save to cloud | [Download a video](#save-a-source-on-tv) to your device or send an eligible torrent to TorBox or Premiumize. [Mobile downloads](docs/reseq-mobile.md#offline-downloads) play from the episode itself and queue completed watches for sync. |
+| Find a scene or fix subtitle timing | Scrub through [seek previews](#player-settings) generated locally or supplied by Seekr. Use subtitle sync to match a line to the dialogue. |
+| Watch with friends | Host or join a [Watch Party](#watch-party) with an invite code and play the same edition together. This experimental feature requires a supported account. |
+| Bring your setup to another device | [Google Drive backup and sync](#google-drive-backup-and-sync) carries compatible settings, playlists, mixes and episode orders across matching profiles. |
 
 ## Contents
 
 | I want to… | Go to |
 | --- | --- |
+| Set up a phone or tablet | [Mobile setup](docs/reseq-mobile.md#get-started) · [Offline downloads](docs/reseq-mobile.md#offline-downloads) · [Google Cast and TV control](docs/reseq-mobile.md#casting-and-tv-control) |
 | Set up a TV | [Install and update](#install-and-update) · [First run and profiles](#first-run-and-profiles) · [Move to a new TV](#google-drive-backup-and-sync) |
 | Use ReSeq as Home | [Launcher](#launcher) · [Accessibility](#accessibility) · [Amazon Fire TV](#amazon-fire-tv) · [Restore the previous launcher](#restore-the-previous-launcher) · [Apps and recommendations](#apps-and-recommendations) |
 | Connect a source | [Add-ons and plugins](#add-ons-and-plugins) · [Media servers](#media-servers) · [Stash](#stash) · [Private Home](#private-home) · [Direct Usenet](#direct-usenet) · [IPTV](#iptv-setup) |
@@ -82,7 +109,7 @@ The same ReSeq dialog has a setup wizard for TVs that allow a local ADB connecti
 
 ### Amazon Fire TV
 
-[ReSeq Mobile 2.1.1](https://github.com/abbaskip/Nuvio-ReSeq/releases/tag/mobile-v2.1.1) should let you set up ReSeq as your launcher on an Android-based Fire TV from an Android phone or tablet. Recent Fire OS updates block apps on the Fire Stick from connecting to its own ADB service. A phone or computer on the same local network can connect to the Stick. [Amazon’s Fire TV ADB guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device) · [Fire OS local ADB restriction](https://www.aftvnews.com/amazon-blocks-long-running-fire-tv-capability-breaking-popular-apps-with-no-warning-and-giving-developers-the-runaround/)
+[ReSeq Mobile](#reseq-mobile) can help you set up ReSeq as your launcher on an Android-based Fire TV from an Android phone or tablet. Recent Fire OS updates block apps on the Fire Stick from connecting to its own ADB service. A phone or computer on the same local network can connect to the Stick. [Amazon’s Fire TV ADB guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device) · [Fire OS local ADB restriction](https://www.aftvnews.com/amazon-blocks-long-running-fire-tv-capability-breaking-popular-apps-with-no-warning-and-giving-developers-the-runaround/)
 
 #### Set up from ReSeq Mobile
 
@@ -91,7 +118,7 @@ The same ReSeq dialog has a setup wizard for TVs that allow a local ADB connecti
 3. To set up Home in the same action, turn on **More options → Also set up ReSeq as TV Home**, then tap **Enable navigation and Home**. Approve the debugging request on the Fire Stick if it appears. If Fire OS keeps its default launcher, ReSeq sets up the Accessibility Home redirect. Home setup also turns on notification access. **Enable ReSeq navigation** includes notification access if the owner has already enabled launcher mode on the TV. If the TV blocks access, select the bell to finish manually.
 4. Press **Home** from another app to test the result. You can turn off **ADB Debugging** once setup is complete.
 
-If you don't have an Android mobile, be better... JK! 😂 You can use the manual setup below from Windows, macOS, or iOS.
+For Windows, macOS or iOS, follow the manual setup below.
 
 #### Manual setup with ADB
 
@@ -580,6 +607,8 @@ ReSeq can reuse artwork, title details, ratings and episode mappings after a res
 For a reproducible problem, use **Settings → About → Send a report to the developer** or **Report a problem with this video** in the player. Review the [report contents](docs/PROBLEM_REPORTS.md) and remove any private details before sharing. The QR link works on the local network while the report is open. Include the device, Android and ReSeq versions, steps and expected result in a [GitHub issue](https://github.com/abbaskip/Nuvio-ReSeq/issues).
 
 [Back to contents](#contents)
+
+<a id="copyright-content-sources-and-independence"></a>
 
 ## Content and privacy
 

@@ -16,13 +16,13 @@ def check_inventory(show_gaps=False, missing_screens=False):
     for source in (ROOT / "app/src/main/java/com/nuvio/tv/ui").rglob("*.kt"):
         routes.update(re.findall(r"\bconst val ([A-Z_]+_ROUTE)\s*=", source.read_text(encoding="utf-8")))
     documented = set()
-    rows = (ROOT / "docs/reseq-mobile.md").read_text(encoding="utf-8").splitlines()
+    rows = (ROOT / "docs/mobile-testing.md").read_text(encoding="utf-8").splitlines()
     pending = set()
     for row in rows:
         if not row.startswith("| "):
             continue
         group, status, note = [cell.strip() for cell in row.strip("|").split("|")]
-        if status not in {"Partial", "Pending", "TV only", "Available"}:
+        if status not in {"Verify", "Pending", "TV only", "Available"}:
             continue
         ids = set(re.findall(r"`(\w+)`", group))
         if documented & ids or not note:
@@ -30,10 +30,10 @@ def check_inventory(show_gaps=False, missing_screens=False):
         documented.update(ids)
         if status == "Pending":
             pending.update(ids)
-        if show_gaps and status in {"Partial", "Pending"}:
+        if show_gaps and status in {"Verify", "Pending"}:
             print(f"{status} | {', '.join(sorted(ids))} | {note}")
     if not routes or routes != documented:
-        raise ValueError(f"Update docs/reseq-mobile.md. Missing {sorted(routes - documented)}, stale {sorted(documented - routes)}")
+        raise ValueError(f"Update docs/mobile-testing.md. Missing {sorted(routes - documented)}, stale {sorted(documented - routes)}")
     if missing_screens:
         print("TV destinations awaiting a mobile entry point: " + (", ".join(sorted(pending)) or "none"))
 
@@ -89,7 +89,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--merged", action="store_true", help="also inspect the built mobile debug manifest")
     parser.add_argument("--tv", action="store_true", help="also inspect the built TV debug launcher")
-    parser.add_argument("--gaps", action="store_true", help="list outstanding touch features and verification by TV screen")
+    parser.add_argument("--gaps", action="store_true", help="list missing touch entry points and regression checks by TV screen")
     parser.add_argument("--missing-screens", action="store_true", help="list supported destinations with no touch entry point")
     args = parser.parse_args()
     check_inventory(show_gaps=args.gaps, missing_screens=args.missing_screens)

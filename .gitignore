@@ -90,6 +90,7 @@ docs/*
 !docs/RELEASE_DOCUMENTATION.md
 !docs/BUILD_PIPELINE.md
 !docs/reseq-mobile.md
+!docs/mobile-testing.md
 !docs/reseq-2.0-beta.1.md
 !docs/reseq-2.0-beta.1-validation.md
 !docs/tv-accessibility.md

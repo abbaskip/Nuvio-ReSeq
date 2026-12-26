@@ -1,74 +1,94 @@
 # ReSeq Mobile
 
-For the signed phone and tablet APKs, see [mobile downloads in the README](../README.md#downloads) or browse [all mobile releases](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=ReSeq+Mobile).
+ReSeq Mobile is a standalone media player for **Android phones and tablets**. Watch from your own media servers, add-ons and IPTV playlists. Download episodes for offline viewing, follow two games in Multiview or send a film to the living room with Google Cast or ReSeq Connect.
 
-Select the **mobileDebug** build variant in Android Studio or run `./gradlew :app:assembleMobileDebug`. The phone and tablet launcher installs as `io.github.abbaskip.nuvioreseq.mobile`. The existing TV targets are `fullDebug` and `fullRelease`. The two installs have independent Android storage. Drive backup uses the same ReSeq backup format.
+[Download ReSeq Mobile](../README.md#reseq-mobile) · [Mobile releases](https://github.com/abbaskip/Nuvio-ReSeq/releases?q=ReSeq+Mobile) · [TV and Mobile features](../README.md#features-on-tv-and-mobile)
 
-## Shared engine and touch layouts
+## Mobile features
 
-Both apps compile the same Kotlin engine, Hilt graph, ViewModels, repositories, Media3 and MPV players, Usenet and extension runtime. The `mobile` source set supplies the phone and tablet launcher, touch navigation, gesture controls and adaptive screen layouts. Mobile preserves the selected TVDB episode identity through details, source selection, playback, downloads and tracking.
+- [Offline downloads](#offline-downloads) · [Chromecast, ReSeq Connect and Watch Party](#casting-and-tv-control)
+- [Live TV, Sports Hub, recording and Multiview](#live-tv-and-sports) · [Media servers and add-ons](#get-started)
+- [TV Mix, Advanced Discover, Flick Pick and AI suggestions](#find-something-to-watch) · [TheTVDB and tracking](#episode-order-and-tracking)
+- [Seek previews and subtitle sync](#player-and-home) · [Cloud and Usenet](#cloud-and-usenet-sources) · [Google Drive](#backup-and-sync)
 
-When adding a shared feature, expose its actions from the existing ViewModel and add the touch entry point under `app/src/mobile`. Record the destination below. CI checks the inventory, separate package and launcher contracts, TV unit suite and mobile emulator journeys. To exercise an assembled mobile debug build on a disposable emulator, use `python scripts/mobile_smoke.py --extended --serial emulator-5554`.
+## Get started
 
-## Feature coverage
+1. Install the **Mobile** APK for Android 7 or later. Choose **ARM64** for a recent 64-bit ARM device or **universal** if unsure. Install updates over the existing Mobile app to keep your settings and downloads.
+2. Open **Settings → Content sources**. Choose **Media servers** for Plex, Jellyfin, Emby or Silo, **Catalog sources** for compatible add-ons, or **IPTV sources** for your own playlist. ReSeq supplies catalogue information and subtitles. You supply the playback sources you have permission to use.
+3. For a server, select the libraries you want, then open **Library → Server libraries**. For an add-on, find a title in **Search**. For channels, open **Live TV**.
 
-The table tracks every named TV navigation destination. Run `python scripts/mobile_parity.py --missing-screens` to list supported destinations awaiting a touch entry point, or `--gaps` to include unfinished work and verification on existing screens. A new unclassified TV destination fails CI. Pass `--merged --tv` after assembling the debug variants to check both packaged launchers.
+Already use ReSeq TV? [Restore your setup](#backup-and-sync) or [pair your phone](#casting-and-tv-control). You can use Mobile on its own.
 
-| TV destinations | Mobile status | Touch path or outstanding work |
-| --- | --- | --- |
-| `LiveTv` | Partial | Touch timeline, search, programme sheets, channel and group editing, PINs, catch-up, reminders and recordings. Live tuning and channel switching have emulator coverage. Timed reminders and provider replays need qualification. |
-| `LiveTvPlayer` | Partial | Tap controls, swipe channels, browse the channel panel or mini-guide, change audio and captions, seek replays, reconnect, view live sports scores and start or stop recording. Device playback qualification continues. |
-| `LiveTvSettings`, `Settings` | Partial | M3U, Xtream, Stalker, XMLTV, Drive, guide retention, recording storage and timing, parental controls, category visibility, playlist or EPG logos and confirmed guide resets. The touch tests import M3U, XMLTV, Xtream and Stalker fixtures. A user confirmed restoring IPTV, TV Mix and Shuffle from TV to a phone through Google Drive. Transfer of the separate provider API-key file still needs a real-account check between compatible builds. |
-| `Calendar`, `CalendarGame` | Partial | Day, week and month, filters, sport shortcuts, fixture channels, linked movie and series details and team management. Cross-screen verification is in progress. |
-| `Sports` | Partial | My Sports, All Events, On TV Now, teams, standings, alerts, fixture statistics, replay, recording, manual channel matches and optional Gemini lookup. The touch test covers alerts settings. Score delivery and real broadcaster matching need device verification. |
-| `AdvancedDiscover`, `TmdbSettings` | Partial | Includes and excludes, text matching, language, certification, date, runtime, votes, sorting, saved-search updates, random matches and TMDB metadata preferences. Device verification is in progress. |
-| `TV_MIX_ROUTE` | Partial | Create and manage mixes, change unwatched-only selection, choose episodes, continue or automatically advance through the shared session. The signed Alpha 12 emulator test played two distinct episodes through Continue mix. |
-| `LicensesAttributions` | Partial | A touch attribution browser displays source links, GPL attribution and the shared playback, data and UI notices. Device verification is in progress. |
-| `Home`, `Detail`, `Stream`, `Player` | Partial | Home highlights, Continue Watching, folders, downloads, manual sources, configurable badges, cloud transfers, autoplay cancellation, engine switching, error recovery, audio processing, stream information, subtitle styling and cue sync, seek previews, TVDB identity, personal ratings, cast, related titles and collections. External playback was confirmed on a phone by selecting VLC. Emulator tests played both a stream and a download through Just Player. Recommendations and live tracker rating submissions still need device verification. |
-| `Library`, `Search`, `Discover`, `PlaybackSettings` | Partial | Library filters, search history and suggestions, direct NZBIndex and paged IPTV search, watched indicators, library and list shortcuts, Discover, cloud files, media server sign-in and shelves. Playback settings include audio, subtitles, codecs, caching, P2P consent and torrent cache management, source fallback, next episode and post-play. External server integration needs provider qualification. |
-| `FlickPick` | Partial | Home and Search open the mobile picker for library and discovery recommendations. Both filter modes and the pinned play action have emulator coverage on phone and tablet. Signed-in list recommendations need provider verification. |
-| `CalendarTeams`, `Multiview` | Partial | Teams are reachable from Calendar and Sports. Multiview has touch panes, focus, fullscreen, manual backup and channel selection. Multi-decoder hardware qualification remains. |
-| `Downloads` | Partial | Library → Downloads and the Downloads heading on Home show transfers and saved files. Cancel running transfers, dismiss failed transfers, or play and delete saved files. |
-| `Recordings`, `SettingsRecordings` | Partial | On mobile, open Library and select Recordings to play saved IPTV videos. On TV, the side menu and the IPTV Playback settings shortcut open the recordings library. |
-| `OnDemand`, `OnDemandSearch` | Partial | Search → Search IPTV opens paged results by playlist with movie and series filters. Library opens provider movies and series with categories, parental PINs, search, season and version selection. The provider test checks Stalker film import, Xtream film details and playback of a selected Xtream episode. Category and version-selection checks remain. |
-| `AddonManager` | Partial | Install, sync, enable, disable, reorder and remove sources using the shared manager. Protected profile and device verification is in progress. |
-| `Plugins` | Partial | Settings → Extensions opens repositories, source languages, grouping, DNS, per-extension settings and test diagnostics. External extension integration needs device verification. |
-| `CatalogOrder`, `CatalogSeeAll` | Partial | Home → Reorder opens the list editor. Moving a catalogue row and reopening the editor retained its order on the signed Alpha 12 APK. Highlights, Continue watching and Downloads have fixed positions. See all pagination still needs device verification. |
-| `Collections`, `CollectionEditor`, `FolderDetail`, `CastDetail`, `TmdbEntityBrowse` | Partial | Collection management, import and export, filters, cast filmographies and company or network catalogs. The touch test creates a collection and folder, adds a catalogue, saves it and opens a real metadata result. Trakt and TMDB builders need provider verification. |
-| `Account`, `ManageProfiles`, `ProfileSelection`, `AuthSignIn`, `AuthQrSignIn`, `SyncCodeGenerate`, `SyncCodeClaim`, `Tracking` | Partial | The emulator verifies Nuvio browser approval, interrupted polling, activity recreation and automatic catalogue sync against a local account fixture. Tracking exposes Trakt, Simkl and MDBList sign-in, library selection and ratings. Multi-account device verification remains. |
-| `WatchParty` | Partial | Join or host, manage members, open the shared title and play a shared source. Two-device playback and reconnection verification remain. |
-| `ThemeSettings` | Partial | Profile palettes, AMOLED and a touch solid or gradient editor. Device verification is in progress. |
-| `About`, `SupportersContributors` | Partial | Version, source and issues, supporters, sponsors, contributors and licenses. Device verification is in progress. |
-| `LayoutSettings` | Partial | Settings → Home and title details includes custom poster URLs and screen selection, Home cover size and corners, title and episode rating visibility, trailer delay, inline autoplay and pause on scroll. Real artwork services and trailer providers still need device qualification. |
-| `Shows`, `Movies`, `Apps` | TV only | TV launcher destinations for separate show and movie home rows and the installed-app dashboard. |
-| `LayoutSelection`, `ExperienceModeSelection` | TV only | TV shell and remote layout choices. |
+## Offline downloads
 
-**Debrid.** Under Settings → Content sources → Debrid providers, connect or disconnect accounts, select provider priority and configure filtering, ranking, templates, server formatting and instant playback preparation. The template and source badge editors run inside the app. An eligible source can send the entire torrent to a connected cloud account.
+1. Long-press a Home poster, a title on Details or an episode and choose **Download**. To save a particular version, open **Play manually**, choose the source and download that file.
+2. Check **Library → Downloads** or tap the Downloads heading on Home. Wait for the transfer to finish before going offline.
+3. Tap the episode as usual. **Play** and **Next Episode** check for a completed copy of that exact movie or episode first. **Play manually** lists it first and lets you choose another version.
+4. Finish an episode offline and ReSeq queues the completed watch for your connected trackers. It retries when you reconnect.
+
+Downloads belong to the active profile on this device. Offline, use the info icon beside a download to see saved details and artwork. Home can also show saved Continue Watching cards. Other catalogue rows may need a connection.
+
+Use **Downloads** to cancel a transfer, dismiss a failure, check storage or delete a file. ReSeq stores the original video container in the app’s Movies/ReSeq folder. Progressive files and resolved HTTP video links can be saved. Adaptive playlists and raw torrents need a downloadable file alternative.
+
+## Casting and TV control
+
+| Where you want to watch | What to choose |
+| --- | --- |
+| A Chromecast or Google Cast receiver | Tap **Cast** in the player or **Play manually** and select the receiver. Open the Cast bar to seek, change tracks or switch sources. Keep the phone on the local network when it serves a download or Usenet video. |
+| A TV running ReSeq | Sign in to the same Nuvio account and profile on the same network. Tap **Connect**, select the TV and approve **Allow phone** on the TV. Use **Play next**, **Add to queue** or **Open TV remote**. The TV uses its own sources. [ReSeq Connect setup](../README.md#reseq-connect) |
+| Friends’ devices | When available, sign in and start a **Watch Party** from the player. Friends can join under **Library → Watch Party** with the invite code and play a matching edition. This feature is experimental. Keep private playback links to yourself. |
+
+**Chromecast playback.** Movie and episode tracking follows the receiver clock and your selected episode order. Live channels, replay and IPTV on demand skip catalogue tracking. You can seek in on-demand video and catch-up. The receiver determines supported codecs, audio and subtitles.
+
+If the receiver rejects a format, ReSeq can prepare a seekable MP4 on the phone. It copies compatible tracks, converts audio if needed and re-encodes video as a last resort. This takes time and free space. Choose **Try compatibility mode** if offered.
+
+## Live TV and sports
+
+- **Live TV guide** supports M3U with XMLTV, Xtream and compatible Stalker / Ministra portals. Search the timeline, edit groups, set reminders and open catch-up where your provider offers it. Swipe to change channels or open the mini-guide during playback.
+- **Sports Hub** matches fixtures to channels in your playlists. Follow teams in **My Sports**, check scores and standings, and open a fixture in **Calendar** to see channel options. Coverage depends on available data.
+- **Multiview** lets you watch games side by side. Tap an empty pane to add a channel, long-press to change it and double-tap to expand or return. Your device’s decoders and provider’s simultaneous connections limit how many feeds can play.
+- **Recording** is available from live playback. Start or stop a recording in the controls and find it in **Library → Recordings**.
+- **IPTV on demand** is under **Library → IPTV library**. Use **Search → Search IPTV** to look for a movie or series across playlists.
+
+## Find something to watch
+
+- **TV Mix** builds a playlist across series. Open a series, tap **Add to TV Mix** and name the mix. Add another show, then use **Library → TV Mix** to pick an episode, limit picks to unwatched episodes or continue the mix.
+- **Search → Advanced Discover** filters by genre, language, release date, runtime and more. Save a search to use it again.
+- **Search → Flick Pick** chooses a film from a list or from Discover. Try **Pick for my mood** or use **In your own words** in Advanced Discover. For example, try “a light mystery under 100 minutes set in a seaside town”.
+
+In **Settings → Metadata and extras**, add a **TMDB** key for catalogue discovery. Optional AI suggestions use your own key for Gemini, Claude, OpenAI GPT or Grok under **AI provider and key**. Catalogue prompts need both keys. Ranking an existing list by mood only needs the AI key.
+
+## Episode order and tracking
+
+Open **Settings → Tracking and TVDB** to connect Trakt, Simkl or MDBList and choose your Continue Watching, library and personal ratings sources. To change numbering, add your [TheTVDB v4 key](https://thetvdb.com/api-information), tap **Test connection**, then open a series and tap **Episode order**.
+
+Choose aired, DVD, absolute or an alternate order where available. If a DVD lists an episode as **S05E03** and the aired order lists it as **S05E02**, ReSeq can search for **S05E03** and track **S05E02** when it verifies the match. Check the returned edition before you play or download it.
+
+Tap an episode to play or resume. Long-press for its synopsis, playback choices, downloads and watch history. **Remove last watch** shows the date of the viewing. **Remove partial watch** clears the resume point. **Mark as watched** accepts a date, a date and time or the current time. Season and previous-episode actions follow the selected order.
+
+## Player and Home
+
+- **Seek previews** show thumbnails as you scrub through supported videos. Turn on **Show seek previews** in **Settings → Playback and source selection**. ReSeq can generate frames locally or use Seekr when configured. There’s a separate switch for 4K generation.
+- **Subtitle sync** lets you match a line to the dialogue. Tap **Capture now** as you hear a line, then choose the corresponding subtitle. You can also adjust subtitle styling, audio and the playback engine.
+- **Play manually** opens on **All**. Tap an add-on tab to filter results. You can switch sources in the player too.
+- **Home → Reorder** changes catalogue row order. In **Settings → Home and title details**, adjust poster size and artwork or turn off **Allow trailers on mobile data** to limit trailers to Wi-Fi and Ethernet. Switching to cellular then stops an active trailer.
+
+## Cloud and Usenet sources
+
+**Save to cloud.** Connect TorBox or Premiumize in **Settings → Content sources → Debrid providers**. Choose provider priority, filters, ranking and formatting. Saving an eligible torrent sends the entire pack to the selected account. Open **Library → Cloud files** to browse it.
 
 **Usenet.** Open **Settings → Content sources → Usenet** to add and test NNTP providers and Newznab indexers, set their priorities, and adjust search filters, sorting rules, playback and diagnostics. Turn on **Search built-in indexers** to show Direct Usenet results on a title’s source screen. **Settings → Catalog sources** controls its position relative to other sources. **Settings → Playback and source selection → Autoplay source priorities** controls its use in the first result, approved source and fallback stages. Mobile also plays Usenet results from configured add-ons and can download resolved files. Archive formats and limitations are shared with TV. [Supported Usenet formats](usenet-playback.md)
 
 **NZBIndex.** Turn on **Enable NZBIndex** in Usenet settings and configure an NNTP provider. Tap **NZBIndex** beside the main search field to look up its current text. To search only NZBIndex, leave the main field empty and enter the title or filename in the sheet.
 
-**Offline video.** Long-press a Home poster, the title on Details, or an episode and choose Download. To save a particular version, choose Play manually, select a source and tap Download this file. Open Library → Downloads to see transfers, play completed videos, check storage use or delete an individual file. The Downloads heading on Home opens the same screen. Saved files belong to the active profile on this device. Play and Next Episode check for a completed copy of the exact movie or episode before requesting provider streams. Play manually lists the download first and lets you select another version. Removing the file restores normal source selection. Android stores each completed file in its original video container under the app-specific Movies/ReSeq folder. Progressive video files and resolved HTTP video links are supported. Adaptive playlists and raw torrents require a downloadable file alternative.
+## Backup and sync
 
-**Google Drive.** Sign in to Nuvio and wait for your profiles. In Settings, open Google Drive backup and restore and connect the same Google account as the TV. ReSeq checks Drive before sharing changes, restores compatible settings for matching profile IDs and names, and enables automatic sync. Reconnect OAuth trackers on each device.
+Open **Settings → Nuvio account**, approve the sign-in in your browser and return to ReSeq. If necessary, tap **Check approval**. Wait for your profiles, then open **Settings → Google Drive backup and restore**. Connect the same Google account on both devices. Update both apps and back up the device with your preferred settings first.
 
-Standard sync includes IPTV and Tvheadend logins, playlists, guide settings, Sports preferences, TVDB keys and orders, mixes, Shuffle, Home, Private Home, Stash, AI provider selection and keys, and supported TMDB, debrid, MDBList and AnimeSkip keys. Anyone with file access can read the saved credentials. For a different source profile choose Restore TV Mix and Shuffle, review its counts and confirm the destination.
+ReSeq restores compatible settings for matching profile IDs and names. These include playlists, guide and Sports preferences, episode orders, mixes, Home, Stash, Private Home and Direct Usenet settings. For a different profile, select **Restore TV Mix and Shuffle**, check the counts and confirm the destination. Reconnect OAuth trackers on each device.
 
-**Direct Usenet.** Providers, logins, indexer keys, ranking, source order, autoplay and playback settings travel in the same standard backup. If moving from an older version, update the configured device and sync it first. If only an older encrypted copy remains, import it using its original passphrase.
+**Keep backups private.** Anyone with access to the files can read saved credentials, including provider logins and supported API keys. If only an older encrypted Usenet backup remains, import it with its original passphrase. [Backup details](../README.md#google-drive-backup-and-sync) · [Privacy](../PRIVACY.md)
 
-**Tracking and account sync.** Open Settings → Tracking and TVDB → MDBList to connect an account, choose its library lists or configure ratings. Open Settings → Nuvio account to link the app. After you approve in the browser, return to ReSeq. It checks the existing code immediately and starts the account sync when signed in. Check approval repeats the status check if needed.
+## Project links
 
-**Trailer data use in development.** In **Settings → Home and title details**, turn off **Allow trailers on mobile data** to limit trailers to Wi-Fi or Ethernet on this device. The switch starts on to preserve existing playback. It covers title details, the trailer gallery, and manual or automatic Watch next previews. A change from Wi-Fi to cellular stops an active trailer.
-
-**Episode history in development.** Tap an episode tile to play or resume it. Long-press it for the full synopsis, playback choices, downloads and watch history. Remove last watch shows the date of the identifiable viewing and uses ReSeq’s undo history. Remove partial watch clears that episode’s resume position. Mark as watched accepts the current time, a local date, or a date and time. A date alone uses the start of that day. Season and previous-episode actions use the selected episode order.
-
-**Manual sources in development.** Play manually opens on All, with a matching download first. Tap an add-on tab to filter its results. The tabs stay above the scrolling files. Release names, filenames and descriptions wrap to show their full text. The in-player source chooser uses the same tabs and file cards.
-
-**Without a connection.** Home can show saved Continue Watching cards and the active profile’s Downloads. Open the info icon beside a download on Home or in Library → Downloads to see its saved details and play it. A download keeps the title, episode identity and available description, dates, runtime and cover art. Opening an older download’s Details while online fills in available information. Add-on catalogue rows and full details for other titles can require a connection.
-
-**Chromecast.** Open Play manually or the mobile player and tap Cast to choose a receiver. The Cast bar opens playback, track and source controls while browsing. Movie and episode progress follows the receiver clock and uses the selected ReSeq profile and episode order. IPTV channels, replay and IPTV VOD skip catalogue tracking. Seek is available for on-demand video and catch-up. For downloads and Usenet releases, the phone serves the original video over the local network. The Cast controls open automatically and the screen stays awake while ReSeq is visible. A delivery error retries the connection once. When the receiver reports a format error, the phone prepares a seekable MP4 in its cache, copying compatible tracks or converting audio first and encoding video as a final fallback. Conversion needs temporary storage and finishes before playback resumes. An ambiguous receiver error offers **Try compatibility mode**. Provider headers and live TS buffering use a receiver-specific connection to the phone. The receiver determines the codecs and selectable audio and subtitle tracks.
-
-**Build availability.** Home → Reorder and Settings → Home and title details → Reorder Home rows open the shared catalogue order editor. Guide programme sheets have an icon grid with Find in Nuvio. Sports and Calendar share compact channel recording and tuning controls.
-
-**Reference.** The mobile layout adaptations and their source revision are listed in [NOTICE-MOBILE.md](../NOTICE-MOBILE.md).
+[Build and test Mobile](mobile-testing.md) · [Mobile attribution](../NOTICE-MOBILE.md) · [Report an issue](https://github.com/abbaskip/Nuvio-ReSeq/issues)

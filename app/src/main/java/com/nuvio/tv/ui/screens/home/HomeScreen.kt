@@ -39,6 +39,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -155,9 +156,10 @@ fun HomeScreen(
         val item by featuredFlow.collectAsStateWithLifecycle()
         item
     }
-    val musicPlaying by com.nuvio.tv.launcher.TvSessions.playing.collectAsStateWithLifecycle(
-        initialValue = com.nuvio.tv.launcher.TvSessions.now.value?.playback?.playing == true
-    )
+    val mediaSession = com.nuvio.tv.launcher.TvSessions.now.collectAsStateWithLifecycle()
+    val musicPlaying by remember(mediaSession) {
+        derivedStateOf { mediaSession.value?.playback?.playing == true }
+    }
     val playableState = if (featuredItem == null || selectedState.error == null) selectedState else selectedState.copy(error = null)
     val uiState = if (musicPlaying) playableState.copy(focusedPosterBackdropTrailerMuted = true) else playableState
 

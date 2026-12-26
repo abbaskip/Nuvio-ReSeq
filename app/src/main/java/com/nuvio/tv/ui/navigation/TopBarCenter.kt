@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -38,14 +39,12 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.playbackqueue.OtherMedia
 import com.nuvio.tv.launcher.TvSessions
-import kotlinx.coroutines.flow.map
 
 // Exclude the position ticks used by the phone remote from the menu's state.
 private data class Track(val token: String, val title: String, val playing: Boolean, val toggle: Boolean, val next: Boolean)
 private enum class TrackControl { Toggle, Next, Title }
 
 private fun OtherMedia.track() = Track(token, title.ifBlank { app }, playback.playing, playback.canPause, next)
-private val tracks = TvSessions.now.map { it?.track() }
 
 @Composable
 internal fun TopBarCenter(
@@ -59,7 +58,8 @@ internal fun TopBarCenter(
         TvSessions.refresh()
         onPauseOrDispose { }
     }
-    val track by tracks.collectAsStateWithLifecycle(initialValue = TvSessions.now.value?.track())
+    val session = TvSessions.now.collectAsStateWithLifecycle()
+    val track by remember(session) { derivedStateOf { session.value?.track() } }
     Layout(modifier = modifier.fillMaxWidth(), content = {
         Box { tabs() }
         TrackControls(track, contentFocus, tabFocus)

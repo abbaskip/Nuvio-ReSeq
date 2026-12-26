@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.core.playbackqueue.*
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 private fun MediaDescription?.sameItem(other: MediaDescription?): Boolean =
@@ -29,7 +28,6 @@ class TvSessions : NotificationListenerService() {
     companion object {
         internal fun refresh() { active?.select() }
         internal val now = MutableStateFlow<OtherMedia?>(null)
-        internal val playing = now.map { it?.playback?.playing == true }
         internal val connected = MutableStateFlow(false)
         // Only a revision crosses the service boundary. The launcher reads the current
         // snapshot on demand, independently of media access and ReSeq Connect.

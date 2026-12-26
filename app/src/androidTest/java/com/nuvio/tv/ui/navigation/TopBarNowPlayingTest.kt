@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.navigation
 
+import android.view.KeyEvent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import com.nuvio.tv.DrawerItem
 import com.nuvio.tv.core.playbackqueue.OtherMedia
 import com.nuvio.tv.core.playbackqueue.RemotePlayback
@@ -50,6 +52,10 @@ class TopBarNowPlayingTest {
                 }
             }
         }
+        // Android can start each test activity in touch mode. Enter remote mode
+        // before requesting focus on the top bar's clickable controls.
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_UP)
+        compose.waitForIdle()
     }
 
     private fun control(label: String) = compose.onNodeWithContentDescription(label)

@@ -348,6 +348,7 @@ class AutoSyncReliabilityAndEdgeCasesTest {
             assertTrue(resolved.timeline.confident)
             assertTrue("Expected -6150ms, got ${resolved.timeline.alignmentInterceptMs}ms",
                 abs(resolved.timeline.alignmentInterceptMs + 6_150.0) <= 30.0)
+            assertEquals(unflagged.map { it.startTimeMs }, resolved.timeline.cues.map { it.startTimeMs })
         }
     }
 

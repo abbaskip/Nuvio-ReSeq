@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class TvLayoutPreferences(
+    // Older local layouts and Drive backups omit this field for the side menu.
     val topNavigation: Boolean = false,
     val navigationOrder: List<String> = emptyList(),
     val navigationVisibility: Map<String, Boolean> = emptyMap(),
@@ -20,6 +21,10 @@ internal data class TvLayoutPreferences(
     val homeRows: HomeRowsPreferences = HomeRowsPreferences(),
     val homeButtonDestination: String? = null
 ) {
+    companion object {
+        val Default = TvLayoutPreferences(topNavigation = true)
+    }
+
     fun withHomeRecommendation(key: String, visible: Boolean) = copy(
         homeRows = homeRows.copy(recommendationVisibility = homeRows.recommendationVisibility + (key to visible))
     )

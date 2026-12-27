@@ -34,7 +34,7 @@
     <string name="tv_nav_sports">Sports Hub</string>
     <string name="tv_nav_recordings">Recordings</string>
     <string name="tv_layout_top_navigation">Top navigation</string>
-    <string name="tv_layout_top_navigation_description">Move navigation from the sidebar to the top of the screen.</string>
+    <string name="tv_layout_top_navigation_description">Show the menu across the top. Turn off to use the sidebar.</string>
     <string name="tv_layout_customize_navigation">Customize navigation</string>
     <string name="tv_layout_customize_navigation_description">Choose which sections appear, and change their order.</string>
     <string name="tv_layout_discover_in_search">Show Discover in Search</string>
@@ -133,8 +133,8 @@
     <string name="tv_download_action">Download to TV</string>
     <string name="tv_download_preparing">Preparing download…</string>
     <string name="tv_download_failed">Could not prepare this download. Choose a file source or try another provider.</string>
-    <string name="tv_download_exists">Already in Downloads. Remove the saved file before downloading another copy.</string>
-    <string name="tv_download_started">Download started. Check Downloads for progress.</string>
+    <string name="tv_download_exists">This video is already downloading or saved on this TV.</string>
+    <string name="tv_download_started">Download started. The video will appear in Downloads when it’s ready.</string>
     <string name="tv_download_empty">Hold OK on a file in Sources and choose Download to TV. Saved videos play here offline.</string>
     <string name="tv_download_keep">Keep</string>
     <string name="tv_download_cancel">Cancel download</string>

@@ -539,6 +539,10 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
             shell("input", "keyevent", "KEYCODE_WAKEUP")
             shell("wm", "dismiss-keyguard")
             shell("am", "start", "-W", "-n", f"{MOBILE_ID}/{MOBILE_ACTIVITY}")
+            # Capture the wordmark near the end of the 5.2 second launch animation.
+            if extended:
+                time.sleep(3.9)
+                screenshot("phone-startup", landscape=False)
             locate("Catalog sources")
             if usenet_only:
                 choose("Settings")

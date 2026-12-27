@@ -211,8 +211,6 @@ fun ProfileSelectionScreen(
     onProfileSelected: () -> Unit,
     onProfileClicked: () -> Unit = {},
     onProfileSelectionFailed: () -> Unit = {},
-    onProfileFocusChanged: ((colorHex: String?, backgroundUrl: String?, memoryCacheKey: String?) -> Unit)? = null,
-    onProfileThemeFocused: ((com.nuvio.tv.domain.model.AppTheme?) -> Unit)? = null,
     screenMode: ProfileSelectionMode = ProfileSelectionMode.Selection,
     onBackPress: (() -> Unit)? = null,
     viewModel: ProfileSelectionViewModel = hiltViewModel()
@@ -254,7 +252,7 @@ fun ProfileSelectionScreen(
     var pinOverlayState by remember { mutableStateOf<ProfilePinOverlayState?>(null) }
     var pinOverlayError by remember { mutableStateOf<String?>(null) }
     var profileActionMessage by remember { mutableStateOf<String?>(null) }
-    val onProfileFocusedChange = remember(onProfileFocusChanged, onProfileThemeFocused) {
+    val onProfileFocusedChange = remember {
         { profile: UserProfile? ->
             focusedProfileId = profile?.id
             focusedAvatarColor = profile?.avatarColorHex?.let(::parseProfileColor) ?: Color(0xFF555555)
@@ -344,31 +342,6 @@ fun ProfileSelectionScreen(
             }
             is ProfileBackgroundSelection.Custom -> ProfileBackgroundArtwork.Custom(backgroundSelection.url)
             null -> null
-        }
-
-        // Keep splash background in sync with whichever profile is focused
-        // so the splash matches after the user clicks.
-        LaunchedEffect(profileBackground, backgroundProfile) {
-            val bgUrl = when (profileBackground) {
-                is ProfileBackgroundArtwork.Custom -> profileBackground.url
-                is ProfileBackgroundArtwork.Catalog -> profileBackground.background.imageFile?.toURI()?.toString()
-                null -> null
-            }
-            val cacheKey = when (profileBackground) {
-                is ProfileBackgroundArtwork.Catalog -> "profile-background-${profileBackground.background.id}-v${profileBackground.background.assetVersion}"
-                is ProfileBackgroundArtwork.Custom -> "custom-profile-background-${profileBackground.url}"
-                null -> null
-            }
-            onProfileFocusChanged?.invoke(
-                backgroundProfile?.avatarColorHex,
-                bgUrl,
-                cacheKey
-            )
-        }
-
-        LaunchedEffect(focusedProfileId, profileThemes) {
-            val theme = focusedProfileId?.let { profileThemes[it] }
-            onProfileThemeFocused?.invoke(theme)
         }
 
         ProfileSelectionBackground(
@@ -836,7 +809,6 @@ private fun ProfileSelectionBackground(
         label = "focusedAvatarColor"
     )
     // Use fixed dark colors so the gradient is consistent.
-    // Otherwise, profile selector and splash screen needs to know about user template
     val baseBg = Color(0xFF121212)
     val baseBgElevated = NuvioPrimitives.neutral875
     val gradientTop = lerp(baseBgElevated, animatedAvatarColor, 0.3f)

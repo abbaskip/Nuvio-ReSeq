@@ -79,7 +79,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     private fun readTvLayout(prefs: Preferences): TvLayoutPreferences? =
         prefs[tvLayoutKey]?.let { runCatching { tvLayoutJson.decodeFromString<TvLayoutPreferences>(it) }.getOrNull() }
 
-    internal val tvLayoutPreferences = profileFlow { readTvLayout(it) ?: TvLayoutPreferences() }
+    internal val tvLayoutPreferences = profileFlow { readTvLayout(it) ?: TvLayoutPreferences.Default }
         .distinctUntilChanged()
 
     internal fun tvLayoutBackup(profileId: Int): Flow<TvLayoutPreferences?> =
@@ -87,7 +87,7 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     internal suspend fun updateTvLayout(transform: (TvLayoutPreferences) -> TvLayoutPreferences) {
         store().edit { prefs ->
-            val current = readTvLayout(prefs) ?: TvLayoutPreferences()
+            val current = readTvLayout(prefs) ?: TvLayoutPreferences.Default
             val updated = transform(current)
             if (current != updated) prefs[tvLayoutKey] = tvLayoutJson.encodeToString(TvLayoutPreferences.serializer(), updated)
         }

@@ -71,7 +71,9 @@ import com.nuvio.tv.domain.model.orderedByKeys
 import com.nuvio.tv.ui.components.ProfileAvatarCircle
 import com.nuvio.tv.ui.theme.NuvioTheme
 
-internal val LocalTvLayoutPreferences = staticCompositionLocalOf { TvLayoutPreferences() }
+internal val LocalTvLayoutPreferences = staticCompositionLocalOf { TvLayoutPreferences.Default }
+internal val LocalLaunchRoute = staticCompositionLocalOf { Screen.Shows.route }
+internal val LocalHasDownloads = staticCompositionLocalOf { false }
 internal val LocalNavigationEditorDefaults = staticCompositionLocalOf { emptySet<String>() }
 internal val LocalTopRootBack = staticCompositionLocalOf<(() -> Unit)?> { null }
 internal val LocalTopNavigationContentGutter = staticCompositionLocalOf<Dp?> { null }
@@ -109,11 +111,14 @@ private val immersiveTopRoutes = setOf(
 
 internal fun TvLayoutPreferences.visibleNavigation(
     items: List<DrawerItem>,
-    sidebarDefaults: Set<String>
+    sidebarDefaults: Set<String>,
+    hasDownloads: Boolean
 ): List<DrawerItem> {
     val defaults = if (topNavigation) topNavigationDefaults else sidebarDefaults.toList()
     val sections = items.filter { item ->
-        item.route != Screen.Settings.route && (navigationVisibility[item.route] ?: (item.route in defaults))
+        item.route != Screen.Settings.route &&
+            (item.route != Screen.Downloads.route || hasDownloads) &&
+            (navigationVisibility[item.route] ?: (item.route in defaults))
     }.orderedByKeys(defaults, DrawerItem::route).orderedByKeys(navigationOrder, DrawerItem::route)
     return sections + items.first { it.route == Screen.Settings.route }
 }

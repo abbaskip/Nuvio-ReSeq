@@ -34,6 +34,8 @@ import com.nuvio.tv.ui.screens.player.currentTvdbContext
 import com.nuvio.tv.ui.screens.stream.StreamPlaybackInfo
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.Dispatchers
@@ -293,6 +295,11 @@ internal class MobileOfflineMedia @Inject constructor(@ApplicationContext privat
         }
         matched?.let { File(folder(it.downloadedVideo), it.filename) }
     }.getOrNull()
+
+    // Only a complete, verified file makes Downloads available. Stop at the first match.
+    fun hasSavedDownloads(profile: Int) = changes.map {
+        runCatching { root(profile).listFiles()?.any { record(it) != null } == true }.getOrDefault(false)
+    }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
     fun saved(profile: Int): List<OfflineFile> = runCatching {
         root(profile).listFiles().orEmpty().mapNotNull(::record).sortedBy { it.video.label.lowercase() }

@@ -50,6 +50,21 @@ class StartupLoadingPolicyTest {
     }
 
     @Test
+    fun `media landing pages let an active animation finish without blocking direct launches`() {
+        listOf(Screen.Home, Screen.Shows, Screen.Movies).forEach { screen ->
+            val destination = startupDestinationForRoute(screen.route)
+            assertEquals(StartupDestination.Home, destination)
+            assertTrue(shouldShowStartupSplash(true, true, destination, animationPlaying = true))
+            assertFalse(shouldShowStartupSplash(true, true, destination, animationPlaying = false))
+            assertFalse(shouldShowStartupSplash(false, false, destination, animationPlaying = true))
+        }
+        val library = startupDestinationForRoute(Screen.Library.route, launchRoute = Screen.Library.route)
+        assertTrue(shouldShowStartupSplash(true, true, library, animationPlaying = true))
+        assertFalse(shouldShowStartupSplash(true, true, library, animationPlaying = false))
+        assertFalse(shouldShowStartupSplash(true, false, StartupDestination.Content, animationPlaying = true))
+    }
+
+    @Test
     fun `disabled splash leaves home responsible for its spinner`() {
         StartupDestination.entries.forEach { destination ->
             assertFalse(shouldShowStartupSplash(false, false, destination))

@@ -51,6 +51,7 @@ import com.nuvio.tv.launcher.LISTINGS
 import com.nuvio.tv.launcher.rememberApps
 import com.nuvio.tv.ui.components.TvReorderList
 import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
+import com.nuvio.tv.ui.navigation.LocalHasDownloads
 import com.nuvio.tv.ui.navigation.LocalNavigationEditorDefaults
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.navigation.homeButtonDestinations
@@ -167,9 +168,11 @@ private fun NavigationOptions(viewModel: TvLayoutViewModel, onOpenRows: () -> Un
     val preferences = LocalTvLayoutPreferences.current
     val discover by viewModel.discoverLocation.collectAsStateWithLifecycle(DiscoverLocation.IN_SEARCH)
     val visibleDefaults = LocalNavigationEditorDefaults.current
+    val hasDownloads = LocalHasDownloads.current
     val defaultOrder = if (preferences.topNavigation) topNavigationDefaults else sidebarOptions.map { it.first.route }
     val rows = (sidebarOptions + extraOptions).filterNot { (screen, _) ->
-        screen == Screen.Discover && discover == DiscoverLocation.OFF
+        (screen == Screen.Discover && discover == DiscoverLocation.OFF) ||
+            (screen == Screen.Downloads && !hasDownloads)
     }.map { (screen, title) ->
         val key = screen.route
         LayoutEditorRow(key, stringResource(title), preferences.navigationVisibility[key] ?: (key in visibleDefaults))

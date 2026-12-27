@@ -8,6 +8,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +28,9 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +58,8 @@ import com.nuvio.tv.domain.model.ThemeSelection
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.components.DatabaseCompatibilityNotice
+import com.nuvio.tv.ui.components.StartupLoadingState
+import com.nuvio.tv.ui.components.StartupSplashScreen
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -82,6 +89,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         MobileCrashTrace.install(applicationContext)
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         DatabaseVersions.blockingIssue(this)?.let {
             DatabaseCompatibilityNotice.show(this, it)
@@ -135,18 +143,20 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
                     val active by profileManager.activeProfileId.collectAsStateWithLifecycle()
                     val locks by profileLocks.pinEnabled.collectAsStateWithLifecycle(initialValue = null)
                     var unlockedProfile by remember { mutableStateOf<Int?>(null) }
-                    key(active) {
-                        val locked = locks?.get(active) == true
-                        when {
-                            locks == null -> CircularProgressIndicator()
-                            locked && unlockedProfile != active -> ProfileUnlock(active, unlocked = { unlockedProfile = active })
-                            else -> CompositionLocalProvider(LocalSelectedProfile provides { id -> unlockedProfile = id },
-                                LocalAnimatedCollectionCovers provides animatedCovers,
-                                LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-                                ProvidePlaybackServices {
-                                    MobileShell(active, sports.get(), sync::requestNavigationSync)
-                                    com.nuvio.tv.ui.components.TrackerRegistrationNotice(active, trackerRegistrationHistory)
-                                    MobileRewatchPrompt(rewatchConsent)
+                    MobileStartup(freshLaunch = savedInstanceState == null, ready = locks != null) {
+                        key(active) {
+                            val locked = locks?.get(active) == true
+                            when {
+                                locks == null -> CircularProgressIndicator()
+                                locked && unlockedProfile != active -> ProfileUnlock(active, unlocked = { unlockedProfile = active })
+                                else -> CompositionLocalProvider(LocalSelectedProfile provides { id -> unlockedProfile = id },
+                                    LocalAnimatedCollectionCovers provides animatedCovers,
+                                    LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                                    ProvidePlaybackServices {
+                                        MobileShell(active, sports.get(), sync::requestNavigationSync)
+                                        com.nuvio.tv.ui.components.TrackerRegistrationNotice(active, trackerRegistrationHistory)
+                                        MobileRewatchPrompt(rewatchConsent)
+                                    }
                                 }
                             }
                         }
@@ -199,6 +209,33 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
         if (ready && externalPlayer.activityLauncher === externalLauncher) externalPlayer.activityLauncher = null
         if (ready) PluginRuntimeHooks.onActivityDestroy()
         super.onDestroy()
+    }
+}
+
+@Composable
+private fun MobileStartup(freshLaunch: Boolean, ready: Boolean, content: @Composable () -> Unit) {
+    // Keep the animation outside the profile key so switching profiles never starts it again.
+    val splash = remember { StartupLoadingState() }
+    SideEffect { splash.complete = ready }
+    val visible = freshLaunch && (splash.animationPlaying != false || !ready)
+    val splashAlpha by animateFloatAsState(if (visible) 1f else 0f, tween(300), label = "mobileStartup")
+    val skip = { splash.animationPlaying = false }
+    Box(Modifier.fillMaxSize()) {
+        // Let Home load behind the video without exposing its controls to touch or TalkBack.
+        Box(if (splashAlpha > 0f) Modifier.clearAndSetSemantics { } else Modifier) { content() }
+        if (splashAlpha > 0f) {
+            BackHandler(onBack = skip)
+            StartupSplashScreen(
+                loadingState = splash,
+                modifier = Modifier.graphicsLayer { alpha = splashAlpha }
+                    .clickable(
+                        interactionSource = null,
+                        indication = null,
+                        onClickLabel = stringResource(R.string.skip_generic),
+                        onClick = skip
+                    )
+            )
+        }
     }
 }
 

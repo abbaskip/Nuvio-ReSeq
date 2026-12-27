@@ -180,7 +180,7 @@ private fun mergeTvLayout(
     remote: TvLayoutPreferences?
 ): TvLayoutPreferences? {
     if (local == null || remote == null) return local ?: remote
-    val before = base ?: TvLayoutPreferences()
+    val before = base ?: TvLayoutPreferences.Default
     fun <T> choose(old: T, here: T, there: T): T = when {
         here == there || there == old -> here
         here == old -> there

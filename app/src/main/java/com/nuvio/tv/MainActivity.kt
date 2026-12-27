@@ -126,6 +126,7 @@ import com.nuvio.tv.ui.components.LocalStartupLoadingState
 import com.nuvio.tv.ui.components.LocalStartupSplashEnabled
 import com.nuvio.tv.ui.components.StartupLoadingState
 import com.nuvio.tv.ui.components.StartupDestination
+import com.nuvio.tv.ui.components.StartupSplashScreen
 import com.nuvio.tv.ui.components.shouldShowStartupSplash
 import com.nuvio.tv.ui.components.startupDestinationForRoute
 import com.nuvio.tv.core.runtime.PluginRuntimeHooks
@@ -188,8 +189,6 @@ import com.nuvio.tv.domain.model.CosmeticEntitlement
 import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.domain.model.ExperienceMode
 import com.nuvio.tv.domain.model.MemberAccess
-import com.nuvio.tv.domain.model.ProfileBackgroundSelection
-import com.nuvio.tv.domain.model.resolveProfileBackgroundSelection
 import com.nuvio.tv.domain.model.SettingsUiStyle
 import com.nuvio.tv.domain.model.resolveAppTheme
 import com.nuvio.tv.domain.model.resolveCustomThemeColors
@@ -205,6 +204,8 @@ import com.nuvio.tv.ui.components.RewatchPromptOverlay
 import com.nuvio.tv.ui.navigation.LocalNavViewModelStoreOwner
 import com.nuvio.tv.ui.navigation.NuvioNavHost
 import com.nuvio.tv.ui.navigation.LocalTvLayoutPreferences
+import com.nuvio.tv.ui.navigation.LocalHasDownloads
+import com.nuvio.tv.ui.navigation.LocalLaunchRoute
 import com.nuvio.tv.ui.navigation.LocalNavigationEditorDefaults
 import com.nuvio.tv.ui.navigation.TopNavigationScaffold
 import com.nuvio.tv.ui.navigation.launchNavigationRoute
@@ -227,7 +228,6 @@ import com.nuvio.tv.ui.theme.NuvioStrokes
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.ThemeColors
 import com.nuvio.tv.ui.theme.accentBrush
-import com.nuvio.tv.ui.theme.brandWordmarkResource
 import com.nuvio.tv.ui.util.LocalFastHorizontalNavigationEnabled
 import com.nuvio.tv.ui.util.LocalRecompositionHighlighterEnabled
 import com.nuvio.tv.ui.util.rememberDrawerItemFocusRequesters
@@ -257,15 +257,6 @@ val LocalRootContentInset = compositionLocalOf { 0.dp }
 internal val LocalSidebarRoutes = compositionLocalOf { emptySet<String>() }
 val LocalContentFocusRequester = compositionLocalOf { FocusRequester.Default }
 
-data class SplashBackground(
-    val profileColorHex: String? = null,
-    val backgroundUrl: String? = null,
-    val backgroundCacheKey: String? = null,
-    val skipGradient: Boolean = false,
-    val brandWordmarkRes: Int? = null
-)
-val LocalSplashBackground = compositionLocalOf { SplashBackground() }
-
 private const val SIDEBAR_AUTO_COLLAPSE_DELAY_MS = 3_000L
 private const val SIDEBAR_FOCUS_RECOVERY_ATTEMPTS = 15
 
@@ -280,7 +271,7 @@ data class DrawerItem(
 )
 
 private data class MainUiPrefs(
-    val tvLayout: TvLayoutPreferences = TvLayoutPreferences(),
+    val tvLayout: TvLayoutPreferences = TvLayoutPreferences.Default,
     val theme: AppTheme = AppTheme.WHITE,
     val customThemeColors: CustomThemeColors = CustomThemeColors.Default,
     val memberAccess: MemberAccess = MemberAccess.None,
@@ -372,7 +363,7 @@ open class MainActivity : ComponentActivity() {
     lateinit var avatarRepository: AvatarRepository
 
     @Inject
-    lateinit var profileBackgroundRepository: com.nuvio.tv.data.remote.supabase.ProfileBackgroundRepository
+    internal lateinit var offlineMedia: com.nuvio.tv.mobile.MobileOfflineMedia
 
     @Inject
     lateinit var trailerPlayerPool: com.nuvio.tv.core.player.TrailerPlayerPool
@@ -511,12 +502,6 @@ open class MainActivity : ComponentActivity() {
             var startupSession by remember { mutableIntStateOf(0) }
             // Triggered immediately on profile click (before system confirms selection).
             var splashTriggered by remember { mutableStateOf(false) }
-            // Overrides splash background with the currently focused profile
-            // so the splash matches the profile selection background.
-            var focusedSplashColor by remember { mutableStateOf<String?>(null) }
-            var focusedSplashBgUrl by remember { mutableStateOf<String?>(null) }
-            var focusedSplashCacheKey by remember { mutableStateOf<String?>(null) }
-            var focusedSplashTheme by remember { mutableStateOf<AppTheme?>(null) }
             var onboardingCompletedThisSession by remember { mutableStateOf(false) }
             var onboardingProfileSyncInProgress by remember { mutableStateOf(false) }
             val hasSeenAuthQrFlow = remember(appOnboardingDataStore) {
@@ -585,10 +570,6 @@ open class MainActivity : ComponentActivity() {
                 if (shouldAutoSelectProfile) {
                     if (authManager.authState.value is AuthState.FullAccount) {
                         startupSyncService.requestSyncNow()
-                    }
-                    // Preload profile background catalog so the splash can show it
-                    activeProfile?.profileBackgroundId?.let {
-                        profileBackgroundRepository.loadSelectedAndPreload(it)
                     }
                 }
             }
@@ -742,81 +723,6 @@ open class MainActivity : ComponentActivity() {
                 }
                 val highlighterEnabled = BuildConfig.IS_DEBUG_BUILD && mainUiPrefs.composeHighlighterEnabled
                 com.nuvio.tv.ui.util.RecompositionHighlighterFlag.enabled = highlighterEnabled
-                val profileBgSelection = resolveProfileBackgroundSelection(
-                    profile = activeProfile,
-                    entitlements = mainUiPrefs.memberAccess.entitlements
-                )
-                val profileBgCatalog by profileBackgroundRepository.catalog.collectAsState()
-                // Cache splash background in SharedPreferences so the splash
-                // can show the correct background on cold start when
-                // "remember last profile" skips the profile selection screen.
-                val splashPrefs = remember {
-                    context.getSharedPreferences("startup_splash", android.content.Context.MODE_PRIVATE)
-                }
-                val splashPreferencesReady = mainUiPrefs.hasChosenLayout != null && mainUiPrefs.experienceModeLoaded
-                val splashBackground = remember(
-                    profileBgSelection, profileBgCatalog, activeProfile, activeProfileId,
-                    focusedSplashColor, focusedSplashBgUrl, focusedSplashCacheKey,
-                    focusedSplashTheme, splashPreferencesReady, mainUiPrefs.theme
-                ) {
-                    val bgUrl = when (profileBgSelection) {
-                        is ProfileBackgroundSelection.Custom -> profileBgSelection.url
-                        is ProfileBackgroundSelection.Catalog -> {
-                            profileBgCatalog.firstOrNull { it.id == profileBgSelection.id }
-                                ?.imageFile?.toURI()?.toString()
-                        }
-                        else -> null
-                    }
-                    val colorHex = activeProfile?.avatarColorHex
-                    // Only overwrite bg_url when we have a real value or when
-                    // we know the profile has no background at all.
-                    if (splashPreferencesReady && colorHex != null) {
-                        splashPrefs.edit().putString("color_$activeProfileId", colorHex).apply()
-                    }
-                    if (splashPreferencesReady && bgUrl != null) {
-                        splashPrefs.edit()
-                            .putString("bg_url_$activeProfileId", bgUrl)
-                            .apply()
-                    } else if (splashPreferencesReady && profileBgSelection == null && activeProfile != null) {
-                        splashPrefs.edit()
-                            .remove("bg_url_$activeProfileId")
-                            .apply()
-                    }
-                    val activeTheme = mainUiPrefs.theme
-                    if (splashPreferencesReady && activeTheme != AppTheme.WHITE) {
-                        splashPrefs.edit().putString("theme_$activeProfileId", activeTheme.name).apply()
-                    } else if (splashPreferencesReady) {
-                        splashPrefs.edit().remove("theme_$activeProfileId").apply()
-                    }
-                    // Fall back to cached values only on cold start (no focused override)
-                    val hasFocusedOverride = focusedSplashColor != null
-                    val fallbackColor = if (colorHex == null && !hasFocusedOverride) splashPrefs.getString("color_$activeProfileId", null) else null
-                    val fallbackBg = if (
-                        bgUrl == null && !hasFocusedOverride && (!splashPreferencesReady || profileBgSelection != null)
-                    ) splashPrefs.getString("bg_url_$activeProfileId", null) else null
-                    val resolvedBgUrl = if (hasFocusedOverride) focusedSplashBgUrl else (bgUrl ?: fallbackBg)
-                    val skipGradient = !hasFocusedOverride && resolvedBgUrl == null &&
-                        profileBgSelection is ProfileBackgroundSelection.Catalog
-                    // Resolve branded logo: focused theme (profile screen) > active theme > cached theme > default
-                    val resolvedTheme = focusedSplashTheme
-                        ?: activeTheme.takeIf { splashPreferencesReady }
-                        ?: splashPrefs.getString("theme_$activeProfileId", null)
-                            ?.let { name -> AppTheme.entries.firstOrNull { it.name == name } }
-                        ?: AppTheme.WHITE
-                    SplashBackground(
-                        profileColorHex = if (hasFocusedOverride) focusedSplashColor else (colorHex ?: fallbackColor),
-                        backgroundUrl = resolvedBgUrl,
-                        backgroundCacheKey = if (hasFocusedOverride) focusedSplashCacheKey else when (profileBgSelection) {
-                            is ProfileBackgroundSelection.Catalog -> profileBgCatalog
-                                .firstOrNull { it.id == profileBgSelection.id }
-                                ?.let { "profile-background-${it.id}-v${it.assetVersion}" }
-                            is ProfileBackgroundSelection.Custom -> "custom-profile-background-${profileBgSelection.url}"
-                            null -> null
-                        },
-                        skipGradient = skipGradient,
-                        brandWordmarkRes = resolvedTheme.brandWordmarkResource
-                    )
-                }
                 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
                 val libraryMembershipLookup = remember {
                     val noLibraryMembership = com.nuvio.tv.core.tracking.LibraryMembershipLookup { _, _ -> false }
@@ -843,7 +749,6 @@ open class MainActivity : ComponentActivity() {
                     LocalAmbientIdleController provides ambientIdleController,
                     com.nuvio.tv.core.player.LocalTrailerPlayerPool provides trailerPlayerPool,
                     com.nuvio.tv.core.player.LocalBackgroundTrailerController provides backgroundTrailerController,
-                    LocalSplashBackground provides splashBackground,
                     LocalStartupLoadingState provides startupLoadingState,
                     LocalStartupSplashEnabled provides startupSplashEnabled
                 ) {
@@ -862,7 +767,14 @@ open class MainActivity : ComponentActivity() {
                 ) {
                     // Wrap everything in a Box. This prevents any black flash between
                     // profile selection and the home content
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.fillMaxSize().onPreviewKeyEvent { event ->
+                        if (startupLoadingState.animationPlaying == true && event.type == KeyEventType.KeyDown &&
+                            isBlockedContentKey(event.key)
+                        ) {
+                            startupLoadingState.animationPlaying = false
+                            true
+                        } else false
+                    }) {
 
                     var startupDestination = StartupDestination.Loading
                     val surfaceContentReady = hasSeenAuthQrOnFirstLaunch != null &&
@@ -927,18 +839,6 @@ open class MainActivity : ComponentActivity() {
                             },
                             onProfileSelectionFailed = {
                                 splashTriggered = false
-                            },
-                            onProfileFocusChanged = { colorHex, bgUrl, cacheKey ->
-                                if (!splashTriggered) {
-                                    focusedSplashColor = colorHex
-                                    focusedSplashBgUrl = bgUrl
-                                    focusedSplashCacheKey = cacheKey
-                                }
-                            },
-                            onProfileThemeFocused = { theme ->
-                                if (!splashTriggered) {
-                                    focusedSplashTheme = theme
-                                }
                             },
                             onProfileSelected = {
                                 hasSelectedProfileThisSession = true
@@ -1227,6 +1127,9 @@ open class MainActivity : ComponentActivity() {
                     val strNavShows = stringResource(R.string.tv_nav_shows)
                     val strNavMovies = stringResource(R.string.tv_nav_movies)
                     val strNavApps = stringResource(R.string.tv_nav_apps)
+                    val hasDownloads by key(activeProfileId) {
+                        remember { offlineMedia.hasSavedDownloads(activeProfileId) }.collectAsState(initial = false)
+                    }
                     val showRecordings by remember {
                         combine(liveTvPreferences.settings, liveTvRecorder.recordings) { settings, recordings ->
                             com.nuvio.tv.ui.navigation.showRecordingsInSidebar(settings.recordingsInSidebar, recordings)
@@ -1273,14 +1176,15 @@ open class MainActivity : ComponentActivity() {
                     }
                     val sidebarDefaults = availableDrawerItems.mapNotNullTo(mutableSetOf()) { item ->
                         item.route.takeUnless {
-                            it == Screen.Shows.route || it == Screen.Movies.route || it == Screen.Apps.route ||
+                            it == Screen.Home.route || it == Screen.Shows.route || it == Screen.Movies.route || it == Screen.Apps.route ||
                                 it == Screen.Discover.route && discoverLocation != DiscoverLocation.IN_SIDEBAR ||
                                 it == Screen.Recordings.route && !showRecordings
                         }
                     }
                     val drawerItems = tvLayout.visibleNavigation(
                         availableDrawerItems.filterNot { it.route == Screen.Discover.route && discoverLocation == DiscoverLocation.OFF },
-                        sidebarDefaults
+                        sidebarDefaults,
+                        hasDownloads = hasDownloads
                     )
                     val launchRoute = launchNavigationRoute(
                         drawerItems.map(DrawerItem::route), tvLayout.homeButtonDestination,
@@ -1298,7 +1202,7 @@ open class MainActivity : ComponentActivity() {
                             NuvioNavHost(navController, startDestination, hideBuiltInHeaders)
                         }
                     }
-                    startupDestination = startupDestinationForRoute(actualRoute ?: startDestination)
+                    startupDestination = startupDestinationForRoute(actualRoute ?: startDestination, launchRoute)
 
                     LaunchedEffect(homeRequests, launchRoute) {
                         if (homeRequests > 0 && layoutChosen) {
@@ -1382,16 +1286,14 @@ open class MainActivity : ComponentActivity() {
                             startupSession++
                             splashTriggered = false
                             profileSwitchedManually = true
-                            focusedSplashColor = null
-                            focusedSplashBgUrl = null
-                            focusedSplashCacheKey = null
-                            focusedSplashTheme = null
                             hasSelectedProfileThisSession = false
                         }
                         Box(modifier = Modifier.fillMaxSize()) {
                             CompositionLocalProvider(
                                 LocalNavViewModelStoreOwner provides navViewModelStoreOwner,
                                 LocalTvLayoutPreferences provides tvLayout,
+                                LocalLaunchRoute provides launchRoute,
+                                LocalHasDownloads provides hasDownloads,
                                 LocalNavigationEditorDefaults provides if (tvLayout.topNavigation) {
                                     com.nuvio.tv.ui.navigation.topNavigationDefaults.toSet()
                                 } else sidebarDefaults
@@ -1498,13 +1400,16 @@ open class MainActivity : ComponentActivity() {
     }
 
                     LaunchedEffect(startupDestination, startupLoadingState) {
-                        if (startupDestination == StartupDestination.Content) {
+                        if (startupDestination == StartupDestination.Content ||
+                            startupDestination == StartupDestination.OtherLandingPage
+                        ) {
                             startupLoadingState.complete = true
                         }
                     }
                     val showSplash = shouldShowStartupSplash(
                         enabled = startupSplashEnabled && !getSharedPreferences("local_tv_controls_v2", MODE_PRIVATE).getBoolean("home",false),
                         complete = startupLoadingState.complete,
+                        animationPlaying = startupLoadingState.animationPlaying == true,
                         destination = startupDestination
                     )
                     val animatedSplashAlpha by animateFloatAsState(
@@ -1513,21 +1418,9 @@ open class MainActivity : ComponentActivity() {
                         label = "startupSplashAlpha"
                     )
                     val splashAlpha = if (showSplash) 1f else animatedSplashAlpha
-                    LaunchedEffect(splashAlpha, startupDestination) {
-                        if (splashAlpha == 0f && startupDestination != StartupDestination.ProfileSelection) {
-                            focusedSplashColor = null
-                            focusedSplashBgUrl = null
-                            focusedSplashCacheKey = null
-                            focusedSplashTheme = null
-                        }
-                    }
                     if (splashAlpha > 0f) {
-                        com.nuvio.tv.ui.components.StartupSplashScreen(
-                            profileColorHex = splashBackground.profileColorHex,
-                            profileBackgroundUrl = splashBackground.backgroundUrl,
-                            backgroundCacheKey = splashBackground.backgroundCacheKey,
-                            skipGradient = splashBackground.skipGradient,
-                            brandWordmarkRes = splashBackground.brandWordmarkRes,
+                        StartupSplashScreen(
+                            loadingState = startupLoadingState,
                             modifier = Modifier.graphicsLayer { alpha = splashAlpha }
                         )
                     }

@@ -349,10 +349,11 @@ private fun PlaybackNavHost(
         }
     ) {
         composable(Screen.ExperienceModeSelection.route) {
+            val launchRoute = LocalLaunchRoute.current
             ExperienceModeSelectionScreen(
                 onContinue = { mode ->
                     val destination = if (mode == ExperienceMode.ESSENTIAL) {
-                        Screen.Home.route
+                        launchRoute
                     } else {
                         Screen.LayoutSelection.route
                     }
@@ -364,9 +365,10 @@ private fun PlaybackNavHost(
         }
 
         composable(Screen.LayoutSelection.route) {
+            val launchRoute = LocalLaunchRoute.current
             LayoutSelectionScreen(
                 onContinue = {
-                    navController.navigate(Screen.Home.route) {
+                    navController.navigate(launchRoute) {
                         popUpTo(Screen.LayoutSelection.route) { inclusive = true }
                     }
                 }
@@ -713,6 +715,7 @@ private fun PlaybackNavHost(
                     return@composable
                 }
             }
+            val launchRoute = LocalLaunchRoute.current
             val returnToHomeOnBack = detailArgs
                 ?.getString("returnToHomeOnBack")
                 ?.toBooleanStrictOrNull() == true
@@ -759,9 +762,9 @@ private fun PlaybackNavHost(
                 },
                 onBackPress = {
                     if (returnToHomeOnBack) {
-                        val popped = navController.popBackStack(Screen.Home.route, inclusive = false)
+                        val popped = navController.popBackStack(launchRoute, inclusive = false)
                         if (!popped) {
-                            navController.navigate(Screen.Home.route) {
+                            navController.navigate(launchRoute) {
                                 launchSingleTop = true
                             }
                         }

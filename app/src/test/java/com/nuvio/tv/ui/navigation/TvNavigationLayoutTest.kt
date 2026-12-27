@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.navigation
 
 import com.nuvio.tv.DrawerItem
 import com.nuvio.tv.domain.model.TvLayoutPreferences
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -9,34 +10,49 @@ class TvNavigationLayoutTest {
     private val items = (topNavigationDefaults +
         listOf(Screen.Home.route, Screen.Discover.route, Screen.FlickPick.route, Screen.Settings.route))
         .map { DrawerItem(it, it) }
-    private val sidebarDefaults = linkedSetOf(Screen.Home.route, Screen.Library.route, Screen.Search.route)
+    private val sidebarDefaults = linkedSetOf(Screen.Library.route, Screen.Downloads.route, Screen.Search.route)
 
     @Test fun layoutsHaveTheirOwnDefaults() {
+        val sidebar = Json.decodeFromString<TvLayoutPreferences>("""{"topNavigation":false}""")
+        assertEquals(sidebar, Json.decodeFromString<TvLayoutPreferences>("{}"))
         assertEquals(sidebarDefaults.toList() + Screen.Settings.route,
-            TvLayoutPreferences().visibleNavigation(items, sidebarDefaults).map(DrawerItem::route))
+            sidebar.visibleNavigation(items, sidebarDefaults, hasDownloads = true).map(DrawerItem::route))
         assertEquals(topNavigationDefaults + Screen.Settings.route,
-            TvLayoutPreferences(topNavigation = true).visibleNavigation(items, sidebarDefaults).map(DrawerItem::route))
+            TvLayoutPreferences.Default.visibleNavigation(items, sidebarDefaults, hasDownloads = true).map(DrawerItem::route))
+    }
+
+    @Test fun downloadsRequireSavedMediaEvenWhenExplicitlyEnabled() {
+        for (top in listOf(true, false)) {
+            val downloads = Screen.Downloads.route
+            val prefs = TvLayoutPreferences(top, navigationVisibility = mapOf(downloads to true))
+            fun shown(hasDownloads: Boolean) = prefs.visibleNavigation(items, sidebarDefaults, hasDownloads)
+                .any { it.route == downloads }
+            assertEquals(false, shown(false))
+            assertEquals(true, shown(true))
+            val hidden = prefs.copy(navigationVisibility = mapOf(downloads to false))
+            assertEquals(false, hidden.visibleNavigation(items, sidebarDefaults, true).any { it.route == downloads })
+        }
     }
 
     @Test fun topBarDefaultsToLibraryAndSupportsOptionalHomeAndFlickPick() {
-        val defaultLayout = TvLayoutPreferences(topNavigation = true)
-        val defaults = defaultLayout.visibleNavigation(items, sidebarDefaults).map(DrawerItem::route)
+        val defaultLayout = TvLayoutPreferences.Default
+        val defaults = defaultLayout.visibleNavigation(items, sidebarDefaults, hasDownloads = false).map(DrawerItem::route)
         assertEquals(listOf(Screen.Search, Screen.LiveTv, Screen.Shows, Screen.Movies, Screen.Sports,
-            Screen.Calendar, Screen.Library, Screen.Downloads, Screen.Apps, Screen.Settings).map(Screen::route), defaults)
+            Screen.Calendar, Screen.Library, Screen.Apps, Screen.Settings).map(Screen::route), defaults)
         assertEquals(Screen.Shows.route, launchNavigationRoute(defaults))
 
         val enabled = defaultLayout.copy(
             navigationOrder = listOf(Screen.FlickPick.route, Screen.Home.route),
             navigationVisibility = mapOf(Screen.Home.route to true, Screen.FlickPick.route to true)
         )
-        val custom = enabled.visibleNavigation(items, sidebarDefaults).map(DrawerItem::route)
+        val custom = enabled.visibleNavigation(items, sidebarDefaults, hasDownloads = false).map(DrawerItem::route)
         assertEquals(listOf(Screen.FlickPick.route, Screen.Home.route), custom.take(2))
         assertEquals(Screen.Home.route, launchNavigationRoute(custom))
     }
 
     @Test fun settingsIsReachableWhenEverySectionIsHidden() {
         val prefs = TvLayoutPreferences(true, navigationVisibility = items.associate { it.route to false })
-        val visible = prefs.visibleNavigation(items, sidebarDefaults).map(DrawerItem::route)
+        val visible = prefs.visibleNavigation(items, sidebarDefaults, hasDownloads = false).map(DrawerItem::route)
         assertEquals(listOf(Screen.Settings.route), visible)
         assertEquals(Screen.Settings.route, launchNavigationRoute(visible))
     }
@@ -56,7 +72,7 @@ class TvNavigationLayoutTest {
             navigationOrder = listOf(Screen.Movies.route, Screen.Apps.route),
             navigationVisibility = mapOf(Screen.Home.route to false)
         )
-        val visible = prefs.visibleNavigation(items, sidebarDefaults).map(DrawerItem::route)
+        val visible = prefs.visibleNavigation(items, sidebarDefaults, hasDownloads = false).map(DrawerItem::route)
         assertEquals(listOf(Screen.Movies.route, Screen.Apps.route), visible.take(2))
         assertEquals(Screen.Movies.route, launchNavigationRoute(visible))
     }

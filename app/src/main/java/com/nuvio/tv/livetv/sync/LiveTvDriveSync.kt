@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import com.nuvio.tv.livetv.thumbs.SeekThumbSettings
@@ -106,7 +107,7 @@ class LiveTvDriveSync @Inject constructor(
         }
     }
 
-    private suspend fun exportSetup(base: JSONObject? = null, firstPull: JSONObject? = null): JSONObject = prefs.exportForSync().also { data ->
+    private suspend fun exportSetup(base: JSONObject? = null): JSONObject = prefs.exportForSync().also { data ->
         data.put(TVDB_VERSION, JSONObject().put("t", "i").put("v", 1))
         data.put(MIX_VERSION, JSONObject().put("t", "i").put("v", 1))
         data.put(SHUFFLE_VERSION, JSONObject().put("t", "i").put("v", 1))
@@ -115,9 +116,10 @@ class LiveTvDriveSync @Inject constructor(
         setupSettings.capture(data, currentProfiles, base)
         currentProfiles.forEach { profile ->
             data.put("$PROFILE_PREFIX${profile.id}", JSONObject().put("t", "str").put("v", profile.name))
-            // A newly synced Nuvio install list isn't a competing edit to a saved Drive order.
-            val hasRemoteOrder = firstPull?.has("$SOURCES_PREFIX${profile.id}:order") == true
-            addonPreferences.exportStreamSourceSelections(profile.id, includeInstalledFallback = !hasRemoteOrder).forEach { (key, value) ->
+            // Preserve legacy values for older clients without publishing this device's order.
+            val legacyKey = "$SOURCES_PREFIX${profile.id}:order"
+            base?.optJSONObject(legacyKey)?.let { data.put(legacyKey, it) }
+            addonPreferences.exportStreamSourceSelections(profile.id, includeInstalledFallback = false).filterKeys { it != "order" }.forEach { (key, value) ->
                 data.put("$SOURCES_PREFIX${profile.id}:$key", JSONObject().put("t", "str").put("v", value))
             }
             mixes.export(profile.id).forEach { (key, value) ->
@@ -194,7 +196,7 @@ class LiveTvDriveSync @Inject constructor(
     fun localChangedAt(): Long = store.getLong(KEY_LOCAL_CHANGED_AT, 0L)
 
     private val deviceId: String
-        get() = store.getString(KEY_DEVICE_ID, null) ?: UUID.randomUUID().toString().also {
+        @Synchronized get() = store.getString(KEY_DEVICE_ID, null) ?: UUID.randomUUID().toString().also {
             store.edit().putString(KEY_DEVICE_ID, it).apply()
         }
 
@@ -213,6 +215,7 @@ class LiveTvDriveSync @Inject constructor(
     private fun start(checkDrive: Boolean) {
         if (started || !_state.value.connected) return
         started = true
+        startSourceOrderSync()
         if (checkDrive && _state.value.autoSync) syncAfterEnabling()
         // Poll only while the app process is alive; edits are still debounced below.
         scope.launch {
@@ -234,6 +237,71 @@ class LiveTvDriveSync @Inject constructor(
                 val s = _state.value
                 if (s.connected && s.autoSync && !applying) push(force = false)
             }
+        }
+    }
+
+    private var orderJob: Job? = null
+
+    /** Device preference, independent of the shared setup backup switch. */
+    @Synchronized
+    fun startSourceOrderSync() {
+        if (orderJob?.isActive == true || !state.value.connected) return
+        orderJob = scope.launch {
+            state.map { it.connected }.distinctUntilChanged().flatMapLatest { connected ->
+                if (!connected) return@flatMapLatest kotlinx.coroutines.flow.emptyFlow()
+                profiles.profilesList.distinctUntilChanged().flatMapLatest { list ->
+                    kotlinx.coroutines.flow.merge(*list.filterNot { it.usesPrimaryAddons }.map { profile ->
+                        addonPreferences.deviceOrders(profile.id).map { it.keys }.distinctUntilChanged()
+                    }.toTypedArray())
+                }
+            }.debounce(1_000).map {
+                mutex.withLock {
+                    if (!state.value.connected) return@withLock
+                    syncDeviceOrders(checkNotNull(token()))
+                }
+            }.retryWhen { cause, _ ->
+                if (cause is CancellationException) return@retryWhen false
+                Log.w(TAG, "Source order sync deferred (${cause.javaClass.simpleName})")
+                delay(60_000)
+                true
+            }.collect {}
+        }
+    }
+
+    internal suspend fun syncDeviceOrders(token: String) {
+        val owners = profiles.profilesList.first().filterNot { it.usesPrimaryAddons }
+        val local = owners.associateWith { addonPreferences.deviceOrders(it.id).first() }
+        val name = "Nuvio ReSeq source order $deviceId.json"
+        val id = fileId(token, name, null)
+        val remote = id?.let { remoteCopy(token, it) }
+        val document = remote?.json ?: JSONObject().put("format", 1).put("deviceId", deviceId)
+            .put("profiles", JSONObject())
+        check(document.getInt("format") == 1 && document.getString("deviceId") == deviceId)
+        val saved = document.getJSONObject("profiles")
+        var changed = false
+        val accepted = mutableMapOf<UserProfile, List<String>>()
+        for ((profile, snapshot) in local) {
+            val slot = "${profile.id}:${sha(profile.name)}"
+            val previous = if (saved.has(slot)) saved.getJSONArray(slot).let { array ->
+                com.nuvio.tv.data.local.validateStreamSourceSelections(mapOf("order" to array.toString()))
+                List(array.length()) { array.getString(it) }
+            } else null
+            // A confirmed move survives offline restarts. With no pending edit,
+            // recover this installation's saved order even before manifests load.
+            val order = if (snapshot.pending || previous == null) snapshot.keys else previous
+            if (order == null) continue
+            if (order != previous) {
+                val array = org.json.JSONArray(order)
+                com.nuvio.tv.data.local.validateStreamSourceSelections(mapOf("order" to array.toString()))
+                saved.put(slot, array)
+                changed = true
+            }
+            if (snapshot.pending || snapshot.keys != order) accepted[profile] = order
+        }
+        check(profiles.profilesList.first().filterNot { it.usesPrimaryAddons } == owners)
+        if (changed) uploadFile(token, name, null, id, remote?.etag, document.toString())
+        for ((profile, order) in accepted) {
+            addonPreferences.acceptDeviceOrder(profile.id, local.getValue(profile), order)
         }
     }
 
@@ -342,6 +410,7 @@ class LiveTvDriveSync @Inject constructor(
 
     internal suspend fun finishSignIn(token: JSONObject, mode: String) {
         if (!saveGrant(token, mode)) return
+        startSourceOrderSync()
         // Keep uploads disabled until all existing files have been checked successfully.
         if (pull(force = false, connecting = true, showSavedShuffle = BuildConfig.FLAVOR == "mobile")) {
             start(checkDrive = false)
@@ -559,7 +628,7 @@ class LiveTvDriveSync @Inject constructor(
             // "Restore" replaces this TV's setup; automatic sync keeps changes made on this TV
             // since the last sync and takes everything else from the other TV.
             val data = if (force) remoteData
-            else merge(base, local = exportSetup(base, firstPull = remoteData.takeIf { base == null }),
+            else merge(base, local = exportSetup(base),
                 remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
             val playback = if (showSavedShuffle) playbackProfilesFromBackup(json) else emptyList()
             applyLocally(data)
@@ -654,7 +723,7 @@ class LiveTvDriveSync @Inject constructor(
             }
             val changed = if (live.length() == 0) emptySet<String>() else prefs.importFromSync(live)
             selections.forEach { (id, values) -> orders.importSelections(id, values) }
-            sourceSelections.filterKeys { it in localProfiles }.forEach { (id, values) -> addonPreferences.importStreamSourceSelections(id, values) }
+            sourceSelections.filterKeys { it in localProfiles }.forEach { (id, values) -> addonPreferences.importStreamSourceSelections(id, values, preserveOrder = true) }
             shuffleSelections.filterKeys { it in localProfiles }.forEach { (id, values) -> shuffle.importSelections(id, values) }
             mixSelections.filterKeys { it in localProfiles }.forEach { (id, values) -> mixes.restore(id, values) }
             val after = exportSetup()

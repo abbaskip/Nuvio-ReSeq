@@ -12,6 +12,7 @@ interface AddonRepository {
     suspend fun fetchAddon(baseUrl: String): NetworkResult<Addon>
     suspend fun addAddon(url: String)
     suspend fun removeAddon(url: String)
+    suspend fun setStreamSourceOrder(keys: List<String>)
     suspend fun setAddonOrder(urls: List<String>)
     suspend fun setAddonEnabled(url: String, enabled: Boolean)
 }

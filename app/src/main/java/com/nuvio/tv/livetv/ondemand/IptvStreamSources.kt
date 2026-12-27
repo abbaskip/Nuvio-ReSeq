@@ -74,8 +74,7 @@ class IptvStreamSources @Inject constructor(
         if (source.isM3u) catalogs?.m3uProviderKey(source) else M3uLogin.native(source)?.key()
 
     suspend fun setOrder(sources: List<Addon>) {
-        preferences.setStreamSourceOrder(sources.map { it.baseUrl })
-        addons.setAddonOrder(sources.filterNot { isVirtual(it.baseUrl) }.map { it.baseUrl })
+        addons.setStreamSourceOrder(sources.map { it.baseUrl })
     }
 
     suspend fun setEnabled(key: String, enabled: Boolean) {
@@ -139,20 +138,23 @@ class IptvStreamSources @Inject constructor(
                     else -> installed + original + newSources + builtIns
                 }
             }
-            val byKey = all.associateBy { streamSourceKey(it.baseUrl) }
-            // Cloud sync orders real add-ons only. A saved playlist or Direct Usenet
-            // separates groups of add-ons that can follow the cloud order together.
-            val rankByKey = mutableMapOf<String, Int>()
-            var addonRank = 0
-            for (key in saved.mapTo(linkedSetOf(), ::streamSourceKey)) {
-                if (isVirtual(key)) {
-                    rankByKey[key] = addonRank + 1
-                    addonRank += 2
-                } else {
-                    rankByKey[key] = addonRank
+            val byKey = all.associateByTo(linkedMapOf()) { streamSourceKey(it.baseUrl) }
+            val keys = saved.map(::streamSourceKey).distinct()
+            val real = keys.filterNot(::isVirtual)
+            // A cold cache can leave a legacy order containing only built-ins.
+            // If all URL fingerprints changed, reuse the real slots in installed
+            // order until the user saves again. Never persist a guessed identity.
+            val order = when {
+                real.isEmpty() -> installed.map { streamSourceKey(it.baseUrl) } + keys
+                real.none { it in byKey } -> {
+                    val replacements = installed.map { streamSourceKey(it.baseUrl) }.iterator()
+                    keys.mapNotNull { key ->
+                        if (isVirtual(key)) key else if (replacements.hasNext()) replacements.next() else null
+                    }
                 }
+                else -> keys
             }
-            return byKey.entries.sortedBy { rankByKey[it.key] ?: Int.MAX_VALUE }.map { it.value }
+            return order.mapNotNull(byKey::remove) + byKey.values
         }
     }
 }

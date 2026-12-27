@@ -134,7 +134,7 @@ private fun DriveSyncCard(
                     SettingsActionRow("Connect Google Drive", "Use the same Google account on each device.", onClick = onConnect)
                 }
                 else -> {
-                    SettingsActionRow("Account", "The Google account used for your ReSeq backup", state.email ?: "Connected", onClick = {})
+                    SettingsActionRow("Account", "Source order saves for this device while connected, even with automatic sync off.", state.email ?: "Connected", onClick = {})
                     SettingsToggleRow(
                         "Sync Automatically",
                         "Include debrid settings, Usenet, Tvheadend, Stash, Private Home and provider keys",

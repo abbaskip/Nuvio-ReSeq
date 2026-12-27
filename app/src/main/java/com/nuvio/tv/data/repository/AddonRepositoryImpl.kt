@@ -353,6 +353,10 @@ class AddonRepositoryImpl(
         }
     }
 
+    override suspend fun setStreamSourceOrder(keys: List<String>) {
+        if (preferences.setStreamSourceOrder(keys)) triggerRemoteSync()
+    }
+
     override suspend fun setAddonOrder(urls: List<String>) {
         if (!preferences.setAddonOrder(urls)) return
         triggerRemoteSync()

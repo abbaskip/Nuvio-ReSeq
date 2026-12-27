@@ -181,9 +181,14 @@ class DriveCrossDeviceKeyTest {
             every { activeProfileId } returns MutableStateFlow(1)
         })
         val settings = DriveSetupSettings(sourceSettings, tuning, player, tvheadend, ai, debrid)
+        val addons = com.nuvio.tv.data.local.AddonPreferences(ProfileDataStoreFactory(ctx), mockk {
+            every { activeProfileId } returns MutableStateFlow(1)
+            every { activeProfile } returns UserProfile(1, profileName, "#ffffff")
+            every { profiles } returns MutableStateFlow(listOf(UserProfile(1, profileName, "#ffffff")))
+        })
         val sync: LiveTvDriveSync
         init {
-            ctx.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE).edit().putString("mode", "file").commit()
+            ctx.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE).edit().putString("mode", "file").putString("device_id", namespace).commit()
             every { homeSettings.changes(any()) } returns flowOf(Unit)
             sync = LiveTvDriveSync(ctx, mockk(relaxUnitFun = true) {
                 every { changes } returns flowOf(Unit)
@@ -203,10 +208,7 @@ class DriveCrossDeviceKeyTest {
             }, mockk(relaxUnitFun = true) {
                 coEvery { export(1) } returns emptyMap()
                 every { observe(1) } returns flowOf(emptyList())
-            }, mockk(relaxUnitFun = true) {
-                coEvery { exportStreamSourceSelections(1, any()) } returns emptyMap()
-                every { streamSourceSelectionChanges(1) } returns flowOf(Unit)
-            }, mockk {
+            }, addons, mockk {
                 every { observe(1) } returns debrid.providerKeysForProfile(1)
                 coEvery { restore(1, any(), any(), any()) } coAnswers {
                     debrid.setProviderApiKey(secondArg(), arg(3), 1, thirdArg())
@@ -241,6 +243,72 @@ class DriveCrossDeviceKeyTest {
             (field.get(sync) as kotlinx.coroutines.CoroutineScope).cancel()
         }
         fun autoSyncOnDisk() = ctx.getSharedPreferences("livetv_drive_sync", Context.MODE_PRIVATE).getBoolean("auto_sync", true)
+    }
+
+    @Test fun deviceOrderSurvivesUpdateWithoutSetupSyncOrInstalledManifests() = runBlocking {
+        val phoneFile = Drive("Nuvio ReSeq source order order-phone.json", "phone-file")
+        val tvFile = Drive("Nuvio ReSeq source order order-tv.json", "tv-file", phoneFile)
+        val tv = Device("order-tv", tvFile)
+        val phone = Device("order-phone", tvFile)
+        val first = "https://addon.test/first?key=private"
+        val second = "https://addon.test/second"
+        val playlist = "iptv-playlist:main"
+        val order = listOf(first, second, com.nuvio.tv.core.usenet.BuiltInUsenetService.SOURCE_KEY, playlist)
+        try {
+            tv.connect()
+            assertFalse(tv.autoSyncOnDisk())
+            tv.addons.setStreamSourceOrder(order)
+            tv.sync.startSourceOrderSync()
+            withTimeout(10_000) { tv.addons.deviceOrders(1).first { !it.pending } }
+            assertEquals(1, tvFile.revision)
+            assertFalse(tvFile.document.toString().contains("private"))
+            assertFalse(tvFile.document.toString().contains("https://"))
+            assertFalse(tvFile.document.toString().contains("Primary"))
+            phone.addons.setStreamSourceOrder(order.reversed())
+            phone.sync.syncDeviceOrders("fixture")
+            assertEquals(1, phoneFile.revision)
+            assertEquals(1, tvFile.revision)
+            tv.addons.importStreamSourceSelections(1, emptyMap())
+            tv.addons.setPlaylistStreamEnabled(playlist, false)
+            withTimeout(10_000) { tv.addons.deviceOrders(1).first { it.keys != null } }
+            assertEquals(setOf(playlist), tv.addons.mixedStreamSources.first().second)
+            assertFalse(first in tv.addons.installedAddonUrls.first())
+            tv.addons.setAddonOrder(listOf(second, first), fromAccountSync = true)
+            assertEquals(listOf(first, second), tv.addons.installedAddonUrls.first())
+            assertEquals(order.map { com.nuvio.tv.core.streams.streamSourceKey(it) }, tv.addons.mixedStreamSources.first().first)
+            tv.addons.setStreamSourceOrder(order.reversed())
+            withTimeout(10_000) { tv.addons.deviceOrders(1).first { !it.pending } }
+            assertEquals(2, tvFile.revision)
+            assertEquals(1, phoneFile.revision)
+            assertFalse(tv.addons.deviceOrders(1).first().pending)
+        } finally {
+            tv.stop()
+            phone.stop()
+        }
+    }
+
+    @Test fun wrongDeviceFileLeavesOfflineMovePendingUntilSafeRetry() = runBlocking {
+        val drive = Drive("Nuvio ReSeq source order retry.json")
+        val tv = Device("retry", drive)
+        try {
+            val playlist = "iptv-playlist:test"
+            val addon = "https://addons.test/one"
+            tv.addons.setStreamSourceOrder(listOf(addon, playlist))
+            tv.sync.syncDeviceOrders("fixture")
+            tv.addons.setStreamSourceOrder(listOf(playlist, addon))
+            val pending = tv.addons.deviceOrders(1).first()
+            assertTrue(pending.pending)
+            drive.document!!.put("deviceId", "different")
+            assertTrue(runCatching { tv.sync.syncDeviceOrders("fixture") }.isFailure)
+            assertEquals(pending, tv.addons.deviceOrders(1).first())
+            assertEquals(1, drive.revision)
+            drive.document!!.put("deviceId", "retry")
+            tv.sync.syncDeviceOrders("fixture")
+            assertEquals(pending.copy(pending = false), tv.addons.deviceOrders(1).first())
+            assertEquals(2, drive.revision)
+        } finally {
+            tv.stop()
+        }
     }
 
     @Test fun debridSettingsAndKeysTravelTogetherInSeparateFiles() = runBlocking {

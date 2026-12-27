@@ -55,7 +55,7 @@ class StreamSourcePreferencesTest {
         assertEquals(listOf(first, extra, second), store().installedAddonUrls.first())
         assertEquals(backup, store().exportStreamSourceSelections(2))
         prefs.setAddonOrder(listOf(second, extra, first), fromAccountSync = true)
-        assertEquals(listOf(second, extra, first), store().installedAddonUrls.first())
+        assertEquals(listOf(first, extra, second), store().installedAddonUrls.first())
     }
 
     @Test fun installedOrderUpdatesMixedBackupWithoutMovingBuiltInsOrUnavailableSlots() = runTest {
@@ -79,6 +79,26 @@ class StreamSourcePreferencesTest {
         assertEquals(listOf(b,a,c), store().installedAddonUrls.first())
         assertEquals(expected, store().mixedStreamSources.first().first)
         assertEquals(backup, store().exportStreamSourceSelections(2))
+    }
+
+    @Test fun partialEditorAndRepeatedAccountRefreshKeepHiddenSlotsAndInstalledUrls() = runTest {
+        val a = "https://aio.test/a?key=First"
+        val b = "https://aio.test/b"
+        val iptv = "iptv-playlist:main"
+        val usenet = com.nuvio.tv.core.usenet.BuiltInUsenetService.SOURCE_KEY
+        val prefs = store()
+        prefs.setAddonOrder(listOf(b,a))
+        prefs.setStreamSourceOrder(listOf(a.replace("?", "/manifest.json?"), b, usenet, iptv))
+        val before = prefs.deviceOrders(1).first()
+        prefs.setStreamSourceOrder(listOf(iptv, usenet))
+        prefs.acceptDeviceOrder(1, before, listOf(usenet, iptv))
+        assertTrue(prefs.deviceOrders(1).first().pending)
+        assertEquals(listOf(a,b), store().installedAddonUrls.first())
+        prefs.setAddonOrder(emptyList(), fromAccountSync = true)
+        repeat(2) { prefs.setAddonOrder(listOf(b,a), fromAccountSync = true) }
+        prefs.importStreamSourceSelections(1, mapOf("order" to "[\"iptv-playlist:other\"]"), preserveOrder = true)
+        assertEquals(listOf(a,b), store().installedAddonUrls.first())
+        assertEquals(listOf(a,b,iptv,usenet).map(::streamSourceKey), store().mixedStreamSources.first().first)
     }
 
     @Test fun manualInstallsCanArriveAfterDriveInReverseOrder() = runTest {

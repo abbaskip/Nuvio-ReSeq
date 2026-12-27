@@ -493,6 +493,7 @@ class SearchViewModelSuggestionsTest {
         override suspend fun fetchAddon(baseUrl: String): NetworkResult<Addon> = error("unused")
         override suspend fun addAddon(url: String) = error("unused")
         override suspend fun removeAddon(url: String) = error("unused")
+        override suspend fun setStreamSourceOrder(keys: List<String>) = error("unused")
         override suspend fun setAddonOrder(urls: List<String>) = error("unused")
         override suspend fun setAddonEnabled(url: String, enabled: Boolean) = error("unused")
     }

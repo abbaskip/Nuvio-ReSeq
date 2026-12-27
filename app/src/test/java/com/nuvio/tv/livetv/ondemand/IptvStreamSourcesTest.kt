@@ -57,10 +57,28 @@ class IptvStreamSourcesTest {
         val facade = IptvStreamSources(addons,prefs,mockk(relaxed = true))
         facade.setOrder(rows(true))
         facade.setEnabled(key,false)
-        coVerify { prefs.setStreamSourceOrder(order) }
+        coVerify { addons.setStreamSourceOrder(order) }
         coVerify { prefs.setPlaylistStreamEnabled(key,false) }
-        coVerify { addons.setAddonOrder(listOf(first.baseUrl,last.baseUrl)) }
+        coVerify(exactly = 0) { addons.setAddonOrder(any()) }
         coVerify(exactly = 0) { addons.setAddonEnabled(key,any()) }
+    }
+
+    @Test fun `cold refresh and replaced addon keys keep real slots above IPTV and Usenet`() {
+        val a = addon("first")
+        val b = addon("second")
+        val c = addon("third")
+        val direct = addon("usenet").copy(baseUrl = BuiltInUsenetService.SOURCE_KEY)
+        val virtual = listOf(direct.baseUrl, "iptv-playlist:p1")
+        fun rows(installed: List<Addon>, saved: List<String>) = IptvStreamSources.mixedSources(
+            installed, listOf(playlist("p1")), saved.map(::streamSourceKey), emptySet(), direct = direct
+        ).map { it.baseUrl }
+        val old = listOf("https://old.test/one", "https://old.test/two") + virtual + "https://old.test/three"
+        assertEquals(virtual, rows(emptyList(), old))
+        assertEquals(listOf(a.baseUrl, b.baseUrl) + virtual + c.baseUrl, rows(listOf(a,b,c), old))
+        assertEquals(listOf(a.baseUrl, b.baseUrl) + virtual, rows(listOf(a,b), virtual))
+        val saved = listOf(a.baseUrl, b.baseUrl) + virtual + c.baseUrl
+        assertEquals(virtual + c.baseUrl, rows(listOf(c), saved))
+        assertEquals(saved, rows(listOf(c,b,a), saved))
     }
 
     @Test fun `duplicate playlist names remain distinct sources`() {
@@ -95,11 +113,11 @@ class IptvStreamSourcesTest {
         val sources = IptvStreamSources.mixedSources(emptyList(), listOf(playlist("p1"), playlist("p2")), emptyList(), setOf("iptv-playlist:p1"))
         assertFalse(sources.first().enabled); assertTrue(sources.last().enabled)
     }
-    @Test fun `cloud can reorder addons on the same side of a saved playlist`() {
+    @Test fun `refresh cannot reorder addons on the same side of a saved playlist`() {
         val a = addon("one"); val b = addon("two"); val c = addon("new")
         val sources = IptvStreamSources.mixedSources(listOf(b, a, c), listOf(playlist("p1"), playlist("p2")),
             listOf(a.baseUrl, b.baseUrl, "iptv-playlist:p1", "iptv-playlist:p2"), emptySet())
-        assertEquals(listOf(b.baseUrl, a.baseUrl, "iptv-playlist:p1", "iptv-playlist:p2", c.baseUrl), sources.map { it.baseUrl })
+        assertEquals(listOf(a.baseUrl, b.baseUrl, "iptv-playlist:p1", "iptv-playlist:p2", c.baseUrl), sources.map { it.baseUrl })
     }
     @Test fun `temporarily missing playlists do not duplicate or drop real addons`() {
         val a = addon("one"); val b = addon("two")
@@ -116,8 +134,8 @@ class IptvStreamSourcesTest {
         val real = addon("one")
         val all = IptvStreamSources.mixedSources(listOf(real), listOf(playlist("p1")), emptyList(), emptySet())
         facade.setOrder(all)
-        coVerify { addons.setAddonOrder(listOf(real.baseUrl)) }
-        coVerify { prefs.setStreamSourceOrder(listOf(real.baseUrl, "iptv-playlist:p1")) }
+        coVerify(exactly = 0) { addons.setAddonOrder(any()) }
+        coVerify { addons.setStreamSourceOrder(listOf(real.baseUrl, "iptv-playlist:p1")) }
         facade.setEnabled("iptv-playlist:p1", false)
         coVerify { prefs.setPlaylistStreamEnabled("iptv-playlist:p1", false) }
         coVerify(exactly = 0) { addons.setAddonEnabled("iptv-playlist:p1", any()) }

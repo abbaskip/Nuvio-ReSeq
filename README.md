@@ -251,6 +251,8 @@ For display changes, open **IPTV and Usenet stream format**, edit the name and d
 2. Press **Up** or **Down** to move it. Press **OK** to save the position. Repeat for each add-on, individual IPTV movie/series playlist, **Direct Usenet** and **Streaming apps**.
 3. Open a title with results from several sources to check the order. A group needs a matching result to appear. Switching off an IPTV source here leaves its live guide and standalone On Demand browser in place.
 
+ReSeq saves this order on the device. Add-on refreshes keep your positions, including temporarily unavailable entries. While Google Drive is connected, ReSeq also saves the order separately for this installation and profile, even with automatic setup sync off. After an in-place update, ReSeq checks that copy at startup. Changes made offline take priority when the device reconnects. Clearing app storage or reinstalling creates a new device ID.
+
 | If you want to change… | Use |
 | --- | --- |
 | Where a source appears in the manual picker | **Addons → Sources** |
@@ -552,7 +554,8 @@ If your only Usenet copy is an older encrypted backup, use **Import older encryp
 | Data | How it moves |
 | --- | --- |
 | Playlists and logins, guide mappings, channel edits, sports preferences and seek preview settings | Standard Drive backup |
-| Saved TV Mixes, per-series Shuffle and TVDB order choices, add-on and mixed source order, disabled playlist or built-in choices | Standard Drive backup for matching profiles. The order list uses hashes of configured add-on addresses. Drive can restore the order before the add-ons arrive through account sync. It only matches the same configurations and leaves device-only installations in place. |
+| Saved TV Mixes, per-series Shuffle and TVDB order choices, disabled playlist or built-in choices | Standard Drive backup for matching profiles. |
+| Add-ons, IPTV and built-in source order | Separate Drive file per installation, saved automatically while connected. Restoring positions never installs an add-on. |
 | Debrid provider priority, Resolve playable links, Cloud library, link preparation limit, name and description templates, media server formatting, filters, result limits and sort order | Standard Drive backup for matching profiles. Older backups without debrid settings leave these choices unchanged. P2P permission stays on each device. |
 | TVDB, TMDB, Gemini, connected cloud service, MDBList and Anime-Skip credentials | Supported keys travel in separate private files as part of standard Drive backup. Protect the Google account and file access. Anyone who can read these files can read the keys. |
 | Direct Usenet providers and logins, indexer keys, filters, ranking, order, autoplay and playback tuning | Standard Drive backup |

@@ -71,6 +71,32 @@ class CalendarSportsTest {
         return SportsEvent(id, league, noon + offset, true, GameState.PRE, title, null, null, away, null)
     }
 
+    @Test fun customCalendarUsesItsOwnTeamsAndCompetitionTreeEvenWithDifferentHubFollows() = runBlocking {
+        val league = "basketball/nba"
+        val snooker = calendarCatalogue(SportsSettings()).single { it.id == "taxonomy/billiards-cue-sports.snooker" }
+        val teams = listOf("one", "two").map { FollowedTeam(league, "provider-$it", it, it, null, null) }
+        val picks = SportsFollows(teams = teams, pins = listOf(snooker.id))
+        val day = today.toEpochDay()
+        suspend fun custom(list: SportsFollows) = local.sports(7, zone, CalendarWindow(day, day),
+            MutableStateFlow(day), false, sports = CalendarSports(CalendarSportsSource.CUSTOM, list))
+            .first { it.status == CalendarStatus.READY }.items.map { it.contentId }.toSet()
+        cache.known = MutableStateFlow(listOf(
+            fixture("one", league, 1, "one"), fixture("two", league, 2, "two"), fixture("other", league, 3, "other"),
+            fixture("tournament", snooker.id + ".world-snooker-championship", 4),
+            fixture("guide", "guide/snooker", 5),
+            fixture("pool", "taxonomy/billiards-cue-sports.8-ball-blackball-pool.8-ball-pool", 6)))
+        raw.value = SportsFollows(pins = listOf(league), reminders = listOf(SportsReminder("pool", "pool", noon))).toJson()
+        assertEquals(setOf("one", "two", "other", "pool"), rows().map { it.contentId }.toSet())
+        assertEquals(setOf("one", "two", "tournament", "guide"), custom(picks))
+        assertEquals(setOf("one", "two"), custom(picks.copy(pins = emptyList())))
+        assertTrue(custom(SportsFollows()).isEmpty())
+        assertEquals(setOf("one", "two", "other", "pool"), rows().map { it.contentId }.toSet())
+        raw.value = null
+        assertEquals(setOf("one", "two", "tournament", "guide"), custom(picks))
+        assertEquals(setOf(Sport.BASKETBALL, Sport.SNOOKER),
+            local.followedSports(7, CalendarSports(CalendarSportsSource.CUSTOM, picks)).first().toSet())
+    }
+
     @Test fun countryAcrossFormatsAndWholeLeagueMergeOnceChronologicallyWithTeamsFirstOnlyAtEqualTimes() = runBlocking {
         val test = "cricket/19430"
         val odi = "taxonomy/cricket.odi-one-day.odi-internationals"
@@ -309,7 +335,7 @@ class CalendarSportsTest {
             val source = CalendarLocalListings(context, Lazy { prefs }, Lazy { store }, Lazy { db }, Lazy { cache }, Lazy { schedules })
             var last = CalendarDisplay()
             val result = kotlinx.coroutines.withTimeoutOrNull(5_000) {
-                source.sports(7, zone, CalendarWindow(day, day + 6), MutableStateFlow(day), false, overview = true, allSports = true)
+                source.sports(7, zone, CalendarWindow(day, day + 6), MutableStateFlow(day), false, overview = true, sports = CalendarSports(CalendarSportsSource.ALL))
                     .first { rows -> last = rows; rows.items.map { it.day }.toSet().size == 2 }
             } ?: throw AssertionError("Last Calendar state " + last.status + ", items " + last.items.map { it.title })
             assertEquals(setOf(day, day + 1), result.items.map { it.day }.toSet())

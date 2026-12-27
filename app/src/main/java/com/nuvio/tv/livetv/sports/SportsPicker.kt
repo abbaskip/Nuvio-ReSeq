@@ -1,6 +1,8 @@
 package com.nuvio.tv.livetv.sports
 
 import androidx.activity.compose.BackHandler
+import com.nuvio.tv.livetv.calendar.CalendarSportsEditor
+import com.nuvio.tv.livetv.calendar.calendarCatalogue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,18 +74,27 @@ import java.util.Locale
  * followed too ("Luke Littler"): shows that mention it come up under My Teams.
  */
 @Composable
-fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClose: () -> Unit) {
+internal fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports",
+    calendarList: CalendarSportsEditor? = null, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
-    val follows by viewModel.follows.collectAsStateWithLifecycle()
+    val calendar = calendarList != null
+    val editor = calendarList?.editor ?: viewModel.repo
+    val follows = calendarList?.picks ?: viewModel.follows.collectAsStateWithLifecycle().value
+    val destination = if (calendar) backLabel else "My Sports"
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val extra by SportsCatalog.extraFlow.collectAsStateWithLifecycle()
     val colors = NuvioTheme.colors
     // Build the ordered catalogue once, not on every D-pad move or search character.
-    val browse = remember(settings, extra) { SportsCatalog.browseOrdered(settings) }
-    val sports = remember(settings, extra) { SportsCatalog.sportsOrder(settings) }
+    val browse = remember(settings, extra, calendar) {
+        if (calendar) calendarCatalogue(settings) else SportsCatalog.browseOrdered(settings)
+    }
+    val sports = remember(settings, extra, browse) {
+        val order = SportsCatalog.sportsOrder(settings)
+        if (calendar) order.filter { sport -> browse.any { it.sport == sport } } else order
+    }
     var sport by rememberSaveable { mutableStateOf(sports.firstOrNull()?.name ?: Sport.FOOTBALL.name) }
     val leagues = remember(sport, settings, extra) {
-        val whole = SportsTaxonomy.wholeSportLeagues.filter {
+        val whole = if (calendar) emptyList() else SportsTaxonomy.wholeSportLeagues.filter {
             it.sport.name == sport && SportsTaxonomy.enabled(it.id.removePrefix("taxonomy/"), settings.excludedSportsNodes)
         }.map { it.copy(id = SportsCompetitions.canonicalId(it.id)) }
         (whole + browse.filter { it.sport.name == sport }).distinctBy { it.id }
@@ -98,13 +109,13 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
         val q = SportsCatalog.norm(query).trim()
         if (q.length < 2) emptyList()
         else browse.filter { l ->
-            SportsCompetitions.sources(l.id).any { source ->
+            (listOf(l) + SportsCompetitions.sources(l.id)).any { source ->
                 (listOf(source.name, source.short) + source.guideWords).any { SportsCatalog.norm(it).contains(q) }
             }
         }.sortedWith(compareByDescending<League> { SportsCatalog.norm(it.name).trim().startsWith(q) }
             .thenByDescending { SportsCatalog.shown(it, settings) })
     }
-    var arrange by remember { mutableStateOf(SportsLaunch.takeOpenArrange()) }
+    var arrange by remember { mutableStateOf(!calendar && SportsLaunch.takeOpenArrange()) }
     var preferences by rememberSaveable { mutableStateOf(false) }
     val sportReq = remember { FocusRequester() }
     val followBar = remember { FocusRequester() }
@@ -141,7 +152,7 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
     // Following a team changes the badge only. Restarting these loads disposes the focused tile.
     val teams by produceState<List<TeamInfo>?>(null, league?.id, extra) {
         value = null
-        value = league?.let { if (SportsCompetitions.hasTeams(it.id)) viewModel.teams(it) else emptyList() }.orEmpty()
+        value = league?.let { if (SportsCompetitions.hasTeams(it.id)) viewModel.repo.teams(it, follows) else emptyList() }.orEmpty()
     }
     // Search: every team in every league (loaded as needed, then saved for a week).
     val searchResults by produceState<List<TeamInfo>?>(null, query, extra) {
@@ -153,7 +164,7 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
         // Your region's leagues first, then every other league (MLS from the UK, the Premier
         // League from the US…): a team can be found wherever it plays.
         fun teamLeague(l: League) = SportsCompetitions.hasTeams(l.id) && !l.national
-        val searchIn = (viewModel.repo.activeLeagues().filter(::teamLeague) +
+        val searchIn = if (calendar) browse.filter { SportsCompetitions.hasTeams(it.id) } else (viewModel.repo.activeLeagues().filter(::teamLeague) +
             SportsCatalog.browseOrdered(settings).filter(::teamLeague) +
             SportsCatalog.leagues.filter { it.national }.distinctBy { it.nationalGroup })
             .distinctBy { SportsCompetitions.canonicalId(it.id) }
@@ -164,7 +175,7 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
             val found = kotlinx.coroutines.coroutineScope {
                 batch.map { l ->
                     async {
-                        runCatching { viewModel.teams(l) }.getOrDefault(emptyList()).filter { t ->
+                        runCatching { viewModel.repo.teams(l, follows) }.getOrDefault(emptyList()).filter { t ->
                             listOfNotNull(t.fullName, t.name, t.location, t.abbr).any { SportsCatalog.norm(it).contains(q) }
                         }
                     }
@@ -186,8 +197,8 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
         Column(Modifier.fillMaxSize().padding(start = 56.dp, end = 32.dp, top = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
-                    LiveText("Choose Sports", size = 24.sp, weight = FontWeight.Black)
-                    LiveText("Saves automatically  ·  Back to $backLabel", color = colors.TextSecondary, size = 13.sp)
+                    LiveText(if (calendar) "Calendar sports" else "Choose Sports", size = 24.sp, weight = FontWeight.Black)
+                    LiveText(if (calendar) "Only changes Calendar  ·  Saves automatically" else "Saves automatically  ·  Back to $backLabel", color = colors.TextSecondary, size = 13.sp)
                 }
                 SportsAction(if (query.isBlank()) "Search teams & leagues" else "Edit search",
                     Modifier.focusRequester(searchReq).focusProperties {
@@ -202,12 +213,14 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
                     searchReq.requestFocus()
                     query = ""
                 })
-                SportsAction("Arrange", onClick = { arrange = true })
-                SportsAction("Filters & settings", onClick = { preferences = true })
+                if (!calendar) {
+                    SportsAction("Arrange", onClick = { arrange = true })
+                    SportsAction("Filters & settings", onClick = { preferences = true })
+                }
                 SportsAction("✓  Done", selected = true, onClick = onClose)
             }
             Spacer(Modifier.height(10.dp))
-            FollowingBar(follows, viewModel, followBar, choices, searchReq)
+            FollowingBar(follows, editor, destination, followBar, choices, searchReq)
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 LiveText("Sport  ›", Modifier.width(214.dp), size = 14.sp, weight = FontWeight.Bold)
@@ -294,7 +307,7 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
                             val already = follows.words.any { it.equals(q, ignoreCase = true) }
                             LiveText(
                                 "\"$q\" isn't in the leagues we list yet. You can still follow it as a name: " +
-                                    "any show in your TV guide with \"$q\" in the title will show on My Sports.",
+                                    "any show in your TV guide with \"$q\" in the title will show on $destination.",
                                 color = colors.TextSecondary, size = 13.sp, maxLines = 3
                             )
                             Spacer(Modifier.height(12.dp))
@@ -303,12 +316,12 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
                                 return@Column
                             }
                             SportsPill(if (already) "✓ Following \"$q\"" else "★ Follow \"$q\" as a name", selected = already) {
-                                if (already) viewModel.repo.removeWord(q) else viewModel.repo.addWord(q)
+                                if (already) editor.removeWord(q) else editor.addWord(q)
                             }
                             return@Column
                         }
                         TeamGrid(
-                            results.orEmpty(), follows, viewModel.repo::toggleTeam, showLeague = true, modifier = Modifier.weight(1f),
+                            results.orEmpty(), follows, editor::toggleTeam, showLeague = true, modifier = Modifier.weight(1f),
                             upTarget = if (leagueResults.isNotEmpty()) resultsReq else searchReq, leftTarget = sportReq, gridReq = gridReq
                         )
                         return@Column
@@ -333,7 +346,7 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
                                 teamsFollowed = follows.teams.count { SportsCompetitions.same(it.leagueId, l.id) },
                                 inRegion = SportsCatalog.shown(l, settings),
                                 onFocused = { returnToLeague = true; leagueId = l.id },
-                                onClick = { viewModel.repo.togglePin(l.id) }
+                                onClick = { editor.togglePin(l.id) }
                             )
                         }
                     }
@@ -351,7 +364,7 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
                                     down = if (teams.isNullOrEmpty()) FocusRequester.Cancel else gridReq
                                 },
                                 selected = followed,
-                                onClick = { viewModel.repo.togglePin(league.id) }
+                                onClick = { editor.togglePin(league.id) }
                             )
                             if (league.guideOnly || league.kind == LeagueKind.EVENT) {
                                 SportsPill("＋  Follow a Name…", Modifier.focusProperties {
@@ -364,6 +377,10 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
                         }
                         Spacer(Modifier.height(10.dp))
                         when {
+                            calendar && !SportsCompetitions.hasTeams(league.id) -> LiveText(
+                                "Select ${league.name} to include its fixtures and live TV listings in Calendar.",
+                                color = colors.TextSecondary, size = 13.sp, maxLines = 3
+                            )
                             league.sport == Sport.WRESTLING || league.id == "guide/boxing" -> LiveText(
                                 "${league.name}'s schedule (" + (if (league.id == "guide/boxing") "fight cards" else "weekly shows and big events") +
                                     ", with times and venues) comes from TheSportsDB, updated every day. " +
@@ -395,7 +412,7 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
                                     color = colors.TextSecondary, size = 12.sp, maxLines = 2
                                 )
                                 Spacer(Modifier.height(8.dp))
-                                TeamGrid(teams.orEmpty(), follows, viewModel.repo::toggleTeam, false, Modifier.weight(1f), actionReq, sportReq, gridReq)
+                                TeamGrid(teams.orEmpty(), follows, editor::toggleTeam, false, Modifier.weight(1f), actionReq, sportReq, gridReq)
                             }
                             league.id.startsWith("tsdb/") && teams.orEmpty().isNotEmpty() -> Column(Modifier.weight(1f)) {
                                 LiveText(
@@ -403,10 +420,10 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
                                     color = colors.TextSecondary, size = 12.sp, maxLines = 2
                                 )
                                 Spacer(Modifier.height(8.dp))
-                                TeamGrid(teams.orEmpty(), follows, viewModel.repo::toggleTeam, false, Modifier.weight(1f), actionReq, sportReq, gridReq)
+                                TeamGrid(teams.orEmpty(), follows, editor::toggleTeam, false, Modifier.weight(1f), actionReq, sportReq, gridReq)
                             }
                             teams.orEmpty().isEmpty() -> LiveText("Couldn't get this league's teams. Try again in a little while.", color = colors.TextSecondary, size = 13.sp)
-                            else -> TeamGrid(teams.orEmpty(), follows, viewModel.repo::toggleTeam, false, Modifier.weight(1f), actionReq, sportReq, gridReq)
+                            else -> TeamGrid(teams.orEmpty(), follows, editor::toggleTeam, false, Modifier.weight(1f), actionReq, sportReq, gridReq)
                         }
                     }
                 }
@@ -426,8 +443,8 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
             }
         )
     }
-    if (preferences) ChooseSportsDialog(viewModel, onClose = { preferences = false })
-    if (arrange) ArrangeDialog(follows, viewModel) { arrange = false }
+    if (!calendar && preferences) ChooseSportsDialog(viewModel, onClose = { preferences = false })
+    if (!calendar && arrange) ArrangeDialog(follows, viewModel) { arrange = false }
     if (askWord) {
         TextInputDialog(
             title = "Follow a name",
@@ -437,7 +454,7 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
             onDismiss = { askWord = false },
             onConfirm = { w ->
                 askWord = false
-                viewModel.repo.addWord(w)
+                editor.addWord(w)
             }
         )
     }
@@ -447,19 +464,19 @@ fun SportsPicker(viewModel: SportsViewModel, backLabel: String = "Sports", onClo
 private class FollowEntry(val key: String, val label: String, val badge: (@Composable () -> Unit)?, val remove: () -> Unit)
 
 @Composable
-private fun FollowingBar(follows: SportsFollows, viewModel: SportsViewModel, barReq: FocusRequester, fallback: FocusRequester, searchReq: FocusRequester) {
+private fun FollowingBar(follows: SportsFollows, editor: SportsFollowEditor, destination: String, barReq: FocusRequester, fallback: FocusRequester, searchReq: FocusRequester) {
     val colors = NuvioTheme.colors
     val entries = buildList {
         follows.teams.forEach { t ->
             add(FollowEntry("t" + t.key, t.name, { TeamLogo(TeamInfo(t.leagueId, t.teamId, t.name, t.name, t.abbr, null, t.color, null, t.logo), 22.dp) }) {
-                viewModel.repo.updateFollows { f -> f.copy(teams = f.teams.filterNot { it.key == t.key }) }
+                editor.updateFollows { f -> f.copy(teams = f.teams.filterNot { it.key == t.key }) }
             })
         }
         follows.pins.forEach { id ->
             val l = SportsCatalog.league(id)
-            add(FollowEntry("l$id", l?.name ?: id, { LeagueMark(l, 18.dp) }) { viewModel.repo.togglePin(id) })
+            add(FollowEntry("l$id", l?.name ?: id, { LeagueMark(l, 18.dp) }) { editor.togglePin(id) })
         }
-        follows.words.forEach { w -> add(FollowEntry("w$w", "\"$w\"", null) { viewModel.repo.removeWord(w) }) }
+        follows.words.forEach { w -> add(FollowEntry("w$w", "\"$w\"", null) { editor.removeWord(w) }) }
     }
     val reqs = remember { HashMap<String, FocusRequester>() }
     fun req(k: String) = reqs.getOrPut(k) { FocusRequester() }
@@ -489,7 +506,7 @@ private fun FollowingBar(follows: SportsFollows, viewModel: SportsViewModel, bar
             LiveText("FOLLOWING · ${entries.size}", color = colors.TextTertiary, size = 10.sp, weight = FontWeight.ExtraBold)
             Spacer(Modifier.width(10.dp))
             if (entries.isEmpty()) {
-                LiveText("Choose a league or team below to add it to My Sports.", color = colors.TextSecondary, size = 12.sp)
+                LiveText("Choose a league or team below to add it to $destination.", color = colors.TextSecondary, size = 12.sp)
             } else {
                 LazyRow(Modifier.weight(1f).focusRequester(barReq).focusRestorer().keepFocusWhileHeld(vertical = false),
                     state = state, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -46,6 +46,7 @@ If the receiver rejects a format, ReSeq can prepare a seekable MP4 on the phone.
 
 - **Live TV guide** supports M3U with XMLTV, Xtream and compatible Stalker / Ministra portals. Search the timeline, edit groups, set reminders and open catch-up where your provider offers it. Swipe to change channels or open the mini-guide during playback.
 - **Sports Hub** matches fixtures to channels in your playlists. Follow teams in **My Sports**, check scores and standings, and open a fixture in **Calendar** to see channel options. Coverage depends on available data.
+- In **Calendar**, open **Calendar filters → Sports on Calendar → Custom**. Find a competition and choose individual teams or add every event. Use **Remove** under **On Calendar** to take an entry off the list. An empty list hides sports from Calendar. Your **My Sports** follows stay the same.
 - **Multiview** lets you watch games side by side. Tap an empty pane to add a channel, long-press to change it and double-tap to expand or return. Your device’s decoders and provider’s simultaneous connections limit how many feeds can play.
 - **Recording** is available from live playback. Start or stop a recording in the controls and find it in **Library → Recordings**.
 - **IPTV on demand** is under **Library → IPTV library**. Use **Search → Search IPTV** to look for a movie or series across playlists.

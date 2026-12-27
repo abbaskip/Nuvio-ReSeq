@@ -30,6 +30,8 @@
     <string name="calendar_next_month">Next month</string>
     <string name="calendar_sports_source">Sports on Calendar</string>
     <string name="calendar_my_sports">My Sports</string>
+    <string name="calendar_custom">Custom</string>
+    <string name="calendar_custom_hint">Select Custom to pick teams, competitions or whole sports just for Calendar. Leave the list empty to hide sports. My Sports stays unchanged.</string>
     <string name="calendar_all_enabled">All enabled events</string>
     <string name="calendar_empty_sport_day">No %1$s events scheduled for this day.</string>
     <string name="calendar_empty_my_sports">No My Sports events on this day. Hold OK on Sports to manage your follows.</string>

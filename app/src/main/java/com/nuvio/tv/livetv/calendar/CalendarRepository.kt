@@ -120,10 +120,10 @@ internal class CalendarRepository @Inject constructor(
         Inputs(watchedIds, movies.distinctBy { it.key }, entries != null, artwork)
     } ?: throw IOException("Calendar inputs unavailable")
 
-    fun sports(profile: Int, zone: ZoneId, window: CalendarWindow, day: StateFlow<Long>, force: Boolean, overview: Boolean, allSports: Boolean) =
-        local.get().sports(profile, zone, window, day, force, overview, allSports)
+    fun sports(profile: Int, zone: ZoneId, window: CalendarWindow, day: StateFlow<Long>, force: Boolean, overview: Boolean, sports: CalendarSports) =
+        local.get().sports(profile, zone, window, day, force, overview, sports)
 
-    fun followedSports(profile: Int) = local.get().followedSports(profile)
+    fun followedSports(profile: Int, sports: CalendarSports) = local.get().followedSports(profile, sports)
 
     fun selectFixture(item: CalendarItem) { item.fixture?.let { local.get().select(it) } }
 

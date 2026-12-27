@@ -41,12 +41,12 @@ class CalendarPreferencesTest {
         try {
             val preferences = CalendarPreferences(stores)
             val defaults = CalendarSelection(CalendarMode.DAY, CalendarFilter.ALL)
-            val saved = CalendarSelection(CalendarMode.MONTH, CalendarFilter.SPORTS, allSports = true)
+            val saved = CalendarSelection(CalendarMode.MONTH, CalendarFilter.SPORTS, sports = CalendarSports(CalendarSportsSource.ALL))
             assertEquals(defaults, preferences.selection(71).first())
-            preferences.setMode(71, CalendarMode.WEEK)
-            preferences.setMode(71, saved.mode)
-            preferences.setFilter(71, saved.filter)
-            preferences.setAllSports(71, true)
+            preferences.setMode(71, CalendarMode.WEEK).join()
+            preferences.setMode(71, saved.mode).join()
+            preferences.setFilter(71, saved.filter).join()
+            stores.get(71, "calendar_display").edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("all_sports")] = true }
             withTimeout(5_000) { preferences.selection(71).first { it == saved } }
 
             val reopened = CalendarPreferences(stores)
@@ -70,6 +70,25 @@ class CalendarPreferencesTest {
             assertEquals(defaults, reopened.selection(72).first())
             stores.get(71, "calendar_display").edit { it[stringPreferencesKey("view")] = "UNKNOWN" }
             assertEquals(saved.copy(mode = CalendarMode.DAY), reopened.selection(71).first())
+            reopened.setSportsSource(71, CalendarSportsSource.CUSTOM).join()
+            val editor = reopened.sportsEditor(71)
+            val team = com.nuvio.tv.livetv.sports.TeamInfo("basketball/nba", "1", "Team", "Team", "T", null, null, null, null)
+            editor.toggleTeam(team)
+            editor.togglePin("guide/snooker")
+            editor.addWord("A player")
+            val custom = withTimeout(5000) { reopened.selection(71).first { it.sports.picks.words.isNotEmpty() }.sports }
+            assertEquals(CalendarSportsSource.CUSTOM, custom.source)
+            assertEquals(listOf(team.key), custom.picks.teams.map { it.key })
+            assertEquals(listOf("guide/snooker"), custom.picks.pins)
+            reopened.setSportsSource(71, CalendarSportsSource.MINE).join()
+            assertEquals(CalendarSportsSource.MINE, reopened.selection(71).first().sports.source)
+            reopened.setSportsSource(71, CalendarSportsSource.CUSTOM).join()
+            assertEquals(custom, CalendarPreferences(stores).selection(71).first().sports)
+            assertEquals(defaults, reopened.selection(72).first())
+            editor.toggleTeam(team)
+            editor.togglePin("guide/snooker")
+            editor.removeWord("A player")
+            withTimeout(5000) { reopened.selection(71).first { it.sports.picks.isEmpty } }
             val episode = CalendarItem("episode", "series/one", "Series", 1L, CalendarKind.EPISODE,
                 contentId = "one", seriesAliases = setOf("tt123", "tmdb:123"), season = 2, episode = 1)
             requireNotNull(reopened.removeSeries(71, episode)).join()

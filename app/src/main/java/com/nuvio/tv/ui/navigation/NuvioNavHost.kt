@@ -454,13 +454,11 @@ private fun PlaybackNavHost(
                     }
                 },
                 onSports = { id -> navController.navigate(Screen.CalendarGame.createRoute(id)) { launchSingleTop = true } },
-                onFollowTeams = { navController.navigate(Screen.CalendarTeams.route) { launchSingleTop = true } }
+                onEditSports = { navController.navigate(Screen.CalendarTeams.route) { launchSingleTop = true } }
             )
         }
         composable(Screen.CalendarTeams.route) {
-            val sports: com.nuvio.tv.livetv.sports.SportsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
-            com.nuvio.tv.livetv.sports.SportsPicker(viewModel = sports, backLabel = androidx.compose.ui.res.stringResource(R.string.nav_calendar),
-                onClose = { sports.repo.markSetUp(); navController.popBackStack() })
+            com.nuvio.tv.livetv.calendar.CalendarSportsPicker { navController.popBackStack() }
         }
         composable(Screen.OnDemand.route) {
             val vm: com.nuvio.tv.livetv.ondemand.OnDemandViewModel = androidx.hilt.navigation.compose.hiltViewModel()

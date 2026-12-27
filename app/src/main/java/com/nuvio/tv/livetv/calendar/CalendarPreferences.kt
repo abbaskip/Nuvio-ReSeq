@@ -2,6 +2,9 @@ package com.nuvio.tv.livetv.calendar
 
 import android.util.Log
 import com.nuvio.tv.livetv.sports.Sport
+import com.nuvio.tv.livetv.sports.SportsFollows
+import com.nuvio.tv.livetv.sports.SportsFollowEditor
+import com.nuvio.tv.livetv.sports.SportsCompetitions
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -21,7 +24,7 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-internal data class CalendarSelection(val mode: CalendarMode, val filter: CalendarFilter, val allSports: Boolean = false, val quickSport: Sport? = null,
+internal data class CalendarSelection(val mode: CalendarMode, val filter: CalendarFilter, val sports: CalendarSports = CalendarSports(), val quickSport: Sport? = null,
     val hiddenSeries: Set<String> = emptySet())
 
 @Singleton
@@ -31,6 +34,8 @@ internal class CalendarPreferences @Inject constructor(private val stores: Profi
     private val sportKey = stringPreferencesKey("quick_sport")
     private val filterKey = stringPreferencesKey("filter")
     private val allSportsKey = androidx.datastore.preferences.core.booleanPreferencesKey("all_sports")
+    private val sourceKey = stringPreferencesKey("sports_source")
+    private val picksKey = stringPreferencesKey("sports_picks")
     // Enqueue remote clicks in order and let an edit finish even if Calendar closes immediately.
     private val writes = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -43,7 +48,11 @@ internal class CalendarPreferences @Inject constructor(private val stores: Profi
         CalendarSelection(
             CalendarMode.entries.firstOrNull { it.name == prefs[modeKey] } ?: CalendarMode.DAY,
             CalendarFilter.entries.firstOrNull { it.name == prefs[filterKey] } ?: CalendarFilter.ALL,
-            prefs[allSportsKey] ?: false,
+            CalendarSports(
+                CalendarSportsSource.entries.firstOrNull { it.name == prefs[sourceKey] }
+                    ?: if (prefs[allSportsKey] == true) CalendarSportsSource.ALL else CalendarSportsSource.MINE,
+                SportsFollows.fromJson(prefs[picksKey])
+            ),
             Sport.entries.firstOrNull { it.name == prefs[sportKey] }, prefs[hiddenKey].orEmpty()
         )
     }.distinctUntilChanged().flowOn(Dispatchers.IO)
@@ -59,7 +68,19 @@ internal class CalendarPreferences @Inject constructor(private val stores: Profi
         it.remove(sportKey)
     }
 
-    fun setAllSports(profile: Int, enabled: Boolean) = write(profile) { it[allSportsKey] = enabled }
+    fun setSportsSource(profile: Int, source: CalendarSportsSource) = write(profile) {
+        it[sourceKey] = source.name
+        it.remove(allSportsKey)
+        it.remove(sportKey)
+    }
+
+    fun sportsEditor(profile: Int) = SportsFollowEditor { transform ->
+        write(profile) {
+            val current = SportsFollows.fromJson(it[picksKey])
+            it[picksKey] = SportsCompetitions.follows(transform(current)).copy(unpinned = emptySet()).toJson()
+            it.remove(sportKey)
+        }
+    }
 
     fun toggleSport(profile: Int, sport: Sport) = write(profile) {
         if (it[sportKey] == sport.name) it.remove(sportKey) else it[sportKey] = sport.name

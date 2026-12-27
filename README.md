@@ -471,7 +471,11 @@ The layout picker shows the device limit, up to four panes. Each feed needs band
 
 Open **Calendar** and switch between **Day**, **Week** and **Month**. Choose **Today** to return, or filter **All**, **Shows**, **Movies** and **Sports**. Check the displayed time zone. Saved and in-progress series can show first airings. Saved movies can show separate cinema, digital and disc dates. A release date does not guarantee a playable source.
 
-Hold **OK** on **Sports** to choose **My Sports** or **All enabled events** and manage follows. **Channel TBC** means the fixture has no confirmed channel yet. Use **Refresh** after playback if schedule checks paused.
+Hold **OK** on **Sports** to choose **My Sports**, **Custom** or **All enabled events**. Select **Custom** to browse the catalogue and build a separate list for this profile. Pick individual teams without selecting their league, or select a whole sport or competition for all its events. Press **OK** on an entry in the top bar to remove it. Leave the list empty to hide sports from Calendar.
+
+Changes save automatically and leave **My Sports** alone. Select **Custom** again to edit your list, even after switching to another mode. Sports filters in Sports Hub still apply.
+
+**Channel TBC** means the fixture has no confirmed channel yet. Use **Refresh** after playback if schedule checks paused.
 
 [Back to contents](#contents)
 

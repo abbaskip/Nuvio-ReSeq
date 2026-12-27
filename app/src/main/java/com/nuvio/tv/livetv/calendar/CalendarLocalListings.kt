@@ -41,9 +41,12 @@ internal class CalendarLocalListings @Inject constructor(
     private val guideReads = Mutex()
     fun select(event: SportsEvent) = fixtures.get().select(event)
 
-    fun followedSports(profile: Int): Flow<List<Sport>> =
-        combine(prefs.get().sportsMineJson(profile), prefs.get().sportsSettingsJson, SportsCatalog.extraFlow) { raw, options, _ ->
-            val follows = SportsFollows.fromJson(raw)
+    private fun follows(profile: Int, sports: CalendarSports): Flow<SportsFollows> =
+        if (sports.source == CalendarSportsSource.CUSTOM) flowOf(sports.picks)
+        else prefs.get().sportsMineJson(profile).map { SportsFollows.fromJson(it) }
+
+    fun followedSports(profile: Int, sports: CalendarSports): Flow<List<Sport>> =
+        combine(follows(profile, sports), prefs.get().sportsSettingsJson, SportsCatalog.extraFlow) { follows, options, _ ->
             val ids = follows.leagues + follows.pins + follows.teams.map { it.leagueId }
             val saved = if (ids.any { it.startsWith("tsdb/") && SportsCatalog.league(it) == null }) localLeagueMetadata(follows) else emptyMap()
             SportsRows.followedSports(follows, SportsCatalog.sportsOrder(SportsSettings.fromJson(options)), saved)
@@ -97,10 +100,11 @@ internal class CalendarLocalListings @Inject constructor(
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun sports(profile: Int, zone: ZoneId, window: CalendarWindow, day: StateFlow<Long>, force: Boolean, overview: Boolean = false,
-        allSports: Boolean = false): Flow<CalendarDisplay> =
-        combine(prefs.get().sportsMineJson(profile), prefs.get().sportsSettingsJson) { raw, options ->
-            SportsFollows.fromJson(raw) to SportsSettings.fromJson(options)
+        sports: CalendarSports = CalendarSports()): Flow<CalendarDisplay> =
+        combine(follows(profile, sports), prefs.get().sportsSettingsJson) { selected, options ->
+            selected to SportsSettings.fromJson(options)
         }.distinctUntilChanged().flatMapLatest { (follows, settings) ->
+            val allSports = sports.source == CalendarSportsSource.ALL
             if (!allSports && follows.isEmpty && follows.reminders.isEmpty())
                 return@flatMapLatest flowOf(CalendarDisplay(status = CalendarStatus.READY))
             val eligible = prefs.get().playlists.map { sources -> sources.any { MappingSource.from(it) != null } }.distinctUntilChanged()

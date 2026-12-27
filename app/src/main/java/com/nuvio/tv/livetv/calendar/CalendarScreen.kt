@@ -35,7 +35,9 @@ import com.nuvio.tv.LocalContentFocusRequester
 import com.nuvio.tv.LocalOpenSidebar
 import com.nuvio.tv.LocalSidebarExpanded
 import com.nuvio.tv.livetv.sports.FilterIcon
-import com.nuvio.tv.livetv.sports.ChooseSportsDialog
+import com.nuvio.tv.livetv.ui.LiveDialog
+import com.nuvio.tv.livetv.sports.SportsPicker
+import com.nuvio.tv.livetv.sports.SportsViewModel
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
 import java.time.LocalDate
@@ -48,7 +50,7 @@ import kotlinx.coroutines.flow.first
 
 @Composable
 internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit, onSports: (String) -> Unit,
-    onFollowTeams: () -> Unit,
+    onEditSports: () -> Unit,
     viewModel: CalendarViewModel = hiltViewModel()) {
     val active = viewModel.profile.collectAsStateWithLifecycle(initialValue = null).value ?: return
     val locale = LocalConfiguration.current.locales[0]
@@ -63,7 +65,7 @@ internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit,
     } ?: return
     key(active, region, zone) {
         val mode = selection.mode
-        val followsFlow = remember(active) { viewModel.followedSports(active) }
+        val followsFlow = remember(active, selection.sports) { viewModel.followedSports(active, selection.sports) }
         val followed by followsFlow.collectAsStateWithLifecycle(initialValue = null)
         val shortcuts = followed.orEmpty()
         val quickSport = selection.quickSport?.takeIf { followed == null || it in shortcuts }
@@ -92,8 +94,8 @@ internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit,
         LaunchedEffect(sportDay, selected) { sportDay.value = selected }
         val overview = mode != CalendarMode.DAY
         val sports = if (filter == CalendarFilter.ALL || filter == CalendarFilter.SPORTS) {
-            val flow = remember(active, zone, window, sportDay, overview, selection.allSports) {
-                viewModel.sports(active, zone, window, sportDay, overview, selection.allSports)
+            val flow = remember(active, zone, window, sportDay, overview, selection.sports) {
+                viewModel.sports(active, zone, window, sportDay, overview, selection.sports)
             }
             key(flow) { flow.collectAsStateWithLifecycle(initialValue = CalendarDisplay(), minActiveState = Lifecycle.State.RESUMED).value }
         } else CalendarDisplay(status = CalendarStatus.READY)
@@ -247,7 +249,8 @@ internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit,
                 rows.isEmpty() && mode != CalendarMode.WEEK -> LiveText(
                     if (quickSport != null) stringResource(R.string.calendar_empty_sport_day, stringResource(quickSport.labelRes)) else stringResource(when {
                         filter != CalendarFilter.SPORTS -> R.string.calendar_empty
-                        selection.allSports -> R.string.calendar_empty_sports
+                        selection.sports.source == CalendarSportsSource.ALL -> R.string.calendar_empty_sports
+                        selection.sports.source == CalendarSportsSource.CUSTOM -> R.string.calendar_empty
                         else -> R.string.calendar_empty_my_sports
                     }),
                     size = 12.sp, color = theme.TextSecondary)
@@ -269,15 +272,38 @@ internal fun CalendarScreen(onDetail: (String, String, String, String?) -> Unit,
                 LaunchedEffect(action) { action.requestFocus() }
             }
         }
-        if (choosingSports) ChooseSportsDialog(viewModel = hiltViewModel(),
-            calendarOptions = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LiveText(stringResource(R.string.calendar_sports_source), size = 14.sp)
-                    CalendarPill(stringResource(R.string.calendar_my_sports), !selection.allSports) { viewModel.preferences.setAllSports(active, false) }
-                    CalendarPill(stringResource(R.string.calendar_all_enabled), selection.allSports) { viewModel.preferences.setAllSports(active, true) }
+        if (choosingSports) {
+            val first = remember { FocusRequester() }
+            LiveDialog(onDismiss = { choosingSports = false }, width = 540.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LiveText(stringResource(R.string.calendar_sports_source), size = 20.sp)
+                    LiveText(stringResource(R.string.calendar_custom_hint), size = 14.sp, maxLines = 4)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CalendarSportsSource.entries.forEach { source ->
+                            CalendarPill(stringResource(source.label), source == selection.sports.source,
+                                if (source == CalendarSportsSource.CUSTOM) Modifier.focusRequester(first) else Modifier) {
+                                viewModel.preferences.setSportsSource(active, source)
+                                choosingSports = false
+                                if (source == CalendarSportsSource.CUSTOM) onEditSports()
+                            }
+                        }
+                    }
                 }
-            },
-            onTeams = { choosingSports = false; onFollowTeams() },
-            onClose = { choosingSports = false })
+                LaunchedEffect(first) { first.requestFocus() }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CalendarSportsPicker(calendar: CalendarViewModel = hiltViewModel(), sports: SportsViewModel = hiltViewModel(),
+    onClose: () -> Unit) {
+    val profile = calendar.profile.collectAsStateWithLifecycle(initialValue = null).value ?: return
+    key(profile) {
+        val pref = remember(profile) { calendar.preferences.selection(profile) }
+            .collectAsStateWithLifecycle(initialValue = null).value ?: return@key
+        SportsPicker(sports, backLabel = stringResource(R.string.nav_calendar),
+            calendarList = CalendarSportsEditor(pref.sports.picks, remember(profile) { calendar.preferences.sportsEditor(profile) }),
+            onClose = onClose)
     }
 }

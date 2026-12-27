@@ -84,7 +84,7 @@ private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: WatchFi
     val date = chosen?.let(LocalDate::ofEpochDay) ?: today
     val day = date.toEpochDay()
     val pref = remember(vm, profile) { vm.preferences.selection(profile) }.collectAsStateWithLifecycle(null).value ?: return
-    val shortcuts by remember(vm, profile) { vm.followedSports(profile) }.collectAsStateWithLifecycle(null)
+    val shortcuts by remember(vm, profile, pref.sports) { vm.followedSports(profile, pref.sports) }.collectAsStateWithLifecycle(null)
     val sport = pref.quickSport?.takeIf { shortcuts == null || it in shortcuts.orEmpty() }
     val filter = if (sport != null) CalendarFilter.SPORTS else pref.filter
     val window = if (pref.mode == CalendarMode.MONTH) CalendarWindow.month(date) else CalendarWindow.week(date, locale)
@@ -96,8 +96,8 @@ private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: WatchFi
                 .collectAsStateWithLifecycle(remember { vm.cachedReleases(profile, region, zone, window) }).value
         }
     val games = if (filter == CalendarFilter.ALL || filter == CalendarFilter.SPORTS)
-        key(profile, zone, window, pref.mode != CalendarMode.DAY, pref.allSports) {
-            remember { vm.sports(profile, zone, window, cursor, pref.mode != CalendarMode.DAY, pref.allSports) }
+        key(profile, zone, window, pref.mode != CalendarMode.DAY, pref.sports) {
+            remember { vm.sports(profile, zone, window, cursor, pref.mode != CalendarMode.DAY, pref.sports) }
                 .collectAsStateWithLifecycle(CalendarDisplay()).value
         } else CalendarDisplay(status = CalendarStatus.READY)
     val grouped = remember(releases.items, pref.hiddenSeries, games.items, window, filter, sport, today) {
@@ -219,14 +219,24 @@ private fun CalendarAgenda(vm: CalendarViewModel, profile: Int, onWatch: WatchFi
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 shortcuts.orEmpty().forEach { Action(stringResource(it.labelRes), selected = sport == it) { vm.preferences.toggleSport(profile, it) } }
             }
-            if (filter == CalendarFilter.SPORTS) Action(stringResource(if (pref.allSports) R.string.calendar_all_enabled else R.string.calendar_my_sports)) {
-                vm.preferences.setAllSports(profile, !pref.allSports)
+            SectionTitle(stringResource(R.string.calendar_sports_source))
+            Label(stringResource(R.string.calendar_custom_hint))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                CalendarSportsSource.entries.forEach { source ->
+                    Action(stringResource(source.label), selected = source == pref.sports.source) {
+                        vm.preferences.setSportsSource(profile, source)
+                        if (source == CalendarSportsSource.CUSTOM) {
+                            options = false
+                            teams = true
+                        }
+                    }
+                }
             }
-            Action("Teams") { options = false; teams = true }
         }
     }
     val fixture = detail?.fixture
-    if (teams) MobileSportsTools("Teams", { teams = false })
+    if (teams) MobileSportsTools("Teams", { teams = false },
+        calendarList = CalendarSportsEditor(pref.sports.picks, remember(profile) { vm.preferences.sportsEditor(profile) }))
     if (fixture != null) CalendarFixtureSheet(fixture, onWatch, { detail = null })
     else detail?.let { entry -> TouchSheet({ detail = null }) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {

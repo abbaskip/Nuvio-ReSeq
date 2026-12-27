@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.nuvio.tv.livetv.ui.LiveText
 
 @Composable
-internal fun ChooseSportsDialog(viewModel: SportsViewModel, onTeams: (() -> Unit)? = null, calendarOptions: (@Composable () -> Unit)? = null, onClose: () -> Unit) {
+internal fun ChooseSportsDialog(viewModel: SportsViewModel, onClose: () -> Unit) {
     var geminiSetup by rememberSaveable { mutableStateOf(false) }
     if (geminiSetup) {
         SportsGeminiKeyDialog(viewModel.gemini.account, onClose)
@@ -38,15 +38,14 @@ internal fun ChooseSportsDialog(viewModel: SportsViewModel, onTeams: (() -> Unit
             if (!settings.backgroundGeminiMatching && !viewModel.gemini.configured()) geminiSetup = true
             else viewModel.repo.updateSettings { it.copy(backgroundGeminiMatching = !it.backgroundGeminiMatching) }
         },
-        onTeams = onTeams, onGemini = { geminiSetup = true }, calendarOptions = calendarOptions,
+        onGemini = { geminiSetup = true },
         onClose = { viewModel.repo.markSetUp(); onClose() })
 }
 
 @Composable
 private fun SportsPreferencesDialog(excluded: Set<String>, region: String, onRegion: (String) -> Unit, onToggle: (String) -> Unit,
     discoverFixtures: Boolean, onDiscoverFixtures: () -> Unit,
-    geminiMatching: Boolean, onToggleGemini: () -> Unit, onTeams: (() -> Unit)?, onGemini: () -> Unit,
-    calendarOptions: (@Composable () -> Unit)?, onClose: () -> Unit) {
+    geminiMatching: Boolean, onToggleGemini: () -> Unit, onGemini: () -> Unit, onClose: () -> Unit) {
     var regionOpen by remember { mutableStateOf(false) }
     var parentId by remember { mutableStateOf<String?>(null) }
     val parent = parentId?.let(SportsTaxonomy.byId::get)
@@ -68,18 +67,14 @@ private fun SportsPreferencesDialog(excluded: Set<String>, region: String, onReg
         val first = remember { FocusRequester() }
         LaunchedEffect(parentId) { first.requestFocus() }
         Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            LiveText(parent?.label ?: if (onTeams == null) "Sports filters & settings" else "Calendar sports", size = 22.sp)
+            LiveText(parent?.label ?: "Sports filters & settings", size = 22.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (parent == null && onTeams != null) {
-                    SportsPill("★  Follow Teams & Leagues", Modifier.focusRequester(first), selected = true, onClick = onTeams)
-                }
                 SportsPill(if (parent == null) "Done" else "Back",
-                    if (parent != null || onTeams == null) Modifier.focusRequester(first) else Modifier, onClick = { back() })
+                    Modifier.focusRequester(first), onClick = { back() })
                 if (parent == null) SportsPill("Region", onClick = { regionOpen = true })
                 if (parent == null) SportsPill("AI provider and key", onClick = onGemini)
             }
             if (parent == null) {
-                calendarOptions?.invoke()
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SportsPill("AI guide matching: " + if (geminiMatching) "On" else "Off", onClick = onToggleGemini)
                     SportsPill("Verify missing guide events: " + if (discoverFixtures) "On" else "Off", onClick = onDiscoverFixtures)

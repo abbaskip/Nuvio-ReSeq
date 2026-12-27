@@ -70,7 +70,7 @@ class SportsRepository @Inject constructor(
     private val playback: LiveTvPlaybackController,
     private val gemini: dagger.Lazy<SportsGemini>,
     private val fixtureCache: dagger.Lazy<SportsFixtureCache>
-) {
+) : SportsFollowEditor {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val feeds = SportsFeeds()
     private val freeDb = FreeSportsDb()
@@ -2191,12 +2191,12 @@ class SportsRepository @Inject constructor(
         known.value.filter(::mine).distinctBy { dedupeKey(it) }.sortedBy { it.startMs }
     }
 
-    suspend fun teams(league: League): List<TeamInfo> = withContext(Dispatchers.IO) {
+    suspend fun teams(league: League, selected: SportsFollows = follows.value): List<TeamInfo> = withContext(Dispatchers.IO) {
         if (league.id == InternationalCricket.LEAGUE_ID) return@withContext InternationalCricket.teams
         val loaded = SportsCompetitions.sources(league.id).filter {
             it.espnPath != null || it.id.startsWith("ca/") || (it.id.startsWith("tsdb/") && it.kind == LeagueKind.TEAMS)
         }.flatMap { sourceTeams(it) }
-        SportsCompetitions.teams(league.id, loaded, follows.value)
+        SportsCompetitions.teams(league.id, loaded, selected)
     }
 
     private suspend fun sourceTeams(league: League): List<TeamInfo> = withContext(Dispatchers.IO) {
@@ -2293,20 +2293,13 @@ class SportsRepository @Inject constructor(
         scope.launch { prefs.editSportsSettings { raw -> transform(SportsSettings.fromJson(raw)).toJson() } }
     }
 
-    fun updateFollows(transform: (SportsFollows) -> SportsFollows) {
+    override fun updateFollows(transform: (SportsFollows) -> SportsFollows) {
         scope.launch {
             prefs.editSportsMine { raw ->
                 SportsCompetitions.follows(transform(SportsCompetitions.follows(SportsFollows.fromJson(raw)))).toJson()
             }
             kick.value++
         }
-    }
-
-    fun toggleTeam(team: TeamInfo) = updateFollows { f ->
-        val had = f.followedTeam(team)
-        if (had != null) f.copy(teams = f.teams - had)
-        // Just the team (its league isn't followed with it: following the NFL is a separate choice).
-        else f.copy(teams = f.teams + FollowedTeam(team.leagueId, team.id, team.name, team.abbr, team.color, team.logo), setUp = true)
     }
 
     /** Moves a row of My Sports up ([by] -1) or down (+1). */
@@ -2321,24 +2314,9 @@ class SportsRepository @Inject constructor(
         }
     }
 
-    /** A league's own button on the Sports top bar (and its row under My Teams): on or off. */
-    fun togglePin(leagueId: String) = updateFollows { f ->
-        val id = SportsCompetitions.canonicalId(leagueId)
-        if (id in f.pins) f.copy(pins = f.pins - id, unpinned = f.unpinned + id)
-        else f.copy(pins = f.pins + id, unpinned = f.unpinned - id, setUp = true)
-    }
-
     fun toggleLeague(leagueId: String) = updateFollows { f ->
         f.copy(leagues = if (leagueId in f.leagues) f.leagues - leagueId else f.leagues + leagueId, setUp = true)
     }
-
-    fun addWord(word: String) {
-        val w = word.trim()
-        if (w.length < 3) return
-        updateFollows { f -> if (f.words.any { it.equals(w, true) }) f else f.copy(words = f.words + w, setUp = true) }
-    }
-
-    fun removeWord(word: String) = updateFollows { f -> f.copy(words = f.words.filterNot { it.equals(word, true) }) }
 
     fun markSetUp() = updateFollows { it.copy(setUp = true) }
 

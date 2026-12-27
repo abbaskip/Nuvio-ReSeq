@@ -25,7 +25,7 @@ internal class CalendarViewModel @Inject constructor(
     val profile = repository.profile
     private val refresh = MutableSharedFlow<Boolean>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val playing = combine(PlayerSessionTracker.playbackActive, PlayerSessionTracker.livePlayback) { video, live -> video || live }
-    fun followedSports(profile: Int) = flow { emitAll(repository.followedSports(profile)) }.flowOn(BackgroundWork.quiet)
+    fun followedSports(profile: Int, sports: CalendarSports) = flow { emitAll(repository.followedSports(profile, sports)) }.flowOn(BackgroundWork.quiet)
     fun refresh() { refresh.tryEmit(true) }
     fun selectFixture(item: CalendarItem) = repository.selectFixture(item)
 
@@ -58,11 +58,11 @@ internal class CalendarViewModel @Inject constructor(
         }.flowOn(BackgroundWork.quiet)
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    fun sports(profile: Int, zone: ZoneId, window: CalendarWindow, selected: StateFlow<Long>, overview: Boolean, allSports: Boolean): Flow<CalendarDisplay> =
+    fun sports(profile: Int, zone: ZoneId, window: CalendarWindow, selected: StateFlow<Long>, overview: Boolean, sports: CalendarSports): Flow<CalendarDisplay> =
         playing.distinctUntilChanged().flatMapLatest { busy ->
             if (busy) flowOf(CalendarDisplay(status = CalendarStatus.PLAYBACK))
             else refresh.onStart { emit(false) }.flatMapLatest { force ->
-                repository.sports(profile, zone, window, selected, force, overview, allSports).catch { e ->
+                repository.sports(profile, zone, window, selected, force, overview, sports).catch { e ->
                     if (e is CancellationException) throw e
                     emit(CalendarDisplay(status = CalendarStatus.RETRY))
                 }

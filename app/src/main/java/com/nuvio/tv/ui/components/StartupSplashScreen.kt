@@ -13,6 +13,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -29,17 +31,29 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun StartupSplashScreen(loadingState: StartupLoadingState, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.cd_nuvio_logo)
-    Box(
-        modifier.fillMaxSize().background(colorResource(R.color.splash_background)),
-        contentAlignment = Alignment.Center
-    ) {
-        if (loadingState.animationPlaying != false) {
-            OrbitalAnimation(loadingState, description)
-        } else {
-            Image(painterResource(R.drawable.orbital_splash_end), description, Modifier.fillMaxSize())
-            if (!loadingState.complete) {
-                LoadingIndicator(Modifier.align(Alignment.BottomCenter).padding(bottom = 36.dp))
+    val background = colorResource(R.color.splash_background)
+    Box(modifier.fillMaxSize().background(background), contentAlignment = Alignment.Center) {
+        // Different YUV decoders round near-black pixels differently. Fade only the empty
+        // margin into the window color so letterboxing stays seamless on phones and TVs.
+        Box(Modifier.aspectRatio(16f / 9f).drawWithCache {
+            val clear = background.copy(alpha = 0f)
+            val stops = arrayOf(0f to background, 0.1f to clear, 0.9f to clear, 1f to background)
+            val vertical = Brush.verticalGradient(*stops)
+            val horizontal = Brush.horizontalGradient(*stops)
+            onDrawWithContent {
+                drawContent()
+                drawRect(vertical)
+                drawRect(horizontal)
             }
+        }) {
+            if (loadingState.animationPlaying != false) {
+                OrbitalAnimation(loadingState, description)
+            } else {
+                Image(painterResource(R.drawable.orbital_splash_end), description, Modifier.fillMaxSize())
+            }
+        }
+        if (loadingState.animationPlaying == false && !loadingState.complete) {
+            LoadingIndicator(Modifier.align(Alignment.BottomCenter).padding(bottom = 36.dp))
         }
     }
 }
@@ -78,7 +92,7 @@ private fun OrbitalAnimation(loadingState: StartupLoadingState, description: Str
     }
     // TextureView participates in the same exit fade as the surrounding Compose layer.
     AndroidView(
-        modifier = Modifier.aspectRatio(16f / 9f),
+        modifier = Modifier.fillMaxSize(),
         factory = { viewContext ->
             TextureView(viewContext).apply {
                 contentDescription = description

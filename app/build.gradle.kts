@@ -760,7 +760,12 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    // Use the same provider as libadb's certificate builder. Robolectric's older
+    // bcprov contains duplicate classes that fail at runtime with bcpkix 1.81.
+    testImplementation("org.robolectric:robolectric:4.14.1") {
+        exclude(group = "org.bouncycastle", module = "bcprov-jdk18on")
+    }
+    testImplementation("org.bouncycastle:bcprov-jdk15to18:1.81")
     testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     testImplementation("io.mockk:mockk:1.13.12")

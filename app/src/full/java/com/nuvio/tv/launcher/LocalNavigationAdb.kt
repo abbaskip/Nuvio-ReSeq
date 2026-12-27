@@ -1,17 +1,10 @@
 package com.nuvio.tv.launcher
 
+import android.content.Context
 import android.os.Build
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
-import org.bouncycastle.asn1.x500.X500Name
-import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
-import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
-import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 import java.io.IOException
-import java.math.BigInteger
 import java.net.InetAddress
-import java.security.KeyPairGenerator
-import java.security.SecureRandom
-import java.util.Date
 import java.util.concurrent.TimeUnit
 
 internal object LocalNavigationAdb {
@@ -31,27 +24,22 @@ internal object LocalNavigationAdb {
         ReSeqMissing, NotTv, Denied
     }
 
-    // ADB's TLS library caches its SSL context in this process. Keep the same temporary
-    // identity for pairing and retries, and never store its private key on disk.
-    private val identity by lazy {
-        val keys = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
-        val now = System.currentTimeMillis()
-        val name = X500Name("CN=ReSeq TV")
-        val certificate = JcaX509v3CertificateBuilder(
-            name, BigInteger(128, SecureRandom()).setBit(127), Date(now - 86_400_000),
-            Date(now + 86_400_000), name, keys.public
-        ).build(JcaContentSignerBuilder("SHA256withRSA").build(keys.private))
-        keys.private to JcaX509CertificateConverter().getCertificate(certificate)
+    private val identities = AdbIdentityStore()
+
+    // A previously paired client only needs the current wireless connection port.
+    fun validPairing(port: Int, pairingPort: String, code: String): Boolean =
+        (pairingPort.isEmpty() && code.isEmpty()) ||
+            (pairingPort.toIntOrNull()?.let { it in 1..65535 && it != port } == true &&
+                code.matches(Regex("[0-9]{6}")))
+
+    fun approveLocal(context: Context, port: Int, pairingPort: Int?, code: String?) {
+        require(context.packageName == PACKAGE)
+        withConnection(context, LOOPBACK, port, pairingPort, code) { Unit }
     }
 
-    fun approveLocal(packageName: String, port: Int, pairingPort: Int?, code: String?) {
-        require(packageName == PACKAGE)
-        withConnection(LOOPBACK, port, pairingPort, code) { Unit }
-    }
-
-    fun enable(packageName: String, port: Int): Result {
-        require(packageName == PACKAGE)
-        return when (run(LOOPBACK, port, null, null, localCommand)) {
+    fun enable(context: Context, port: Int): Result {
+        require(context.packageName == PACKAGE)
+        return when (run(context, LOOPBACK, port, null, null, localCommand)) {
             "RESEQ_ENABLED" -> Result.Enabled
             "RESEQ_ENABLED_MANUAL" -> Result.ManualNotifications
             "RESEQ_ALLOWED" -> Result.PermissionAllowed
@@ -59,10 +47,10 @@ internal object LocalNavigationAdb {
         }
     }
 
-    fun setUpFromPhone(address: String, port: Int, pairingPort: Int?, code: String?, setHome: Boolean): RemoteSetup {
+    fun setUpFromPhone(context: Context, address: String, port: Int, pairingPort: Int?, code: String?, setHome: Boolean): RemoteSetup {
         require(isLocalAddress(address))
         val command = if (setHome) homeCommand else remoteNavigationCommand
-        return parseRemoteSetup(run(address, port, pairingPort, code, command))
+        return parseRemoteSetup(run(context, address, port, pairingPort, code, command))
     }
 
     internal fun parseRemoteSetup(response: String): RemoteSetup {
@@ -90,8 +78,8 @@ internal object LocalNavigationAdb {
         return ip.isSiteLocalAddress || ip.isLinkLocalAddress
     }
 
-    private fun run(address: String, port: Int, pairingPort: Int?, code: String?, command: String): String =
-        withConnection(address, port, pairingPort, code) { adb ->
+    private fun run(context: Context, address: String, port: Int, pairingPort: Int?, code: String?, command: String): String =
+        withConnection(context, address, port, pairingPort, code) { adb ->
             adb.openStream("shell:$command").use { stream ->
                 val result = stream.openInputStream().bufferedReader().useLines { lines ->
                     lines.map(String::trim).firstOrNull { it.startsWith("RESEQ_") }
@@ -105,14 +93,15 @@ internal object LocalNavigationAdb {
             }
         }
 
-    private fun <T> withConnection(address: String, port: Int, pairingPort: Int?, code: String?,
+    private fun <T> withConnection(context: Context, address: String, port: Int, pairingPort: Int?, code: String?,
                                    action: (AbsAdbConnectionManager) -> T): T {
         require(port in 1..65535)
         require(pairingPort == null || pairingPort in 1..65535 && code?.matches(Regex("[0-9]{6}")) == true)
+        val identity = identities.load(context.applicationContext)
         val adb = object : AbsAdbConnectionManager() {
-            override fun getPrivateKey() = identity.first
-            override fun getCertificate() = identity.second
-            override fun getDeviceName() = "ReSeq-TV"
+            override fun getPrivateKey() = identity.privateKey
+            override fun getCertificate() = identity.certificate
+            override fun getDeviceName() = if (context.packageName == PACKAGE) "ReSeq-TV" else "ReSeq-Mobile"
         }
         adb.setApi(Build.VERSION.SDK_INT)
         adb.setTimeout(45, TimeUnit.SECONDS)

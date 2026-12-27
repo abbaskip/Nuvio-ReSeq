@@ -214,14 +214,21 @@ class TvKeys : AccessibilityService() {
             redirect()
         }
     }
+    override fun onUnbind(intent: Intent?): Boolean {
+        disconnect()
+        return super.onUnbind(intent)
+    }
     override fun onDestroy() {
+        disconnect()
+        super.onDestroy()
+    }
+    private fun disconnect() {
         tvPrefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
         if (active === this) {
             active = null
             connected.value = false
             unregisterReceiver(wake)
         }
-        super.onDestroy()
     }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val launcher = stock ?: return

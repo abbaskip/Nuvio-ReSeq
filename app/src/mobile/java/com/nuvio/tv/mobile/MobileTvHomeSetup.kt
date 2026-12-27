@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,7 @@ import kotlinx.coroutines.runInterruptible
 
 @Composable
 internal fun MobileTvHomeSetup(close: () -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val controller = LocalDestinationRouting.current?.controller
     val attached = controller?.attached?.collectAsStateWithLifecycle()?.value
@@ -59,7 +61,7 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
     val port = connectPort.toIntOrNull()?.takeIf { it in 1..65535 }
     val pairPort = pairingPort.toIntOrNull()?.takeIf { it in 1..65535 }
     val ready = LocalNavigationAdb.isLocalAddress(host) && port != null &&
-        (!usePairing || pairPort != null && pairPort != port && code.length == 6)
+        (!usePairing || LocalNavigationAdb.validPairing(port, pairingPort, code))
 
     AlertDialog(
         onDismissRequest = close,
@@ -68,7 +70,7 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
             Column(Modifier.imePadding().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!done) {
                     Text("On the TV, enable Wireless debugging or Network debugging in Developer options. On Fire TV, use My Fire TV → Developer Options → ADB Debugging.")
-                    Text("Keep both devices on the same network and approve the debugging request on the TV.")
+                    Text("Keep both devices on the same network. If prompted on the TV, select Always allow from this computer to remember this phone.")
                     if (selectedTv != null) {
                         Label("Connected TV · " + selectedTv.name, strong = true)
                         TextButton(enabled = !running, onClick = { manualIp = true; message = null }) {
@@ -93,7 +95,7 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                     }
                     if (optionsOpen) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Use a Wireless debugging pairing code", Modifier.weight(1f).padding(end = 8.dp))
+                            Text("Use Wireless debugging", Modifier.weight(1f).padding(end = 8.dp))
                             Switch(checked = usePairing, enabled = !running, onCheckedChange = {
                                 usePairing = it
                                 connectPort = if (it) "" else LocalNavigationAdb.NETWORK_PORT.toString()
@@ -103,7 +105,7 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                             })
                         }
                         if (usePairing) {
-                            Text("Use the connection port shown under Wireless debugging. Choose Pair device with pairing code for the separate pairing port and code.")
+                            Text("Enter the Wireless debugging connection port. If already paired, leave both pairing fields blank. Otherwise choose Pair device with pairing code.")
                         }
                         TvDebugNumber("Connection port", connectPort, 5, !running) { connectPort = it; message = null }
                         if (usePairing) {
@@ -144,7 +146,7 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                 runningTv = selectedTv
                 running = true
                 val targetPairPort = pairPort.takeIf { usePairing }
-                val targetCode = code.takeIf { usePairing }
+                val targetCode = code.takeIf { targetPairPort != null }
                 val targetSetHome = setHome
                 fun showStatus(text: String) {
                     message = selectedTv?.let { it.name + " · " + text } ?: text
@@ -153,7 +155,7 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                 scope.launch {
                     try {
                         val setup = runInterruptible(Dispatchers.IO) {
-                            LocalNavigationAdb.setUpFromPhone(host, port, targetPairPort, targetCode, targetSetHome)
+                            LocalNavigationAdb.setUpFromPhone(context, host, port, targetPairPort, targetCode, targetSetHome)
                         }
                         val result = setup.result
                         done = result == RemoteResult.NavigationEnabled || result == RemoteResult.DefaultHome ||

@@ -47,7 +47,7 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
         result == LocalNavigationAdb.Result.ManualNotifications || (connected && !needsNotifications && !running)
     val port = if (wireless) connectPort.toIntOrNull()?.takeIf { it in 1..65535 } else LocalNavigationAdb.NETWORK_PORT
     val pairPort = pairingPort.toIntOrNull()?.takeIf { it in 1..65535 }
-    val canApprove = port != null && (!wireless || pairPort != null && pairPort != port && code.length == 6)
+    val canApprove = port != null && (!wireless || LocalNavigationAdb.validPairing(port, pairingPort, code))
 
     AlertDialog(
         onDismissRequest = close,
@@ -89,12 +89,12 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
                             }
                         }
                         if (wireless) {
-                            Text("Turn on Wireless debugging. Enter the connection port shown there, then choose Pair device with pairing code for the separate pairing port and code.")
+                            Text("Enter the Wireless debugging connection port. If already paired, leave both pairing fields blank. Otherwise choose Pair device with pairing code.")
                             AdbNumber("Connection port", connectPort, 5, !running) { connectPort = it }
                             AdbNumber("Pairing port", pairingPort, 5, !running) { pairingPort = it }
                             AdbNumber("Pairing code", code, 6, !running, secret = true) { code = it }
                         } else {
-                            Text("Turn on Network debugging or ADB debugging. In Step 1, tick Always allow from this computer and choose Allow when the TV asks.")
+                            Text("Turn on Network debugging or ADB debugging. If prompted, choose Always allow from this computer to remember this installation.")
                         }
                         if (Build.VERSION.SDK_INT >= 30) {
                             TextButton({ wireless = !wireless; code = ""; message = null }, enabled = !running) {
@@ -124,18 +124,18 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
                         running = true
                         message = if (confirmedPort == null) "Waiting for the TV to approve debugging…" else "Enabling ReSeq TV navigation…"
                         val targetPairPort = pairPort.takeIf { wireless }
-                        val targetCode = code.takeIf { wireless }
+                        val targetCode = code.takeIf { targetPairPort != null }
                         scope.launch {
                             try {
                                 if (confirmedPort == null && port != null) {
                                     runInterruptible(Dispatchers.IO) {
-                                        LocalNavigationAdb.approveLocal(context.packageName, port, targetPairPort, targetCode)
+                                        LocalNavigationAdb.approveLocal(context, port, targetPairPort, targetCode)
                                     }
                                     approvedPort = port
                                     suggestPhone = false
                                 } else if (confirmedPort != null) {
                                     result = runInterruptible(Dispatchers.IO) {
-                                        LocalNavigationAdb.enable(context.packageName, confirmedPort)
+                                        LocalNavigationAdb.enable(context, confirmedPort)
                                     }
                                     suggestPhone = result == LocalNavigationAdb.Result.PermissionAllowed
                                 }

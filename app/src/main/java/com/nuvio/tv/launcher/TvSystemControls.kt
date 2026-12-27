@@ -16,7 +16,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal const val GOOGLE_HOME_TILE = "google_home_panel"
 internal const val GOOGLE_HOME_HINT = "Open Google TV quick settings, then select the Google Home tile."
@@ -101,37 +104,59 @@ internal fun NavigationSetup(repair: Boolean = false, close: () -> Unit) {
 
 internal const val HOME_REPAIR_DISMISSED = "home_repair_dismissed"
 
-internal fun needsHomeRepair(home: Boolean, overrideRequested: Boolean, dismissed: Boolean,
-    resolvesToReSeq: Boolean, serviceEnabled: Boolean): Boolean =
-    home && overrideRequested && !dismissed && !resolvesToReSeq && !serviceEnabled
+internal enum class HomeRepair { Enable, Reconnect }
 
-/** Only the owner who opted into the override gets a repair prompt. Do not interrupt
- * loading, playback, other profiles or an already enabled service that is still binding. */
+internal fun homeRepair(c: Context): HomeRepair? {
+    if (!c.flag("home") || !c.flag("override") || c.flag("restore") || c.flag(HOME_REPAIR_DISMISSED) ||
+        TvKeys.active != null || HomeMode.current(c) == c.packageName) return null
+    return when (HomeMode.navigationEnabled(c)) {
+        true -> HomeRepair.Reconnect
+        false -> HomeRepair.Enable
+        null -> null // Android did not allow us to inspect the setting.
+    }
+}
+
+// Android can retain the enabled setting without binding the new service after replacement.
+// Give it time to bind, then re-read both the user's preferences and the actual Home resolver.
+internal suspend fun pendingHomeRepair(check: () -> HomeRepair?): HomeRepair? {
+    if (check() == null) return null
+    delay(10_000)
+    return check()
+}
+
+/** Called only on the owner's idle TV Home screen. */
 @Composable
 internal fun HomeOverrideRecovery() {
     val context = LocalContext.current
     val connected by TvKeys.connected.collectAsStateWithLifecycle()
-    var show by remember { mutableStateOf(false) }
+    var repair by remember { mutableStateOf<HomeRepair?>(null) }
     val scope = rememberCoroutineScope()
     LifecycleResumeEffect(context, connected) {
         val check = if (connected) null else scope.launch {
-            show = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                val home = context.flag("home")
-                val requested = context.flag("override")
-                val dismissed = context.flag(HOME_REPAIR_DISMISSED)
-                if (!home || !requested || dismissed) return@withContext false
-                // Do not mistake an inaccessible list or a slow connection for revoked consent.
-                val enabled = HomeMode.navigationEnabled(context) ?: return@withContext false
-                needsHomeRepair(home, requested, dismissed, HomeMode.current(context) == context.packageName, enabled)
-            }
+            repair = withContext(Dispatchers.IO) { pendingHomeRepair { homeRepair(context) } }
         }
         onPauseOrDispose {
             check?.cancel()
-            show = false
+            repair = null
         }
     }
-    if (show && !connected) NavigationSetup(repair = true) {
-        show = false
+    fun dismiss() {
+        repair = null
         if (TvKeys.active == null) context.flagSet(HOME_REPAIR_DISMISSED, true)
+    }
+    if (!connected) when (repair) {
+        HomeRepair.Enable -> NavigationSetup(repair = true, close = ::dismiss)
+        HomeRepair.Reconnect -> AlertDialog(
+            onDismissRequest = ::dismiss,
+            title = { Text("Restore ReSeq Home") },
+            text = { Text("Android still shows ReSeq TV navigation as enabled, but it hasn’t connected. In Accessibility, turn ReSeq TV navigation off and back on, then press Home.") },
+            confirmButton = {
+                TextButton({ context.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) {
+                    Text("Open Accessibility")
+                }
+            },
+            dismissButton = { TextButton(::dismiss) { Text("Dismiss") } }
+        )
+        null -> Unit
     }
 }

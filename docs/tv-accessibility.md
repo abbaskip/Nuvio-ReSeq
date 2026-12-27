@@ -31,6 +31,10 @@ Open **ReSeq → Settings → Launcher → ReSeq TV navigation**. Use **Open Abo
 1. Select **Step 1 · Approve ADB**. If the debugging prompt appears, select **Always allow from this computer** and **Allow** so ReSeq can reconnect for Step 2.
 2. Select **Step 2 · Enable ReSeq navigation**. This allows restricted settings where required and enables ReSeq TV navigation in Accessibility. Turn off debugging when setup finishes.
 
+Each installation of ReSeq Mobile and ReSeq TV keeps its own encrypted ADB identity on that device, outside backup and sync. Approve each installation once after upgrading from a version that used temporary keys. If the TV already remembers the installation, enter only the current connection port for Wireless debugging and leave the pairing fields blank. Clearing app data, reinstalling, or losing the TV’s approval requires a new approval.
+
+If Home opens Google TV after an update, open ReSeq with the owner profile and wait ten seconds on Home. If Android still lists **ReSeq TV navigation** as enabled but it hasn’t connected, use **Open Accessibility** to turn the service off and back on. This restores the Home button override without repeating ADB setup if Android allows the switch.
+
 If the TV blocks its own ADB connection, use the ReSeq Mobile Android app. Some TVs drop their pairing code when you leave settings. ReSeq Mobile lets you keep those settings open while pairing from the phone.
 
 ## Set up TV Home from ReSeq Mobile

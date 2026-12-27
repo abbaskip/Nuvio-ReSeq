@@ -48,10 +48,28 @@ class HomeUpdateTest {
         Settings.Secure.putString(app.contentResolver, key, services)
         HomeMode.checkAfterUpdate(app)
         assertEquals("Waiting for TV navigation", HomeMode.state(app))
+        assertEquals(HomeRepair.Reconnect, homeRepair(app))
         assertEquals(services, Settings.Secure.getString(app.contentResolver, key))
         Settings.Secure.putString(app.contentResolver, key, "other/.Reader")
         HomeMode.checkAfterUpdate(app)
         assertEquals("Setup needed", HomeMode.state(app))
+        assertEquals(HomeRepair.Enable, homeRepair(app))
         assertEquals("other/.Reader", Settings.Secure.getString(app.contentResolver, key))
+    }
+
+    @Test fun noRepairWithoutConsentOrAfterDismissalOrRestore() {
+        val app = RuntimeEnvironment.getApplication()
+        app.flagSet("home", true)
+        assertEquals(null, homeRepair(app))
+        app.flagSet("override", true)
+        assertEquals(HomeRepair.Enable, homeRepair(app))
+        app.flagSet("restore", true)
+        assertEquals(null, homeRepair(app))
+        app.flagSet("restore", false)
+        app.flagSet(HOME_REPAIR_DISMISSED, true)
+        assertEquals(null, homeRepair(app))
+        app.flagSet(HOME_REPAIR_DISMISSED, false)
+        app.flagSet("home", false)
+        assertEquals(null, homeRepair(app))
     }
 }

@@ -24,13 +24,17 @@ class LauncherStartupTest {
         assertFalse(opened.onServiceConnected(true, true, 80_000))
     }
 
-    @Test fun onlyOfferRepairForAnOptedInInactiveOverride() {
-        assertTrue(needsHomeRepair(true, true, false, false, false))
-        assertFalse(needsHomeRepair(false, true, false, false, false))
-        assertFalse(needsHomeRepair(true, false, false, false, false))
-        assertFalse(needsHomeRepair(true, true, true, false, false))
-        assertFalse(needsHomeRepair(true, true, false, true, false))
-        assertFalse(needsHomeRepair(true, true, false, false, true))
+    @Test fun navigationGetsTimeToBindAndRecoveryUsesTheLatestState() = runTest {
+        var state: HomeRepair? = HomeRepair.Reconnect
+        val start = testScheduler.currentTime
+        assertEquals(HomeRepair.Reconnect, pendingHomeRepair { state })
+        assertEquals(10_000L, testScheduler.currentTime - start)
+        launch { state = null } // service connected or override disabled during grace period
+        assertNull(pendingHomeRepair { state })
+        state = HomeRepair.Enable
+        launch { state = HomeRepair.Reconnect }
+        assertEquals(HomeRepair.Reconnect, pendingHomeRepair { state })
+        assertEquals(HomeRepair.Enable, pendingHomeRepair { HomeRepair.Enable })
     }
 
     @Test fun serviceCanCatchMissedHomeWindowButBootCannotReopenAfterResume() {

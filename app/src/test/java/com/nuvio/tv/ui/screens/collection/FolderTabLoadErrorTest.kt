@@ -21,6 +21,7 @@ class FolderTabLoadErrorTest {
         val tab = FolderTab("Films", catalogRow = row).withLoadError("Unavailable", append = false)
         assertNull(tab.catalogRow)
         assertFalse(tab.isLoading)
+        assertFalse(tab.nextPageFailed)
         assertEquals("Unavailable", tab.error)
     }
 
@@ -28,5 +29,6 @@ class FolderTabLoadErrorTest {
     fun `failed later page keeps previously loaded titles`() {
         val tab = FolderTab("Films", catalogRow = row).withLoadError("Unavailable", append = true)
         assertEquals(row.copy(isLoading = false), tab.catalogRow)
+        org.junit.Assert.assertTrue(tab.nextPageFailed)
     }
 }

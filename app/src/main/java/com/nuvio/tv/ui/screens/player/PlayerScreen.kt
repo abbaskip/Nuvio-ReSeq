@@ -239,8 +239,8 @@ internal fun playerErrorBackOpensCurrentEpisodeStreams(
 fun PlayerScreen(
     viewModel: PlayerViewModel = hiltViewModel(),
     onBackPress: (currentVideoId: String?, currentSeason: Int?, currentEpisode: Int?, autoPlayEnabled: Boolean, playbackCompleted: Boolean) -> Unit,
-    onPlaybackErrorBack: (currentVideoId: String?, currentSeason: Int?, currentEpisode: Int?) -> Unit =
-        { _, _, _ -> onBackPress(null, null, null, false, false) },
+    onPlaybackErrorBack: (currentVideoId: String?, currentSeason: Int?, currentEpisode: Int?, tvdbContext: String?) -> Unit =
+        { _, _, _, _ -> onBackPress(null, null, null, false, false) },
     onPlaybackEnded: ((nextVideoId: String?, nextSeason: Int?, nextEpisode: Int?, exitReason: PlayerExitReason?) -> Unit)? = null,
     onMixPlaybackEnded: ((Boolean, String?) -> Unit)? = null,
     onWatchedRatingRequested: (com.nuvio.tv.core.tracking.WatchedRatingRequest) -> Unit = {},
@@ -327,8 +327,9 @@ fun PlayerScreen(
     val exitPlayerFromError: () -> Unit = exitPlayerFromError@{
         if (exitDispatched) return@exitPlayerFromError
         exitDispatched = true
+        val tvdbContext = viewModel.controller.currentStreamTvdbContextJson()
         viewModel.stopAndRelease()
-        onPlaybackErrorBack(uiState.currentVideoId, uiState.currentSeason, uiState.currentEpisode)
+        onPlaybackErrorBack(uiState.currentVideoId, uiState.currentSeason, uiState.currentEpisode, tvdbContext)
     }
     val dismissStreamInfoOverlay = {
         viewModel.onEvent(PlayerEvent.OnDismissStreamInfo)

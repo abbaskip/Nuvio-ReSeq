@@ -206,7 +206,12 @@ private fun MobileFolder(back: () -> Unit, open: OpenMobileTitle, vm: FolderDeta
         if (state.isLoading || tab?.isLoading == true) LinearProgressIndicator()
         tab?.error?.let { Label(it) }
         val row = tab?.catalogRow
-        if (row != null) MobilePosterGrid(row, open, row.hasMore && !row.isLoading) { vm.loadMoreItems(state.selectedTabIndex) }
+        if (tab?.nextPageFailed == true) {
+            Action(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_retry)) {
+                vm.loadMoreItems(state.selectedTabIndex, retryFailed = true)
+            }
+        }
+        if (row != null) MobilePosterGrid(row, open, row.hasMore && !row.isLoading && !tab.nextPageFailed) { vm.loadMoreItems(state.selectedTabIndex) }
     }
 }
 

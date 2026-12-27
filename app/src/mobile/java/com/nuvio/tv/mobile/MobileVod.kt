@@ -222,8 +222,26 @@ private fun MobileSources(video: MobileVideo, download: Boolean, manual: Boolean
 internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openParty: (com.nuvio.tv.core.party.PartyMedia) -> Unit,
     onMovieCompleted: (com.nuvio.tv.core.tracking.MovieRatingRequest) -> Unit,
     recommendation: (PostPlayRecommendation, VideoAction) -> Unit,
+    openEpisodeStreams: ((String) -> Unit)? = null,
     mixCompleted: ((Boolean, String?) -> Unit)? = null, vm: PlayerViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val initial = vm.controller.navigationArgs
+    val recoverCurrent = state.error != null && mixCompleted == null && openEpisodeStreams != null &&
+        playerErrorBackOpensCurrentEpisodeStreams(state.currentVideoId, playerEpisodeChangedInPlace(
+            initial.initialSeason, initial.initialEpisode, state.currentSeason, state.currentEpisode))
+    val exitPlayer = {
+        if (recoverCurrent) {
+            openEpisodeStreams?.invoke(com.nuvio.tv.ui.navigation.Screen.Stream.createRoute(
+                videoId = requireNotNull(state.currentVideoId), contentType = initial.contentType.orEmpty(),
+                title = initial.contentName ?: initial.title, contentId = initial.contentId, poster = initial.poster,
+                contentName = initial.contentName, season = state.currentSeason, episode = state.currentEpisode,
+                episodeName = state.currentEpisodeTitle, manualSelection = true, contentLanguage = initial.contentLanguage,
+                tvdbContext = vm.controller.currentStreamTvdbContextJson()
+            ))
+        } else back()
+        Unit
+    }
+    androidx.activity.compose.BackHandler(enabled = recoverCurrent, onBack = exitPlayer)
     PlayerSeekThumbsHook(vm)
     val timeline by vm.playbackTimeline.collectAsStateWithLifecycle()
     val postPlay by vm.postPlayRecommendationUiState.collectAsStateWithLifecycle()
@@ -351,7 +369,7 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
             MobileTransport(state, timeline, scrub, { scrub = it }, {
                 scrub?.let { vm.onEvent(PlayerEvent.OnSeekTo((it * timeline.duration).toLong())) }; scrub = null
             }, downloaded = vm.getCurrentStreamUrl().startsWith("file:") && (state.isPlaying || timeline.duration > 0),
-                back = back, event = { lastInteraction++; vm.onEvent(it) }, tool = { tracks = it })
+                back = exitPlayer, event = { lastInteraction++; vm.onEvent(it) }, tool = { tracks = it })
         }
         state.activeSkipInterval?.takeUnless { state.skipIntervalDismissed }?.let { skip ->
             Box(Modifier.align(Alignment.CenterEnd)) { Action("Skip " + skip.type) { vm.onEvent(PlayerEvent.OnSkipIntro) } }

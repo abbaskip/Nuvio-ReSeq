@@ -78,9 +78,7 @@ internal fun playerStreamRouteValues(
 internal fun PlayerRuntimeController.persistStreamRouteState(stream: Stream, isTorrent: Boolean) {
     // TV Mix owns its session and route; a transient selection must not replace it.
     if (isMixPlayback) return
-    val selectedContext = currentTvdbContext() ?: metaVideos.singleOrNull {
-        it.id == currentVideoId && it.season == currentSeason && it.episode == currentEpisode
-    }?.tvdbPlaybackContext()
+
     val values = playerStreamRouteValues(
         stream = stream,
         // Same form the stream screen passes; the startup turns it back into a torrent session.
@@ -90,10 +88,18 @@ internal fun PlayerRuntimeController.persistStreamRouteState(stream: Stream, isT
         season = currentSeason,
         episode = currentEpisode,
         episodeTitle = currentEpisodeTitle,
-        tvdbContextJson = if (navigationArgs.tvdbContextJson == "provider") "provider" else selectedContext?.encode()
+        tvdbContextJson = currentStreamTvdbContextJson()
     )
     values.forEach { (key, value) -> savedStateHandle[key] = value }
     rememberUsenetRestoreSource(currentStreamUrl)
+}
+
+internal fun PlayerRuntimeController.currentStreamTvdbContextJson(): String? {
+    if (navigationArgs.tvdbContextJson == "provider") return "provider"
+    val selectedContext = currentTvdbContext() ?: metaVideos.singleOrNull {
+        it.id == currentVideoId && it.season == currentSeason && it.episode == currentEpisode
+    }?.tvdbPlaybackContext()
+    return selectedContext?.encode()
 }
 
 private const val USENET_RESTORE_KEY = "reseqUsenetRestore"

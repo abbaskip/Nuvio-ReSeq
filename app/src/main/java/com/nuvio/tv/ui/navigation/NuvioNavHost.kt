@@ -1624,7 +1624,7 @@ private fun PlaybackNavHost(
                     )
                 },
                 onOpenPartyMedia = ::openPartyMedia,
-                onPlaybackErrorBack = { currentVideoId, currentSeason, currentEpisode ->
+                onPlaybackErrorBack = { currentVideoId, currentSeason, currentEpisode, currentTvdbContext ->
                     val args = backStackEntry.arguments
                     // After the player moved on to another episode, the Stream screen below it
                     // still lists the episode playback started with. Going back there plays that
@@ -1671,7 +1671,7 @@ private fun PlaybackNavHost(
                                     ?.toBooleanStrictOrNull() == true,
                                 contentLanguage = args?.getString("contentLanguage"),
                                 profileId = args?.getString("profileId")?.toIntOrNull(),
-                                tvdbContext = args?.getString("tvdbContext")
+                                tvdbContext = if (openCurrentEpisode) currentTvdbContext else args?.getString("tvdbContext")
                             )
                             // The earlier episode's Stream screen goes too, so Back from this list
                             // does not reach it.

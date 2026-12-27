@@ -346,7 +346,12 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                 if (!downloadUsesInternalPlayer(video, args.getString("startFromBeginning").toBoolean(), catalog,
                         cancel = leave, externalOpened = { if (nav.currentBackStackEntry == entry) nav.popBackStack() })) return@composable
             }
-            MobileVodPlayer(media = catalog.downloads, back = leave, openParty = openPartyTitle, onMovieCompleted = { pendingRating = it },
+            MobileVodPlayer(media = catalog.downloads, back = leave, openParty = openPartyTitle,
+                openEpisodeStreams = if (args?.getString("queueTicket") != null || args?.getString("streamName") == "Downloaded") null else { route ->
+                    if (nav.currentBackStackEntry == entry) nav.navigate(route) {
+                        popUpTo(entry.destination.id) { inclusive = true }
+                    }
+                }, onMovieCompleted = { pendingRating = it },
                 recommendation = { rec, action ->
                     nav.navigate(Screen.Detail.createRoute(rec.id, rec.contentType, rec.sourceAddonBaseUrl) +
                         "&operation=" + action.name + "&previewTitle=" + Uri.encode(rec.title)) {

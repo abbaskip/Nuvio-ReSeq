@@ -208,7 +208,8 @@ internal fun SeasonRail(meta: Meta, seasons: List<Int>, current: Int, postersEna
 
 @Composable
 internal fun TrailerRail(meta: Meta, select: (MetaTrailer) -> Unit) {
-    SectionTitle("Trailers")
+    val trailerLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.detail_tab_trailer)
+    SectionTitle(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.layout_detail_group_trailers))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(meta.trailers) { index, trailer ->
             Column(Modifier.width(146.dp).mediaPanel().clickable { select(trailer) }) {
@@ -217,7 +218,8 @@ internal fun TrailerRail(meta: Meta, select: (MetaTrailer) -> Unit) {
                     MediaArt(trailer.thumbnail ?: thumbnail ?: meta.backdropUrl, Icons.Default.Movie, Modifier.fillMaxSize())
                     Icon(Icons.Default.PlayCircleFilled, null, Modifier.align(Alignment.Center).size(28.dp), tint = Color.White)
                 }
-                Label(trailer.name ?: "Trailer ${index + 1}", Modifier.padding(7.dp), small = true, strong = true, lines = 2)
+                val title = com.nuvio.tv.ui.screens.detail.localizedTrailerType(trailer.name, trailerLabel)
+                Label(title ?: "$trailerLabel ${index + 1}", Modifier.padding(7.dp), small = true, strong = true, lines = 2)
             }
         }
     }

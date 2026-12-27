@@ -867,7 +867,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
                 if (liveCompetitionsOnly) "|live-competitions" else "")
         if (!currentOnly) guideScans[dayStart]?.takeIf { it.key == scanKey }
             ?.let { return it.events.map { event -> guideState(event, now) } }
-        val diskKey = if (scanKey == null) "" else SportsGuideCache.digest(listOf("5", scanKey.selection, scanKey.start.toString(), scanKey.end.toString(),
+        val diskKey = if (scanKey == null) "" else SportsGuideCache.digest(listOf("6", scanKey.selection, scanKey.start.toString(), scanKey.end.toString(),
             scanKey.fingerprint.orEmpty(), scanKey.revision.orEmpty(), scanKey.channels, scanKey.leagues,
             scanKey.shift.toString()) + scanKey.words)
         if (scanKey != null) guideCacheDir?.let { dir -> SportsGuideCache.read(dir, dayStart, diskKey, checkCancelled) }?.let { saved ->
@@ -956,10 +956,12 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             }
             if (!included || seen.put(ch.key to p0.startMs,true) != null) return@collect
             val p = if(shiftMs == 0L) p0 else p0.copy(startMs=p0.startMs+shiftMs,stopMs=p0.stopMs+shiftMs)
-            val (nt, nd, clean) = text.getOrPut(p.title to p.description) {
+            val (nt, description, clean) = text.getOrPut(p.title to p.description) {
                 Triple(norm(p.title), norm(p.description.orEmpty()), cleanTitle(p.title))
             }
             val classified = classify(p)
+            // Apply the same evidence rule to provider aliases, preserving the original text for keyword follows.
+            val nd = if (classified == null) SportsTaxonomy.programmeEvidence(description) else description
             val league = if (classified != null) classifiedLeague(classified)
                 else if (fallbackLeagues.containsKey(p.title to p.description)) fallbackLeagues[p.title to p.description]
                 else (nt + nd).splitToSequence(' ').distinct()
@@ -999,7 +1001,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             if (league?.sport == Sport.WRESTLING && !wrestlingTitle(cleanTitle(p.title), league)) return@collect
             // These are TV airings, including replays, highlights and unconfirmed coverage.
             // All Events and live-fixture matching apply their separate source/live rules.
-            val word = followedLabels.firstOrNull { (_, w) -> hasWord(nt, w) || hasWord(nd, w) }?.first
+            val word = followedLabels.firstOrNull { (_, w) -> hasWord(nt, w) || hasWord(description, w) }?.first
             if (league == null && word == null) return@collect
             val g = (league?.id ?: OTHER_ID) + "|" + norm(clean).trim() + "|" + (p.startMs / (15 * MINUTE))
             val id = "guide:" + g.hashCode().toUInt().toString(16) + ":" + (p.startMs / 60_000)

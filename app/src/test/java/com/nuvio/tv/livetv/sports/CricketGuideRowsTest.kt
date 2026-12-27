@@ -93,6 +93,25 @@ class CricketGuideRowsTest {
         assertTrue(linked(listOf(fixture), listOf(ss), SportsSettings(blocked = setOf("nz-ind|SS"))).isEmpty())
     }
 
+    @Test fun thunderRenegadesAiringsUseTheLiveFixtureEvenWhenAnotherFeedHasEnded() {
+        val bbl = CricketAustralia.BBL_ID
+        val game = SportsEvent("ca:14", bbl, start, true, GameState.LIVE, "Sydney Thunder v Melbourne Renegades",
+            "KFC BBL|16", "In Play", side("Melbourne Renegades", "REN", false), side("Sydney Thunder", "THU", true),
+            source = EventSource.CRICKET_AUSTRALIA)
+        val sky = listing("NZ: Sky Sport 1", "Big Bash League: BBL: Thunder v Renegades", minutesEarly = 45).copy(leagueId = bbl)
+        val other = listing("other", "Big Bash League", "Sydney Thunder host the Melbourne Renegades at ENGIE Stadium.").copy(leagueId = bbl)
+        val ended = sky.guideHits.single().second.copy(stopMs = now)
+        val grouped = sky.copy(guideHits = sky.guideHits + ("ended" to ended))
+        val matches = mapOf(sky.id to listOf(channel(sky), channel(sky).copy(
+            channel = channel(sky).channel.copy(key = "ended"), program = ended)), other.id to listOf(channel(other)))
+        fun coverage(vararg rows: SportsEvent) = CurrentCricketBroadcasts(listOf(game) + rows, now).resolve(matches, SportsSettings())
+        assertEquals(game, coverage(sky).fixtureByAiring[sky.id])
+        assertEquals(game, coverage(other).fixtureByAiring[other.id])
+        val combined = coverage(grouped, other)
+        assertEquals(setOf(sky.id, other.id), combined.fixtureByAiring.keys)
+        assertEquals(setOf(sky.id, other.id), combined.channels.getValue(game.id).map { it.channel.key }.toSet())
+    }
+
     @Test fun bigBashGuideVariantsShareTheLiveFixtureAndKeepEveryChannel() {
         val bbl = "taxonomy/cricket.franchise-t20-leagues.bbl"
         fun bashSide(name: String, home: Boolean) = side(name, name.substringAfter(' '), home).let {

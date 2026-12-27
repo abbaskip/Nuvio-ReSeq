@@ -12,12 +12,32 @@ internal const val GOOGLE_CAST_PACKAGE = "com.google.android.apps.mediashell"
 internal val StatusBarNotification.shownInDrawer: Boolean
     get() {
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
+        if (isIdleTvService()) return false
         if (packageName != GOOGLE_CAST_PACKAGE) return true
         // The receiver stays ready even without a sender. Keep playback and error posts.
         val (title, text) = notification.drawerLines()
         return !(title.equals("Cast Receiver", ignoreCase = true) &&
             text?.removeSuffix(".").equals("Ready to Cast", ignoreCase = true))
     }
+
+// These receivers run even when idle. Keep actionable requests, errors and playback updates.
+private fun StatusBarNotification.isIdleTvService(): Boolean {
+    if (notification.flags and Notification.FLAG_FOREGROUND_SERVICE == 0 || isClearable ||
+        !notification.actions.isNullOrEmpty() || notification.fullScreenIntent != null) return false
+    val running = when (packageName) {
+        GOOGLE_TV_LAUNCHER -> return Build.VERSION.SDK_INT >= 26 &&
+            notification.channelId == "NotificationCenterControlChannel" && notification.contentIntent == null &&
+            notification.drawerLines() == (null to null)
+        "com.tcl.ttvs" -> "TCSCore is running"
+        "com.tcl.airplay2" -> "AirPlayLaunchService is running"
+        "com.tcl.miracast" -> return notification.contentIntent == null &&
+            notification.drawerLines() == ("Miracast service is running in background" to null)
+        else -> return false
+    }
+    val (title, text) = notification.drawerLines()
+    if (title == null && text == null) return packageName == "com.tcl.ttvs" && notification.contentIntent == null
+    return title == running && text == "Tap for more information or to stop the app."
+}
 
 // Look up the live post only when the user acts. Android apps can reuse keys for new posts.
 private fun NotificationListenerService.currentPosts(items: List<TvNotice>): List<StatusBarNotification> {

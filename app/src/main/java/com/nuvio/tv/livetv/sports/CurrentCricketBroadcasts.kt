@@ -8,9 +8,13 @@ import java.time.ZoneId
 /** Resolve current guide cards to the scored fixture without changing TV Now's airing IDs or timings. */
 internal class CurrentCricketBroadcasts(known: List<SportsEvent>, private val now: Long) {
     private val fixtures = SportsCurrentGuide.fixtures(known).filter { SportsCatalog.league(it.leagueId)?.sport == Sport.CRICKET }
-    private val airings = if (fixtures.isEmpty()) emptyList() else known.filter {
-        it.source == EventSource.GUIDE && SportsCatalog.league(it.leagueId)?.sport == Sport.CRICKET &&
-            it.guideHits.any { (_, p) -> now in p.startMs until p.stopMs } && !it.isReplay
+    private val airings = if (fixtures.isEmpty()) emptyList() else known.mapNotNull { air ->
+        if (air.source != EventSource.GUIDE || SportsCatalog.league(air.leagueId)?.sport != Sport.CRICKET) return@mapNotNull null
+        // Grouped feeds can have different boundaries. Only current feeds can veto a match or supply a channel.
+        val current = air.guideHits.filter { (_, p) -> now in p.startMs until p.stopMs }
+        if (current.isEmpty()) return@mapNotNull null
+        val airing = if (current.size == air.guideHits.size) air else air.copy(guideHits = current)
+        airing.takeUnless { it.isReplay }
     }
     private val bigBash = if (airings.isEmpty()) emptyMap() else BigBashBroadcasts(known, now).resolve(airings)
     private val scheduled = sessionMatches() + bigBash

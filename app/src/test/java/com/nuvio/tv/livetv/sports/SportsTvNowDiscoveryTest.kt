@@ -52,6 +52,56 @@ class SportsTvNowDiscoveryTest {
         assertEquals(Sport.FOOTBALL, sport(10))
     }
 
+    @Test fun bothSkyListingsJoinTheSameCricketAustraliaFixtureAfterGuideDiscovery() {
+        val bbl = CricketAustralia.BBL_ID
+        val start = now - hour
+        val match = CricketAustralia.parse("""{"fixtures":[{"id":14,"gameTypeId":6,
+            "competition":{"name":"KFC BBL|16"},"gameStatusId":"InPlay",
+            "startDateTime":"${java.time.Instant.ofEpochMilli(start)}",
+            "homeTeam":{"id":107,"name":"Sydney Thunder Men"},
+            "awayTeam":{"id":108,"name":"Melbourne Renegades Men"}}]}""", now).single()
+        val programmes = mapOf(
+            "NZ: Sky Sport 1" to EpgProgram(start - 45 * 60_000L, now + hour, "Big Bash League: BBL: Thunder v Renegades"),
+            "second" to EpgProgram(start, now + hour, "Big Bash League",
+                "Sydney Thunder welcome Melbourne Renegades to ENGIE Stadium."),
+            "ambiguous" to EpgProgram(start - 20 * 60_000L, now + hour, "Big Bash League",
+                "Sydney Thunder, Melbourne Renegades, Sydney Sixers.")
+        )
+        val channels = programmes.keys.associateWith { channel.copy(key = it, name = it) }
+        every { db.visitSportsPrograms(any(), any(), any(), any(), any()) } answers {
+            programmes.forEach { (key, programme) -> lastArg<(String, EpgProgram) -> Unit>()(key, programme) }
+        }
+        val matcher = SportsMatcher(db)
+        val rows = matcher.tvNowEvents(CricketAustralia.leagues, emptyList(), channels, 0, now)
+        assertEquals(3, rows.size)
+        assertTrue(rows.all { it.leagueId == bbl })
+        val found = matcher.matchCurrent(SportsMatcher.Input(rows, channels.values.toList(), emptyMap(), 0,
+            SportsSettings(), now, includeGuide = false), {}).matches
+        val coverage = CurrentCricketBroadcasts(rows + match, now).resolve(found, SportsSettings())
+        assertEquals(2, coverage.fixtureByAiring.size)
+        assertEquals(setOf("NZ: Sky Sport 1", "second"), coverage.channels.getValue(match.id).map { it.channel.key }.toSet())
+    }
+
+    @Test fun aSnookerScoreboardInAnEpisodeDescriptionDoesNotMakeItSportsCoverage() {
+        val programmes = listOf(
+            "The Repair Shop" to "The team restores a treasured snooker scoreboard.",
+            "Antiques Roadshow" to "A vintage snooker score board is valued.",
+            "Snooker" to "The scoreboard tells the story.",
+            "World Championship" to "Live snooker coverage from the Crucible."
+        )
+        val channels = programmes.indices.associate { "$it" to channel.copy(key = "$it") }
+        every { db.visitSportsPrograms(any(), any(), any(), any(), any()) } answers {
+            programmes.forEachIndexed { i, (title, desc) ->
+                lastArg<(String, EpgProgram) -> Unit>()("$i", EpgProgram(now, now + hour, title, desc))
+            }
+        }
+        val matcher = SportsMatcher(db)
+        val expected = setOf("Snooker", "World Championship")
+        val leagues = SportsCatalog.all.filter { it.sport == Sport.SNOOKER }
+        assertEquals(expected, matcher.tvNowEvents(leagues, emptyList(), channels, 0, now).map { it.title }.toSet())
+        assertEquals(expected, matcher.guideEvents(now, now + hour, leagues, emptyList(), channels, 0, now).map { it.title }.toSet())
+    }
+
     @Test fun repeatedSchedulesRetainEveryAiringAndChannelWhileSharingProgrammeValues() {
         val channels = (0..10000).associate { i -> "$i" to channel.copy(key = "$i", name = "Fixture Cricket $i") }
         val first = EpgProgram(now, now + hour, "Australia vs England - Live Test Cricket", "Test cricket coverage")

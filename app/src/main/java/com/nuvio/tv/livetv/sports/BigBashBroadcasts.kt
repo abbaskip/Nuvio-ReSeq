@@ -33,7 +33,10 @@ internal class BigBashBroadcasts(fixtures: List<SportsEvent>, private val now: L
             val generic = (if (division == WBBL) genericWomen else genericMen).matches(title)
             val evidence = if (generic) program.copy(title = if (division == WBBL) "Women's Big Bash League" else "Big Bash League") else program
             if (!SportsEventListings.liveCompetition(evidence, requireLiveLabel = false)) continue
-            val named = pairings(title).ifEmpty { pairings(description) }
+            val named = pairings(title).ifEmpty { pairings(description) }.ifEmpty {
+                // A league-only title can put both full club names in prose, without a "v".
+                if (generic) describedMatch(description) else emptySet()
+            }
             val candidates = games.getValue(division).filter { (game, teams) ->
                 program.startMs in (game.startMs - 60 * MINUTE)..(game.startMs + 45 * MINUTE) &&
                     program.stopMs > game.startMs && (named.isEmpty() || named.singleOrNull() == teams)
@@ -66,11 +69,19 @@ internal class BigBashBroadcasts(fixtures: List<SportsEvent>, private val now: L
 
         val nicknames = "strikers|heat|hurricanes|renegades|stars|scorchers|sixers|thunder"
         val club = Regex("\\b(?:$nicknames)\\b")
-        val team = "(?:(?:adelaide|brisbane|hobart|melbourne|perth|sydney) )?($nicknames)"
-        val pairing = Regex("\\b$team (?:v|vs|versus|and|against|face|faces|take on|takes on) (?:the )?$team\\b")
+        val city = "(?:adelaide|brisbane|hobart|melbourne|perth|sydney)"
+        val team = "(?:$city )?($nicknames)"
+        val fullClub = Regex("\\b$city ($nicknames)\\b")
+        val pairing = Regex("\\b$team (?:v|vs|versus|and|against|faces?|hosts?|meets?|plays?|takes? on) (?:the )?$team\\b")
         val womenLabel = Regex("\\b(?:wbbl|women s big bash|womens big bash|women s bbl)\\b")
         val genericMen = Regex("(?:live )?(?:(?:australian |kfc )?big bash(?: league)?(?: cricket)?|bbl)(?: live)?")
         val genericWomen = Regex("(?:live )?(?:(?:women s |womens )big bash(?: league)?(?: cricket)?|wbbl(?: cricket)?)(?: live)?")
+
+        fun describedMatch(text: String): Set<Set<String>> {
+            val teams = fullClub.findAll(text).map { it.groupValues[1] }.toSet()
+            if (teams.size != 2 || club.findAll(text).any { it.value !in teams }) return emptySet()
+            return setOf(teams)
+        }
 
         fun pairings(text: String): Set<Set<String>> = pairing.findAll(text).map { match ->
             setOf(match.groupValues[1], match.groupValues[2])

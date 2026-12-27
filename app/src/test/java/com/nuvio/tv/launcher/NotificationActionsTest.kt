@@ -43,6 +43,60 @@ class NotificationActionsTest {
 
     private fun StatusBarNotification.row() = TvNotice(key, "Test", postTime, null, null, isClearable)
 
+    @Test fun blankGoogleTvDashboardServiceDoesNotLightTheBellOrAppearInTheDrawer() {
+        val app = RuntimeEnvironment.getApplication()
+        val listener = Robolectric.buildService(Listener::class.java).create().get()
+        val launcher = "com.google.android.apps.tv.launcherx"
+        val channel = "NotificationCenterControlChannel"
+        fun dashboardPost(channelId: String = channel) = Notification.Builder(app, channelId).build().apply {
+            flags = Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_NO_CLEAR
+        }
+        val posts = shadowOf(listener)
+        posts.addActiveNotification(launcher, 1005, dashboardPost())
+        for (open in listOf(false, true)) {
+            assertEquals(TvNotifications(0, emptyList()), app.notificationSnapshot(listener.activeNotifications, open))
+        }
+
+        posts.addActiveNotification(launcher, 2, dashboardPost().apply { extras.putString(Notification.EXTRA_TEXT, "Update available") })
+        posts.addActiveNotification(launcher, 3, dashboardPost().apply { flags = 0 })
+        posts.addActiveNotification(launcher, 4, dashboardPost("other"))
+        posts.addActiveNotification("org.example.other", 5, dashboardPost())
+        posts.addActiveNotification(launcher, 6, dashboardPost().apply {
+            contentIntent = PendingIntent.getActivity(app, 6, Intent("test.dashboard"), PendingIntent.FLAG_IMMUTABLE)
+        })
+        val active = listener.activeNotifications
+        assertEquals(TvNotifications(5, emptyList()), app.notificationSnapshot(active, open = false))
+        val drawer = app.notificationSnapshot(active, open = true)
+        assertEquals(5, drawer.count)
+        assertEquals(active.filter { it.id != 1005 }.map { it.key }.toSet(), drawer.entries.map { it.key }.toSet())
+    }
+
+    @Test fun tclIdleServicesAreHiddenButConnectionRequestsAndErrorsAreVisible() {
+        val app = RuntimeEnvironment.getApplication()
+        val listener = Robolectric.buildService(Listener::class.java).create().get()
+        fun post(pkg: String, id: Int, title: String? = null, body: String? = null) {
+            shadowOf(listener).addActiveNotification(pkg, id, Notification().apply {
+                flags = Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_NO_CLEAR
+                extras.putCharSequence(Notification.EXTRA_TITLE, title)
+                extras.putCharSequence(Notification.EXTRA_TEXT, body)
+            })
+        }
+        val info = "Tap for more information or to stop the app."
+        for (id in listOf(16, 221, 135, 21, 1001, 2308)) post("com.tcl.ttvs", id)
+        for (id in listOf(10000, 666)) post("com.tcl.ttvs", id, "TCSCore is running", info)
+        post("com.tcl.airplay2", 1, "AirPlayLaunchService is running", info)
+        post("com.tcl.miracast", 12345544, "Miracast service is running in background")
+        for (open in listOf(false, true)) {
+            assertEquals(TvNotifications(0, emptyList()), app.notificationSnapshot(listener.activeNotifications, open))
+        }
+        post("com.tcl.ttvs", 10, "Update failed")
+        post("com.tcl.airplay2", 11, "AirPlayLaunchService is running", "Pair a device")
+        post("com.tcl.miracast", 12, "Connection request")
+        post("org.example.other", 13, "TCSCore is running", info)
+        assertEquals(4, app.notificationSnapshot(listener.activeNotifications, false).count)
+        assertEquals(4, app.notificationSnapshot(listener.activeNotifications, true).entries.size)
+    }
+
     @Test fun onlyIdleGoogleCastIsExcludedFromBothBellAndDrawer() {
         val app = RuntimeEnvironment.getApplication()
         val listener = Robolectric.buildService(Listener::class.java).create().get()

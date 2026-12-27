@@ -21,8 +21,10 @@ import kotlinx.coroutines.launch
 internal const val GOOGLE_HOME_TILE = "google_home_panel"
 internal const val GOOGLE_HOME_HINT = "Open Google TV quick settings, then select the Google Home tile."
 
+internal const val GOOGLE_TV_LAUNCHER = "com.google.android.apps.tv.launcherx"
+
 internal fun Context.hasGoogleTvDashboard(): Boolean = runCatching {
-    packageManager.getApplicationInfo("com.google.android.apps.tv.launcherx", 0).enabled
+    packageManager.getApplicationInfo(GOOGLE_TV_LAUNCHER, 0).enabled
 }.getOrDefault(false)
 
 // On Google TV the notification panel is the dashboard. The launcher activity itself

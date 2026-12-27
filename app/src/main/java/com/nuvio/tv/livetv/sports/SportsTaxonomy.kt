@@ -128,8 +128,14 @@ internal object SportsTaxonomy {
     private val rugbyLeagueCues = listOf("rugby", "betfred", "wigan warriors", "leeds rhinos", "warrington wolves",
         "st helens rlfc", "hull kr", "hull fc", "catalans dragons", "castleford tigers", "leigh leopards",
         "wakefield trinity", "huddersfield giants", "bradford bulls")
+    // A scoreboard being restored or valued can be the only mention of snooker in a programme.
+    private val snookerScoreboard = Regex("""\bsnooker[\s-]+score[\s-]*boards?\b""", RegexOption.IGNORE_CASE)
+    fun programmeEvidence(description: String): String =
+        if (description.contains("snooker", ignoreCase = true)) description.replace(snookerScoreboard, "scoreboard")
+        else description
+
     fun classifyProgramme(title: String, description: String?): Node? {
-        val classified = classify(title, description)
+        val classified = classify(title, description?.let(::programmeEvidence))
         if (classified != null) return classified
         if (title.contains("super league", ignoreCase = true) || description.orEmpty().contains("super league", ignoreCase = true)) {
             val text = " " + normalize(title + " " + description.orEmpty()) + " "

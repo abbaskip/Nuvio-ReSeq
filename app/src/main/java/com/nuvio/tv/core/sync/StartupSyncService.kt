@@ -196,10 +196,11 @@ class StartupSyncService @Inject constructor(
     fun requestWatchProgressPull(profileId: Int) {
         if (authManager.authState.value !is AuthState.FullAccount) return
         scope.launch {
-            syncWatchProgressSnapshot(
+            syncWatchProgressRemote(
                 profileId = profileId,
                 pushUnsynced = true,
-                failureMessage = "Failed to pull watch progress after a source change"
+                failureMessage = "Failed to pull watch progress after a source change",
+                useSnapshot = true
             )
         }
     }

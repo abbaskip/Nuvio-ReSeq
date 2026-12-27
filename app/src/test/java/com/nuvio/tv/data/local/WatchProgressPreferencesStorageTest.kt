@@ -7,6 +7,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.WatchProgress
+import com.nuvio.tv.domain.model.storageKey
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -25,6 +26,27 @@ import org.junit.Test
 
 class WatchProgressPreferencesStorageTest {
     private val gson = Gson()
+
+    @Test
+    fun `remote completion threshold follows the same TVDB episode and cut`() = runTest {
+        val original = progress("series", lastWatched = 1L).copy(
+            videoId = "series:1:2", season = 1, episode = 2, tvdbEpisodeId = 42,
+            completionThresholdOverride = 0.95f
+        )
+        suspend fun merged(remote: WatchProgress): Float? {
+            val harness = harness(emptyMap())
+            harness.preferences.saveProgress(original)
+            harness.preferences.mergeRemoteEntries(
+                mapOf(original.storageKey to remote.copy(lastWatched = 2L)), removeMissingRemoteEntries = false
+            )
+            return harness.preferences.getAllRawEntries().getValue(original.storageKey).completionThresholdOverride
+        }
+        val absent = original.copy(completionThresholdOverride = null)
+        assertEquals(0.95f, merged(absent))
+        assertNull(merged(absent.copy(tvdbEpisodeId = 43)))
+        assertNull(merged(absent.copy(duration = original.duration + 1)))
+        assertEquals(0.8f, merged(original.copy(completionThresholdOverride = 0.8f)))
+    }
 
     @Test
     fun `TVDB stable identity survives persistence and a position-only update`() = runTest {

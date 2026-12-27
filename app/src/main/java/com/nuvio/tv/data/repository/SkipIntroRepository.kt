@@ -278,6 +278,8 @@ class SkipIntroRepository @Inject constructor(
                 if (!response.isSuccessful && response.code() != 404) onFailure()
                 emptyList()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.d("SkipIntro", "AniSkip: no data for MAL $malId ep $episode")
             onFailure()
@@ -321,6 +323,8 @@ class SkipIntroRepository @Inject constructor(
                 if (result.isNotEmpty()) return result
             }
             emptyList()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.d("SkipIntro", "AnimeSkip: error for anilist $anilistId ep $episode: ${e.message}")
             onFailure()
@@ -343,6 +347,8 @@ class SkipIntroRepository @Inject constructor(
                     query = "{ findShowsByExternalId(service: ANILIST, serviceId: \"$anilistId\") { id } }"
                 )
             ).body()?.data?.findShowsByExternalId?.map { it.id }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) { null }
         if (showIds == null) {
             onFailure()

@@ -8,6 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import com.nuvio.tv.data.cache.LookupDisk
 import com.nuvio.tv.data.cache.lookup
+import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Named
@@ -79,6 +80,8 @@ class SimklIdResolver @Inject constructor(
                 imdb = ids?.optString("imdb")?.takeIf { it.isNotBlank() },
                 tvdbSeason = details.optInt("season", -1).takeIf { it > 0 }
             ).also { idsCache.save(cacheKey, it) }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.d(TAG, "resolveIds $source:$id failed: ${e.message}")
             onFailure()
@@ -110,6 +113,8 @@ class SimklIdResolver @Inject constructor(
                 }
             }
             mapping.also { episodeCache.save(cacheKey, it) }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.d(TAG, "getEpisodeMapping $type:$simklId failed: ${e.message}")
             onFailure()
@@ -182,6 +187,8 @@ class SimklIdResolver @Inject constructor(
             }
             animeSeasonCache.save(cacheKey, seasons)
             seasons.firstOrNull { it.tvdbSeason == tvdbSeason }?.simklId
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.d(TAG, "resolveSeasonSimklId anime:$parentSimklId season:$tvdbSeason failed: ${e.message}")
             onFailure()
@@ -207,6 +214,8 @@ class SimklIdResolver @Inject constructor(
                 imdb = ids?.optString("imdb")?.takeIf { it.isNotBlank() },
                 tvdbSeason = details.optInt("season", -1).takeIf { it > 0 }
             ).also { idsCache.save(cacheKey, it) }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.d(TAG, "resolveIdsBySimklId $type:$simklId failed: ${e.message}")
             onFailure()

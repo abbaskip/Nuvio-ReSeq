@@ -32983,22 +32983,44 @@
     },
     "40c50a1f3e72e7901c7f9c9611bcc04020d152f7": {
       "outcome": "integrated",
-      "reason": "Localized generic trailer types on TV Search and Details and generic mobile trailer labels while retaining provider titles.",
+      "reason": "TV Details localizes generic trailer types in the trailer rail and the trailer detail panel. Mobile Details translates the rail heading and generic trailer names while preserving provider titles and numbered fallbacks.",
       "run": "20261227T150013Z-ad62d7",
       "base": "347a30f5159b1bafcc7acdaec2aacf877773910c",
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Localized generic trailer types on TV Search and Details and generic mobile trailer labels while retaining provider titles.",
+        "run": "20261227T150013Z-ad62d7",
+        "base": "347a30f5159b1bafcc7acdaec2aacf877773910c",
+        "reviewed_files": {
+          "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 4b68d019766d5bb8123b01681eaef5e00300ab5b",
+          "app/src/main/java/com/nuvio/tv/ui/screens/detail/TrailerSection.kt": "100644 blob 8ffcbc71a151a65395bbd79d1e64d5266ebad6d2"
+        },
+        "reviewed_head": "d79fc3167bdb8783e4eb085bf7cc61b446414504"
+      },
       "reviewed_files": {
         "app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt": "100644 blob 4b68d019766d5bb8123b01681eaef5e00300ab5b",
-        "app/src/main/java/com/nuvio/tv/ui/screens/detail/TrailerSection.kt": "100644 blob 8ffcbc71a151a65395bbd79d1e64d5266ebad6d2"
+        "app/src/main/java/com/nuvio/tv/ui/screens/detail/TrailerSection.kt": "100644 blob 8ffcbc71a151a65395bbd79d1e64d5266ebad6d2",
+        "app/src/mobile/java/com/nuvio/tv/mobile/MobileMediaCards.kt": "100644 blob 3ea9b6ff0e1ba846695bed95223d517a6eb02bd3"
       },
-      "reviewed_head": "d79fc3167bdb8783e4eb085bf7cc61b446414504"
+      "reviewed_head": "f1468e3d1fb05ac8758e85e9f984543a69868c61"
     },
     "697a239298740187be7ce0ca25b599cf8b6b9fa1": {
       "outcome": "integrated",
-      "reason": "Localized generic trailer types on TV Search and Details and generic mobile trailer labels while retaining provider titles.",
+      "reason": "TV Details localizes generic trailer types in the trailer rail and the trailer detail panel. Mobile Details translates the rail heading and generic trailer names while preserving provider titles and numbered fallbacks.",
       "run": "20261227T150013Z-ad62d7",
       "base": "347a30f5159b1bafcc7acdaec2aacf877773910c",
-      "reviewed_files": {},
-      "reviewed_head": "d79fc3167bdb8783e4eb085bf7cc61b446414504"
+      "previous_review": {
+        "outcome": "integrated",
+        "reason": "Localized generic trailer types on TV Search and Details and generic mobile trailer labels while retaining provider titles.",
+        "run": "20261227T150013Z-ad62d7",
+        "base": "347a30f5159b1bafcc7acdaec2aacf877773910c",
+        "reviewed_files": {},
+        "reviewed_head": "d79fc3167bdb8783e4eb085bf7cc61b446414504"
+      },
+      "reviewed_files": {
+        "app/src/mobile/java/com/nuvio/tv/mobile/MobileMediaCards.kt": "100644 blob 3ea9b6ff0e1ba846695bed95223d517a6eb02bd3"
+      },
+      "reviewed_head": "f1468e3d1fb05ac8758e85e9f984543a69868c61"
     },
     "b2ba4790a54ff98d1ceef5026ca6e31a01f59560": {
       "outcome": "integrated",

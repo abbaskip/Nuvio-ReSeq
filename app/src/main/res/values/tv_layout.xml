@@ -60,6 +60,7 @@
     <string name="tv_layout_shows_rows">Shows rows</string>
     <string name="tv_layout_movies_rows">Movies rows</string>
     <string name="tv_layout_app_rows">App recommendations on the Apps page</string>
+    <string name="tv_recommendations_title">App recommendations</string>
     <string name="tv_recommendations_show_home">Show on Home</string>
     <string name="tv_recommendations_show_apps">Show on Apps page</string>
     <string name="tv_recommendations_placement">Choose where each row appears. Home and the Apps page have separate switches.</string>

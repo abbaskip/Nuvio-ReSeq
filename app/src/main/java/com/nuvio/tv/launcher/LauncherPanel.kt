@@ -2,6 +2,7 @@ package com.nuvio.tv.launcher
 
 import android.content.*
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -41,7 +42,10 @@ import com.nuvio.tv.ui.screens.settings.*
     val p by vm.profiles.activeProfileId.collectAsStateWithLifecycle()
     var revision by remember { mutableIntStateOf(0) }
     var preview by remember { mutableStateOf<TvFeed?>(null) }
-    var showChannels by remember { mutableStateOf(false) }
+    var recommendationsOpen by rememberSaveable(p) { mutableStateOf(false) }
+    var restoreMenuFocus by remember { mutableStateOf(false) }
+    val launcherState = rememberLazyListState()
+    var showChannels by remember(p) { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { showChannels = true; revision++ }
     LifecycleResumeEffect(Unit) {
         HomeMode.finishRestore(c)
@@ -63,7 +67,7 @@ import com.nuvio.tv.ui.screens.settings.*
     val layout = LocalTvLayoutPreferences.current
     val layoutViewModel: TvLayoutViewModel = hiltViewModel()
     val listingsAllowed = c.checkSelfPermission(LISTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-    val data = rememberApps(true, showChannels || listingsAllowed || c.flag("channels.$p"))
+    val data = rememberApps(true, (rowsOnly || recommendationsOpen) && (showChannels || listingsAllowed || c.flag("channels.$p")))
     val apps = rememberHomeApps(p, homeRows = layout.homeRows)
     val first = if (focus != null) Modifier.focusRequester(focus) else Modifier
     val prefs = remember(revision) { c.tvPrefs.all }
@@ -125,7 +129,83 @@ import com.nuvio.tv.ui.screens.settings.*
         dismissButton = { TextButton({ explainNotifications = false }) { Text("Later") } }
     )
     val prior = c.tvPrefs.getString("prior", null) ?: "another installed Home app"
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(12.dp)) {
+    preview?.let { feed ->
+        NuvioDialog(onDismiss = { preview = null }, title = "Preview", width = 760.dp, usePlatformDefaultWidth = false) {
+            TileRow(feed, apps)
+            MenuAction("Close") { preview = null }
+        }
+    }
+
+    fun LazyListScope.recommendationRows() {
+        val feedSize = prefs["recommendationSize.$p"] as? Int ?: 100
+        item("feed-size") {
+            SizePreference("App recommendation size", "Size of posters in app recommendation rows relative to Continue Watching.", feedSize) {
+                c.tvPrefs.edit().putInt("recommendationSize.$p", it).apply()
+            }
+        }
+        if (data.feeds.isNotEmpty() || prefs["channels.$p"] == true) {
+            item("feed-radius") { CornerPreference("Recommendation corner rounding", "recommendationCorners.$p", apps.recommendationCorners) }
+        }
+        val ordered = (prefs["rowOrder.$p"] as? String)?.split('|').orEmpty()
+        val sources = data.feeds.sortedBy { feed ->
+            ordered.indexOf(feed.placementKey).takeIf { it >= 0 }
+                ?: ordered.indexOf(feed.key).takeIf { it >= 0 } ?: Int.MAX_VALUE
+        }
+        sources.forEach { feed ->
+            val limit = prefs["limit.$p.${feed.key}"] as? Int ?: 0
+            val shown = feed.forHome(limit)
+            item(feed.key) {
+                SettingsToggleRow(
+                    title = stringResource(R.string.tv_recommendations_show_home),
+                    subtitle = stringResource(R.string.tv_recommendations_count, feed.title, shown.tiles.size, feed.tiles.size),
+                    checked = c.showsHomeRecommendation(p, feed, layout.homeRows),
+                    onToggle = { layoutViewModel.update {
+                        it.withHomeRecommendation(feed.placementKey, !c.showsHomeRecommendation(p, feed, it.homeRows))
+                    } }
+                )
+            }
+            if (!rowsOnly) item("apps.${feed.key}") {
+                SettingsToggleRow(
+                    title = stringResource(R.string.tv_recommendations_show_apps),
+                    subtitle = feed.title,
+                    checked = layout.showsAppRecommendation(feed.placementKey),
+                    onToggle = { layoutViewModel.update {
+                        it.withAppRecommendation(feed.placementKey, !it.showsAppRecommendation(feed.placementKey))
+                    } }
+                )
+            }
+            item("play.${feed.key}") {
+                val playKey = "playInNuvio.$p.${feed.key}"
+                val prefer = prefs[playKey] == true
+                SettingsToggleRow("Play in Nuvio", "Find sources for ${feed.title}. Hold Select for the original app.",
+                    prefer, { c.flagSet(playKey, !prefer) })
+            }
+            item("limit.${feed.key}") { RecommendationCount(p, feed, limit) }
+            item("preview.${feed.key}") {
+                SettingsActionRow("Preview", feed.tiles.firstOrNull()?.label, onClick = { preview = shown })
+            }
+        }
+    }
+
+    if (recommendationsOpen) {
+        BackHandler {
+            recommendationsOpen = false
+            restoreMenuFocus = true
+        }
+        val entry = focus ?: remember { FocusRequester() }
+        Column(Modifier.fillMaxSize()) {
+            SettingsDetailHeader(stringResource(R.string.tv_recommendations_title), data.listings)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().focusRequester(entry),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(12.dp)
+            ) { recommendationRows() }
+        }
+        LaunchedEffect(entry) { entry.requestFocus() }
+        return
+    }
+
+    LazyColumn(Modifier.fillMaxSize(), state = launcherState, verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(12.dp)) {
         if (!rowsOnly) {
             item {
                 SettingsToggleRow("Use ReSeq as TV launcher",
@@ -187,7 +267,6 @@ import com.nuvio.tv.ui.screens.settings.*
         }
         val showApps = prefs["apps.$p"] as? Boolean ?: enabled
         val appSize = prefs["tileSize.$p"] as? Int ?: 100
-        val feedSize = prefs["recommendationSize.$p"] as? Int ?: 100
         item("apps") {
             SettingsToggleRow("Apps", "Show the Apps row on Home", showApps, { c.flagSet("apps.$p", !showApps) })
         }
@@ -204,11 +283,6 @@ import com.nuvio.tv.ui.screens.settings.*
         item("tile-size") {
             SizePreference("App tile size", "Size of app shortcuts relative to Continue Watching.", appSize) {
                 c.tvPrefs.edit().putInt("tileSize.$p", it).apply()
-            }
-        }
-        item("feed-size") {
-            SizePreference("App recommendation size", "Size of posters in app recommendation rows relative to Continue Watching.", feedSize) {
-                c.tvPrefs.edit().putInt("recommendationSize.$p", it).apply()
             }
         }
         if (showApps) {
@@ -233,55 +307,24 @@ import com.nuvio.tv.ui.screens.settings.*
             if (!circles) item("app-radius") { CornerPreference("App corner rounding", "corners.$p", apps.corners) }
         }
         item("get-recommendations") {
-            SettingsActionRow("App recommendations", if (rowsOnly) "Choose which rows appear on Home."
-                else stringResource(R.string.tv_recommendations_placement),
-                value = data.listings, onClick = {
-                    if (c.checkSelfPermission(LISTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED) showChannels = true
-                    else permission.launch(LISTINGS)
-                })
-        }
-        if (data.feeds.isNotEmpty() || prefs["channels.$p"] == true) {
-            item("feed-radius") { CornerPreference("Recommendation corner rounding", "recommendationCorners.$p", apps.recommendationCorners) }
-        }
-        val ordered = (prefs["rowOrder.$p"] as? String)?.split('|').orEmpty()
-        val sources = data.feeds.sortedBy { feed ->
-            ordered.indexOf(feed.placementKey).takeIf { it >= 0 }
-                ?: ordered.indexOf(feed.key).takeIf { it >= 0 } ?: Int.MAX_VALUE
-        }
-        sources.forEach { feed ->
-            val limit = prefs["limit.$p.${feed.key}"] as? Int ?: 0
-            val shown = feed.forHome(limit)
-            item(feed.key) {
-                SettingsToggleRow(
-                    title = stringResource(R.string.tv_recommendations_show_home),
-                    subtitle = stringResource(R.string.tv_recommendations_count, feed.title, shown.tiles.size, feed.tiles.size),
-                    checked = c.showsHomeRecommendation(p, feed, layout.homeRows),
-                    onToggle = { layoutViewModel.update {
-                        it.withHomeRecommendation(feed.placementKey, !c.showsHomeRecommendation(p, feed, it.homeRows))
-                    } }
-                )
-            }
-            if (!rowsOnly) item("apps.${feed.key}") {
-                SettingsToggleRow(
-                    title = stringResource(R.string.tv_recommendations_show_apps),
-                    subtitle = feed.title,
-                    checked = layout.showsAppRecommendation(feed.placementKey),
-                    onToggle = { layoutViewModel.update {
-                        it.withAppRecommendation(feed.placementKey, !it.showsAppRecommendation(feed.placementKey))
-                    } }
-                )
-            }
-            item("play.${feed.key}") {
-                val playKey = "playInNuvio.$p.${feed.key}"
-                val prefer = prefs[playKey] == true
-                SettingsToggleRow("Play in Nuvio", "Find sources for ${feed.title}. Hold Select for the original app.",
-                    prefer, { c.flagSet(playKey, !prefer) })
-            }
-            item("limit.${feed.key}") { RecommendationCount(p, feed, limit) }
-            item("preview.${feed.key}") {
-                SettingsActionRow("Preview", feed.tiles.firstOrNull()?.label, onClick = { preview = shown })
+            val menuFocus = remember { FocusRequester() }
+            SettingsActionRow(
+                title = stringResource(R.string.tv_recommendations_title),
+                subtitle = if (rowsOnly) "Choose which rows appear on Home."
+                    else stringResource(R.string.tv_recommendations_placement),
+                value = if (rowsOnly) data.listings else null,
+                modifier = Modifier.focusRequester(menuFocus),
+                onClick = {
+                    if (!rowsOnly) recommendationsOpen = true
+                    if (listingsAllowed) showChannels = true else permission.launch(LISTINGS)
+                }
+            )
+            if (restoreMenuFocus) LaunchedEffect(Unit) {
+                menuFocus.requestFocus()
+                restoreMenuFocus = false
             }
         }
+        if (rowsOnly) recommendationRows()
         if (!rowsOnly) {
             item("streaming-apps") {
                 if (managedByAddon) Text("Streaming apps are managed by your existing WatchHub add-on.")
@@ -299,13 +342,6 @@ import com.nuvio.tv.ui.screens.settings.*
             item { ConnectOptions(vm) }
         }
     }
-    preview?.let { feed ->
-        NuvioDialog(onDismiss = { preview = null }, title = "Preview", width = 760.dp, usePlatformDefaultWidth = false) {
-            TileRow(feed, apps)
-            MenuAction("Close") { preview = null }
-        }
-    }
-
 }
 
 @Composable internal fun RecoveryActions() {

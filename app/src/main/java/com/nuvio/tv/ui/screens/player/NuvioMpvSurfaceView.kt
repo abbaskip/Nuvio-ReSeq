@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.util.AttributeSet
 import android.util.Log
-import android.util.TypedValue
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.widget.FrameLayout
@@ -659,16 +658,12 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         return gamma == "pq" || gamma == "hlg"
     }
 
-    internal fun subtitleTextMetrics(style: SubtitleStyleSettings): SubtitleTextMetrics? {
+    internal fun subtitleTextMetrics(style: SubtitleStyleSettings, styledTextSizePx: Float): SubtitleTextMetrics? {
         if (!initialized || width <= 0 || height <= 0 || isAssOrSsaSubtitleSelectedNow()) return null
         val fontSize = properties.double("sub-font-size") ?: return null
         val unitPx = height / MPV_SUBTITLE_REFERENCE_HEIGHT
         val textSizePx = if (style.usesStyledRenderer) {
-            TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_SP,
-                SUBTITLE_BASE_TEXT_SP * (style.size / 100f),
-                resources.displayMetrics
-            )
+            styledTextSizePx
         } else {
             (fontSize * subtitleScale(style)).toFloat() * unitPx
         }

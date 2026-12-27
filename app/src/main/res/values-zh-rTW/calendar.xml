@@ -64,4 +64,6 @@
     <string name="sport_name_other">更多運動</string>
     <string name="calendar_premiere">首播</string>
     <string name="calendar_remove_series">從行事曆移除</string>
+    <string name="calendar_custom">自訂</string>
+    <string name="calendar_custom_hint">選擇「自訂」，即可單獨為行事曆選取球隊、賽事或整個運動項目。將清單留白即可在行事曆中隱藏體育賽事。「我的運動」中的選擇會保留。</string>
 </resources>

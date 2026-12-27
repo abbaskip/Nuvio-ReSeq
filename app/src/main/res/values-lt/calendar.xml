@@ -64,4 +64,6 @@
     <string name="sport_name_other">Kitos sporto šakos</string>
     <string name="calendar_premiere">Premjera</string>
     <string name="calendar_remove_series">Pašalinti iš kalendoriaus</string>
+    <string name="calendar_custom">Pasirinktinis</string>
+    <string name="calendar_custom_hint">Pasirinkite „Pasirinktinis“, kad tik kalendoriui pasirinktumėte komandas, varžybas ar visas norimas sporto šakas. Palikite sąrašą tuščią, jei norite paslėpti sportą kalendoriuje. Pasirinkimai skiltyje „Mano sporto šakos“ išliks.</string>
 </resources>

@@ -192,6 +192,7 @@ internal fun startsPlaylist(head: ByteArray): Boolean =
     head.toString(Charsets.UTF_8).removePrefix("\uFEFF").trimStart().startsWith("#EXTM3U")
 
 /** The container the first bytes of a video file name; null for a playlist or anything else. */
+@OptIn(UnstableApi::class)
 internal fun videoFileMimeType(head: ByteArray): String? {
     fun at(offset: Int, vararg expected: Int) =
         head.size >= offset + expected.size && expected.indices.all { head[offset + it] == expected[it].toByte() }

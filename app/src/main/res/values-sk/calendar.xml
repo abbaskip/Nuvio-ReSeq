@@ -64,4 +64,6 @@
     <string name="sport_name_other">Ďalšie športy</string>
     <string name="calendar_premiere">Premiéra</string>
     <string name="calendar_remove_series">Odstrániť z kalendára</string>
+    <string name="calendar_custom">Vlastné</string>
+    <string name="calendar_custom_hint">Vyberte „Vlastné“ a zvoľte tímy, súťaže alebo celé športy iba pre kalendár. Ak chcete v kalendári skryť šport, nechajte zoznam prázdny. Výber v časti „Moje športy“ zostane zachovaný.</string>
 </resources>

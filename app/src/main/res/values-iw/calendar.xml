@@ -64,4 +64,6 @@
     <string name="sport_name_other">ענפי ספורט נוספים</string>
     <string name="calendar_premiere">בכורה</string>
     <string name="calendar_remove_series">הסרה מהיומן</string>
+    <string name="calendar_custom">מותאם אישית</string>
+    <string name="calendar_custom_hint">כדי לבחור קבוצות, תחרויות או ענפי ספורט שלמים ללוח השנה בלבד, יש לבחור באפשרות ״מותאם אישית״. להשארת לוח השנה ללא ספורט, יש להשאיר את הרשימה ריקה. הבחירות ב״הספורט שלי״ יישמרו.</string>
 </resources>

@@ -64,4 +64,6 @@
     <string name="sport_name_other">Ostali sportovi</string>
     <string name="calendar_premiere">Premijera</string>
     <string name="calendar_remove_series">Ukloni iz kalendara</string>
+    <string name="calendar_custom">Prilagođeno</string>
+    <string name="calendar_custom_hint">Odaberite „Prilagođeno” za odabir momčadi, natjecanja ili cijelih sportova samo za kalendar. Ostavite popis praznim kako biste sakrili sport u kalendaru. Odabir u odjeljku „Moji sportovi” ostaje isti.</string>
 </resources>

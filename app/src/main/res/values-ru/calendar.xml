@@ -64,4 +64,6 @@
     <string name="sport_name_other">Другие виды спорта</string>
     <string name="calendar_premiere">Премьера</string>
     <string name="calendar_remove_series">Убрать из календаря</string>
+    <string name="calendar_custom">Пользовательский</string>
+    <string name="calendar_custom_hint">Выберите «Пользовательский», чтобы добавить команды, турниры или целые виды спорта только в календарь. Оставьте список пустым, чтобы скрыть спорт в календаре. Выбор в разделе «Мои виды спорта» сохранится.</string>
 </resources>

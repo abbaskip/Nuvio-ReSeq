@@ -64,4 +64,6 @@
     <string name="sport_name_other">Meer sporten</string>
     <string name="calendar_premiere">Première</string>
     <string name="calendar_remove_series">Uit agenda verwijderen</string>
+    <string name="calendar_custom">Aangepast</string>
+    <string name="calendar_custom_hint">Kies ‘Aangepast’ om teams, competities of hele sporten alleen voor de kalender te selecteren. Laat de lijst leeg om sport in de kalender te verbergen. Je keuzes onder ‘Mijn sporten’ blijven behouden.</string>
 </resources>

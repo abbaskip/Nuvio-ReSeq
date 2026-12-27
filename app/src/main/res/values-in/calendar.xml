@@ -64,4 +64,6 @@
     <string name="sport_name_other">Olahraga lainnya</string>
     <string name="calendar_premiere">Penayangan perdana</string>
     <string name="calendar_remove_series">Hapus dari kalender</string>
+    <string name="calendar_custom">Kustom</string>
+    <string name="calendar_custom_hint">Pilih “Kustom” untuk memilih tim, kompetisi, atau seluruh cabang olahraga khusus untuk kalender. Kosongkan daftar untuk menyembunyikan olahraga dari kalender. Pilihan di “Olahraga saya” tetap sama.</string>
 </resources>

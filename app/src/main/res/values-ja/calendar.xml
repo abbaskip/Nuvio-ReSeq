@@ -64,4 +64,6 @@
     <string name="sport_name_other">その他のスポーツ</string>
     <string name="calendar_premiere">初回放送</string>
     <string name="calendar_remove_series">カレンダーから削除</string>
+    <string name="calendar_custom">カスタム</string>
+    <string name="calendar_custom_hint">「カスタム」を選ぶと、カレンダー専用にチーム、大会、または競技全体を選択できます。リストを空にすると、カレンダーにスポーツが表示されなくなります。「マイスポーツ」の設定は変わりません。</string>
 </resources>

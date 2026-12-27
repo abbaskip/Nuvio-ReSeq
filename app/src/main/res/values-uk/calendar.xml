@@ -64,4 +64,6 @@
     <string name="sport_name_other">Інші види спорту</string>
     <string name="calendar_premiere">Прем’єра</string>
     <string name="calendar_remove_series">Прибрати з календаря</string>
+    <string name="calendar_custom">Користувацький</string>
+    <string name="calendar_custom_hint">Виберіть «Користувацький», щоб обрати команди, змагання або цілі види спорту лише для календаря. Залиште список порожнім, щоб приховати спорт у календарі. Вибір у розділі «Мої види спорту» збережеться.</string>
 </resources>

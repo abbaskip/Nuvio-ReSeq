@@ -64,4 +64,6 @@
     <string name="sport_name_other">অন্যান্য খেলা</string>
     <string name="calendar_premiere">প্রিমিয়ার</string>
     <string name="calendar_remove_series">ক্যালেন্ডার থেকে সরান</string>
+    <string name="calendar_custom">কাস্টম</string>
+    <string name="calendar_custom_hint">শুধু ক্যালেন্ডারের জন্য দল, প্রতিযোগিতা বা পুরো কোনো খেলা বেছে নিতে ‘কাস্টম’ নির্বাচন করুন। ক্যালেন্ডারে খেলা লুকাতে তালিকা খালি রাখুন। ‘আমার খেলা’-এর পছন্দ বদলাবে না।</string>
 </resources>

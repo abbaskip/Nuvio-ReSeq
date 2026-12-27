@@ -64,4 +64,6 @@
     <string name="sport_name_other">Další sporty</string>
     <string name="calendar_premiere">Premiéra</string>
     <string name="calendar_remove_series">Odebrat z kalendáře</string>
+    <string name="calendar_custom">Vlastní</string>
+    <string name="calendar_custom_hint">Volbou „Vlastní“ vyberete týmy, soutěže nebo celé sporty jen pro kalendář. Pokud seznam necháte prázdný, sporty se v kalendáři skryjí. Výběr v části „Moje sporty“ zůstane stejný.</string>
 </resources>

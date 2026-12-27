@@ -64,4 +64,6 @@
     <string name="sport_name_other">Autres sports</string>
     <string name="calendar_premiere">Première</string>
     <string name="calendar_remove_series">Retirer du calendrier</string>
+    <string name="calendar_custom">Personnalisé</string>
+    <string name="calendar_custom_hint">Choisissez « Personnalisé » pour sélectionner des équipes, des compétitions ou des sports entiers uniquement pour le calendrier. Laissez la liste vide pour masquer le sport dans le calendrier. Vos choix dans « Mes sports » sont conservés.</string>
 </resources>

@@ -64,4 +64,6 @@
     <string name="sport_name_other">Weitere Sportarten</string>
     <string name="calendar_premiere">Premiere</string>
     <string name="calendar_remove_series">Aus dem Kalender entfernen</string>
+    <string name="calendar_custom">Benutzerdefiniert</string>
+    <string name="calendar_custom_hint">Wähle „Benutzerdefiniert“, um Teams, Wettbewerbe oder ganze Sportarten nur für den Kalender auszuwählen. Lass die Liste leer, um Sport im Kalender auszublenden. Deine Auswahl unter „Mein Sport“ bleibt erhalten.</string>
 </resources>

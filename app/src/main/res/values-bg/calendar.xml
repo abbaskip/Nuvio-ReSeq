@@ -64,4 +64,6 @@
     <string name="sport_name_other">Още спортове</string>
     <string name="calendar_premiere">Премиера</string>
     <string name="calendar_remove_series">Премахване от календара</string>
+    <string name="calendar_custom">Персонализирано</string>
+    <string name="calendar_custom_hint">Изберете „Персонализирано“, за да посочите отбори, състезания или цели спортове само за календара. Оставете списъка празен, за да скриете спорта от календара. Изборът в „Моите спортове“ се запазва.</string>
 </resources>

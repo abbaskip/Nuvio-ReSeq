@@ -64,4 +64,6 @@
     <string name="sport_name_other">További sportok</string>
     <string name="calendar_premiere">Premier</string>
     <string name="calendar_remove_series">Eltávolítás a naptárból</string>
+    <string name="calendar_custom">Egyéni</string>
+    <string name="calendar_custom_hint">Az „Egyéni” lehetőséggel csak a naptárhoz választhatsz csapatokat, versenyeket vagy teljes sportágakat. Ha üresen hagyod a listát, a sportesemények eltűnnek a naptárból. A „Sportágaim” beállításai megmaradnak.</string>
 </resources>

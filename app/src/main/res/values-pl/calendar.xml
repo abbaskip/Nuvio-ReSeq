@@ -64,4 +64,6 @@
     <string name="sport_name_other">Więcej sportów</string>
     <string name="calendar_premiere">Premiera</string>
     <string name="calendar_remove_series">Usuń z kalendarza</string>
+    <string name="calendar_custom">Niestandardowy</string>
+    <string name="calendar_custom_hint">Wybierz „Niestandardowy”, aby wybrać drużyny, rozgrywki lub całe dyscypliny tylko do kalendarza. Pozostaw listę pustą, aby ukryć sport w kalendarzu. Wybór w sekcji „Moje sporty” pozostanie bez zmian.</string>
 </resources>

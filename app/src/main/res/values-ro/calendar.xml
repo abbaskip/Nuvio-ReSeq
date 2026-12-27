@@ -64,4 +64,6 @@
     <string name="sport_name_other">Alte sporturi</string>
     <string name="calendar_premiere">Premieră</string>
     <string name="calendar_remove_series">Elimină din calendar</string>
+    <string name="calendar_custom">Personalizat</string>
+    <string name="calendar_custom_hint">Alege „Personalizat” pentru a selecta echipe, competiții sau sporturi întregi doar pentru calendar. Lasă lista goală pentru a ascunde sportul din calendar. Selecția din „Sporturile mele” se păstrează.</string>
 </resources>

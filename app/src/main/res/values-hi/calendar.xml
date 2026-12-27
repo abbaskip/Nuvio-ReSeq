@@ -64,4 +64,6 @@
     <string name="sport_name_other">अन्य खेल</string>
     <string name="calendar_premiere">प्रीमियर</string>
     <string name="calendar_remove_series">कैलेंडर से हटाएँ</string>
+    <string name="calendar_custom">कस्टम</string>
+    <string name="calendar_custom_hint">सिर्फ़ कैलेंडर के लिए टीमें, प्रतियोगिताएँ या पूरे खेल चुनने के लिए “कस्टम” चुनें। कैलेंडर में खेल छिपाने के लिए सूची खाली छोड़ें। “मेरे खेल” में आपका चयन बना रहेगा।</string>
 </resources>

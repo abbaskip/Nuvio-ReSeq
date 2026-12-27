@@ -64,4 +64,6 @@
     <string name="sport_name_other">Mais desportos</string>
     <string name="calendar_premiere">Estreia</string>
     <string name="calendar_remove_series">Remover do calendário</string>
+    <string name="calendar_custom">Personalizado</string>
+    <string name="calendar_custom_hint">Escolha «Personalizado» para selecionar equipas, competições ou modalidades inteiras apenas para o calendário. Deixe a lista vazia para ocultar o desporto no calendário. As suas escolhas em «Os meus desportos» mantêm-se.</string>
 </resources>

@@ -64,4 +64,6 @@
     <string name="sport_name_other">Άλλα αθλήματα</string>
     <string name="calendar_premiere">Πρεμιέρα</string>
     <string name="calendar_remove_series">Αφαίρεση από το ημερολόγιο</string>
+    <string name="calendar_custom">Προσαρμοσμένο</string>
+    <string name="calendar_custom_hint">Επίλεξε «Προσαρμοσμένο» για να διαλέξεις ομάδες, διοργανώσεις ή ολόκληρα αθλήματα μόνο για το ημερολόγιο. Άφησε τη λίστα κενή για απόκρυψη των αθλητικών από το ημερολόγιο. Οι επιλογές σου στην ενότητα «Τα αθλήματά μου» διατηρούνται.</string>
 </resources>

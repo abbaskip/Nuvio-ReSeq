@@ -64,4 +64,6 @@
     <string name="sport_name_other">Sporte të tjera</string>
     <string name="calendar_premiere">Premierë</string>
     <string name="calendar_remove_series">Hiqe nga kalendari</string>
+    <string name="calendar_custom">I personalizuar</string>
+    <string name="calendar_custom_hint">Zgjidhni «I personalizuar» për të përzgjedhur ekipe, gara ose sporte të tëra vetëm për kalendarin. Lëreni listën bosh për t’i fshehur sportet në kalendar. Zgjedhjet te «Sportet e mia» ruhen.</string>
 </resources>

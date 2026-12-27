@@ -64,4 +64,6 @@
     <string name="sport_name_other">Fler sporter</string>
     <string name="calendar_premiere">Premiär</string>
     <string name="calendar_remove_series">Ta bort från kalendern</string>
+    <string name="calendar_custom">Anpassad</string>
+    <string name="calendar_custom_hint">Välj ”Anpassad” för att välja lag, tävlingar eller hela sporter bara för kalendern. Lämna listan tom för att dölja sport i kalendern. Dina val under ”Mina sporter” behålls.</string>
 </resources>

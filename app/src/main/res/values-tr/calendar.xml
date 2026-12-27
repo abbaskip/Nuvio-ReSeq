@@ -64,4 +64,6 @@
     <string name="sport_name_other">Diğer sporlar</string>
     <string name="calendar_premiere">Prömiyer</string>
     <string name="calendar_remove_series">Takvimden kaldır</string>
+    <string name="calendar_custom">Özel</string>
+    <string name="calendar_custom_hint">Yalnızca takvim için takım, turnuva veya spor dalı seçmek üzere “Özel” seçeneğini kullanın. Sporları takvimde gizlemek için listeyi boş bırakın. “Sporlarım” bölümündeki seçimleriniz korunur.</string>
 </resources>

@@ -64,4 +64,6 @@
     <string name="sport_name_other">Các môn khác</string>
     <string name="calendar_premiere">Công chiếu</string>
     <string name="calendar_remove_series">Xóa khỏi lịch</string>
+    <string name="calendar_custom">Tùy chỉnh</string>
+    <string name="calendar_custom_hint">Chọn “Tùy chỉnh” để chọn đội, giải đấu hoặc cả môn thể thao riêng cho lịch. Để trống danh sách nếu muốn ẩn thể thao khỏi lịch. Các lựa chọn trong “Thể thao của tôi” vẫn được giữ nguyên.</string>
 </resources>

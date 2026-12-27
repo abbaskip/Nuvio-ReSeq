@@ -64,4 +64,6 @@
     <string name="sport_name_other">Mais esportes</string>
     <string name="calendar_premiere">Estreia</string>
     <string name="calendar_remove_series">Remover do calendário</string>
+    <string name="calendar_custom">Personalizado</string>
+    <string name="calendar_custom_hint">Escolha “Personalizado” para selecionar times, competições ou modalidades inteiras só para o calendário. Deixe a lista vazia para ocultar os esportes no calendário. Suas escolhas em “Meus esportes” serão mantidas.</string>
 </resources>

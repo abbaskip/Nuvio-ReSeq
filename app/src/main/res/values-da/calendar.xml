@@ -64,4 +64,6 @@
     <string name="sport_name_other">Flere sportsgrene</string>
     <string name="calendar_premiere">Premiere</string>
     <string name="calendar_remove_series">Fjern fra kalenderen</string>
+    <string name="calendar_custom">Brugerdefineret</string>
+    <string name="calendar_custom_hint">Vælg „Brugerdefineret“ for at vælge hold, turneringer eller hele sportsgrene kun til kalenderen. Lad listen være tom for at skjule sport i kalenderen. Dine valg under „Mine sportsgrene“ bevares.</string>
 </resources>

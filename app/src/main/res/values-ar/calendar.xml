@@ -64,4 +64,6 @@
     <string name="sport_name_other">رياضات أخرى</string>
     <string name="calendar_premiere">عرض أول</string>
     <string name="calendar_remove_series">إزالة من التقويم</string>
+    <string name="calendar_custom">مخصص</string>
+    <string name="calendar_custom_hint">اختر «مخصص» لتحديد الفرق أو البطولات أو الرياضات بأكملها للتقويم فقط. اترك القائمة فارغة لإخفاء الرياضة من التقويم. لن تتغير اختياراتك في «رياضاتي».</string>
 </resources>

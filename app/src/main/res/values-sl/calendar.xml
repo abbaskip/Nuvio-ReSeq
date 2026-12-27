@@ -64,4 +64,6 @@
     <string name="sport_name_other">Drugi športi</string>
     <string name="calendar_premiere">Premiera</string>
     <string name="calendar_remove_series">Odstrani iz koledarja</string>
+    <string name="calendar_custom">Po meri</string>
+    <string name="calendar_custom_hint">Izberite »Po meri«, da samo za koledar izberete ekipe, tekmovanja ali celotne športe. Če želite skriti šport v koledarju, pustite seznam prazen. Izbira v razdelku »Moji športi« se ohrani.</string>
 </resources>

@@ -64,4 +64,6 @@
     <string name="sport_name_other">更多运动</string>
     <string name="calendar_premiere">首播</string>
     <string name="calendar_remove_series">从日历中移除</string>
+    <string name="calendar_custom">自定义</string>
+    <string name="calendar_custom_hint">选择“自定义”，即可单独为日历选择球队、赛事或整个运动项目。将列表留空即可在日历中隐藏体育赛事。“我的运动”中的选择会保留。</string>
 </resources>

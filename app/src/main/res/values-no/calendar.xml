@@ -64,4 +64,6 @@
     <string name="sport_name_other">Flere idretter</string>
     <string name="calendar_premiere">Premiere</string>
     <string name="calendar_remove_series">Fjern fra kalenderen</string>
+    <string name="calendar_custom">Egendefinert</string>
+    <string name="calendar_custom_hint">Velg «Egendefinert» for å velge lag, konkurranser eller hele idretter bare for kalenderen. La listen stå tom for å skjule sport i kalenderen. Valgene under «Mine idretter» beholdes.</string>
 </resources>

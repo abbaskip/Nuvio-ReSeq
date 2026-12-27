@@ -1676,8 +1676,11 @@ private fun PlaybackNavHost(
                             // The earlier episode's Stream screen goes too, so Back from this list
                             // does not reach it.
                             val earlierEpisodeStreams = openCurrentEpisode &&
-                                navController.currentBackStack.value.any {
-                                    it.destination.route?.startsWith("stream/") == true
+                                try {
+                                    navController.getBackStackEntry(Screen.Stream.route)
+                                    true
+                                } catch (_: IllegalArgumentException) {
+                                    false
                                 }
 
                             navController.navigate(route) {

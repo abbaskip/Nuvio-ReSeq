@@ -64,4 +64,6 @@
     <string name="sport_name_other">Más deportes</string>
     <string name="calendar_premiere">Estreno</string>
     <string name="calendar_remove_series">Quitar del calendario</string>
+    <string name="calendar_custom">Personalizado</string>
+    <string name="calendar_custom_hint">Elige «Personalizado» para seleccionar equipos, competencias o deportes completos solo para el calendario. Deja la lista vacía para ocultar los deportes del calendario. Tu selección en «Mis deportes» se conserva.</string>
 </resources>

@@ -301,9 +301,11 @@ internal fun CalendarSportsPicker(calendar: CalendarViewModel = hiltViewModel(),
     val profile = calendar.profile.collectAsStateWithLifecycle(initialValue = null).value ?: return
     key(profile) {
         val pref = remember(profile) { calendar.preferences.selection(profile) }
-            .collectAsStateWithLifecycle(initialValue = null).value ?: return@key
-        SportsPicker(sports, backLabel = stringResource(R.string.nav_calendar),
-            calendarList = CalendarSportsEditor(pref.sports.picks, remember(profile) { calendar.preferences.sportsEditor(profile) }),
-            onClose = onClose)
+            .collectAsStateWithLifecycle(initialValue = null).value
+        if (pref != null) {
+            SportsPicker(sports, backLabel = stringResource(R.string.nav_calendar),
+                calendarList = CalendarSportsEditor(pref.sports.picks, remember(profile) { calendar.preferences.sportsEditor(profile) }),
+                onClose = onClose)
+        }
     }
 }

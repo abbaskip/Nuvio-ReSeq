@@ -23,6 +23,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
 import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,7 +101,17 @@ class PluginManagerRefreshTest {
         }
         server.start()
         val filesDir = createTempDirectory("plugin-refresh").toFile()
-        val dataStore = profileDataStore(activeProfileId, filesDir)
+        val realStore = profileDataStore(activeProfileId, filesDir)
+        // Android permits ":" in scraper filenames. Only translate that character at the
+        // Windows test filesystem boundary. Profile resolution and both stores stay real.
+        val windowsHost = File.separatorChar == '\\'
+        val dataStore = if (windowsHost) spyk(realStore).also { store ->
+            coEvery { store.saveScraperCode(any(), any()) } coAnswers {
+                val dir = realStore.codeDir
+                dir.mkdirs()
+                File(dir, firstArg<String>().replace(':', '_') + ".js").writeText(secondArg<String>())
+            }
+        } else realStore
         withContext(PluginSyncProfile(1)) {
             dataStore.saveRepositories(
                 listOf(PluginRepository(id = "repo-1", name = "First", url = server.url("/manifest.json").toString())),
@@ -124,6 +135,9 @@ class PluginManagerRefreshTest {
             listOf("repo-1:scraper"),
             withContext(PluginSyncProfile(1)) { dataStore.scrapers.first().map { it.id } },
         )
+        val codeFile = if (windowsHost) "repo-1_scraper.js" else "repo-1:scraper.js"
+        assertEquals("module.exports = {}", File(filesDir, "plugin_code/$codeFile").readText())
+        assertFalse(File(filesDir, "plugin_code_p2/$codeFile").exists())
         server.shutdown()
         filesDir.deleteRecursively()
         Unit

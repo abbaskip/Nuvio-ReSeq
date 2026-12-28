@@ -118,6 +118,7 @@ internal class NativeReceiver private constructor(
     private val slots = Semaphore(4)
     private val notifications = Executors.newFixedThreadPool(4)
     private val closed = AtomicBoolean()
+    private val multicast = connectMulticastLock(appContext)
     private inner class Advert : NsdManager.RegistrationListener {
         override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) = advertisement.failed(this)
         override fun onServiceRegistered(info: NsdServiceInfo) = advertisement.ready(this)
@@ -130,6 +131,7 @@ internal class NativeReceiver private constructor(
             nsd.registerService(NsdServiceInfo().apply {
                 serviceName = connectServiceName(name)
                 serviceType = SERVICE
+                if (android.os.Build.VERSION.SDK_INT >= 33) network = lan.network
                 port = socket.localPort
                 setAttribute("v", CONNECT_MAJOR.toString())
                 setAttribute("endpoint", lan.displayAddress(socket.localPort))
@@ -206,6 +208,7 @@ internal class NativeReceiver private constructor(
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
         advertisement.close()
+        multicast?.close()
         runCatching { socket.close() }
         peers.forEach { runCatching { it.close() } }
         workers.shutdownNow()
@@ -213,7 +216,7 @@ internal class NativeReceiver private constructor(
     }
 
     companion object {
-        const val SERVICE = "_nuvio-rc._tcp."
+        const val SERVICE = "_nuvio-rc._tcp"
         fun foreground(context: Context, name: String, enrollment: ConnectEnrollment, destination: ConnectDestination): NativeReceiver? {
             if (enrollment.current() == null) return null
             val lan = ConnectLan.current(context) ?: return null

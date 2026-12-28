@@ -61,14 +61,16 @@ internal suspend fun savedEndpoint(tv: SavedTv, attempt: Int, local: (InetSocket
 class ConnectController @Inject constructor(@ApplicationContext private val context: Context, internal val enrollment: ConnectEnrollment) {
     private val nsd = context.getSystemService(NsdManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val visible = MutableStateFlow<List<NearbyTv>>(emptyList())
-    internal val devices = visible.asStateFlow()
     private val connection = MutableStateFlow<AttachedTv?>(null)
     internal val attached = connection.asStateFlow()
     private val status = MutableStateFlow<String?>(null)
     val message = status.asStateFlow()
     internal val page = MutableStateFlow<RemoteSnapshot?>(null)
-    private var discovery: NsdManager.DiscoveryListener? = null
+    private val browser = ConnectBrowser(
+        nsd, { context.getSystemService(android.net.ConnectivityManager::class.java).activeNetwork },
+        { connectMulticastLock(context) }, android.os.SystemClock::elapsedRealtime
+    ) { message -> if (request?.isActive != true) status.value = message }
+    internal val devices get() = browser.devices
     private var request: Job? = null
     private var socket: Socket? = null
     private var commands: Channel<RemoteCommand>? = null
@@ -93,58 +95,10 @@ class ConnectController @Inject constructor(@ApplicationContext private val cont
         }
     }
 
-    @Synchronized internal fun discover() {
-        if (discovery != null) return
-        if (request?.isActive != true) status.value = null
-        val listener = object : NsdManager.DiscoveryListener {
-            override fun onDiscoveryStarted(serviceType: String) = Unit
-            override fun onDiscoveryStopped(serviceType: String) {
-                synchronized(this@ConnectController) {
-                    if (discovery === this) {
-                        discovery = null
-                        visible.value = emptyList()
-                    }
-                }
-            }
-            override fun onStartDiscoveryFailed(serviceType: String, code: Int) {
-                synchronized(this@ConnectController) {
-                    if (discovery !== this) return
-                    discovery = null
-                    status.value = "Nearby devices could not be discovered."
-                }
-            }
-            override fun onStopDiscoveryFailed(serviceType: String, code: Int) = Unit
-            override fun onServiceFound(info: NsdServiceInfo) {
-                if (info.serviceType.trimEnd('.') != NativeReceiver.SERVICE.trimEnd('.')) return
-                synchronized(this@ConnectController) {
-                    if (discovery !== this || visible.value.any { it.service.serviceName == info.serviceName } || visible.value.size >= 32) return
-                    visible.value += NearbyTv(info, info.serviceName.filterNot(Char::isISOControl).take(64))
-                }
-            }
-            override fun onServiceLost(info: NsdServiceInfo) {
-                synchronized(this@ConnectController) {
-                    if (discovery !== this) return
-                    visible.value = visible.value.filterNot { it.service.serviceName == info.serviceName }
-                }
-            }
-        }
-        discovery = listener
-        runCatching { nsd.discoverServices(NativeReceiver.SERVICE, NsdManager.PROTOCOL_DNS_SD, listener) }
-            .onFailure { discovery = null; status.value = "Nearby device permission or network access is unavailable." }
-    }
-    @Synchronized internal fun refreshEmptyDiscovery() {
-        if (visible.value.isEmpty()) {
-            stopDiscovery()
-            discover()
-        }
-    }
+    internal fun discover() = browser.start()
+    internal fun refreshDiscovery() = browser.tick()
+    internal fun stopDiscovery() = browser.close()
 
-    @Synchronized internal fun stopDiscovery() {
-        val listener = discovery ?: return
-        discovery = null
-        runCatching { nsd.stopServiceDiscovery(listener) }
-        visible.value = emptyList()
-    }
     @Suppress("DEPRECATION")
     private suspend fun resolve(info: NsdServiceInfo) = withTimeout(5000L) {
         suspendCancellableCoroutine<InetSocketAddress> { result ->

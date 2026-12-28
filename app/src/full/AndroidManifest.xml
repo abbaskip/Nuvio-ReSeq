@@ -6,7 +6,6 @@
 
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <queries>
         <intent><action android:name="com.novalauncher.THEME" /></intent>
         <intent><action android:name="org.adw.launcher.THEMES" /></intent>

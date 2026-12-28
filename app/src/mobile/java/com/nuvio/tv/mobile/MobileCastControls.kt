@@ -51,8 +51,8 @@ internal fun savedTvRows(paired: List<SavedTv>, nearby: List<String>): List<Save
                     native.resumeSaved()
                     native.discover()
                     while (true) {
-                        kotlinx.coroutines.delay(15_000)
-                        native.refreshEmptyDiscovery()
+                        kotlinx.coroutines.delay(3_000)
+                        native.refreshDiscovery()
                     }
                 } finally {
                     native.stopDiscovery()
@@ -87,7 +87,13 @@ internal fun savedTvRows(paired: List<SavedTv>, nearby: List<String>): List<Save
                 savedTvRows(paired, devices.map { it.service.serviceName }).forEach { tv ->
                     ConnectDeviceRow(tv.name + " · Saved", Icons.Default.Tv) { native.reconnect(tv) }
                 }
-                if ((devices.isEmpty() && paired.isEmpty()) || status != null) Label(status ?: "Looking for ReSeq TVs…", Modifier.padding(horizontal = 20.dp), small = true)
+                if ((devices.isEmpty() && paired.isEmpty()) || status != null) {
+                    var showAddressHint by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { kotlinx.coroutines.delay(15_000); showAddressHint = true }
+                    val hint = if (showAddressHint) "Still looking. In ReSeq Connect on the TV, check for a TV address. You can enter it here."
+                        else "Looking for ReSeq TVs…"
+                    Label(status ?: hint, Modifier.padding(horizontal = 20.dp), small = true)
+                }
                 ConnectDeviceRow("Enter TV address", Icons.Default.Add) { manual = !manual }
                 if (manual) {
                     OutlinedTextField(address, { address = it.take(90); invalid = false },

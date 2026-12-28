@@ -30,24 +30,29 @@ internal fun MobileIptvLibrary(back: () -> Unit, play: (String) -> Unit, initial
     var categories by rememberSaveable { mutableStateOf(false) }
     val search: OnDemandLibrarySearchViewModel = hiltViewModel()
     val results by search.ui.collectAsStateWithLifecycle()
-    var seeded by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(initialSearch) {
-        if (!seeded && initialSearch != null) search.queryChanged(initialSearch)
-        seeded = true
+    // Keep edits (including the space before the next word) independent of result updates.
+    var globalQuery by rememberSaveable { mutableStateOf(initialSearch ?: results.query) }
+    var libraryQuery by rememberSaveable { mutableStateOf(state.query) }
+    fun selectSection(section: OnDemandSection) {
+        libraryQuery = ""
+        vm.select(section)
     }
     val keyboard = LocalSoftwareKeyboardController.current
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
         BrowseHeading("IPTV movies and series", back)
         LazyRow {
             items(VodKind.entries.toList()) { kind -> Action(if (kind == VodKind.MOVIE) "Movies" else "Series", selected = state.kind == kind && !global) {
-                global = false; vm.selectKind(kind)
+                if (kind != state.kind) libraryQuery = ""
+                global = false
+                vm.selectKind(kind)
             } }
             item { Action("Search all", selected = global) { global = true } }
             if (!global) item { Action("Manage categories") { categories = true } }
             if (!global && state.hasGenres) item { Action("Genres", selected = state.byGenre, onClick = vm::toggleGenres) }
         }
         if (global) {
-            MobileTextInput("Search all IPTV libraries", results.query, search::queryChanged)
+            MobileTextInput("Search all IPTV libraries", globalQuery) { globalQuery = it }
+            LaunchedEffect(search, globalQuery) { search.queryChanged(globalQuery) }
             LazyRow {
                 items(listOf(null, VodKind.MOVIE, VodKind.SERIES)) { kind ->
                     Action(when (kind) { null -> "All"; VodKind.MOVIE -> "Movies"; else -> "Series" },
@@ -55,23 +60,31 @@ internal fun MobileIptvLibrary(back: () -> Unit, play: (String) -> Unit, initial
                 }
             }
         } else {
-            MobileTextInput("Search this library", state.query, vm::search)
+            MobileTextInput("Search this library", libraryQuery) { libraryQuery = it }
+            val query = libraryQuery.trim()
+            LaunchedEffect(vm, query, state.query) {
+                if (query == state.query) return@LaunchedEffect
+                if (query.isNotEmpty()) kotlinx.coroutines.delay(250)
+                vm.search(query)
+            }
             LazyRow { items(state.sections) { section ->
                 val title = when (section) { OnDemandSection.All -> "All"; OnDemandSection.Recent -> "Recent"
                     is OnDemandSection.Category -> section.category.name; is OnDemandSection.Genre -> section.name }
                 Action(title, selected = section.key == state.selectedKey) {
-                    if (vm.isLocked(section)) locked = section else vm.select(section)
+                    if (vm.isLocked(section)) locked = section else selectSection(section)
                 }
             } }
             LazyRow { items(VodSort.entries.toList()) { sort -> Action(sort.label, selected = sort == state.sort) { vm.setSort(sort) } } }
         }
-        val busy = if (global) results.loading else state.loading
+        val pending = if (global) globalQuery != results.query else libraryQuery.trim() != state.query
+        val busy = pending || if (global) results.loading else state.loading
         if (busy) LinearProgressIndicator()
+        if (pending) return@Column
         if (global && results.error) Action("Retry search", onClick = search::submit)
-        if (!busy && (if (global) results.rows.all { it.items.isEmpty() } else state.items.isEmpty())) {
+        if (!busy && (if (global) !results.error && results.rows.all { it.items.isEmpty() } else state.items.isEmpty())) {
             Label(when {
-                !global -> "No titles in this selection. Enable movie and series import for your IPTV source."
-                results.query.trim().length < 2 -> "Search by movie or series title."
+                !global && state.query.isBlank() -> "No titles in this selection. Enable movie and series import for your IPTV source."
+                global && results.query.trim().length < 2 -> "Search by movie or series title."
                 else -> "No matching titles."
             })
         }
@@ -105,7 +118,7 @@ internal fun MobileIptvLibrary(back: () -> Unit, play: (String) -> Unit, initial
         }
     }
     locked?.let { section -> MobilePinPrompt("Unlock category", { locked = null }) { pin ->
-        vm.unlock(section, pin).also { if (it) { locked = null; vm.select(section) } }
+        vm.unlock(section, pin).also { if (it) { locked = null; selectSection(section) } }
     } }
     if (categories) MobileVodCategories(vm, state.kind) { categories = false }
     selected?.let { item ->

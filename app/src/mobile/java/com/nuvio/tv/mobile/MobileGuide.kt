@@ -54,6 +54,8 @@ internal fun MobileGuide(vm: LiveTvViewModel, onTune: (LiveChannel) -> Unit, onR
     var selected by remember { mutableStateOf<Pair<LiveChannel, EpgProgram>?>(null) }
     var locked by remember { mutableStateOf<ChannelGroup?>(null) }
     var searching by rememberSaveable { mutableStateOf(false) }
+    // The guide rebuilds on a background thread. Its last completed query can lag behind the keyboard.
+    var channelQuery by rememberSaveable { mutableStateOf("") }
     var programmeMode by rememberSaveable { mutableStateOf(false) }
     var programmeQuery by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf<LiveChannel?>(null) }
@@ -93,7 +95,7 @@ internal fun MobileGuide(vm: LiveTvViewModel, onTune: (LiveChannel) -> Unit, onR
             }
             MediaIconAction("Search", Icons.Default.Search, showLabel = wide, selected = searching) {
                 searching = !searching
-                if (searching) vm.setSearchQuery("") else vm.selectGroup(ChannelGroup.ALL)
+                if (searching) channelQuery = "" else vm.selectGroup(ChannelGroup.ALL)
             }
             MediaIconAction("Sources", Icons.Default.Dns, showLabel = wide, onClick = onSetup)
         }
@@ -144,7 +146,20 @@ internal fun MobileGuide(vm: LiveTvViewModel, onTune: (LiveChannel) -> Unit, onR
                 }
                 return@Column
             }
-            MobileTextInput("Channel or programme", ui.searchQuery, vm::setSearchQuery)
+            MobileTextInput("Channel name or number", channelQuery) { channelQuery = it }
+            LaunchedEffect(vm, channelQuery) {
+                if (channelQuery.isNotBlank()) kotlinx.coroutines.delay(250)
+                vm.setSearchQuery(channelQuery)
+            }
+            if (channelQuery.isBlank()) return@Column
+            if (ui.selectedGroupId != ChannelGroup.SEARCH || ui.searchQuery != channelQuery) {
+                LinearProgressIndicator()
+                return@Column
+            }
+            if (ui.channels.isEmpty()) {
+                Label("No matching channels.", Modifier.padding(8.dp))
+                return@Column
+            }
         }
         if (ui.channels.isEmpty()) Label("No channels in this group.", Modifier.padding(8.dp))
         else ChannelTimeline(ui.channels, programs, now, start, 12, settings.use24HourClock, list, scroll,

@@ -111,6 +111,8 @@ import com.nuvio.tv.ui.components.MonochromePosterPlaceholder
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.components.RewatchMarker
 import com.nuvio.tv.ui.components.WatchedMarker
+import com.nuvio.tv.ui.components.artwork.artworkTabColor
+import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.domain.model.CardDepthSurface
 import com.nuvio.tv.ui.components.LocalCardDepthStyle
@@ -329,6 +331,20 @@ private fun SeasonTab(
     val longPressKeyTracker = rememberLongPressKeyTracker()
     val label = if (season == 0) stringResource(R.string.episodes_specials) else stringResource(R.string.episodes_season, season)
     val isHighlighted = isFocused || (isSelected && !rowHasFocus)
+    val containerColor by animateColorAsState(
+        targetValue = artworkTabColor(isSelected, NuvioTheme.colors.SurfaceVariant),
+        animationSpec = NuvioMotion.mediumTween(),
+        label = "seasonTabContainer"
+    )
+    val textColor by animateColorAsState(
+        targetValue = when {
+            isFocused -> NuvioTheme.colors.OnSecondary
+            isSelected -> NuvioTheme.colors.TextPrimary
+            else -> textSecondary
+        },
+        animationSpec = if (isFocused) snap() else NuvioMotion.mediumTween(),
+        label = "seasonTabText"
+    )
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Card(

@@ -5,7 +5,9 @@ import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.ui.theme.NuvioTheme
 
+import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -22,11 +24,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,9 +38,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -75,7 +82,9 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.toSize
 import com.nuvio.tv.core.player.BackgroundTrailerRequest
 import com.nuvio.tv.core.player.LocalBackgroundTrailerController
+import com.nuvio.tv.core.player.TrailerSurround
 import com.nuvio.tv.ui.components.BackgroundTrailerRequestEffect
+import com.nuvio.tv.ui.components.artwork.ArtworkBackgroundSpec
 import com.nuvio.tv.ui.components.AutoScrollingText
 import com.nuvio.tv.ui.components.HeroAgeRatingStatusBadges
 import com.nuvio.tv.ui.components.heroAgeRatingBadgeText
@@ -154,7 +163,7 @@ internal fun <T : Any> planHeroBackdropSlotTransition(
 }
 
 internal class HeroBackdropSlotLoadState<T : Any> {
-    private val lastLoaded = arrayOfNulls<Any?>(2)
+    private val lastLoaded = mutableStateListOf<Any?>(null, null)
     private val hasError = booleanArrayOf(false, false)
 
     fun onSlotAssigned(slot: Int) {
@@ -198,7 +207,18 @@ internal class HeroBackdropSlotController<T : Any>(
         private set
     var loadedImageModel by mutableStateOf<T?>(null)
         private set
+    val activeModel: T? get() = if (activeSlot == 0) slotAModel else slotBModel
     private val loadState = HeroBackdropSlotLoadState<T>()
+
+    fun isSlotLoaded(slot: Int): Boolean =
+        (if (slot == 0) slotAModel else slotBModel)?.let { loadState.isLoaded(slot, it) } == true
+
+    fun slotAlpha(slot: Int, blend: Float): Float = when {
+        !isSlotLoaded(slot) -> 0f
+        slot == 1 -> blend
+        blend < 1f && isSlotLoaded(1) -> 1f
+        else -> 1f - blend
+    }
 
     fun planTransition(newModel: T, blend: Float): HeroBackdropSlotPlan {
         val currentA = slotAModel
@@ -299,8 +319,12 @@ internal fun ModernHeroScene(
     requestHeightPx: Int,
     onTrailerEnded: () -> Unit,
     onFirstFrameRendered: () -> Unit,
-    onBackdropFailed: (String) -> Unit = {}
+    onBackdropFailed: (String) -> Unit = {},
+    artworkSpec: ArtworkBackgroundSpec? = null,
+    artworkStartInset: Dp = 0.dp
 ) {
+    val artworkSource = remember { HeroArtworkSource() }
+    val backgroundTrailerController = LocalBackgroundTrailerController.current
     ModernHeroMediaLayer(
         heroBackdrop = { state().heroBackdrop },
         shouldPlayHeroTrailer = { state().shouldPlayTrailer },
@@ -313,16 +337,69 @@ internal fun ModernHeroScene(
         isFullScreen = isFullScreen,
         onTrailerEnded = onTrailerEnded,
         onFirstFrameRendered = onFirstFrameRendered,
-        modifier = modifier,
+        modifier = if (artworkSpec == null) {
+            modifier
+        } else {
+            modifier.drawBehind {
+                if (backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) drawRect(bgColor)
+            }
+        },
         requestWidthPx = requestWidthPx,
         requestHeightPx = requestHeightPx,
-        onBackdropFailed = onBackdropFailed
+        onBackdropFailed = onBackdropFailed,
+        artworkSource = artworkSource.takeIf { artworkSpec != null }
     )
-    ModernHeroGradientLayer(
-        bgColor = bgColor,
-        isFullScreen = isFullScreen,
-        modifier = modifier
-    )
+    if (artworkSpec != null) {
+        ModernHeroArtworkBackground(
+            source = artworkSource,
+            spec = artworkSpec,
+            startInset = artworkStartInset,
+            bgColor = bgColor
+        )
+    } else {
+        ModernHeroGradientLayer(
+            bgColor = bgColor,
+            isFullScreen = isFullScreen,
+            modifier = modifier
+        )
+    }
+}
+
+internal fun heroBackdropFadeSpec(requestedAt: Long): TweenSpec<Float> {
+    val motion = NuvioMotion.tokens
+    val timeLeft = motion.durations.overlay - (SystemClock.uptimeMillis() - requestedAt).toInt()
+    return if (timeLeft < motion.durations.quick) {
+        tween(motion.durations.quick, easing = motion.easings.decelerate)
+    } else {
+        tween(timeLeft, easing = motion.easings.standard)
+    }
+}
+
+@Composable
+internal fun HeroBackdropSlots(
+    controller: HeroBackdropSlotController<ImageRequest>,
+    alignment: Alignment,
+    slotAlpha: (Int) -> Float
+) {
+    for (slot in 0..1) {
+        val model = (if (slot == 0) controller.slotAModel else controller.slotBModel) ?: continue
+        key(slot, if (slot == 0) controller.slotAGeneration else controller.slotBGeneration, model) {
+            AsyncImage(
+                model = model,
+                contentDescription = null,
+                onSuccess = { controller.onSuccess(slot, model) },
+                onError = { controller.onError(slot, model) },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                        alpha = slotAlpha(slot)
+                    },
+                contentScale = ContentScale.Crop,
+                alignment = alignment
+            )
+        }
+    }
 }
 
 @Composable
@@ -341,7 +418,8 @@ internal fun ModernHeroMediaLayer(
     modifier: Modifier,
     requestWidthPx: Int,
     requestHeightPx: Int,
-    onBackdropFailed: (String) -> Unit = {}
+    onBackdropFailed: (String) -> Unit = {},
+    artworkSource: HeroArtworkSource? = null
 ) {
     val shouldPlay by remember { derivedStateOf { shouldPlayHeroTrailer() } }
     val trailerRendered by remember { derivedStateOf { heroTrailerFirstFrameRendered() } }
@@ -373,24 +451,42 @@ internal fun ModernHeroMediaLayer(
     }
     val currentImageModel by rememberUpdatedState(imageModel)
     val currentDisplayedBackdrop by rememberUpdatedState(displayedBackdrop)
-    // Persistent 2-slot A/B ping-pong layers keep AsyncImagePainter alive across focus moves
+    // 2-slot A/B ping-pong layers keep the visible AsyncImagePainter alive until the next one has loaded
     // and crossfade strictly inside graphicsLayer draw phase (0 painter teardowns, 0 black flashes).
     val slotController = remember(imageModel == null) { HeroBackdropSlotController<ImageRequest>(initialModel = imageModel) }
     val backdropBlend = remember(imageModel == null) { Animatable(0f) }
     LaunchedEffect(imageModel) {
         if (imageModel == null) return@LaunchedEffect
+        val requestedAt = SystemClock.uptimeMillis()
+        artworkSource?.onHeroChanging()
         slotController.applyTransition(
             newModel = imageModel,
             currentBlend = { backdropBlend.value },
             isTrailerOverlayVisible = { transitionProgressState.value > 0f },
             snapBlend = { target -> backdropBlend.snapTo(target) },
             animateBlend = { target ->
-                backdropBlend.animateTo(
-                    targetValue = target,
-                    animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.overlay)
-                )
+                withTimeoutOrNull(HERO_BACKDROP_HOLD_MS) {
+                    snapshotFlow {
+                        slotController.activeModel == null || (
+                            slotController.loadedImageModel == imageModel &&
+                                (artworkSource == null || artworkSource.readyUrl == imageModel.data)
+                            )
+                    }.first { it }
+                }
+                val fade = heroBackdropFadeSpec(requestedAt)
+                artworkSource?.onHeroFading(imageModel, fade)
+                backdropBlend.animateTo(targetValue = target, animationSpec = fade)
             }
         )
+        artworkSource?.onHeroChanged(imageModel)
+    }
+    if (artworkSource != null) {
+        LaunchedEffect(artworkSource, displayedBackdrop) {
+            artworkSource.url = displayedBackdrop
+        }
+        LaunchedEffect(artworkSource, slotController) {
+            artworkSource.slots = slotController
+        }
     }
     LaunchedEffect(displayedBackdrop) {
         HeroBackdropState.update(displayedBackdrop)
@@ -551,6 +647,14 @@ internal fun ModernHeroGradientLayer(
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val topNavigation = LocalTopNavigationContentGutter.current != null
+    val trailerController = LocalBackgroundTrailerController.current
+    val surround = remember(bgColor, isRtl) { HeroGradientSurround(bgColor, isRtl) }
+    if (trailerController != null) {
+        DisposableEffect(trailerController, surround) {
+            trailerController.registerSurround(surround)
+            onDispose { trailerController.unregisterSurround(surround) }
+        }
+    }
     Box(
         modifier = modifier
             .graphicsLayer {
@@ -615,23 +719,92 @@ internal fun ModernHeroGradientLayer(
                 )
 
                 onDrawBehind {
-                    // 1. Horizontal fade (reversed in RTL)
-                    val rectLeft = if (isRtl) size.width - horizontalFadeEndX else 0f
-                    drawRect(
-                        brush = horizontalGradient,
-                        topLeft = Offset(rectLeft, 0f),
-                        size = Size(horizontalFadeEndX, size.height)
-                    )
-                    
-                    // 2. Bottom vertical strip
-                    drawRect(
-                        brush = verticalGradient,
-                        topLeft = Offset(0f, bottomStripStartY),
-                        size = Size(size.width, size.height - bottomStripStartY)
-                    )
+                    if (trailerController?.isDrawing(surround) != true) gradient.draw(this)
                 }
             }
     )
+}
+
+private class HeroGradientSurround(private val bgColor: Color, private val isRtl: Boolean) : TrailerSurround {
+    override fun DrawScope.drawAround(closed: Rect, media: Rect, openFraction: Float) {
+        val overlap = if (openFraction > 0f) 1f else 0f
+        val gradient = HeroGradient(
+            size = Size(media.width + overlap, media.height + overlap),
+            bgColor = bgColor,
+            isRtl = isRtl,
+            fullScreen = false,
+            fadeSize = closed.size * (1f - openFraction)
+        )
+        translate(if (isRtl) media.left else media.left - overlap, media.top) { gradient.draw(this) }
+    }
+}
+
+private class HeroGradient(
+    private val size: Size,
+    bgColor: Color,
+    isRtl: Boolean,
+    fullScreen: Boolean,
+    fadeSize: Size = size
+) {
+    private val horizontalFadeWidth = fadeSize.width * if (fullScreen) 0.65f else 0.45f
+    private val horizontalFadeLeft = if (isRtl) size.width - horizontalFadeWidth else 0f
+    private val horizontalStops = if (fullScreen) {
+        arrayOf(
+            0.0f to bgColor,
+            0.22f to bgColor.copy(alpha = 0.90f),
+            0.46f to bgColor.copy(alpha = 0.80f),
+            0.76f to bgColor.copy(alpha = 0.42f),
+            1.0f to Color.Transparent
+        )
+    } else {
+        arrayOf(
+            0.0f to bgColor,
+            0.22f to bgColor.copy(alpha = 0.86f),
+            0.46f to bgColor.copy(alpha = 0.56f),
+            0.76f to bgColor.copy(alpha = 0.16f),
+            1.0f to Color.Transparent
+        )
+    }
+    private val horizontalGradient = Brush.horizontalGradient(
+        colorStops = horizontalStops,
+        startX = if (isRtl) size.width else 0f,
+        endX = if (isRtl) horizontalFadeLeft else horizontalFadeWidth
+    )
+    private val bottomFadeTop = size.height - fadeSize.height * if (fullScreen) 0.36f else 0.18f
+    private val verticalGradient = Brush.verticalGradient(
+        colorStops = if (fullScreen) {
+            arrayOf(
+                0.0f to Color.Transparent,
+                0.30f to bgColor.copy(alpha = 0.35f),
+                0.60f to bgColor.copy(alpha = 0.75f),
+                1.0f to bgColor
+            )
+        } else {
+            arrayOf(
+                0.0f to Color.Transparent,
+                0.40f to bgColor.copy(alpha = 0.25f),
+                0.75f to bgColor.copy(alpha = 0.65f),
+                1.0f to bgColor
+            )
+        },
+        startY = bottomFadeTop,
+        endY = size.height
+    )
+
+    fun draw(scope: DrawScope) = with(scope) {
+        // 1. Horizontal fade (reversed in RTL)
+        drawRect(
+            brush = horizontalGradient,
+            topLeft = Offset(horizontalFadeLeft, 0f),
+            size = Size(horizontalFadeWidth, this@HeroGradient.size.height)
+        )
+        // 2. Bottom vertical strip
+        drawRect(
+            brush = verticalGradient,
+            topLeft = Offset(0f, bottomFadeTop),
+            size = Size(this@HeroGradient.size.width, this@HeroGradient.size.height - bottomFadeTop)
+        )
+    }
 }
 
 @Composable
@@ -1011,5 +1184,6 @@ private fun HeroMetaDivider(
 }
 
 internal const val HOME_HERO_TRAILER_OWNER = "home_hero"
+internal const val HERO_BACKDROP_HOLD_MS = 1000L
 private const val HERO_TRAILER_HOLD_MS = 700L
 private const val HERO_TRAILER_RELEASE_DELAY_MS = 1000L

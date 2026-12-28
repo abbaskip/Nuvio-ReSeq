@@ -75,7 +75,9 @@ import kotlin.math.abs
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nuvio.tv.R
@@ -94,12 +96,14 @@ import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.nuvio.tv.domain.model.BackgroundMode
 import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
 import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.launcher.showAppRowArtwork
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.ContinueWatchingOptionsDialog
+import com.nuvio.tv.ui.components.artwork.ArtworkBackgroundSpec
 import com.nuvio.tv.LocalSidebarExpanded
 import com.nuvio.tv.LocalContentFocusRequester
 import com.nuvio.tv.ui.util.LocalRecompositionHighlighterEnabled
@@ -186,7 +190,8 @@ fun ModernHomeContent(
     onOpenFlickPick: (() -> Unit)? = null,
     onPlayFeatured: ((MetaPreview) -> Unit)? = null,
     onRequestFeaturedTrailer: (MetaPreview) -> Unit = {},
-    onFeaturedRotationAllowed: (Boolean) -> Unit = {}
+    onFeaturedRotationAllowed: (Boolean) -> Unit = {},
+    artworkStartInset: Dp = 0.dp
 ) {
     val onRowItemFocusedPassedDown = rememberUpdatedState(onRowItemFocusedCallback)
     val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
@@ -196,6 +201,7 @@ fun ModernHomeContent(
     val useLandscapePosters = uiState.modernLandscapePostersEnabled
     val alwaysShowLandscapeClearlogo = uiState.alwaysShowLandscapeClearlogo
     val fullScreenBackdrop = uiState.modernHeroFullScreenBackdropEnabled
+    val backgroundMode = uiState.homeBackgroundMode
     val trailerPlaybackTarget = uiState.focusedPosterBackdropTrailerPlaybackTarget
     val effectiveAutoplayEnabled =
         uiState.focusedPosterBackdropTrailerEnabled &&
@@ -756,7 +762,7 @@ fun ModernHomeContent(
                 false
             }
             .drawBehind {
-                if (backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) drawRect(rootBackgroundColor)
+                if (backgroundMode == BackgroundMode.NORMAL && backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) drawRect(rootBackgroundColor)
             }
     ) {
             val posterCardCornerRadius = remember(uiState.posterCardCornerRadiusDp) { uiState.posterCardCornerRadiusDp.dp }
@@ -989,6 +995,19 @@ fun ModernHomeContent(
                     .height(if (fullScreenBackdrop) screenHeight else heroBackdropHeight)
             }
 
+            val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            val artworkSpec = remember(backgroundMode, fullScreenBackdrop, screenWidth, screenHeight, heroBackdropHeight, artworkStartInset, isRtl) {
+                heroArtworkSpec(
+                    mode = backgroundMode,
+                    fullScreen = fullScreenBackdrop,
+                    screenWidth = screenWidth,
+                    screenHeight = screenHeight,
+                    backdropHeight = heroBackdropHeight,
+                    startInset = artworkStartInset,
+                    isRtl = isRtl
+                )
+            }
+
             val onTrailerEndedLambda = remember(shouldPlayCollectionHeroVideoState, collectionHeroVideoPlaybackKey, showFeatured, featuredItem?.id) {
                 {
                     if (showFeatured.value) {
@@ -1045,7 +1064,8 @@ fun ModernHomeContent(
                     modifier = heroMediaModifier,
                     onTrailerEnded = onTrailerEndedLambda,
                     onFirstFrameRendered = onFirstFrameRenderedLambda,
-                    onBackdropFailed = { failedBackdrop.value = it }
+                    onBackdropFailed = { failedBackdrop.value = it },
+                    artworkSpec = artworkSpec, artworkStartInset = artworkStartInset
                 )
 
                 val actionsHeight = if (showingFeatured) FeaturedActionsHeight else 0.dp
@@ -1249,6 +1269,7 @@ fun ModernHomeContent(
                 isVerticalRowsScrollingState = isVerticalRowsScrollingState,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
+                    .then(if (artworkSpec == null) Modifier else Modifier.clipBesideSidebar(artworkStartInset))
                     .onFocusChanged { contentHasFocus.value = it.hasFocus }
             )
     }
@@ -1306,7 +1327,9 @@ private fun ModernHeroSection(
     modifier: Modifier,
     onTrailerEnded: () -> Unit,
     onFirstFrameRendered: () -> Unit,
-    onBackdropFailed: (String) -> Unit
+    onBackdropFailed: (String) -> Unit,
+    artworkSpec: ArtworkBackgroundSpec?,
+    artworkStartInset: Dp
 ) {
     val highlighterEnabled = LocalRecompositionHighlighterEnabled.current
     val bgColor = NuvioTheme.colors.Background
@@ -1319,7 +1342,9 @@ private fun ModernHeroSection(
         requestHeightPx = heroMediaHeightPx,
         onTrailerEnded = onTrailerEnded,
         onFirstFrameRendered = onFirstFrameRendered,
-        onBackdropFailed = onBackdropFailed
+        onBackdropFailed = onBackdropFailed,
+        artworkSpec = artworkSpec,
+        artworkStartInset = artworkStartInset
     )
 }
 

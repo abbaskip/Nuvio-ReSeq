@@ -85,6 +85,10 @@ internal fun LayoutHomeLayoutSection(
                 onEvent(LayoutSettingsEvent.SetModernHeroFullScreenBackdropEnabled(!uiState.modernHeroFullScreenBackdropEnabled))
             }
         )
+        BackgroundModeRow(
+            mode = uiState.homeBackgroundMode,
+            onModeSelected = { onEvent(LayoutSettingsEvent.SetHomeBackgroundMode(it)) }
+        )
     }
 
     if (uiState.selectedLayout == HomeLayout.CLASSIC) {

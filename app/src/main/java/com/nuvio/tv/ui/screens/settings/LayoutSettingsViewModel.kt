@@ -19,6 +19,7 @@ import com.nuvio.tv.data.local.TrailerSettings
 import com.nuvio.tv.data.local.StreamBadgeSettingsDataStore
 import com.nuvio.tv.data.local.TraktSettingsDataStore
 import com.nuvio.tv.data.local.TrailerSettingsDataStore
+import com.nuvio.tv.domain.model.BackgroundMode
 import com.nuvio.tv.domain.model.CardDepthStyle
 import com.nuvio.tv.domain.model.CardDepthSurface
 import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
@@ -53,6 +54,8 @@ data class LayoutSettingsUiState(
     val modernSidebarBlurEnabled: Boolean = false,
     val modernLandscapePostersEnabled: Boolean = false,
     val modernHeroFullScreenBackdropEnabled: Boolean = false,
+    val homeBackgroundMode: BackgroundMode = BackgroundMode.NORMAL,
+    val detailBackgroundMode: BackgroundMode = BackgroundMode.NORMAL,
     val heroSectionEnabled: Boolean = true,
     val discoverLocation: DiscoverLocation = DiscoverLocation.IN_SEARCH,
     val lastNonOffDiscoverLocation: DiscoverLocation = DiscoverLocation.IN_SEARCH,
@@ -119,6 +122,8 @@ sealed class LayoutSettingsEvent {
     data class SetModernSidebarBlurEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetModernLandscapePostersEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetModernHeroFullScreenBackdropEnabled(val enabled: Boolean) : LayoutSettingsEvent()
+    data class SetHomeBackgroundMode(val mode: BackgroundMode) : LayoutSettingsEvent()
+    data class SetDetailBackgroundMode(val mode: BackgroundMode) : LayoutSettingsEvent()
     data class SetHeroSectionEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetDiscoverLocation(val location: DiscoverLocation) : LayoutSettingsEvent()
     data class SetPosterLabelsEnabled(val enabled: Boolean) : LayoutSettingsEvent()
@@ -255,6 +260,16 @@ class LayoutSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             layoutPreferenceDataStore.modernHeroFullScreenBackdropEnabled.distinctUntilChanged().collectLatest { enabled ->
                 updateUiStateIfChanged { it.copy(modernHeroFullScreenBackdropEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            layoutPreferenceDataStore.homeBackgroundMode.distinctUntilChanged().collectLatest { mode ->
+                updateUiStateIfChanged { it.copy(homeBackgroundMode = mode) }
+            }
+        }
+        viewModelScope.launch {
+            layoutPreferenceDataStore.detailBackgroundMode.distinctUntilChanged().collectLatest { mode ->
+                updateUiStateIfChanged { it.copy(detailBackgroundMode = mode) }
             }
         }
         viewModelScope.launch {
@@ -506,6 +521,8 @@ class LayoutSettingsViewModel @Inject constructor(
             is LayoutSettingsEvent.SetModernSidebarBlurEnabled -> setModernSidebarBlurEnabled(event.enabled)
             is LayoutSettingsEvent.SetModernLandscapePostersEnabled -> setModernLandscapePostersEnabled(event.enabled)
             is LayoutSettingsEvent.SetModernHeroFullScreenBackdropEnabled -> setModernHeroFullScreenBackdropEnabled(event.enabled)
+            is LayoutSettingsEvent.SetHomeBackgroundMode -> setHomeBackgroundMode(event.mode)
+            is LayoutSettingsEvent.SetDetailBackgroundMode -> setDetailBackgroundMode(event.mode)
             is LayoutSettingsEvent.SetHeroSectionEnabled -> setHeroSectionEnabled(event.enabled)
             is LayoutSettingsEvent.SetDiscoverLocation -> setDiscoverLocation(event.location)
             is LayoutSettingsEvent.SetPosterLabelsEnabled -> setPosterLabelsEnabled(event.enabled)
@@ -686,6 +703,20 @@ class LayoutSettingsViewModel @Inject constructor(
         if (_uiState.value.modernHeroFullScreenBackdropEnabled == enabled) return
         viewModelScope.launch {
             layoutPreferenceDataStore.setModernHeroFullScreenBackdropEnabled(enabled)
+        }
+    }
+
+    private fun setHomeBackgroundMode(mode: BackgroundMode) {
+        if (_uiState.value.homeBackgroundMode == mode) return
+        viewModelScope.launch {
+            layoutPreferenceDataStore.setHomeBackgroundMode(mode)
+        }
+    }
+
+    private fun setDetailBackgroundMode(mode: BackgroundMode) {
+        if (_uiState.value.detailBackgroundMode == mode) return
+        viewModelScope.launch {
+            layoutPreferenceDataStore.setDetailBackgroundMode(mode)
         }
     }
 

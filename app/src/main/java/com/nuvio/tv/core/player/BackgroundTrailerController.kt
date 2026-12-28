@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -69,6 +70,13 @@ class BackgroundTrailerRequest(
             overscanZoom == other.overscanZoom
 }
 
+interface TrailerSurround {
+    fun DrawScope.drawAround(closed: Rect, media: Rect, openFraction: Float)
+    fun DrawScope.drawUnder() = Unit
+}
+
+class BackgroundTrailerOpening(val surround: TrailerSurround, val heroBounds: Rect?)
+
 data class BackgroundTrailerTransfer(
     val itemId: String,
     val videoUrl: String,
@@ -84,6 +92,12 @@ class BackgroundTrailerController @Inject constructor() {
     private var transfer: BackgroundTrailerTransfer? = null
     private var pinnedOwner: String? = null
     private var pinnedOwnerDisposed = false
+    private var cardHandoff: TrailerHandoff? = null
+    private var surround: TrailerSurround? = null
+    var opening by mutableStateOf<BackgroundTrailerOpening?>(null)
+        private set
+    var isGrowing by mutableStateOf(false)
+        private set
     private var transferTimeoutJob: Job? = null
     private val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -102,7 +116,7 @@ class BackgroundTrailerController @Inject constructor() {
         }
         if (!owners.contains(owner)) {
             owners.add(owner)
-            if (pinnedOwner != null) finishTransfer(removeSource = pinnedOwnerDisposed)
+            if (pinnedOwner != null) finishTransfer(removeSource = pinnedOwnerDisposed || pinnedOwner == CARD_TRANSFER_OWNER)
         }
     }
 
@@ -113,6 +127,7 @@ class BackgroundTrailerController @Inject constructor() {
             return
         }
         remove(owner)
+        if (transfer == null && owners.lastOrNull() == pinnedOwner) pinnedOwner = null
     }
 
     fun isRendering(videoUrl: String?): Boolean =
@@ -130,6 +145,24 @@ class BackgroundTrailerController @Inject constructor() {
 
     fun clearRendered() {
         renderedUrl = null
+        cardHandoff = null
+        finishOpening()
+    }
+
+    fun registerSurround(surround: TrailerSurround) {
+        this.surround = surround
+    }
+
+    fun unregisterSurround(surround: TrailerSurround) {
+        if (this.surround === surround) this.surround = null
+    }
+
+    fun isDrawing(surround: TrailerSurround): Boolean =
+        activeRequest != null && opening?.takeIf { it.heroBounds != null }?.surround === surround
+
+    fun finishOpening() {
+        opening = null
+        isGrowing = false
     }
 
     fun beginTransfer(itemId: String, videoUrl: String, audioUrl: String?, youtubeKey: String?): Boolean {
@@ -154,12 +187,45 @@ class BackgroundTrailerController @Inject constructor() {
         )
         pinnedOwner = owner
         pinnedOwnerDisposed = false
+        opening = active.bounds?.let { bounds -> surround?.let { BackgroundTrailerOpening(it, bounds) } }
+        isGrowing = active.bounds != null
+        startTransferTimeout()
+        return true
+    }
+
+    fun beginCardTransfer(handoff: TrailerHandoff) {
+        remove(CARD_TRANSFER_OWNER)
+        requests[CARD_TRANSFER_OWNER] = BackgroundTrailerRequest(
+            videoUrl = handoff.videoUrl,
+            audioUrl = handoff.audioUrl,
+            autoCropLetterbox = false,
+            bounds = handoff.sourceBounds,
+            overscanZoom = handoff.sourceZoom
+        )
+        owners.add(CARD_TRANSFER_OWNER)
+        transfer = BackgroundTrailerTransfer(
+            handoff.itemId,
+            handoff.videoUrl,
+            handoff.audioUrl,
+            handoff.youtubeKey
+        )
+        cardHandoff = handoff
+        pinnedOwner = CARD_TRANSFER_OWNER
+        renderedUrl = handoff.videoUrl
+        opening = surround?.let { BackgroundTrailerOpening(it, heroBounds = null) }
+        isGrowing = handoff.sourceBounds != null
+        startTransferTimeout()
+    }
+
+    fun takeCardHandoff(videoUrl: String): TrailerHandoff? =
+        cardHandoff?.takeIf { it.videoUrl == videoUrl }.also { cardHandoff = null }
+
+    private fun startTransferTimeout() {
         transferTimeoutJob?.cancel()
         transferTimeoutJob = mainScope.launch {
             delay(TRANSFER_TIMEOUT_MS)
             if (transfer != null) cancelPinnedTransfer()
         }
-        return true
     }
 
     fun pendingTransfer(itemId: String): BackgroundTrailerTransfer? = transfer?.takeIf { it.itemId == itemId }
@@ -175,6 +241,7 @@ class BackgroundTrailerController @Inject constructor() {
     private fun finishTransfer(removeSource: Boolean) {
         val owner = pinnedOwner
         pinnedOwner = null
+        finishOpening()
         transfer = null
         transferTimeoutJob?.cancel()
         transferTimeoutJob = null
@@ -189,6 +256,7 @@ class BackgroundTrailerController @Inject constructor() {
 
     private companion object {
         const val TRANSFER_TIMEOUT_MS = 5_000L
+        const val CARD_TRANSFER_OWNER = "card_transfer"
     }
 }
 

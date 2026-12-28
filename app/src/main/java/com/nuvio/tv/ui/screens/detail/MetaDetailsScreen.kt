@@ -87,7 +87,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -101,6 +100,7 @@ import com.nuvio.tv.ui.util.dpadVerticalFastScroll
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -154,6 +154,7 @@ import com.nuvio.tv.ui.components.MetaDetailsSkeleton
 import com.nuvio.tv.ui.components.PlayManualOverrideDialog
 import com.nuvio.tv.ui.components.SynopsisOverlay
 import com.nuvio.tv.ui.components.TrailerPlayer
+import com.nuvio.tv.ui.components.artwork.LocalArtworkGlass
 import com.nuvio.tv.ui.components.posteroptions.TrackingRemovalConfirmationDialog
 import com.nuvio.tv.core.tracking.supportsMembershipFor
 import kotlinx.coroutines.Job
@@ -179,7 +180,6 @@ private class DetailTapScroll {
 
 private const val RAPID_DOWN_TAP_MS = 280L
 private const val LOADING_SKELETON_DELAY_MS = 300L
-private const val LEFT_GRADIENT_FADE_FRACTION = 0.78f
 
 private enum class PeopleSectionTab {
     CAST,
@@ -669,14 +669,21 @@ fun MetaDetailsScreen(
     }
 
     val rootBackgroundTrailerController = LocalBackgroundTrailerController.current
-    val rootBackgroundColor = NuvioTheme.colors.Background
+    val detailBackground = rememberDetailBackground(
+        mode = uiState.backgroundMode,
+        artworkUrl = uiState.meta?.let { it.backdropUrl ?: it.poster } ?: heroBackdropUrl
+    )
+    val trailerGrowing = !playOnLoad &&
+        (uiState.isTrailerPlaying || uiState.isBackgroundTrailerPlaying) &&
+        rootBackgroundTrailerController?.isGrowing == true &&
+        rootBackgroundTrailerController.isRendering(uiState.trailerUrl)
     Box(
         modifier = Modifier
             .fillMaxSize()
             .drawBehind {
                 val ownTrailerRendering = (uiState.isTrailerPlaying || uiState.isBackgroundTrailerPlaying) &&
                     rootBackgroundTrailerController?.isRendering(uiState.trailerUrl) == true
-                if (!ownTrailerRendering) drawRect(rootBackgroundColor)
+                if (!ownTrailerRendering) detailBackground.drawBase(this)
             }
             .onPreviewKeyEvent { keyEvent ->
                 if (currentIsTrailerPlaying) {
@@ -761,7 +768,7 @@ fun MetaDetailsScreen(
             }
     ) {
         when {
-            uiState.isLoading -> {
+            uiState.isLoading || (trailerGrowing && uiState.meta != null) -> {
                 val loadingTrailerUrl = uiState.trailerUrl?.takeIf {
                     uiState.isTrailerPlaying || uiState.isBackgroundTrailerPlaying
                 }
@@ -783,14 +790,19 @@ fun MetaDetailsScreen(
                     )
                 }
                 var showLoadingSkeleton by remember { mutableStateOf(false) }
-                LaunchedEffect(Unit) {
+                LaunchedEffect(trailerGrowing) {
+                    if (trailerGrowing) return@LaunchedEffect
                     delay(LOADING_SKELETON_DELAY_MS)
                     showLoadingSkeleton = true
                 }
                 val loadingTrailerRendering = loadingTrailerUrl != null &&
                     rootBackgroundTrailerController?.isRendering(loadingTrailerUrl) == true
                 val loadingBackdropAlpha by animateFloatAsState(
-                    targetValue = if (loadingTrailerRendering) 0f else 1f,
+                    targetValue = when {
+                        loadingTrailerRendering -> 0f
+                        nextUpFocus != null || returnFocusEpisode != null -> detailBackground.scrolledArtworkAlpha
+                        else -> 1f
+                    },
                     animationSpec = tween(durationMillis = 800),
                     label = "loadingBackdropFade"
                 )
@@ -828,6 +840,7 @@ fun MetaDetailsScreen(
                         AsyncImage(
                             model = loadingBackdropRequest,
                             contentDescription = null,
+                            onSuccess = { detailBackground.onArtworkLoaded(loadingBackdropRequest) },
                             modifier = Modifier
                                 .fillMaxSize()
                                 .graphicsLayer { alpha = loadingBackdropAlpha },
@@ -843,19 +856,7 @@ fun MetaDetailsScreen(
                         )
                     }
                     if (hasLoadingBackdrop) {
-                        val configuration = LocalConfiguration.current
-                        val density = LocalDensity.current
-                        val loadingLeftGradient = rememberLeftGradientBitmap(
-                            backgroundColor = NuvioTheme.colors.Background,
-                            backdropWidthPx = with(density) { configuration.screenWidthDp.dp.roundToPx() },
-                            backdropHeightPx = with(density) { configuration.screenHeightDp.dp.roundToPx() },
-                            isRtl = isRtlLayout()
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .drawLeftGradient(loadingLeftGradient) { loadingGradientAlpha }
-                        )
+                        DetailBackdropFade(detailBackground) { loadingGradientAlpha }
                     }
                     if (showLoadingSkeleton && !(uiState.isTrailerPlaying && loadingTrailerRendering)) {
                         val skeletonAlpha = remember { Animatable(0f) }
@@ -1058,6 +1059,7 @@ fun MetaDetailsScreen(
                     modifier = Modifier.graphicsLayer {
                         alpha = playOnLoadReturnContentAlpha
                     },
+                    background = detailBackground,
                     drawBackground = playOnLoad && !playOnLoadReturnContentRevealed,
                     heroBackdropUrl = heroBackdropUrl,
                     meta = meta,
@@ -1428,6 +1430,7 @@ fun MetaDetailsScreen(
 @Composable
 private fun MetaDetailsContent(
     modifier: Modifier = Modifier,
+    background: DetailBackground,
     drawBackground: Boolean = false,
     heroBackdropUrl: String? = null,
     meta: Meta,
@@ -2521,7 +2524,6 @@ private fun MetaDetailsContent(
     val configuration = LocalConfiguration.current
     val localContext = LocalContext.current
     val localDensity = LocalDensity.current
-    val isRtl = isRtlLayout()
     val screenWidthDp = remember(configuration) { configuration.screenWidthDp.dp }
     val screenHeightDp = remember(configuration) { configuration.screenHeightDp.dp }
     val backdropWidthPx = remember(screenWidthDp, localDensity) {
@@ -2569,7 +2571,6 @@ private fun MetaDetailsContent(
         }
     }
 
-    val leftGradientBitmap = rememberLeftGradientBitmap(backgroundColor, backdropWidthPx, backdropHeightPx, isRtl)
     val bottomGradientBitmap = remember(backgroundColor, backdropWidthPx, backdropHeightPx) {
         val w = backdropWidthPx.coerceAtLeast(1)
         val h = backdropHeightPx.coerceAtLeast(1)
@@ -2611,7 +2612,7 @@ private fun MetaDetailsContent(
                 if (!drawBackground) return@drawBehind
                 val ownTrailerRendering = (isTrailerPlaying || isBackgroundTrailerPlaying) &&
                     contentBackgroundTrailerController?.isRendering(trailerUrl) == true
-                if (!ownTrailerRendering) drawRect(backgroundColor)
+                if (!ownTrailerRendering) background.drawBase(this)
             }
             .onPreviewKeyEvent { randomEpisodePlaybackPending }
     ) {
@@ -2632,7 +2633,7 @@ private fun MetaDetailsContent(
             onTrailerProgressChanged = onTrailerProgressChanged,
             onTrailerEnded = onTrailerEnded,
             isScrolledPastHero = isScrolledPastHero,
-            leftGradient = leftGradientBitmap,
+            background = background,
             bottomGradient = bottomGradientBitmap,
         )
 
@@ -2644,7 +2645,8 @@ private fun MetaDetailsContent(
                 restoreNoScrollBringIntoViewSpec
             } else {
                 detailPageBringIntoViewSpec
-            }
+            },
+            LocalArtworkGlass provides background.glass
         ) {
         LazyColumn(
             modifier = Modifier
@@ -3615,79 +3617,6 @@ private fun Modifier.fadeBelowHero(
 }
 
 @Composable
-private fun rememberLeftGradientBitmap(
-    backgroundColor: Color,
-    backdropWidthPx: Int,
-    backdropHeightPx: Int,
-    isRtl: Boolean
-): ImageBitmap =
-    remember(backgroundColor, backdropWidthPx, backdropHeightPx, isRtl) {
-        val w = backdropWidthPx.coerceAtLeast(1)
-        val h = backdropHeightPx.coerceAtLeast(1)
-        val transparent = backgroundColor.copy(alpha = 0f).toArgb()
-        val bmp = android.graphics.Bitmap.createBitmap(w, 2, android.graphics.Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bmp)
-        val fadeWidth = w * LEFT_GRADIENT_FADE_FRACTION
-        val shader = if (isRtl) {
-            android.graphics.LinearGradient(
-                w.toFloat(), 0f, w - fadeWidth, 0f,
-                intArrayOf(
-                    backgroundColor.copy(alpha = 1f).toArgb(),
-                    backgroundColor.copy(alpha = 0.95f).toArgb(),
-                    backgroundColor.copy(alpha = 0.84f).toArgb(),
-                    backgroundColor.copy(alpha = 0.70f).toArgb(),
-                    backgroundColor.copy(alpha = 0.52f).toArgb(),
-                    backgroundColor.copy(alpha = 0.34f).toArgb(),
-                    backgroundColor.copy(alpha = 0.18f).toArgb(),
-                    backgroundColor.copy(alpha = 0.07f).toArgb(),
-                    transparent
-                ),
-                floatArrayOf(0f, 0.10f, 0.22f, 0.36f, 0.52f, 0.66f, 0.78f, 0.90f, 1f),
-                android.graphics.Shader.TileMode.CLAMP
-            )
-        } else {
-            android.graphics.LinearGradient(
-                0f, 0f, fadeWidth, 0f,
-                intArrayOf(
-                    backgroundColor.copy(alpha = 1f).toArgb(),
-                    backgroundColor.copy(alpha = 0.95f).toArgb(),
-                    backgroundColor.copy(alpha = 0.84f).toArgb(),
-                    backgroundColor.copy(alpha = 0.70f).toArgb(),
-                    backgroundColor.copy(alpha = 0.52f).toArgb(),
-                    backgroundColor.copy(alpha = 0.34f).toArgb(),
-                    backgroundColor.copy(alpha = 0.18f).toArgb(),
-                    backgroundColor.copy(alpha = 0.07f).toArgb(),
-                    transparent
-                ),
-                floatArrayOf(0f, 0.10f, 0.22f, 0.36f, 0.52f, 0.66f, 0.78f, 0.90f, 1f),
-                android.graphics.Shader.TileMode.CLAMP
-            )
-        }
-        canvas.drawRect(0f, 0f, w.toFloat(), 2f, android.graphics.Paint().apply {
-            this.shader = shader
-        })
-        bmp.asImageBitmap()
-    }
-
-private fun Modifier.drawLeftGradient(leftGradient: ImageBitmap, alpha: () -> Float): Modifier = drawBehind {
-    val gradientAlpha = alpha()
-    if (gradientAlpha <= 0f) return@drawBehind
-    val srcWidth = kotlin.math.ceil(leftGradient.width * LEFT_GRADIENT_FADE_FRACTION).toInt()
-        .coerceIn(1, leftGradient.width)
-    val dstWidth = kotlin.math.ceil(size.width * srcWidth / leftGradient.width).toInt()
-    val rtl = layoutDirection == LayoutDirection.Rtl
-    drawImage(
-        leftGradient,
-        srcOffset = androidx.compose.ui.unit.IntOffset(if (rtl) leftGradient.width - srcWidth else 0, 0),
-        srcSize = androidx.compose.ui.unit.IntSize(srcWidth, leftGradient.height),
-        dstOffset = androidx.compose.ui.unit.IntOffset(if (rtl) size.width.toInt() - dstWidth else 0, 0),
-        dstSize = androidx.compose.ui.unit.IntSize(dstWidth, size.height.toInt()),
-        alpha = gradientAlpha,
-        filterQuality = androidx.compose.ui.graphics.FilterQuality.Low
-    )
-}
-
-@Composable
 private fun BackdropLayer(
     backdropRequest: ImageRequest,
     heroBackdropRequest: ImageRequest? = null,
@@ -3704,7 +3633,7 @@ private fun BackdropLayer(
     onTrailerProgressChanged: (Long, Long) -> Unit,
     onTrailerEnded: () -> Unit,
     isScrolledPastHero: Boolean,
-    leftGradient: ImageBitmap,
+    background: DetailBackground,
     bottomGradient: ImageBitmap,
 ) {
     var showHeroBackdropUnderlay by remember(heroBackdropRequest, backdropRequest) {
@@ -3731,12 +3660,13 @@ private fun BackdropLayer(
         targetValue = when {
             isTrailerPlaying && isTrailerShown -> 0f
             isBackgroundTrailerVisible && isTrailerShown -> 0f
-            isScrolledPastHero -> 0.15f
+            isScrolledPastHero -> background.scrolledArtworkAlpha
             else -> 1f
         },
         animationSpec = tween(durationMillis = if (isScrolledPastHero) 300 else 800),
         label = "backdropFade"
     )
+    SideEffect { background.glass?.artworkAlpha = backdropAlphaState }
     val trailerAlphaState = animateFloatAsState(
         targetValue = when {
             isTrailerPlaying -> 1f
@@ -3753,6 +3683,17 @@ private fun BackdropLayer(
         label = "gradientFade"
     )
     Box(modifier = Modifier.fillMaxSize()) {
+        background.painter?.let { painter ->
+            Spacer(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawBehind {
+                        if (isAnyTrailerPlaying && backgroundTrailerController?.isRendering(trailerUrl) == true) {
+                            with(painter) { drawBase(alpha = 1f - trailerAlphaState.value) }
+                        }
+                    }
+            )
+        }
         // Show hero backdrop from previous screen as persistent underlay
         // to prevent flash/re-render during navigation transition
         if (showHeroBackdropUnderlay && heroBackdropRequest != null) {
@@ -3778,7 +3719,10 @@ private fun BackdropLayer(
                     alpha = backdropAlphaState.value
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 },
-            onSuccess = { showHeroBackdropUnderlay = false },
+            onSuccess = {
+                showHeroBackdropUnderlay = false
+                background.onArtworkLoaded(backdropRequest)
+            },
             contentScale = ContentScale.Crop,
             alignment = Alignment.TopEnd
         )
@@ -3796,7 +3740,10 @@ private fun BackdropLayer(
                     autoCropLetterbox = isBackgroundTrailerPlaying,
                     seekRequestToken = if (showTrailerControls) trailerSeekToken else 0,
                     seekDeltaMs = if (showTrailerControls) trailerSeekDeltaMs else 0L,
-                    alpha = { trailerAlphaState.value },
+                    alpha = {
+                        val trailerAlpha = trailerAlphaState.value
+                        if (background.painter != null && trailerAlpha > 0f) 1f else trailerAlpha
+                    },
                     onEnded = { latestOnTrailerEnded() },
                     onFirstFrameRendered = { isTrailerRendered = true },
                     onProgressChanged = { position, duration -> latestOnTrailerProgressChanged(position, duration) },
@@ -3832,11 +3779,7 @@ private fun BackdropLayer(
                     }
             )
         }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawLeftGradient(leftGradient) { gradientAlphaState.value }
-        )
+        DetailBackdropFade(background) { gradientAlphaState.value }
     }
 }
 

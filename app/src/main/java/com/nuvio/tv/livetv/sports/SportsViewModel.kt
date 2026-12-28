@@ -35,7 +35,7 @@ class SportsViewModel @Inject constructor(
 ) : ViewModel() {
     private var calendarFixture: SportsEvent? = null
     internal fun calendarFixture(id: String): SportsEvent? =
-        calendarFixture?.takeIf { it.id == id } ?: repo.takeCalendarEvent(id)?.also { calendarFixture = it }
+        repo.takeCalendarEvent(id)?.also { calendarFixture = it } ?: calendarFixture?.takeIf { it.id == id }
 
     val liveSettings = livePrefs.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.nuvio.tv.livetv.model.LiveTvSettings())

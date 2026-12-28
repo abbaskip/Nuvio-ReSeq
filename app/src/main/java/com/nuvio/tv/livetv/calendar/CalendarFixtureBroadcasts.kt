@@ -1,6 +1,5 @@
 package com.nuvio.tv.livetv.calendar
 
-import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.sports.*
 
 /** A timetable covers its own competition, including airings well outside the live window. */
@@ -10,6 +9,7 @@ internal class CalendarFixtureBroadcasts(
     schedule: List<SportsEvent> = fixtures
 ) {
     private val byCompetition = fixtures.groupBy { competition(it) }
+    private val byStart = fixtures.filter { it.hasTime && it.sides.size == 2 }.groupBy { it.startMs / EARLY_COVERAGE_MS }
     private val covered = schedule.asSequence().filter { it.source != EventSource.GUIDE }.map(::competition).toSet()
     private val phases = fixtures.filter { league(it)?.sport == Sport.RACING }
         .associate { it.id to CalendarLiveBroadcasts.phase(it.title) }
@@ -41,30 +41,41 @@ internal class CalendarFixtureBroadcasts(
         }
     }
 
-    fun match(air: SportsEvent, programme: EpgProgram, fixtures: List<SportsEvent>): SportsEvent? {
-        val near = fixtures.filter { fixture ->
-            fixture.hasTime && programme.startMs - fixture.startMs in -EARLY_COVERAGE_MS..15 * MINUTE &&
-                programme.stopMs > fixture.startMs
-        }
-        if (near.isEmpty()) return null
-        if (league(air)?.sport == Sport.RACING) {
+    fun match(air: SportsEvent): SportsEvent? {
+        val programme = air.guideHits.first().second
+        fun overlaps(fixture: SportsEvent) = fixture.hasTime &&
+            programme.startMs - fixture.startMs in -EARLY_COVERAGE_MS..15 * MINUTE && programme.stopMs > fixture.startMs
+        val near = fixturesFor(air).filter(::overlaps)
+        val sport = league(air)?.sport ?: return null
+        if (sport == Sport.RACING) {
             val phase = CalendarLiveBroadcasts.phase(programme.title) ?: CalendarLiveBroadcasts.phase(programme.description.orEmpty())
             return near.singleOrNull { fixture ->
                 phase == null || phases[fixture.id]?.compatible(phase) == true
             }
         }
-        val listing = air.copy(startMs = programme.startMs, title = programme.title, subtitle = programme.description)
-        return near.singleOrNull { fixture ->
-            val l = league(fixture) ?: return@singleOrNull false
-            if (fixture.sides.size == 2) SportsEventIdentity.guideCoversFixture(listing, fixture, l)
+        val direct = near.filter { fixture ->
+            val l = league(fixture) ?: return@filter false
+            if (fixture.sides.size == 2) SportsEventIdentity.guideCoversFixture(air, fixture, l)
             else SportsCatalog.norm(fixture.title).trim().let { name ->
                 name.length >= 4 && SportsCatalog.hasWord(SportsCatalog.norm(programme.title + " " + programme.description.orEmpty()), name)
             }
+        }
+        if (direct.isNotEmpty()) return direct.singleOrNull()
+        // A guide can file a match under a broader heading than the fixture provider.
+        // Only use a unique two-team match in the same sport and start window.
+        if (sport == Sport.OTHER || sport == Sport.CRICKET || byStart.isEmpty()) return null
+        val bucket = programme.startMs / EARLY_COVERAGE_MS
+        val division = ageGroup.find(SportsTaxonomy.normalize(programme.title + " " + programme.description.orEmpty()))?.value
+        return (bucket - 1..bucket + 1).asSequence().flatMap { byStart[it].orEmpty() }.singleOrNull { fixture ->
+            val l = league(fixture) ?: return@singleOrNull false
+            l.sport == sport && overlaps(fixture) && SportsEventIdentity.guideCoversFixture(air, fixture, l) &&
+                ageGroup.find(SportsTaxonomy.normalize(fixture.title + " " + l.name))?.value == division
         }
     }
 
     companion object {
         private const val MINUTE = 60_000L
+        private val ageGroup = Regex("""\b(?:under ?\d+|u ?\d+|youth|reserves)\b""")
         const val EARLY_COVERAGE_MS = 90 * MINUTE
 
         fun withoutRaceDuplicates(fixtures: List<SportsEvent>, league: (SportsEvent) -> League?): List<SportsEvent> {

@@ -22,6 +22,27 @@ class CalendarGuideTest {
     private fun airing(title: String, channel: String = "visible") = game.copy(id = title, source = EventSource.GUIDE,
         title = title, home = null, away = null, guideHits = listOf(channel to EpgProgram(noon, noon + 7_200_000, title)))
 
+    @Test fun broadGuideLabelsJoinAUniqueScheduledGameBeforeBuildingGuideCards() {
+        val broad = League("guide/basketball", Sport.BASKETBALL, "Basketball", "BB")
+        val air = airing("Live Basketball: Toronto Raptors vs Boston Celtics").copy(leagueId = broad.id)
+        val rows = CalendarLocalListings.sportRows(listOf(air, game), mapOf(broad.id to broad), SportsFollows(),
+            SportsSettings(), emptyMap(), mapOf("visible" to "Sports"), CalendarWindow(day, day), zone, allSports = true)
+        assertEquals(game.id, rows.single().contentId)
+        assertEquals(air.guideHits, rows.single().fixture!!.guideHits)
+    }
+
+    @Test fun importedJapaneseRugbyLeagueOneIsVisibleOnlyInUnion() {
+        val title = "Live: Japanese Rugby league one: Wild Knights v Brave Lupus"
+        val air = airing(title).copy(leagueId = "guide/rugby-league")
+        fun rows(follow: String) = CalendarLocalListings.sportRows(listOf(air), emptyMap(),
+            SportsFollows(leagues = setOf(follow)), SportsSettings(), emptyMap(), mapOf("visible" to "Sports"),
+            CalendarWindow(day, day), zone)
+        val row = rows("guide/rugby-union").single()
+        assertEquals(Sport.RUGBY, row.sport)
+        assertEquals("Japan Rugby League One", row.leagueName)
+        assertTrue(rows("guide/rugby-league").isEmpty())
+    }
+
     @Test fun schedulesExpireAtKickoffAndRecheckLiveGamesWithoutPollingCompletedDays() {
         assertEquals(30_000L, fixtureLifetime(listOf(game), noon - 30_000L))
         assertEquals(120_000L, fixtureLifetime(listOf(game), noon))

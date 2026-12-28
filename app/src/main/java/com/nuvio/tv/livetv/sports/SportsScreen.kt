@@ -205,7 +205,8 @@ fun SportsScreen(
     val calendarFixture = remember(viewModel, initialEventId) { initialEventId?.let(viewModel::calendarFixture) }
         ?.takeIf { it.source != EventSource.MAPPED || projection?.filters?.hasMappingSource == true }
     val hubMatches = projection?.matches.orEmpty()
-    val matches = if (calendarFixture != null && calendarFixture.guideHits.isNotEmpty() && openId == calendarFixture.id) {
+    val matches = if (calendarFixture != null && openId == calendarFixture.id &&
+        (calendarFixture.guideHits.isNotEmpty() || calendarFixture.calendarMappingIds.isNotEmpty())) {
         val verified by remember(viewModel, calendarFixture) { viewModel.repo.calendarChannels(calendarFixture) }
             .collectAsStateWithLifecycle(initialValue = emptyList())
         hubMatches + (calendarFixture.id to verified)

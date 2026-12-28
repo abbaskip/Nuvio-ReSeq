@@ -69,7 +69,8 @@ internal class CalendarLocalListings @Inject constructor(
     private data class SportsPageKey(val profile: Int, val generation: Long, val zone: ZoneId, val window: CalendarWindow,
         val overview: Boolean, val allSports: Boolean, val follows: SportsFollows, val settings: SportsSettings,
         val guide: GuideInputs, val hasMappingSource: Boolean)
-    private data class SportsPage(val key: SportsPageKey, val day: Long, val rows: List<CalendarItem>, val checkedAt: Long?)
+    private data class SportsPage(val key: SportsPageKey, val day: Long, val rows: List<CalendarItem>, val checkedAt: Long?,
+        val pending: List<SportsEvent> = emptyList())
     private val recentPages = ArrayDeque<SportsPage>()
 
     @Synchronized private fun cachedPage(key: SportsPageKey, day: Long): SportsPage? =
@@ -80,7 +81,8 @@ internal class CalendarLocalListings @Inject constructor(
         recentPages.removeAll { it.key == page.key && it.day == page.day || it.key.profile != page.key.profile }
         recentPages.addLast(page)
         // A busy month can fill the whole budget. Keep that page usable with every quick filter.
-        while (recentPages.size > 1 && (recentPages.size > 3 || recentPages.sumOf { it.rows.size } > 3 * CalendarPolicy.MAX_ITEMS)) {
+        while (recentPages.size > 1 && (recentPages.size > 3 ||
+                recentPages.sumOf { it.rows.size + it.pending.size } > 3 * CalendarPolicy.MAX_ITEMS)) {
             recentPages.removeFirst()
         }
     }
@@ -146,7 +148,7 @@ internal class CalendarLocalListings @Inject constructor(
             val initial = sportRows(saved.events, byId, follows, settings, saved.channels, key.guide.names,
                 window, zone, allSports, saved.resolved)
             if (initial.isNotEmpty()) {
-                previous = SportsPage(key, initialDay, initial, null)
+                previous = SportsPage(key, initialDay, initial, null, pending = saved.events)
                 emit(CalendarDisplay(initial, CalendarStatus.UPDATING))
             }
         }
@@ -165,7 +167,6 @@ internal class CalendarLocalListings @Inject constructor(
         // cached provider responses arrive together, always retaining the last one.
         emitAll(combine(provider, daily, listings) { games, dated, guide -> Triple(games, dated, guide) }
             .conflate().map { (games, dated, guide) ->
-            val rows = sportRows(games.events + dated.events + guide.events + saved.events, byId, follows, settings, saved.channels, guide.names, window, zone, allSports, saved.resolved)
             val status = when {
                 games.loading || dated.loading || guide.loading -> CalendarStatus.UPDATING
                 games.failed || dated.failed || guide.failed -> CalendarStatus.RETRY
@@ -175,15 +176,16 @@ internal class CalendarLocalListings @Inject constructor(
             val sameDay = date != null && date == day.value && (overview || date == guide.day)
             val old = previous?.takeIf { overview || it.day == day.value }
             val retained = old?.takeIf { status != CalendarStatus.READY || !dated.complete || !sameDay }
-            val shown = when {
-                retained == null -> rows
-                retained.checkedAt != null || rows.isEmpty() -> retained.rows
-                else -> (rows + retained.rows).distinctBy { it.key }
-            }
-            if (date != null && sameDay && retained?.checkedAt == null) {
+            if (retained?.checkedAt != null) return@map CalendarDisplay(retained.rows, status)
+            // Reconcile unfinished lookups as inputs. Appending previously rendered cards
+            // would resurrect an EPG-only row after its scheduled fixture arrives.
+            val inputs = games.events + dated.events + guide.events + saved.events + retained?.pending.orEmpty()
+            val shown = sportRows(inputs, byId, follows, settings, saved.channels, key.guide.names, window, zone, allSports, saved.resolved)
+            if (date != null && sameDay) {
                 val checked = if (status == CalendarStatus.READY && dated.complete) android.os.SystemClock.elapsedRealtime() else null
                 if (shown.isNotEmpty() || checked != null) {
-                    val snapshot = SportsPage(key, date, shown, checked)
+                    val pending = if (checked == null) SportsDaySchedule.freshest(inputs) else emptyList()
+                    val snapshot = SportsPage(key, date, shown, checked, pending)
                     rememberPage(snapshot)
                     if (checked != null) previous = snapshot
                 }
@@ -228,11 +230,15 @@ internal class CalendarLocalListings @Inject constructor(
         val extra = MutableStateFlow(emptyMap<String, Schedule>())
         val listings = tv.onEach { guide ->
             for (air in guide.events) {
-                val id = SportsCompetitions.canonicalId(air.leagueId)
+                // The parent guide category has no feed of its own. Look up the Test
+                // schedule even when the guide omits the more specific competition.
+                val id = if (air.leagueId == "taxonomy/cricket.tests-first-class") "cricket/19430"
+                    else SportsCompetitions.canonicalId(air.leagueId)
                 if (id in seen || !wanted(air)) continue
                 seen.add(id)
                 val sources = SportsCompetitions.sources(id)
-                val source = sources.firstOrNull { it.espnPath != null }
+                val source = sources.firstOrNull { it.id == "ca/test" }
+                    ?: sources.firstOrNull { it.espnPath != null }
                     ?: sources.firstOrNull { it.fixtureSlug != null || it.id.startsWith("tsdb/") } ?: continue
                 extra.update { it + (id to Schedule(emptyList(), true)) }
                 launch {
@@ -342,7 +348,9 @@ internal class CalendarLocalListings @Inject constructor(
             val membership = mutableMapOf<String, Boolean>()
             fun league(event: SportsEvent) = leagues[event.leagueId] ?: SportsCatalog.league(event.leagueId)
             val now = System.currentTimeMillis()
-            val current = SportsDaySchedule.freshest(events).map { SportsEventListings.currentStatus(it, now) }
+            val current = SportsDaySchedule.freshest(events).map {
+                SportsTaxonomy.correctRugbyCompetition(SportsEventListings.currentStatus(it, now), league(it))
+            }
             val byId = CalendarFixtureBroadcasts.withoutRaceDuplicates(current, ::league)
             fun followed(event: SportsEvent) = follows.teams.filter { it.playsIn(event, league(event)) }
             fun wanted(event: SportsEvent) = membership.getOrPut(event.id) { isMine(event, follows, league(event)) }
@@ -363,80 +371,110 @@ internal class CalendarLocalListings @Inject constructor(
                     !(e.state == GameState.OFF && e.status.orEmpty().lowercase().let { "cancel" in it || "postpon" in it || "abandon" in it })
             }
             val official = usable.filter { it.source != EventSource.GUIDE }
+            // Resolve the schedule before considering TV coverage. Keep daily provider IDs
+            // so their channel mappings can be opened on the corresponding match day.
+            val tests = CalendarTestMatches.Fixtures(official, zone, ::league)
             val identities = SportsEventIdentity.Round()
-            val espn = SportsFixtureIndex(official.filter { it.source == EventSource.ESPN })
-            val real = official.filterNot { e -> e.source == EventSource.THESPORTSDB &&
+            val espn = SportsFixtureIndex(tests.otherFixtures.filter { it.source == EventSource.ESPN })
+            val real = tests.otherFixtures.filterNot { e -> e.source == EventSource.THESPORTSDB &&
                 league(e)?.let { l -> espn.anyNear(e) { other -> league(other)?.let { identities.same(e, other, l, it) } == true } } == true }
-            val preferred = CricketAustralia.merge(real.filter { it.source != EventSource.CRICKET_AUSTRALIA },
-                real.filter { it.source == EventSource.CRICKET_AUSTRALIA })
-            val tests = CalendarTestMatches.Fixtures(preferred, zone, ::league)
-            val canonical = preferred.map(tests::canonical).distinctBy { it.id }
-            val primary = canonical.filter { wanted(it) || (allSports && matches[it.id].orEmpty().any(names::containsKey)) }
-            val primaryIds = primary.mapTo(HashSet()) { it.id }
+            val canonical = CricketAustralia.merge(real.filter { it.source != EventSource.CRICKET_AUSTRALIA },
+                real.filter { it.source == EventSource.CRICKET_AUSTRALIA }) + tests.canonical
+            val primary = canonical.filter { event -> tests.sources(event).any {
+                wanted(it) || (allSports && matches[it.id].orEmpty().any(names::containsKey))
+            } }.associateByTo(linkedMapOf()) { it.id }
             val fixtureGuide = CalendarFixtureBroadcasts(canonical, ::league, byId)
             val broadcasts = mutableMapOf<String, MutableMap<Long, MutableList<Pair<String, EpgProgram>>>>()
-            val extra = mutableListOf<SportsEvent>()
             val liveProgrammes = com.nuvio.tv.livetv.data.boundedCache<EpgProgram, Boolean>(1024)
-            val liveAirings = usable.filter { it.source == EventSource.GUIDE }.mapNotNull { air ->
+            val unmatched = mutableListOf<SportsEvent>()
+            val anonymous = mutableListOf<SportsEvent>()
+            val corroborated = mutableMapOf<Long, MutableSet<String>>()
+            val followedHits = mutableSetOf<Pair<String, EpgProgram>>()
+
+            fun attach(event: SportsEvent, date: Long, hits: List<Pair<String, EpgProgram>>) {
+                broadcasts.getOrPut(event.id) { mutableMapOf() }.getOrPut(date) { mutableListOf() }.addAll(hits)
+                if (allSports || hits.any { it in followedHits }) primary[event.id] = event
+            }
+
+            for (air in usable) {
+                if (air.source != EventSource.GUIDE) continue
                 val hits = air.guideHits.filter { (key, programme) -> key in names &&
                     liveProgrammes.getOrPut(programme) { SportsEventListings.liveCompetition(programme) } }
-                when { hits.isEmpty() -> null; hits.size == air.guideHits.size -> air; else -> air.copy(guideHits = hits) }
+                if (hits.isEmpty()) continue
+                if (!allSports && wanted(air)) followedHits.addAll(hits)
+                val competition = league(air)
+                val remaining = mutableListOf<Pair<String, EpgProgram>>()
+                // A guide group can contain simultaneous games with different descriptions.
+                for ((programme, slots) in hits.groupBy { it.second }) {
+                    val slot = air.copy(title = programme.title, subtitle = programme.description,
+                        startMs = programme.startMs, endMs = programme.stopMs, guideHits = slots)
+                    val date = programme.startMs.calendarDay(zone)
+                    val test = tests.named(slot, competition)
+                    if (test != null) {
+                        if (tests.liveSession(programme, test)) {
+                            corroborated.getOrPut(date) { mutableSetOf() }.add(test.id)
+                            attach(test, date, slots)
+                        }
+                        continue
+                    }
+                    if (CalendarTestMatches.anonymousTest(slot, competition)) {
+                        anonymous += slot
+                        continue
+                    }
+                    val event = fixtureGuide.match(slot)
+                    if (event != null) attach(event, event.startMs.calendarDay(zone), slots)
+                    else if (!fixtureGuide.covers(slot)) remaining.addAll(slots)
+                }
+                if (remaining.isNotEmpty()) unmatched += if (remaining.size == hits.size) air.copy(guideHits = remaining)
+                    else air.copy(title = remaining.first().second.title, subtitle = remaining.first().second.description,
+                        startMs = remaining.first().second.startMs, guideHits = remaining)
             }
-            // A simulcast can carry a followed name or reminder on just one channel.
-            val followedHits = if (allSports) emptySet() else liveAirings.filter(::wanted).flatMap { it.guideHits }.toHashSet()
-            val guideGames = CalendarGuideMatchups.merge(CalendarTestMatches.merge(liveAirings, zone, ::league), ::league)
+            for (slot in anonymous) {
+                val date = slot.startMs.calendarDay(zone)
+                val test = tests.unnamed(slot, league(slot), corroborated[date].orEmpty()) ?: continue
+                if (tests.liveSession(slot.guideHits.first().second, test)) attach(test, date, slot.guideHits)
+            }
+            // Only unclaimed programmes may form guide-only events.
+            val guideGames = CalendarGuideMatchups.merge(CalendarTestMatches.merge(unmatched, zone, ::league), ::league)
             val cards = guideGames.mapNotNull { game -> game.card?.let { game.event.id to it } }.toMap()
-            val airings = CalendarLiveBroadcasts.merge(guideGames.map { it.event })
-            val namedTests = airings.mapNotNull { air -> tests.named(air, league(air))?.let { air.id to it } }.toMap()
-            val corroborated = airings.groupBy { it.startMs.calendarDay(zone) }.mapValues { (_, rows) ->
-                rows.mapNotNullTo(mutableSetOf()) { namedTests[it.id]?.id }
-            }
-            for (air in airings) {
-                val keepAiring = allSports || air.guideHits.any { it in followedHits }
-                val date = air.startMs.calendarDay(zone)
-                val test = namedTests[air.id] ?: tests.unnamed(air, league(air), corroborated[date].orEmpty())
-                val fixtures = fixtureGuide.fixturesFor(air)
-                if (test == null && fixtures.isEmpty()) {
-                    if (keepAiring && !fixtureGuide.covers(air) && !CalendarTestMatches.anonymousTest(air, league(air))) extra += air
-                    continue
-                }
-                for ((programme, hits) in air.guideHits.groupBy { it.second }) {
-                    val match = if (test != null) test.takeIf { tests.liveSession(programme, it) }
-                        else fixtureGuide.match(air, programme, fixtures)
-                    if (match == null || !keepAiring && match.id !in primaryIds) continue
-                    // Early coverage may start the previous evening. Keep it on the fixture's date.
-                    val playDay = if (test != null) date else match.startMs.calendarDay(zone)
-                    broadcasts.getOrPut(match.id) { mutableMapOf() }.getOrPut(playDay) { mutableListOf() }.addAll(hits)
-                    if (match.id !in primaryIds && extra.none { it.id == match.id }) extra += match
-                }
+            val extra = CalendarLiveBroadcasts.merge(guideGames.map { it.event }).filter { air ->
+                allSports || air.guideHits.any { it in followedHits }
             }
             val result = mutableListOf<CalendarItem>()
-            for (event in primary + extra) {
+            for (event in primary.values + extra) {
                 val competition = league(event)
                 val card = cards[event.id]
                 val days = span(event)
-                val roster = followed(event)
+                val roster = tests.sources(event).flatMap(::followed)
                 val teams = roster.map { it.name }.distinct()
                 val followedSides = event.sides.filter { side -> roster.any { it.matches(side.team) } }.map { it.team.key }
-                val regionalChannel = matches[event.id]?.firstNotNullOfOrNull(names::get) ?:
-                    event.broadcastCoverage.firstOrNull { FreeSportsDb.region(it.country) == SportsCatalog.regionOf(settings) }?.name ?:
+                val announced = event.broadcastCoverage.firstOrNull { FreeSportsDb.region(it.country) == SportsCatalog.regionOf(settings) }?.name ?:
                     event.broadcasts.firstOrNull()?.takeIf { SportsCatalog.regionOf(settings) == "US" }
                 val eventDays = (maxOf(window.first, days.first)..minOf(window.last, days.last)).toMutableSet()
                 val coverage = broadcasts[event.id].orEmpty()
                 eventDays += coverage.keys.filter { it in window }
+                eventDays += tests.sources(event).filter { it.source == EventSource.MAPPED }
+                    .map { it.startMs.calendarDay(zone) }.filter { it in window }
                 for (d in eventDays) {
+                    val sources = tests.sourcesOn(event, d)
+                    val mappings = sources.filter { it.id in mapped }.map { it.id }
+                    val regionalChannel = sources.firstNotNullOfOrNull { matches[it.id]?.firstNotNullOfOrNull(names::get) } ?: announced
                     val hits = coverage[d].orEmpty().ifEmpty { event.guideHits }
-                    val channel = if (event.id in mapped) regionalChannel ?: hits.firstNotNullOfOrNull { names[it.first] }
+                    val channel = if (mappings.isNotEmpty()) regionalChannel ?: hits.firstNotNullOfOrNull { names[it.first] }
                         else hits.firstNotNullOfOrNull { names[it.first] } ?: regionalChannel
                     val channelKeys = hits.mapTo(HashSet()) { it.first }
-                    if (event.id in mapped) matches[event.id].orEmpty().filterTo(channelKeys, names::containsKey)
+                    for (id in mappings) matches[id].orEmpty().filterTo(channelKeys, names::containsKey)
+                    val aliases = mappings.filter { it != event.id }
                     val title = card?.teams?.takeIf { it.isNotEmpty() }?.joinToString(" v ") ?: event.title
-                    val fixture = if (title == event.title && (hits === event.guideHits || hits.isEmpty())) event
-                        else event.copy(title = title, guideHits = hits.distinctBy { it.first to it.second.startMs })
+                    val fixture = if (aliases.isEmpty() && title == event.title && (hits === event.guideHits || hits.isEmpty())) event
+                        else event.copy(title = title, guideHits = hits.distinctBy { it.first to it.second.startMs },
+                            calendarMappingIds = aliases)
+                    val offset = if (competition?.sport == Sport.CRICKET) CalendarTestMatches.dayOffset(event) else 0
                     result += CalendarItem("sport/" + event.id + "/" + d, "sports", title.take(240), d, CalendarKind.SPORT,
                         detail = channel.orEmpty(), channelCount = channelKeys.size,
-                        matchDay = (d - days.first + 1).takeIf { days.first != days.last || d > days.first },
+                        matchDay = (d - days.first + 1 + offset).takeIf { days.first != days.last || it > 1 },
                         time = event.startMs.takeIf { event.hasTime && d == days.first }
+                            ?: sources.firstOrNull { it.hasTime && it.startMs.calendarDay(zone) == d }?.startMs
                             ?: coverage[d]?.minOfOrNull { it.second.startMs },
                         contentId = event.id, followedTeam = teams.takeIf { it.isNotEmpty() }?.joinToString(" & "),
                         fixture = fixture, leagueName = card?.competition ?: competition?.name, followedSides = followedSides,

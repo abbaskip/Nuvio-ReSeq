@@ -177,7 +177,7 @@ internal data class SportsSnapshotHit(val key: String, val program: SportsSnapsh
 @JsonClass(generateAdapter = true)
 internal data class SportsSnapshotLeague(val id: String, val sport: String, val name: String, val short: String,
     val kind: String, val color: Long, val minutes: Int, val national: Boolean = false, val women: Boolean = false) {
-    fun league() = League(id, Sport.valueOf(sport), name, short, kind = LeagueKind.valueOf(kind), color = color,
+    fun league() = League(id, SportsTaxonomy.providerSport(Sport.valueOf(sport), name), name, short, kind = LeagueKind.valueOf(kind), color = color,
         minutes = minutes, national = national, women = women)
     companion object { fun from(l: League) = SportsSnapshotLeague(l.id, l.sport.name, l.name, l.short, l.kind.name,
         l.color, l.minutes, l.national, l.women) }

@@ -100,7 +100,7 @@ internal fun parseMappingBase(doc: JsonObject): MappingBase {
     val leagues = doc.getValue("leagues").jsonObject.mapValues { (id, value) ->
         val row = value.jsonObject
         val sport = Sport.entries.find { it.name == row.string("sp") } ?: Sport.OTHER
-        League(id, sport, row.string("n"), row.string("s"), kind = if (row.string("k") == "T") LeagueKind.TEAMS else LeagueKind.EVENT,
+        League(id, SportsTaxonomy.providerSport(sport, row.string("n")), row.string("n"), row.string("s"), kind = if (row.string("k") == "T") LeagueKind.TEAMS else LeagueKind.EVENT,
             minutes = row.string("m").toIntOrNull()?.coerceIn(20, 1440) ?: 180)
     }
     val events = doc.getValue("events").jsonArray

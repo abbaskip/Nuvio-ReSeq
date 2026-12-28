@@ -682,7 +682,8 @@ class SportsRepository @Inject constructor(
         }
         sports to matches
     }.combine(mappedChannels) { (sports, guide), resolved ->
-        mergeFixtureChannels(event.id, guide, resolved[event.id].orEmpty(), sports)
+        val alternatives = (event.calendarMappingIds + event.id).flatMap { resolved[it].orEmpty() }
+        mergeFixtureChannels(event.id, guide, alternatives, sports)
     }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     /** The Sports page (or a game) is on screen: keep scores fresh. */

@@ -505,6 +505,7 @@ class SportsAddonSource @Inject constructor(
             "nfl" to Sport.AMERICAN_FOOTBALL, "ncaaf" to Sport.AMERICAN_FOOTBALL, "cfl" to Sport.AMERICAN_FOOTBALL,
             "aussie rules" to Sport.AUSSIE_RULES, "afl" to Sport.AUSSIE_RULES,
             "gaelic football" to Sport.GAELIC, "gaa" to Sport.GAELIC, "hurling" to Sport.GAELIC,
+            "japanese rugby league" to Sport.RUGBY, "japan rugby league" to Sport.RUGBY,
             "rugby league" to Sport.RUGBY_LEAGUE, "rugby union" to Sport.RUGBY, "rugby" to Sport.RUGBY, "nrl" to Sport.RUGBY_LEAGUE,
             "ice hockey" to Sport.HOCKEY, "hockey" to Sport.HOCKEY, "nhl" to Sport.HOCKEY,
             "premier league" to Sport.FOOTBALL, "champions league" to Sport.FOOTBALL, "europa league" to Sport.FOOTBALL,

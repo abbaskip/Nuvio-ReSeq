@@ -44,6 +44,19 @@ internal object SportsTaxonomy {
             .mapValues { it.value.toSet() }.filterValues { it.size > 1 }
     }
     fun normalize(s: String): String = SportsCatalog.normalizedText(s, Normalizer.Form.NFKD).trim()
+
+    private const val JAPAN_LEAGUE_ONE = "rugby-union.club-domestic-leagues.japan-rugby-league-one"
+
+    fun providerSport(declared: Sport, name: String): Sport =
+        if (declared == Sport.RUGBY_LEAGUE && classify(name, null)?.id == JAPAN_LEAGUE_ONE) Sport.RUGBY else declared
+
+    /** A cached or imported listing may have inherited the generic Rugby League heading. */
+    fun correctRugbyCompetition(event: SportsEvent, league: League?): SportsEvent {
+        if (league?.sport != Sport.RUGBY_LEAGUE) return event
+        if (classify(event.title, event.subtitle)?.id != JAPAN_LEAGUE_ONE &&
+            classify(league.name, null)?.id != JAPAN_LEAGUE_ONE) return event
+        return event.copy(leagueId = "taxonomy/" + JAPAN_LEAGUE_ONE)
+    }
     private val classifications = com.nuvio.tv.livetv.data.boundedCache<Pair<String, String?>, Node?>(8192)
     fun enabled(id: String, excluded: Set<String>): Boolean {
         if (id in excluded) return false
@@ -86,6 +99,10 @@ internal object SportsTaxonomy {
         val hits = found.values.toList()
         var direct = hits.filter { !it.alias.contextual }
         if (direct.isEmpty()) return null
+        // A generic guide heading can precede the competition in the programme description.
+        if (direct.any { it.node.id == JAPAN_LEAGUE_ONE }) {
+            direct = direct.filterNot { it.node.sportId == "rugby-league" && it.alias.term == "rugby league" }
+        }
         // An explicit competing sport can qualify a shared league name, even when a
         // sponsor or club in the programme description is also a rugby-league clue.
         if (" super league " in text && direct.any { it.node.parentId == null &&

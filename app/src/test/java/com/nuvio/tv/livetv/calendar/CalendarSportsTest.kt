@@ -256,6 +256,27 @@ class CalendarSportsTest {
         assertEquals(CalendarDisplay(emptyList(), CalendarStatus.READY), frames.last())
     }
 
+    @Test fun partialPageAndNewScheduleResolveToOneEventWhileAnotherRequestIsOutstanding() = runTest {
+        val day = today.toEpochDay()
+        val league = "cricket/19430"
+        val saved = fixture("saved", league, 0, title = "AUS v NZ")
+        val full = fixture("official", "ca/test", 0, title = "Australia v New Zealand")
+            .copy(source = EventSource.CRICKET_AUSTRALIA)
+        raw.value = SportsFollows(leagues = setOf("guide/cricket")).toJson()
+        var calls = 0
+        every { schedules.fetch(any(), any(), any(), any(), any()) } answers {
+            flow {
+                emit(CalendarFixtureResult("schedule", listOf(if (++calls == 1) saved else full), false))
+                kotlinx.coroutines.awaitCancellation()
+            }
+        }
+        fun visit() = local.sports(7, zone, CalendarWindow(day, day), MutableStateFlow(day), false)
+        assertEquals("saved", visit().first { it.items.isNotEmpty() }.items.single().contentId)
+        val updated = visit().first { page -> page.items.any { it.contentId == "official" } }
+        assertEquals(CalendarStatus.UPDATING, updated.status)
+        assertEquals("official", updated.items.single().contentId)
+    }
+
     @Test fun saturdayFixturesLoadWithoutAnyHubSnapshotAndRefreshFetchesIndependently() = runBlocking {
         val saturday = today.with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SATURDAY))
         val id = "basketball/nba"

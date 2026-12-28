@@ -2140,6 +2140,14 @@
                   "match": "standalone"
                 },
                 {
+                  "term": "Japanese Rugby League",
+                  "match": "standalone"
+                },
+                {
+                  "term": "Japan Rugby League",
+                  "match": "standalone"
+                },
+                {
                   "term": "Japan Rugby Top League",
                   "match": "standalone"
                 },

@@ -1,9 +1,29 @@
 package com.nuvio.tv.livetv.sports
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.*
 import org.junit.Test
 
 class SportsTaxonomyTest {
+    @Test fun japaneseLeagueOneBelongsToUnionAcrossGuideProviderAndAddonNames() {
+        val id = "rugby-union.club-domestic-leagues.japan-rugby-league-one"
+        for (name in listOf("Japanese Rugby league one", "Japanese Rugby League", "Japan Rugby League", "Japan Rugby League One")) {
+            assertEquals(id, SportsTaxonomy.classifyProgramme("Live: $name: Wild Knights v Brave Lupus", null)?.id)
+            assertEquals(id, SportsTaxonomy.classifyProgramme("Live Rugby League", "$name: Wild Knights v Brave Lupus")?.id)
+            assertEquals(setOf(Sport.RUGBY), SportsAddonSource.sportsNamed(" ${SportsAddonSource.words(name)} "))
+            val mapped = parseMappingBase(Json.parseToJsonElement(
+                """{"schema":2,"at":100,"hosts":{},"teams":{},"leagues":{"jp":{"n":"$name","sp":"RUGBY_LEAGUE"}},"events":[]}"""
+            ).jsonObject)
+            assertEquals(Sport.RUGBY, mapped.leagues.getValue("jp").sport)
+            val league = FreeSportsDb.leagues("""{"leagues":[{"idLeague":"123","strLeague":"$name","strSport":"Rugby"}]}""").single()
+            assertEquals(Sport.RUGBY, league.sport)
+            assertTrue(SportsTaxonomy.includesLeague("guide/rugby-union", league.id, league))
+            assertFalse(SportsTaxonomy.includesLeague("guide/rugby-league", league.id, league))
+        }
+        assertEquals("rugby-league", SportsTaxonomy.classifyProgramme("Live: Rugby League World Cup", null)?.sportId)
+    }
+
     @Test fun `shared competition labels use explicit sport context without overriding qualified titles`() {
         assertEquals("football-soccer", SportsTaxonomy.classifyProgramme("Women's Super League: Team One v Team Two",
             "Coverage of English women's professional football.")?.sportId)

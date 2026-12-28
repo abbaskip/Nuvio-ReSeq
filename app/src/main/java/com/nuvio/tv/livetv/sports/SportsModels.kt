@@ -167,7 +167,9 @@ data class SportsEvent(
     val toss: String? = null,
     val caFixtureId: Int? = null,
     val scheduleUrl: String? = null,
-    val localRegion: String? = null
+    val localRegion: String? = null,
+    /** Other provider records carrying channels for the selected calendar day. */
+    val calendarMappingIds: List<String> = emptyList()
 ) {
     // A guide's transmission time does not establish the original match's live status.
     val isReplay: Boolean by lazy {

@@ -6,6 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.mobile.MobileDownloadService
+import com.nuvio.tv.mobile.MobileOfflineMedia
+import com.nuvio.tv.mobile.MobileVideo
 import com.nuvio.tv.R
 import com.nuvio.tv.core.usenet.IndexerCooldownException
 import com.nuvio.tv.core.usenet.NzbIndex
@@ -42,7 +46,9 @@ internal class NzbIndexSearchViewModel @Inject constructor(
     sources: UsenetSourceSettings,
     private val settings: UsenetSettings,
     private val index: NzbIndex,
-    @param:ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context,
+    private val profiles: ProfileManager,
+    private val offline: MobileOfflineMedia
 ) : ViewModel() {
     private val available = MutableStateFlow(false)
     val enabled = available.asStateFlow()
@@ -61,13 +67,15 @@ internal class NzbIndexSearchViewModel @Inject constructor(
     private var search: Job? = null
     private var configuration: UsenetSourceConfiguration? = null
 
+    private var resultProfile: Int? = null
+    private var download: Job? = null
+
     init {
         viewModelScope.launch {
-            var profile: Int? = null
             sources.snapshots.flowOn(Dispatchers.IO).collect { (id, snapshot) ->
                 configuration = snapshot.getOrNull()?.takeIf { it.nzbIndexEnabled }
-                if (configuration == null || id != profile) close()
-                profile = id
+                if (configuration == null || id != resultProfile) close()
+                resultProfile = id
                 available.value = configuration != null
             }
         }
@@ -81,6 +89,7 @@ internal class NzbIndexSearchViewModel @Inject constructor(
     }
 
     fun close() {
+        download?.cancel()
         visible = false
         edit("")
     }
@@ -122,6 +131,39 @@ internal class NzbIndexSearchViewModel @Inject constructor(
                 message = context.getString(R.string.nzbindex_search_failed)
             }
             loading = false
+        }
+    }
+
+    fun download(release: UsenetRelease) {
+        val profile = resultProfile ?: return
+        val config = configuration ?: return
+        if (!visible || !config.nzbIndexReady || release !in results || profiles.activeProfileId.value != profile ||
+            download?.isActive == true) return
+        val id = "nzbindex:" + (release.releaseGuid ?: return)
+        val video = MobileVideo(profile, "video", id, id, release.title)
+        download = viewModelScope.launch {
+            message = context.getString(R.string.tv_download_preparing)
+            try {
+                if (offline.transfers.value[video.key]?.active == true || withContext(Dispatchers.IO) { offline.find(video) != null }) {
+                    message = context.getString(R.string.tv_download_exists)
+                    return@launch
+                }
+                val stream = release.nzbIndexStream(context, config, settings.settings.value, null, null)
+                val resolved = UsenetPlayback.resolve(stream, context = context)
+                val url = requireNotNull(resolved.url)
+                try {
+                    check(profiles.activeProfileId.value == profile && configuration?.nzbIndexReady == true)
+                    MobileDownloadService.enqueue(context, video, url, resolved.behaviorHints?.proxyHeaders?.request.orEmpty(), replace = false)
+                } catch (error: Exception) {
+                    UsenetPlayback.release(url)
+                    throw error
+                }
+                message = context.getString(R.string.tv_download_started)
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                message = context.getString(R.string.tv_download_failed)
+            }
         }
     }
 

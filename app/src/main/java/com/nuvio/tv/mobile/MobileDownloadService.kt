@@ -152,7 +152,7 @@ internal class MobileDownloadService : Service() {
     }
 
     private suspend fun downloadMetadata(video: MobileVideo): com.nuvio.tv.domain.model.Meta? {
-        if (profiles.activeProfileId.value != video.profile) return null
+        if (video.isNzbIndexDownload || profiles.activeProfileId.value != video.profile) return null
         return try {
             withTimeoutOrNull(3_000) {
                 val order = com.nuvio.tv.domain.model.TvdbPlaybackContext.decode(video.tvdb)
@@ -176,10 +176,15 @@ internal class MobileDownloadService : Service() {
         private const val CHANNEL = "offline-videos"
         private const val NOTICE = 7302
         fun enqueue(context: Context, video: MobileVideo, info: StreamPlaybackInfo, replace: Boolean) {
-            require(info.url?.toHttpUrlOrNull() != null && !info.isExternal) { "Choose a downloadable file source." }
+            require(!info.isExternal)
+            enqueue(context, video, requireNotNull(info.url), info.headers.orEmpty(), replace)
+        }
+
+        fun enqueue(context: Context, video: MobileVideo, url: String, headers: Map<String, String>, replace: Boolean) {
+            require(url.toHttpUrlOrNull() != null) { "Choose a downloadable file source." }
             val intent = Intent(context, MobileDownloadService::class.java)
-                .putExtra("video", Gson().toJson(video)).putExtra("url", info.url)
-                .putExtra("headers", JSONObject(info.headers.orEmpty()).toString()).putExtra("replace", replace)
+                .putExtra("video", Gson().toJson(video)).putExtra("url", url)
+                .putExtra("headers", JSONObject(headers).toString()).putExtra("replace", replace)
             ContextCompat.startForegroundService(context, intent)
         }
     }

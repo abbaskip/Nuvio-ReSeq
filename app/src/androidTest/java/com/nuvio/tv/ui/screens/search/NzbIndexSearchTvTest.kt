@@ -48,7 +48,7 @@ class NzbIndexSearchTvTest {
                     val nav = rememberNavController()
                     NavHost(nav, startDestination = "search") {
                         composable("search") {
-                            model = viewModel { NzbIndexSearchViewModel(sources, UsenetSettings(context), index, context) }
+                            model = viewModel { NzbIndexSearchViewModel(sources, UsenetSettings(context), index, context, profiles, com.nuvio.tv.mobile.MobileOfflineMedia(context)) }
                             if (model.visible) {
                                 NzbIndexSearchDialog(model, onOpen = { nav.navigate("player/${it.releaseGuid}") }, model::close)
                             }

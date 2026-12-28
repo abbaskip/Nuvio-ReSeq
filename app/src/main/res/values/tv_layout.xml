@@ -134,7 +134,7 @@
     <string name="tv_download_action">Download to TV</string>
     <string name="tv_download_preparing">Preparing download…</string>
     <string name="tv_download_failed">Could not prepare this download. Choose a file source or try another provider.</string>
-    <string name="tv_download_exists">This video is already downloading or saved on this TV.</string>
+    <string name="tv_download_exists">This video is already downloading or saved on this device.</string>
     <string name="tv_download_started">Download started. The video will appear in Downloads when it’s ready.</string>
     <string name="tv_download_empty">Hold OK on a file in Sources and choose Download to TV. Saved videos play here offline.</string>
     <string name="tv_download_keep">Keep</string>

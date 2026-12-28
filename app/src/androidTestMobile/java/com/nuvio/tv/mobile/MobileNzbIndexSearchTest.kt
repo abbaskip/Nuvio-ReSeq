@@ -52,7 +52,7 @@ class MobileNzbIndexSearchTest {
                 it.setContent {
                     val catalog: MobileCatalogViewModel = hiltViewModel()
                     model = viewModel(key = "test-index") {
-                        NzbIndexSearchViewModel(sources, UsenetSettings(context), index, context)
+                        NzbIndexSearchViewModel(sources, UsenetSettings(context), index, context, activity.profileManager, MobileOfflineMedia(context))
                     }
                     MaterialTheme {
                         Box(Modifier.widthIn(max = 360.dp)) {

@@ -1,6 +1,6 @@
 package com.nuvio.tv.mobile
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -29,6 +29,7 @@ import com.nuvio.tv.ui.screens.search.NzbIndexSearchViewModel
 @Composable
 internal fun MobileNzbIndexSheet(model: NzbIndexSearchViewModel, onPlay: (String, String) -> Unit) {
     var opening by remember { mutableStateOf<UsenetRelease?>(null) }
+    var actions by remember(model.results) { mutableStateOf<UsenetRelease?>(null) }
     val list = remember(model.results) {
         LazyListState(model.position.firstVisibleIndex, model.position.scrollOffset)
     }
@@ -67,11 +68,14 @@ internal fun MobileNzbIndexSheet(model: NzbIndexSearchViewModel, onPlay: (String
             LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 12.dp)) {
                 itemsIndexed(model.results, key = { _, item -> requireNotNull(item.releaseGuid) }) { i, release ->
-                    Column(Modifier.fillMaxWidth().mediaPanel().clickable(role = Role.Button) {
+                    Column(Modifier.fillMaxWidth().mediaPanel().combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.network_download_label), onLongClick = {
+                        keyboard?.hide()
+                        actions = release
+                    }, onClick = {
                         keyboard?.hide()
                         model.position = NzbIndexPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
                         opening = release
-                    }.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    }).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Label(release.title, strong = true, lines = 3)
                         Text(release.nzbIndexLabel(LocalContext.current), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -79,5 +83,18 @@ internal fun MobileNzbIndexSheet(model: NzbIndexSearchViewModel, onPlay: (String
                 }
             }
         }
+    }
+    actions?.let { release ->
+        AlertDialog(onDismissRequest = { actions = null },
+            title = { Text(stringResource(R.string.network_download_label)) },
+            text = { Text(release.title) },
+            confirmButton = {
+                TextButton(onClick = { actions = null; model.download(release) }) {
+                    Text(stringResource(R.string.network_download_label))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { actions = null }) { Text(stringResource(R.string.action_cancel)) }
+            })
     }
 }

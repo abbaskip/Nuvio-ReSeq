@@ -38,6 +38,7 @@ internal fun NzbIndexSearchDialog(
     close: () -> Unit
 ) {
     var opening by remember { mutableStateOf<UsenetRelease?>(null) }
+    var actions by remember(model.results) { mutableStateOf<UsenetRelease?>(null) }
     fun back() {
         if (opening != null) opening = null else close()
     }
@@ -106,6 +107,9 @@ internal fun NzbIndexSearchDialog(
                         LibraryCard(onClick = {
                             model.position = NzbIndexPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
                             opening = item
+                        }, onLongClick = {
+                            model.position = NzbIndexPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
+                            actions = item
                         }, modifier = Modifier.fillMaxWidth()
                             .then(if (i == position.selectedIndex) Modifier.focusRequester(resultFocus) else Modifier)) {
                             Column(Modifier.padding(12.dp)) {
@@ -118,4 +122,15 @@ internal fun NzbIndexSearchDialog(
             }
         }
     }
+    actions?.let { release ->
+        com.nuvio.tv.ui.screens.stream.DownloadActionDialog(
+            title = stringResource(R.string.tv_source_actions), detail = release.title,
+            actions = listOf(stringResource(R.string.tv_download_action) to {
+                actions = null
+                model.download(release)
+            }),
+            dismiss = { actions = null }
+        )
+    }
+
 }

@@ -89,6 +89,10 @@ private fun JsonObject.string(key: String) = this[key]?.jsonPrimitive?.contentOr
 private fun JsonArray.num(i: Int) = (getOrNull(i) as? JsonPrimitive)?.longOrNull
 private fun JsonArray.text(i: Int) = (getOrNull(i) as? JsonPrimitive)?.contentOrNull.orEmpty()
 
+// Mapped team tuples use 24-bit RGB; zero is black and -1 means unavailable.
+private fun JsonArray.teamRgb(index: Int): Long? =
+    num(index)?.takeIf { it in 0..0xFFFFFFL }?.let { it or 0xFF000000L }
+
 private val bigBashDay = Regex("""espn:cricket/\d+:\d+~d(\d+)""")
 private val firstDayLabel = Regex("""^Day 1 of \d+\s*(?:·\s*|$)""")
 
@@ -136,7 +140,9 @@ internal fun parseMappingBase(doc: JsonObject): MappingBase {
             val team = teams[teamKey] as? JsonArray ?: return null
             val name = team.text(0)
             if (name.isEmpty()) return null
-            return Side(TeamInfo(league.id, teamKey.substringAfterLast(':'), name, name, team.text(2), null, null, null, null),
+            val badge = team.text(6).takeIf { it.startsWith("https://") }
+            return Side(TeamInfo(league.id, teamKey.substringAfterLast(':'), name, name, team.text(2), null,
+                team.teamRgb(4), team.teamRgb(5), badge),
                 entry.string("s").ifEmpty { null }, null, false, key == "H")
         }
         val state = when (row.string("t")) { "1" -> GameState.LIVE; "2" -> GameState.POST; else -> GameState.PRE }

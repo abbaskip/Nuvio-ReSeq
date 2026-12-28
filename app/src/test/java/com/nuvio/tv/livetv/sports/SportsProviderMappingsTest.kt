@@ -30,6 +30,35 @@ class SportsProviderMappingsTest {
         {"i":"first","l":"local","lo":"NSW","s":$at,"n":"First game","c":[["f",7,98,1,$at,${at + 7200},"Events"]]},
         {"i":"next","l":"local","s":${at + 7200},"v":0,"n":"Second game","c":[["f",7,98,1,${at + 7200},${at + 14400},"Events"]]}
     ]}"""
+    @Test fun mappedALeagueCardsKeepClubColoursAndBadgesWithoutChangingFixtureIdentity() {
+        val badge = "https://a.espncdn.com/i/teamlogos/soccer/500/5321.png"
+        val body = """{"schema":2,"at":$at,"hosts":{"f":"free.austreams.online"},
+            "teams":{"soccer/aus.1:5321":["Adelaide Utd","Adelaide United FC","ADL",0,15352124,16777215,"$badge"],
+                     "soccer/aus.1:5325":["CC Mariners","Central Coast Mariners","CCM",0,16121349,0,0]},
+            "leagues":{"soccer/aus.1":{"n":"A-League Men","sp":"FOOTBALL","k":"T"}},
+            "events":[{"i":"match","l":"soccer/aus.1","n":"Adelaide v Mariners","s":$at,
+                "H":{"k":"soccer/aus.1:5321","s":"3"},"A":{"k":"soccer/aus.1:5325","s":"0"},
+                "c":[["f",7,98,1,$at,${at + 7200},"Events"]]}]}"""
+        fun fixture(raw: String) = parseMappingBase(Json.parseToJsonElement(raw).jsonObject)
+            .merge(emptyList()).single()
+        val game = fixture(body)
+        val home = requireNotNull(game.home)
+        val away = requireNotNull(game.away)
+        assertEquals("5321", home.team.id)
+        assertEquals("3", home.score)
+        assertEquals(0xFFEA413CL, home.team.color)
+        assertEquals(0xFFFFFFFFL, home.team.altColor)
+        assertEquals(badge, home.team.logo)
+        assertEquals(0xFFF5FE05L, away.team.color)
+        assertEquals(0xFF000000L, away.team.altColor)
+        assertNull(away.team.logo)
+        val missing = fixture(body.replace("15352124,16777215", "-1,16777216")
+            .replace(badge, "http://invalid.example/badge")).home!!.team
+        assertNull(missing.color)
+        assertNull(missing.altColor)
+        assertNull(missing.logo)
+    }
+
     private fun gzip(text: String) = ByteArrayOutputStream().also { out ->
         GZIPOutputStream(out).use { it.write(text.toByteArray()) }
     }.toByteArray()

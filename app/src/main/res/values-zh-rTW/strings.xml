@@ -3412,4 +3412,5 @@
     <string name="debrid_priority_description">選擇一項服務或設定優先順序。兩項服務會同時檢查可用性。若第一項服務無法提供連結，將使用第二項服務。</string>
     <string name="p2p_disabled_message">已關閉 P2P 播放。請選擇其他來源或在播放設定中啟用 P2P。</string>
     <string name="web_debrid_preset_addon">附加元件詳細資料</string>
+    <string name="tv_recommendations_title">應用程式推薦內容</string>
 </resources>

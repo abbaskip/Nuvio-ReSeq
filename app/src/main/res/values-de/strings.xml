@@ -2456,4 +2456,5 @@
     <string name="debrid_priority_description">Wähle einen Dienst oder eine Prioritätsreihenfolge. Beide Dienste prüfen die Verfügbarkeit gleichzeitig. Kann der erste keinen Link bereitstellen, übernimmt der zweite.</string>
     <string name="p2p_disabled_message">Die P2P-Wiedergabe ist deaktiviert. Wähle eine andere Quelle oder aktiviere P2P in den Wiedergabeeinstellungen.</string>
     <string name="web_debrid_preset_addon">Add-on-Details</string>
+    <string name="tv_recommendations_title">Empfehlungen aus Apps</string>
 </resources>

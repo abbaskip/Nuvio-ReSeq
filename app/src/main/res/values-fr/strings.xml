@@ -3653,4 +3653,5 @@
     <string name="debrid_priority_description">Choisissez un service ou un ordre de priorité. Les deux services vérifient la disponibilité en même temps. Si le premier ne peut pas fournir de lien, le second prend le relais.</string>
     <string name="p2p_disabled_message">La lecture pair à pair est désactivée. Choisissez une autre source ou activez le P2P dans les paramètres de lecture.</string>
     <string name="web_debrid_preset_addon">Détails du module</string>
+    <string name="tv_recommendations_title">Recommandations des applications</string>
 </resources>

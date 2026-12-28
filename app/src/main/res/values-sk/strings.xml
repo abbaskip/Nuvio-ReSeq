@@ -3689,4 +3689,5 @@
     <string name="debrid_priority_description">Vyberte jednu službu alebo poradie priorít. Obe služby overujú dostupnosť súčasne. Ak prvá nemôže poskytnúť odkaz, použije sa druhá.</string>
     <string name="p2p_disabled_message">Prehrávanie P2P je vypnuté. Vyberte iný zdroj alebo zapnite P2P v nastaveniach prehrávania.</string>
     <string name="web_debrid_preset_addon">Podrobnosti o doplnku</string>
+    <string name="tv_recommendations_title">Odporúčania z aplikácií</string>
 </resources>

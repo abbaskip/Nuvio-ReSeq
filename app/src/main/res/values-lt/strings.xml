@@ -3517,4 +3517,5 @@
     <string name="debrid_priority_description">Pasirinkite vieną paslaugą arba prioritetų eilę. Abi paslaugos vienu metu tikrina prieinamumą. Jei pirmoji negali pateikti nuorodos, naudojama antroji.</string>
     <string name="p2p_disabled_message">P2P atkūrimas išjungtas. Pasirinkite kitą šaltinį arba įjunkite P2P atkūrimo nustatymuose.</string>
     <string name="web_debrid_preset_addon">Priedo informacija</string>
+    <string name="tv_recommendations_title">Programėlių rekomendacijos</string>
 </resources>

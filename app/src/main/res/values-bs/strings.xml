@@ -1677,4 +1677,5 @@
     <string name="debrid_priority_description">Odaberite jednu uslugu ili redoslijed prioriteta. Obje usluge istovremeno provjeravaju dostupnost. Ako prva ne može dati poveznicu, koristi se druga.</string>
     <string name="p2p_disabled_message">P2P reprodukcija je isključena. Odaberite drugi izvor ili uključite P2P u postavkama reprodukcije.</string>
     <string name="web_debrid_preset_addon">Detalji dodatka</string>
+    <string name="tv_recommendations_title">Preporuke aplikacija</string>
 </resources>

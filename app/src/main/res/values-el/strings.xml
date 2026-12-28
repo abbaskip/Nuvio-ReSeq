@@ -3521,4 +3521,5 @@
     <string name="debrid_priority_description">Επιλέξτε μία υπηρεσία ή σειρά προτεραιότητας. Και οι δύο υπηρεσίες ελέγχουν τη διαθεσιμότητα ταυτόχρονα. Αν η πρώτη δεν μπορεί να δώσει σύνδεσμο, αναλαμβάνει η δεύτερη.</string>
     <string name="p2p_disabled_message">Η αναπαραγωγή P2P είναι απενεργοποιημένη. Επιλέξτε άλλη πηγή ή ενεργοποιήστε το P2P στις ρυθμίσεις αναπαραγωγής.</string>
     <string name="web_debrid_preset_addon">Λεπτομέρειες πρόσθετου</string>
+    <string name="tv_recommendations_title">Προτάσεις από εφαρμογές</string>
 </resources>

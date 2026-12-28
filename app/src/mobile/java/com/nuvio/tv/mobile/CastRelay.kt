@@ -3,6 +3,7 @@ package com.nuvio.tv.mobile
 import android.content.Context
 import com.nuvio.tv.livetv.player.LiveTvTimeshift
 import com.nuvio.tv.livetv.player.REWIND_STARTUP_MS
+import com.nuvio.tv.livetv.player.readTimeshiftPlaylist
 import com.nuvio.tv.livetv.player.rewindPlaylistDurationMs
 import com.nuvio.tv.ui.screens.player.PlayerMediaSourceFactory
 import fi.iki.elonen.NanoHTTPD
@@ -147,7 +148,7 @@ internal class CastRelay private constructor(private val source: CastSource, bin
     private fun localSegment(path: String): Response {
         require(path == "index.m3u8" || Regex("seg[0-9]+\\.ts").matches(path))
         val file = File(requireNotNull(shift?.session).dir, path)
-        if (path == "index.m3u8") return newFixedLengthResponse(Response.Status.OK, HLS, file.readText()).apply {
+        if (path == "index.m3u8") return newFixedLengthResponse(Response.Status.OK, HLS, requireNotNull(readTimeshiftPlaylist(file))).apply {
             addHeader("Cache-Control", "no-store")
         }
         return newFixedLengthResponse(Response.Status.OK, "video/mp2t", file.inputStream(), file.length())
@@ -270,7 +271,7 @@ internal class CastRelay private constructor(private val source: CastSource, bin
                     val buffer = requireNotNull(shift.start(source.url, headers, keepMinutes = 1, label = "Chromecast", kind = LiveTvTimeshift.Kind.TS))
                     val ready = withTimeoutOrNull(25_000) {
                         val playlist = File(buffer.dir, "index.m3u8")
-                        while (!playlist.isFile || rewindPlaylistDurationMs(playlist.readText()) < REWIND_STARTUP_MS) delay(250)
+                        while (rewindPlaylistDurationMs(readTimeshiftPlaylist(playlist).orEmpty()) < REWIND_STARTUP_MS) delay(250)
                         true
                     }
                     check(ready == true) { "Live channel buffer did not start" }

@@ -18,6 +18,13 @@ import kotlinx.coroutines.withTimeout
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okio.Buffer
+import okio.FileSystem
+import okio.ForwardingFileSystem
+import okio.Path
+import okio.Source
+import okio.Path.Companion.toOkioPath
+import androidx.datastore.preferences.preferencesDataStoreFile
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -146,7 +153,16 @@ class AddonLiveChannelsTest {
         val context = RuntimeEnvironment.getApplication()
         val profiles = mockk<com.nuvio.tv.core.profile.ProfileManager>()
         every { profiles.activeProfileId } returns MutableStateFlow(1)
-        val settings = LiveTvPreferences(context, profiles)
+        // Android permits replacing a file while older readers finish. On the Windows
+        // test host, detach just these small preference reads from their native handles.
+        val fileSystem = object : ForwardingFileSystem(FileSystem.SYSTEM) {
+            @Synchronized override fun source(file: Path): Source =
+                super.source(file).use { input -> Buffer().apply { writeAll(input) } }
+
+            @Synchronized override fun atomicMove(source: Path, target: Path) =
+                super.atomicMove(source, target)
+        }
+        val settings = LiveTvPreferences(context, profiles, fileSystem)
         val first = addon.copy(behaviorHints = null)
         val second = first.copy(baseUrl = "https://second.example/setup")
         coEvery { addons.awaitInstalledAddons(any()) } returns listOf(first, second)
@@ -175,7 +191,12 @@ class AddonLiveChannelsTest {
             assertEquals("${original.id}|$one", key)
 
             // Switching the selection on an identical M3U must invalidate the saved channel list.
-            repo.saveAddonChannels(a, setOf(two), original)
+            // Hold the previous snapshot open while the real DataStore replaces it.
+            val path = context.preferencesDataStoreFile("live_tv").toOkioPath()
+            fileSystem.source(path).use { previous ->
+                repo.saveAddonChannels(a, setOf(two), original)
+                assertTrue(previous.read(Buffer(), 1) > 0)
+            }
             waitForNames("Sport")
             rows = listOf(news.copy(name = "Renamed"), sport, news.copy(id = "new", name = "New"))
             repo.refreshInternal(forcePlaylists = true, forceEpg = false)

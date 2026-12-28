@@ -1,9 +1,33 @@
 package com.nuvio.tv.livetv.player
 
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.BufferedOutputStream
 import java.io.OutputStream
+
+private val timeshiftIndexLock = Any()
+
+internal fun readTimeshiftPlaylist(playlist: File): String? = synchronized(timeshiftIndexLock) {
+    try { playlist.readText() } catch (missing: FileNotFoundException) {
+        if (playlist.exists()) throw missing else null
+    }
+}
+
+/** Readers of the live index must always see a complete generation, including during refresh. */
+internal fun writeTimeshiftPlaylist(playlist: File, content: String) {
+    val pending = File(playlist.parentFile, playlist.name + ".tmp")
+    try {
+        pending.writeText(content)
+        synchronized(timeshiftIndexLock) {
+            FileSystem.SYSTEM.atomicMove(pending.toOkioPath(), playlist.toOkioPath())
+        }
+    } finally {
+        pending.delete()
+    }
+}
 
 /**
  * Cuts a live MPEG-TS stream into short pieces with a local HLS playlist, as it arrives, so a
@@ -227,11 +251,7 @@ class TsSegmenter(
             sb.append(pc.name).append('\n')
         }
         if (ended) sb.append("#EXT-X-ENDLIST\n")
-        val tmp = File(dir, playlist.name + ".tmp")
-        runCatching {
-            tmp.writeText(sb.toString())
-            if (!tmp.renameTo(playlist)) { tmp.copyTo(playlist, overwrite = true); tmp.delete() }
-        }
+        runCatching { writeTimeshiftPlaylist(playlist, sb.toString()) }
     }
 
     /** The PMT packet ids listed in the PAT. */

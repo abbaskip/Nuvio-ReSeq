@@ -8,6 +8,33 @@ import org.junit.rules.TemporaryFolder
 class TsSegmenterRewindTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    @Test fun `cast reads whole generations while the rewind manifest is being replaced`() {
+        val playlist = temporary.newFolder().resolve("index.m3u8")
+        val first = "#EXTM3U\n#EXTINF:2,\nseg0.ts\n"
+        val second = first + "#EXTINF:2,\nseg1.ts\n"
+        assertNull(readTimeshiftPlaylist(playlist))
+        writeTimeshiftPlaylist(playlist, first)
+        val barrier = java.util.concurrent.CyclicBarrier(2)
+        val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
+        try {
+            val writes = writer.submit {
+                repeat(32) { index ->
+                    barrier.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                    writeTimeshiftPlaylist(playlist, if (index % 2 == 0) first else second)
+                }
+            }
+            repeat(32) {
+                barrier.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                val snapshot = readTimeshiftPlaylist(playlist)
+                assertTrue(snapshot == first || snapshot == second)
+            }
+            writes.get(10, java.util.concurrent.TimeUnit.SECONDS)
+            assertEquals(second, readTimeshiftPlaylist(playlist))
+        } finally {
+            writer.shutdownNow()
+        }
+    }
+
     private fun tables(): List<ByteArray> {
         val pat = ByteArray(188) { 0xff.toByte() }
         pat[0] = 0x47; pat[1] = 0x40; pat[2] = 0; pat[3] = 0x10; pat[4] = 0

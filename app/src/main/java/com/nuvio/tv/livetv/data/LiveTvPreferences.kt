@@ -1,10 +1,12 @@
 package com.nuvio.tv.livetv.data
 
 import android.content.Context
+import androidx.datastore.core.okio.OkioStorage
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.PreferencesSerializer
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -29,41 +31,38 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
-@Singleton
-class LiveTvPreferences @Inject constructor(
-    @ApplicationContext context: Context,
-    private val profileManager: com.nuvio.tv.core.profile.ProfileManager
-) {
-    private val store: DataStore<Preferences> = PreferenceDataStoreFactory.create(
-        scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
-        produceFile = {
-            context.preferencesDataStoreFile("live_tv").apply {
+private fun preferenceStore(context: Context, name: String, fileSystem: FileSystem): DataStore<Preferences> =
+    PreferenceDataStoreFactory.create(
+        storage = OkioStorage(fileSystem, PreferencesSerializer) {
+            context.preferencesDataStoreFile(name).canonicalFile.apply {
                 parentFile?.mkdirs()
-                // Match Nuvio's first-read safeguard without replacing existing preferences.
                 if (!exists()) createNewFile()
-            }
+            }.toOkioPath()
         }
     )
 
-    /**
-     * Small, frequently written, this-TV-only data (quality badges, On Demand import times),
-     * kept apart so saving it doesn't rewrite and re-read the main settings every time.
-     */
-    private val deviceStore: DataStore<Preferences> = PreferenceDataStoreFactory.create(
-        scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
-        produceFile = {
-            context.preferencesDataStoreFile("live_tv_device").apply {
-                parentFile?.mkdirs()
-                // Match Nuvio's first-read safeguard without replacing existing preferences.
-                if (!exists()) createNewFile()
-            }
-        }
-    )
+@Singleton
+class LiveTvPreferences internal constructor(
+    context: Context,
+    private val profileManager: com.nuvio.tv.core.profile.ProfileManager,
+    fileSystem: FileSystem
+) {
+    @Inject constructor(
+        @ApplicationContext context: Context,
+        profileManager: com.nuvio.tv.core.profile.ProfileManager
+    ) : this(context, profileManager, FileSystem.SYSTEM)
+
+    private val store = preferenceStore(context, "live_tv", fileSystem)
+
+    /** Frequent device-only writes need not rewrite the main settings. */
+    private val deviceStore = preferenceStore(context, "live_tv_device", fileSystem)
 
     private object Keys {
         val playlists = stringPreferencesKey("playlists")

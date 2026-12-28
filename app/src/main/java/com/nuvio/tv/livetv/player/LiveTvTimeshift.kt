@@ -324,9 +324,7 @@ class LiveTvTimeshift(private val context: Context) {
         sb.append("#EXT-X-MEDIA-SEQUENCE:").append(segs.first().seq).append('\n')
         mapLine?.let { sb.append(it).append('\n') }
         segs.forEach { s -> sb.append("#EXTINF:").append(s.durationText).append(",\n").append(s.url).append('\n') }
-        val tmp = File(file.parentFile, file.name + ".tmp")
-        tmp.writeText(sb.toString())
-        if (!tmp.renameTo(file)) { tmp.copyTo(file, overwrite = true); tmp.delete() }
+        writeTimeshiftPlaylist(file, sb.toString())
     }
 
     private suspend fun download(url: String, headers: Map<String, String>, to: File): Boolean {

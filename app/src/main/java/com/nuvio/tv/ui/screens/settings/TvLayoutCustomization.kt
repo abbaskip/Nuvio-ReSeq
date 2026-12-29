@@ -35,6 +35,7 @@ import com.nuvio.tv.core.sync.homeCollectionKey
 import com.nuvio.tv.data.local.CollectionsDataStore
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.domain.model.DiscoverLocation
+import com.nuvio.tv.domain.model.HomeRowsPreferences
 import com.nuvio.tv.domain.model.MediaHomeSection
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.featured
@@ -242,6 +243,12 @@ private fun MediaRowOptions(
         catalogs.items.filterNot { it.isDisabled }.map { it.key }
     } else savedHomeOrder
     val hiddenCatalogs = preferences.hiddenCatalogs(section)
+    val builtInRows = listOf(
+        LayoutEditorRow(HomeRowsPreferences.CONTINUE_WATCHING, stringResource(R.string.tv_layout_home_continue_watching),
+            visible = HomeRowsPreferences.CONTINUE_WATCHING !in hiddenCatalogs),
+        LayoutEditorRow(HomeRowsPreferences.UPCOMING, stringResource(R.string.upcoming_section_title),
+            visible = HomeRowsPreferences.UPCOMING !in hiddenCatalogs)
+    )
     val catalogRows = catalogs.items.filter { (section.matchesCatalog(it.typeLabel) && !it.isDisabled) ||
         (shows && it.key == com.nuvio.tv.domain.model.TvMixHomeCatalog.key) }.map {
         LayoutEditorRow(it.key, it.catalogName, visible = it.key !in hiddenCatalogs)
@@ -250,7 +257,8 @@ private fun MediaRowOptions(
         LayoutEditorRow(homeCollectionKey(it.id), it.title, preferences.isCollectionVisible(section, it.id), collectionId = it.id)
     }
     LayoutReorderEditor(
-        rows = (catalogRows + collectionRows).orderedByKeys(section.rowOrder(preferences, homeOrder), LayoutEditorRow::key),
+        rows = (builtInRows + catalogRows + collectionRows)
+            .orderedByKeys(section.rowOrder(preferences, homeOrder), LayoutEditorRow::key),
         extraAction = {
             SettingsActionRow(
                 title = stringResource(if (shows) R.string.tv_featured_shows else R.string.tv_featured_movies),

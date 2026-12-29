@@ -16,10 +16,10 @@ class DriveTvLayoutTest {
         topNavigation = true,
         navigationOrder = listOf("search", "home", "movies", "flick_pick"),
         navigationVisibility = mapOf("home" to true, "flick_pick" to true),
-        showsOrder = listOf("collection_series"),
-        moviesOrder = listOf("collection_movies"),
-        hiddenShowsCatalogs = setOf("first_series_catalog"),
-        hiddenMoviesCatalogs = setOf("second_movie_catalog"),
+        showsOrder = listOf("collection_series", HomeRowsPreferences.UPCOMING, HomeRowsPreferences.CONTINUE_WATCHING),
+        moviesOrder = listOf(HomeRowsPreferences.UPCOMING, "collection_movies", HomeRowsPreferences.CONTINUE_WATCHING),
+        hiddenShowsCatalogs = setOf("first_series_catalog", HomeRowsPreferences.CONTINUE_WATCHING),
+        hiddenMoviesCatalogs = setOf("second_movie_catalog", HomeRowsPreferences.UPCOMING),
         homeRows = HomeRowsPreferences(
             selectedOnly = true, selectedRows = setOf(HomeRowsPreferences.CONTINUE_WATCHING, "collection_series"),
             recommendationVisibility = mapOf("next.app" to true), recentlyWatchedChannels = true

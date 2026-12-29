@@ -8,6 +8,8 @@ import com.nuvio.tv.core.sync.homeCatalogKey
 import com.nuvio.tv.core.sync.homeCollectionKey
 import com.nuvio.tv.domain.model.Collection
 import com.nuvio.tv.domain.model.HomeLayout
+import com.nuvio.tv.domain.model.HomeRowsPreferences.Companion.CONTINUE_WATCHING
+import com.nuvio.tv.domain.model.HomeRowsPreferences.Companion.UPCOMING
 import com.nuvio.tv.domain.model.MediaHomeSection
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.TvMix
@@ -53,21 +55,28 @@ internal fun MediaHomeSection.projectHome(
         }
         if (folders.isEmpty()) null else HomeRow.CollectionRow(collection.copy(folders = folders))
     }
+    val order = rowOrder(preferences, homeOrder)
     val rows = (mediaRows + mixRows.map(HomeRow::Catalog) + collectionRows)
-        .orderedByKeys(rowOrder(preferences, homeOrder), HomeRow::sectionKey)
-    val watching = state.continueWatchingItems.filter {
-        matches(it.contentType()) && (this == MediaHomeSection.SHOWS ||
-            it is ContinueWatchingItem.InProgress && it.progress.isResumableForContinueWatching())
-    }
+        .orderedByKeys(order, HomeRow::sectionKey)
+    val watching = if (state.continueWatchingEnabled && CONTINUE_WATCHING !in hiddenCatalogs) {
+        state.continueWatchingItems.filter {
+            matches(it.contentType()) && (this == MediaHomeSection.SHOWS ||
+                it is ContinueWatchingItem.InProgress && it.progress.isResumableForContinueWatching())
+        }
+    } else emptyList()
+    val upcoming = if (state.continueWatchingEnabled && UPCOMING !in hiddenCatalogs) {
+        state.upcomingItems.filter { matches(it.contentType()) }
+    } else emptyList()
     return state.copy(
         homeLayout = HomeLayout.MODERN,
         catalogRows = catalogRows,
         homeRows = rows,
+        mediaRowOrder = order,
         catalogPlaceholders = loadingCatalogs,
         continueWatchingItems = watching,
-        upcomingItems = emptyList(),
+        upcomingItems = upcoming,
         heroItems = state.heroItems.filter { matches(it.apiType) },
-        error = state.error.takeIf { rows.isEmpty() && watching.isEmpty() }
+        error = state.error.takeIf { rows.isEmpty() && watching.isEmpty() && upcoming.isEmpty() }
     )
 }
 
@@ -93,13 +102,13 @@ internal fun HomeViewModel.mediaHomeState(section: MediaHomeSection) =
 
 internal fun HomeViewModel.mediaHomePresentation(state: kotlinx.coroutines.flow.Flow<HomeUiState>) =
     state.map {
+        val pattern = patternForScreen(it.customPosterUrlPattern, CustomPosterScreen.CONTINUE_WATCHING, it.customPosterEnabledScreens)
         ModernHomePresentationInput(
             homeRows = it.homeRows,
+            mediaRowOrder = it.mediaRowOrder,
             catalogRows = it.catalogRows,
-            continueWatchingItems = it.continueWatchingItems.withCustomPosterUrls(
-                patternForScreen(it.customPosterUrlPattern, CustomPosterScreen.CONTINUE_WATCHING, it.customPosterEnabledScreens)
-            ),
-            upcomingItems = emptyList(),
+            continueWatchingItems = it.continueWatchingItems.withCustomPosterUrls(pattern),
+            upcomingItems = it.upcomingItems.withCustomPosterUrls(pattern),
             useLandscapePosters = it.modernLandscapePostersEnabled,
             showCatalogTypeSuffix = it.catalogTypeSuffixEnabled,
             showFullReleaseDate = it.showFullReleaseDate,

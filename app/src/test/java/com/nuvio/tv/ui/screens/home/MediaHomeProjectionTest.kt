@@ -13,6 +13,8 @@ import com.nuvio.tv.domain.model.CollectionPlacement
 import com.nuvio.tv.domain.model.MediaHomeSection
 import com.nuvio.tv.domain.model.FeaturedHeroPreferences
 import com.nuvio.tv.domain.model.HomeLayout
+import com.nuvio.tv.domain.model.HomeRowsPreferences.Companion.CONTINUE_WATCHING
+import com.nuvio.tv.domain.model.HomeRowsPreferences.Companion.UPCOMING
 import com.nuvio.tv.domain.model.catalogRowLegacyKey
 import com.nuvio.tv.domain.model.catalogRowStableKey
 import com.nuvio.tv.domain.model.toggleCatalogVisibility
@@ -21,6 +23,7 @@ import com.nuvio.tv.domain.model.TvMix
 import com.nuvio.tv.domain.model.TvMixHomeCatalog
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.WatchProgress
+import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -46,6 +49,66 @@ class MediaHomeProjectionTest {
         assertEquals(listOf("unfinished"), films.continueWatchingItems.map(ContinueWatchingItem::contentId))
         assertEquals(listOf(movies), (films.homeRows.single() as HomeRow.CollectionRow).collection.folders.single().sources)
         assertEquals(listOf(tv, movies), (state.homeRows.first() as HomeRow.CollectionRow).collection.folders.single().sources)
+    }
+
+    private val episode = ContinueWatchingItem.NextUp(NextUpInfo(
+        contentId = "next", contentType = "series", name = "Next", poster = null, backdrop = null,
+        logo = null, videoId = "next:1:3", season = 1, episode = 3, episodeTitle = null,
+        thumbnail = null, hasAired = false, lastWatched = 1, sortTimestamp = 1
+    ))
+
+    @Test fun upcomingCanBeTheOnlyVisibleRowAndTogglesAreIndependent() {
+        val home = state.copy(upcomingItems = listOf(episode), error = "No catalogs")
+        val shows = MediaHomeSection.SHOWS
+        val movies = MediaHomeSection.MOVIES
+        val preferences = TvLayoutPreferences().toggleCatalogVisibility(shows, CONTINUE_WATCHING)
+        val upcomingOnly = shows.projectHome(home, emptyList(), preferences)
+        assertEquals(emptyList<ContinueWatchingItem>(), upcomingOnly.continueWatchingItems)
+        assertEquals(listOf(episode), upcomingOnly.upcomingItems)
+        assertNull(upcomingOnly.error)
+        val filmRows = movies.projectHome(home, emptyList(), preferences)
+        assertEquals(listOf("unfinished"), filmRows.continueWatchingItems.map(ContinueWatchingItem::contentId))
+        assertEquals(emptyList<ContinueWatchingItem>(), filmRows.upcomingItems)
+
+        val hidden = preferences.toggleCatalogVisibility(shows, UPCOMING).toggleCatalogVisibility(movies, CONTINUE_WATCHING)
+        assertEquals(home.error, shows.projectHome(home, emptyList(), hidden).error)
+        assertEquals(home.error, movies.projectHome(home, emptyList(), hidden).error)
+        assertEquals(upcomingOnly, shows.projectHome(home, emptyList(), hidden.toggleCatalogVisibility(shows, UPCOMING)))
+        assertEquals(home.error, shows.projectHome(home.copy(continueWatchingEnabled = false), emptyList(), TvLayoutPreferences()).error)
+    }
+
+    @Test fun builtInPositionsSurviveEmptyRowsAndKeepFocusIndicesInDisplayOrder() {
+        val later = pendingCatalog("later", "mixed")
+        val home = state.copy(catalogPlaceholders = listOf(later), upcomingItems = listOf(episode))
+        val order = listOf("collection_mixed", UPCOMING, later.catalogKey, CONTINUE_WATCHING)
+        val preferences = TvLayoutPreferences(showsOrder = order, moviesOrder = listOf(later.catalogKey, "collection_mixed"))
+        val shows = MediaHomeSection.SHOWS.projectHome(home, listOf(mixed), preferences)
+        val movies = MediaHomeSection.MOVIES.projectHome(home, listOf(mixed), preferences)
+        assertEquals(order, shows.mediaRowOrder)
+        assertEquals(listOf(CONTINUE_WATCHING, UPCOMING, later.catalogKey, "collection_mixed"), movies.mediaRowOrder)
+
+        val context = mockk<android.content.Context>(relaxed = true)
+        val cache = ModernCarouselRowBuildCache()
+        fun render(section: HomeUiState) = buildModernHomePresentation(ModernHomePresentationInput(
+            homeRows = section.homeRows, catalogRows = section.catalogRows, mediaRowOrder = section.mediaRowOrder,
+            continueWatchingItems = section.continueWatchingItems, upcomingItems = section.upcomingItems,
+            useLandscapePosters = false, showCatalogTypeSuffix = false, showFullReleaseDate = false,
+            showImdbRatings = false, localeTag = "en"
+        ), cache, context)
+        val displayed = render(shows)
+        val expected = listOf("collection_mixed", MODERN_UPCOMING_ROW_KEY, later.stableCatalogKey, MODERN_CONTINUE_WATCHING_ROW_KEY)
+        assertEquals(expected, displayed.rows.list.map(HeroCarouselRow::key))
+        assertEquals(3, displayed.lookups.rowIndexByKey.map[MODERN_CONTINUE_WATCHING_ROW_KEY])
+        assertEquals(later.stableCatalogKey, displayed.lookups.rowKeyByGlobalRowIndex.map[1])
+        assertEquals(expected - MODERN_UPCOMING_ROW_KEY, render(shows.copy(upcomingItems = emptyList())).rows.list.map(HeroCarouselRow::key))
+        assertEquals(expected, render(shows).rows.list.map(HeroCarouselRow::key))
+        assertEquals(listOf(MODERN_CONTINUE_WATCHING_ROW_KEY, later.stableCatalogKey, "collection_mixed"),
+            render(movies).rows.list.map(HeroCarouselRow::key))
+        val reorderedMovies = MediaHomeSection.MOVIES.projectHome(home, listOf(mixed), preferences.copy(
+            moviesOrder = listOf(later.catalogKey, CONTINUE_WATCHING, "collection_mixed", UPCOMING)
+        ))
+        assertEquals(listOf(later.stableCatalogKey, MODERN_CONTINUE_WATCHING_ROW_KEY, "collection_mixed"),
+            render(reorderedMovies).rows.list.map(HeroCarouselRow::key))
     }
 
     @Test fun defaultOrderPlacesCatalogsBeforeCollectionsInBothSections() {

@@ -119,7 +119,10 @@ internal fun <T> List<T>.orderedByKeys(order: List<String>, key: (T) -> String):
 
 internal fun MediaHomeSection.rowOrder(preferences: TvLayoutPreferences, homeOrder: List<String>): List<String> {
     val sectionOrder = if (this == MediaHomeSection.SHOWS) preferences.showsOrder else preferences.moviesOrder
-    return (sectionOrder + homeOrder).distinct()
+    // Older section orders only stored catalogs and collections. Keep the default
+    // leading rows until the user explicitly positions them in this section.
+    val defaults = listOf(HomeRowsPreferences.CONTINUE_WATCHING, HomeRowsPreferences.UPCOMING)
+    return (defaults.filterNot { it in sectionOrder } + sectionOrder + homeOrder).distinct()
 }
 
 internal fun replaceAvailableOrder(saved: List<String>, available: List<String>): List<String> =

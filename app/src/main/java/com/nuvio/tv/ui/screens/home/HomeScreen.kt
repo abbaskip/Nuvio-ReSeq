@@ -306,7 +306,8 @@ fun HomeScreen(
     }
     val hasHomeExtras = deviceApps.rows.isNotEmpty() && homeRows != null &&
         (homeRows.selectedOnly || homeRows.recentlyWatchedChannels || homeRows.recommendationVisibility.containsValue(true))
-    val hasSelectedUpcoming = selectedHomeRows != null && uiState.continueWatchingEnabled && uiState.upcomingItems.isNotEmpty()
+    val hasSelectedUpcoming = (mediaSection != null || selectedHomeRows != null) &&
+        uiState.continueWatchingEnabled && uiState.upcomingItems.isNotEmpty()
     val homeError = uiState.error.takeUnless { selectedHomeRows != null || hasHomeExtras }
     val modernPresentationReady =
         uiState.homeLayout != HomeLayout.MODERN || hasHomeExtras ||

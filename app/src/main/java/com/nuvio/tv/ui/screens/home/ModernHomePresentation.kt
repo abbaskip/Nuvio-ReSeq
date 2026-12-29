@@ -7,7 +7,9 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.Collection
+import com.nuvio.tv.domain.model.HomeRowsPreferences
 import com.nuvio.tv.domain.model.PLACEHOLDER_IMAGE_URL
+import com.nuvio.tv.domain.model.orderedByKeys
 import com.nuvio.tv.domain.model.stableItemKey
 import com.nuvio.tv.ui.util.StableList
 import com.nuvio.tv.ui.util.asStable
@@ -25,7 +27,8 @@ internal data class ModernHomePresentationInput(
     val showImdbRatings: Boolean,
     val detailImdbRatingsVisibility: com.nuvio.tv.domain.model.DetailImdbRatingsVisibility =
         com.nuvio.tv.domain.model.DetailImdbRatingsVisibility.SHOW_ALL,
-    val localeTag: String
+    val localeTag: String,
+    val mediaRowOrder: List<String> = emptyList()
 )
 
 internal fun buildModernHomePresentation(
@@ -326,13 +329,26 @@ internal fun buildModernHomePresentation(
         cache.catalogRows.keys.retainAll(activeCatalogKeys)
         cache.catalogItemCache.keys.retainAll(activeCatalogKeys)
         cache.collectionRows.keys.retainAll(activeCollectionKeys)
-    }
+    }.orderedForMediaSection(input.mediaRowOrder, visibleHomeRows)
 
     val lookups = buildCarouselRowLookups(rows)
     return ModernHomePresentationState(
         rows = rows.asStable(),
         lookups = lookups
     )
+}
+
+// Keep globalRowIndex pointing at the source row. D-pad navigation uses the
+// display indices built from the final order, including the two optional rows.
+private fun List<HeroCarouselRow>.orderedForMediaSection(
+    order: List<String>,
+    sourceRows: List<HomeRow>
+): List<HeroCarouselRow> = orderedByKeys(order) { row ->
+    when (row.key) {
+        MODERN_CONTINUE_WATCHING_ROW_KEY -> HomeRowsPreferences.CONTINUE_WATCHING
+        MODERN_UPCOMING_ROW_KEY -> HomeRowsPreferences.UPCOMING
+        else -> sourceRows[row.globalRowIndex].sectionKey()
+    }
 }
 
 private fun resolveVisibleHomeRows(input: ModernHomePresentationInput): List<HomeRow> {

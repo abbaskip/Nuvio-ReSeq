@@ -116,6 +116,20 @@ class MetaRepositoryCandidateTypeTest {
         coVerify(exactly = 0) { api.getMeta(any()) }
     }
 
+    @Test fun primaryMetadataFollowsOrderWhenBingecatManifestReturnsAfterRefresh() = runTest {
+        val fallback = addon(listOf("series"))
+        val bingecat = fallback.copy(id = "bingecat", name = "Bingecat", baseUrl = "https://bingecat.example")
+        val installed = kotlinx.coroutines.flow.MutableStateFlow(listOf(fallback))
+        val addons = mockk<AddonRepository> { every { getInstalledAddons() } returns installed }
+        val api = apiReturningMeta()
+        val repository = MetaRepositoryImpl(mockk(relaxed = true), api, addons, mockk(relaxed = true))
+        repository.getMetaFromPrimaryAddon("series", contentId).last()
+        installed.value = listOf(bingecat, fallback)
+        repeat(2) { repository.getMetaFromPrimaryAddon("series", contentId).last() }
+        coVerify(exactly = 1) { api.getMeta("https://addon.example/meta/series/$contentId.json") }
+        coVerify(exactly = 1) { api.getMeta("https://bingecat.example/meta/series/$contentId.json") }
+    }
+
     private fun addon(
         metaTypes: List<String>,
         idPrefixes: List<String> = listOf("tt")

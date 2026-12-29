@@ -18,6 +18,19 @@ class IptvStreamSourcesTest {
         baseUrl = "https://$name.example.test", catalogs = emptyList(), types = emptyList(), resources = emptyList())
     private fun playlist(id: String, name: String = id) = PlaylistSource(id, name, "", xtreamServer = "https://portal.example.test",
         xtreamUsername = "synthetic-user", xtreamPassword = "synthetic-password", importVod = true)
+    @Test fun metadataOnlyProviderKeepsFirstPlaceWhenItReturnsAfterUpdate() {
+        val bingecat = addon("Bingecat").copy(resources = listOf(AddonResource("meta", listOf("series"), null)))
+        val stream = addon("stream")
+        val extra = addon("new-stream").copy(resources = listOf(AddonResource("stream", listOf("series"), null)))
+        val iptv = playlist("main")
+        val saved = listOf(stream.baseUrl, "iptv-playlist:main").map(::streamSourceKey)
+        fun rows(installed: List<Addon>) =
+            IptvStreamSources.mixedSources(installed, listOf(iptv), saved, emptySet()).map { it.baseUrl }
+        assertEquals(listOf(stream.baseUrl, "iptv-playlist:main"), rows(listOf(stream)))
+        assertEquals(listOf(bingecat.baseUrl, stream.baseUrl, "iptv-playlist:main", extra.baseUrl),
+            rows(listOf(bingecat, extra, stream)))
+    }
+
     @Test fun `each playlist is independently interleaved with normal addons`() {
         val a = addon("one"); val b = addon("two")
         val sources = IptvStreamSources.mixedSources(listOf(a, b), listOf(playlist("p1"), playlist("p2")),

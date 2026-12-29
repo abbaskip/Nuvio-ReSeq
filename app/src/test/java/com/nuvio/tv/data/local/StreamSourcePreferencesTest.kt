@@ -33,6 +33,33 @@ class StreamSourcePreferencesTest {
     private val factory = mockk<ProfileDataStoreFactory> { every { get(any(), any()) } answers { stores.getOrPut(firstArg<Int>() to secondArg<String>(), ::MemoryStore) } }
     private fun store() = AddonPreferences(factory, manager)
 
+    @Test fun metadataOnlyAddonKeepsItsInstalledSlotThroughLegacyRestoreAndAccountRefresh() = runTest {
+        val prefs = store()
+        val meta = "https://bingecat.example.test"
+        val stream = "https://streams.example.test"
+        val second = "https://other.example.test"
+        val playlist = "iptv-playlist:main"
+        prefs.setAddonOrder(listOf(meta, stream, second))
+        val legacy = listOf(stream, playlist, second).map(::streamSourceKey)
+        prefs.importStreamSourceSelections(1, mapOf("order" to org.json.JSONArray(legacy).toString()))
+        val expected = listOf(meta, stream, playlist, second).map(::streamSourceKey)
+        repeat(2) { prefs.setAddonOrder(listOf(stream, second, meta), fromAccountSync = true) }
+        assertEquals(listOf(meta, stream, second), store().installedAddonUrls.first())
+        prefs.setStreamSourceOrder(listOf(stream, playlist, second))
+        assertEquals(expected, store().deviceOrders(1).first().keys)
+    }
+
+    @Test fun movingAnUnrankedMetadataAddonUpInWebManagerSurvivesRestart() = runTest {
+        val prefs = store()
+        val meta = "https://bingecat.example.test"
+        val stream = "https://streams.example.test"
+        val playlist = "iptv-playlist:main"
+        prefs.setAddonOrder(listOf(stream, meta))
+        prefs.importStreamSourceSelections(1, mapOf("order" to org.json.JSONArray(listOf(streamSourceKey(stream), playlist)).toString()))
+        prefs.setAddonOrder(listOf(meta, stream))
+        assertEquals(listOf(meta, stream, playlist).map(::streamSourceKey), store().deviceOrders(1).first().keys)
+    }
+
     @Test fun installedOnlyOrderTriggersDriveAndRestoresAfterAccountSync() = runTest {
         val prefs = store()
         val first = "https://aio.example.test/first?key=private"

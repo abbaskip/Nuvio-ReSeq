@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.core.streams.withInstalledSlots
 import com.nuvio.tv.core.streams.streamSourceKey
 import com.nuvio.tv.launcher.WatchHub
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
@@ -152,7 +153,15 @@ class IptvStreamSources @Inject constructor(
                         if (isVirtual(key)) key else if (replacements.hasNext()) replacements.next() else null
                     }
                 }
-                else -> keys
+                else -> {
+                    val ranked = real.toHashSet()
+                    val metadataSlots = installed.mapNotNull { addon ->
+                        val key = streamSourceKey(addon.baseUrl)
+                        key.takeIf { it in ranked || (addon.resources.any { it.name == "meta" } &&
+                            addon.resources.none { it.name == "stream" }) }
+                    }.distinct()
+                    withInstalledSlots(keys, metadataSlots)
+                }
             }
             return order.mapNotNull(byKey::remove) + byKey.values
         }

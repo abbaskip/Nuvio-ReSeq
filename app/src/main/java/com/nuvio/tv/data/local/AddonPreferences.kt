@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.nuvio.tv.core.streams.withInstalledSlots
 import com.nuvio.tv.core.streams.streamSourceKey
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.livetv.ondemand.IptvStreamSources
@@ -75,9 +76,9 @@ class AddonPreferences @Inject constructor(
             val next = visible.iterator()
             val order = saved.map { if (it in visible) next.next() else it } + next.asSequence().toList()
             prefs[orderPending] = true
-            prefs[streamSourceOrderKey] = gson.toJson(order)
             val current = getCurrentList(prefs)
             val reordered = restoreMatchingOrder(current, order)
+            prefs[streamSourceOrderKey] = gson.toJson(withInstalledSlots(order, reordered.map(::addonKey)))
             if (current != reordered) {
                 prefs[orderedUrlsKey] = gson.toJson(reordered)
                 changed = true
@@ -280,7 +281,7 @@ class AddonPreferences @Inject constructor(
             val currentUrls = getCurrentList(preferences).map(::canonicalizeUrl)
             val saved = savedSourceKeys(preferences)
             val orderedUrls = if (fromAccountSync && !saved.isNullOrEmpty()) {
-                restoreMatchingOrder(incoming, saved)
+                restoreMatchingOrder(incoming, withInstalledSlots(saved, currentUrls.map(::addonKey)))
             } else incoming
             if (orderedUrls == currentUrls) return@edit
             if (!fromAccountSync && saved != null) {
@@ -297,7 +298,7 @@ class AddonPreferences @Inject constructor(
                     start = end + 1
                 }
                 preferences[orderPending] = true
-                preferences[streamSourceOrderKey] = gson.toJson(order)
+                preferences[streamSourceOrderKey] = gson.toJson(withInstalledSlots(order, orderedUrls.map(::addonKey)))
                 appendToMixedOrder(preferences, orderedUrls)
             }
             preferences[orderedUrlsKey] = gson.toJson(orderedUrls)

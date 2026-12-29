@@ -477,17 +477,6 @@ class MetaRepositoryImpl @Inject constructor(
             emitAll(serverMeta(ref))
             return@flow
         }
-        val cacheKey = metaLookupCacheKey(type, id)
-        primaryAddonMetaCache[cacheKey]?.let { cached ->
-            if (!cached.isExpired()) {
-                emit(NetworkResult.Success(cached.meta))
-                return@flow
-            }
-            primaryAddonMetaCache.remove(cacheKey)
-        }
-
-        emit(NetworkResult.Loading)
-
         val addons = installedAddonsOrEmpty()
         val requestedType = type.trim()
         val inferredType = inferCanonicalType(requestedType, id)
@@ -498,11 +487,24 @@ class MetaRepositoryImpl @Inject constructor(
         )
 
         if (candidate == null) {
+            emit(NetworkResult.Loading)
             emit(NetworkResult.Error(context.getString(R.string.error_meta_no_supported_addon, requestedType)))
             return@flow
         }
 
         val (addon, candidateType) = candidate
+        // A manifest refresh or a user move can change which provider is primary for this title.
+        val cacheKey = addonMetaCacheKey(addon.baseUrl, candidateType, id)
+        primaryAddonMetaCache[cacheKey]?.let { cached ->
+            if (!cached.isExpired()) {
+                emit(NetworkResult.Success(cached.meta))
+                return@flow
+            }
+            primaryAddonMetaCache.remove(cacheKey)
+        }
+
+        emit(NetworkResult.Loading)
+
         val url = buildMetaUrl(addon.baseUrl, candidateType, id)
         Log.d(
             TAG,

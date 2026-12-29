@@ -213,6 +213,7 @@ import com.nuvio.tv.ui.navigation.visibleNavigation
 import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.ui.navigation.Screen
+import com.nuvio.tv.ui.navigation.openSection
 import com.nuvio.tv.ui.navigation.rememberNavSessionViewModelStoreOwner
 import com.nuvio.tv.ui.screens.party.PartyEffects
 import com.nuvio.tv.ui.membership.LocalMemberAccess
@@ -246,6 +247,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -495,7 +497,7 @@ open class MainActivity : ComponentActivity() {
         val launchSeason = intent?.getIntExtra("season", -1)?.takeIf { it >= 0 }
         val launchEpisode = intent?.getIntExtra("episode", -1)?.takeIf { it >= 0 }
         val launchEpisodeTitle = intent?.getStringExtra("episodeTitle")
-        captureDeepLinkIntent(intent)
+        if (isFreshLaunch) captureDeepLinkIntent(intent)
 
         setContent {
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
@@ -1056,6 +1058,15 @@ open class MainActivity : ComponentActivity() {
                         val url = pendingDeepLink ?: return@LaunchedEffect
                         if (!layoutChosen) return@LaunchedEffect
                         when (val deepLink = DeepLinkParser.parse(url)) {
+                            is AppDeepLink.Section -> {
+                                // Wait through setup and the first NavHost composition on cold starts.
+                                navController.currentBackStackEntryFlow.first()
+                                if (pendingDeepLinkUrl.value != url) return@LaunchedEffect
+                                ambientIdleController.dismiss()
+                                optimisticRoute = null
+                                navController.openSection(deepLink)
+                                pendingDeepLinkUrl.value = null
+                            }
                             is AppDeepLink.Meta -> {
                                 pendingDeepLinkUrl.value = null
                                 navController.navigate(

@@ -21,6 +21,13 @@ object DeepLinkParser {
         if (scheme != "nuvio") return null
 
         val host = parsedUrl.host?.lowercase().orEmpty()
+        // Only bare section links. Movies and shows with an ID still open details.
+        if (parsedUrl.rawAuthority.equals(host, ignoreCase = true) &&
+            (parsedUrl.rawPath.isNullOrEmpty() || parsedUrl.rawPath == "/") &&
+            parsedUrl.rawQuery == null && parsedUrl.rawFragment == null
+        ) {
+            AppDeepLink.Section.entries.firstOrNull { it.host == host }?.let { return it }
+        }
         val pathSegments = parsedUrl.rawPath
             ?.split("/")
             .orEmpty()

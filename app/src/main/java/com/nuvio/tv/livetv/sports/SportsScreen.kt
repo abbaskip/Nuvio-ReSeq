@@ -173,7 +173,8 @@ fun SportsScreen(
     onFindInNuvio: (com.nuvio.tv.livetv.ui.GuideLookup) -> Unit = {},
     viewModel: SportsViewModel = hiltViewModel(),
     initialEventId: String? = null,
-    onCloseInitialEvent: (() -> Unit)? = null
+    onCloseInitialEvent: (() -> Unit)? = null,
+    showHub: Boolean = false
 ) {
     val follows by viewModel.follows.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -227,6 +228,15 @@ fun SportsScreen(
     // The card last highlighted (not page state: moving the highlight mustn't redraw the page).
     val rowCursor = remember(chip) { SportsRowCursor() }
     var rowsReturning by remember { mutableStateOf(false) }
+    LaunchedEffect(showHub) {
+        if (!showHub) return@LaunchedEffect
+        fullscreen = false
+        previewOptions = false
+        picker = false
+        fixFor = null
+        tableReq = null
+        openId = null
+    }
 
     // ---- the video window: the shared player, shown where the page puts its slot
     val videoOn = settings.videoWindow && hasChannels

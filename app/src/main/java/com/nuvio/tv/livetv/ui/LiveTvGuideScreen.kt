@@ -194,7 +194,8 @@ fun LiveTvGuideScreen(
     onFindInNuvio: (com.nuvio.tv.livetv.ui.GuideLookup) -> Unit = {},
     /** Full screen was opened from the Sports page: Back goes back there. */
     onReturnToSports: () -> Unit = {},
-    viewModel: LiveTvViewModel = hiltViewModel()
+    viewModel: LiveTvViewModel = hiltViewModel(),
+    showGuide: Boolean = false
 ) {
     val guideLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
     LaunchedEffect(viewModel, guideLifecycle) {
@@ -227,6 +228,17 @@ fun LiveTvGuideScreen(
     // highlight meanwhile (it used to land on the hidden group list behind the video, so OK and
     // Back did nothing until pressed several times).
     var fullscreenComing by remember { mutableStateOf(false) }
+    // Keep a late auto-play candidate from covering an explicit Guide request.
+    var guideRequested by remember { mutableStateOf(showGuide) }
+    LaunchedEffect(showGuide) {
+        if (!showGuide) return@LaunchedEffect
+        guideRequested = true
+        if (fullscreen || fullscreenComing) {
+            fullscreenComing = false
+            fullscreen = false
+            exitFullscreenTick++
+        }
+    }
     fun goFullscreen() {
         fullscreen = true
     }
@@ -652,7 +664,7 @@ fun LiveTvGuideScreen(
     }
     // Full screen asked for from elsewhere (home screen row, reminders, search…).
     val fullscreenRequests by LiveTvFullscreen.requests.collectAsStateWithLifecycle()
-    LaunchedEffect(fullscreenRequests) {
+    LaunchedEffect(fullscreenRequests, showGuide) {
         if (!LiveTvFullscreen.pending) return@LaunchedEffect
         LiveTvFullscreen.pending = false
         fullscreenComing = true
@@ -690,14 +702,15 @@ fun LiveTvGuideScreen(
     LaunchedEffect(Unit) {
         if (multiviewReturn != null) return@LaunchedEffect
         // Sports: "Watch from the start" on a game (a replay through the channel's catch-up).
-        com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.let { c ->
+        com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.takeUnless { guideRequested }?.let { c ->
             val ch = viewModel.channelByKey(c.channelKey)
             if (ch != null && viewModel.playCatchup(ch, c.program)) {
                 goFullscreen()
                 return@LaunchedEffect
             }
         }
-        if (viewModel.playbackState.value.channelKey == null) viewModel.autoPlayCandidate()?.let { ch ->
+        if (!guideRequested && viewModel.playbackState.value.channelKey == null) viewModel.autoPlayCandidate()?.let { ch ->
+            if (guideRequested) return@LaunchedEffect
             viewModel.preview(ch)
             goFullscreen()
             return@LaunchedEffect

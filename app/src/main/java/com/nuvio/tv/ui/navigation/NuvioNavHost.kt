@@ -385,6 +385,7 @@ private fun PlaybackNavHost(
             }
             val vm: com.nuvio.tv.livetv.ui.LiveTvViewModel = androidx.hilt.navigation.compose.hiltViewModel(liveTvOwner)
             com.nuvio.tv.livetv.ui.LiveTvGuideScreen(
+                showGuide = entry.consumeSectionRequest(),
                 viewModel = vm,
                 onOpenFullscreen = { com.nuvio.tv.livetv.ui.LiveTvFullscreen.request() },
                 onOpenSettings = { navController.navigate(Screen.LiveTvSettings.route) },
@@ -418,6 +419,7 @@ private fun PlaybackNavHost(
         }
         for (sportsRoute in listOf(Screen.Sports.route, Screen.CalendarGame.route)) rootComposable(sportsRoute) { entry ->
             com.nuvio.tv.livetv.sports.SportsScreen(
+                showHub = entry.consumeSectionRequest(),
                 initialEventId = entry.arguments?.getString("eventId"),
                 onCloseInitialEvent = if (sportsRoute == Screen.CalendarGame.route) ({ navController.popBackStack(); Unit }) else null,
                 onChannelMultiview = ::openMultiview,

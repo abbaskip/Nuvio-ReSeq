@@ -22,6 +22,75 @@ class GeminiDiscoveryTest {
         every { access(1) } returns TmdbCredentialAccess(1, 0, "fixture")
     }
 
+    private fun recommendations(transport: AiTransport, revision: MutableStateFlow<Long> = MutableStateFlow(0L)): GeminiDiscovery {
+        val account = mockk<AiAccount> {
+            every { activeProfile } returns MutableStateFlow(1)
+            every { revisions } returns revision
+            every { key(1) } returns credential
+        }
+        return GeminiDiscovery(account, transport, tmdb)
+    }
+
+    private fun reply(text: String, finish: String = "STOP") = AiReply(AiProvider.GEMINI,
+        """{"candidates":[{"finishReason":"$finish","content":{"parts":[{"text":${JsonPrimitive(text)}}]}}]}""")
+
+    private val valid = """{"catalogName":"Mind Games","mediaType":"tv","titles":[{"name":"The Devil's Plan","year":2023,"reason":"Strategy"}]}"""
+
+    @Test fun fencedJsonAndTrailingCommasNeedNoSecondRequest() = runTest {
+        val transport = mockk<AiTransport>()
+        val payload = slot<AiPrompt>()
+        coEvery { transport.request(capture(payload), credential, any()) } returns
+            reply("```json\n" + valid.replace("}]", "},]") + "\n```")
+        val result = recommendations(transport).recommendTitles("Korean brain survival", true, 1)
+        assertEquals("The Devil's Plan", result.titles.single().name)
+        assertEquals("Mind Games", result.name)
+        val schema = payload.captured.schema!!
+        assertTrue(JsonPrimitive("titles") in schema.getValue("required").jsonArray)
+        assertTrue(payload.captured.json)
+        coVerify(exactly = 1) { transport.request(any(), any(), any()) }
+    }
+
+    @Test fun incompleteOrMalformedGeminiAnswerGetsOneRecoveryRequest() = runTest {
+        for (bad in listOf(reply(valid, "MAX_TOKENS"), reply(valid.dropLast(5)), reply("[]"),
+            reply("""{"mediaType":"tv","titles":[null]}"""), reply("""{"mediaType":"tv"}"""))) {
+            val transport = mockk<AiTransport>()
+            coEvery { transport.request(any(), credential, any()) } returnsMany listOf(bad, reply(valid))
+            val result = recommendations(transport).recommendTitles("Korean brain survival", true, 1)
+            assertEquals(2023, result.titles.single().year)
+            assertTrue(result.television)
+            coVerify(exactly = 2) { transport.request(match { it.input == "Korean brain survival" }, credential, any()) }
+        }
+    }
+
+    @Test fun repeatedBadFormatStopsAndDoesNotEchoResponse() = runTest {
+        val transport = mockk<AiTransport>()
+        coEvery { transport.request(any(), credential, any()) } returns reply("private response")
+        val failure = runCatching { recommendations(transport).recommendTitles("private input", true, 1) }.exceptionOrNull()
+        assertTrue(failure is java.io.IOException)
+        assertFalse(failure!!.message!!.contains("private"))
+        coVerify(exactly = 2) { transport.request(any(), any(), any()) }
+    }
+
+    @Test fun quotaErrorsAndCredentialChangesAreNeverRetried() = runTest {
+        val transport = mockk<AiTransport>()
+        val quota = java.io.IOException("HTTP 429")
+        coEvery { transport.request(any(), credential, any()) } throws quota
+        val revision = MutableStateFlow(0L)
+        val service = recommendations(transport, revision)
+        assertSame(quota, runCatching { service.recommendTitles("topic", true, 1) }.exceptionOrNull())
+        coVerify(exactly = 1) { transport.request(any(), any(), any()) }
+        coEvery { transport.request(any(), credential, any()) } coAnswers { revision.value++; reply("invalid") }
+        assertTrue(runCatching { service.recommendTitles("topic", true, 1) }.isFailure)
+        coVerify(exactly = 2) { transport.request(any(), any(), any()) }
+    }
+
+    @Test fun genuineEmptyResultIsNotRetried() = runTest {
+        val transport = mockk<AiTransport>()
+        coEvery { transport.request(any(), credential, any()) } returns reply("""{"mediaType":"tv","titles":[]}""")
+        assertTrue(recommendations(transport).recommendTitles("topic", true, 1).titles.isEmpty())
+        coVerify(exactly = 1) { transport.request(any(), any(), any()) }
+    }
+
     @Test fun missingProfileTmdbKeyBlocksBothCatalogRequestsBeforeGemini() = runTest {
         every { tmdb.access(2) } returns TmdbCredentialAccess(2, 0, "")
         val account = mockk<AiAccount> {

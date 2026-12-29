@@ -80,6 +80,9 @@ internal data class AiText(val text: String, val citations: List<AiCitation>)
 
 internal class AiReply(val provider: AiProvider, val raw: String) {
     private val root by lazy { Json.parseToJsonElement(raw).jsonObject }
+    val reachedTokenLimit: Boolean
+        get() = provider == AiProvider.GEMINI && root.objects("candidates").firstOrNull()?.string("finishReason") == "MAX_TOKENS"
+
     val parts: List<AiText> by lazy {
         when (provider) {
             AiProvider.GEMINI -> {

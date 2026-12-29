@@ -53,10 +53,10 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
         if (needed && work?.isActive == true) return
         work?.cancel()
         work = if (needed) scope.launch {
-            enrollment.eligibility.collectLatest { owner ->
+            enrollment.collectReceiverOwners { owner ->
                 if (owner == null) {
                     status.value = "Sign in and open an unlocked profile to pair a phone."
-                    return@collectLatest
+                    return@collectReceiverOwners
                 }
                 while (isActive) {
                     try { serve(owner) }

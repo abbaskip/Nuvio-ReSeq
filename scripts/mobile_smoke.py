@@ -692,11 +692,12 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
                 return
             if not catalog_only:
                 choose("Settings")
-                choose("Google Drive backup and restore")
-                drive_labels = {node.get("text") for node in nodes()}
-                if "Connect Google Drive" not in drive_labels:
-                    if "-release" in apk.name or "universal.apk" in apk.name or "Google Drive sign-in is unavailable in this build." not in drive_labels:
-                        raise AssertionError("Drive connection was unavailable in the configured build")
+                choose("Backup & Sync")
+                locate("Google Drive")
+                configured = "-release" in apk.name or "universal.apk" in apk.name
+                unavailable = "Google Drive sign-in is unavailable in this build."
+                if configured or drive_sign_in or not any(n.get("text") == unavailable for n in nodes()):
+                    scroll_to("Connect Google Drive")
                 if drive_sign_in:
                     choose("Connect Google Drive")
                     # Reaching Google's user-code prompt exercises the packaged OAuth client without an account.

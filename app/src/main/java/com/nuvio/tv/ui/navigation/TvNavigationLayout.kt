@@ -58,6 +58,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.DrawerItem
+import com.nuvio.tv.LocalContentFocusRequester
 import com.nuvio.tv.LocalOpenSidebar
 import com.nuvio.tv.LocalRootContentInset
 import com.nuvio.tv.LocalSidebarRoutes
@@ -83,6 +84,7 @@ internal val LocalTopNavigationHeroFocus = staticCompositionLocalOf<TopNavigatio
 
 internal class TopNavigationHeroFocus(val menu: FocusRequester) {
     var firstAction by mutableStateOf<FocusRequester?>(null)
+    var returnToRows by mutableStateOf(false)
 }
 
 private val LocalReportTopNavigationBrowsing = staticCompositionLocalOf<((Boolean) -> Unit)?> { null }
@@ -168,6 +170,7 @@ internal fun TopNavigationScaffold(
     var focusRequest by remember(route) { mutableStateOf(0) }
     val tabFocus = remember { FocusRequester() }
     val heroFocus = remember(route) { TopNavigationHeroFocus(tabFocus) }
+    val rowsFocus = remember(route) { FocusRequester() }
     val contentFocus = remember { FocusRequester() }
     val moviesShortcutFocus = remember { FocusRequester() }.takeIf { route == Screen.Movies.route }
     val selectedRoute = items.firstOrNull { it.route == route }?.route
@@ -179,6 +182,7 @@ internal fun TopNavigationScaffold(
     val overlayHeight = if (showBar && drawUnderMenu) TopNavigationHeight else 0.dp
     val openBar: () -> Unit = {
         if (root) {
+            heroFocus.returnToRows = browsingRows
             revealed = true
             focusRequest++
         }
@@ -204,6 +208,7 @@ internal fun TopNavigationScaffold(
                 LocalSidebarRoutes provides emptySet(),
                 LocalTopNavigationContentGutter provides 24.dp,
                 LocalOpenSidebar provides openBar,
+                LocalContentFocusRequester provides rowsFocus,
                 LocalSidebarExpanded provides barFocused,
                 LocalTopRootBack provides if (root && !barFocused) openBar else null,
                 LocalTopNavigationOverlayHeight provides overlayHeight,
@@ -223,7 +228,8 @@ internal fun TopNavigationScaffold(
                 route = route,
                 selectedRoute = selectedRoute,
                 tabFocus = tabFocus,
-                contentFocus = heroFocus.firstAction ?: contentFocus,
+                // The list has its own row and card restoration. Bypass featured actions on return.
+                contentFocus = if (heroFocus.returnToRows) rowsFocus else heroFocus.firstAction ?: contentFocus,
                 moviesShortcutFocus = moviesShortcutFocus,
                 profileName = profileName,
                 profileColor = profileColor,
@@ -231,6 +237,7 @@ internal fun TopNavigationScaffold(
                 onProfile = onProfile,
                 onFocus = { focused ->
                     if (immersive && barFocused && !focused) revealed = false
+                    if (barFocused && !focused) heroFocus.returnToRows = false
                     barFocused = focused
                 },
                 onNavigate = { target ->

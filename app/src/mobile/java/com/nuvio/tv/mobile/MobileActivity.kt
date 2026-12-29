@@ -76,6 +76,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
     @Inject lateinit var trackerRegistrationHistory: dagger.Lazy<com.nuvio.tv.ui.components.TrackerRegistrationHistory>
     @Inject lateinit var driveSync: dagger.Lazy<com.nuvio.tv.livetv.sync.LiveTvDriveSync>
     @Inject lateinit var sync: StartupSyncService
+    @Inject lateinit var reseqCloud: com.nuvio.tv.core.sync.ReSeqCloudSync
     @Inject lateinit var externalPlayer: com.nuvio.tv.core.player.ExternalPlaybackTracker
     @Inject lateinit var projection: com.nuvio.tv.core.tracking.TrackingProgressRefreshCoordinator
     private val externalLauncher = registerForActivityResult(MobileExternalPlayerContract()) { result ->
@@ -205,6 +206,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
         sports.get().setForeground(true)
         sync.requestForegroundSync()
         sync.startPeriodicSurfacePulls()
+        reseqCloud.setForeground(true)
     }
 
     override fun onStop() {
@@ -212,6 +214,7 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
             externalPlayer.onExternalPlayerCoveredApp()
             sports.get().setForeground(false)
             sync.stopPeriodicSurfacePulls()
+            reseqCloud.setForeground(false)
         }
         super.onStop()
     }

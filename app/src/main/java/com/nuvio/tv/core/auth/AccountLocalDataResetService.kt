@@ -26,6 +26,7 @@ class AccountLocalDataResetService @Inject constructor(
     private val androidTvChannelManager: AndroidTvChannelManager
 ) {
     suspend fun clearAfterSignOut() = withContext(Dispatchers.IO) {
+        context.getSharedPreferences(com.nuvio.tv.core.sync.CLOUD_PREFS, Context.MODE_PRIVATE).edit().clear().apply()
         runCatching { androidTvChannelManager.clearAll() }
             .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear Android TV channel data", it) }
         runCatching { profileDataStoreFactory.clearProfileScopedData() }

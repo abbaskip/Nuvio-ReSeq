@@ -324,6 +324,8 @@ open class MainActivity : ComponentActivity() {
     @Inject
     lateinit var startupSyncService: StartupSyncService
 
+    @Inject lateinit var reseqCloud: com.nuvio.tv.core.sync.ReSeqCloudSync
+
     @Inject
     lateinit var driveSync: dagger.Lazy<com.nuvio.tv.livetv.sync.LiveTvDriveSync>
 
@@ -1581,6 +1583,7 @@ open class MainActivity : ComponentActivity() {
             }
         }
         startupSyncService.startPeriodicSurfacePulls()
+        reseqCloud.setForeground(true)
         androidTvChannelSyncService.onForegroundChanged(true)
     }
 
@@ -1589,6 +1592,7 @@ open class MainActivity : ComponentActivity() {
         externalPlaybackTracker.onExternalPlayerCoveredApp()
         super.onStop()
         startupSyncService.stopPeriodicSurfacePulls()
+        reseqCloud.setForeground(false)
         // App going to background (e.g. user returning to the launcher): reconcile the
         // Continue Watching channel once so Projectivy repaints it with fresh progress.
         androidTvChannelSyncService.onForegroundChanged(false)

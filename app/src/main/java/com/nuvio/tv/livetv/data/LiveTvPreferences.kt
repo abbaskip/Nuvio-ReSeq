@@ -1150,11 +1150,14 @@ class LiveTvPreferences internal constructor(
      * channels, groups, renames and EPG assignments. Left out: what this TV last watched, and
      * download status (last updated, errors, counts), which differs per TV and changes constantly.
      */
-    suspend fun exportForSync(): JSONObject {
+    suspend fun exportForSync(): JSONObject = exportForSync(sourcesOnly = false)
+
+    internal suspend fun exportForSync(sourcesOnly: Boolean): JSONObject {
         val p = store.data.first()
         val out = JSONObject()
         p.asMap().forEach { (key, value) ->
             val name = key.name
+            if (sourcesOnly && key != Keys.playlists && key != Keys.epgs) return@forEach
             if (name in SYNC_EXCLUDED) return@forEach
             val entry = when (value) {
                 is Boolean -> JSONObject().put("t", "b").put("v", value)
@@ -1192,18 +1195,21 @@ class LiveTvPreferences internal constructor(
     }
 
     /** Replaces this TV's Live TV setup with [data] from [exportForSync], keeping per-TV state. */
-    suspend fun importFromSync(data: JSONObject): Set<String> {
+    suspend fun importFromSync(data: JSONObject): Set<String> = importFromSync(data, sourcesOnly = false)
+
+    internal suspend fun importFromSync(data: JSONObject, sourcesOnly: Boolean): Set<String> {
         // Playlists whose address or login changed: they need downloading again.
         val changed = HashSet<String>()
         store.edit { p ->
             val localPlaylists = decodePlaylists(p[Keys.playlists]).associateBy { it.id }
             val localEpgs = decodeEpgs(p[Keys.epgs]).associateBy { it.id }
             // Remove synced keys the other TV doesn't have, then write everything it does.
-            p.asMap().keys.filter { it.name !in SYNC_EXCLUDED && !data.has(it.name) }.forEach {
+            p.asMap().keys.filter { !sourcesOnly && it.name !in SYNC_EXCLUDED && !data.has(it.name) }.forEach {
                 @Suppress("UNCHECKED_CAST")
                 p.remove(it as Preferences.Key<Any>)
             }
             data.keys().forEach { name ->
+                if (sourcesOnly && name != Keys.playlists.name && name != Keys.epgs.name) return@forEach
                 if (name in SYNC_EXCLUDED) return@forEach
                 val e = data.optJSONObject(name) ?: return@forEach
                 when (e.optString("t")) {

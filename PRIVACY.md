@@ -1,5 +1,7 @@
 # Nuvio ReSeq privacy
 
+Optional **ReSeq Cloud** uses the signed-in Nuvio server to sync the setup for matching profiles. It includes personal TVDB, TMDB and AI keys, Usenet provider and indexer credentials, Tvheadend, playlist logins (including Xtream), guide URLs, mixed source order (add-on address fingerprints, playlist IDs and built-in source identifiers), playback, autoplay and debrid settings. ReSeq sends these over HTTPS without separate end-to-end encryption. The server operator and people with sync access may read them. Turning sync off or signing out stops this device and leaves the server copy in place. Google Drive is separate. When both are enabled, changes restored by one can sync through the other.
+
 The current public [Privacy Policy](https://abbaskip.github.io/Nuvio-ReSeq/privacy.html)
 includes Google Drive backup contents, credential storage, permission differences
 between builds, third-party services, and instructions for disconnecting and deleting

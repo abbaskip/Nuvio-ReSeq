@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 
 private enum class SettingsPage(private val title: String = "", @StringRes private val titleRes: Int? = null) {
     ACCOUNT("Nuvio account"), PROFILES("Profiles"), ADDONS("Catalog sources"), PLUGINS("Extensions"),
-    PLAYBACK("Playback and source selection"), TRACKING("Tracking and TVDB"), DRIVE("Google Drive backup and restore"),
+    PLAYBACK("Playback and source selection"), TRACKING("Tracking and TVDB"), DRIVE("Backup & Sync"),
     DEBRID("Debrid providers"), THEME("Appearance"), IPTV("IPTV sources"), TMDB("TMDB metadata"), GEMINI("AI provider and key"), PROVIDERS("AnimeSkip"),
     USENET(titleRes = R.string.usenet_title), SERVERS("Media servers"), HOME("Home and title details"),
     TV_HOME("Set up TV Home"), ABOUT("About and credits");

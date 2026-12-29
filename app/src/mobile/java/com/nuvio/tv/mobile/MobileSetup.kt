@@ -100,6 +100,12 @@ internal fun MobileSetup(driveOnly: Boolean = false, vm: LiveTvSettingsViewModel
         item { Action("Guide and recordings") { options = true } }
         (status.error ?: status.message)?.let { item { Label(it) } }
         } else {
+        item {
+            CompositionLocalProvider(LocalTouchSettings provides true) {
+                com.nuvio.tv.ui.screens.settings.ReSeqCloudSettings()
+            }
+        }
+        item { SectionTitle("Google Drive") }
         item { Label(stringResource(R.string.drive_setup_description), Modifier.padding(8.dp)) }
         if (!backup.available) item { Label("Google Drive sign-in is unavailable in this build.") }
         else if (!backup.connected) item { Action("Connect Google Drive", onClick = drive::beginSignIn) }

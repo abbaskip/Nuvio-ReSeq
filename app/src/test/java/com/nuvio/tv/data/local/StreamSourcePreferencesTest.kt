@@ -33,6 +33,33 @@ class StreamSourcePreferencesTest {
     private val factory = mockk<ProfileDataStoreFactory> { every { get(any(), any()) } answers { stores.getOrPut(firstArg<Int>() to secondArg<String>(), ::MemoryStore) } }
     private fun store() = AddonPreferences(factory, manager)
 
+    @Test fun cloudMixedOrderSurvivesPartialAndReversedRefreshWithoutInstallingPlaceholders() = runTest {
+        val prefs = store()
+        val a = "https://addons.example.test/one?token=fixture"
+        val b = "https://addons.example.test/two"
+        val iptv = "iptv-playlist:one"
+        val apps = com.nuvio.tv.launcher.WatchHub.KEY
+        val expected = listOf(iptv, b, com.nuvio.tv.core.usenet.BuiltInUsenetService.SOURCE_KEY,
+            "iptv-playlist:two", com.nuvio.tv.core.usenet.NzbIndex.SOURCE_KEY, a, apps)
+        prefs.setAddonOrder(listOf(a, b))
+        prefs.setStreamSourceOrder(expected)
+        val order = prefs.exportStreamSourceSelections(1, false).getValue("order")
+        assertFalse(order.contains("fixture"))
+        active.value = 2
+        prefs.setPlaylistStreamEnabled(iptv, false)
+        prefs.restoreCloudOrder(2, null, order)
+        for (refresh in listOf(listOf(a), emptyList(), listOf(a, b), listOf(b, a))) {
+            prefs.setAddonOrder(refresh, fromAccountSync = true)
+            assertEquals(listOf(b, a).filter { it in refresh }, prefs.installedAddonUrls.first())
+            assertEquals(expected.map(::streamSourceKey), prefs.mixedStreamSources.first().first)
+            assertEquals(setOf(iptv), prefs.mixedStreamSources.first().second)
+        }
+        assertTrue(prefs.deviceOrders(2).first().pending)
+        prefs.setStreamSourceOrder(expected.reversed())
+        assertTrue(runCatching { prefs.restoreCloudOrder(2, order, order) }.isFailure)
+        assertEquals(expected.reversed().map(::streamSourceKey), prefs.mixedStreamSources.first().first)
+    }
+
     @Test fun metadataOnlyAddonKeepsItsInstalledSlotThroughLegacyRestoreAndAccountRefresh() = runTest {
         val prefs = store()
         val meta = "https://bingecat.example.test"

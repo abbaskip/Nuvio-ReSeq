@@ -251,7 +251,7 @@ For display changes, open **IPTV and Usenet stream format**, edit the name and d
 2. Press **Up** or **Down** to move it. Press **OK** to save the position. Repeat for each add-on, individual IPTV movie/series playlist, **Direct Usenet** and **Streaming apps**.
 3. Open a title with results from several sources to check the order. A group needs a matching result to appear. Switching off an IPTV source here leaves its live guide and standalone On Demand browser in place.
 
-ReSeq saves this order on the device. Add-on refreshes keep your positions, including temporarily unavailable entries. While Google Drive is connected, ReSeq also saves the order separately for this installation and profile, even with automatic setup sync off. After an in-place update, ReSeq checks that copy at startup. Changes made offline take priority when the device reconnects. Clearing app storage or reinstalling creates a new device ID.
+ReSeq saves this order on the device. Add-on refreshes keep your positions, including temporarily unavailable entries. With **ReSeq Cloud** enabled, each profile that manages its own add-ons also shares its saved order across devices. ReSeq matches add-ons by address fingerprint, playlists by ID and built-in sources by stable identifiers. Restoring positions never installs an add-on or changes which sources are enabled. While Google Drive is connected, ReSeq also saves the order separately for this installation and profile, even with automatic setup sync off. After an in-place update, ReSeq checks that copy at startup. Changes made offline take priority when the device reconnects. Clearing app storage or reinstalling creates a new device ID.
 
 | If you want to change… | Use |
 | --- | --- |
@@ -554,6 +554,14 @@ The host can limit playback controls, remove a guest or **End for everyone**. Gu
 - **Layout → Home Layout / Home Content** switches between Modern, Classic and Grid. Choose the large featured area (hero), its catalogues and backdrop, poster labels, ratings, descriptions and whether to hide unreleased titles. **Sidebar & Navigation** controls sidebar style, collapse behaviour and Discover placement.
 - **Focused Poster**, **Poster Card** and **Card Depth Effect** control expansion delay, trailer location and sound, size, shape, landscape artwork, glow and badges. **Custom Poster Source** lets you choose where alternate artwork applies. For a quieter Home, turn off trailer autoplay or mute previews.
 - **Detail Page** controls episode options, season posters, spoiler blur, ratings, metadata preference, trailers and their delay, subtitles and background playback. **Streams** controls provider labels, badge packs, positioning and separate player badges. Preview imported badge URLs before enabling them.
+
+## ReSeq Cloud sync
+
+On the primary profile, sign in to your Nuvio account and open **Settings → Backup & Sync → Enable ReSeq Cloud**. Start on your configured device. Wait for **Up to date**, then enable it on your other TVs and phones with the same account and matching profile names and IDs. No Google login or extra passphrase is required.
+
+ReSeq checks for changes while open and syncs TVDB, TMDB and AI keys, Usenet servers and indexers, Tvheadend, playlists (including Xtream), guide sources, mixed source order, Usenet playback, autoplay and debrid preferences. If changes conflict, choose which device or cloud copy to keep. These choices replace the entire synced setup. **Turn off ReSeq Cloud** stops this device and keeps the saved copy. Google Drive backup and sync remain independent. When both are enabled, restored settings can carry over to the other service.
+
+**Your Nuvio server and anyone with access to the account's synced settings can read these credentials.** ReSeq uses a separate settings area on the server. This depends on the server continuing to support it. Keep a separate backup.
 
 ## Google Drive backup and sync
 

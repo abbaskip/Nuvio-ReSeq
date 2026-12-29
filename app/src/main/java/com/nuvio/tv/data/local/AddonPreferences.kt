@@ -150,6 +150,18 @@ class AddonPreferences @Inject constructor(
 
     internal fun deviceOrders(profileId: Int) = store(profileId).data.map(::deviceOrder).distinctUntilChanged()
 
+    /** ReSeq Cloud carries only explicit mixed positions, never URLs from an account refresh.
+     * Leave enablement alone and mark the change for the separate per-device Drive backup. */
+    internal suspend fun restoreCloudOrder(profileId: Int, expected: String?, order: String) {
+        validateStreamSourceSelections(mapOf("order" to order))
+        val keys = gson.fromJson(order, Array<String>::class.java).toList()
+        store(profileId).edit { prefs ->
+            check(sourceSelections(prefs, includeInstalledFallback = false)["order"] == expected)
+            restoreOrder(prefs, keys)
+            prefs[orderPending] = true
+        }
+    }
+
     // A late Drive response must never undo or acknowledge a newer local move.
     internal suspend fun acceptDeviceOrder(profileId: Int, expected: DeviceOrder, keys: List<String>) {
         validateStreamSourceSelections(mapOf("order" to org.json.JSONArray(keys).toString()))

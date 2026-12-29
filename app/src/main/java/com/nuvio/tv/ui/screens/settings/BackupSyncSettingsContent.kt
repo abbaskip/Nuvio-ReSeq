@@ -62,6 +62,7 @@ internal fun BackupSyncSettingsContent(
                     onImportLegacy = { dialog = BackupDialog.IMPORT_LEGACY }
                 )
             }
+            item { ReSeqCloudSettings() }
         }
     }
     when (dialog) {

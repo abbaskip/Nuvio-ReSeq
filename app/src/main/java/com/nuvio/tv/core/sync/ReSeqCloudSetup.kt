@@ -29,6 +29,7 @@ class ReSeqCloudSetup @Inject constructor(
     private val providerKeys: DriveProviderKeys,
     private val addons: AddonPreferences
 ) {
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     internal fun changes() = profiles.profilesList.flatMapLatest { users ->
         merge(live.changes, setup.changes(users), tvdb.changes.map { Unit },
             *users.map { providerKeys.observe(it.id).map { Unit } }.toTypedArray(),

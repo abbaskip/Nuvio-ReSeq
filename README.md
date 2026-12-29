@@ -72,7 +72,7 @@ For automatic updates, choose a check frequency other than **Never**, then enabl
 
 ## First run and profiles
 
-1. Sign in with the on-screen Nuvio code for account sync and phone pairing, or continue locally. Choose your profile. **Restoring a TV?** [Connect Google Drive](#google-drive-backup-and-sync) after your Nuvio profiles load.
+1. Sign in with the on-screen Nuvio code for account sync and phone pairing, or continue locally. Choose your profile. **Restoring a TV?** [ReSeq Cloud](#reseq-cloud-sync) starts automatically. [Google Drive](#google-drive-backup-and-sync) is optional.
 2. Choose **Essential** for simplified controls or **Advanced** for the full player settings. You can change this later in **Settings → Advanced → Switch to Advanced** or **Switch to Essential**. This guide uses the Advanced labels.
 3. Pick one starting point. For a home library, [connect a media server](#media-servers). For channels, [add a playlist](#iptv-setup). For installed apps, [show the Apps row](#apps-and-recommendations). For a compatible catalogue or playback service, [install its add-on](#add-ons-and-plugins).
 4. Try a title in **Search → Details** or open **Live TV**. To inspect the results before anything plays, set **Settings → Playback → Stream Selection → Auto Stream Selection → Manual**. You can add [discovery keys](#tmdb-and-ai-keys) later.
@@ -557,15 +557,15 @@ The host can limit playback controls, remove a guest or **End for everyone**. Gu
 
 ## ReSeq Cloud sync
 
-On the primary profile, sign in to your Nuvio account and open **Settings → Backup & Sync → Enable ReSeq Cloud**. Start on your configured device. Wait for **Up to date**, then enable it on your other TVs and phones with the same account and matching profile names and IDs. No Google login or extra passphrase is required.
+Sign in to the same Nuvio account on your TVs and phones. ReSeq Cloud starts automatically, including on devices already signed in after an update. ReSeq loads your Nuvio profiles before syncing their settings. No Google login or extra passphrase is required. On the primary profile, open **Settings → Backup & Sync** to check the status, sync immediately or turn it off. ReSeq remembers that choice on this device for this account.
 
-ReSeq checks for changes while open and syncs TVDB, TMDB and AI keys, Usenet servers and indexers, Tvheadend, playlists (including Xtream), guide sources, mixed source order, Usenet playback, autoplay and debrid preferences. If changes conflict, choose which device or cloud copy to keep. These choices replace the entire synced setup. **Turn off ReSeq Cloud** stops this device and keeps the saved copy. Google Drive backup and sync remain independent. When both are enabled, restored settings can carry over to the other service.
+ReSeq checks for changes while open and syncs TVDB, TMDB and AI keys, Usenet servers and indexers, Tvheadend, playlists (including Xtream), guide sources, mixed source order, Usenet playback, autoplay and debrid preferences. If changes conflict, choose which device or cloud copy to keep. These choices replace the entire synced setup. If you switch accounts, ReSeq pauses before sending playlists or guides left by another account. **Turn off ReSeq Cloud** stops this device and keeps the saved copy. Google Drive backup and sync remain independent. When both are enabled, restored settings can carry over to the other service.
 
 **Your Nuvio server and anyone with access to the account's synced settings can read these credentials.** ReSeq uses a separate settings area on the server. This depends on the server continuing to support it. Keep a separate backup.
 
 ## Google Drive backup and sync
 
-**Moving to a new TV or phone?** Sign in to the same Nuvio account, wait for your profiles, then connect the same Google account in **Settings → Backup & Sync**. Nuvio restores supported profiles, add-ons, settings, library and progress. Google Drive restores the additional ReSeq settings below. Sign in to OAuth trackers on each device.
+**Want a separate Google Drive backup?** After your Nuvio profiles load, connect the same Google account on each device in **Settings → Backup & Sync**. Nuvio restores supported profiles, add-ons, settings, library and progress. Google Drive restores the additional ReSeq settings below. Sign in to OAuth trackers on each device.
 
 Update both devices to a version that supports debrid settings in Drive. Choose **Back Up Now** on the configured device before moving. On the new device, ReSeq checks Drive first, merges compatible settings for matching profile names and IDs, then enables automatic sync. If changes conflict, review the devices before choosing **Restore** to use the saved copy. **Disconnect** stops sync on that device and leaves the files in Drive.
 

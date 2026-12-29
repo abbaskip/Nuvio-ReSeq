@@ -85,7 +85,7 @@ Tap an episode to play or resume. Long-press for its synopsis, playback choices,
 
 ## Backup and sync
 
-Open **Settings → Nuvio account**, approve the sign-in in your browser and return to ReSeq. If necessary, tap **Check approval**. Wait for your profiles, then open **Settings → Backup & Sync** on your primary profile. **Enable ReSeq Cloud** on each device to sync provider credentials, playlists, mixed source order and setup through Nuvio. Anyone with sync access and the server operator can read those credentials.
+Open **Settings → Nuvio account**, approve the sign-in in your browser and return to ReSeq. If necessary, tap **Check approval**. ReSeq automatically syncs provider credentials, playlists, mixed source order and setup through Nuvio after your profiles load. Manage this on the primary profile in **Settings → Backup & Sync**. Anyone with sync access and the server operator can read those credentials.
 
 For Google Drive backup and restore, connect the same Google account on both devices. Update both apps and back up the device with your preferred settings first. Google Drive works independently of ReSeq Cloud.
 

@@ -175,10 +175,12 @@ private fun AccountSettings(vm: AccountViewModel = hiltViewModel(), link: Mobile
     var pin by remember { mutableStateOf("") }
     val signed = state.authState as? AuthState.FullAccount
     SectionTitle("Account")
+    if (signed == null) Label(stringResource(R.string.reseq_cloud_sign_in))
     if (signed != null) {
         Label(signed.email)
+        val cloud = hiltViewModel<ReSeqCloudViewModel>().cloud
         var requested by remember(signed.userId) { mutableStateOf(false) }
-        Action("Sync account now") { link.syncNow(); requested = true }
+        Action("Sync account now") { link.syncNow(); cloud.syncNow(); requested = true }
         if (requested) Label("Account sync requested.")
         Action("Sign out") { vm.signOut() }
     } else if (vm.usesEmailPasswordLogin) {

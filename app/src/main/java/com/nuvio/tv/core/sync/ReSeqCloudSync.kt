@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.sync
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.remote.supabase.SupabaseProfileSettingsBlob
@@ -18,6 +19,33 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
 
 internal const val CLOUD_PREFS = "reseq_cloud_sync"
+
+// Session state is cleared at sign-out. Keep explicit device choices separate so the
+// next sign-in respects them. Only hashed server/account identifiers are stored here.
+internal class CloudDevicePolicy(private val choices: SharedPreferences) {
+    fun enabled(id: String) = !choices.getBoolean("off:$id", false)
+
+    fun setEnabled(id: String, enabled: Boolean) {
+        choices.edit().apply {
+            if (enabled) remove("off:$id") else putBoolean("off:$id", true)
+        }.apply()
+    }
+
+    fun rememberAccount(id: String) {
+        if (!choices.contains("last")) choices.edit().putString("last", id).apply()
+    }
+
+    fun checkAccount(id: String, local: CloudFields, remote: CloudFields, choice: CloudChoice) {
+        // Sign-out clears profile stores but can leave device-wide playlists and guide URLs.
+        if (choice == CloudChoice.MERGE && choices.getString("last", id) != id &&
+            listOf("playlists", "epg_sources").any { it in local && local[it] != remote[it] }) {
+            throw CloudConflict()
+        }
+    }
+
+    fun synced(id: String) = choices.edit().putString("last", id).apply()
+}
+
 data class ReSeqCloudState(
     val available: Boolean = false,
     val enabled: Boolean = false,
@@ -26,12 +54,14 @@ data class ReSeqCloudState(
     val message: String = "Sign in to Nuvio and open the primary profile."
 )
 
+@OptIn(FlowPreview::class)
 @Singleton
 class ReSeqCloudSync @Inject constructor(
-    @param:ApplicationContext context: Context,
+    @ApplicationContext context: Context,
     private val auth: AuthManager,
     private val server: ServerConfiguration,
     private val profiles: ProfileManager,
+    private val profileSync: ProfileSyncService,
     private val api: Postgrest,
     private val identity: SyncClientIdentity,
     private val setup: dagger.Lazy<ReSeqCloudSetup>
@@ -39,7 +69,9 @@ class ReSeqCloudSync @Inject constructor(
     private val store = context.getSharedPreferences(CLOUD_PREFS, Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val foreground = MutableStateFlow(false)
-    private val owner = MutableStateFlow(store.getString("owner", null))
+    private val policy = CloudDevicePolicy(context.getSharedPreferences("reseq_cloud_choices", Context.MODE_PRIVATE))
+    private val owner = MutableStateFlow<String?>(null)
+    @Volatile private var profilesReadyFor: String? = null
     private val mutex = Mutex()
     private val status = MutableStateFlow(ReSeqCloudState())
     val state = status.asStateFlow()
@@ -47,12 +79,25 @@ class ReSeqCloudSync @Inject constructor(
 
     init {
         scope.launch {
+            auth.authState.collect { session ->
+                when (session) {
+                    AuthState.Loading -> Unit
+                    AuthState.SignedOut -> {
+                        owner.value = null
+                        profilesReadyFor = null
+                        store.edit().clear().apply()
+                    }
+                    is AuthState.FullAccount -> if (server.isSecure) {
+                        val id = binding(session.userId)
+                        policy.rememberAccount(id)
+                        bind(id)
+                    }
+                }
+            }
+        }
+        scope.launch {
             combine(auth.authState, profiles.activeProfileId, owner) { session, profile, saved ->
                 val user = (session as? AuthState.FullAccount)?.userId
-                if (saved != null && (session is AuthState.SignedOut || (user != null && binding(user) != saved))) {
-                    store.edit().clear().apply()
-                    owner.value = null
-                }
                 when {
                     user == null || profile != 1 -> ReSeqCloudState()
                     !server.isSecure -> ReSeqCloudState(message = "ReSeq Cloud needs an HTTPS server.")
@@ -69,7 +114,7 @@ class ReSeqCloudSync @Inject constructor(
                 if (user == null) return@collectLatest
                 coroutineScope {
                     launch {
-                        setup.get().changes().debounce(5000).retryWhen { error, _ ->
+                        setup.get().changes().onStart { emit(Unit) }.debounce(5000).retryWhen { error, _ ->
                             if (error is CancellationException) throw error
                             delay(30_000)
                             true
@@ -88,18 +133,32 @@ class ReSeqCloudSync @Inject constructor(
 
     fun setForeground(visible: Boolean) { foreground.value = visible }
 
+    @Synchronized private fun bind(id: String) {
+        if (auth.currentUserId?.let(::binding) != id) return
+        val enabled = policy.enabled(id)
+        if (!enabled || store.getString("owner", null) != id) {
+            val edit = store.edit().clear()
+            if (enabled) edit.putString("owner", id)
+            edit.apply()
+        }
+        owner.value = id.takeIf { enabled }
+    }
+
     fun enable() {
         val user = auth.currentUserId ?: return
         if (!state.value.available || !profiles.isPrimaryProfileActive || !server.isSecure) return
         val id = binding(user)
-        store.edit().putString("owner", id).apply()
-        owner.value = id
+        policy.setEnabled(id, true)
+        bind(id)
         syncNow()
     }
 
     fun disable() {
-        owner.value = null
-        store.edit().clear().apply()
+        val user = auth.currentUserId ?: return
+        if (!profiles.isPrimaryProfileActive) return
+        val id = binding(user)
+        policy.setEnabled(id, false)
+        bind(id)
     }
 
     fun syncNow() = request(CloudChoice.MERGE)
@@ -126,6 +185,13 @@ class ReSeqCloudSync @Inject constructor(
             try {
                 report("Syncing…", busy = true)
                 check(auth.getEffectiveUserId(fallbackToOwnIdOnFailure = false) == user)
+                if (profilesReadyFor != user) {
+                    // Share the normal startup pull and its freshness check. A new install
+                    // must not upload its temporary default profile before Nuvio restores it.
+                    profileSync.pullFromRemote().getOrThrow()
+                    check(isCurrent(user))
+                    profilesReadyFor = user
+                }
                 transfer(user, choice)
                 report("Up to date")
             } catch (e: CancellationException) {
@@ -148,6 +214,7 @@ class ReSeqCloudSync @Inject constructor(
         val users = local.users()
         val remote = pull(user)
         val before = local.capture(users)
+        policy.checkAccount(binding(user), before, remote, choice)
         val hashes = Json.decodeFromString<CloudFields>(store.getString("baseline", null) ?: "{}")
         val next = reconcileCloud(before, remote, hashes, choice, local.removedTvdbKeys(users))
         val apply = local.prepare(users, before, next)
@@ -171,6 +238,7 @@ class ReSeqCloudSync @Inject constructor(
         check(isCurrent(user))
         val result = Json.encodeToString(next.mapValues { fingerprint(it.value) })
         check(store.edit().putString("baseline", result).commit())
+        policy.synced(binding(user))
     }
 
     private fun parameters(extra: JsonObjectBuilder.() -> Unit = {}) = buildJsonObject {

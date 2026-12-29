@@ -302,6 +302,16 @@ private fun AuthQrBrandPanel(
                 )
             )
         }
+        if (!isSignedIn) {
+            Spacer(modifier = Modifier.height(18.dp))
+            Text(
+                text = stringResource(R.string.reseq_cloud_sign_in),
+                modifier = Modifier.widthIn(max = 400.dp),
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = AuthTextSecondary, fontSize = 15.sp, lineHeight = 21.sp
+                )
+            )
+        }
         if (isSignedIn && fullAccount != null) {
             Spacer(modifier = Modifier.height(24.dp))
             Text(

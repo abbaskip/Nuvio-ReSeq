@@ -141,7 +141,16 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         val generation = ++spokenGeneration
         val response = service.recommendTitles(question, state.value.draft.television, owner)
         val query = DiscoveryQuery(television = response.television)
-        val titles = repository.resolveRecommendations(query, settings.settings.first().language, response.titles)
+        val titles = try {
+            repository.resolveRecommendations(query, settings.settings.first().language, response.titles)
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (known: DiscoveryException) {
+            throw known
+        } catch (error: Exception) {
+            android.util.Log.w("AdvancedDiscover", "Title lookup failed: ${error.javaClass.simpleName}")
+            throw java.io.IOException("The AI suggestions arrived, but the catalog lookup failed. Try again.")
+        }
         currentCoroutineContext().ensureActive()
         if (generation != spokenGeneration || profileManager.activeProfileId.value != owner) return
         request?.cancel()

@@ -125,6 +125,20 @@ class AdvancedDiscoverViewModelTest {
         coVerify(exactly = 1) { service.recommendTitles(any(), any(), any()) }
     }
 
+    @Test fun catalogFailureAfterValidRecommendationsIsNotReportedAsAnAiFormatError() = runTest(dispatcher) {
+        val service = mockk<com.nuvio.tv.core.gemini.GeminiDiscovery>()
+        coEvery { service.recommendTitles(any(), any(), any()) } returns
+            com.nuvio.tv.core.gemini.TitleRecommendations(true, emptyList())
+        coEvery { repository.resolveRecommendations(any(), any(), any()) } throws IllegalStateException("sensitive detail")
+        val vm = viewModel()
+        runCurrent()
+        val failure = runCatching { vm.searchSpoken(service, "Korean brain survival", 1) }.exceptionOrNull()
+        assertTrue(failure is java.io.IOException)
+        assertTrue(failure!!.message!!.contains("catalog lookup"))
+        assertFalse(failure.message!!.contains("sensitive detail"))
+        coVerify(exactly = 1) { service.recommendTitles(any(), any(), any()) }
+    }
+
     @Test fun sendUsesEditedQueryAndTheShowsSavedShuffleIdentity() = runTest(dispatcher) {
         val query = DiscoveryQuery(television = true, titleContains = "Office", minimumRating = "7", hideWatched = true)
         shows.value = setOf("tmdb:1")

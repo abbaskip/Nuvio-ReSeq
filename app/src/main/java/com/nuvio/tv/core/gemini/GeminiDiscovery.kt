@@ -8,6 +8,7 @@ import com.nuvio.tv.domain.model.DiscoveryQuery
 import com.nuvio.tv.domain.model.MetaPreview
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 import java.io.IOException
@@ -24,6 +25,25 @@ private const val FLICK_PICK_RANKING = "Return a ranked list of 10 to $MAX_FLICK
 internal data class SuggestedTitle(val name: String, val year: Int, val reason: String)
 internal data class TitleRecommendations(val television: Boolean, val titles: List<SuggestedTitle>, val name: String? = null)
 internal data class RankedTitle(val item: MetaPreview, val reason: String)
+
+private val recommendationSchema = Json.parseToJsonElement("""
+    {
+      "type":"OBJECT",
+      "properties":{
+        "catalogName":{"type":"STRING"},
+        "mediaType":{"type":"STRING","enum":["tv","movie"]},
+        "titles":{"type":"ARRAY","items":{
+          "type":"OBJECT",
+          "properties":{"name":{"type":"STRING"},"year":{"type":"INTEGER"},"reason":{"type":"STRING"}},
+          "required":["name","year","reason"]
+        }}
+      },
+      "required":["catalogName","mediaType","titles"]
+    }
+""").jsonObject
+
+@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+private val recommendationJson = Json { allowTrailingComma = true }
 
 internal fun decodeRanking(json: String, candidates: List<MetaPreview>): List<RankedTitle> {
     val seen = mutableSetOf<Int>()
@@ -117,13 +137,46 @@ internal class GeminiDiscovery @Inject constructor(
             Use mediaType "tv" for series and "movie" for films. When ambiguous, default to ${if (defaultTelevision) "tv" else "movie"}.
             Return {"catalogName":"Workplace Comedies","mediaType":"tv","titles":[{"name":"full release title","year":2018,"reason":"One specific sentence."}]}.
             Use the first air year for series and release year for films. Write reasons in the viewer's language."""
-        val response = Json.parseToJsonElement(answer(instruction, question, owner, outputTokens = 8192)).jsonObject
-        val television = when (response["mediaType"]?.jsonPrimitive?.contentOrNull) {
+        return withContext(Dispatchers.IO) {
+            val revision = settings.revisions.value
+            require(profile.value == owner)
+            val key = settings.key(owner) ?: throw IOException("Set up your AI provider in Settings → Content Discovery.")
+            val prompt = AiPrompt(question, 8192, instruction, json = true, schema = recommendationSchema)
+            // Only repeat malformed Gemini answers. Never replay transport, quota or access errors.
+            repeat(2) { attempt ->
+                ensureActive()
+                require(profile.value == owner && revision == settings.revisions.value)
+                val request = if (attempt == 0) prompt else prompt.copy(
+                    instruction = "$instruction\nKeep reasons under 12 words. Return only a complete JSON object.")
+                val reply = transport.request(request, key)
+                ensureActive()
+                require(profile.value == owner && revision == settings.revisions.value)
+                val result = try {
+                    if (reply.reachedTokenLimit) null else decodeRecommendations(reply.text())
+                } catch (_: kotlinx.serialization.SerializationException) {
+                    null
+                }
+                if (result != null) return@withContext result
+                android.util.Log.w("AdvancedDiscover", "Invalid recommendation format provider=${key.provider} attempt=${attempt + 1}")
+                if (key.provider != AiProvider.GEMINI) throw IOException("${key.provider.label} returned an invalid title list. Try again.")
+            }
+            throw IOException("Gemini returned an incomplete or invalid title list twice. Try asking for fewer titles.")
+        }
+    }
+
+    private fun decodeRecommendations(text: String): TitleRecommendations? {
+        val body = if (text.startsWith("```") && text.endsWith("```"))
+            text.substringAfter('\n').removeSuffix("```").trim() else text
+        val response = recommendationJson.parseToJsonElement(body) as? JsonObject ?: return null
+        val television = when ((response["mediaType"] as? JsonPrimitive)?.contentOrNull?.trim()?.lowercase()) {
             "movie" -> false
             "tv" -> true
-            else -> throw IOException("The AI provider did not identify whether its suggestions were films or series. Try again.")
+            else -> return null
         }
-        return TitleRecommendations(television, decodeTitles(response),
+        val rows = response["titles"] as? JsonArray ?: return null
+        val titles = decodeTitles(response)
+        if (rows.isNotEmpty() && titles.isEmpty()) return null
+        return TitleRecommendations(television, titles,
             (response["catalogName"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.take(100))
     }
 

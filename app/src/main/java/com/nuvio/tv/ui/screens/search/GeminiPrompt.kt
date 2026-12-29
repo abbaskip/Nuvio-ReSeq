@@ -129,7 +129,10 @@ internal fun GeminiPrompt(
                                 DiscoveryFailure.NETWORK -> "Could not reach the movie catalog. Try again."
                             }
                         }
-                        catch (_: Exception) { error = "Could not read the AI response. Edit your request or try again." }
+                        catch (failure: Exception) {
+                            android.util.Log.w("AdvancedDiscover", "Request failed: ${failure.javaClass.simpleName}")
+                            error = "Could not finish the AI search. Please try again."
+                        }
                         finally { busy = false }
                     }
                 }

@@ -2129,6 +2129,7 @@
 
     <string name="auth_qr_title">使用 QR 碼登入</string>
     <string name="auth_qr_tagline">隨時隨地觀看您的媒體庫</string>
+    <string name="reseq_cloud_sign_in">登入時預設會同步設定、API 金鑰和服務供應商的登入憑證。你的 Nuvio 伺服器和任何具有同步存取權限的人都能讀取這些資訊。請在「Backup &amp; Sync」中管理這個選項。</string>
     <string name="auth_qr_finishing">正在完成登入…</string>
     <string name="auth_qr_code_label">代碼：%1$s</string>
     <string name="auth_qr_expires">將在 %1$s 後過期</string>

@@ -2041,6 +2041,7 @@
 
 <string name="auth_qr_title">Accedi con QR Code</string>
 <string name="auth_qr_tagline">Guarda la tua libreria, ovunque</string>
+    <string name="reseq_cloud_sign_in">Quando accedi, per impostazione predefinita vengono sincronizzate le impostazioni, le chiavi API e le credenziali dei fornitori. Il tuo server Nuvio e chiunque abbia accesso alla sincronizzazione possono leggerle. Gestisci questa opzione in Backup &amp; Sync.</string>
 <string name="auth_qr_finishing">Completamento accesso\u2026</string>
 <string name="auth_qr_code_label">Codice: %1$s</string>
 <string name="auth_qr_expires">Scade in %1$s</string>

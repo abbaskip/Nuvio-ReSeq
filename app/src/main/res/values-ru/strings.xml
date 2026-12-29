@@ -1370,6 +1370,7 @@
     <!-- AuthQrSignInScreen -->
     <string name="auth_qr_title">Вход по QR</string>
     <string name="auth_qr_tagline">Смотрите вашу библиотеку где угодно</string>
+    <string name="reseq_cloud_sign_in">При входе по умолчанию синхронизируются настройки, ключи API и данные для входа в сервисы провайдеров. Ваш сервер Nuvio и все, у кого есть доступ к синхронизации, могут их прочитать. Изменить это можно в разделе Backup &amp; Sync.</string>
     <string name="auth_qr_finishing">Завершение входа\u2026</string>
     <string name="auth_qr_code_label">Код: %1$s</string>
     <string name="auth_qr_expires">Истекает через %1$s</string>

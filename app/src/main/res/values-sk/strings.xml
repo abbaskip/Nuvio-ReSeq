@@ -2634,6 +2634,7 @@
 <string name="auth_email_sign_in">Prihlásiť sa</string>
 <string name="auth_email_signing_in">Prihlasovanie\u2026</string>
 <string name="auth_qr_tagline">Sledujte svoju knižnicu kdekoľvek</string>
+    <string name="reseq_cloud_sign_in">Po prihlásení sa predvolene synchronizujú nastavenia, kľúče API a prihlasovacie údaje k službám poskytovateľov. Váš server Nuvio a každý s prístupom k synchronizácii ich môžu čítať. Túto možnosť spravujete v časti Backup &amp; Sync.</string>
 <string name="auth_qr_terms_prefix">Registráciou / prihlásením súhlasím s</string>
 <string name="auth_qr_terms_link">podmienkami</string>
 <string name="update_error_check_failed">Kontrola aktualizácie zlyhala</string>

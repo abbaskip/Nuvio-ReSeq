@@ -3153,6 +3153,7 @@
     <string name="custom_server_session_clear_failed">Não foi possível terminar a sessão atual com segurança. O servidor não foi alterado.</string>
     <string name="custom_server_restart_failed">O servidor foi guardado, mas a aplicação não pôde reiniciar automaticamente. Reinicia-a manualmente.</string>
     <string name="auth_qr_tagline">Vê a tua biblioteca, em qualquer lugar</string>
+    <string name="reseq_cloud_sign_in">Ao iniciar sessão, as definições, as chaves de API e as credenciais dos fornecedores são sincronizadas por predefinição. O seu servidor Nuvio e qualquer pessoa com acesso à sincronização podem ler estes dados. Faça a gestão em Backup &amp; Sync.</string>
     <string name="auth_qr_manual_instruction">Ou vai a %1$s e introduz</string>
     <string name="auth_qr_terms_prefix">Ao registar-me / iniciar sessão, concordo com os</string>
     <string name="auth_qr_terms_link">Termos</string>

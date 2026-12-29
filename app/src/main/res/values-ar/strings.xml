@@ -2599,6 +2599,7 @@
     <string name="auth_email_signing_in">جارٍ تسجيل الدخول\u2026</string>
     <string name="auth_password_placeholder">كلمة المرور</string>
     <string name="auth_qr_tagline">شاهد مكتبتك في أي مكان</string>
+    <string name="reseq_cloud_sign_in">عند تسجيل الدخول، تتم مزامنة الإعدادات ومفاتيح API وبيانات دخول مزوّدي الخدمة تلقائيًا. يمكن لخادم Nuvio وأي شخص لديه حق الوصول إلى المزامنة قراءتها. لإدارة ذلك، افتح Backup &amp; Sync.</string>
     <string name="auth_qr_terms_link">الشروط</string>
     <string name="auth_qr_terms_prefix">بالتسجيل أو تسجيل الدخول، أوافق على</string>
     <string name="autoplay_next_episode_fallback">البديل عند فشل مجموعة المشاهدة المتتالية</string>

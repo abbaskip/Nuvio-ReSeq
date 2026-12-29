@@ -2281,6 +2281,7 @@
 
     <string name="auth_qr_title">QRでサインイン</string>
     <string name="auth_qr_tagline">いつでも、どこでも、ライブラリを視聴</string>
+    <string name="reseq_cloud_sign_in">ログインすると、初期設定では設定内容、API キー、各プロバイダーのログイン情報が同期されます。ご利用の Nuvio サーバーと同期へのアクセス権を持つ人はこれらの情報を閲覧できます。変更するには Backup &amp; Sync を開いてください。</string>
     <string name="auth_qr_finishing">サインインを完了中\u2026</string>
     <string name="auth_qr_code_label">コード: %1$s</string>
     <string name="auth_qr_expires">有効期限: %1$s</string>

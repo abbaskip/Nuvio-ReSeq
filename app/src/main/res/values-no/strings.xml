@@ -1308,4 +1308,5 @@
     <string name="p2p_disabled_message">P2P-avspilling er slått av. Velg en annen kilde eller slå på P2P i avspillingsinnstillingene.</string>
     <string name="web_debrid_preset_addon">Detaljer om tillegget</string>
     <string name="tv_recommendations_title">Anbefalinger fra apper</string>
+    <string name="reseq_cloud_sign_in">Når du logger inn, synkroniseres innstillinger, API-nøkler og påloggingsopplysninger for leverandører som standard. Nuvio-serveren din og alle med tilgang til synkronisering kan lese dem. Endre dette under Backup &amp; Sync.</string>
 </resources>

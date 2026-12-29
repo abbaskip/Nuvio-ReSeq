@@ -1183,4 +1183,5 @@
     <string name="p2p_disabled_message">पीयर-टू-पीयर प्लेबैक बंद है। कोई दूसरा स्रोत चुनें या प्लेबैक सेटिंग में P2P चालू करें।</string>
     <string name="web_debrid_preset_addon">ऐड-ऑन की जानकारी</string>
     <string name="tv_recommendations_title">ऐप्लिकेशन के सुझाव</string>
+    <string name="reseq_cloud_sign_in">साइन इन करने पर डिफ़ॉल्ट रूप से सेटिंग, API कुंजियाँ और सेवा प्रदाताओं के लॉगिन विवरण सिंक होते हैं। आपका Nuvio सर्वर और सिंक की ऐक्सेस रखने वाला कोई भी व्यक्ति इन्हें पढ़ सकता है। इसे बदलने के लिए Backup &amp; Sync खोलें।</string>
 </resources>

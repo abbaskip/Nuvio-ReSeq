@@ -1799,6 +1799,7 @@
 
     <string name="auth_qr_title">Přihlásit se pomocí QR</string>
     <string name="auth_qr_tagline">Sledujte svou knihovnu odkudkoli</string>
+    <string name="reseq_cloud_sign_in">Po přihlášení se ve výchozím nastavení synchronizují nastavení, klíče API a přihlašovací údaje ke službám. Váš server Nuvio a každý s přístupem k synchronizaci je mohou číst. Tuto volbu spravujete v části Backup &amp; Sync.</string>
     <string name="auth_qr_finishing">Dokončování přihlášení…</string>
     <string name="auth_qr_code_label">Kód: %1$s</string>
     <string name="auth_qr_expires">Vyprší za %1$s</string>

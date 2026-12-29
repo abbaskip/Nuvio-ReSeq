@@ -553,7 +553,7 @@
     <string name="sources_playing">În redare</string>
     <string name="sources_no_streams">Nu s-au găsit stream-uri</string>
 
-    !-- EpisodesSidePanel -->
+    <!-- EpisodesSidePanel -->
     <string name="episodes_panel_close">Închide</string>
     <string name="episodes_panel_back">Înapoi</string>
     <string name="episodes_panel_reload">Reîncarcă</string>
@@ -634,7 +634,7 @@
     <string name="search_start_subtitle">Introdu cel puțin 2 caractere</string>
     <string name="search_start_subtitle_no_discover">Descoperă este dezactivat. Introdu cel puțin 2 caractere</string>
 
-    !-- LibraryScreen -->
+    <!-- LibraryScreen -->
     <string name="library_syncing">Se sincronizează biblioteca Trakt\u2026</string>
     <string name="library_title">Bibliotecă</string>
     <string name="library_filter_list">Listă</string>
@@ -1217,6 +1217,7 @@
     <string name="auth_password_placeholder">Parolă</string>
     <string name="auth_qr_manual_instruction">Sau accesează %1$s și introdu</string>
     <string name="auth_qr_tagline">Urmărește biblioteca ta, oriunde</string>
+    <string name="reseq_cloud_sign_in">La conectare, setările, cheile API și datele de autentificare la furnizori se sincronizează implicit. Serverul tău Nuvio și oricine are acces la sincronizare le pot citi. Gestionează opțiunea în Backup &amp; Sync.</string>
     <string name="auth_qr_terms_link">Termenii</string>
     <string name="auth_qr_terms_prefix">Prin înregistrare / conectare, sunt de acord cu</string>
     <string name="auto_skip_intro">Intro / Opening</string>

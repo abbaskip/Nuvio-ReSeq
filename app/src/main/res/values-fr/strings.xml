@@ -2283,6 +2283,7 @@
 
     <string name="auth_qr_title">Connexion par code QR</string>
     <string name="auth_qr_tagline">Regardez votre bibliothèque, où que vous soyez</string>
+    <string name="reseq_cloud_sign_in">À la connexion, les réglages, les clés API et les identifiants des fournisseurs sont synchronisés par défaut. Votre serveur Nuvio et toute personne ayant accès à la synchronisation peuvent les lire. Gérez cette option dans Backup &amp; Sync.</string>
     <string name="auth_qr_finishing">Finalisation de la connexion…</string>
     <string name="auth_qr_code_label">Code&#160;: %1$s</string>
     <string name="auth_qr_expires">Expire dans %1$s</string>

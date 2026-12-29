@@ -2065,6 +2065,7 @@
     <string name="auth_password_placeholder">Lösenord</string>
     <string name="auth_qr_manual_instruction">Eller gå till %1$s och ange</string>
     <string name="auth_qr_tagline">Titta på ditt bibliotek var du än är</string>
+    <string name="reseq_cloud_sign_in">När du loggar in synkroniseras inställningar, API-nycklar och inloggningsuppgifter till leverantörer som standard. Din Nuvio-server och alla med åtkomst till synkroniseringen kan läsa dem. Ändra detta under Backup &amp; Sync.</string>
     <string name="auth_qr_terms_link">villkoren</string>
     <string name="auth_qr_terms_prefix">Genom att registrera mig eller logga in godkänner jag</string>
     <string name="auto_skip_intro">Intro och öppningssekvens</string>

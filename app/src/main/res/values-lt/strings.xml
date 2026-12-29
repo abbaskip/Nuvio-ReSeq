@@ -2475,6 +2475,7 @@
     <string name="custom_server_session_clear_failed">Nepavyko saugiai išvalyti dabartinės sesijos. Serveris nepakeistas.</string>
     <string name="custom_server_restart_failed">Serveris išsaugotas, bet programos nepavyko paleisti iš naujo automatiškai. Paleiskite ją iš naujo patys.</string>
     <string name="auth_qr_tagline">Žiūrėkite savo biblioteką bet kur</string>
+    <string name="reseq_cloud_sign_in">Prisijungus pagal numatytąsias nuostatas sinchronizuojami nustatymai, API raktai ir prisijungimo prie paslaugų teikėjų duomenys. Juos gali skaityti jūsų „Nuvio“ serveris ir visi, turintys prieigą prie sinchronizavimo. Valdykite skiltyje „Backup &amp; Sync“.</string>
     <string name="auth_qr_manual_instruction">Arba eikite į %1$s ir įveskite</string>
     <string name="auth_qr_terms_prefix">Registruodamiesi ar prisijungdami sutinkate su</string>
     <string name="auth_qr_terms_link">sąlygomis</string>

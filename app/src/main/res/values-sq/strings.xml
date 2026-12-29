@@ -1877,6 +1877,7 @@
     <string name="custom_server_restart_failed">Serveri u ruajt, por aplikacioni nuk mundi të rinisej automatikisht. Riniseni manualisht.</string>
     <string name="auth_qr_title">Hyr me QR</string>
     <string name="auth_qr_tagline">Shiko bibliotekën tënde, kudo</string>
+    <string name="reseq_cloud_sign_in">Kur hyni në llogari, si parazgjedhje sinkronizohen cilësimet, çelësat API dhe të dhënat e hyrjes te ofruesit. Serveri juaj Nuvio dhe kushdo me qasje te sinkronizimi mund t’i lexojnë ato. Menaxhojeni këtë mundësi te Backup &amp; Sync.</string>
     <string name="auth_qr_finishing">Duke përfunduar hyrjen\u2026</string>
     <string name="auth_qr_code_label">Kodi: %1$s</string>
     <string name="auth_qr_expires">Skadon pas %1$s</string>

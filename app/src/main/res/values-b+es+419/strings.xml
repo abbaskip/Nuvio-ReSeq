@@ -2279,6 +2279,7 @@
     
     <string name="auth_qr_title">Iniciar Sesión con QR</string>
     <string name="auth_qr_tagline">Disfruta tu biblioteca en cualquier lugar</string>
+    <string name="reseq_cloud_sign_in">Al iniciar sesión, se sincronizan de forma predeterminada los ajustes, las claves de API y las credenciales de los proveedores. Tu servidor de Nuvio y quienes tengan acceso a la sincronización pueden leer estos datos. Administra esta opción en Backup &amp; Sync.</string>
     <string name="auth_qr_finishing">Finalizando inicio de sesión\u2026</string>
     <string name="auth_qr_code_label">Código: %1$s</string>
     <string name="auth_qr_expires">Expira en %1$s</string>

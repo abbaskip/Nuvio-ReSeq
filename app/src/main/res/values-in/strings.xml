@@ -3218,6 +3218,7 @@
     <string name="custom_server_session_clear_failed">Tidak dapat menghapus sesi saat ini dengan aman. Server tidak diubah.</string>
     <string name="custom_server_restart_failed">Server tersimpan, tetapi aplikasi tidak dapat dimulai ulang secara otomatis. Mulai ulang secara manual.</string>
     <string name="auth_qr_tagline">Tonton pustaka Anda, di mana saja</string>
+    <string name="reseq_cloud_sign_in">Saat Anda masuk, pengaturan, kunci API, dan kredensial penyedia layanan disinkronkan secara default. Server Nuvio Anda dan siapa pun yang memiliki akses sinkronisasi dapat membacanya. Kelola di Backup &amp; Sync.</string>
     <string name="auth_qr_manual_instruction">Atau buka %1$s dan masukkan</string>
     <string name="auth_qr_terms_prefix">Dengan mendaftar / masuk, saya menyetujui</string>
     <string name="auth_qr_terms_link">Ketentuan</string>

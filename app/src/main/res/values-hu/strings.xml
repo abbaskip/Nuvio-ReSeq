@@ -2275,6 +2275,7 @@
 
     <string name="auth_qr_title">Bejelentkezés QR-kóddal</string>
     <string name="auth_qr_tagline">Nézd a könyvtáradat bárhol</string>
+    <string name="reseq_cloud_sign_in">Bejelentkezéskor alapértelmezés szerint szinkronizálódnak a beállítások, az API-kulcsok és a szolgáltatói belépési adatok. A Nuvio-kiszolgálód és a szinkronizáláshoz hozzáférők elolvashatják ezeket. A Backup &amp; Sync menüben módosíthatod ezt.</string>
     <string name="auth_qr_finishing">Bejelentkezés befejezése...</string>
     <string name="auth_qr_code_label">Kód: %1$s</string>
     <string name="auth_qr_expires">%1$s múlva lejár</string>

@@ -1689,7 +1689,7 @@
     <string name="collections_import_url_placeholder">https://primer.si/collections.json</string>
     <string name="collections_import_failed_fetch_http">Pridobivanje ni uspelo: HTTP %1$d</string>
     <string name="collections_import_failed_fetch_url">Pridobivanje URL-ja ni uspelo: %1$s</string>
-                                                                                    
+
     <string name="collections_import_paste_json_required">Prilepite JSON zbirk za uvoz</string>
     <string name="collections_import_no_data">Ni podatkov za uvoz</string>
     <string name="collections_import_invalid_or_empty">Neveljaven format ali prazne zbirke</string>
@@ -1955,7 +1955,7 @@
     <string name="collections_editor_emoji_category_objects">Predmeti</string>
     <string name="collections_editor_emoji_category_flags">Zastave</string>
     <string name="collections_editor_emoji_category_symbols">Simboli</string>
-    <!-- Collection editor: TMDB picker placeholders + genres -->   
+    <!-- Collection editor: TMDB picker placeholders + genres -->
     <string name="collections_editor_tmdb_network_placeholder_example">213 za Netflix, 49 za HBO, 2739 za Disney+</string>
     <string name="collections_editor_tmdb_collection_placeholder_example">10 za Star Wars Collection</string>
     <string name="collections_editor_tmdb_company_placeholder_example">Marvel Studios, 420 ali URL podjetja</string>
@@ -1968,7 +1968,7 @@
     <string name="collections_editor_tmdb_genre_drama">Drama</string>
     <string name="collections_editor_tmdb_genre_crime">Kriminalka</string>
     <string name="collections_editor_tmdb_genre_reality">Resničnostni šov</string>
-    <!-- Auto-play regex presets -->   
+    <!-- Auto-play regex presets -->
     <string name="autoplay_regex_preset_any_1080p_plus">Katerikoli 1080p+</string>
     <string name="autoplay_regex_preset_4k_remux">4K / Remux</string>
     <string name="autoplay_regex_preset_1080p_standard">1080p Standard</string>
@@ -1986,7 +1986,7 @@
     <!-- Playback settings sections -->
     <string name="playback_player_internal_desc">Uporabi vgrajeni predvajalnik Nuvio ReSeq</string>
 
-    <!-- Player runtime: torrent overlay + tracks -->   
+    <!-- Player runtime: torrent overlay + tracks -->
     <string name="player_torrent_peer_info">%1$d sejalcev · %2$d vrstnikov</string>
     <string name="player_torrent_buffered_status">%1$s predpomnjeno · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
@@ -2009,13 +2009,13 @@
     <string name="player_error_mpv_playback_failed">Predvajanja libmpv ni bilo mogoče zagnati</string>
     <string name="player_error_torrent">Napaka torrenta: %1$s</string>
     <string name="player_error_playback_fallback">Napaka pri predvajanju</string>
-    <!-- Subtitle timing recovery -->   
+    <!-- Subtitle timing recovery -->
     <string name="subtitle_timing_file_no_lines">V tej datoteki ni bilo najdenih vrstic s podnapisi.</string>
     <string name="subtitle_timing_load_lines_failed">Vrstic s podnapisi ni bilo mogoče naložiti.</string>
     <string name="subtitle_download_failed_http">Prenos podnapisov ni uspel (HTTP %1$d)</string>
     <string name="subtitle_download_empty_content">Prenos podnapisov je vrnil prazno vsebino.</string>
 
-    <!-- Collection import errors -->   
+    <!-- Collection import errors -->
     <string name="collections_import_error_empty_input">Prazen vnos</string>
     <string name="collections_import_error_expected_array">Neveljaven format: pričakovan je bil seznam</string>
     <string name="collections_import_error_empty_array">Prazen seznam: ni najdenih zbirk</string>
@@ -2033,7 +2033,7 @@
     <string name="collections_import_error_missing_trakt_list_id">Zbirka \"%1$s\", mapa \"%2$s\", vir %3$d: manjka ID Trakt seznama</string>
     <string name="collections_import_error_json_parse">Napaka pri razčlenjevanju JSON: %1$s</string>
 
-    <!-- Library messages -->   
+    <!-- Library messages -->
     <string name="library_synced">Knjižnica je sinhronizirana</string>
     <string name="library_error_refresh_failed">Osveževanje knjižnice ni uspelo</string>
     <string name="library_list_created">Seznam je ustvarjen</string>
@@ -2045,13 +2045,13 @@
     <string name="library_list_order_updated">Vrstni red seznamov je posodobljen</string>
     <string name="library_error_reorder_lists_failed">Vrstnega reda seznamov ni bilo mogoče spremeniti</string>
     <string name="library_list_fallback_title">Seznam</string>
-    <!-- Library privacy display labels (mapped from API value, not used as a key) -->   
+    <!-- Library privacy display labels (mapped from API value, not used as a key) -->
     <string name="library_privacy_private">Zasebno</string>
     <string name="library_privacy_link">Povezava</string>
     <string name="library_privacy_friends">Prijatelji</string>
     <string name="library_privacy_public">Javno</string>
 
-    <!-- Trakt errors -->   
+    <!-- Trakt errors -->
     <string name="trakt_error_auth_required">Potrebno je preverjanje pristnosti Trakt</string>
     <string name="trakt_library_error_request_failed">Zahteva Trakt ni uspela</string>
     <string name="trakt_library_error_create_list_failed">Ustvarjanje seznama ni uspelo</string>
@@ -2073,7 +2073,7 @@
     <string name="trakt_error_request_failed">Zahteva Trakt ni uspela</string>
     <string name="trakt_error_mark_watched_failed">Označevanje kot ogledano na Traktu ni uspelo (%1$d)</string>
 
-    <!-- Detail / poster options errors -->   
+    <!-- Detail / poster options errors -->
     <string name="detail_error_update_library_failed">Posodobitev knjižnice ni uspela</string>
     <string name="detail_error_load_lists_failed">Nalaganje seznamov ni uspelo</string>
     <string name="detail_error_update_lists_failed">Posodobitev seznamov ni uspela</string>
@@ -2082,11 +2082,11 @@
     <string name="poster_options_error_load_lists_failed">Nalaganje seznamov ni uspelo</string>
     <string name="poster_options_error_update_lists_failed">Posodobitev seznamov ni uspela</string>
 
-    <!-- Search errors -->   
+    <!-- Search errors -->
     <string name="search_error_load_addons_failed">Nalaganje dodatkov ni uspelo</string>
     <string name="search_error_failed">Iskanje ni uspelo</string>
 
-    <!-- Stream / TMDB / addons fallbacks -->   
+    <!-- Stream / TMDB / addons fallbacks -->
     <string name="stream_unknown">Neznan vir</string>
     <string name="stream_embedded_group">Vdelani viri</string>
     <string name="stream_embedded_fallback_name">Vdelan vir</string>
@@ -2097,10 +2097,10 @@
     <string name="web_tmdb_collection_fallback">Zbirka TMDB %1$d</string>
     <string name="web_error_invalid_request_body">Neveljavno telo zahteve</string>
 
-    <!-- Subtitle preferred language fallback -->   
+    <!-- Subtitle preferred language fallback -->
     <string name="language_english">Angleščina</string>
 
-    <!-- Supporters / contributors / sponsors errors -->   
+    <!-- Supporters / contributors / sponsors errors -->
     <string name="supporters_error_load">Podpornikov ni bilo mogoče naložiti.</string>
     <string name="contributors_error_load">Sodelavcev ni bilo mogoče naložiti.</string>
     <string name="sponsors_error_load">Sponzorjev ni bilo mogoče naložiti.</string>
@@ -2109,21 +2109,21 @@
     <string name="supporters_error_api_http">Napaka API-ja za donacije: %1$d</string>
     <string name="sponsors_error_api_http">Napaka API-ja za sponzorje: %1$d</string>
 
-    <!-- Contributor role badges -->   
+    <!-- Contributor role badges -->
     <string name="contributor_role_translator">Prevajalec</string>
     <string name="contributor_role_maintainer">Vzdrževalec</string>
 
-    <!-- Network / safe API errors -->   
+    <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Prazno telo odgovora</string>
     <string name="network_error_unknown">Prišlo je do neznane napake</string>
 
-    <!-- Network settings: fast.com errors -->   
+    <!-- Network settings: fast.com errors -->
     <string name="network_fast_error_script_path_missing">fast.com: pot skripta ni najdena</string>
     <string name="network_fast_error_token_missing">fast.com: žeton ni najden v paketu</string>
 
-    <!-- Torrent service / TorrServer binary errors -->   
-         
-    <!-- Player runtime: stream / external link errors -->   
+    <!-- Torrent service / TorrServer binary errors -->
+
+    <!-- Player runtime: stream / external link errors -->
     <string name="player_torrent_starting_engine">Zagon mehanizma P2P…</string>
     <string name="player_torrent_rebuffer_status">%1$s predpomnjeno</string>
     <string name="player_stream_error_invalid_external_url">Neveljaven zunanji URL</string>
@@ -2131,7 +2131,7 @@
     <string name="player_stream_error_invalid_url">Neveljaven URL vira za pretakanje</string>
     <string name="player_stream_error_missing_content_type">Manjka vrsta vsebine</string>
 
-    <!-- Meta repository: addon detail error fragments -->   
+    <!-- Meta repository: addon detail error fragments -->
     <string name="meta_error_detail_no_metadata_for_id">ni vrnil metapodatkov za ta ID</string>
     <string name="meta_error_detail_addon_unreachable">ni bilo mogoče vzpostaviti povezave s strežnikom dodatka</string>
     <string name="meta_error_detail_addon_connection_failed">povezava z dodatkom ni uspela</string>
@@ -2139,7 +2139,7 @@
     <string name="meta_error_detail_addon_cleartext_blocked">dodatek uporablja nezavarovano povezavo HTTP, ki jo Android blokira</string>
     <string name="meta_error_detail_addon_request_failed">zahteva za dodatek ni uspela</string>
 
-    <!-- Stream repository: addon detail error fragments + fetch -->   
+    <!-- Stream repository: addon detail error fragments + fetch -->
     <string name="stream_error_detail_no_streams_for_id">ni vrnil virov za ta ID</string>
     <string name="stream_error_detail_addon_unreachable">ni bilo mogoče vzpostaviti povezave s strežnikom dodatka</string>
     <string name="stream_error_detail_addon_connection_failed">povezava z dodatkom ni uspela</string>
@@ -2148,18 +2148,18 @@
     <string name="stream_error_detail_addon_request_failed">zahteva za dodatek ni uspela</string>
     <string name="stream_error_fetch_failed">Pridobivanje virov ni uspelo</string>
 
-    <!-- Trakt: paginated fetch + comments -->   
+    <!-- Trakt: paginated fetch + comments -->
     <string name="trakt_library_error_paginated_fetch_failed">Oštevilčeno pridobivanje s Trakt ni uspelo (%1$d)</string>
 
-    <!-- Home: poster long-press list picker errors -->   
+    <!-- Home: poster long-press list picker errors -->
     <string name="home_poster_lists_error_load_failed">Nalaganje seznamov ni uspelo</string>
     <string name="home_poster_lists_error_update_failed">Posodobitev seznamov ni uspela</string>
 
-    <!-- Profile selection: PIN overlay messages -->   
+    <!-- Profile selection: PIN overlay messages -->
     <string name="profile_pin_saved_for_profile">PIN shranjen za %1$s.</string>
     <string name="profile_pin_lock_removed_for_profile">Zaklepanje s PIN-om odstranjeno za %1$s.</string>
 
-    <!-- Trakt: Related / comments / list items error fallbacks -->   
+    <!-- Trakt: Related / comments / list items error fallbacks -->
     <string name="trakt_related_error_request_failed">Zahteva za povezane vsebine Trakt ni uspela</string>
     <string name="trakt_comments_error_request_failed">Zahteva za komentarje Trakt ni uspela</string>
     <string name="trakt_library_error_fetch_list_items">Pridobivanje elementov seznama ni uspelo</string>
@@ -3196,6 +3196,7 @@
     <string name="custom_server_session_clear_failed">Trenutne seje ni bilo mogoče varno počistiti. Strežnik ni bil spremenjen.</string>
     <string name="custom_server_restart_failed">Strežnik je bil shranjen, vendar se aplikacija ni mogla samodejno znova zagnati. Zaženite jo ročno.</string>
     <string name="auth_qr_tagline">Glejte svojo knjižnico kjer koli</string>
+    <string name="reseq_cloud_sign_in">Ob prijavi se privzeto sinhronizirajo nastavitve, ključi API in podatki za prijavo pri ponudnikih. Vaš strežnik Nuvio in vsi z dostopom do sinhronizacije jih lahko preberejo. To možnost upravljate v razdelku Backup &amp; Sync.</string>
     <string name="auth_qr_manual_instruction">Ali pojdite na %1$s in vnesite</string>
     <string name="auth_qr_terms_prefix">Z registracijo / prijavo se strinjam s</string>
     <string name="auth_qr_terms_link">Pogoji</string>

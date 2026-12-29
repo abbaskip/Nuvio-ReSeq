@@ -2119,6 +2119,7 @@
     <string name="custom_server_restart_failed">সার্ভারটি সেভ করা হয়েছে, কিন্তু অ্যাপটি স্বয়ংক্রিয়ভাবে আবার চালু করা যায়নি। ম্যানুয়ালি রিস্টার্ট করুন।</string>
     <string name="auth_qr_title">QR দিয়ে সাইন ইন করুন</string>
     <string name="auth_qr_tagline">যে কোনো জায়গায় আপনার লাইব্রেরি দেখুন</string>
+    <string name="reseq_cloud_sign_in">সাইন ইন করলে ডিফল্টভাবে সেটিংস, API কী ও পরিষেবা প্রদানকারীদের লগইন তথ্য সিঙ্ক হয়। আপনার Nuvio সার্ভার এবং সিঙ্কে অ্যাক্সেস আছে এমন যে কেউ এগুলো পড়তে পারে। নিয়ন্ত্রণ করতে Backup &amp; Sync খুলুন।</string>
     <string name="auth_qr_finishing">সাইন ইন শেষ হচ্ছে\u2026</string>
     <string name="auth_qr_code_label">কোড: %1$s</string>
     <string name="auth_qr_expires">%1$s-এর মধ্যে মেয়াদোত্তীর্ণ হবে</string>

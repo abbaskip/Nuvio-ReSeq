@@ -2919,4 +2919,5 @@
     <string name="p2p_disabled_message">Відтворення P2P вимкнено. Виберіть інше джерело або ввімкніть P2P у налаштуваннях відтворення.</string>
     <string name="web_debrid_preset_addon">Відомості про додаток</string>
     <string name="tv_recommendations_title">Рекомендації із застосунків</string>
+    <string name="reseq_cloud_sign_in">Під час входу за замовчуванням синхронізуються налаштування, ключі API й дані для входу до сервісів постачальників. Ваш сервер Nuvio та всі, хто має доступ до синхронізації, можуть їх прочитати. Змінити це можна в розділі Backup &amp; Sync.</string>
 </resources>

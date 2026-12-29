@@ -2278,6 +2278,7 @@
 
     <string name="auth_qr_title">התחברות עם קוד QR</string>
     <string name="auth_qr_tagline">צפייה בספרייה שלך, בכל מקום</string>
+    <string name="reseq_cloud_sign_in">בעת הכניסה מתבצע כברירת מחדל סנכרון של ההגדרות, מפתחות ה־API ופרטי הכניסה לספקים. שרת Nuvio שלך וכל מי שיש לו גישה לסנכרון יכולים לקרוא אותם. לניהול האפשרות יש לפתוח את Backup &amp; Sync.</string>
     <string name="auth_qr_finishing">מסיים כניסה…</string>
     <string name="auth_qr_code_label">קוד: %1$s</string>
     <string name="auth_qr_expires">יפוג בעוד %1$s</string>

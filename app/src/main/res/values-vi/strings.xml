@@ -2283,6 +2283,7 @@
 
     <string name="auth_qr_title">Đăng nhập bằng QR</string>
     <string name="auth_qr_tagline">Mang thư viện phim theo bạn mọi nơi</string>
+    <string name="reseq_cloud_sign_in">Khi bạn đăng nhập, các cài đặt, khóa API và thông tin đăng nhập của nhà cung cấp được đồng bộ theo mặc định. Máy chủ Nuvio của bạn và bất kỳ ai có quyền truy cập đồng bộ đều có thể đọc các dữ liệu này. Quản lý trong Backup &amp; Sync.</string>
     <string name="auth_qr_finishing">Đang hoàn tất đăng nhập\u2026</string>
     <string name="auth_qr_code_label">Mã: %1$s</string>
     <string name="auth_qr_expires">Hết hạn sau %1$s</string>

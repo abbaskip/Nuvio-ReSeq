@@ -2185,6 +2185,7 @@
 
     <string name="auth_qr_title">Prijava putem QR-a</string>
     <string name="auth_qr_tagline">Gledaj svoju biblioteku bilo gdje</string>
+    <string name="reseq_cloud_sign_in">Pri prijavi se prema zadanim postavkama sinkroniziraju postavke, API ključevi i podaci za prijavu kod pružatelja usluga. Vaš Nuvio poslužitelj i svi s pristupom sinkronizaciji mogu ih čitati. Ovom opcijom upravljajte u odjeljku Backup &amp; Sync.</string>
     <string name="auth_qr_finishing">Dovršavanje prijave\u2026</string>
     <string name="auth_qr_code_label">Kôd: %1$s</string>
     <string name="auth_qr_expires">Istječe za %1$s</string>

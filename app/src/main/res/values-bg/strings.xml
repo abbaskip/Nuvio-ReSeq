@@ -2252,6 +2252,7 @@
     
     <string name="auth_qr_title">Вход с QR код</string>
     <string name="auth_qr_tagline">Гледайте библиотеката си, където и да е</string>
+    <string name="reseq_cloud_sign_in">При вход по подразбиране се синхронизират настройките, API ключовете и данните за вход при доставчиците. Вашият сървър на Nuvio и всеки с достъп до синхронизацията могат да ги четат. Управлявайте тази опция в Backup &amp; Sync.</string>
     <string name="auth_qr_finishing">Влизането се завършва\u2026</string>
     <string name="auth_qr_code_label">Код: %1$s</string>
     <string name="auth_qr_expires">Изтича след %1$s</string>

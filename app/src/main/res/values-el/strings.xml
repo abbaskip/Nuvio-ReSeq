@@ -3216,6 +3216,7 @@
   <string name="auth_qr_terms_link">Όρους χρήσης</string>
   <string name="dv7_libdovi_mode_2_sub">Μετατροπή σε προφίλ 8.1 με χαρτογράφηση φωτεινότητας και χρωματισμού σε no-op. Η τυπική μετατροπή.</string>
   <string name="auth_qr_tagline">Παρακολουθήστε τη βιβλιοθήκη σας, οπουδήποτε</string>
+    <string name="reseq_cloud_sign_in">Κατά τη σύνδεση συγχρονίζονται από προεπιλογή οι ρυθμίσεις, τα κλειδιά API και τα στοιχεία σύνδεσης στους παρόχους. Ο διακομιστής Nuvio και όσοι έχουν πρόσβαση στον συγχρονισμό μπορούν να τα διαβάσουν. Διαχείριση στο Backup &amp; Sync.</string>
   <string name="diag_section_source_hardware_sub">Τραβήξτε φωτογραφία αυτής της κάρτας αν αναφέρετε πρόβλημα.</string>
   <string name="playback_buffer_target_danger_warning">Κίνδυνος: Πάνω από το όριο προειδοποίησης (%1$d MB). Υψηλός κίνδυνος κολλήματος.</string>
   <string name="diag_section_decision_settings">Απόφαση &amp; Ρυθμίσεις</string>

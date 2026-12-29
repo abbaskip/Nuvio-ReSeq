@@ -1678,4 +1678,5 @@
     <string name="p2p_disabled_message">P2P reprodukcija je isključena. Odaberite drugi izvor ili uključite P2P u postavkama reprodukcije.</string>
     <string name="web_debrid_preset_addon">Detalji dodatka</string>
     <string name="tv_recommendations_title">Preporuke aplikacija</string>
+    <string name="reseq_cloud_sign_in">Pri prijavi se prema zadanim postavkama sinhronizuju postavke, API ključevi i podaci za prijavu kod pružalaca usluga. Vaš Nuvio server i svi koji imaju pristup sinhronizaciji mogu ih čitati. Ovom opcijom upravljajte u odjeljku Backup &amp; Sync.</string>
 </resources>

@@ -353,6 +353,32 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
 
     def choose(text): tap(locate(text))
 
+    def choose_library_shortcut(label):
+        # Library remembers its horizontal scroll position between visits.
+        shortcuts = ("Playback queue", "Custom catalogs", "Collections", "TV Mix", "IPTV library",
+                     "Recordings", "Watch Party", "Cloud files", "Server libraries")
+        target = shortcuts.index(label)
+        locate(shortcuts)
+        for _ in range(8):
+            tree = nodes()
+            visible = [(shortcuts.index(value), node) for node in tree
+                       for value in (node.get("text"), node.get("content-desc")) if value in shortcuts]
+            for index, node in visible:
+                if index == target:
+                    tap(node)
+                    return
+            if not visible:
+                time.sleep(.25)
+                continue
+            _, top, _, bottom = map(int, re.findall(r"-?\d+", visible[0][1].get("bounds")))
+            left, _, right, _ = map(int, re.findall(r"-?\d+", tree[0].get("bounds")))
+            y = str((top + bottom) // 2)
+            start, end = str((left + 3 * right) // 4), str((3 * left + right) // 4)
+            if target < min(index for index, _ in visible):
+                start, end = end, start
+            shell("input", "swipe", start, y, end, y, "450")
+        raise AssertionError(f"Could not reach {label} in the Library shortcut row on {serial}")
+
     def set_player_paused(paused):
         # A hierarchy dump can outlive the transport's auto-hide delay on a slow emulator.
         # Confirm the resulting state and retry the tap if it only revealed the controls.
@@ -666,7 +692,7 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
                     choose("Add")
                     locate(name)
                 choose("Library")
-                choose("IPTV library")
+                choose_library_shortcut("IPTV library")
                 locate("Stalker Fixture Film", seconds=100)
                 choose("Xtream Fixture Film")
                 locate("Xtream film description")
@@ -867,7 +893,7 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
             # Search through the installed catalogue, save a series, and play a chosen episode.
             if extended:
                 choose("Library")
-                choose("Collections")
+                choose_library_shortcut("Collections")
                 choose("New collection")
                 enter_first_field("TouchCollection")
                 tap(scroll_to("Add folder"))
@@ -949,7 +975,7 @@ def run(adb, serial, apk, catalog_only=False, drive_sign_in=False, extended=Fals
                     if time.monotonic() >= deadline:
                         raise AssertionError("Saving the new TV mix did not close the sheet")
                 shell("input", "keyevent", "KEYCODE_BACK")
-                choose("TV Mix")
+                choose_library_shortcut("TV Mix")
                 choose("FixtureMix")
                 locate("Play episode")
                 played_episodes = set()

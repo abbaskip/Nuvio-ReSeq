@@ -53,6 +53,7 @@ class NotificationActionsTest {
         }
         val posts = shadowOf(listener)
         posts.addActiveNotification(launcher, 1005, dashboardPost())
+        posts.addActiveNotification(launcher, 1002, dashboardPost().apply { flags = 0 })
         for (open in listOf(false, true)) {
             assertEquals(TvNotifications(0, emptyList()), app.notificationSnapshot(listener.activeNotifications, open))
         }
@@ -68,7 +69,7 @@ class NotificationActionsTest {
         assertEquals(TvNotifications(5, emptyList()), app.notificationSnapshot(active, open = false))
         val drawer = app.notificationSnapshot(active, open = true)
         assertEquals(5, drawer.count)
-        assertEquals(active.filter { it.id != 1005 }.map { it.key }.toSet(), drawer.entries.map { it.key }.toSet())
+        assertEquals(active.filter { it.id in 2..6 }.map { it.key }.toSet(), drawer.entries.map { it.key }.toSet())
     }
 
     @Test fun tclIdleServicesAreHiddenButConnectionRequestsAndErrorsAreVisible() {
@@ -95,6 +96,49 @@ class NotificationActionsTest {
         post("org.example.other", 13, "TCSCore is running", info)
         assertEquals(4, app.notificationSnapshot(listener.activeNotifications, false).count)
         assertEquals(4, app.notificationSnapshot(listener.activeNotifications, true).entries.size)
+    }
+
+    @Test fun tclSetupKeepsRealAlertsWithoutCountingServicePlaceholders() {
+        val app = RuntimeEnvironment.getApplication()
+        val listener = Robolectric.buildService(Listener::class.java).create().get()
+        val dashboard = "NotificationCenterControlChannel"
+        val remote = "com.google.android.tv.remote.service"
+        val info = "Tap for more information or to stop the app."
+        val open = PendingIntent.getActivity(app, 7, Intent("test.open"), PendingIntent.FLAG_IMMUTABLE)
+        fun post(pkg: String, id: Int, title: String?, body: String? = null,
+                 channel: String = "service", flags: Int = Notification.FLAG_ONGOING_EVENT,
+                 configure: Notification.Builder.() -> Unit = {}) {
+            val notice = Notification.Builder(app, channel).setContentTitle(title).setContentText(body)
+                .apply(configure).build().apply { this.flags = flags }
+            shadowOf(listener).addActiveNotification(pkg, id, notice)
+        }
+        post(GOOGLE_TV_LAUNCHER, 1002, "Notification centre", channel = dashboard, flags = 0)
+        post(GOOGLE_TV_LAUNCHER, 1005, null, "Notification Center", dashboard)
+        post(remote, 1, "Android TV Remote Service") { setContentIntent(open) }
+        post("com.tcl.ttvs", 2, "title", "text") { setContentIntent(open) }
+        val service = Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_NO_CLEAR
+        post("com.tcl.showmode", 3, "Showmode is running", info, flags = service) { setContentIntent(open) }
+        for (openDrawer in listOf(false, true)) {
+            assertEquals(TvNotifications(0, emptyList()), app.notificationSnapshot(listener.activeNotifications, openDrawer))
+        }
+
+        post("com.android.vending", 4, "Complete setup by installing apps", "Get the most out of your device", flags = 0)
+        post("com.tcl.airplay2", 5, "Set Up Apple AirPlay and HomeKit", flags = 0)
+        post(remote, 6, "Android TV Remote Service", "Pair a device")
+        post("com.tcl.ttvs", 7, "title", "Update failed")
+        post(GOOGLE_TV_LAUNCHER, 8, "Notification centre", "Update available", dashboard)
+        post("org.example.other", 9, "title", "text")
+        post(remote, 10, "Android TV Remote Service") {
+            addAction(Notification.Action.Builder(null, "Pair", open).build())
+        }
+        post("com.tcl.showmode", 11, "Showmode is running", "Update failed", flags = service)
+        post("com.tcl.ttvs", 12, "title", "text") { setFullScreenIntent(open, true) }
+        post("org.example.other", 13, "Android TV Remote Service", flags = service)
+        val active = listener.activeNotifications
+        assertEquals(TvNotifications(10, emptyList()), app.notificationSnapshot(active, false))
+        val drawer = app.notificationSnapshot(active, true)
+        assertEquals(10, drawer.count)
+        assertEquals(active.filter { it.id in 4..13 }.map { it.key }.toSet(), drawer.entries.map { it.key }.toSet())
     }
 
     @Test fun onlyIdleGoogleCastIsExcludedFromBothBellAndDrawer() {

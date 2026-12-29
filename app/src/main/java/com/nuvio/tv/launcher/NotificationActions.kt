@@ -20,23 +20,32 @@ internal val StatusBarNotification.shownInDrawer: Boolean
             text?.removeSuffix(".").equals("Ready to Cast", ignoreCase = true))
     }
 
-// These receivers run even when idle. Keep actionable requests, errors and playback updates.
+// Firmware varies between foreground services, ongoing posts and a dismissible
+// Google TV dashboard control. Match the idle content, never the whole app.
 private fun StatusBarNotification.isIdleTvService(): Boolean {
-    if (notification.flags and Notification.FLAG_FOREGROUND_SERVICE == 0 || isClearable ||
-        !notification.actions.isNullOrEmpty() || notification.fullScreenIntent != null) return false
-    val running = when (packageName) {
-        GOOGLE_TV_LAUNCHER -> return Build.VERSION.SDK_INT >= 26 &&
-            notification.channelId == "NotificationCenterControlChannel" && notification.contentIntent == null &&
-            notification.drawerLines() == (null to null)
-        "com.tcl.ttvs" -> "TCSCore is running"
-        "com.tcl.airplay2" -> "AirPlayLaunchService is running"
-        "com.tcl.miracast" -> return notification.contentIntent == null &&
-            notification.drawerLines() == ("Miracast service is running in background" to null)
-        else -> return false
-    }
+    if (!notification.actions.isNullOrEmpty() || notification.fullScreenIntent != null) return false
+    val foreground = notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0
+    if (isClearable && !foreground && packageName != GOOGLE_TV_LAUNCHER) return false
     val (title, text) = notification.drawerLines()
-    if (title == null && text == null) return packageName == "com.tcl.ttvs" && notification.contentIntent == null
-    return title == running && text == "Tap for more information or to stop the app."
+    val singleLine = if (title == null || text == null) title ?: text else null
+    val blank = title == null && text == null && notification.contentIntent == null
+    val running = text == "Tap for more information or to stop the app."
+    return when (packageName) {
+        GOOGLE_TV_LAUNCHER -> {
+            val dashboard = Build.VERSION.SDK_INT >= 26 && notification.channelId == "NotificationCenterControlChannel"
+            val label = singleLine.equals("Notification centre", ignoreCase = true) ||
+                singleLine.equals("Notification center", ignoreCase = true)
+            (label && (dashboard || !isClearable)) ||
+                (dashboard && blank && (id == 1002 || (foreground && !isClearable)))
+        }
+        "com.google.android.tv.remote.service" -> singleLine == "Android TV Remote Service"
+        "com.tcl.ttvs" -> (title == "title" && text == "text") ||
+            (foreground && !isClearable && blank) || (running && title == "TCSCore is running")
+        "com.tcl.airplay2" -> running && title == "AirPlayLaunchService is running"
+        "com.tcl.miracast" -> notification.contentIntent == null &&
+            singleLine == "Miracast service is running in background"
+        else -> foreground && running && title == "Showmode is running"
+    }
 }
 
 // Look up the live post only when the user acts. Android apps can reuse keys for new posts.

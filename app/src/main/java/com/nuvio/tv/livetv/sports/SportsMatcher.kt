@@ -483,6 +483,11 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
                             (ev.id in pausedCricket && p.startMs < nextSessionEnd(ev)))
                     if (!ongoing && (p.startMs > ev.startMs + 60 * MINUTE || p.stopMs < ev.startMs + 15 * MINUTE)) continue
                     var score = t.scoreText(nt, nd)
+                    val college = t.college
+                    if (college != null && score < 100) {
+                        if (college.matches(p.title, nt)) score = 100
+                        else if (score < 82 && p.description?.let { college.matches(it, nd) } == true) score = 82
+                    }
                     // No start time (a race weekend, a tournament): a show on now that names this
                     // event, or the competition when nothing else of its kind is on.
                     if (ev.id in noStart) {
@@ -572,7 +577,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
                 val channelSport = channelSports[ch.name]
                 if (conflictingSports(SportsCatalog.league(ev.leagueId)?.sport, channelSport) && !t.leagueInName(nn)) return@forNamed
                 if (!discEvent && ch.key in nameIndex.discNames) return@forNamed
-                if (t.inName(nn)) addName(ch.key, 95, "Channel name")
+                if (t.inName(nn) || t.college?.matches(ch.name, nn) == true) addName(ch.key, 95, "Channel name")
                 else if (t.teamChannel(nn, groups.getOrPut(ch.group) { norm(ch.group) })) addName(ch.key, 65, "Team channel; specific game unconfirmed")
                 // A channel named for the event ("Tennis: Swiss Indoors Basel") or for the competition
                 // ("Sky Sports F1") when nothing else of its kind is on.
@@ -1074,10 +1079,11 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val abbrA: String?, val abbrB: String?,
         val leagueWords: List<String>,
         val eventWords: List<String>,
-        val sqlWords: List<String>
+        val sqlWords: List<String>,
+        val college: CollegeMatchup? = null
     ) {
         fun participantNameKey(): List<Any?>? = if (a.isNotEmpty() && b.isNotEmpty())
-            listOf(a, b, abbrA, abbrB, leagueWords) else null
+            listOf(a, b, abbrA, abbrB, leagueWords, college?.shortened) else null
         private fun any(text: String, list: List<String>) = list.any { hasWord(text, it) }
 
         // A location's words scattered across two opponents are not an event identity.
@@ -1139,6 +1145,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             }
             abbrA?.let { out.add(it) }
             abbrB?.let { out.add(it) }
+            college?.shortened?.forEach { out.add(it.substringBefore(' ')) }
             return out
         }
 
@@ -1235,7 +1242,9 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             val (a, aw) = SportsCatalog.teamNames(away.team, league)
             val (b, bw) = SportsCatalog.teamNames(home.team, league)
             fun ab(t: TeamInfo) = norm(t.abbr).trim().takeIf { it.length in 2..4 }
-            return Terms(a, aw, b, bw, ab(away.team), ab(home.team), leagueWords, emptyList(), (a + b + listOfNotNull(ab(away.team), ab(home.team))).distinct())
+            val college = CollegeMatchup.from(league, a, b)
+            return Terms(a, aw, b, bw, ab(away.team), ab(home.team), leagueWords, emptyList(),
+                (a + b + listOfNotNull(ab(away.team), ab(home.team)) + college?.shortened.orEmpty()).distinct(), college)
         }
         // A wrestling show: its own name ("RAW #1743" -> "raw", "SmackDown", "NXT"), so a channel
         // called "LIVE EVENT 01 - WWE Monday Night RAW" is found.

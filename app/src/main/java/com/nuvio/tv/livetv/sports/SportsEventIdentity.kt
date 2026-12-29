@@ -32,10 +32,14 @@ internal object SportsEventIdentity {
             else -> "open"
         }
         if (category(text) != category(fixtureText)) return false
-        return fixture.sides.all { side -> SportsCatalog.teamNames(side.team, league).first.any { name ->
+        fun names(side: Side) = SportsCatalog.teamNames(side.team, league).first
+        if (fixture.sides.all { side -> names(side).any { name ->
             val term = SportsCatalog.norm(name).trim()
             term.length >= 4 && SportsCatalog.hasWord(text, term)
-        } }
+        } }) return true
+        if (!league.schoolNames) return false
+        val college = CollegeMatchup.from(league, names(fixture.sides[0]), names(fixture.sides[1])) ?: return false
+        return college.matches(guide.title, text) || guide.subtitle?.let { college.matches(it, text) } == true
     }
 
     fun same(a: SportsEvent, b: SportsEvent, first: League, second: League): Boolean {

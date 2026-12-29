@@ -41,6 +41,66 @@ class SportsReplayMatcherTest {
         return SportsMatcher(db).match(SportsMatcher.Input(listOf(fixture), channels, emptyMap(), 0, settings, now, replay, guideAssignments = assignments))
             .matches[fixture.id].orEmpty()
     }
+    @Test fun `FloHockey channel name confirms Army versus Long Island without a programme listing`() {
+        val collegeHockey = "hockey/mens-college-hockey"
+        val army = TeamInfo(collegeHockey, "349", "Army", "Army Black Knights", "ARMY", "Army", null, null, null)
+        val liu = TeamInfo(collegeHockey, "110133", "Long Island University", "Long Island University Long Island University",
+            "LIU", "Long Island University", null, null, null)
+        val fixture = event.copy(id = "army-liu", leagueId = collegeHockey, startMs = now - 3_600_000L,
+            state = GameState.LIVE, title = "Army at Long Island University",
+            away = event.away!!.copy(team = army), home = event.home!!.copy(team = liu), broadcasts = emptyList())
+        val channels = listOf(
+            channel("37", "FLOHOCKEY 37: FloHockey: Army vs Long Island (Army vs Long Island) @ 28 Dec"),
+            channel("38", "FLOHOCKEY 38: Army vs Sacred Heart"),
+            channel("39", "FLOHOCKEY 39: Long Island vs Colgate"),
+            channel("basketball", "College Basketball: Army vs Long Island"))
+        val quick = SportsMatcher(mockk()).match(SportsMatcher.Input(listOf(fixture), channels,
+            emptyMap(), 0, SportsSettings(), now, includeGuide = false)).matches[fixture.id].orEmpty()
+        val full = match(channels, replay = false, fixture = fixture)
+        for (matches in listOf(quick, full)) {
+            assertEquals(listOf("37"), matches.map { it.channel.key })
+            assertTrue(matches.single().sure)
+        }
+        val guide = fixture.copy(source = EventSource.GUIDE, title = "FloHockey: Army vs Long Island", home = null, away = null)
+        assertTrue(SportsEventIdentity.guideCoversFixture(guide, fixture, requireNotNull(SportsCatalog.league(collegeHockey))))
+    }
+
+    @Test fun `all college sports accept university name variants in either direction and keep campus qualifiers`() {
+        val colleges = SportsCatalog.leagues.filter { it.schoolNames }
+        assertTrue(colleges.isNotEmpty())
+        for (college in colleges) {
+            fun school(id: String, label: String, home: Boolean) = Side(
+                TeamInfo(college.id, id, label, label, id, label, null, null, null), null, null, false, home)
+            val fixture = event.copy(id = "college", leagueId = college.id, startMs = now, state = GameState.LIVE,
+                title = "North Dakota State University at University of Denver",
+                away = school("NDSU", "North Dakota State University", false),
+                home = school("DEN", "University of Denver", true), broadcasts = emptyList())
+            val channels = listOf(channel("game", "North Dakota State vs Denver"),
+                channel("wrong-school", "North Dakota vs Denver"), channel("other-campus", "North Dakota State vs Denver State"),
+                channel("guide", "Event Extra"))
+            val rows = listOf("guide" to EpgProgram(now, now + 3_600_000L, "Live coverage", description = "Denver at North Dakota State"))
+            assertEquals(college.id, setOf("game", "guide"),
+                match(channels, rows, replay = false, fixture = fixture).filter { it.sure }.map { it.channel.key }.toSet())
+
+            val short = fixture.copy(away = school("NDSU", "North Dakota State", false), home = school("DEN", "Denver", true))
+            val listing = channel("formal", "University of Denver vs North Dakota State University")
+            assertEquals(college.id, "formal", match(listOf(listing), replay = false, fixture = short).single { it.sure }.channel.key)
+        }
+    }
+
+    @Test fun `university shorthand stays within college sport and cannot equate two formally different school names`() {
+        val college = requireNotNull(SportsCatalog.league("hockey/mens-college-hockey"))
+        val names = requireNotNull(CollegeMatchup.from(college, listOf("miami university"), listOf("boston university")))
+        assertTrue(names.matches("Boston vs Miami"))
+        assertFalse(names.matches("University of Miami vs Boston"))
+        assertFalse(names.matches("Miami vs Boston College"))
+        assertFalse(names.matches("Miami vs Miami"))
+        val mascots = requireNotNull(CollegeMatchup.from(college, listOf("boston university terriers"), listOf("army black knights")))
+        assertTrue(mascots.matches("Boston Terriers vs Army University Black Knights"))
+        assertNull(CollegeMatchup.from(requireNotNull(SportsCatalog.league("basketball/nba")),
+            listOf("miami university"), listOf("boston university")))
+    }
+
     @Test fun `event locations cannot be assembled from unrelated opponents but coherent names retain all feeds`() {
         val cases = listOf(
             Triple("racing/f1", "Mexico City Grand Prix", "Rapid City Rush vs New Mexico Goatheads"),

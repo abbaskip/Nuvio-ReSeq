@@ -6,8 +6,12 @@ import com.nuvio.tv.domain.model.AuthState
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.encodeToString
@@ -23,6 +27,60 @@ import org.robolectric.annotation.ConscryptMode
 @Config(manifest = Config.NONE, sdk = [28])
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ConnectBackgroundProfileTest {
+    @Test fun startupLoginRestartsReceiverOnlyForTheReadyAccountAndUnlockedProfile() = runBlocking {
+        val account = AuthState.FullAccount("account", "member@example.test")
+        val session = MutableStateFlow<AuthState>(AuthState.SignedOut)
+        val owner = QueueScope("issuer", account.userId, 1)
+        val liveOwner = MutableStateFlow<QueueScope?>(null)
+        val queues = MutableStateFlow<ScopedQueue?>(ScopedQueue(QueueScope("", "", 1), PlaybackQueue()))
+        val pins = MutableStateFlow<Map<Int, Boolean>>(emptyMap())
+        val repo = mockk<PlaybackQueueRepository> {
+            every { state } returns queues
+            every { owner() } answers { liveOwner.value }
+        }
+        val auth = mockk<AuthManager> { every { authState } returns session }
+        val locks = mockk<ProfileLockStateDataStore> { every { pinEnabled } returns pins }
+        val enrollment = ConnectEnrollment(RuntimeEnvironment.getApplication(), repo, auth, locks)
+        enrollment.enter(1)
+        val events = Channel<String>(Channel.UNLIMITED)
+        val listener = launch {
+            enrollment.collectReceiverOwners { active ->
+                if (active == null) events.send("waiting") else {
+                    events.send("start ${active.account}")
+                    try { awaitCancellation() } finally { events.trySend("stop") }
+                }
+            }
+        }
+        suspend fun expect(event: String) = assertEquals(event, withTimeout(5000) { events.receive() })
+        try {
+            expect("waiting")
+            session.value = account
+            expect("waiting") // The guest queue is still visible.
+            queues.value = ScopedQueue(owner, PlaybackQueue())
+            // Start the retry loop even if the live profile lookup isn't ready yet.
+            expect("start account")
+            assertFalse(enrollment.available())
+            liveOwner.value = owner
+            assertTrue(enrollment.available())
+            queues.value = ScopedQueue(owner, PlaybackQueue().copy(revision = 1))
+            session.value = AuthState.SignedOut
+            expect("stop")
+            expect("waiting")
+            session.value = account
+            expect("start account") // Same profile and queue, no activity restart.
+            pins.value = mapOf(1 to true)
+            expect("stop")
+            expect("waiting")
+            enrollment.localUnlock(account.userId, 1)
+            expect("start account")
+            enrollment.leave(1)
+            expect("stop")
+            expect("waiting")
+        } finally {
+            listener.cancelAndJoin()
+        }
+    }
+
     @Test fun disconnectedPhoneKeepsPairedTvsUntilForgotten() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences("connect_destination", 0)

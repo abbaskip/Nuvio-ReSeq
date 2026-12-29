@@ -3,6 +3,7 @@ package com.nuvio.tv.core.playbackqueue
 import android.content.Context
 import android.util.AtomicFile
 import com.nuvio.tv.data.local.ProfileLockStateDataStore
+import com.nuvio.tv.domain.model.AuthState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -29,10 +30,28 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
     private val proof = MutableStateFlow<ConnectIdentity?>(null)
     private val pending = MutableStateFlow<PairPrompt?>(null)
     internal val approvalRequest = pending.asStateFlow()
-    private val accountChanges = combine(queues.state.map { it?.owner }.distinctUntilChanged(), auth.authState) { _, _ -> Unit }
+    private val queueOwner = queues.state.map { it?.owner }.distinctUntilChanged()
+    private val accountChanges = combine(queueOwner, auth.authState) { _, _ -> Unit }
     internal val eligibility = combine(accountChanges, pinStates, surface, unlocked, backgroundOwner) { _, _, _, _, _ ->
         eligibleOwner()
     }.stateIn(io, SharingStarted.Eagerly, null)
+
+    // Restart the TV listener on login, even when the profile number hasn't changed.
+    // Collect fresh state on resume rather than relying on the last cached eligibility.
+    internal suspend fun collectReceiverOwners(serve: suspend (QueueScope?) -> Unit) {
+        auth.authState.collectLatest { account ->
+            if (account !is AuthState.FullAccount) {
+                serve(null)
+                return@collectLatest
+            }
+            combine(queueOwner, pinStates, surface, unlocked, backgroundOwner) { queued, _, _, _, _ ->
+                // The signed-out queue can still be visible while startup sync switches accounts.
+                // Use the emitted queue here. The listener revalidates the live owner on each
+                // attempt, so a transient lookup failure during sync can retry without a new event.
+                queued?.takeIf { it.account == account.userId && eligibleOwner(it) != null }
+            }.distinctUntilChanged().collectLatest(serve)
+        }
+    }
 
     // The UI registers only after its ordinary profile selection and unlock gates have passed.
     internal val devices = proof.asStateFlow()
@@ -78,9 +97,9 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
         val owner = queues.owner() ?: return
         if (owner.account == subject) unlocked.value = Unlock(owner.issuer, subject, profile)
     }
-    private fun email() = (auth.authState.value as? com.nuvio.tv.domain.model.AuthState.FullAccount)?.email?.trim()?.lowercase().orEmpty()
-    private fun eligibleOwner(): QueueScope? {
-        val owner = queues.owner() ?: return null
+    private fun email() = (auth.authState.value as? AuthState.FullAccount)?.email?.trim()?.lowercase().orEmpty()
+    private fun eligibleOwner(owner: QueueScope? = queues.owner()): QueueScope? {
+        owner ?: return null
         val states = pinStates.value ?: return null
         return owner.takeIf { email().isNotEmpty() && it.account.isNotBlank() && it.issuer.isNotBlank() &&
             ((surface.value == it.profile && (states[it.profile] != true || unlocked.value == Unlock(it.issuer, it.account, it.profile))) ||

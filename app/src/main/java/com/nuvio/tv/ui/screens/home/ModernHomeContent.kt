@@ -11,6 +11,7 @@ import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
 import com.nuvio.tv.ui.navigation.LocalMoviesShortcutFocus
 import com.nuvio.tv.ui.navigation.LocalTopNavigationHeroFocus
+import com.nuvio.tv.ui.navigation.LocalTopRootBack
 import com.nuvio.tv.ui.navigation.LocalTopNavigationOverlayHeight
 import com.nuvio.tv.ui.navigation.ReportTopNavigationBrowsing
 import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
@@ -325,9 +326,8 @@ fun ModernHomeContent(
     var endedHeroTrailerFocusKey by remember { mutableStateOf<String?>(null) }
     val expansionInteractionNonce = remember { mutableIntStateOf(0) }
 
-    // Improved Back navigation: when focused item is not the first in a row,
-    // scroll the row to the start and focus the first item instead of opening the sidebar.
-    // Disabled when the sidebar owns focus (expanded) so Back can exit the app.
+    // Only sidebar navigation rewinds the row. A playing hero handles Back below.
+    val backOpensTopMenu = LocalTopRootBack.current != null
     val backScrollScope = rememberCoroutineScope()
     val contentHasFocus = remember { mutableStateOf(false) }
     ReportTopNavigationBrowsing(contentHasFocus)
@@ -336,37 +336,32 @@ fun ModernHomeContent(
     var browsedSection by rememberSaveable { mutableStateOf(false) }
     var featuredButtonsFocused by remember { mutableStateOf(false) }
     var featuredTrailerEnded by remember(featuredItem?.id) { mutableStateOf(false) }
-    val showFeatured = remember(featuredItem, preferFeaturedOnEntry, isSidebarExpanded) {
+    val showFeatured = remember(featuredItem, preferFeaturedOnEntry, isSidebarExpanded, topNavigationHeroFocus) {
         derivedStateOf {
-            featuredItem != null && (featuredButtonsFocused || !contentHasFocus.value ||
+            featuredItem != null && topNavigationHeroFocus?.returnToRows != true &&
+                (featuredButtonsFocused || !contentHasFocus.value ||
                 isSidebarExpanded.value || preferFeaturedOnEntry && !browsedSection)
         }
     }
     val playFeaturedTrailer = featuredButtonsFocused && !sidebarExpanded && uiState.focusedPosterBackdropTrailerEnabled
-    val allowRotation = (!contentHasFocus.value || !browsedSection) && !featuredButtonsFocused
+    val allowRotation = topNavigationHeroFocus?.returnToRows != true &&
+        (!contentHasFocus.value || !browsedSection) && !featuredButtonsFocused
     val reportRotation by rememberUpdatedState(onFeaturedRotationAllowed)
     LaunchedEffect(allowRotation) { reportRotation(allowRotation) }
     LaunchedEffect(featuredItem?.id, playFeaturedTrailer) {
         if (playFeaturedTrailer && featuredItem != null) onRequestFeaturedTrailer(featuredItem)
         else featuredTrailerEnded = false
     }
-    val fullscreenHeroTrailerPlaying = remember { mutableStateOf(false) }
-    val stopHeroTrailer = remember { mutableStateOf<(() -> Unit)?>(null) }
-    val shouldInterceptBack = remember {
+    val shouldRewindRow = remember(backOpensTopMenu) {
         derivedStateOf {
-            if (!contentHasFocus.value) return@derivedStateOf false
-            if (fullscreenHeroTrailerPlaying.value) return@derivedStateOf true
+            if (backOpensTopMenu || !contentHasFocus.value) return@derivedStateOf false
             val rowKey = activeRowKey.value ?: return@derivedStateOf false
             val itemIndex = focusedItemByRow[rowKey] ?: 0
             itemIndex > 0
         }
     }
     IsolatedReadScope {
-        BackHandler(enabled = shouldInterceptBack.value) {
-            if (fullscreenHeroTrailerPlaying.value) {
-                stopHeroTrailer.value?.invoke()
-                return@BackHandler
-            }
+        BackHandler(enabled = shouldRewindRow.value) {
             val rowKey = activeRowKey.value ?: return@BackHandler
             val listState = rowListStates[rowKey]
             focusedItemByRow[rowKey] = 0
@@ -1006,17 +1001,6 @@ fun ModernHomeContent(
                 }
             }
             val onFirstFrameRenderedLambda = remember(displayedMediaKey) { { heroTrailerFirstFrameRendered = true } }
-            val isHeroTrailerPlayingFullscreenState = remember(
-                fullScreenBackdrop,
-                liveHeroSceneState
-            ) {
-                derivedStateOf {
-                    val scene = liveHeroSceneState.value
-                    fullScreenBackdrop && scene.shouldPlayTrailer && scene.trailerFirstFrameRendered
-                }
-            }
-            fullscreenHeroTrailerPlaying.value = isHeroTrailerPlayingFullscreenState.value
-            stopHeroTrailer.value = onTrailerEndedLambda
 
             val deviceFeed by remember(deviceRows) {
                 derivedStateOf {
@@ -1047,6 +1031,12 @@ fun ModernHomeContent(
                     Modifier.align(Alignment.TopStart).fillMaxWidth().height(screenHeight - rowsViewportHeight),
                     showArtwork = useDeviceArt)
             } else if (!appTileFocused) {
+                // A pending request must not consume Back. Both hero sizes use the same first frame.
+                BackHandler(
+                    enabled = (contentHasFocus.value || featuredButtonsFocused) &&
+                        heroTrailerFirstFrameRendered && liveHeroSceneState.value.shouldPlayTrailer,
+                    onBack = onTrailerEndedLambda
+                )
                 ModernHeroSection(
                     heroSceneState = heroSceneStateLambda,
                     isFullScreen = isFullScreenLambda,

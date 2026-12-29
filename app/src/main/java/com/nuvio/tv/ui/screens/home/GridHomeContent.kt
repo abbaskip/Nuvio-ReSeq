@@ -4,6 +4,7 @@ import com.nuvio.tv.ui.components.LocalMediaCardSizes
 import com.nuvio.tv.ui.screens.tvmix.CatalogMixSource
 
 import com.nuvio.tv.ui.navigation.ReportTopNavigationBrowsing
+import com.nuvio.tv.ui.navigation.LocalTopRootBack
 import com.nuvio.tv.ui.navigation.LocalTopNavigationContentGutter
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -154,7 +155,7 @@ fun GridHomeContent(
     val activeCwRowKey = remember { mutableStateOf<String?>(null) }
     val cwPendingScrollToStart = remember { mutableIntStateOf(0) }
     val upcomingPendingScrollToStart = remember { mutableIntStateOf(0) }
-    BackHandler(enabled = contentHasFocus.value && run {
+    BackHandler(enabled = LocalTopRootBack.current == null && contentHasFocus.value && run {
         val key = activeCwRowKey.value ?: return@run false
         val idx = if (key == "continue_watching") lastFocusedCwIndex.intValue else lastFocusedUpcomingIndex.intValue
         idx > 0

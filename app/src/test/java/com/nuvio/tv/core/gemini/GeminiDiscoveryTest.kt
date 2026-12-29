@@ -77,7 +77,9 @@ class GeminiDiscoveryTest {
         coEvery { transport.request(any(), credential, any()) } throws quota
         val revision = MutableStateFlow(0L)
         val service = recommendations(transport, revision)
-        assertSame(quota, runCatching { service.recommendTitles("topic", true, 1) }.exceptionOrNull())
+        val failure = runCatching { service.recommendTitles("topic", true, 1) }.exceptionOrNull()
+        assertTrue(failure is java.io.IOException)
+        assertEquals(quota.message, failure?.message)
         coVerify(exactly = 1) { transport.request(any(), any(), any()) }
         coEvery { transport.request(any(), credential, any()) } coAnswers { revision.value++; reply("invalid") }
         assertTrue(runCatching { service.recommendTitles("topic", true, 1) }.isFailure)

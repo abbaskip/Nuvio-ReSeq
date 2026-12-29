@@ -132,6 +132,28 @@ class CatalogOrderTvMixTest {
 
     private fun keys(vm: CatalogOrderViewModel) = vm.uiState.value.items.map { it.key }
 
+    private val custom = MutableStateFlow(emptyList<CustomCatalog>())
+
+    @Test fun customCatalogAppearsAsStandaloneRowAndMovesAcrossAddons() = runTest {
+        val list = CustomCatalog("weekend", "Weekend", false, 1)
+        installed.value = listOf(addon("one", "a", "b"))
+        collections.value = emptyList()
+        mixes.value = emptyList()
+        follow.value = true
+        val vm = model()
+        advanceUntilIdle()
+        custom.value = listOf(list)
+        advanceUntilIdle()
+        assertEquals(list.key, keys(vm).last())
+        vm.moveUp(list.key)
+        advanceUntilIdle()
+        assertEquals(list.key, keys(vm).first())
+        assertEquals(keys(vm), homeOrder())
+        custom.value = emptyList()
+        advanceUntilIdle()
+        assertEquals(2, keys(vm).size)
+    }
+
     private fun model(): CatalogOrderViewModel {
         val repository = mockk<AddonRepository>()
         every { repository.getInstalledAddons() } returns installed
@@ -148,7 +170,9 @@ class CatalogOrderTvMixTest {
         every { servers.addons } returns MutableStateFlow(emptyList())
         val store = mockk<TvMixStore>()
         every { store.mixes } returns mixes
-        return CatalogOrderViewModel(repository, collectionStore, layout, mockk<HomeCatalogSettingsSyncService>(relaxed = true), servers, store)
+        val customStore = mockk<com.nuvio.tv.data.local.CustomCatalogStore>()
+        every { customStore.catalogs } returns custom
+        return CatalogOrderViewModel(repository, collectionStore, layout, mockk<HomeCatalogSettingsSyncService>(relaxed = true), servers, store, customStore)
             .also { models += it }
     }
 
@@ -160,6 +184,7 @@ class CatalogOrderTvMixTest {
         every { vm.homeCatalogOrderKeys } returns order.value
         every { vm.collectionsCache } returns collections.value
         every { vm.tvMixes } returns mixes.value
+        every { vm.customRows } returns custom.value.associate { it.key to it.row() }
         every { vm.followAddonsOrderEnabled } returns follow.value
         every { vm.disabledHomeCatalogKeys } returns disabled.value.toSet()
         vm.rebuildCatalogOrder(installed.value)

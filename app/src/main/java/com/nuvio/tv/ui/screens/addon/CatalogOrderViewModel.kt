@@ -45,7 +45,8 @@ class CatalogOrderViewModel @Inject constructor(
     private val layoutPreferenceDataStore: LayoutPreferenceDataStore,
     private val homeCatalogSettingsSyncService: HomeCatalogSettingsSyncService,
     private val serverCatalog: ServerCatalog,
-    private val tvMixStore: TvMixStore
+    private val tvMixStore: TvMixStore,
+    private val customStore: com.nuvio.tv.data.local.CustomCatalogStore? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CatalogOrderUiState())
@@ -263,7 +264,7 @@ class CatalogOrderViewModel @Inject constructor(
         val currentIndex = draft.indexOf(key)
         if (currentIndex == -1) return null
         val adjacentKey = draft.getOrNull(currentIndex + direction)
-        if (key == TvMixHomeCatalog.key && adjacentKey != null && isStandaloneHomeRowKey(adjacentKey)) {
+        if ((key == TvMixHomeCatalog.key || com.nuvio.tv.domain.model.isCustomCatalogKey(key)) && adjacentKey != null && isStandaloneHomeRowKey(adjacentKey)) {
             return reorderInDraft(draft, key, direction)
         }
 
@@ -380,7 +381,8 @@ class CatalogOrderViewModel @Inject constructor(
                 layoutPreferenceDataStore.disabledHomeCatalogKeys,
                 layoutPreferenceDataStore.customCatalogTitles,
                 layoutPreferenceDataStore.followAddonsOrder,
-                tvMixStore.mixes.map { it.isNotEmpty() }.distinctUntilChanged()
+                tvMixStore.mixes.map { it.isNotEmpty() }.distinctUntilChanged(),
+                customStore?.catalogs ?: kotlinx.coroutines.flow.flowOf(emptyList<com.nuvio.tv.domain.model.CustomCatalog>())
             ) { values ->
                 @Suppress("UNCHECKED_CAST")
                 val addons = values[0] as List<Addon>
@@ -402,7 +404,8 @@ class CatalogOrderViewModel @Inject constructor(
                     disabledKeys = disabledKeys,
                     customTitles = customTitles,
                     followAddonsOrder = followAddons,
-                    hasTvMixes = values[6] as Boolean
+                    hasTvMixes = values[6] as Boolean,
+                    lists = values[7] as List<com.nuvio.tv.domain.model.CustomCatalog>
                 )
                 Triple(items, followAddons, savedOrderKeys)
             }.collectLatest { (orderedItems, followAddons, diskOrderKeys) ->
@@ -456,7 +459,8 @@ class CatalogOrderViewModel @Inject constructor(
         disabledKeys: Set<String>,
         customTitles: Map<String, String> = emptyMap(),
         followAddonsOrder: Boolean = false,
-        hasTvMixes: Boolean = false
+        hasTvMixes: Boolean = false,
+        lists: List<com.nuvio.tv.domain.model.CustomCatalog> = emptyList()
     ): List<CatalogOrderItem> {
         val defaultEntries = buildDefaultCatalogEntries(addons)
         val collectionEntries = collections.map { collection ->
@@ -469,7 +473,10 @@ class CatalogOrderViewModel @Inject constructor(
                 isPinnedToTop = collection.pinToTop
             )
         }
-        val standaloneEntries = collectionEntries + if (hasTvMixes) listOf(
+        val standaloneEntries = collectionEntries + lists.map { list ->
+            CatalogOrderEntry(key = list.key, disableKey = list.key, catalogName = list.name,
+                addonName = "ReSeq", typeLabel = if (list.series) "Series" else "Movie")
+        } + if (hasTvMixes) listOf(
             CatalogOrderEntry(
                 key = TvMixHomeCatalog.key,
                 disableKey = TvMixHomeCatalog.key,

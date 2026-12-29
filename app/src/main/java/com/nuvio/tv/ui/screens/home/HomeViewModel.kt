@@ -106,7 +106,8 @@ class HomeViewModel @Inject constructor(
     internal val tvMixStore: com.nuvio.tv.data.local.TvMixStore? = null,
     internal val watchedHistory: com.nuvio.tv.data.local.WatchedItemsPreferences? = null,
     private val progressRefresh: com.nuvio.tv.core.tracking.TrackingProgressRefreshCoordinator? = null,
-    private val premiereFeed: HomePremiereFeed? = null
+    private val premiereFeed: HomePremiereFeed? = null,
+    private val customCatalogStore: com.nuvio.tv.data.local.CustomCatalogStore? = null
 ) : ViewModel() {
     companion object {
         internal const val TAG = "HomeViewModel"
@@ -387,11 +388,19 @@ class HomeViewModel @Inject constructor(
     val trailerPreviewAudioUrls: Map<String, String>
         get() = trailerPreviewAudioUrlsState
 
+    internal var customRows: Map<String, CatalogRow> = emptyMap()
     internal var tvMixes: List<com.nuvio.tv.domain.model.TvMix> = emptyList()
 
     init {
         HeroBackdropState.reset()
         observeContinueWatchingProjection()
+        customCatalogStore?.let { store -> viewModelScope.launch {
+            store.catalogs.collectLatest { lists ->
+                customRows = lists.associate { it.key to it.row() }
+                rebuildCatalogOrder(addonsCache)
+                scheduleUpdateCatalogRows()
+            }
+        } }
         tvMixStore?.let { store -> viewModelScope.launch { store.mixes.collectLatest { mixes ->
             tvMixes = mixes
             rebuildCatalogOrder(addonsCache)

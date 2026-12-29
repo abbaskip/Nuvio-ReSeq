@@ -1,0 +1,179 @@
+package com.nuvio.tv.data.local
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import com.nuvio.tv.MainDispatcherRule
+import com.nuvio.tv.ui.screens.search.SaveResultsViewModel
+import com.nuvio.tv.core.sync.HomeCatalogSettingsSyncService
+import com.nuvio.tv.core.auth.AuthManager
+import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.sync.SyncClientIdentity
+import com.nuvio.tv.domain.model.AuthState
+import com.nuvio.tv.domain.model.CustomCatalog
+import com.nuvio.tv.domain.model.TvMix
+import com.nuvio.tv.domain.model.TvMixShow
+import com.nuvio.tv.domain.model.TvMixPlayMode
+import com.nuvio.tv.domain.model.DiscoveryQuery
+import com.nuvio.tv.domain.model.SavedDiscovery
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.result.PostgrestResult
+import io.github.jan.supabase.serializer.KotlinXSerializer
+import io.ktor.http.Headers
+import io.mockk.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.Rule
+import kotlinx.coroutines.test.advanceUntilIdle
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class CustomCatalogStoreTest {
+    @get:Rule val main = MainDispatcherRule()
+    private class Memory : DataStore<Preferences> {
+        override val data = MutableStateFlow(emptyPreferences())
+        override suspend fun updateData(transform: suspend (Preferences) -> Preferences) =
+            transform(data.value).also { data.value = it }
+    }
+
+    private val active = MutableStateFlow(2)
+    private val authState = MutableStateFlow<AuthState>(AuthState.FullAccount("user", "test@example.org"))
+    private val auth = mockk<AuthManager> {
+        every { currentUserId } answers { (this@CustomCatalogStoreTest.authState.value as? AuthState.FullAccount)?.userId }
+        every { authState } returns this@CustomCatalogStoreTest.authState
+    }
+    private val profiles = mockk<ProfileManager> { every { activeProfileId } returns active }
+    private val identity = mockk<SyncClientIdentity> { every { currentClientId() } returns "reseq-test-device" }
+    private val api = mockk<Postgrest>()
+    private var remote: JsonObject? = null
+    private var pushes = 0
+    private val list = CustomCatalog("abc", "Comedy", true, 1)
+
+    private val factory = mockk<ProfileDataStoreFactory> {
+        every { get(any(), any()) } returns Memory()
+    }
+    private fun device(): CustomCatalogStore {
+        val stores = mutableMapOf<Pair<Int, String>, Memory>()
+        val factory = mockk<ProfileDataStoreFactory> {
+            every { get(any(), any()) } answers { stores.getOrPut(firstArg<Int>() to secondArg<String>(), ::Memory) }
+        }
+        return CustomCatalogStore(factory, profiles, auth, api, identity)
+    }
+
+    init {
+        every { api.serializer } returns KotlinXSerializer()
+        coEvery { api.rpc(any(), any<JsonObject>()) } coAnswers {
+            val params = secondArg<JsonObject>()
+            assertEquals("reseq_custom_catalogs_v1", params.getValue("p_platform").jsonPrimitive.content)
+            assertEquals(2, params.getValue("p_profile_id").jsonPrimitive.int)
+            val result = when (firstArg<String>()) {
+                "sync_pull_home_catalog_settings" ->
+                    remote?.let { """[{"profile_id":2,"settings_json":$it}]""" } ?: "[]"
+                "sync_push_home_catalog_settings" -> {
+                    pushes++
+                    remote = params.getValue("p_settings_json").jsonObject
+                    "[]"
+                }
+                else -> error("Unexpected call")
+            }
+            PostgrestResult(result, Headers.Empty, api)
+        }
+    }
+
+    @Test fun saveActionsUseSelectedTitlesAndKeepProfileAndVisibility() = runTest {
+        val store = device()
+        val layout = mockk<LayoutPreferenceDataStore>(relaxed = true)
+        val mixes = TvMixStore(factory, profiles, store)
+        val vm = SaveResultsViewModel(store, layout, mockk<HomeCatalogSettingsSyncService>(relaxed = true), mixes)
+        val owner = store.owner()
+        val selection = (1..2).map {
+            TvMix("example", "Test").preview().copy(id = "tmdb:$it", name = "Show $it",
+                type = com.nuvio.tv.domain.model.ContentType.SERIES, rawType = "series", poster = null)
+        }
+        var message = ""
+        vm.saveList(owner, null, "My list", selection.take(1), emptyMap(), false) { message = it }
+        advanceUntilIdle()
+        assertFalse(vm.failed)
+        val created = store.catalogs.first().single()
+        assertEquals(1, created.active.size)
+        coVerify { layout.setCustomCatalogVisible(2, created.key, false) }
+        vm.saveList(owner, created.id, "Ignored", selection, emptyMap(), true) { message = it }
+        advanceUntilIdle()
+        assertEquals("Added 1 to My list", message)
+        assertEquals(selection.map { it.id }, store.catalogs.first().single().active.map { it.id })
+        var opened = ""
+        vm.saveMix(owner, "Test", selection, TvMixPlayMode.IN_ORDER) { opened = it }
+        advanceUntilIdle()
+        assertTrue(opened.startsWith(DISCOVERY_MIX))
+        assertEquals(opened, mixes.mixes.first().single().id)
+        assertEquals(TvMixPlayMode.IN_ORDER, mixes.mixes.first().single().effectiveDefault)
+    }
+
+    @Test fun twoDevicesReconcileIndependentChangesAndDeletions() = runTest {
+        val phone = device()
+        val tv = device()
+        val owner = phone.owner()
+        phone.edit(owner) { it.add(list) }
+        phone.reconcile(owner)
+        tv.reconcile(owner)
+        assertEquals(list, tv.catalogs.first().single())
+        assertEquals(1, pushes)
+        tv.edit(owner) { it.add(list.copy(id = "other", created = 2)) }
+        phone.edit(owner) { it[0] = list.copy(deleted = true) }
+        phone.reconcile(owner)
+        tv.reconcile(owner)
+        phone.reconcile(owner)
+        assertEquals("other", phone.catalogs.first().single().id)
+        assertEquals(phone.catalogs.first(), tv.catalogs.first())
+        assertEquals(3, pushes)
+    }
+
+    @Test fun scopedMixAndOptedInSearchRoundTripThroughTheirNormalStores() = runTest {
+        val phone = device()
+        val tv = device()
+        val owner = phone.owner()
+        val source = TvMixStore(factory, profiles, phone)
+        val destination = TvMixStore(factory, profiles, tv)
+        val search = SavedDiscovery(SYNCED_SEARCH + "new", "Mystery", DiscoveryQuery())
+        val fromPhone = SavedDiscoveriesDataStore(factory, profiles, phone)
+        val onTv = SavedDiscoveriesDataStore(factory, profiles, tv)
+        val mix = TvMix(DISCOVERY_MIX + "mine", "My shows", listOf(TvMixShow("tt123", "Test", addonBaseUrl = "private-source")))
+        source.save(2, mix)
+        fromPhone.save(search, 2)
+        phone.reconcile(owner)
+        assertFalse(remote.toString().contains("private-source"))
+        tv.reconcile(owner)
+        assertEquals(search, onTv.discoveries.first().single())
+        assertEquals(mix.id, destination.mixes.first().single().id)
+        destination.updateDefault(2, mix.id, TvMixPlayMode.IN_ORDER)
+        onTv.delete(search.id, 2)
+        tv.reconcile(owner)
+        phone.reconcile(owner)
+        assertTrue(fromPhone.discoveries.first().isEmpty())
+        assertEquals(TvMixPlayMode.IN_ORDER, source.mixes.first().single().effectiveDefault)
+        source.delete(2, mix.id)
+        phone.reconcile(owner)
+        tv.reconcile(owner)
+        assertTrue(destination.mixes.first().isEmpty())
+    }
+
+    @Test fun badResponseAndSwitchingAccountsNeverReplaceRemoteData() = runTest {
+        val phone = device()
+        val owner = phone.owner()
+        phone.edit(owner) { it.add(list) }
+        remote = buildJsonObject { put("unknown", 1) }
+        assertTrue(runCatching { phone.reconcile(owner) }.isFailure)
+        assertEquals(list, phone.catalogs.first().single())
+        active.value = 1
+        assertTrue(phone.catalogs.first().isEmpty())
+        active.value = 2
+        authState.value = AuthState.FullAccount("other", "other@example.org")
+        assertTrue(phone.catalogs.first().isEmpty())
+        assertTrue(runCatching { phone.reconcile(owner) }.isFailure)
+        assertTrue(runCatching { phone.edit(owner) { it.clear() } }.isFailure)
+        assertEquals(0, pushes)
+    }
+}

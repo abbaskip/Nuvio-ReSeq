@@ -836,12 +836,12 @@ class AddonManagerViewModel @Inject constructor(
             .distinct()
             .toList()
 
-        // The addon web editor does not list TV Mix; keep its existing row preferences.
+        // The addon web editor omits TV Mix and custom catalogs. Keep their row preferences.
         layoutPreferenceDataStore.setHomeCatalogOrderKeys(
             com.nuvio.tv.domain.model.TvMixHomeCatalog.retainPosition(validCatalogOrder, homeCatalogOrderKeys)
         )
         layoutPreferenceDataStore.setDisabledHomeCatalogKeys(validDisabledCatalogs +
-            disabledHomeCatalogKeys.filter { it == com.nuvio.tv.domain.model.TvMixHomeCatalog.key })
+            disabledHomeCatalogKeys.filter { it == com.nuvio.tv.domain.model.TvMixHomeCatalog.key || com.nuvio.tv.domain.model.isCustomCatalogKey(it) })
         homeCatalogSettingsSyncService.triggerPush()
     }
 

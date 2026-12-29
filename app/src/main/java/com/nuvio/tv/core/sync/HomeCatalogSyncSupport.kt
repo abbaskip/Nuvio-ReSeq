@@ -83,7 +83,13 @@ internal fun buildHomeCatalogSyncPayload(
         catalogId = TvMixHomeCatalog.CATALOG_ID,
         catalogName = TvMixHomeCatalog.TITLE
     )) else emptyList()
-    val catalogEntries = buildCatalogEntries(addons)
+    val customEntries = (localState.orderKeys + localState.disabledKeys + localState.customTitles.keys)
+        .distinct().filter { com.nuvio.tv.domain.model.isCustomCatalogKey(it) }.mapNotNull { key ->
+            val parts = key.split('_', limit = 3)
+            if (parts.size != 3 || parts[1] !in listOf("movie", "series")) return@mapNotNull null
+            HomeCatalogSyncEntry(key, addonId = parts[0], type = parts[1], catalogId = parts[2])
+        }
+    val catalogEntries = buildCatalogEntries(addons) + customEntries
     val collectionEntries = collections.map { collection ->
         HomeCatalogSyncEntry(
             key = homeCollectionKey(collection.id),

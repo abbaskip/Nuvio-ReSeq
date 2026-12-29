@@ -429,6 +429,8 @@ open class MainActivity : ComponentActivity() {
         }
     }
 
+    @javax.inject.Inject lateinit var customCatalogs: com.nuvio.tv.data.local.CustomCatalogStore
+
     @OptIn(ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -437,6 +439,11 @@ open class MainActivity : ComponentActivity() {
             databaseCompatibilityBlocked = true
             com.nuvio.tv.ui.components.DatabaseCompatibilityNotice.show(this, issue)
             return
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                customCatalogs.syncWhileVisible()
+            }
         }
         installAppKeyHandler()
         if (BuildConfig.FLAVOR == "full") {

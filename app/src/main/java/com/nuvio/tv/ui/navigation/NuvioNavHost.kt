@@ -1786,6 +1786,7 @@ private fun PlaybackNavHost(
 
         composable(Screen.AdvancedDiscover.route) {
             com.nuvio.tv.ui.screens.search.AdvancedDiscoverScreen(
+                onSavedMix = { id -> navController.navigate("tv-mix/$id?manage=false") },
                 onCatalogMix = ::openCatalogMix,
                 onPlayPick = { title, profile -> playFlickPick(Screen.AdvancedDiscover, title, profile) },
                 onBack = { navController.popBackStack() },

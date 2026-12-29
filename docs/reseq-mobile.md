@@ -53,6 +53,7 @@ If the receiver rejects a format, ReSeq can prepare a seekable MP4 on the phone.
 
 ## Find something to watch
 
+- In **Advanced Discover**, tap **Save results** and choose **Create catalog**, **Add to existing catalog** or, for shows, **Save as TV Mix**. Tap a title to exclude it. Saved catalogs appear directly on Home unless you turn that off. Use **Library → Custom catalogs** to rename, hide or delete them. Sign in with the same Nuvio profile on TV to sync the new catalogs and Discover mixes.
 - **TV Mix** builds a playlist across series. Open a series, tap **Add to TV Mix** and name the mix. Add another show, then use **Library → TV Mix** to pick an episode, limit picks to unwatched episodes or continue the mix.
 - **Search → Advanced Discover** filters by genre, language, release date, runtime and more. Save a search to use it again.
 - **Search → Flick Pick** chooses a film from a list or from Discover. Try **Pick for my mood** or use **In your own words** in Advanced Discover. For example, try “a light mystery under 100 minutes set in a seaside town”.

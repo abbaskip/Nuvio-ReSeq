@@ -84,7 +84,7 @@ class GeminiDiscoveryTest {
             every { revisions } returns MutableStateFlow(0L)
             every { key(1) } returns credential
         }
-        val modelText = """{"mediaType":"tv","titles":[{"name":"A series","year":2014,"reason":"Excellent fit although it premiered 12 years ago."}]}"""
+        val modelText = """{"catalogName":"Weekend Shows","mediaType":"tv","titles":[{"name":"A series","year":2014,"reason":"Excellent fit although it premiered 12 years ago."}]}"""
         val payload = slot<AiPrompt>()
         val transport = mockk<AiTransport>()
         coEvery { transport.request(capture(payload), credential, any()) } returns AiReply(AiProvider.GEMINI, buildJsonObject {
@@ -97,6 +97,9 @@ class GeminiDiscoveryTest {
             val result = service.recommendTitles(prompt, false, 1)
             assertEquals(prompt, payload.captured.input)
             assertTrue(result.television)
+            assertEquals("Weekend Shows", result.name)
+            assertTrue(payload.captured.instruction.contains("aim for 35"))
+            assertTrue(payload.captured.instruction.contains("25 to 50"))
             assertEquals("Excellent fit although it premiered 12 years ago.", result.titles.single().reason)
         }
     }

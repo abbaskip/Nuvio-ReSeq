@@ -14,7 +14,7 @@ import java.io.IOException
 import java.time.LocalDate
 import javax.inject.Inject
 
-internal const val MAX_SUGGESTIONS = 40
+internal const val MAX_SUGGESTIONS = 50
 internal const val MAX_CANDIDATES = 24
 private const val MAX_LIST_INPUT_CHARS = 250_000
 private const val MAX_FLICK_PICKS = 25
@@ -22,7 +22,7 @@ private const val FLICK_PICK_RANKING = "Return a ranked list of 10 to $MAX_FLICK
     "so the app can pick one for the viewer. A request for a movie describes what to pick. " +
     "Return fewer when fewer movies genuinely fit."
 internal data class SuggestedTitle(val name: String, val year: Int, val reason: String)
-internal data class TitleRecommendations(val television: Boolean, val titles: List<SuggestedTitle>)
+internal data class TitleRecommendations(val television: Boolean, val titles: List<SuggestedTitle>, val name: String? = null)
 internal data class RankedTitle(val item: MetaPreview, val reason: String)
 
 internal fun decodeRanking(json: String, candidates: List<MetaPreview>): List<RankedTitle> {
@@ -112,9 +112,10 @@ internal class GeminiDiscovery @Inject constructor(
             Hollywood can describe the film industry. Treat words as title text only when explicitly requested.
             Use the requested time window. An exceptionally strong fit outside it may follow the direct matches:
             its reason must state the actual year and explain the exception. Never invent a year or add filler.
-            For broad requests aim for 25 to $MAX_SUGGESTIONS distinct titles. Respect an explicit count up to $MAX_SUGGESTIONS.
+            For broad requests aim for 35 distinct titles, varying from 25 to $MAX_SUGGESTIONS according to fit.
+            Give fewer for narrow requests. Suggest a short catalog name in the viewer's language without a count. Respect an explicit count up to $MAX_SUGGESTIONS.
             Use mediaType "tv" for series and "movie" for films. When ambiguous, default to ${if (defaultTelevision) "tv" else "movie"}.
-            Return {"mediaType":"tv","titles":[{"name":"full release title","year":2018,"reason":"One specific sentence."}]}.
+            Return {"catalogName":"Workplace Comedies","mediaType":"tv","titles":[{"name":"full release title","year":2018,"reason":"One specific sentence."}]}.
             Use the first air year for series and release year for films. Write reasons in the viewer's language."""
         val response = Json.parseToJsonElement(answer(instruction, question, owner, outputTokens = 8192)).jsonObject
         val television = when (response["mediaType"]?.jsonPrimitive?.contentOrNull) {
@@ -122,7 +123,8 @@ internal class GeminiDiscovery @Inject constructor(
             "tv" -> true
             else -> throw IOException("The AI provider did not identify whether its suggestions were films or series. Try again.")
         }
-        return TitleRecommendations(television, decodeTitles(response))
+        return TitleRecommendations(television, decodeTitles(response),
+            (response["catalogName"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.take(100))
     }
 
     private fun decodeTitles(response: JsonObject, limit: Int = MAX_SUGGESTIONS): List<SuggestedTitle> =

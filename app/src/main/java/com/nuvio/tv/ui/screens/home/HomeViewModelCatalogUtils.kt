@@ -182,7 +182,7 @@ internal fun HomeViewModel.snapshotCatalogState(): Pair<List<String>, Map<String
 
 // A title can be in several rows with different data: prefer the row the user is on.
 internal fun HomeViewModel.findCatalogItemById(itemId: String): MetaPreview? = synchronized(catalogStateLock) {
-    val rows = catalogItemKeyIndex[itemId]?.toList().orEmpty().mapNotNull { catalogsMap[it] }
+    val rows = catalogItemKeyIndex[itemId]?.toList().orEmpty().mapNotNull { catalogsMap[it] } + customRows.values
     val focusedRow = liveFocusedRowKey?.let { key -> rows.firstOrNull { it.stableKey() == key } }
     (listOfNotNull(focusedRow) + rows).firstNotNullOfOrNull { row ->
         row.items.firstOrNull { it.id == itemId }
@@ -234,7 +234,7 @@ internal fun HomeViewModel.removeTruncatedRowCacheEntry(key: String) {
 
 internal fun HomeViewModel.rebuildCatalogOrder(addons: List<Addon>) {
     val defaultOrder = buildDefaultCatalogOrder(addons)
-    val collectionKeys = collectionsCache.map { "collection_${it.id}" } +
+    val collectionKeys = collectionsCache.map { "collection_${it.id}" } + customRows.keys +
         if (tvMixes.isNotEmpty()) listOf(TvMixHomeCatalog.key) else emptyList()
     val allAvailable = (defaultOrder + collectionKeys).toSet()
 

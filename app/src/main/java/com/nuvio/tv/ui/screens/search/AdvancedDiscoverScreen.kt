@@ -97,6 +97,7 @@ fun AdvancedDiscoverScreen(
     onOpenTmdbSettings: () -> Unit,
     onNavigateToDetail: (String, String, String) -> Unit,
     onPlayPick: (MetaPreview, Int) -> Unit,
+    onSavedMix: (String) -> Unit = {},
     onCatalogMix: ((String, List<MetaPreview>) -> Unit)? = null,
     viewModel: AdvancedDiscoverViewModel = hiltViewModel()
 ) {
@@ -352,8 +353,11 @@ fun AdvancedDiscoverScreen(
                         state.pickError == DiscoveryFailure.CONFIGURATION) {
                         DiscoveryButton(stringResource(R.string.advanced_discover_configure_tmdb), onClick = onOpenTmdbSettings)
                     }
-                    if (state.applied?.television == true && state.items.isNotEmpty() && onCatalogMix != null) {
-                        com.nuvio.tv.ui.screens.tvmix.CatalogMixAction("Discovery", state.items, onCatalogMix)
+                    if (state.items.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (state.applied?.television == true && onCatalogMix != null) {
+                            com.nuvio.tv.ui.screens.tvmix.CatalogMixAction("Discovery", state.items, onCatalogMix)
+                        }
+                        SaveResults(state, { showSave = true }, onSavedMix)
                     }
                     if (state.error != null) {
                         DiscoveryNote(failureMessage(state.error!!))
@@ -405,11 +409,13 @@ fun AdvancedDiscoverScreen(
     }
 
     if (showSave) {
-        var name by rememberSaveable { mutableStateOf(state.saved.firstOrNull { it.id == state.selectedSavedId }?.name.orEmpty()) }
+        var name by rememberSaveable { mutableStateOf(state.saved.firstOrNull { it.id == state.selectedSavedId }?.name ?: state.suggestedName.orEmpty()) }
+        var sync by rememberSaveable { mutableStateOf(false) }
         DiscoveryDialog(stringResource(R.string.advanced_discover_save_title), onDismiss = { showSave = false }) {
             DiscoveryField(stringResource(R.string.advanced_discover_name), name) { name = it }
+            if (viewModel.canSyncSearch()) DiscoveryButton((if (sync) "✓ " else "") + "Sync new search and prompt with Nuvio") { sync = !sync }
             DiscoveryButton(stringResource(R.string.advanced_discover_save_new), enabled = name.isNotBlank() && !state.saving, onClick = {
-                viewModel.save(name, false)
+                viewModel.save(name, false, sync)
                 showSave = false
             })
             if (state.selectedSavedId != null) DiscoveryButton(stringResource(R.string.advanced_discover_update_saved),

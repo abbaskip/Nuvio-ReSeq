@@ -641,6 +641,14 @@ class LayoutPreferenceDataStore @Inject constructor(
         }
     }
 
+    internal suspend fun setCustomCatalogVisible(profile: Int, key: String, visible: Boolean) {
+        require(com.nuvio.tv.domain.model.isCustomCatalogKey(key))
+        store(profile).edit { prefs ->
+            val current = readHomeCatalogSettingsState(prefs).disabledKeys
+            prefs[disabledHomeCatalogKeysKey] = gson.toJson(if (visible) current - key else current + key)
+        }
+    }
+
     suspend fun setDisabledHomeCatalogKeys(keys: List<String>) {
         val normalizedKeys = normalizeCatalogOrderKeys(keys)
         store().edit { prefs ->

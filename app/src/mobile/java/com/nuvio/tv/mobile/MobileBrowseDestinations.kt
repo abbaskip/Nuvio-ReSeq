@@ -58,7 +58,9 @@ internal fun NavGraphBuilder.mobileBrowseDestinations(nav: NavHostController, op
         val vm: HomeViewModel = hiltViewModel(parent)
         val state by vm.uiState.collectAsStateWithLifecycle()
         val args = entry.arguments
-        val row = state.catalogRows.find { it.addonId == args?.getString("addonId") && it.catalogId == args.getString("catalogId") && it.apiType == args.getString("type") }
+        val fullRows by vm.fullCatalogRows.collectAsStateWithLifecycle()
+        val rows = if (args?.getString("addonId") == com.nuvio.tv.domain.model.CUSTOM_CATALOG_ADDON) fullRows else state.catalogRows
+        val row = rows.find { it.addonId == args?.getString("addonId") && it.catalogId == args.getString("catalogId") && it.apiType == args.getString("type") }
         Column { BrowseHeading(row?.catalogName ?: "Catalogue", back)
             if (row == null) Label("This catalogue is unavailable.")
             else MobilePosterGrid(row, open, row.hasMore && row.supportsSkip && !row.isLoading) {

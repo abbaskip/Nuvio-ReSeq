@@ -71,6 +71,7 @@ data class AdvancedDiscoverUiState(
     val saveFailed: Boolean = false,
     val savedSuccessfully: Boolean = false,
     val resultRevision: Int = 0,
+    val suggestedName: String? = null,
     val spokenRequest: String? = null,
     val reasons: Map<String, String> = emptyMap(),
     val cardWidthDp: Int = 126,
@@ -145,8 +146,8 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         if (generation != spokenGeneration || profileManager.activeProfileId.value != owner) return
         request?.cancel()
         edit(query)
-        recommendations = DiscoveryRecommendations(question, titles)
-        _state.update { it.copy(applied = query, selectedSavedId = null, spokenRequest = question,
+        recommendations = DiscoveryRecommendations(question, titles, response.name)
+        _state.update { it.copy(applied = query, selectedSavedId = null, spokenRequest = question, suggestedName = response.name,
             reasons = titles.associate { title -> title.item.id to title.reason }, page = 1, hasMore = false,
             totalResults = titles.size, loading = false, error = null, resultRevision = it.resultRevision + 1) }
         results.value = Results(query, titles.map { it.item })
@@ -169,7 +170,7 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         request?.cancel()
         edit(DiscoveryQuery())
         results.value = Results()
-        _state.update { it.copy(selectedSavedId = null, applied = null, spokenRequest = null, reasons = emptyMap(),
+        _state.update { it.copy(selectedSavedId = null, applied = null, spokenRequest = null, suggestedName = null, reasons = emptyMap(),
             items = emptyList(), page = 0, totalResults = 0, hasMore = false, loading = false, error = null) }
     }
 
@@ -183,7 +184,7 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         spokenGeneration++
         results.value = Results(query)
         val scope = recommendations
-        _state.update { it.copy(applied = query, spokenRequest = scope?.prompt,
+        _state.update { it.copy(applied = query, spokenRequest = scope?.prompt, suggestedName = scope?.name,
             reasons = scope?.titles.orEmpty().associate { title -> title.item.id to title.reason }, items = emptyList(), page = 0, hasMore = false,
             totalResults = 0, error = null, loading = false, resultRevision = it.resultRevision + 1) }
         loadMore()
@@ -319,7 +320,9 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         showResults()
     }
 
-    fun save(name: String, replaceSelected: Boolean) {
+    fun canSyncSearch() = savedDiscoveries.canSync()
+
+    fun save(name: String, replaceSelected: Boolean, syncNew: Boolean = false) {
         val current = _state.value
         if (current.saving || name.isBlank()) return
         val error = current.draft.validationError()
@@ -327,7 +330,8 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
         if (error != null) return
         val profileId = profileManager.activeProfileId.value
         val scope = recommendations
-        val id = if (replaceSelected) current.selectedSavedId ?: UUID.randomUUID().toString() else UUID.randomUUID().toString()
+        val id = current.selectedSavedId?.takeIf { replaceSelected }
+            ?: (if (syncNew) com.nuvio.tv.data.local.SYNCED_SEARCH else "") + UUID.randomUUID()
         _state.update { it.copy(saving = true, saveFailed = false, savedSuccessfully = false) }
         viewModelScope.launch {
             try {

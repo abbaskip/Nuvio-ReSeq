@@ -41,6 +41,11 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
         SectionTitle("Advanced Discover")
         LazyRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             item { Action("In your own words", selected = true) { sheet = "voice" } }
+            if (state.items.isNotEmpty()) item {
+                CompositionLocalProvider(LocalTouchSettings provides true) {
+                    SaveResults(state, { sheet = "saved" }, { id -> mix.open(id); openMix() })
+                }
+            }
             item { Action("Filters") { sheet = "filters" } }
             item { Action("Saved searches") { sheet = "saved" } }
             item { Action(if (state.picking) "Picking…" else "Random match", onClick = vm::sendToFlickPick) }
@@ -143,7 +148,8 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
             }
         }
         "saved" -> TouchSheet({ sheet = null }) {
-            var name by remember { mutableStateOf("") }
+            var name by remember { mutableStateOf(state.suggestedName.orEmpty()) }
+            var sync by remember { mutableStateOf(false) }
             LazyColumn(contentPadding = PaddingValues(12.dp)) {
                 item { SectionTitle("Saved searches") }
                 items(state.saved, key = { it.id }) { saved ->
@@ -154,7 +160,8 @@ internal fun MobileDiscover(openTitle: (MetaPreview, VideoAction) -> Unit,
                     }
                 }
                 item { Field("Save current filters as", name) { name = it } }
-                item { Action("Save search") { if (name.isNotBlank()) vm.save(name, false) } }
+                if (vm.canSyncSearch()) item { Action("Sync new search and prompt with Nuvio", selected = sync) { sync = !sync } }
+                item { Action("Save search") { if (name.isNotBlank()) vm.save(name, false, sync) } }
                 state.saved.firstOrNull { it.id == state.selectedSavedId }?.let { saved -> item {
                     Action("Update " + saved.name) { vm.save(name.ifBlank { saved.name }, true) }
                 } }

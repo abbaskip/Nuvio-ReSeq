@@ -10,12 +10,14 @@ internal object TvMixHomeCatalog {
 
     /** Preserve this local row when an addon-only editor submits its catalog list. */
     fun retainPosition(order: List<String>, previousOrder: List<String>): List<String> {
-        val index = previousOrder.indexOf(key)
-        if (index < 0) return order
-        return order.filterNot { it == key }.toMutableList().apply { add(index.coerceAtMost(size), key) }
+        val result = order.filterNot { it == key || isCustomCatalogKey(it) }.toMutableList()
+        previousOrder.forEachIndexed { index, entry ->
+            if (entry == key || isCustomCatalogKey(entry)) result.add(index.coerceAtMost(result.size), entry)
+        }
+        return result
     }
 }
 
 /** Rows that can move between addon blocks while following addon manifest order. */
 internal fun isStandaloneHomeRowKey(key: String): Boolean =
-    key.startsWith("collection_") || key == TvMixHomeCatalog.key
+    isCustomCatalogKey(key) || key.startsWith("collection_") || key == TvMixHomeCatalog.key

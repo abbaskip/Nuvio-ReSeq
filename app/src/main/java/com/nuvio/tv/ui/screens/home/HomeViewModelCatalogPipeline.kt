@@ -225,7 +225,7 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
     heroItemOrder = emptyList()
 
     try {
-        if (addons.isEmpty()) {
+        if (addons.isEmpty() && customRows.isEmpty()) {
             catalogsLoadInProgress = false
             _uiState.update { it.copy(isLoading = false, error = appContext.getString(R.string.home_empty_no_sources_title)) }
             return
@@ -619,7 +619,8 @@ internal fun HomeViewModel.loadMoreCatalogItemsPipeline(catalogId: String, addon
 }
 
 internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
-    val (orderedKeys, catalogSnapshot) = snapshotCatalogState()
+    val (orderedKeys, loadedRows) = snapshotCatalogState()
+    val catalogSnapshot = loadedRows + customRows.filterKeys { it !in disabledHomeCatalogKeys }
     val collectionsSnapshot = collectionsCache.associateBy { "collection_${it.id}" }
     val heroCatalogKeys = currentHeroCatalogKeys
     val currentLayout = _uiState.value.homeLayout

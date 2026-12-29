@@ -349,6 +349,7 @@ fun LibraryScreen(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
                 com.nuvio.tv.ui.components.PlaybackQueueButton()
+                com.nuvio.tv.ui.screens.search.CustomCatalogManager()
                 Button(onClick = onOpenAdvancedDiscover) {
                     Text(stringResource(R.string.advanced_discover_title))
                 }

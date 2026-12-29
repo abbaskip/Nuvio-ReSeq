@@ -88,6 +88,8 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
     private var ready = false
     private var firstResume = true
 
+    @javax.inject.Inject lateinit var customCatalogs: com.nuvio.tv.data.local.CustomCatalogStore
+
     override fun onCreate(savedInstanceState: Bundle?) {
         MobileCrashTrace.install(applicationContext)
         installSplashScreen()
@@ -95,6 +97,11 @@ class MobileActivity : androidx.fragment.app.FragmentActivity() {
         DatabaseVersions.blockingIssue(this)?.let {
             DatabaseCompatibilityNotice.show(this, it)
             return
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                customCatalogs.syncWhileVisible()
+            }
         }
         ready = true
         casting.initialize()

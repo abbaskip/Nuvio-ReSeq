@@ -109,7 +109,7 @@ enum class DiscoveryValidationError { DATE, DATE_ORDER, RATING, VOTES, RUNTIME, 
 data class SavedDiscovery(val id: String, val name: String, val query: DiscoveryQuery, val recommendations: DiscoveryRecommendations? = null)
 
 @Keep
-data class DiscoveryRecommendations(val prompt: String, val titles: List<DiscoveryTitle>)
+data class DiscoveryRecommendations(val prompt: String, val titles: List<DiscoveryTitle>, val name: String? = null)
 
 @Keep
 data class DiscoveryTitle(val item: MetaPreview, val reason: String, val genreIds: List<Int>, val popularity: Double)

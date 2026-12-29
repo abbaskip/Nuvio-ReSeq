@@ -327,7 +327,15 @@ The selected provider receives your prompt and the information needed for that t
 
 **For a recommendation in plain language**, select **In your own words** and type or dictate something like *A gentle mystery set in a seaside town, with very little violence*. ReSeq checks the suggested titles and years against TMDB and shows the reasons. Use explicit filters for hard limits, then **Show results** to narrow those suggestions. Saved discoveries retain the recommendations and reasons. **Reset** returns to regular discovery.
 
-Send movie results to **FlickPick** for one choice, or use **Play as TV Mix** on a series row.
+Choose **Save results** to keep the titles currently loaded after filtering. All start selected. Deselect any you want to leave out, then edit the suggested name if needed.
+
+- **Create catalog** gives the selection its own poster row on Home. Turn off **Show on Home** to keep it hidden. Use **Add to existing catalog** to extend a movie or series catalog without repeating titles. Manage it under **Library → Custom catalogs** or change its position in **Reorder Home Catalogs**.
+- **Save as TV Mix** is available for series. Choose a mix mode, then **Save** or **Save & play** to open the episode preview. **Play as TV Mix** still starts a temporary session on TV.
+- **Save discovery** keeps the search and filters. Turn on **Sync new search and prompt with Nuvio** to share a new saved search with your other ReSeq devices.
+
+Sign in with the same Nuvio account and profile on both devices to sync custom catalogs and new Advanced Discover mixes. Both devices need a ReSeq build with this feature. Changes are cached offline and retried when the app is open. Guest catalogs stay on that device. Existing mixes and local saved searches keep their previous storage.
+
+Send movie results to **FlickPick** for one choice.
 
 ### FlickPick
 
@@ -558,7 +566,7 @@ If your only Usenet copy is an older encrypted backup, use **Import older encryp
 | Data | How it moves |
 | --- | --- |
 | Playlists and logins, guide mappings, channel edits, sports preferences and seek preview settings | Standard Drive backup |
-| Saved TV Mixes, per-series Shuffle and TVDB order choices, disabled playlist or built-in choices | Standard Drive backup for matching profiles. |
+| Traditional TV Mixes created from individual shows, per-series Shuffle and TVDB order choices, disabled playlist or built-in choices | Standard Drive backup for matching profiles. |
 | Add-ons, IPTV and built-in source order | Separate Drive file per installation, saved automatically while connected. Restoring positions never installs an add-on. |
 | Debrid provider priority, Resolve playable links, Cloud library, link preparation limit, name and description templates, media server formatting, filters, result limits and sort order | Standard Drive backup for matching profiles. Older backups without debrid settings leave these choices unchanged. P2P permission stays on each device. |
 | TVDB, TMDB, Gemini, connected cloud service, MDBList and Anime-Skip credentials | Supported keys travel in separate private files as part of standard Drive backup. Protect the Google account and file access. Anyone who can read these files can read the keys. |

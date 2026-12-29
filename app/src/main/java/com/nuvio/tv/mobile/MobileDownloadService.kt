@@ -152,7 +152,7 @@ internal class MobileDownloadService : Service() {
     }
 
     private suspend fun downloadMetadata(video: MobileVideo): com.nuvio.tv.domain.model.Meta? {
-        if (video.isNzbIndexDownload || profiles.activeProfileId.value != video.profile) return null
+        if (video.isDirectUsenetDownload || profiles.activeProfileId.value != video.profile) return null
         return try {
             withTimeoutOrNull(3_000) {
                 val order = com.nuvio.tv.domain.model.TvdbPlaybackContext.decode(video.tvdb)

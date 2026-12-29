@@ -81,7 +81,7 @@ Tap an episode to play or resume. Long-press for its synopsis, playback choices,
 
 **Usenet.** Open **Settings → Content sources → Usenet** to add and test NNTP providers and Newznab indexers, set their priorities, and adjust search filters, sorting rules, playback and diagnostics. Turn on **Search built-in indexers** to show Direct Usenet results on a title’s source screen. **Settings → Catalog sources** controls its position relative to other sources. **Settings → Playback and source selection → Autoplay source priorities** controls its use in the first result, approved source and fallback stages. Mobile also plays Usenet results from configured add-ons and can download resolved files. Archive formats and limitations are shared with TV. [Supported Usenet formats](usenet-playback.md)
 
-**NZBIndex.** Turn on **Enable NZBIndex** in Usenet settings and configure an NNTP provider. Tap **NZBIndex** beside the main search field to look up its current text. To search only NZBIndex, leave the main field empty and enter the title or filename in the sheet.
+**Search Usenet.** In Usenet settings, enable NZBIndex or your built-in Newznab indexers and configure an NNTP provider. Tap **Search Usenet** beside the main search field. With multiple sources, choose **All indexers** or select individual names before searching. Tap a result to play it or long-press and choose **Download** to save the video. [Search options](../BUILT_IN_USENET.md#search-usenet)
 
 ## Backup and sync
 

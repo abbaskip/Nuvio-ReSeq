@@ -27,16 +27,28 @@ same on-device playback engine on TV and mobile. A selected TVDB episode order
 continues to govern provider searches. When a result carries its own mapped
 season and episode, playback uses those numbers to select the file from a pack.
 
+## Search Usenet
+
+On TV, phones and tablets, open **Search → Search Usenet** to look up a title or filename.
+Enable **Search built-in indexers** for your enabled Newznab indexers, **Enable NZBIndex**
+for raw posts, or both. Both options use the active profile and require an enabled NNTP
+provider for playback and downloads.
+
+With several indexers, **All indexers** searches every enabled source. Choose one or
+more names to narrow the search, then press **Search**. Changing the selection keeps
+your text and clears the previous results. It does not send another request. Direct searches
+use the selected indexers even when automatic fallback is on. Each indexer can count
+requests against your quota. With just one indexer, opening the shortcut with text in the
+main search field runs that search immediately.
+
+Each result shows its indexer. Select a result to play it. Hold OK and choose
+**Download to TV**, or long-press on mobile and tap **Download**, to save the video
+on that device. The search itself only retrieves listings.
+
 ## NZBIndex
 
-On TV, phones and tablets, turn on **Enable NZBIndex** in Usenet streaming.
-It starts off for each profile. You need an enabled NNTP provider. You can
-leave **Search built-in indexers** off if you only want NZBIndex.
-
-On **Search**, choose **NZBIndex** beside the search field on phones and tablets
-or above it on TV. If the field already has text, NZBIndex looks it up immediately.
-To search only NZBIndex, open it with the field empty, enter a title or filename
-there and press **Search**.
+Turn on **Enable NZBIndex** in Usenet streaming. It starts off for each profile.
+You can leave **Search built-in indexers** off if you only want NZBIndex.
 
 NZBIndex receives the title and, for series, the episode number. Open the
 **NZBIndex** tab to see raw posts. The labels describe the available metadata.

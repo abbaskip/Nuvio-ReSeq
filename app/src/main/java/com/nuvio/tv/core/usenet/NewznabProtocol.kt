@@ -151,7 +151,7 @@ object NewznabProtocol {
         .newBuilder().setQueryParameter("apikey", indexer.apiKey)
         .setQueryParameter("t", action).setQueryParameter("o", "xml")
 
-    // A private catalog can name an arbitrary file outside movie and TV categories.
+    // Explicit file queries can be outside the movie and TV categories.
     internal fun fileSearchUrl(indexer: UsenetIndexer, query: String): HttpUrl {
         require(query.isNotBlank())
         val builder = apiUrl(indexer, "search")

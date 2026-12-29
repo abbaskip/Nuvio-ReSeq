@@ -1747,10 +1747,10 @@ private fun PlaybackNavHost(
                 onBackToApps = remember(backStackEntry, recommendation) {
                     navController.appsSearchBackAction(backStackEntry, recommendation)
                 },
-                onPlayNzbIndex = { url, title ->
+                onPlayUsenet = { url, title, indexer ->
                     navController.navigate(Screen.Player.createRoute(
                         streamUrl = url, title = title, contentName = title,
-                        addonName = com.nuvio.tv.core.usenet.NzbIndex.NAME
+                        addonName = indexer
                     ))
                 },
                 onNavigateToDetail = { id, type, addon -> openDetails(id, type, addon, false) },

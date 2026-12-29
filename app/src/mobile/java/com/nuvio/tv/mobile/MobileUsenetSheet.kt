@@ -20,15 +20,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.R
-import com.nuvio.tv.core.usenet.NzbIndex
+import com.nuvio.tv.core.usenet.directId
 import com.nuvio.tv.core.usenet.UsenetRelease
-import com.nuvio.tv.core.usenet.nzbIndexLabel
-import com.nuvio.tv.ui.screens.search.NzbIndexPosition
-import com.nuvio.tv.ui.screens.search.NzbIndexSearchViewModel
+import com.nuvio.tv.core.usenet.directLabel
+import com.nuvio.tv.ui.screens.search.UsenetIndexerRow
+import com.nuvio.tv.ui.screens.search.UsenetSearchPosition
+import com.nuvio.tv.ui.screens.search.UsenetSearchViewModel
 
 @Composable
-internal fun MobileNzbIndexSheet(model: NzbIndexSearchViewModel, onPlay: (String, String) -> Unit) {
-    var opening by remember { mutableStateOf<UsenetRelease?>(null) }
+internal fun MobileUsenetSheet(model: UsenetSearchViewModel, onPlay: (String, String, String) -> Unit) {
+    var opening by remember(model.results) { mutableStateOf<UsenetRelease?>(null) }
     var actions by remember(model.results) { mutableStateOf<UsenetRelease?>(null) }
     val list = remember(model.results) {
         LazyListState(model.position.firstVisibleIndex, model.position.scrollOffset)
@@ -46,7 +47,7 @@ internal fun MobileNzbIndexSheet(model: NzbIndexSearchViewModel, onPlay: (String
         }
         Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            BrowseHeading(NzbIndex.NAME) {
+            BrowseHeading(stringResource(R.string.search_usenet)) {
                 if (opening != null) opening = null else model.close()
             }
             if (opening != null) {
@@ -63,21 +64,25 @@ internal fun MobileNzbIndexSheet(model: NzbIndexSearchViewModel, onPlay: (String
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit() }))
+            UsenetIndexerRow(model) { name, selected, toggle ->
+                FilterChip(selected = selected, onClick = toggle, label = { Text(name, maxLines = 1) },
+                    modifier = Modifier.widthIn(max = 220.dp))
+            }
             if (model.loading) Label(stringResource(R.string.nzbindex_searching))
             model.message?.let { Label(it) }
             LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 12.dp)) {
-                itemsIndexed(model.results, key = { _, item -> requireNotNull(item.releaseGuid) }) { i, release ->
+                itemsIndexed(model.results, key = { _, item -> item.directId() }) { i, release ->
                     Column(Modifier.fillMaxWidth().mediaPanel().combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.network_download_label), onLongClick = {
                         keyboard?.hide()
                         actions = release
                     }, onClick = {
                         keyboard?.hide()
-                        model.position = NzbIndexPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
+                        model.position = UsenetSearchPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
                         opening = release
                     }).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Label(release.title, strong = true, lines = 3)
-                        Text(release.nzbIndexLabel(LocalContext.current), style = MaterialTheme.typography.bodySmall,
+                        Text(release.directLabel(LocalContext.current), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

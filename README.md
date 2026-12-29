@@ -241,6 +241,8 @@ Use **Settings → Integrations → Usenet**. An **indexer** searches for listin
 5. Under **Search results**, choose a sorting profile, set preferred language, resolution, age, size, bitrate and result limits, then preview **Edit sorting rules**. Try relaxing filters before increasing the fetch limit. **Automatic** search tries identifiers first, **Forced Query** uses text and **Both** combines them.
 6. Use **Tune connections** within the account allowance. **Playback and engine** controls the overall connection cap, prefetch, cache and retries. **Diagnostics** separates indexer searches and quota errors from provider speed and missing data. **AVAILABLE** and **UNAVAILABLE** reflect previous playback attempts. **Show available releases first** promotes known working results.
 
+For a title or filename search, open **Search → Search Usenet**. Choose all enabled indexers or select individual ones, including NZBIndex if enabled. Hold OK on a result to download the video. [Search and download instructions](BUILT_IN_USENET.md#search-usenet)
+
 For display changes, open **IPTV and Usenet stream format**, edit the name and description templates and check the preview. Use **Restore Default** to undo the formatting. The indexers appear together in one **Direct Usenet** group. [Move that group](#reorder-sources), [opt into each autoplay stage](#three-autoplay-priorities) and [sync its credentials with Google Drive](#google-drive-backup-and-sync).
 
 ## Reorder sources

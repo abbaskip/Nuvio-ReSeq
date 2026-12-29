@@ -31,7 +31,6 @@ import androidx.navigation.navArgument
 import androidx.navigation.compose.*
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.profile.ProfileManager
-import com.nuvio.tv.core.usenet.NzbIndex
 import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.core.poster.patternForScreen
 import com.nuvio.tv.core.poster.withCustomPosterUrl
@@ -221,9 +220,9 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             }
         }
     }
-    fun playNzbIndex(url: String, title: String) {
+    fun playUsenet(url: String, title: String, indexer: String) {
         nav.navigate(Screen.Player.createRoute(
-            streamUrl = url, title = title, contentName = title, addonName = NzbIndex.NAME
+            streamUrl = url, title = title, contentName = title, addonName = indexer
         ))
     }
     NavHost(nav, startDestination = "catalog") {
@@ -234,7 +233,7 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
                     nav.navigate(Screen.Detail.createRoute(id, type) + "&operation=Details&previewTitle=" + Uri.encode(title))
                 })
                 Tab.SEARCH -> MobileSearch(catalog.layout, openTitle, { nav.navigate("advanced") },
-                    { nav.navigate(Screen.FlickPick.route) }, onPlayNzbIndex = ::playNzbIndex,
+                    { nav.navigate(Screen.FlickPick.route) }, onPlayUsenet = ::playUsenet,
                     onIptvSearch = { nav.navigate(Screen.OnDemandSearch.route + "?q=" + Uri.encode(it)) })
                 Tab.LIBRARY -> MobileLibrary(openTitle, { nav.navigate(Screen.Collections.route) },
                     { nav.navigate(Screen.OnDemand.route) }, { nav.navigate("mobile-recordings") }, { nav.navigate("mobile-party") },
@@ -254,7 +253,7 @@ private fun CatalogNavigation(profile: Int, catalog: MobileCatalogViewModel, tab
             MobileSearch(catalog.layout, open = { item, addon, action ->
                 if (action == VideoAction.Details) details(item, addon, false) else openTitle(item, addon, action)
             }, advanced = { nav.navigate("advanced") }, flickPick = { nav.navigate(Screen.FlickPick.route) },
-                onPlayNzbIndex = ::playNzbIndex, onIptvSearch = { nav.navigate(Screen.OnDemandSearch.route + "?q=" + Uri.encode(it)) },
+                onPlayUsenet = ::playUsenet, onIptvSearch = { nav.navigate(Screen.OnDemandSearch.route + "?q=" + Uri.encode(it)) },
                 guide = listing, back = { nav.popBackStack() },
                 onGuideMatch = { item, addon -> details(item, addon, true) })
         }

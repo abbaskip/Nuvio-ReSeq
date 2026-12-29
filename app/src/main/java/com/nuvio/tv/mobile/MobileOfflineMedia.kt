@@ -60,7 +60,8 @@ internal data class MobileVideo(
     val tvdb: String? = null, val poster: String? = null,
     val playMode: com.nuvio.tv.core.playbackqueue.QueueMode? = null, val includeWatched: Boolean = false
 ) {
-    val isNzbIndexDownload get() = type == "video" && contentId.startsWith("nzbindex:")
+    val isDirectUsenetDownload get() = type == "video" &&
+        (contentId.startsWith("nzbindex:") || contentId.startsWith("usenet:"))
     val label: String get() {
         val displayed = TvdbPlaybackContext.decode(tvdb)
         val number = (displayed?.episode ?: episode)?.takeIf { it > 0 } ?: return title

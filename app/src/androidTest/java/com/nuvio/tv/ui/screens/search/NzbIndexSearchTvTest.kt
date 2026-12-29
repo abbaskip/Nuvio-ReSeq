@@ -42,15 +42,19 @@ class NzbIndexSearchTvTest {
             sources.update(UsenetSourceConfiguration(firstUseAccepted = true, nzbIndexEnabled = true,
                 providers = listOf(UsenetProvider(name = "Test", host = "news.test"))))
             val index = NzbIndex(NzbIndexClient("http://127.0.0.1:${server.listeningPort}/".toHttpUrl(), 0))
-            lateinit var model: NzbIndexSearchViewModel
+            lateinit var model: UsenetSearchViewModel
             compose.setContent {
                 NuvioTheme {
                     val nav = rememberNavController()
                     NavHost(nav, startDestination = "search") {
                         composable("search") {
-                            model = viewModel { NzbIndexSearchViewModel(sources, UsenetSettings(context), index, context, profiles, com.nuvio.tv.mobile.MobileOfflineMedia(context)) }
+                            model = viewModel {
+                                val client = NewznabClient(SharedPreferencesNewznabStateStorage(context))
+                                UsenetSearchViewModel(sources, UsenetSettings(context), DirectUsenetSearch(index, client),
+                                    context, profiles, com.nuvio.tv.mobile.MobileOfflineMedia(context))
+                            }
                             if (model.visible) {
-                                NzbIndexSearchDialog(model, onOpen = { nav.navigate("player/${it.releaseGuid}") }, model::close)
+                                UsenetSearchDialog(model, onOpen = { nav.navigate("player/${it.releaseGuid}") }, model::close)
                             }
                         }
                         composable("player/{id}") { BasicText("Playing ${it.arguments?.getString("id")}") }
@@ -80,6 +84,20 @@ class NzbIndexSearchTvTest {
             compose.onNodeWithText("Film-13.mp4").assertIsFocused()
 
             compose.runOnIdle { model.submit() }
+            waitFor(hasText("Film-1.mp4") and isFocused())
+            sources.update(sources.read().copy(enabled = true, indexers = listOf(
+                UsenetIndexer(name = "Second", apiUrl = "http://127.0.0.1:${server.listeningPort}/newznab")
+            )))
+            compose.waitUntil(5000) { model.indexers.size == 2 && !model.visible }
+            compose.runOnIdle { model.open("Film") }
+            waitFor(hasText(app.getString(com.nuvio.tv.R.string.nav_search)) and isFocused())
+            press(Key.DirectionUp)
+            compose.onNodeWithText(app.getString(com.nuvio.tv.R.string.usenet_all_indexers)).assertIsFocused()
+            press(Key.DirectionRight)
+            press(Key.DirectionCenter)
+            compose.runOnIdle { assertEquals(listOf(NzbIndex.NAME), model.selected.map { it.name }) }
+            press(Key.DirectionDown)
+            press(Key.DirectionCenter)
             waitFor(hasText("Film-1.mp4") and isFocused())
         } finally {
             server.stop()

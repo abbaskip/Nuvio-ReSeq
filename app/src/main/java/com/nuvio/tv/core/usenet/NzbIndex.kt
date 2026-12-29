@@ -136,6 +136,15 @@ internal fun UsenetRelease.nzbIndexLabel(context: Context?): String {
         null -> null
     }
     val archive = if (video.archive == "split") text(R.string.nzbindex_split, "Split files") else video.archive
+    return listOfNotNull(confidence, video.format, video.resolution, archive, sizeAndAge(), complete).joinToString(" · ")
+}
+
+internal fun UsenetRelease.directLabel(context: Context): String {
+    val details = if (nzbIndexVideo != null) nzbIndexLabel(context) else sizeAndAge()
+    return listOfNotNull(indexerName, details).joinToString(" · ")
+}
+
+private fun UsenetRelease.sizeAndAge(): String? {
     val bytes = when {
         size >= 1L.shl(30) -> "%.2f GiB".format(Locale.ROOT, size / 1073741824.0)
         size >= 1L.shl(20) -> "%.1f MiB".format(Locale.ROOT, size / 1048576.0)
@@ -143,22 +152,31 @@ internal fun UsenetRelease.nzbIndexLabel(context: Context?): String {
         else -> null
     }
     val age = if (publishedAt in 1..System.currentTimeMillis()) "${(System.currentTimeMillis() - publishedAt) / 86_400_000L}d" else null
-    return listOfNotNull(confidence, video.format, video.resolution, archive, bytes, age, complete).joinToString(" · ")
+    return listOfNotNull(bytes, age).joinToString(" · ").ifEmpty { null }
 }
 
-internal fun UsenetRelease.nzbIndexStream(context: Context?, config: UsenetSourceConfiguration,
+internal fun UsenetRelease.directStream(context: Context?, config: UsenetSourceConfiguration,
     settings: UsenetConfiguration, season: Int?, episode: Int?): Stream {
-    val pixels = nzbIndexVideo?.resolution
-    return Stream(name = nzbIndexLabel(context), title = title, description = null, url = null, ytId = null,
-        infoHash = null, fileIdx = null, externalUrl = null, addonName = NzbIndex.NAME, addonLogo = null,
+    val raw = nzbIndexVideo != null
+    val indexer = if (raw) {
+        check(config.nzbIndexReady && indexerId == NzbIndex.SOURCE_KEY)
+        null
+    } else {
+        check(config.ready)
+        config.indexers.first { it.enabled && it.id == indexerId }
+    }
+    val agent = indexer?.downloadUserAgent?.takeIf { it.isNotBlank() } ?: settings.downloadAgent
+    val pixels = nzbIndexVideo?.resolution ?: resolution.takeIf { it > 0 }?.let { "${it}p" }
+    return Stream(name = if (raw) nzbIndexLabel(context) else indexerName, title = title, description = null, url = null, ytId = null,
+        infoHash = null, fileIdx = null, externalUrl = null, addonName = indexerName, addonLogo = null,
         behaviorHints = StreamBehaviorHints(null, null, null,
-            ProxyHeaders(mapOf(USER_AGENT to settings.downloadAgent), emptyMap()), videoSize = size.takeIf { it > 0 }),
+            ProxyHeaders(mapOf(USER_AGENT to agent), emptyMap()), videoSize = size.takeIf { it > 0 }),
         quality = pixels, qualityValue = when (pixels?.lowercase()) {
             "4k" -> 2160
             "8k" -> 4320
             else -> pixels?.dropLast(1)?.toIntOrNull() ?: -1
         },
-        isDirectUsenet = true, queueProviderId = NzbIndex.SOURCE_KEY, queueReleaseId = releaseGuid,
+        isDirectUsenet = true, queueProviderId = indexerId, queueReleaseId = releaseGuid,
         usenet = UsenetSource(nzbUrl, config.servers(), emptyList(), season, episode,
             publishedAt.takeIf { it > 0 }, settings.allowPrivateNetwork))
 }

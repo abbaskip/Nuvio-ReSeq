@@ -11,14 +11,16 @@ import com.nuvio.tv.mobile.MobileDownloadService
 import com.nuvio.tv.mobile.MobileOfflineMedia
 import com.nuvio.tv.mobile.MobileVideo
 import com.nuvio.tv.R
-import com.nuvio.tv.core.usenet.IndexerCooldownException
-import com.nuvio.tv.core.usenet.NzbIndex
+import com.nuvio.tv.core.usenet.DirectUsenetSearch
+import com.nuvio.tv.core.usenet.SearchIndexer
+import com.nuvio.tv.core.usenet.directId
+import com.nuvio.tv.core.usenet.searchIndexers
 import com.nuvio.tv.core.usenet.UsenetPlayback
 import com.nuvio.tv.core.usenet.UsenetRelease
 import com.nuvio.tv.core.usenet.UsenetSettings
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
-import com.nuvio.tv.core.usenet.nzbIndexStream
+import com.nuvio.tv.core.usenet.directStream
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.DateFormat
@@ -32,9 +34,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
-internal data class NzbIndexPosition(
+internal data class UsenetSearchPosition(
     val selectedIndex: Int = 0,
     val firstVisibleIndex: Int = 0,
     val scrollOffset: Int = 0
@@ -42,16 +43,21 @@ internal data class NzbIndexPosition(
 
 /** Scoped to the Search entry so returning from the player keeps the direct results. */
 @HiltViewModel
-internal class NzbIndexSearchViewModel @Inject constructor(
+internal class UsenetSearchViewModel @Inject constructor(
     sources: UsenetSourceSettings,
     private val settings: UsenetSettings,
-    private val index: NzbIndex,
+    private val direct: DirectUsenetSearch,
     @param:ApplicationContext private val context: Context,
     private val profiles: ProfileManager,
     private val offline: MobileOfflineMedia
 ) : ViewModel() {
     private val available = MutableStateFlow(false)
     val enabled = available.asStateFlow()
+    var indexers by mutableStateOf(emptyList<SearchIndexer>())
+        private set
+    // An empty subset represents the explicit "All indexers" choice.
+    var selected by mutableStateOf(emptySet<SearchIndexer>())
+        private set
     var visible by mutableStateOf(false)
         private set
     var query by mutableStateOf("")
@@ -61,7 +67,7 @@ internal class NzbIndexSearchViewModel @Inject constructor(
     var results by mutableStateOf(emptyList<UsenetRelease>())
         private set
     // The player can dispose the entire dialog. Keep the viewport with its result set.
-    var position by mutableStateOf(NzbIndexPosition())
+    var position by mutableStateOf(UsenetSearchPosition())
     var message by mutableStateOf<String?>(null)
         private set
     private var search: Job? = null
@@ -73,32 +79,51 @@ internal class NzbIndexSearchViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             sources.snapshots.flowOn(Dispatchers.IO).collect { (id, snapshot) ->
-                configuration = snapshot.getOrNull()?.takeIf { it.nzbIndexEnabled }
-                if (configuration == null || id != resultProfile) close()
+                val next = snapshot.getOrNull()
+                if (id != resultProfile || next != configuration) {
+                    close()
+                    selected = emptySet()
+                    indexers = next?.searchIndexers().orEmpty()
+                }
+                configuration = next
                 resultProfile = id
-                available.value = configuration != null
+                available.value = indexers.isNotEmpty()
             }
         }
     }
 
+    fun toggle(source: SearchIndexer?) {
+        if (!visible || (source != null && source !in indexers)) return
+        val next = when {
+            source == null -> emptySet()
+            source in selected -> selected - source
+            else -> selected + source
+        }
+        if (next != selected) {
+            selected = next
+            edit(query)
+        }
+    }
+
     fun open(initial: String) {
-        if (configuration == null) return
+        if (indexers.isEmpty()) return
         edit(initial.trim())
         visible = true
-        if (query.isNotEmpty()) submit()
+        // Let people choose where to send a pre-filled query before consuming any API hits.
+        if (query.isNotEmpty() && indexers.size == 1) submit()
     }
 
     fun close() {
-        download?.cancel()
         visible = false
         edit("")
     }
 
     fun edit(text: String) {
         search?.cancel()
+        download?.cancel()
         query = text
         results = emptyList()
-        position = NzbIndexPosition()
+        position = UsenetSearchPosition()
         message = null
         loading = false
     }
@@ -108,27 +133,31 @@ internal class NzbIndexSearchViewModel @Inject constructor(
         val term = query.trim()
         if (!visible || term.isEmpty() || loading) return
         edit(term)
+        if (profiles.activeProfileId.value != resultProfile) return
+        if (config.providers.none { it.enabled }) {
+            message = context.getString(R.string.usenet_direct_provider_needed)
+            return
+        }
+        val selection = selected
         loading = true
         search = viewModelScope.launch {
             try {
-                if (!config.nzbIndexReady) {
-                    message = context.getString(R.string.nzbindex_provider_needed)
-                } else {
-                    results = withContext(Dispatchers.IO) {
-                        var partial = emptyList<UsenetRelease>()
-                        withTimeoutOrNull(15_000L) {
-                            index.search(term, config) { partial = it }
-                        } ?: partial.ifEmpty { throw java.io.IOException() }
-                    }
-                    if (results.isEmpty()) message = context.getString(R.string.search_no_results_title)
+                val response = direct.search(term, config, selection)
+                results = response.releases
+                val failed = response.failures
+                message = when {
+                    failed.size == 1 && failed.first().pausedUntil != null -> context.getString(
+                        R.string.usenet_indexer_search_paused, failed.first().name,
+                        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(requireNotNull(failed.first().pausedUntil)))
+                    )
+                    failed.isNotEmpty() -> context.getString(R.string.usenet_direct_failed, failed.joinToString { it.name })
+                    results.isEmpty() -> context.getString(R.string.search_no_results_title)
+                    else -> null
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IndexerCooldownException) {
-                message = context.getString(R.string.usenet_indexer_search_paused, NzbIndex.NAME,
-                    DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(e.until)))
+            } catch (cancel: CancellationException) {
+                throw cancel
             } catch (_: Exception) {
-                message = context.getString(R.string.nzbindex_search_failed)
+                message = context.getString(R.string.usenet_direct_failed, selection.ifEmpty { indexers.toSet() }.joinToString { it.name })
             }
             loading = false
         }
@@ -137,9 +166,9 @@ internal class NzbIndexSearchViewModel @Inject constructor(
     fun download(release: UsenetRelease) {
         val profile = resultProfile ?: return
         val config = configuration ?: return
-        if (!visible || !config.nzbIndexReady || release !in results || profiles.activeProfileId.value != profile ||
+        if (!visible || release !in results || profiles.activeProfileId.value != profile ||
             download?.isActive == true) return
-        val id = "nzbindex:" + (release.releaseGuid ?: return)
+        val id = release.directId()
         val video = MobileVideo(profile, "video", id, id, release.title)
         download = viewModelScope.launch {
             message = context.getString(R.string.tv_download_preparing)
@@ -148,11 +177,11 @@ internal class NzbIndexSearchViewModel @Inject constructor(
                     message = context.getString(R.string.tv_download_exists)
                     return@launch
                 }
-                val stream = release.nzbIndexStream(context, config, settings.settings.value, null, null)
+                val stream = release.directStream(context, config, settings.settings.value, null, null)
                 val resolved = UsenetPlayback.resolve(stream, context = context)
                 val url = requireNotNull(resolved.url)
                 try {
-                    check(profiles.activeProfileId.value == profile && configuration?.nzbIndexReady == true)
+                    check(profiles.activeProfileId.value == profile && configuration == config && release in results)
                     MobileDownloadService.enqueue(context, video, url, resolved.behaviorHints?.proxyHeaders?.request.orEmpty(), replace = false)
                 } catch (error: Exception) {
                     UsenetPlayback.release(url)
@@ -167,15 +196,17 @@ internal class NzbIndexSearchViewModel @Inject constructor(
         }
     }
 
-    suspend fun play(release: UsenetRelease, onPlay: (String, String) -> Unit) {
+    suspend fun play(release: UsenetRelease, onPlay: (String, String, String) -> Unit) {
         message = null
         try {
             val config = checkNotNull(configuration)
-            check(config.nzbIndexReady && release in results)
-            val stream = release.nzbIndexStream(context, config, settings.settings.value, null, null)
+            val profile = requireNotNull(resultProfile)
+            check(visible && release in results && profiles.activeProfileId.value == profile)
+            val stream = release.directStream(context, config, settings.settings.value, null, null)
             val url = requireNotNull(UsenetPlayback.resolve(stream, context = context).url)
             try {
-                onPlay(url, release.title)
+                check(profiles.activeProfileId.value == profile && configuration == config && release in results)
+                onPlay(url, release.title, release.indexerName)
             } catch (e: Exception) {
                 UsenetPlayback.release(url)
                 throw e

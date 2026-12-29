@@ -77,7 +77,7 @@ internal class PrivateUsenet(
             val replies = group.map { indexer ->
                 async {
                     val limit = config.indexerResults(indexer)
-                    privateRequest { client.privateFiles(indexer, query, request,
+                    privateRequest { client.searchFiles(indexer, query, request,
                         if (scene == null || limit in 1..100) limit else 100) }
                 }
             }.awaitAll().filterNotNull()
@@ -103,7 +103,7 @@ internal class PrivateUsenet(
         val raw = release.nzbIndexVideo != null
         require(if (raw) config.nzbIndexReady && release.indexerId == NzbIndex.SOURCE_KEY
             else config.ready && config.indexers.any { it.enabled && it.id == release.indexerId })
-        val stream = if (raw) release.nzbIndexStream(null, config, settings, video?.season, video?.episode ?: video?.number)
+        val stream = if (raw) release.directStream(null, config, settings, video?.season, video?.episode ?: video?.number)
         else Stream(
             name = null, title = null, description = null, url = null, ytId = null,
             infoHash = null, fileIdx = null, externalUrl = null, addonName = "Usenet", addonLogo = null,

@@ -4,6 +4,8 @@ package com.nuvio.tv.ui.screens.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyListState
@@ -11,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -23,21 +26,36 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
-import com.nuvio.tv.core.usenet.NzbIndex
+import com.nuvio.tv.core.usenet.directId
 import com.nuvio.tv.core.usenet.UsenetRelease
-import com.nuvio.tv.core.usenet.nzbIndexLabel
+import com.nuvio.tv.core.usenet.directLabel
+import com.nuvio.tv.ui.components.SourceStatusFilterChip
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.settings.LibraryCard
 import com.nuvio.tv.ui.screens.settings.LibraryInput
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
-internal fun NzbIndexSearchDialog(
-    model: NzbIndexSearchViewModel,
+internal fun UsenetIndexerRow(
+    model: UsenetSearchViewModel,
+    chip: @Composable (String, Boolean, () -> Unit) -> Unit
+) {
+    if (model.indexers.size < 2) return
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(4.dp)) {
+        item { chip(stringResource(R.string.usenet_all_indexers), model.selected.isEmpty()) { model.toggle(null) } }
+        items(model.indexers) { source ->
+            chip(source.name, source in model.selected) { model.toggle(source) }
+        }
+    }
+}
+
+@Composable
+internal fun UsenetSearchDialog(
+    model: UsenetSearchViewModel,
     onOpen: suspend (UsenetRelease) -> Unit,
     close: () -> Unit
 ) {
-    var opening by remember { mutableStateOf<UsenetRelease?>(null) }
+    var opening by remember(model.results) { mutableStateOf<UsenetRelease?>(null) }
     var actions by remember(model.results) { mutableStateOf<UsenetRelease?>(null) }
     fun back() {
         if (opening != null) opening = null else close()
@@ -73,6 +91,7 @@ internal fun NzbIndexSearchDialog(
                 }
                 model.message != null -> search.requestFocusAfterFrames()
                 model.query.isBlank() -> input.requestFocusAfterFrames()
+                !model.loading -> search.requestFocusAfterFrames()
             }
         }
         Column(
@@ -80,10 +99,16 @@ internal fun NzbIndexSearchDialog(
                 .background(NuvioTheme.colors.Background, RoundedCornerShape(18.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(NzbIndex.NAME, style = MaterialTheme.typography.headlineSmall, color = NuvioTheme.colors.TextPrimary)
+            Text(stringResource(R.string.search_usenet), style = MaterialTheme.typography.headlineSmall, color = NuvioTheme.colors.TextPrimary)
             if (opening == null) {
                 LibraryInput(model.query, model::edit, stringResource(R.string.nzbindex_search_hint),
                     onImeAction = ::submit, modifier = Modifier.focusRequester(input))
+                UsenetIndexerRow(model) { name, selected, toggle ->
+                    SourceStatusFilterChip(name, selected, onClick = toggle,
+                        modifier = Modifier.widthIn(max = 240.dp).focusProperties {
+                            down = if (model.query.isNotBlank() && !model.loading) search else input
+                        })
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (opening == null) {
@@ -103,18 +128,18 @@ internal fun NzbIndexSearchDialog(
             if (opening == null) {
                 LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    itemsIndexed(model.results, key = { _, item -> requireNotNull(item.releaseGuid) }) { i, item ->
+                    itemsIndexed(model.results, key = { _, item -> item.directId() }) { i, item ->
                         LibraryCard(onClick = {
-                            model.position = NzbIndexPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
+                            model.position = UsenetSearchPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
                             opening = item
                         }, onLongClick = {
-                            model.position = NzbIndexPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
+                            model.position = UsenetSearchPosition(i, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
                             actions = item
                         }, modifier = Modifier.fillMaxWidth()
                             .then(if (i == position.selectedIndex) Modifier.focusRequester(resultFocus) else Modifier)) {
                             Column(Modifier.padding(12.dp)) {
                                 Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(item.nzbIndexLabel(LocalContext.current), style = MaterialTheme.typography.bodySmall)
+                                Text(item.directLabel(LocalContext.current), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }

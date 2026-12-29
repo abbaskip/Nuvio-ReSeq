@@ -91,7 +91,7 @@ class NzbIndexTest {
             val label = archived.nzbIndexLabel(null)
             for (value in listOf("RAR", "1080p", "Likely video", "1.00 GiB", "Complete")) assertTrue(label, value in label)
             assertTrue("Incomplete" in result[1].nzbIndexLabel(null))
-            val stream = archived.nzbIndexStream(null, config, UsenetConfiguration(), 4, 2)
+            val stream = archived.directStream(null, config, UsenetConfiguration(), 4, 2)
             assertTrue(stream.isNzbIndex)
             assertFalse(StreamAutoPlaySelector.isPlayable(stream))
             assertEquals(config.servers(), stream.usenet!!.servers)

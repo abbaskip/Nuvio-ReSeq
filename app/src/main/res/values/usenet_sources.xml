@@ -25,8 +25,12 @@
     <string name="nzbindex_incomplete">Incomplete</string>
     <string name="nzbindex_split">Split files</string>
     <string name="nzbindex_search_failed">NZBIndex could not complete this search. Try again later.</string>
-    <string name="nzbindex_search_hint">Search NZBIndex by title or filename</string>
-    <string name="nzbindex_searching">Searching NZBIndex…</string>
+    <string name="search_usenet">Search Usenet</string>
+    <string name="usenet_all_indexers">All indexers</string>
+    <string name="usenet_direct_provider_needed">Add or enable an NNTP provider to search Usenet.</string>
+    <string name="usenet_direct_failed">Could not search %1$s. Try again later.</string>
+    <string name="nzbindex_search_hint">Search by title or filename</string>
+    <string name="nzbindex_searching">Searching Usenet…</string>
     <string name="nzbindex_play_failed">Could not open this Usenet post. Try another result.</string>
     <string name="usenet_builtin_enabled">Search built-in indexers</string>
     <string name="drive_setup_description">Sign in to Nuvio first, then connect the same Google account to restore matching profiles and start automatic sync. Drive includes playlists, Usenet logins, indexer keys, autoplay, Tvheadend, Stash, Private Home URLs and PINs, and provider and AI keys. Anyone with access to the backup files can read these credentials. Sign in to trackers separately. Source order saves separately for each device while connected, even with automatic sync off.</string>

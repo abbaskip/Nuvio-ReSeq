@@ -154,12 +154,12 @@ fun SearchScreen(
     onOpenFlickPick: (() -> Unit)? = null,
     recommendationQuery: String? = null,
     onBackToApps: (() -> Unit)? = null,
-    onPlayNzbIndex: (String, String) -> Unit,
+    onPlayUsenet: (String, String, String) -> Unit,
     onOpenIptvSearch: () -> Unit = {}
 ) {
-    val nzbIndex: NzbIndexSearchViewModel = hiltViewModel()
-    val nzbIndexEnabled by nzbIndex.enabled.collectAsState()
-    val nzbIndexFocus = remember { FocusRequester() }
+    val usenetSearch: UsenetSearchViewModel = hiltViewModel()
+    val usenetEnabled by usenetSearch.enabled.collectAsState()
+    val usenetFocus = remember { FocusRequester() }
     val uiState by viewModel.uiState.collectAsState()
     val watchedMovieIds by viewModel.watchedMovieIds.collectAsState()
     val watchedSeriesIds by viewModel.watchedSeriesIds.collectAsState()
@@ -705,13 +705,13 @@ fun SearchScreen(
                         .focusProperties { down = topInputFocusRequester }) {
                         Text(stringResource(R.string.vod_search_hint))
                     }
-                    if (nzbIndexEnabled) {
+                    if (usenetEnabled) {
                         Button(onClick = {
                             keyboardController?.hide()
-                            nzbIndex.open(trimmedQuery)
-                        }, modifier = Modifier.focusRequester(nzbIndexFocus)
+                            usenetSearch.open(trimmedQuery)
+                        }, modifier = Modifier.focusRequester(usenetFocus)
                             .focusProperties { down = topInputFocusRequester }) {
-                            Text(com.nuvio.tv.core.usenet.NzbIndex.NAME)
+                            Text(stringResource(R.string.search_usenet))
                         }
                     }
                 }
@@ -1053,10 +1053,10 @@ fun SearchScreen(
         }
     }
 
-    if (nzbIndexEnabled && nzbIndex.visible) {
-        NzbIndexSearchDialog(nzbIndex, onOpen = { nzbIndex.play(it, onPlayNzbIndex) }) {
-            nzbIndex.close()
-            coroutineScope.launch { nzbIndexFocus.requestFocusAfterFrames() }
+    if (usenetEnabled && usenetSearch.visible) {
+        UsenetSearchDialog(usenetSearch, onOpen = { usenetSearch.play(it, onPlayUsenet) }) {
+            usenetSearch.close()
+            coroutineScope.launch { usenetFocus.requestFocusAfterFrames() }
         }
     }
 

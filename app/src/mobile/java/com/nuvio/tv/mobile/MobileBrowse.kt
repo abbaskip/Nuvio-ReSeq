@@ -21,7 +21,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nuvio.tv.core.usenet.NzbIndex
 import com.nuvio.tv.core.tracking.supportsMembershipFor
 import com.nuvio.tv.ui.components.posteroptions.PosterOptionsController
 import com.nuvio.tv.ui.components.posteroptions.TrackingRemovalConfirmationDialog
@@ -36,10 +35,10 @@ import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 
 @Composable
 internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview, String?, VideoAction) -> Unit, advanced: () -> Unit, flickPick: () -> Unit,
-    onPlayNzbIndex: (String, String) -> Unit, onIptvSearch: (String) -> Unit,
+    onPlayUsenet: (String, String, String) -> Unit, onIptvSearch: (String) -> Unit,
     guide: GuideLookup? = null, back: () -> Unit = {}, onGuideMatch: (MetaPreview, String?) -> Unit = { _, _ -> },
-    vm: SearchViewModel = hiltViewModel(), nzbIndex: NzbIndexSearchViewModel = hiltViewModel()) {
-    val nzbIndexEnabled by nzbIndex.enabled.collectAsStateWithLifecycle()
+    vm: SearchViewModel = hiltViewModel(), usenetSearch: UsenetSearchViewModel = hiltViewModel()) {
+    val usenetEnabled by usenetSearch.enabled.collectAsStateWithLifecycle()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val pattern by layout.customPosterUrlPattern.collectAsStateWithLifecycle("")
     val screens by layout.customPosterEnabledScreens.collectAsStateWithLifecycle(CustomPosterScreen.ALL)
@@ -80,11 +79,11 @@ internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview,
                 singleLine = true, shape = RectangleShape, label = { Label("Movies and series", lines = 1) },
                 trailingIcon = { TextButton(onClick = submit) { Text("Find") } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { submit() }))
-            if (nzbIndexEnabled) {
-                Action(NzbIndex.NAME) {
+            if (usenetEnabled) {
+                Action(stringResource(com.nuvio.tv.R.string.search_usenet)) {
                     autoOpen = false
                     keyboard?.hide()
-                    nzbIndex.open(state.query)
+                    usenetSearch.open(state.query)
                 }
             }
         }
@@ -145,7 +144,7 @@ internal fun MobileSearch(layout: LayoutPreferenceDataStore, open: (MetaPreview,
             }
         }
     }
-    if (nzbIndexEnabled && nzbIndex.visible) MobileNzbIndexSheet(nzbIndex, onPlayNzbIndex)
+    if (usenetEnabled && usenetSearch.visible) MobileUsenetSheet(usenetSearch, onPlayUsenet)
     SearchPosterActions(vm.posterOptions, open)
     removeRecent?.let { term -> ConfirmAction(if (term.isBlank()) "Clear search history?" else "Remove " + term + "?", "Remove", { removeRecent = null }) {
         vm.onEvent(if (term.isBlank()) SearchEvent.ClearRecentSearches else SearchEvent.RemoveRecentSearch(term))

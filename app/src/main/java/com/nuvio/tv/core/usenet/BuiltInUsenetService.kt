@@ -189,7 +189,7 @@ class NewznabClient internal constructor(
     }
 
     /** Explicit file search. No external title lookup or season cache. */
-    internal suspend fun privateFiles(indexer: UsenetIndexer, query: String, episode: UsenetSearchRequest,
+    internal suspend fun searchFiles(indexer: UsenetIndexer, query: String, episode: UsenetSearchRequest,
         results: Int): List<UsenetRelease> {
         val caps = capabilities(indexer)
         val url = if (caps.searchAvailable) NewznabProtocol.fileSearchUrl(indexer, query)
@@ -445,7 +445,7 @@ class BuiltInUsenetService @Inject constructor(
                     val completed = withTimeoutOrNull(15_000L) {
                         nzbIndex.search(query, config, target) { hits ->
                             send(BuiltInUsenetResult(AddonStreams(NzbIndex.NAME, null, hits.map {
-                                it.nzbIndexStream(context, config, settings, searched?.first, searched?.second)
+                                it.directStream(context, config, settings, searched?.first, searched?.second)
                             })))
                         }
                     }

@@ -251,13 +251,13 @@ internal fun LayoutSidebarSection(
         checked = uiState.modernSidebarEnabled,
         onToggle = { onEvent(LayoutSettingsEvent.SetModernSidebarEnabled(!uiState.modernSidebarEnabled)) }
     )
-    if (uiState.modernSidebarEnabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-        SettingsToggleRow(
-            title = stringResource(if (topNavigation) R.string.tv_layout_live_tv_panel_blur else R.string.layout_modern_sidebar_blur),
-            subtitle = stringResource(if (topNavigation) R.string.tv_layout_live_tv_panel_blur_description else R.string.layout_modern_sidebar_blur_sub),
-            checked = uiState.modernSidebarBlurEnabled,
-            onToggle = { onEvent(LayoutSettingsEvent.SetModernSidebarBlurEnabled(!uiState.modernSidebarBlurEnabled)) }
-        )
+    if (uiState.modernSidebarEnabled) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            SidebarGlassRow(
+                glass = uiState.modernSidebarGlass,
+                onGlassSelected = { onEvent(LayoutSettingsEvent.SetModernSidebarGlass(it)) }
+            )
+        }
     }
     if (!topNavigation) {
         SettingsToggleRow(

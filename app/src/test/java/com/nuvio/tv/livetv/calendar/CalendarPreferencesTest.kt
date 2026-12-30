@@ -88,7 +88,8 @@ class CalendarPreferencesTest {
             editor.toggleTeam(team)
             editor.togglePin("guide/snooker")
             editor.removeWord("A player")
-            withTimeout(5000) { reopened.selection(71).first { it.sports.picks.isEmpty } }
+            val cleared = kotlinx.coroutines.withTimeoutOrNull(5000) { reopened.selection(71).first { it.sports.picks.isEmpty } }
+            org.junit.Assert.assertNotNull("Remaining picks: ${reopened.selection(71).first().sports.picks}", cleared)
             val episode = CalendarItem("episode", "series/one", "Series", 1L, CalendarKind.EPISODE,
                 contentId = "one", seriesAliases = setOf("tt123", "tmdb:123"), season = 2, episode = 1)
             requireNotNull(reopened.removeSeries(71, episode)).join()

@@ -353,7 +353,8 @@ class DriveCrossDeviceKeyTest {
             tv.sync.backUpNow()
             withTimeout(10_000) { tv.sync.state.first { !it.busy && it.message == "Backed up to Google Drive." } }
             phone.sync.restoreNow()
-            withTimeout(10_000) { phone.sync.state.first { !it.busy && it.message == "Restored from Google Drive." } }
+            val restored = kotlinx.coroutines.withTimeoutOrNull(10_000) { phone.sync.state.first { !it.busy && it.message == "Restored from Google Drive." } }
+            assertNotNull(phone.sync.state.value.message, restored)
             assertEquals(tv.debrid.settings.first(), phone.debrid.settings.first())
             assertEquals(1, keys.revision)
         } finally {

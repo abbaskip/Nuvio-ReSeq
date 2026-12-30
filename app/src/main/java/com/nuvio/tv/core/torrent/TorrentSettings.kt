@@ -77,12 +77,12 @@ class TorrentSettings @Inject constructor(
         )
     }
 
-    fun setP2pEnabled(enabled: Boolean) {
+    fun setP2pEnabled(enabled: Boolean): kotlinx.coroutines.Job {
         // Deny immediately, even while DataStore is writing. Only a committed opt-in
         // can lift the block, and an older write must never undo a newer opt-out.
         if (!enabled) optOut.value = Any()
         val previousOptOut = optOut.value
-        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        return scope.launch(start = CoroutineStart.UNDISPATCHED) {
             consentWrites.withLock {
                 context.torrentDataStore.edit { it[Keys.P2P_ENABLED] = enabled }
                 if (enabled) optOut.compareAndSet(previousOptOut, null)

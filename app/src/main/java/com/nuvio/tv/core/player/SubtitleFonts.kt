@@ -10,6 +10,8 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.UUID
@@ -140,7 +142,7 @@ class SubtitleFontStore internal constructor(private val dir: File) {
         target.parentFile?.mkdirs()
         val temporary = File(target.path + ".tmp")
         temporary.writeBytes(bytes)
-        check(temporary.renameTo(target))
+        FileSystem.SYSTEM.atomicMove(temporary.toOkioPath(), target.toOkioPath())
     }
 
     private fun indexFile() = File(dir, "fonts.json")

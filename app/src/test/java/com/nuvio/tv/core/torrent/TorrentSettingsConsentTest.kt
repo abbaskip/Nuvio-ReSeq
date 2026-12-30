@@ -1,6 +1,5 @@
 package com.nuvio.tv.core.torrent
 
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -32,14 +31,11 @@ class TorrentSettingsConsentTest {
             // A later write confirms that all earlier writes have drained.
             settings.setP2pEnabled(true)
             settings.settings.first { it.p2pEnabled }
-            settings.setP2pEnabled(false)
+            val persisted = settings.setP2pEnabled(false)
             assertFalse(settings.settings.first().p2pEnabled)
 
-            // A new instance has no in-memory opt-out. Check the persisted value
-            // with fresh reads while the asynchronous write finishes, without
-            // depending on a change notification during reader startup.
-            val reader = TorrentSettings(context)
-            while (reader.settings.first().p2pEnabled) delay(10)
+            // A fresh reader sees the persisted opt-out after the write completes.
+            persisted.join()
             assertFalse(TorrentSettings(context).settings.first().p2pEnabled)
             assertFalse(settings.settings.first().p2pEnabled)
         }

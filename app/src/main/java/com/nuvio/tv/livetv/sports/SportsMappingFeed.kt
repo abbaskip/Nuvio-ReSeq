@@ -5,6 +5,8 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
@@ -129,7 +131,7 @@ internal class SportsMappingFeed(
                             it.writeLong(now)
                             it.write(bytes)
                         }
-                        check(temp.renameTo(file))
+                        FileSystem.SYSTEM.atomicMove(temp.toOkioPath(), file.toOkioPath())
                         data = parsed
                         etag = tag
                     }

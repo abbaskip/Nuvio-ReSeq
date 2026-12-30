@@ -67,7 +67,7 @@ class PlaybackSettingsViewModel @Inject constructor(
     val torrentCacheState: StateFlow<TorrentCacheState> = torrentService.cacheState
     val torrentState: StateFlow<TorrentState> = torrentService.state
 
-    fun setP2pEnabled(enabled: Boolean) = torrentSettings.setP2pEnabled(enabled)
+    fun setP2pEnabled(enabled: Boolean) { torrentSettings.setP2pEnabled(enabled) }
     fun setHideTorrentStats(enabled: Boolean) = torrentSettings.setHideTorrentStats(enabled)
     fun setTorrentProfile(profile: TorrentProfile) = torrentSettings.setTorrentProfile(profile)
     fun setTorrentCacheSize(size: TorrentCacheSize) = torrentSettings.setCacheSize(size)

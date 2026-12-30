@@ -341,15 +341,16 @@ internal fun MobileVodPlayer(media: MobileOfflineMedia, back: () -> Unit, openPa
         vm.resumeForLifecycle()
         onStopOrDispose { vm.pauseForLifecycle() }
     }
+    val subtitleSizePx = com.nuvio.tv.ui.screens.player.subtitleTextSizePx(state.effectiveSubtitleStyle.size)
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (state.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER) {
-            MpvPlayerSurface(vm, state.isPlaying, state.isBuffering, state.aspectMode, state.effectiveSubtitleStyle, state.effectiveAssSubtitleStyle,
+            MpvPlayerSurface(vm, state.isPlaying, state.isBuffering, state.aspectMode, state.effectiveSubtitleStyle, subtitleSizePx, state.effectiveAssSubtitleStyle,
                 subtitleLiftPx = 0f, subtitleTrackKey = state.currentVideoId, onSubtitleTextMetricsChanged = {}, modifier = Modifier.fillMaxSize())
         } else if (engine != null) {
             key(engine) {
                 ExoPlayerSurface(engine, vm.controller, state.isPlaying, state.isBuffering, state.aspectMode, state.tunnelingEnabled,
                     state.tunneledSurfaceFill, state.useLibass, state.libassRenderMode, letterboxMaskEnabled = true,
-                    subtitleStyle = state.effectiveSubtitleStyle, assSubtitleStyle = state.effectiveAssSubtitleStyle, subtitleLiftPx = 0f, onBindSubtitleView = vm::bindExoSubtitleView,
+                    subtitleStyle = state.effectiveSubtitleStyle, subtitleTextSizePx = subtitleSizePx, assSubtitleStyle = state.effectiveAssSubtitleStyle, subtitleLiftPx = 0f, onBindSubtitleView = vm::bindExoSubtitleView,
                     modifier = Modifier.fillMaxSize())
             }
         }

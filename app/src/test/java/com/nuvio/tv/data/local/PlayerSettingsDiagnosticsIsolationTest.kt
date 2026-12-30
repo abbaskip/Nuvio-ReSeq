@@ -27,11 +27,18 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.nio.file.Files
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 class PlayerSettingsDiagnosticsIsolationTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private fun fixtureContext() = mockk<Context>(relaxed = true) {
+        every { applicationContext } returns this
+        every { filesDir } returns folder.root
+    }
 
     private val diagnosticsKey = stringPreferencesKey("last_playback_diagnostics_json")
     private val lastMigrationKey = booleanPreferencesKey("migration_vod_cache_back_buffer_zeroed_done")
@@ -228,13 +235,9 @@ class PlayerSettingsDiagnosticsIsolationTest {
 
     @Test
     fun `ProfileDataStoreFactory stores playback_diagnostics in dedicated profile files and clears on clearProfile`() = runBlocking {
-        val tempDir = Files.createTempDirectory("playback_diagnostics_factory_test").toFile()
+        val tempDir = folder.root
+        val factory = ProfileDataStoreFactory(fixtureContext())
         try {
-            val context = mockk<Context>(relaxed = true) {
-                every { applicationContext } returns this
-                every { filesDir } returns tempDir
-            }
-            val factory = ProfileDataStoreFactory(context)
 
             val p1Diag = LastPlaybackDiagnostics(timestampMs = 10L, host = "p1.example", result = "Played")
             val p2Diag = LastPlaybackDiagnostics(timestampMs = 20L, host = "p2.example", result = "Played")
@@ -258,7 +261,7 @@ class PlayerSettingsDiagnosticsIsolationTest {
             assertEquals(p1Diag, LastPlaybackDiagnostics.fromJson(p1Stored!!))
             assertNull(p2Stored)
         } finally {
-            tempDir.deleteRecursively()
+            factory.clearProfileScopedData()
         }
     }
 
@@ -274,7 +277,7 @@ class PlayerSettingsDiagnosticsIsolationTest {
         val profileManager = mockk<ProfileManager>(relaxed = true) {
             every { this@mockk.activeProfileId } returns activeProfileId
         }
-        val context = mockk<Context>(relaxed = true)
+        val context = fixtureContext()
         val dataStore = PlayerSettingsDataStore(factory, profileManager, context)
         return Harness(dataStore, activeProfileId, stores)
     }

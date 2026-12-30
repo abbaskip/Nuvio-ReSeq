@@ -10,6 +10,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nuvio.tv.TvHiltTestActivity
 import com.nuvio.tv.domain.model.*
 import com.nuvio.tv.ui.screens.search.AdvancedDiscoverScreen
+import com.nuvio.tv.ui.screens.search.AdvancedDiscoverUiState
+import com.nuvio.tv.ui.screens.search.SaveResults
 import com.nuvio.tv.ui.screens.settings.ContentDiscoverySettingsContent
 import com.nuvio.tv.ui.theme.NuvioTheme
 import org.junit.Assert.assertEquals
@@ -56,6 +58,28 @@ class CatalogDiscoveryTvTest {
         press("Mix mode")
         compose.onNodeWithText("✓  Shuffle (unwatched only)").assertIsDisplayed()
         press("Shuffle (all episodes)")
+    }
+
+    @Test fun liveCatalogIsOptInAndAdjustableWithTheRemote() {
+        val film = TvMix("demo", "Example").preview().copy(id = "tmdb:1", type = ContentType.MOVIE, rawType = "movie")
+        val state = AdvancedDiscoverUiState(applied = DiscoveryQuery(), items = listOf(film),
+            spokenRequest = "New mysteries", suggestedName = "Mysteries")
+        compose.setContent {
+            NuvioTheme { SaveResults(state, {}, {}) }
+        }
+        press("Save results")
+        press("Create catalog")
+        compose.onNodeWithText("Save (1)").assertIsDisplayed()
+        compose.onNodeWithText("Live catalog · Off").performScrollTo()
+        press("Live catalog · Off")
+        compose.onNodeWithText("Save live catalog").assertIsDisplayed()
+        compose.onNodeWithText("Refresh · Weekly").performScrollTo()
+        press("Refresh · Weekly")
+        compose.onNodeWithText("Refresh · Every 30 days").assertIsDisplayed()
+        press("Refresh · Every 30 days")
+        compose.onNodeWithText("Refresh · Daily").assertIsDisplayed()
+        press("✓ Live catalog")
+        compose.onNodeWithText("Save (1)").assertIsDisplayed()
     }
 
     @Test fun discoveryPromptOpensAndCancelsWithoutSubmitting() {

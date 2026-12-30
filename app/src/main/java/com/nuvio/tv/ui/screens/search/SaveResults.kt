@@ -73,7 +73,8 @@ internal class SaveResultsViewModel @Inject constructor(
     }
 
     fun saveList(owner: CatalogOwner, target: String?, name: String, items: List<MetaPreview>,
-                 reasons: Map<String, String>, show: Boolean, done: (String) -> Unit) {
+                 reasons: Map<String, String>, show: Boolean, live: LiveCatalog? = null,
+                 excluded: List<MetaPreview> = emptyList(), done: (String) -> Unit) {
         var message = ""
         write(owner, { done(message) }) {
             val now = System.currentTimeMillis()
@@ -81,7 +82,12 @@ internal class SaveResultsViewModel @Inject constructor(
             if (target == null && !show) visibility(owner, new, false)
             store.edit(owner) { lists ->
                 val list = if (target == null) new else lists.first { it.id == target && !it.deleted }
-                val updated = list.append(items, reasons, now)
+                val selected = list.append(items, reasons, now)
+                val updated = if (target == null && live != null) {
+                    val skipped = if (excluded.isEmpty()) emptyList() else
+                        new.append(excluded, emptyMap(), now).titles.map { it.withoutMetadata() }
+                    selected.copy(live = live.copy(refreshed = now), titles = selected.titles + skipped)
+                } else selected
                 if (target == null) lists.add(updated) else lists[lists.indexOf(list)] = updated
                 val count = updated.active.size - list.active.size
                 message = when {
@@ -152,6 +158,9 @@ internal fun SaveResults(
     var name by remember { mutableStateOf(suggested.take(100)) }
     var include by remember { mutableStateOf(candidates.map { it.id }.toSet()) }
     var visible by remember { mutableStateOf(true) }
+    val prompt = snapshot.spokenRequest?.takeIf { it.isNotBlank() }
+    var live by remember { mutableStateOf(false) }
+    var interval by remember { mutableStateOf(CatalogInterval.WEEKLY) }
     var mode by remember { mutableStateOf(TvMixPlayMode.SHUFFLE_ALL) }
     val heading = when (step) {
         Destination.CHOOSE -> "Save results"
@@ -187,10 +196,15 @@ internal fun SaveResults(
                 val selected = candidates.filter { it.id in include }
                 val valid = !vm.busy && selected.isNotEmpty() && (step == Destination.SELECT || name.isNotBlank())
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    DiscoveryButton("Save (${selected.size})", Modifier.weight(1f), enabled = valid, primary = true) {
+                    val saveLive = step == Destination.CREATE && live && prompt != null
+                    val saveLabel = if (saveLive) "Save live catalog" else "Save (${selected.size})"
+                    DiscoveryButton(saveLabel, Modifier.weight(1f), enabled = valid, primary = true) {
                         if (step == Destination.MIX) vm.saveMix(owner, name, selected, mode) { saved("TV Mix saved") }
                         else vm.saveList(owner, target?.id.takeIf { step == Destination.SELECT }, name,
-                            selected, snapshot.reasons, visible, ::saved)
+                            selected, snapshot.reasons, visible,
+                            live = if (saveLive) LiveCatalog(requireNotNull(prompt), applied, interval, System.currentTimeMillis()) else null,
+                            excluded = if (saveLive) candidates.filterNot { it.id in include } else emptyList(),
+                            done = ::saved)
                     }
                     if (step == Destination.MIX) DiscoveryButton("Save & play", Modifier.weight(1f), enabled = valid) {
                         vm.saveMix(owner, name, selected, mode) { id -> close(); openMix(id) }
@@ -202,6 +216,23 @@ internal fun SaveResults(
                     }
                     if (step == Destination.CREATE) item {
                         DiscoveryButton(if (visible) "✓ Show on Home" else "Show on Home", wide) { visible = !visible }
+                    }
+                    if (step == Destination.CREATE && prompt != null) {
+                        item {
+                            DiscoveryButton(if (live) "✓ Live catalog" else "Live catalog · Off", wide, enabled = !vm.busy) {
+                                live = !live
+                            }
+                        }
+                        if (live) {
+                            item { DiscoveryButton("Refresh · " + interval.label, wide) { interval = interval.next() } }
+                            item {
+                                val storage = if (owner.user == null) "Saves the prompt on this device."
+                                    else "Syncs the prompt with your Nuvio profile."
+                                Text("$storage Repeats it when ReSeq is open and uses your AI quota. " +
+                                    "New matches replace suggestions. Unchecked titles stay excluded.",
+                                    color = NuvioTheme.colors.TextSecondary)
+                            }
+                        }
                     }
                     if (step == Destination.MIX) item {
                         DiscoveryButton("Mix mode · ${mode.label}", wide) {
@@ -227,6 +258,8 @@ internal fun SaveResults(
     }
 }
 
+private fun CustomCatalog.changeSchedule(action: LiveCatalog.() -> LiveCatalog) = copy(live = live?.action())
+
 @Composable
 internal fun CustomCatalogManager(vm: SaveResultsViewModel = hiltViewModel()) {
     var open by remember { mutableStateOf(false) }
@@ -250,7 +283,8 @@ internal fun CustomCatalogManager(vm: SaveResultsViewModel = hiltViewModel()) {
             if (list == null) {
                 items(lists, key = { it.id }) { entry ->
                     val hidden = if (entry.key in disabled) " · Hidden" else ""
-                    DiscoveryButton(entry.name + " · " + entry.active.size + hidden, wide) { id = entry.id }
+                    val live = entry.live?.let { if (it.paused) " · Paused" else " · Live" }.orEmpty()
+                    DiscoveryButton(entry.name + " · " + entry.active.size + live + hidden, wide) { id = entry.id }
                 }
             } else {
                 item {
@@ -259,6 +293,39 @@ internal fun CustomCatalogManager(vm: SaveResultsViewModel = hiltViewModel()) {
                 if (name != list.name) item {
                     DiscoveryButton("Rename", wide, enabled = name.isNotBlank() && !vm.busy) {
                         vm.change(owner, list.id) { it.copy(name = name.trim(), renamed = maxOf(it.renamed + 1, System.currentTimeMillis())) }
+                    }
+                }
+                list.live?.let { rule ->
+                    item {
+                        Text(rule.prompt, color = NuvioTheme.colors.TextPrimary, maxLines = 4,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                        Text("Last updated " + date.format(java.util.Date(rule.refreshed)), color = NuvioTheme.colors.TextSecondary)
+                    }
+                    item {
+                        DiscoveryButton("Refresh · " + rule.interval.label, wide, enabled = !vm.busy) {
+                            vm.change(owner, list.id) { it.changeSchedule { copy(interval = interval.next()) } }
+                        }
+                    }
+                    item {
+                        DiscoveryButton(if (rule.paused) "Resume live updates" else "Pause live updates", wide, enabled = !vm.busy) {
+                            vm.change(owner, list.id) { it.changeSchedule { copy(paused = !paused, requested = false, claim = null, attempt = 0) } }
+                        }
+                    }
+                    if (!rule.paused) item {
+                        val pending = rule.pending(System.currentTimeMillis())
+                        if (rule.attempt > 0 && !pending) Text("Could not refresh. Kept the previous titles. Will retry automatically.",
+                            color = NuvioTheme.colors.TextSecondary)
+                        if (rule.requested) Text("Refresh needs AI and TMDB set up on an active device.",
+                            color = NuvioTheme.colors.TextSecondary)
+                        val label = when {
+                            pending -> "Refreshing…"
+                            rule.requested -> "Refresh queued"
+                            else -> "Refresh now"
+                        }
+                        DiscoveryButton(label, wide, enabled = !vm.busy && !pending && !rule.requested) {
+                            vm.change(owner, list.id) { it.changeSchedule { copy(requested = true, attempt = 0, claim = null) } }
+                        }
                     }
                 }
                 item {

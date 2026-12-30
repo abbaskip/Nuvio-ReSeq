@@ -11,6 +11,10 @@ import com.nuvio.tv.domain.model.AuthState
 import com.nuvio.tv.domain.model.CatalogDocument
 import com.nuvio.tv.domain.model.CustomCatalog
 import com.nuvio.tv.domain.model.DiscoveryRecord
+import com.nuvio.tv.domain.model.editLists
+import com.nuvio.tv.domain.model.managedLists
+import com.nuvio.tv.domain.model.refreshedWith
+import java.util.UUID
 import io.github.jan.supabase.postgrest.Postgrest
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -25,12 +29,13 @@ internal data class CatalogOwner(val user: String?, val profile: Int)
 
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
-class CustomCatalogStore @Inject constructor(
+class CustomCatalogStore @Inject internal constructor(
     private val factory: ProfileDataStoreFactory,
     private val profiles: ProfileManager,
     private val auth: AuthManager,
     private val api: Postgrest,
-    private val identity: SyncClientIdentity
+    private val identity: SyncClientIdentity,
+    private val refresh: dagger.Lazy<LiveCatalogRefresh>
 ) {
     private val key = stringPreferencesKey("catalogs")
     private val empty = CatalogDocument(1, emptyList())
@@ -51,9 +56,11 @@ class CustomCatalogStore @Inject constructor(
     }
         .flowOn(Dispatchers.Default)
     internal val library = documents.map { entry ->
-        entry?.let { (owner, doc) -> owner to doc.lists.filterNot { it.deleted } }
+        entry?.let { (owner, doc) -> owner to doc.managedLists().filterNot { it.deleted } }
     }.distinctUntilChanged()
-    val catalogs = library.map { it?.second.orEmpty() }
+    val catalogs = library.map { entry ->
+        entry?.second.orEmpty().map { it.copy(live = null) }
+    }.distinctUntilChanged()
     internal fun records(profile: Int, prefix: String) = documents.map { data ->
         data?.takeIf { it.first.profile == profile }?.second?.records.orEmpty()
             .filter { it.id.startsWith(prefix) && it.value != null }
@@ -73,7 +80,7 @@ class CustomCatalogStore @Inject constructor(
     internal val syncFailed = combine(failed, owners) { error, current -> error != null && error == current }
 
     internal suspend fun edit(owner: CatalogOwner, change: (MutableList<CustomCatalog>) -> Unit) {
-        update(owner) { doc -> doc.copy(lists = doc.lists.toMutableList().apply(change)) }
+        update(owner) { doc -> doc.editLists(System.currentTimeMillis(), change) }
     }
 
     private suspend fun update(owner: CatalogOwner, change: (CatalogDocument) -> CatalogDocument) {
@@ -87,18 +94,12 @@ class CustomCatalogStore @Inject constructor(
     /** Run only while the TV or phone is visible. A new session always reconciles offline edits. */
     suspend fun syncWhileVisible() = withContext(Dispatchers.IO) {
         owners.collectLatest { owner ->
-            if (owner?.user == null) return@collectLatest
+            if (owner == null) return@collectLatest
             merge(changes, flow { while (true) { emit(Unit); delay(120_000) } }).conflate().collect {
                 try {
                     lock.withLock {
-                        try {
-                            reconcile(owner)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            if (owner != owner() || !auth.refreshSessionIfJwtExpired(e)) throw e
-                            reconcile(owner)
-                        }
+                        if (owner.user != null) sync(owner)
+                        refreshDue(owner)
                     }
                     failed.value = null
                 } catch (e: CancellationException) {
@@ -107,6 +108,60 @@ class CustomCatalogStore @Inject constructor(
                     failed.value = owner
                 }
             }
+        }
+    }
+
+    private suspend fun sync(owner: CatalogOwner) {
+        try {
+            reconcile(owner)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (owner != owner() || !auth.refreshSessionIfJwtExpired(e)) throw e
+            reconcile(owner)
+        }
+    }
+
+    private suspend fun lists(owner: CatalogOwner) = decode(store(owner).data.first()[key]).managedLists()
+
+    // Serialize with sync. A claim wakes the loop again for other due catalogs and backs off
+    // even if Android stops the activity during the request. Guests need no network sync.
+    internal suspend fun refreshDue(owner: CatalogOwner, now: Long = System.currentTimeMillis()) {
+        val list = lists(owner).firstOrNull { !it.deleted && it.live?.due(now) == true } ?: return
+        val loader = refresh.get()
+        if (owner != owner() || !loader.configured(owner.profile)) return
+        val rule = requireNotNull(list.live)
+        val claim = rule.copy(attempt = now, claim = UUID.randomUUID().toString(), requested = false)
+        edit(owner) { lists ->
+            val index = lists.indexOfFirst { it.id == list.id && !it.deleted && it.live == rule }
+            if (index >= 0) lists[index] = lists[index].copy(live = claim)
+        }
+        if (owner.user != null) {
+            // Publish the claim, then reread after simultaneous writers have had time to settle.
+            sync(owner)
+            delay(1500)
+            sync(owner)
+        }
+        if (owner != owner() || lists(owner).none { it.id == list.id && !it.deleted && it.live == claim }) return
+        val matches = try {
+            withTimeoutOrNull(180_000L) { loader.load(owner.profile, rule) }
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            null
+        }
+        currentCoroutineContext().ensureActive()
+        if (owner != owner()) return
+        // Honor pauses, removals or deletion from a second device during a slow AI request.
+        if (owner.user != null) sync(owner)
+        edit(owner) { lists ->
+            val index = lists.indexOfFirst { it.id == list.id && !it.deleted && it.live == claim }
+            if (index < 0) return@edit
+            val current = lists[index]
+            val updated = matches?.let { current.refreshedWith(it.items, it.reasons, System.currentTimeMillis()) }
+            lists[index] = if (updated == null || updated == current) {
+                current.copy(live = claim.copy(claim = null))
+            } else updated
         }
     }
 

@@ -332,6 +332,9 @@ The selected provider receives your prompt and the information needed for that t
 Choose **Save results** to keep the titles currently loaded after filtering. All start selected. Deselect any you want to leave out, then edit the suggested name if needed.
 
 - **Create catalog** gives the selection its own poster row on Home. Turn off **Show on Home** to keep it hidden. Use **Add to existing catalog** to extend a movie or series catalog without repeating titles. Manage it under **Library → Custom catalogs** or change its position in **Reorder Home Catalogs**.
+- For results from **In your own words**, choose **Create catalog** and turn on **Live catalog**. Choose **Daily**, **Weekly** (the default), or **Every 30 days**. A live catalog repeats your original prompt with the profile’s current AI provider and reapplies the discovery filters. Scheduled refreshes use AI quota. ReSeq checks while open and catches up when you return.
+- Use **Library → Custom catalogs** to see the prompt and last update, change the interval, pause or resume updates, or **Refresh now**. New results replace earlier suggestions in the same Home row. Titles you deselect or remove stay excluded, and titles you add manually stay in the catalog. If a refresh fails or finds no eligible matches, ReSeq keeps the old list and retries later.
+- Live catalogs sync the prompt and schedule with your Nuvio profile. A signed-in device needs cloud sync, AI and TMDB access to run a refresh. Other devices can show the synced results without those API keys. Guest refreshes run on the device that saved the catalog.
 - **Save as TV Mix** is available for series. Choose a mix mode, then **Save** or **Save & play** to open the episode preview. **Play as TV Mix** still starts a temporary session on TV.
 - **Save discovery** keeps the search and filters. Turn on **Sync new search and prompt with Nuvio** to share a new saved search with your other ReSeq devices.
 

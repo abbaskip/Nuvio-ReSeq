@@ -64,6 +64,23 @@ class CustomCatalogTest {
         assertTrue(runCatching { list.append(listOf(movie), emptyMap(), 5) }.isFailure)
     }
 
+    @Test fun laterOfflinePauseCannotRestoreAnEarlierBatch() {
+        val rule = LiveCatalog("Series", DiscoveryQuery(television = true), CatalogInterval.WEEKLY, 2)
+        val original = CatalogDocument(1, emptyList()).editLists(2) {
+            it.add(list.append(listOf(show(1)), emptyMap(), 2).copy(live = rule))
+        }
+        val fresh = original.editLists(3) {
+            it[0] = it[0].refreshedWith(listOf(show(2)), emptyMap(), 3)
+        }
+        val pause = original.editLists(4) { it[0] = it[0].copy(live = rule.copy(paused = true)) }
+        val merged = fresh.merge(pause)
+        assertEquals(merged, pause.merge(fresh))
+        assertEquals(merged, merged.merge(pause))
+        val result = merged.managedLists().single()
+        assertEquals(listOf("tmdb:2"), result.active.map { it.id })
+        assertEquals(rule.copy(paused = true, refreshed = 3), result.live)
+    }
+
     @Test fun incompatibleDocumentsCannotBeOverwritten() {
         assertTrue(runCatching { Json.decodeFromString<CatalogDocument>("""{"version":2,"lists":[]}""") }.isFailure)
         assertTrue(runCatching { CatalogDocument(1, listOf(list, list)) }.isFailure)

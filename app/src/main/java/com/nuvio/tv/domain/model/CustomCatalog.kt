@@ -41,7 +41,9 @@ data class CustomCatalog(
     val created: Long,
     val renamed: Long = created,
     val titles: List<CatalogTitle> = emptyList(),
-    val deleted: Boolean = false
+    val deleted: Boolean = false,
+    // Attached only while reading/editing a list. Serialized in the companion discovery record.
+    @kotlinx.serialization.Transient val live: LiveCatalog? = null
 ) {
     val type get() = if (series) ContentType.SERIES else ContentType.MOVIE
     val key get() = catalogRowLegacyKey(CUSTOM_CATALOG_ADDON, type.toApiString(), id)
@@ -102,7 +104,6 @@ data class CatalogDocument(
     fun merge(other: CatalogDocument) = CatalogDocument(1, (lists + other.lists)
         .groupBy { it.id }.values.map { it.reduce(CustomCatalog::merge) }
         .sortedWith(compareBy({ it.created }, { it.id })),
-        (records + other.records).groupBy { it.id }.values.map { versions ->
-            versions.maxWith(compareBy({ it.value == null }, { it.updated }, { it.value }))
-        }.sortedBy { it.id })
+        (records + other.records).groupBy { it.id }.values.map(::mergeDiscoveryRecords)
+            .sortedBy { it.id }).cleanLiveBatches()
 }

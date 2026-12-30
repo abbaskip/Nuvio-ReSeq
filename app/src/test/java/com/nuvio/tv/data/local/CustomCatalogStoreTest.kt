@@ -11,6 +11,9 @@ import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.sync.SyncClientIdentity
 import com.nuvio.tv.domain.model.AuthState
 import com.nuvio.tv.domain.model.CustomCatalog
+import com.nuvio.tv.domain.model.CatalogInterval
+import com.nuvio.tv.domain.model.LiveCatalog
+import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.TvMix
 import com.nuvio.tv.domain.model.TvMixShow
 import com.nuvio.tv.domain.model.TvMixPlayMode
@@ -55,12 +58,12 @@ class CustomCatalogStoreTest {
     private val factory = mockk<ProfileDataStoreFactory> {
         every { get(any(), any()) } returns Memory()
     }
-    private fun device(): CustomCatalogStore {
+    private fun device(loader: LiveCatalogRefresh = mockk()): CustomCatalogStore {
         val stores = mutableMapOf<Pair<Int, String>, Memory>()
         val factory = mockk<ProfileDataStoreFactory> {
             every { get(any(), any()) } answers { stores.getOrPut(firstArg<Int>() to secondArg<String>(), ::Memory) }
         }
-        return CustomCatalogStore(factory, profiles, auth, api, identity)
+        return CustomCatalogStore(factory, profiles, auth, api, identity) { loader }
     }
 
     init {
@@ -110,6 +113,128 @@ class CustomCatalogStoreTest {
         assertTrue(opened.startsWith(DISCOVERY_MIX))
         assertEquals(opened, mixes.mixes.first().single().id)
         assertEquals(TvMixPlayMode.IN_ORDER, mixes.mixes.first().single().effectiveDefault)
+    }
+
+    private fun show(id: Int) = TvMix("example", "Test").preview().copy(id = "tmdb:$id",
+        name = "Show $id", type = ContentType.SERIES, rawType = "series", poster = null)
+    private val rule = LiveCatalog("Recent mysteries", DiscoveryQuery(television = true), CatalogInterval.DAILY, 1)
+    private val original = list.append(listOf(show(1)), emptyMap(), 1).copy(live = rule)
+
+    @Test fun savesLiveCatalogAndSyncsOneFreshBatchWithoutReplayingThePrompt() = runTest {
+        val loader = mockk<LiveCatalogRefresh>()
+        every { loader.configured(2) } returns true
+        val phone = device(loader)
+        val tv = device(loader)
+        val owner = phone.owner()
+        val vm = SaveResultsViewModel(phone, mockk(relaxed = true), mockk(relaxed = true), TvMixStore(factory, profiles, phone))
+        vm.saveList(owner, null, "My mysteries", listOf(show(1)), emptyMap(), true, rule, listOf(show(2))) {}
+        advanceUntilIdle()
+        val saved = phone.library.first()!!.second.single()
+        val schedule = requireNotNull(saved.live)
+        assertEquals(rule.prompt, schedule.prompt)
+        assertEquals(listOf(show(1).id), saved.active.map { it.id })
+        phone.edit(owner) { it[0] = it[0].append(listOf(show(3)), emptyMap(), schedule.refreshed + 1) }
+        phone.reconcile(owner)
+        tv.reconcile(owner)
+        assertEquals(schedule, tv.library.first()!!.second.single().live)
+        val due = schedule.refreshed + 86_400_000
+        tv.refreshDue(owner, due - 1)
+        coVerify(exactly = 0) { loader.load(any(), any()) }
+        coEvery { loader.load(2, schedule) } returns CatalogMatches(listOf(show(2), show(4)), mapOf("tmdb:4" to "Fresh"))
+        tv.refreshDue(owner, due)
+        tv.reconcile(owner)
+        phone.reconcile(owner)
+        phone.refreshDue(owner)
+        val refreshed = phone.catalogs.first().single()
+        assertEquals(saved.key, refreshed.key)
+        assertEquals("My mysteries", refreshed.name)
+        assertEquals(listOf("tmdb:4", "tmdb:3"), refreshed.active.map { it.id })
+        assertEquals("Fresh", refreshed.active.first().reason)
+        assertEquals(refreshed, tv.catalogs.first().single())
+        coVerify(exactly = 1) { loader.load(any(), any()) }
+        phone.edit(owner) { it[0] = it[0].copy(deleted = true, titles = emptyList()) }
+        phone.reconcile(owner)
+        tv.reconcile(owner)
+        assertTrue(tv.catalogs.first().isEmpty())
+        assertFalse(remote.toString().contains(rule.prompt))
+    }
+
+    @Test fun failuresAndEmptyResponsesKeepLastGoodTitlesAndBackOff() = runTest {
+        val loader = mockk<LiveCatalogRefresh>()
+        every { loader.configured(any()) } returns true
+        coEvery { loader.load(any(), any()) } throws java.io.IOException() andThen CatalogMatches(emptyList(), emptyMap())
+        val tv = device(loader)
+        val owner = tv.owner()
+        tv.edit(owner) { it.add(original) }
+        val now = 90_000_000L
+        tv.refreshDue(owner, now)
+        tv.refreshDue(owner, now + 120_000)
+        coVerify(exactly = 1) { loader.load(any(), any()) }
+        tv.refreshDue(owner, now + 6 * 3_600_000)
+        coVerify(exactly = 2) { loader.load(any(), any()) }
+        val current = tv.library.first()!!.second.single()
+        assertEquals(original.active, current.active)
+        assertEquals(rule.refreshed, current.live?.refreshed)
+    }
+
+    @Test fun concurrentDeviceSeesTheClaimAndCanPauseBeforeTheAiReturns() = runTest {
+        val loader = mockk<LiveCatalogRefresh>()
+        every { loader.configured(any()) } returns true
+        val tv = device(loader)
+        val phone = device(loader)
+        val owner = tv.owner()
+        tv.edit(owner) { it.add(original) }
+        tv.reconcile(owner)
+        var pauseSent = false
+        coEvery { loader.load(2, rule) } coAnswers {
+            phone.reconcile(owner)
+            phone.refreshDue(owner)
+            phone.edit(owner) { lists ->
+                val claimed = requireNotNull(lists.single().live)
+                assertNotNull(claimed.claim)
+                lists[0] = lists[0].copy(live = claimed.copy(paused = true))
+            }
+            phone.reconcile(owner)
+            pauseSent = true
+            CatalogMatches(listOf(show(4)), emptyMap())
+        }
+        tv.refreshDue(owner)
+        assertTrue("Phone did not publish its pause", pauseSent)
+        assertTrue("TV ignored the pause", tv.library.first()!!.second.single().live!!.paused)
+        assertEquals(original.active, tv.catalogs.first().single().active)
+        coVerify(exactly = 1) { loader.load(any(), any()) }
+    }
+
+    @Test fun staticListsNeverRequestAiAndMissingKeysDoNotClaimRefresh() = runTest {
+        val loader = mockk<LiveCatalogRefresh>()
+        val tv = device(loader)
+        val owner = tv.owner()
+        tv.edit(owner) { it.add(original.copy(live = null)) }
+        tv.refreshDue(owner)
+        verify(exactly = 0) { loader.configured(any()) }
+        tv.edit(owner) { it[0] = original }
+        every { loader.configured(any()) } returns false
+        tv.refreshDue(owner)
+        assertEquals(rule, tv.library.first()!!.second.single().live)
+        coVerify(exactly = 0) { loader.load(any(), any()) }
+    }
+
+    @Test fun guestRefreshHonoursPauseOnAnotherScreenAndNeverUsesCloud() = runTest {
+        authState.value = AuthState.SignedOut
+        val loader = mockk<LiveCatalogRefresh>()
+        every { loader.configured(any()) } returns true
+        val guest = device(loader)
+        val owner = guest.owner()
+        guest.edit(owner) { it.add(original) }
+        coEvery { loader.load(2, rule) } coAnswers {
+            guest.edit(owner) { it[0] = it[0].copy(live = rule.copy(paused = true)) }
+            CatalogMatches(listOf(show(4)), emptyMap())
+        }
+        guest.refreshDue(owner)
+        guest.refreshDue(owner)
+        assertEquals(original.active, guest.catalogs.first().single().active)
+        coVerify(exactly = 1) { loader.load(any(), any()) }
+        coVerify(exactly = 0) { api.rpc(any(), any<JsonObject>()) }
     }
 
     @Test fun twoDevicesReconcileIndependentChangesAndDeletions() = runTest {

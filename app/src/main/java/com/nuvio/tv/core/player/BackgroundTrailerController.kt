@@ -116,7 +116,10 @@ class BackgroundTrailerController @Inject constructor() {
         }
         if (!owners.contains(owner)) {
             owners.add(owner)
-            if (pinnedOwner != null) finishTransfer(removeSource = pinnedOwnerDisposed || pinnedOwner == CARD_TRANSFER_OWNER)
+            if (pinnedOwner != null) finishTransfer(
+                removeSource = pinnedOwnerDisposed || pinnedOwner == CARD_TRANSFER_OWNER,
+                keepOpening = transfer?.videoUrl == request.videoUrl
+            )
         }
     }
 
@@ -194,6 +197,7 @@ class BackgroundTrailerController @Inject constructor() {
     }
 
     fun beginCardTransfer(handoff: TrailerHandoff) {
+        if (pinnedOwner != null) cancelPinnedTransfer()
         remove(CARD_TRANSFER_OWNER)
         requests[CARD_TRANSFER_OWNER] = BackgroundTrailerRequest(
             videoUrl = handoff.videoUrl,
@@ -238,10 +242,13 @@ class BackgroundTrailerController @Inject constructor() {
 
     private fun cancelPinnedTransfer() = finishTransfer(removeSource = true)
 
-    private fun finishTransfer(removeSource: Boolean) {
+    private fun finishTransfer(removeSource: Boolean, keepOpening: Boolean = false) {
         val owner = pinnedOwner
         pinnedOwner = null
-        finishOpening()
+        if (!keepOpening) {
+            cardHandoff = null
+            finishOpening()
+        }
         transfer = null
         transferTimeoutJob?.cancel()
         transferTimeoutJob = null

@@ -697,6 +697,10 @@ class LayoutPreferenceDataStore @Inject constructor(
         }
     }
 
+    suspend fun setLivePanelBlur(enabled: Boolean) {
+        store().edit { it[modernSidebarBlurEnabledKey] = enabled }
+    }
+
     suspend fun setModernLandscapePostersEnabled(enabled: Boolean) {
         store().edit { prefs ->
             prefs[modernLandscapePostersEnabledKey] = enabled

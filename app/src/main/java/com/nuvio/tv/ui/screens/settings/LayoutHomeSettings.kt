@@ -251,8 +251,16 @@ internal fun LayoutSidebarSection(
         checked = uiState.modernSidebarEnabled,
         onToggle = { onEvent(LayoutSettingsEvent.SetModernSidebarEnabled(!uiState.modernSidebarEnabled)) }
     )
-    if (uiState.modernSidebarEnabled) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+    if (uiState.modernSidebarEnabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        if (topNavigation) {
+            val blur = uiState.modernSidebarGlass != com.nuvio.tv.domain.model.SidebarGlass.NONE
+            SettingsToggleRow(
+                title = stringResource(R.string.tv_layout_live_tv_panel_blur),
+                subtitle = stringResource(R.string.tv_layout_live_tv_panel_blur_description),
+                checked = blur,
+                onToggle = { onEvent(LayoutSettingsEvent.SetLivePanelBlur(!blur)) }
+            )
+        } else {
             SidebarGlassRow(
                 glass = uiState.modernSidebarGlass,
                 onGlassSelected = { onEvent(LayoutSettingsEvent.SetModernSidebarGlass(it)) }

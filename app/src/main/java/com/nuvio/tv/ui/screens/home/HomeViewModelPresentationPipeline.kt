@@ -961,8 +961,8 @@ internal fun HomeViewModel.updateCatalogItemMdbListRatings(
 
     val existing = _enrichedPreviews.value[itemId]
     if (existing != null) {
-        val enriched = findCatalogItemById(itemId)
-        if (enriched != null && enriched != existing) {
+        val enriched = mergeItem(existing)
+        if (enriched != existing) {
             _lastEnrichedPreview.value = enriched
             addEnrichedPreview(itemId, enriched)
         }

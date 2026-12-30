@@ -135,11 +135,16 @@ internal fun MatchCentre(
     hideScores: Boolean,
     use24h: Boolean,
     us: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    leagueTable: Standings? = null
 ) {
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
+    val positions = remember(ev, x?.table, leagueTable, hideScores, cricketTable) {
+        if (hideScores || cricketTable != null) emptyList()
+        else x?.table.orEmpty().ifEmpty { cachedMatchTable(ev, sport, leagueTable) }
+    }
     val awayColor = teamColor(ev.away, Color(0xFF5B8DEF))
     val homeColor = teamColor(ev.home, Color(0xFFE5484D))
     val gameNumbers = !hideScores && !ev.awaitingUpdate && ev.state != GameState.PRE
@@ -176,9 +181,11 @@ internal fun MatchCentre(
         if (!hideScores && cricketTable != null) {
             add(MatchPage("Competition table") { TablePanel(cricketSections(ev, cricketTable)) })
         }
+        if (!hideScores && x != null && (x.form.isNotEmpty() || x.meetings.isNotEmpty())) {
+            add(MatchPage("Form & meetings") { FormPanel(x) })
+        }
+        if (positions.isNotEmpty()) add(MatchPage("League positions") { TablePanel(positions) })
         if (!hideScores && x != null) {
-            if (x.form.isNotEmpty() || x.meetings.isNotEmpty()) add(MatchPage("Form & meetings") { FormPanel(x) })
-            if (cricketTable == null && x.table.isNotEmpty()) add(MatchPage("League positions") { TablePanel(x.table) })
             if (x.lineups.isNotEmpty()) add(MatchPage("Starting line-ups") { LineupsPanel(x) })
             if (x.winHistory.size >= 2 || x.hasOdds) add(MatchPage("Win probability") { ChancePanel(ev, x, awayColor, homeColor) })
         }
@@ -352,7 +359,8 @@ private fun ChanceBar(ev: SportsEvent, x: GameExtras, awayColor: Color, homeColo
 }
 
 private fun tableColumnWidth(label: String?) = when (label) {
-    "PCT", "PTS", "NRR" -> 43.dp
+    "%", "Overall" -> 52.dp
+    "PCT", "PTS", "NRR", "Conf" -> 43.dp
     "M", "W", "D", "L" -> 24.dp
     else -> 32.dp
 }

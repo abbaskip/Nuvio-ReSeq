@@ -79,12 +79,12 @@ class SportsNbaLiveTest {
             assertEquals(listOf(false, true, false), section.rows.map { it.highlighted })
         }
 
-        // Opponents from the same division still get separate windows. No invented neighbour above first.
+        // Adjacent opponents share their short division, even when the feed is out of order.
         val sameDivision = event.copy(home = event.home!!.copy(team = event.home!!.team.copy(id = "top-0")))
-        val neighbours = SportsExtras.parse(summary, sameDivision, Sport.BASKETBALL).table
-        assertEquals(listOf("Group 0", "Group 0"), neighbours.map { it.heading })
-        assertEquals(listOf("1", "2"), neighbours.last().rows.map { it.pos })
-        assertEquals("Above 0", neighbours.last().rows.single { it.highlighted }.team)
+        val division = SportsExtras.parse(summary, sameDivision, Sport.BASKETBALL).table.single()
+        assertEquals("Group 0", division.heading)
+        assertEquals(listOf("1", "2", "3", "4"), division.rows.map { it.pos })
+        assertEquals(listOf(true, true, false, false), division.rows.map { it.highlighted })
 
         val last = event.copy(away = event.away!!.copy(team = event.away!!.team.copy(id = "fourth-0")))
         assertEquals(listOf("3", "4"), SportsExtras.parse(summary, last, Sport.BASKETBALL).table.first().rows.map { it.pos })

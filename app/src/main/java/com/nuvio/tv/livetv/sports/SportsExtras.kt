@@ -24,7 +24,7 @@ data class FormRow(val teamId: String?, val team: String, val results: List<Stri
 /** One earlier meeting: when, and how it went ("Everton 0–2 Arsenal"). */
 data class Meeting(val dateMs: Long?, val text: String)
 
-/** A small window around one fixture participant, within its own division or group. */
+/** Standings around one participant or a nearby pair in the same group. */
 data class TeamTableSection(val heading: String, val columns: List<String>, val rows: List<TableRow>)
 data class TableRow(val pos: String, val team: String, val values: List<String>, val highlighted: Boolean)
 
@@ -100,7 +100,7 @@ internal object SportsExtras {
             form = runCatching { form(root, ::nameOf) }.getOrDefault(emptyList()),
             meetings = runCatching { meetings(root, ::nameOf) }.getOrDefault(emptyList()),
             lineups = runCatching { lineups(root, ::nameOf) }.getOrDefault(emptyList())
-        ).let { e -> runCatching { e.copy(table = table(root, ev.ordered(sport))) }.getOrDefault(e) }
+        ).let { e -> runCatching { e.copy(table = table(root, ev, sport)) }.getOrDefault(e) }
             .let { e -> runCatching { info(root, e) }.getOrDefault(e) }
             .let { e -> runCatching { odds(root, e) }.getOrDefault(e) }
     }
@@ -204,44 +204,32 @@ internal object SportsExtras {
             if (starters.size < 5) null else Lineup(nameOf(team?.s("id"), team?.s("displayName")), team?.s("id"), r.s("formation"), starters)
         }.take(2)
 
-    // Work within a single group for each team, including same-division matchups.
-    private fun table(root: JSONObject, sides: List<Side>): List<TeamTableSection> {
+    private fun table(root: JSONObject, ev: SportsEvent, sport: Sport): List<TeamTableSection> {
         val standings = root.optJSONObject("standings") ?: return emptyList()
-        fun stat(entry: JSONObject, vararg names: String): String? = entry.optJSONArray("stats").objs()
-            .firstOrNull { it.s("name") in names || it.s("type") in names }?.s("displayValue")
-        fun teamName(entry: JSONObject): String? = entry.optJSONObject("team")?.s("displayName")
-            ?: (entry.opt("team") as? String)
-        fun matches(entry: JSONObject, team: TeamInfo): Boolean {
-            val id = entry.optJSONObject("team")?.s("id") ?: entry.s("id")
-            if (id != null) return id == team.id
-            return teamName(entry)?.let { it.equals(team.name, true) || it.equals(team.fullName, true) } == true
-        }
-        val groups = standings.optJSONArray("groups").objs().map { group ->
-            val heading = group.s("header") ?: group.s("name") ?: standings.s("header")
+        // Rugby summaries can embed a standings response under children instead of groups.
+        val groups = standings.optJSONArray("groups").objs().ifEmpty { standings.optJSONArray("children").objs() }
+        val tables = groups.map { group ->
+            val heading = group.s("header") ?: group.s("name") ?: standings.s("header").orEmpty()
             val entries = group.optJSONObject("standings")?.optJSONArray("entries").objs()
-            heading to entries
-        }
-        return sides.mapNotNull { side ->
-            val (heading, entries) = groups.filter { (_, rows) -> rows.any { matches(it, side.team) } }
-                .minByOrNull { it.second.size } ?: return@mapNotNull null
-            val ranked = entries.mapIndexed { i, row ->
-                (stat(row, "rank", "position")?.toIntOrNull() ?: (i + 1)) to row
-            }.sortedBy { it.first }
-            val index = ranked.indexOfFirst { matches(it.second, side.team) }
-            val (position, participant) = ranked[index]
-            val points = stat(participant, "points") != null && stat(participant, "gamesPlayed") != null
-            val columns = if (points) listOf("P", "GD", "Pts") else listOf("W", "L", "PCT")
-            val rows = (maxOf(0, index - 1)..minOf(ranked.lastIndex, index + 1)).mapNotNull neighbour@{ i ->
-                val (rank, row) = ranked[i]
-                // Some summaries contain a partial table with gaps in the published ranks.
-                if (kotlin.math.abs(rank - position) > 1) return@neighbour null
-                val name = teamName(row) ?: return@neighbour null
-                val values = if (points) listOf(stat(row, "gamesPlayed"), stat(row, "pointDifferential", "differential"), stat(row, "points"))
-                    else listOf(stat(row, "wins"), stat(row, "losses"), stat(row, "winPercent", "leagueWinPercent"))
-                TableRow(rank.toString(), name, values.map { it ?: "–" }, highlighted = i == index)
+            val rows = entries.mapIndexedNotNull { i, entry ->
+                val team = entry.optJSONObject("team")
+                val name = team?.s("displayName") ?: team?.s("name") ?: (entry.opt("team") as? String)
+                    ?: return@mapIndexedNotNull null
+                val stats = buildMap<String, String> {
+                    for (stat in entry.optJSONArray("stats").objs()) {
+                        val value = stat.s("displayValue") ?: stat.s("value") ?: continue
+                        // Home and away splits reuse the overall stat name.
+                        if ('_' in stat.s("type").orEmpty()) continue
+                        stat.s("name")?.let { put(it, value) }
+                        stat.s("type")?.let { put(it, value) }
+                    }
+                }
+                val rank = (stats["rank"] ?: stats["position"])?.toIntOrNull()?.takeIf { it > 0 } ?: (i + 1)
+                StandingsRow(team?.s("id") ?: entry.s("id").orEmpty(), name, name, name, null, rank, stats)
             }
-            TeamTableSection(heading ?: side.team.name, columns, rows)
+            StandingsGroup(heading, null, rows.sortedBy { it.pos })
         }
+        return matchTableSections(ev.ordered(sport), sport, tables)
     }
 
     // ---- venue, weather, referee, attendance

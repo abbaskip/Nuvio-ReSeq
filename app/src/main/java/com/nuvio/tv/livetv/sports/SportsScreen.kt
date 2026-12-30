@@ -959,7 +959,7 @@ private fun SportsHub(
                             Modifier.fillMaxSize().focusRequester(centreFocus).focusProperties {
                                 left = requesterFor(highlighted.id)
                                 previewFocus?.let { up = it }
-                            })
+                            }, leagueTable = tables[highlighted.leagueId])
                     } else if (videoOn && (!allEvents || previewFocus != null)) {
                         NowPlayingPanel(page?.takeIf { it.playingKey == playingKey }?.playing, matches, settings, now, use24h, playingKey, viewModel)
                     }
@@ -1496,7 +1496,7 @@ private fun GamePage(
                 Spacer(Modifier.height(10.dp))
             }
             MatchCentre(ev, extras, cricketTable, leagueFixtures, settings.hideScores, use24h, SportsCatalog.regionOf(settings) == "US",
-                Modifier.fillMaxSize())
+                Modifier.fillMaxSize(), leagueTable = tables[ev.leagueId])
         }
     }
 }

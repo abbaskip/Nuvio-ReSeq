@@ -1,0 +1,53 @@
+name: Android pull request checks
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - 'app/**'
+      - '**/*.gradle*'
+      - 'gradle/**'
+      - 'scripts/ci.gradle'
+      - '.github/scripts/test-results.py'
+      - '.github/workflows/pr-android-checks.yml'
+permissions:
+  contents: read
+concurrency:
+  group: android-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: Full
+            flavor: full
+          - variant: Mobile
+            flavor: mobile
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build and test with fixture settings
+        run: >-
+          ./gradlew :app:assemble${{ matrix.variant }}Debug :app:test${{ matrix.variant }}DebugUnitTest
+          -PstabilityFixtures=true -PuseLocalFfmpegDecoder=false
+          --init-script scripts/ci.gradle --max-workers=2 --continue
+      - name: Summarise tests
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/test-results.py "${{ matrix.variant }}"
+      - name: Save test reports and available universal debug APK
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.flavor }}-debug-check
+          retention-days: 7
+          path: |
+            app/build/test-results/test${{ matrix.variant }}DebugUnitTest/TEST-*.xml
+            app/build/outputs/apk/${{ matrix.flavor }}/debug/*universal*.apk

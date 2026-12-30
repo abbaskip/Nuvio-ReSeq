@@ -73,10 +73,12 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
                             }
                         }
                     }
+                    result == LocalNavigationAdb.Result.NotConnected ->
+                        Text("Couldn’t confirm a live connection. In Accessibility, turn ReSeq TV navigation off and back on, then retry setup.")
                     result == LocalNavigationAdb.Result.PermissionAllowed ->
                         Text("Restricted settings are allowed. Open Accessibility and turn on ReSeq TV navigation.")
                     approvedPort != null ->
-                        Text("ADB is approved. Step 2 allows restricted settings where required and turns on ReSeq TV navigation.")
+                        Text("ADB is approved. Step 2 allows restricted settings where required and checks ReSeq TV navigation. If enabled but disconnected, it restarts the service once.")
                     else -> {
                         Text(if (fireTv) "If Developer Options is hidden, open My Fire TV → About and press OK on the device name seven times."
                              else "If Developer options is hidden, open About and press OK on Android TV OS build seven times.")
@@ -119,10 +121,10 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
                 if (running) return@TextButton
                 when {
                     finished -> close()
-                    result == LocalNavigationAdb.Result.PermissionAllowed -> context.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    result == LocalNavigationAdb.Result.PermissionAllowed || result == LocalNavigationAdb.Result.NotConnected -> context.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                     else -> {
                         running = true
-                        message = if (confirmedPort == null) "Waiting for the TV to approve debugging…" else "Enabling ReSeq TV navigation…"
+                        message = if (confirmedPort == null) "Waiting for the TV to approve debugging…" else "Checking ReSeq TV navigation…"
                         val targetPairPort = pairPort.takeIf { wireless }
                         val targetCode = code.takeIf { targetPairPort != null }
                         scope.launch {
@@ -164,7 +166,7 @@ internal fun LocalNavigationSetup(repair: Boolean, close: () -> Unit) {
             }, enabled = !running && (finished || result != null || confirmedPort != null || canApprove)) {
                 Text(when {
                     finished -> "Done"
-                    result == LocalNavigationAdb.Result.PermissionAllowed -> "Open Accessibility"
+                    result == LocalNavigationAdb.Result.PermissionAllowed || result == LocalNavigationAdb.Result.NotConnected -> "Open Accessibility"
                     confirmedPort != null -> "Step 2 · Enable ReSeq navigation"
                     else -> "Step 1 · Approve ADB"
                 })

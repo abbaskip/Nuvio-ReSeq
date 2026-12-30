@@ -20,8 +20,8 @@ class TvNotificationsTest {
     }
 
     @Test fun adbSetupFitsLegacyShellRequestsAndDoesNotOverwriteOtherListeners() {
-        for (command in listOf(LocalNavigationAdb.localCommand, LocalNavigationAdb.remoteNavigationCommand,
-            LocalNavigationAdb.homeCommand)) {
+        for (setHome in listOf(false, true)) {
+            val command = LocalNavigationAdb.finishCommand(0, setHome)
             assertTrue("shell:$command".toByteArray().size < 4096)
             assertTrue(command.contains("cmd notification allow_listener 'io.github.abbaskip.nuvioreseq/com.nuvio.tv.launcher.TvSessions'"))
             assertFalse(command.contains("put secure enabled_notification_listeners"))

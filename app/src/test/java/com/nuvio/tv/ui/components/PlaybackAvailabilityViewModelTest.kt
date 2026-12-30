@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.components
 
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.data.local.PluginDataStore
 import com.nuvio.tv.data.mediaserver.ServerRepository
@@ -18,6 +19,8 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -36,6 +39,7 @@ class PlaybackAvailabilityViewModelTest {
     fun `source changes update availability without fetching metadata or executing sources`() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val viewModelStore = ViewModelStore()
+        var lifetime: Job? = null
         try {
             val addons = MutableStateFlow<List<Addon>>(emptyList())
             val scrapers = MutableStateFlow<List<ScraperInfo>>(emptyList())
@@ -63,6 +67,7 @@ class PlaybackAvailabilityViewModelTest {
                 serverStreams
             )
             viewModelStore.put("availability", viewModel)
+            lifetime = viewModel.viewModelScope.coroutineContext.job
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
                 viewModel.availability.collect {}
             }
@@ -106,6 +111,7 @@ class PlaybackAvailabilityViewModelTest {
         } finally {
             viewModelStore.clear()
             runCurrent()
+            lifetime?.join()
             Dispatchers.resetMain()
         }
     }

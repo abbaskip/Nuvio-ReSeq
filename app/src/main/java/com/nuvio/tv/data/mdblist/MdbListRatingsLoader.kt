@@ -68,7 +68,9 @@ internal class MdbListRatingsLoader(
             return null
         }
         val key = RequestKey(mediaProvider, mediaType, mediaId, credential)
-        return synchronized(lock) { cache[key]?.takeIf { it.expiresAtMs > now() }?.ratings }
+        val known = synchronized(lock) { cache[key] } ?: return null
+        if (known.expiresAtMs > now()) return known.ratings
+        return diskCache?.peek("$mediaProvider:$mediaType:$mediaId")
     }
 
     suspend fun getRatings(

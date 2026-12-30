@@ -8,6 +8,7 @@ import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -209,6 +210,22 @@ class MdbListRatingsLoaderTest {
 
         assertEquals(7.2, loader.getRatings("movie", "tt1", requireNotNull(client.credential("")))?.imdb)
         assertEquals(2, harness.engine.requests.size)
+    }
+
+    @Test
+    fun `first frame can peek a warm persistent rating only for a previously loaded credential`() = runTest {
+        val disk = mockk<MdbListRatingsDiskCache>(relaxed = true)
+        val stored = com.nuvio.tv.domain.model.MDBListRatings(imdb = 8.1)
+        coEvery { disk.get("imdb:movie:tt1") } returns stored
+        every { disk.peek("imdb:movie:tt1") } returns stored
+        val loader = MdbListRatingsLoader(client, disk, backgroundScope) { now }
+        assertEquals(stored, loader.getRatings("movie", "tt1", credential))
+        now += 31 * 60_000L
+        assertEquals(stored, loader.cachedRatings("imdb", "movie", "tt1", credential))
+        assertNull(loader.cachedRatings("imdb", "movie", "tt1", MdbListRatingsCredential.ApiKey("other-key")))
+        every { disk.peek("imdb:movie:tt1") } returns null
+        assertNull(loader.cachedRatings("imdb", "movie", "tt1", credential))
+        coVerify(exactly = 1) { disk.get(any()) }
     }
 
     private fun TestScope.loader() = MdbListRatingsLoader(client, scope = backgroundScope) { now }

@@ -309,13 +309,16 @@ internal fun CustomCatalogManager(vm: SaveResultsViewModel = hiltViewModel()) {
                     }
                     item {
                         DiscoveryButton(if (rule.paused) "Resume live updates" else "Pause live updates", wide, enabled = !vm.busy) {
-                            vm.change(owner, list.id) { it.changeSchedule { copy(paused = !paused, requested = false, claim = null, attempt = 0) } }
+                            vm.change(owner, list.id) { it.changeSchedule { resetAttempts().copy(paused = !paused) } }
                         }
                     }
                     if (!rule.paused) item {
                         val pending = rule.pending(System.currentTimeMillis())
-                        if (rule.attempt > 0 && !pending) Text("Could not refresh. Kept the previous titles. Will retry automatically.",
-                            color = NuvioTheme.colors.TextSecondary)
+                        if (rule.nextRetry > 0 && !pending) {
+                            val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.MEDIUM)
+                            Text("Kept the previous titles. Next retry · " + date.format(java.util.Date(rule.nextRetry)),
+                                color = NuvioTheme.colors.TextSecondary)
+                        }
                         if (rule.requested) Text("Refresh needs AI and TMDB set up on an active device.",
                             color = NuvioTheme.colors.TextSecondary)
                         val label = when {
@@ -324,7 +327,7 @@ internal fun CustomCatalogManager(vm: SaveResultsViewModel = hiltViewModel()) {
                             else -> "Refresh now"
                         }
                         DiscoveryButton(label, wide, enabled = !vm.busy && !pending && !rule.requested) {
-                            vm.change(owner, list.id) { it.changeSchedule { copy(requested = true, attempt = 0, claim = null) } }
+                            vm.change(owner, list.id) { it.changeSchedule { resetAttempts().copy(requested = true) } }
                         }
                     }
                 }

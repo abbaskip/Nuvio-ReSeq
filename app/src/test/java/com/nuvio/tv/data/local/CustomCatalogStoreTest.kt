@@ -7,6 +7,11 @@ import com.nuvio.tv.MainDispatcherRule
 import com.nuvio.tv.ui.screens.search.SaveResultsViewModel
 import com.nuvio.tv.core.sync.HomeCatalogSettingsSyncService
 import com.nuvio.tv.core.auth.AuthManager
+import com.nuvio.tv.core.gemini.AiHttpException
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.sync.SyncClientIdentity
 import com.nuvio.tv.domain.model.AuthState
@@ -138,10 +143,10 @@ class CustomCatalogStoreTest {
         tv.reconcile(owner)
         assertEquals(schedule, tv.library.first()!!.second.single().live)
         val due = schedule.refreshed + 86_400_000
-        tv.refreshDue(owner, due - 1)
+        tv.refreshDue(owner) { due - 1 }
         coVerify(exactly = 0) { loader.load(any(), any()) }
         coEvery { loader.load(2, schedule) } returns CatalogMatches(listOf(show(2), show(4)), mapOf("tmdb:4" to "Fresh"))
-        tv.refreshDue(owner, due)
+        tv.refreshDue(owner) { due }
         tv.reconcile(owner)
         phone.reconcile(owner)
         phone.refreshDue(owner)
@@ -167,14 +172,95 @@ class CustomCatalogStoreTest {
         val owner = tv.owner()
         tv.edit(owner) { it.add(original) }
         val now = 90_000_000L
-        tv.refreshDue(owner, now)
-        tv.refreshDue(owner, now + 120_000)
+        tv.refreshDue(owner) { now }
+        tv.refreshDue(owner) { now + 4_999 }
         coVerify(exactly = 1) { loader.load(any(), any()) }
-        tv.refreshDue(owner, now + 6 * 3_600_000)
+        tv.refreshDue(owner) { now + 5_000 }
         coVerify(exactly = 2) { loader.load(any(), any()) }
         val current = tv.library.first()!!.second.single()
         assertEquals(original.active, current.active)
         assertEquals(rule.refreshed, current.live?.refreshed)
+    }
+
+    @Test fun visibleSessionRetries503AtFiveSecondsThenTenMinutesEvenAfterReopening() = runTest {
+        authState.value = AuthState.SignedOut
+        val loader = mockk<LiveCatalogRefresh>()
+        every { loader.configured(any()) } returns true
+        val calls = mutableListOf<Long>()
+        val time = testScheduler
+        coEvery { loader.load(2, any()) } coAnswers {
+            calls += time.currentTime
+            if (calls.size <= 2) throw AiHttpException(503, 0, "Unavailable")
+            CatalogMatches(listOf(show(4)), emptyMap())
+        }
+        val guest = device(loader)
+        val owner = guest.owner()
+        guest.edit(owner) { it.add(original) }
+        fun open() = backgroundScope.launch { guest.syncVisibleOwner(owner) { 90_000_000L + time.currentTime } }
+        val session = open()
+        advanceTimeBy(4_999)
+        assertEquals(listOf(0L), calls)
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(listOf(0L, 5_000L), calls)
+        session.cancelAndJoin()
+        assertEquals(original.active, guest.catalogs.first().single().active)
+        advanceTimeBy(60_000)
+        val resumed = open()
+        advanceTimeBy(539_999)
+        assertEquals(2, calls.size)
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(listOf(0L, 5_000L, 605_000L), calls)
+        advanceTimeBy(3_600_000L)
+        resumed.cancelAndJoin()
+        assertEquals(3, calls.size)
+        val saved = guest.library.first()!!.second.single()
+        assertEquals(show(4).id, saved.active.single().id)
+        val current = requireNotNull(saved.live)
+        assertEquals(0, current.failures)
+        assertEquals(0L, current.nextRetry)
+        assertFalse(current.due(current.refreshed + 86_399_999L))
+    }
+
+    @Test fun secondDeviceRespectsProviderDelayAndCanTakeOverAfterDeadline() = runTest {
+        val loader = mockk<LiveCatalogRefresh>()
+        every { loader.configured(2) } returns true
+        coEvery { loader.load(2, any()) } throws AiHttpException(503, 45_000L, "Try later") andThen
+            CatalogMatches(listOf(show(5)), emptyMap())
+        val tv = device(loader)
+        val phone = device(loader)
+        val owner = tv.owner()
+        tv.edit(owner) { it.add(original) }
+        val now = 90_000_000L
+        tv.refreshDue(owner) { now }
+        tv.reconcile(owner)
+        phone.reconcile(owner)
+        phone.refreshDue(owner) { now + 44_999L }
+        coVerify(exactly = 1) { loader.load(any(), any()) }
+        phone.refreshDue(owner) { now + 45_000L }
+        coVerify(exactly = 2) { loader.load(any(), any()) }
+        assertEquals(show(5).id, phone.catalogs.first().single().active.single().id)
+    }
+
+    @Test fun temporaryFailuresBackOffAndManualRefreshOrPauseClearsTheDeadline() {
+        var current = rule
+        var now = 90_000_000L
+        for (wait in listOf(5_000L, 600_000L, 1_800_000L, 3_600_000L, 21_600_000L, 21_600_000L)) {
+            current = current.copy(claim = "device", attempt = now).afterFailure(now, 0)
+            assertFalse(current.due(now + wait - 1))
+            assertTrue(current.due(now + wait))
+            assertFalse(current.resetAttempts().copy(paused = true).due(now + wait))
+            assertTrue(current.resetAttempts().copy(requested = true).due(now))
+            now += wait
+        }
+        val interrupted = rule.copy(claim = "device", attempt = now)
+        assertFalse(interrupted.due(now + 299_999))
+        assertTrue(interrupted.due(now + 300_000))
+        assertEquals(0L, minimumRetryWait(AiHttpException(503, 0, "")))
+        assertEquals(600_000L, minimumRetryWait(AiHttpException(429, 0, "")))
+        assertEquals(86_400_000L, minimumRetryWait(AiHttpException(429, 86_400_000, "")))
+        assertEquals(21_600_000L, minimumRetryWait(AiHttpException(403, 0, "")))
     }
 
     @Test fun concurrentDeviceSeesTheClaimAndCanPauseBeforeTheAiReturns() = runTest {

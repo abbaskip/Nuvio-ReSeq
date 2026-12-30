@@ -23,17 +23,42 @@ data class LiveCatalog(
     val paused: Boolean = false,
     val attempt: Long = 0,
     val claim: String? = null,
-    val requested: Boolean = false
+    val requested: Boolean = false,
+    val failures: Int = 0,
+    val retryAt: Long = 0
 ) {
     init {
         require(prompt.isNotBlank() && query.validationError() == null && refreshed > 0)
     }
 
-    // The claim survives app restarts. Avoid spending quota on every sync after an error.
-    fun due(now: Long) = !paused && (requested || attempt > 0 || now - refreshed >= interval.days * DAY) &&
-        (attempt == 0L || now - attempt >= DAY / 4)
+    // Recover abandoned claims after the three-minute request timeout plus sync time.
+    val nextRetry: Long get() = when {
+        claim != null -> attempt + 5 * 60_000L
+        retryAt > 0 -> retryAt
+        attempt > 0 -> attempt + 10 * 60_000L // Older failed records have no deadline.
+        else -> 0
+    }
 
-    fun pending(now: Long) = claim != null && now - attempt < 5 * 60_000L
+    fun due(now: Long) = !paused && when {
+        nextRetry > 0 -> now >= nextRetry
+        else -> requested || now - refreshed >= interval.days * DAY
+    }
+
+    fun pending(now: Long) = claim != null && now < nextRetry
+
+    fun afterFailure(now: Long, minimumWait: Long): LiveCatalog {
+        val delay = when (failures) {
+            0 -> 5_000L
+            1 -> 10 * 60_000L
+            2 -> 30 * 60_000L
+            3 -> 60 * 60_000L
+            else -> 6 * 60 * 60_000L
+        }
+        val wait = maxOf(delay, minimumWait).coerceAtMost(Long.MAX_VALUE - now)
+        return copy(claim = null, requested = false, failures = failures.coerceIn(0, 4) + 1, retryAt = now + wait)
+    }
+
+    fun resetAttempts() = copy(claim = null, attempt = 0, failures = 0, retryAt = 0, requested = false)
 }
 
 /** Refresh replaces only the generated batch. Keep exclusions and deliberate later additions. */
@@ -47,7 +72,7 @@ internal fun CustomCatalog.refreshedWith(items: List<MetaPreview>, reasons: Map<
     val stamp = maxOf(now, (titles.maxOfOrNull { it.added } ?: rule.refreshed) + 1, rule.refreshed + 1)
     val batch = copy(titles = emptyList()).append(eligible, reasons, stamp)
     return batch.copy(
-        live = rule.copy(refreshed = stamp, claim = null, attempt = 0, requested = false),
+        live = rule.resetAttempts().copy(refreshed = stamp),
         titles = batch.titles + additions.mapIndexed { i, title -> title.copy(added = stamp + 1, position = i) } + excluded
     )
 }
@@ -90,7 +115,7 @@ internal fun mergeDiscoveryRecords(versions: List<DiscoveryRecord>): DiscoveryRe
     val winner = Json.decodeFromString<LiveCatalog>(latest.value)
     val refreshed = versions.maxOf { Json.decodeFromString<LiveCatalog>(requireNotNull(it.value)).refreshed }
     if (winner.refreshed == refreshed) return latest
-    val combined = winner.copy(refreshed = refreshed, attempt = 0, claim = null)
+    val combined = winner.resetAttempts().copy(refreshed = refreshed, requested = winner.requested)
     return latest.copy(value = Json.encodeToString(combined))
 }
 

@@ -3,6 +3,9 @@ package com.nuvio.tv.data.local
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nuvio.tv.core.auth.AuthManager
+import com.nuvio.tv.core.gemini.AiHttpException
+import com.nuvio.tv.data.repository.DiscoveryException
+import com.nuvio.tv.data.repository.DiscoveryFailure
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.sync.SyncClientIdentity
 import com.nuvio.tv.core.sync.putSyncOriginClientId
@@ -18,6 +21,7 @@ import java.util.UUID
 import io.github.jan.supabase.postgrest.Postgrest
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
@@ -94,20 +98,32 @@ class CustomCatalogStore @Inject internal constructor(
     /** Run only while the TV or phone is visible. A new session always reconciles offline edits. */
     suspend fun syncWhileVisible() = withContext(Dispatchers.IO) {
         owners.collectLatest { owner ->
-            if (owner == null) return@collectLatest
-            merge(changes, flow { while (true) { emit(Unit); delay(120_000) } }).conflate().collect {
-                try {
-                    lock.withLock {
-                        if (owner.user != null) sync(owner)
-                        refreshDue(owner)
-                    }
-                    failed.value = null
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    failed.value = owner
+            if (owner != null) syncVisibleOwner(owner)
+        }
+    }
+
+    // Wake on edits or on the next retry, even if the normal two-minute sync is still far away.
+    internal suspend fun syncVisibleOwner(owner: CatalogOwner, clock: () -> Long = System::currentTimeMillis) = coroutineScope {
+        val wake = Channel<Unit>(Channel.CONFLATED)
+        launch(start = CoroutineStart.UNDISPATCHED) { changes.collect { wake.trySend(Unit) } }
+        while (isActive) {
+            var wait = 120_000L
+            try {
+                lock.withLock {
+                    if (owner.user != null) sync(owner)
+                    refreshDue(owner, clock)
+                    val now = clock()
+                    val retry = lists(owner).mapNotNull { it.live?.takeUnless { rule -> rule.paused }?.nextRetry }
+                        .filter { it > now }.minOrNull()
+                    if (retry != null) wait = minOf(wait, retry - now)
                 }
+                failed.value = null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                failed.value = owner
             }
+            withTimeoutOrNull(wait) { wake.receive() }
         }
     }
 
@@ -126,12 +142,13 @@ class CustomCatalogStore @Inject internal constructor(
 
     // Serialize with sync. A claim wakes the loop again for other due catalogs and backs off
     // even if Android stops the activity during the request. Guests need no network sync.
-    internal suspend fun refreshDue(owner: CatalogOwner, now: Long = System.currentTimeMillis()) {
+    internal suspend fun refreshDue(owner: CatalogOwner, clock: () -> Long = System::currentTimeMillis) {
+        val now = clock()
         val list = lists(owner).firstOrNull { !it.deleted && it.live?.due(now) == true } ?: return
         val loader = refresh.get()
         if (owner != owner() || !loader.configured(owner.profile)) return
         val rule = requireNotNull(list.live)
-        val claim = rule.copy(attempt = now, claim = UUID.randomUUID().toString(), requested = false)
+        val claim = rule.copy(attempt = now, claim = UUID.randomUUID().toString(), requested = false, retryAt = 0)
         edit(owner) { lists ->
             val index = lists.indexOfFirst { it.id == list.id && !it.deleted && it.live == rule }
             if (index >= 0) lists[index] = lists[index].copy(live = claim)
@@ -143,13 +160,16 @@ class CustomCatalogStore @Inject internal constructor(
             sync(owner)
         }
         if (owner != owner() || lists(owner).none { it.id == list.id && !it.deleted && it.live == claim }) return
+        var minimumWait = 0L
         val matches = try {
             withTimeoutOrNull(180_000L) { loader.load(owner.profile, rule) }
         } catch (cancel: CancellationException) {
             throw cancel
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            minimumWait = minimumRetryWait(error)
             null
         }
+        val finished = clock()
         currentCoroutineContext().ensureActive()
         if (owner != owner()) return
         // Honor pauses, removals or deletion from a second device during a slow AI request.
@@ -158,9 +178,10 @@ class CustomCatalogStore @Inject internal constructor(
             val index = lists.indexOfFirst { it.id == list.id && !it.deleted && it.live == claim }
             if (index < 0) return@edit
             val current = lists[index]
-            val updated = matches?.let { current.refreshedWith(it.items, it.reasons, System.currentTimeMillis()) }
+            val updated = matches?.let { current.refreshedWith(it.items, it.reasons, finished) }
             lists[index] = if (updated == null || updated == current) {
-                current.copy(live = claim.copy(claim = null))
+                // A valid response with no eligible titles is not a transient provider error.
+                current.copy(live = claim.afterFailure(finished, if (matches == null) minimumWait else LONG_RETRY))
             } else updated
         }
     }
@@ -192,4 +213,21 @@ class CustomCatalogStore @Inject internal constructor(
         check(owner == owner())
         api.rpc("sync_push_home_catalog_settings", payload)
     }
+}
+
+private const val LONG_RETRY = 6 * 60 * 60_000L
+private const val RATE_LIMIT_RETRY = 10 * 60_000L
+
+internal fun minimumRetryWait(error: Exception): Long = when (error) {
+    is AiHttpException -> maxOf(error.retryAfterMs, when (error.status) {
+        429 -> RATE_LIMIT_RETRY
+        408, in 500..599 -> 0L
+        else -> LONG_RETRY
+    })
+    is DiscoveryException -> when (error.failure) {
+        DiscoveryFailure.RATE_LIMIT -> RATE_LIMIT_RETRY
+        DiscoveryFailure.CONFIGURATION -> LONG_RETRY
+        DiscoveryFailure.NETWORK -> 0L
+    }
+    else -> 0L
 }

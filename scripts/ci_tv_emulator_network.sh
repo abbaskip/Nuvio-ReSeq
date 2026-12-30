@@ -43,9 +43,19 @@ WRAPPER
       exe=$(readlink "$process/exe" 2>/dev/null) || continue
       case "${exe##*/}" in qemu-system-*) ;; *) continue ;; esac
       # xt_owner uses the socket's filesystem group. Check every QEMU thread.
-      for status in "$process"/task/*/status; do
-        test "$(awk '$1=="Gid:" {print $5}' "$status")" = "$group_id"
+      checked=0
+      for thread in "$process"/task/[0-9]*; do
+        status="$thread/status"
+        if ! fs_gid=$(awk '$1=="Gid:" {print $5}' "$status" 2>/dev/null); then
+          # A worker may exit between the directory listing and the read.
+          # An unreadable live worker still fails verification.
+          test ! -d "$thread" || exit 1
+          continue
+        fi
+        test "$fs_gid" = "$group_id"
+        checked=$((checked + 1))
       done
+      test "$checked" -gt 0
       found=$((found + 1))
     done
     test "$found" -ge 1

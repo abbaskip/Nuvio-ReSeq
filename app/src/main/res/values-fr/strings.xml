@@ -1041,7 +1041,7 @@
     <string name="layout_modern_sidebar">Barre latérale moderne</string>
     <string name="layout_modern_sidebar_sub">Activer la navigation par barre latérale flottante.</string>
     <string name="layout_modern_sidebar_blur">Flou de la barre latérale moderne</string>
-    <string name="layout_modern_sidebar_blur_sub">Activer ou désactiver l’effet de flou sur les surfaces de la barre latérale moderne.</string>
+    <string name="layout_modern_sidebar_blur_sub">Choisir l’aspect de la barre latérale moderne.</string>
     <string name="layout_fullscreen_hero_backdrop">Arrière-plan du hero en plein écran</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Étendre l’arrière-plan du hero pour remplir tout l’écran.</string>
     <string name="layout_classic_focus_gradient">Dégradé de l’élément sélectionné</string>
@@ -3655,4 +3655,17 @@
     <string name="p2p_disabled_message">La lecture pair à pair est désactivée. Choisissez une autre source ou activez le P2P dans les paramètres de lecture.</string>
     <string name="web_debrid_preset_addon">Détails du module</string>
     <string name="tv_recommendations_title">Recommandations des applications</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Barre opaque sans flou.</string>
+    <string name="layout_modern_sidebar_blur_dark">Verre sombre</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Flouter et assombrir la page derrière la barre.</string>
+    <string name="layout_modern_sidebar_blur_light">Verre clair</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Laisser davantage apparaître la page.</string>
+    <string name="layout_background_mode">Mode d’arrière-plan</string>
+    <string name="layout_background_mode_sub">Choisir comment afficher l’illustration en arrière-plan.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Utiliser le fond habituel de l’application.</string>
+    <string name="layout_background_mode_cinematic">Cinéma</string>
+    <string name="layout_background_mode_cinematic_desc">Afficher l’illustration avec un flou doux.</string>
+    <string name="layout_background_mode_dominant_color">Couleur dominante</string>
+    <string name="layout_background_mode_dominant_color_desc">Utiliser la couleur principale de l’illustration comme fond.</string>
 </resources>

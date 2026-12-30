@@ -978,7 +978,7 @@
     <string name="layout_modern_sidebar">Moderna bočna traka</string>
     <string name="layout_modern_sidebar_sub">Omogući plutajuću bočnu navigaciju.</string>
     <string name="layout_modern_sidebar_blur">Zamućenje moderne bočne trake</string>
-    <string name="layout_modern_sidebar_blur_sub">Uključi ili isključi efekt zamućenja za površine moderne bočne trake.</string>
+    <string name="layout_modern_sidebar_blur_sub">Odaberite izgled moderne bočne trake.</string>
     <string name="layout_fullscreen_hero_backdrop">Istaknuta pozadina preko cijelog zaslona</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Proširi pozadinu istaknutog odjeljka na cijeli zaslon.</string>
     <string name="layout_classic_focus_gradient">Gradijent fokusirane stavke</string>
@@ -3585,4 +3585,17 @@
     <string name="p2p_disabled_message">P2P reprodukcija je isključena. Odaberite drugi izvor ili uključite P2P u postavkama reprodukcije.</string>
     <string name="web_debrid_preset_addon">Detalji dodatka</string>
     <string name="tv_recommendations_title">Preporuke iz aplikacija</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Neprozirna traka bez zamućenja.</string>
+    <string name="layout_modern_sidebar_blur_dark">Tamno staklo</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Zamućuje i zatamnjuje stranicu iza trake.</string>
+    <string name="layout_modern_sidebar_blur_light">Svijetlo staklo</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Propušta više sadržaja stranice.</string>
+    <string name="layout_background_mode">Način prikaza pozadine</string>
+    <string name="layout_background_mode_sub">Odaberite kako se prikazuje pozadinska slika.</string>
+    <string name="layout_background_mode_normal">Uobičajeno</string>
+    <string name="layout_background_mode_normal_desc">Koristi standardnu pozadinu aplikacije.</string>
+    <string name="layout_background_mode_cinematic">Filmski</string>
+    <string name="layout_background_mode_cinematic_desc">Prikazuje blago zamućenu pozadinsku sliku.</string>
+    <string name="layout_background_mode_dominant_color">Prevladavajuća boja</string>
+    <string name="layout_background_mode_dominant_color_desc">Koristi glavnu boju slike za pozadinu.</string>
 </resources>

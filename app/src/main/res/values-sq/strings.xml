@@ -849,7 +849,7 @@
     <string name="layout_modern_sidebar">Shiriti anësor modern</string>
     <string name="layout_modern_sidebar_sub">Aktivizo navigimin me shirit anësor lundrues.</string>
     <string name="layout_modern_sidebar_blur">Turbullimi i shiritit anësor modern</string>
-    <string name="layout_modern_sidebar_blur_sub">Aktivizo ose çaktivizo efektin e turbullimit për sipërfaqet e shiritit anësor modern.</string>
+    <string name="layout_modern_sidebar_blur_sub">Zgjidhni pamjen e shiritit anësor modern.</string>
     <string name="layout_fullscreen_hero_backdrop">Sfond hero në ekran të plotë</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Zgjero sfondin e hero-s për të mbushur gjithë ekranin.</string>
     <string name="layout_classic_focus_gradient">Gradienti i artikullit të fokusuar</string>
@@ -3077,4 +3077,17 @@
     <string name="p2p_disabled_message">Luajtja P2P është çaktivizuar. Zgjidhni një burim tjetër ose aktivizoni P2P te cilësimet e luajtjes.</string>
     <string name="web_debrid_preset_addon">Detajet e shtesës</string>
     <string name="tv_recommendations_title">Rekomandime nga aplikacionet</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Shirit i patejdukshëm pa turbullim.</string>
+    <string name="layout_modern_sidebar_blur_dark">Xham i errët</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Turbullon dhe errëson faqen pas shiritit.</string>
+    <string name="layout_modern_sidebar_blur_light">Xham i çelët</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Lejon të shihet më shumë nga faqja.</string>
+    <string name="layout_background_mode">Mënyra e sfondit</string>
+    <string name="layout_background_mode_sub">Zgjidhni si të shfaqet figura e sfondit.</string>
+    <string name="layout_background_mode_normal">Normale</string>
+    <string name="layout_background_mode_normal_desc">Përdor sfondin e zakonshëm të aplikacionit.</string>
+    <string name="layout_background_mode_cinematic">Kinematografike</string>
+    <string name="layout_background_mode_cinematic_desc">Shfaq një figurë sfondi pak të turbulluar.</string>
+    <string name="layout_background_mode_dominant_color">Ngjyra mbizotëruese</string>
+    <string name="layout_background_mode_dominant_color_desc">Përdor ngjyrën kryesore të figurës për sfondin.</string>
 </resources>

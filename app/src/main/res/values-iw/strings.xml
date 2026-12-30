@@ -1043,7 +1043,7 @@
     <string name="layout_modern_sidebar">סרגל צד מודרני</string>
     <string name="layout_modern_sidebar_sub">אפשור ניווט בסרגל צד צף.</string>
     <string name="layout_modern_sidebar_blur">טשטוש סרגל צד מודרני</string>
-    <string name="layout_modern_sidebar_blur_sub">הפעלת אפקט טשטוש לשטחי סרגל הצד המודרני.</string>
+    <string name="layout_modern_sidebar_blur_sub">בחירת המראה של סרגל הצד המודרני.</string>
     <string name="layout_fullscreen_hero_backdrop">תמונת רקע ראשית במסך מלא</string>
     <string name="layout_fullscreen_hero_backdrop_sub">הרחבת תמונת הרקע הראשית כך שתמלא את כל המסך.</string>
     <string name="layout_classic_focus_gradient">מעבר צבעים לפריט ממוקד</string>
@@ -3663,4 +3663,17 @@
     <string name="p2p_disabled_message">הפעלת P2P כבויה. בחרו מקור אחר או הפעילו P2P בהגדרות ההפעלה.</string>
     <string name="web_debrid_preset_addon">פרטי התוסף</string>
     <string name="tv_recommendations_title">המלצות מאפליקציות</string>
+    <string name="layout_modern_sidebar_blur_none_desc">סרגל צד אטום ללא טשטוש.</string>
+    <string name="layout_modern_sidebar_blur_dark">זכוכית כהה</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">טשטוש והכהיה של הדף מאחורי הסרגל.</string>
+    <string name="layout_modern_sidebar_blur_light">זכוכית בהירה</string>
+    <string name="layout_modern_sidebar_blur_light_desc">יותר מהדף נראה דרך הסרגל.</string>
+    <string name="layout_background_mode">מצב רקע</string>
+    <string name="layout_background_mode_sub">בחירת אופן התצוגה של תמונת הרקע.</string>
+    <string name="layout_background_mode_normal">רגיל</string>
+    <string name="layout_background_mode_normal_desc">שימוש ברקע הרגיל של האפליקציה.</string>
+    <string name="layout_background_mode_cinematic">קולנועי</string>
+    <string name="layout_background_mode_cinematic_desc">הצגת תמונת רקע בטשטוש עדין.</string>
+    <string name="layout_background_mode_dominant_color">צבע דומיננטי</string>
+    <string name="layout_background_mode_dominant_color_desc">שימוש בצבע העיקרי של התמונה כרקע לדף.</string>
 </resources>

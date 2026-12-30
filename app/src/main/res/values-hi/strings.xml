@@ -398,7 +398,7 @@
     <string name="layout_modern_sidebar">मॉडर्न साइडबार</string>
     <string name="layout_modern_sidebar_sub">फ्लोटिंग साइडबार नेविगेशन सक्षम करें।</string>
     <string name="layout_modern_sidebar_blur">मॉडर्न साइडबार ब्लर</string>
-    <string name="layout_modern_sidebar_blur_sub">मॉडर्न साइडबार सतहों के लिए ब्लर प्रभाव टॉगल करें।</string>
+    <string name="layout_modern_sidebar_blur_sub">आधुनिक साइडबार का रूप चुनें।</string>
     <string name="layout_show_hero">हीरो सेक्शन दिखाएँ</string>
     <string name="layout_show_hero_sub">होम के शीर्ष पर हीरो कैरोसेल दिखाएँ।</string>
     <string name="layout_show_discover">सर्च में डिस्कवर दिखाएँ</string>
@@ -1184,4 +1184,17 @@
     <string name="web_debrid_preset_addon">ऐड-ऑन की जानकारी</string>
     <string name="tv_recommendations_title">ऐप्लिकेशन के सुझाव</string>
     <string name="reseq_cloud_sign_in">साइन इन करने पर डिफ़ॉल्ट रूप से सेटिंग, API कुंजियाँ और सेवा प्रदाताओं के लॉगिन विवरण सिंक होते हैं। आपका Nuvio सर्वर और सिंक की ऐक्सेस रखने वाला कोई भी व्यक्ति इन्हें पढ़ सकता है। इसे बदलने के लिए Backup &amp; Sync खोलें।</string>
+    <string name="layout_modern_sidebar_blur_none_desc">बिना धुंधलेपन का अपारदर्शी साइडबार।</string>
+    <string name="layout_modern_sidebar_blur_dark">गहरा काँच</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">साइडबार के पीछे का पृष्ठ धुंधला और गहरा करें।</string>
+    <string name="layout_modern_sidebar_blur_light">हल्का काँच</string>
+    <string name="layout_modern_sidebar_blur_light_desc">पीछे का पृष्ठ अधिक दिखाई देता है।</string>
+    <string name="layout_background_mode">पृष्ठभूमि मोड</string>
+    <string name="layout_background_mode_sub">पृष्ठभूमि का चित्र कैसे दिखे, यह चुनें।</string>
+    <string name="layout_background_mode_normal">सामान्य</string>
+    <string name="layout_background_mode_normal_desc">ऐप की सामान्य पृष्ठभूमि इस्तेमाल करें।</string>
+    <string name="layout_background_mode_cinematic">सिनेमाई</string>
+    <string name="layout_background_mode_cinematic_desc">हल्का धुंधला पृष्ठभूमि चित्र दिखाएँ।</string>
+    <string name="layout_background_mode_dominant_color">प्रमुख रंग</string>
+    <string name="layout_background_mode_dominant_color_desc">चित्र के मुख्य रंग को पृष्ठभूमि बनाएँ।</string>
 </resources>

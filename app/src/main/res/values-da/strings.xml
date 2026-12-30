@@ -780,7 +780,7 @@
     <string name="layout_modern_sidebar">Moderne sidebjælke</string>
     <string name="layout_modern_sidebar_sub">Aktivér flydende sidebjælkenavigation.</string>
     <string name="layout_modern_sidebar_blur">Sløring af moderne sidebjælke</string>
-    <string name="layout_modern_sidebar_blur_sub">Slå sløreeffekt til/fra for den moderne sidebjælke.</string>
+    <string name="layout_modern_sidebar_blur_sub">Vælg udseendet på den moderne sidebjælke.</string>
     <string name="layout_fullscreen_hero_backdrop">Fuldskærms hero-baggrund</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Udvid hero-baggrunden til at fylde hele skærmen.</string>
     <string name="layout_classic_focus_gradient">Gradient for fokuseret element</string>
@@ -2886,4 +2886,17 @@
     <string name="web_debrid_preset_addon">Oplysninger om tilføjelsen</string>
     <string name="tv_recommendations_title">Anbefalinger fra apps</string>
     <string name="reseq_cloud_sign_in">Når du logger ind, synkroniseres dine indstillinger, API-nøgler og loginoplysninger til udbydere som standard. Din Nuvio-server og alle med adgang til synkronisering kan læse dem. Du kan ændre dette under Backup &amp; Sync.</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Uigennemsigtig sidebjælke uden sløring.</string>
+    <string name="layout_modern_sidebar_blur_dark">Mørkt glas</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Slør og nedton siden bag sidebjælken.</string>
+    <string name="layout_modern_sidebar_blur_light">Lyst glas</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Lad mere af siden skinne igennem.</string>
+    <string name="layout_background_mode">Baggrundstilstand</string>
+    <string name="layout_background_mode_sub">Vælg hvordan baggrundsbilledet vises.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Brug appens standardbaggrund.</string>
+    <string name="layout_background_mode_cinematic">Biograf</string>
+    <string name="layout_background_mode_cinematic_desc">Vis baggrundsbilledet med let sløring.</string>
+    <string name="layout_background_mode_dominant_color">Dominerende farve</string>
+    <string name="layout_background_mode_dominant_color_desc">Brug billedets hovedfarve som baggrund.</string>
 </resources>

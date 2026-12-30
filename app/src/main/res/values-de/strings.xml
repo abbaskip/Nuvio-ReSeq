@@ -746,7 +746,7 @@
     <string name="layout_modern_sidebar">Moderne Seitenleiste</string>
     <string name="layout_modern_sidebar_sub">„Schwebende” Seitenleisten-Navigation aktivieren.</string>
     <string name="layout_modern_sidebar_blur">Moderne Seitenleiste „unscharf”</string>
-    <string name="layout_modern_sidebar_blur_sub">Wechseln Sie den Unschärfeeffekt für moderne Seitenleistenoberflächen.</string>
+    <string name="layout_modern_sidebar_blur_sub">Darstellung der modernen Seitenleiste wählen.</string>
     <string name="layout_fullscreen_hero_backdrop">Vollbild-Hintergrund (Hero)</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Erweitert den Hero-Hintergrund, sodass er den gesamten Bildschirm ausfüllt.</string>
     <string name="layout_classic_focus_gradient">Farbverlauf für fokussierten Eintrag</string>
@@ -2458,4 +2458,17 @@
     <string name="web_debrid_preset_addon">Add-on-Details</string>
     <string name="tv_recommendations_title">Empfehlungen aus Apps</string>
     <string name="reseq_cloud_sign_in">Bei der Anmeldung werden Einstellungen, API-Schlüssel und Zugangsdaten für Anbieter standardmäßig synchronisiert. Dein Nuvio-Server und alle mit Zugriff auf die Synchronisierung können sie lesen. Ändern kannst du das unter Backup &amp; Sync.</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Deckende Seitenleiste ohne Unschärfe.</string>
+    <string name="layout_modern_sidebar_blur_dark">Dunkles Glas</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Den Hintergrund weichzeichnen und abdunkeln.</string>
+    <string name="layout_modern_sidebar_blur_light">Helles Glas</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Mehr vom Hintergrund durchscheinen lassen.</string>
+    <string name="layout_background_mode">Hintergrundmodus</string>
+    <string name="layout_background_mode_sub">Darstellung des Hintergrundbilds wählen.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Den Standardhintergrund der App verwenden.</string>
+    <string name="layout_background_mode_cinematic">Kino</string>
+    <string name="layout_background_mode_cinematic_desc">Das Hintergrundbild weichzeichnen.</string>
+    <string name="layout_background_mode_dominant_color">Dominierende Farbe</string>
+    <string name="layout_background_mode_dominant_color_desc">Die Hauptfarbe des Bilds als Hintergrund verwenden.</string>
 </resources>

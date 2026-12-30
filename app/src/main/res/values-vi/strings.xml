@@ -1041,7 +1041,7 @@
     <string name="layout_modern_sidebar">Thanh bên hiện đại</string>
     <string name="layout_modern_sidebar_sub">Bật thanh điều hướng nổi.</string>
     <string name="layout_modern_sidebar_blur">Làm mờ Thanh bên Hiện đại</string>
-    <string name="layout_modern_sidebar_blur_sub">Bật/tắt hiệu ứng làm mờ thanh bên trong giao diện Hiện đại.</string>
+    <string name="layout_modern_sidebar_blur_sub">Chọn giao diện cho thanh bên hiện đại.</string>
     <string name="layout_fullscreen_hero_backdrop">Phông nền Khu vực Nổi bật toàn màn hình</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Mở rộng phông nền Khu vực Nổi bật để lấp đầy toàn bộ màn hình.</string>
     <string name="layout_classic_focus_gradient">Dải màu chuyển tiếp mục đang chọn</string>
@@ -3655,4 +3655,17 @@
     <string name="p2p_disabled_message">Tính năng phát P2P đang tắt. Hãy chọn nguồn khác hoặc bật P2P trong phần cài đặt phát.</string>
     <string name="web_debrid_preset_addon">Chi tiết tiện ích</string>
     <string name="tv_recommendations_title">Đề xuất từ ứng dụng</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Thanh bên đặc, không làm mờ.</string>
+    <string name="layout_modern_sidebar_blur_dark">Kính tối</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Làm mờ và tối trang phía sau thanh bên.</string>
+    <string name="layout_modern_sidebar_blur_light">Kính sáng</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Cho thấy phần trang phía sau rõ hơn.</string>
+    <string name="layout_background_mode">Chế độ nền</string>
+    <string name="layout_background_mode_sub">Chọn cách hiển thị ảnh nền.</string>
+    <string name="layout_background_mode_normal">Bình thường</string>
+    <string name="layout_background_mode_normal_desc">Dùng nền mặc định của ứng dụng.</string>
+    <string name="layout_background_mode_cinematic">Điện ảnh</string>
+    <string name="layout_background_mode_cinematic_desc">Hiển thị ảnh nền hơi mờ.</string>
+    <string name="layout_background_mode_dominant_color">Màu chủ đạo</string>
+    <string name="layout_background_mode_dominant_color_desc">Dùng màu chính của ảnh làm màu nền.</string>
 </resources>

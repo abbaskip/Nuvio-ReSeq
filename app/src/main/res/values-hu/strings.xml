@@ -1039,7 +1039,7 @@
     <string name="layout_modern_sidebar">Modern oldalsáv</string>
     <string name="layout_modern_sidebar_sub">Lebegő oldalsó navigáció engedélyezése.</string>
     <string name="layout_modern_sidebar_blur">Modern oldalsáv elmosása</string>
-    <string name="layout_modern_sidebar_blur_sub">Elmosási effektus (blur) az oldalsáv felületein.</string>
+    <string name="layout_modern_sidebar_blur_sub">A modern oldalsáv megjelenésének kiválasztása.</string>
     <string name="layout_fullscreen_hero_backdrop">Kiemelt háttér teljes képernyőn</string>
     <string name="layout_fullscreen_hero_backdrop_sub">A kiemelt háttérkép kiterjesztése a teljes képernyőre.</string>
     <string name="layout_classic_focus_gradient">Kijelölt elem átmenete</string>
@@ -3588,4 +3588,17 @@
     <string name="p2p_disabled_message">A P2P-lejátszás ki van kapcsolva. Válassz másik forrást, vagy engedélyezd a P2P-t a lejátszási beállításokban.</string>
     <string name="web_debrid_preset_addon">A kiegészítő részletei</string>
     <string name="tv_recommendations_title">Alkalmazások ajánlásai</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Átlátszatlan oldalsáv elmosás nélkül.</string>
+    <string name="layout_modern_sidebar_blur_dark">Sötét üveg</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Elmossa és elsötétíti az oldalsáv mögötti oldalt.</string>
+    <string name="layout_modern_sidebar_blur_light">Világos üveg</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Többet mutat az oldalból.</string>
+    <string name="layout_background_mode">Háttér módja</string>
+    <string name="layout_background_mode_sub">A háttérkép megjelenítésének kiválasztása.</string>
+    <string name="layout_background_mode_normal">Normál</string>
+    <string name="layout_background_mode_normal_desc">Az alkalmazás szokásos hátterét használja.</string>
+    <string name="layout_background_mode_cinematic">Mozis</string>
+    <string name="layout_background_mode_cinematic_desc">Lágyan elmosott háttérképet jelenít meg.</string>
+    <string name="layout_background_mode_dominant_color">Uralkodó szín</string>
+    <string name="layout_background_mode_dominant_color_desc">A kép fő színét használja háttérként.</string>
 </resources>

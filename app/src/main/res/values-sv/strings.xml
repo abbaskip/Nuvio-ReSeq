@@ -405,7 +405,7 @@
     <string name="layout_modern_sidebar">Modernt sidofält</string>
     <string name="layout_modern_sidebar_sub">Aktivera flytande sidofältsnavigering.</string>
     <string name="layout_modern_sidebar_blur">Suddigt modernt sidofält</string>
-    <string name="layout_modern_sidebar_blur_sub">Växla suddighetseffekt för moderna sidofältsytor.</string>
+    <string name="layout_modern_sidebar_blur_sub">Välj utseende för det moderna sidofältet.</string>
     <string name="layout_show_hero">Visa karusellsektion</string>
     <string name="layout_show_hero_sub">Visa karusell högst upp på hemskärmen.</string>
     <string name="layout_show_discover">Visa eller dölj Utforska</string>
@@ -4114,4 +4114,17 @@
     <string name="p2p_disabled_message">P2P-uppspelning är avstängd. Välj en annan källa eller aktivera P2P i uppspelningsinställningarna.</string>
     <string name="web_debrid_preset_addon">Information om tillägget</string>
     <string name="tv_recommendations_title">Rekommendationer från appar</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Täckande sidofält utan oskärpa.</string>
+    <string name="layout_modern_sidebar_blur_dark">Mörkt glas</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Gör sidan bakom sidofältet mörkare och suddig.</string>
+    <string name="layout_modern_sidebar_blur_light">Ljust glas</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Låt mer av sidan synas igenom.</string>
+    <string name="layout_background_mode">Bakgrundsläge</string>
+    <string name="layout_background_mode_sub">Välj hur bakgrundsbilden visas.</string>
+    <string name="layout_background_mode_normal">Normalt</string>
+    <string name="layout_background_mode_normal_desc">Använd appens vanliga bakgrund.</string>
+    <string name="layout_background_mode_cinematic">Bio</string>
+    <string name="layout_background_mode_cinematic_desc">Visa bakgrundsbilden med mjuk oskärpa.</string>
+    <string name="layout_background_mode_dominant_color">Dominerande färg</string>
+    <string name="layout_background_mode_dominant_color_desc">Använd bildens huvudfärg som bakgrund.</string>
 </resources>

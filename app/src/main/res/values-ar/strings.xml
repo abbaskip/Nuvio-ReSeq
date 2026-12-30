@@ -788,7 +788,7 @@
     <string name="layout_modern_sidebar">شريط جانبي حديث</string>
     <string name="layout_modern_sidebar_sub">تفعيل التنقل عبر شريط جانبي عائم.</string>
     <string name="layout_modern_sidebar_blur">تمويه الشريط الجانبي الحديث</string>
-    <string name="layout_modern_sidebar_blur_sub">تفعيل تأثير التمويه على أسطح الشريط الجانبي الحديث.</string>
+    <string name="layout_modern_sidebar_blur_sub">اختر مظهر الشريط الجانبي الحديث.</string>
     <string name="layout_fullscreen_hero_backdrop">خلفية المحتوى المميز بملء الشاشة</string>
     <string name="layout_fullscreen_hero_backdrop_sub">توسيع خلفية المحتوى المميز لتملأ الشاشة بأكملها.</string>
     <string name="layout_classic_focus_gradient">تدرج لوني للعنصر المُركَّز عليه</string>
@@ -3686,4 +3686,17 @@
     <string name="p2p_disabled_message">التشغيل من نظير إلى نظير معطّل. اختر مصدرًا آخر أو فعّل P2P في إعدادات التشغيل.</string>
     <string name="web_debrid_preset_addon">تفاصيل الإضافة</string>
     <string name="tv_recommendations_title">توصيات التطبيقات</string>
+    <string name="layout_modern_sidebar_blur_none_desc">شريط معتم بلا تمويه.</string>
+    <string name="layout_modern_sidebar_blur_dark">زجاج داكن</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">تمويه الصفحة خلف الشريط وتعتيمها.</string>
+    <string name="layout_modern_sidebar_blur_light">زجاج فاتح</string>
+    <string name="layout_modern_sidebar_blur_light_desc">يُظهر مساحة أكبر من الصفحة خلف الشريط.</string>
+    <string name="layout_background_mode">وضع الخلفية</string>
+    <string name="layout_background_mode_sub">اختر طريقة عرض صورة الخلفية.</string>
+    <string name="layout_background_mode_normal">عادي</string>
+    <string name="layout_background_mode_normal_desc">استخدام خلفية التطبيق المعتادة.</string>
+    <string name="layout_background_mode_cinematic">سينمائي</string>
+    <string name="layout_background_mode_cinematic_desc">عرض صورة خلفية بتمويه خفيف.</string>
+    <string name="layout_background_mode_dominant_color">اللون السائد</string>
+    <string name="layout_background_mode_dominant_color_desc">استخدام اللون الرئيسي للصورة خلفيةً للصفحة.</string>
 </resources>

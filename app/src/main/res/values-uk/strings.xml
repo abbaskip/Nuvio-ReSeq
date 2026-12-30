@@ -777,7 +777,7 @@
     <string name="layout_modern_sidebar">Сучасна бічна панель</string>
     <string name="layout_modern_sidebar_sub">Увімкнути плаваючу бічну панель навігації.</string>
     <string name="layout_modern_sidebar_blur">Розмиття сучасної бічної панелі</string>
-    <string name="layout_modern_sidebar_blur_sub">Перемкнути ефект розмиття для сучасної бічної панелі.</string>
+    <string name="layout_modern_sidebar_blur_sub">Виберіть вигляд сучасної бічної панелі.</string>
     <string name="layout_fullscreen_hero_backdrop">Повноекранний фон головного блоку</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Розтягувати фон головного блоку на весь екран.</string>
     <string name="layout_classic_focus_gradient">Градієнт сфокусованого елемента</string>
@@ -2920,4 +2920,17 @@
     <string name="web_debrid_preset_addon">Відомості про додаток</string>
     <string name="tv_recommendations_title">Рекомендації із застосунків</string>
     <string name="reseq_cloud_sign_in">Під час входу за замовчуванням синхронізуються налаштування, ключі API й дані для входу до сервісів постачальників. Ваш сервер Nuvio та всі, хто має доступ до синхронізації, можуть їх прочитати. Змінити це можна в розділі Backup &amp; Sync.</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Непрозора панель без розмиття.</string>
+    <string name="layout_modern_sidebar_blur_dark">Темне скло</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Розмиває й затемнює сторінку за панеллю.</string>
+    <string name="layout_modern_sidebar_blur_light">Світле скло</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Крізь панель краще видно сторінку.</string>
+    <string name="layout_background_mode">Режим тла</string>
+    <string name="layout_background_mode_sub">Виберіть, як показувати фонове зображення.</string>
+    <string name="layout_background_mode_normal">Звичайний</string>
+    <string name="layout_background_mode_normal_desc">Використовує стандартне тло застосунку.</string>
+    <string name="layout_background_mode_cinematic">Кінематографічний</string>
+    <string name="layout_background_mode_cinematic_desc">Показує злегка розмите фонове зображення.</string>
+    <string name="layout_background_mode_dominant_color">Панівний колір</string>
+    <string name="layout_background_mode_dominant_color_desc">Використовує основний колір зображення для тла.</string>
 </resources>

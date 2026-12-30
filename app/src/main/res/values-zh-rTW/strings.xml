@@ -960,7 +960,7 @@
     <string name="layout_modern_sidebar">現代側邊欄</string>
     <string name="layout_modern_sidebar_sub">啟用浮動式側邊欄導航。</string>
     <string name="layout_modern_sidebar_blur">現代側邊欄模糊</string>
-    <string name="layout_modern_sidebar_blur_sub">切換現代側邊欄表面的模糊效果。</string>
+    <string name="layout_modern_sidebar_blur_sub">選擇現代側邊欄的外觀。</string>
     <string name="layout_fullscreen_hero_backdrop">全螢幕焦點區塊背景</string>
     <string name="layout_fullscreen_hero_backdrop_sub">將焦點區塊背景延伸到整個螢幕。</string>
     <string name="layout_classic_focus_gradient">焦點項目漸層</string>
@@ -3414,4 +3414,17 @@
     <string name="p2p_disabled_message">已關閉 P2P 播放。請選擇其他來源或在播放設定中啟用 P2P。</string>
     <string name="web_debrid_preset_addon">附加元件詳細資料</string>
     <string name="tv_recommendations_title">應用程式推薦內容</string>
+    <string name="layout_modern_sidebar_blur_none_desc">不透明側邊欄，無模糊效果。</string>
+    <string name="layout_modern_sidebar_blur_dark">深色玻璃</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">將側邊欄後方的頁面模糊並調暗。</string>
+    <string name="layout_modern_sidebar_blur_light">淺色玻璃</string>
+    <string name="layout_modern_sidebar_blur_light_desc">讓後方頁面更清楚透出。</string>
+    <string name="layout_background_mode">背景模式</string>
+    <string name="layout_background_mode_sub">選擇背景圖片的顯示方式。</string>
+    <string name="layout_background_mode_normal">標準</string>
+    <string name="layout_background_mode_normal_desc">使用應用程式的標準背景。</string>
+    <string name="layout_background_mode_cinematic">劇院</string>
+    <string name="layout_background_mode_cinematic_desc">顯示柔和模糊的背景圖片。</string>
+    <string name="layout_background_mode_dominant_color">主要色調</string>
+    <string name="layout_background_mode_dominant_color_desc">使用圖片的主要色調作為頁面背景。</string>
 </resources>

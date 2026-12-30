@@ -825,7 +825,7 @@
     <string name="layout_modern_sidebar">Moderní postranní panel</string>
     <string name="layout_modern_sidebar_sub">Povolit plovoucí navigaci postranního panelu.</string>
     <string name="layout_modern_sidebar_blur">Rozostření moderního postranního panelu</string>
-    <string name="layout_modern_sidebar_blur_sub">Přepnout efekt rozostření pro plochy moderního postranního panelu.</string>
+    <string name="layout_modern_sidebar_blur_sub">Zvolte vzhled moderního postranního panelu.</string>
     <string name="layout_fullscreen_hero_backdrop">Pozadí hrdiny přes celou obrazovku</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Rozšířit pozadí hrdiny, aby vyplnilo celou obrazovku.</string>
     <string name="layout_classic_focus_gradient">Přechod zaměřené položky</string>
@@ -3023,4 +3023,17 @@
     <string name="p2p_disabled_message">Přehrávání P2P je vypnuté. Vyberte jiný zdroj nebo zapněte P2P v nastavení přehrávání.</string>
     <string name="web_debrid_preset_addon">Podrobnosti o doplňku</string>
     <string name="tv_recommendations_title">Doporučení z aplikací</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Neprůhledný panel bez rozostření.</string>
+    <string name="layout_modern_sidebar_blur_dark">Tmavé sklo</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Rozostří a ztmaví stránku za panelem.</string>
+    <string name="layout_modern_sidebar_blur_light">Světlé sklo</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Nechá více prosvítat stránku.</string>
+    <string name="layout_background_mode">Režim pozadí</string>
+    <string name="layout_background_mode_sub">Zvolte způsob zobrazení obrázku na pozadí.</string>
+    <string name="layout_background_mode_normal">Normální</string>
+    <string name="layout_background_mode_normal_desc">Použije běžné pozadí aplikace.</string>
+    <string name="layout_background_mode_cinematic">Filmový</string>
+    <string name="layout_background_mode_cinematic_desc">Zobrazí jemně rozostřený obrázek na pozadí.</string>
+    <string name="layout_background_mode_dominant_color">Převládající barva</string>
+    <string name="layout_background_mode_dominant_color_desc">Použije hlavní barvu obrázku jako pozadí.</string>
 </resources>

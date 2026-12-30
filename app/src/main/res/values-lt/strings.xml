@@ -389,7 +389,7 @@
     <string name="layout_modern_sidebar">Moderni šoninė juosta</string>
     <string name="layout_modern_sidebar_sub">Įjungti plaukiojančią šoninę navigaciją.</string>
     <string name="layout_modern_sidebar_blur">Modernios šoninės juostos suliejimas</string>
-    <string name="layout_modern_sidebar_blur_sub">Perjungti suliejimo efektą modernios šoninės juostos paviršiams.</string>
+    <string name="layout_modern_sidebar_blur_sub">Pasirinkite šiuolaikinės šoninės juostos išvaizdą.</string>
     <string name="layout_show_hero">Rodyti pagrindinę (hero) dalį</string>
     <string name="layout_show_hero_sub">Rodyti pagrindinius elementus pradinio ekrano viršuje.</string>
     <string name="layout_show_discover">Rodyti arba slėpti „Atrasti“</string>
@@ -3519,4 +3519,17 @@
     <string name="p2p_disabled_message">P2P atkūrimas išjungtas. Pasirinkite kitą šaltinį arba įjunkite P2P atkūrimo nustatymuose.</string>
     <string name="web_debrid_preset_addon">Priedo informacija</string>
     <string name="tv_recommendations_title">Programėlių rekomendacijos</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Nepermatoma juosta be suliejimo.</string>
+    <string name="layout_modern_sidebar_blur_dark">Tamsus stiklas</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Sulieja ir patamsina puslapį už juostos.</string>
+    <string name="layout_modern_sidebar_blur_light">Šviesus stiklas</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Praleidžia daugiau puslapio vaizdo.</string>
+    <string name="layout_background_mode">Fono režimas</string>
+    <string name="layout_background_mode_sub">Pasirinkite, kaip rodyti fono vaizdą.</string>
+    <string name="layout_background_mode_normal">Įprastas</string>
+    <string name="layout_background_mode_normal_desc">Naudoja įprastą programėlės foną.</string>
+    <string name="layout_background_mode_cinematic">Kino</string>
+    <string name="layout_background_mode_cinematic_desc">Rodo švelniai sulietą fono vaizdą.</string>
+    <string name="layout_background_mode_dominant_color">Vyraujanti spalva</string>
+    <string name="layout_background_mode_dominant_color_desc">Fonui naudoja pagrindinę vaizdo spalvą.</string>
 </resources>

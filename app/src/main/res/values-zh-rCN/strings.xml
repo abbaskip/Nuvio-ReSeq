@@ -960,7 +960,7 @@
     <string name="layout_modern_sidebar">现代侧边栏</string>
     <string name="layout_modern_sidebar_sub">启用浮动式侧边栏导航。</string>
     <string name="layout_modern_sidebar_blur">现代侧边栏模糊</string>
-    <string name="layout_modern_sidebar_blur_sub">切换现代侧边栏表面的模糊效果。</string>
+    <string name="layout_modern_sidebar_blur_sub">选择现代侧边栏的外观。</string>
     <string name="layout_fullscreen_hero_backdrop">全屏焦点区块背景</string>
     <string name="layout_fullscreen_hero_backdrop_sub">将焦点区块背景延伸到整个屏幕。</string>
     <string name="layout_classic_focus_gradient">焦点项目渐变</string>
@@ -3414,4 +3414,17 @@
     <string name="p2p_disabled_message">已关闭 P2P 播放。请选择其他来源或在播放设置中启用 P2P。</string>
     <string name="web_debrid_preset_addon">插件详情</string>
     <string name="tv_recommendations_title">应用推荐内容</string>
+    <string name="layout_modern_sidebar_blur_none_desc">不透明侧边栏，无模糊效果。</string>
+    <string name="layout_modern_sidebar_blur_dark">深色玻璃</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">模糊并调暗侧边栏后方的页面。</string>
+    <string name="layout_modern_sidebar_blur_light">浅色玻璃</string>
+    <string name="layout_modern_sidebar_blur_light_desc">更清晰地透出后方页面。</string>
+    <string name="layout_background_mode">背景模式</string>
+    <string name="layout_background_mode_sub">选择背景图片的显示方式。</string>
+    <string name="layout_background_mode_normal">标准</string>
+    <string name="layout_background_mode_normal_desc">使用应用的标准背景。</string>
+    <string name="layout_background_mode_cinematic">影院</string>
+    <string name="layout_background_mode_cinematic_desc">显示柔和模糊的背景图片。</string>
+    <string name="layout_background_mode_dominant_color">主色调</string>
+    <string name="layout_background_mode_dominant_color_desc">使用图片的主色调作为页面背景。</string>
 </resources>

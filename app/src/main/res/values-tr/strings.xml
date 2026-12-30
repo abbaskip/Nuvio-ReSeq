@@ -1040,7 +1040,7 @@
     <string name="layout_modern_sidebar">Modern Yan Menü</string>
     <string name="layout_modern_sidebar_sub">Yüzen yan menü gezinmesini etkinleştir.</string>
     <string name="layout_modern_sidebar_blur">Modern Yan Menü Bulanıklığı</string>
-    <string name="layout_modern_sidebar_blur_sub">Modern yan menü yüzeyleri için bulanıklaştırma efektini değiştirin.</string>
+    <string name="layout_modern_sidebar_blur_sub">Modern kenar çubuğunun görünümünü seçin.</string>
     <string name="layout_fullscreen_hero_backdrop">Tam Ekran Hero Arka Planı</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Hero arka planını tüm ekrana yayacak şekilde genişlet.</string>
     <string name="layout_classic_focus_gradient">Odaklanılan Öğe Gradyanı</string>
@@ -3633,4 +3633,17 @@
     <string name="p2p_disabled_message">P2P oynatma kapalı. Başka bir kaynak seçin veya oynatma ayarlarından P2P özelliğini açın.</string>
     <string name="web_debrid_preset_addon">Eklenti ayrıntıları</string>
     <string name="tv_recommendations_title">Uygulamalardan öneriler</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Bulanıklık olmadan opak kenar çubuğu.</string>
+    <string name="layout_modern_sidebar_blur_dark">Koyu cam</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Çubuğun arkasındaki sayfayı bulanıklaştırır ve karartır.</string>
+    <string name="layout_modern_sidebar_blur_light">Açık cam</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Sayfanın daha fazla görünmesini sağlar.</string>
+    <string name="layout_background_mode">Arka plan modu</string>
+    <string name="layout_background_mode_sub">Arka plan görselinin nasıl gösterileceğini seçin.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Uygulamanın standart arka planını kullanır.</string>
+    <string name="layout_background_mode_cinematic">Sinematik</string>
+    <string name="layout_background_mode_cinematic_desc">Hafifçe bulanıklaştırılmış bir arka plan gösterir.</string>
+    <string name="layout_background_mode_dominant_color">Baskın renk</string>
+    <string name="layout_background_mode_dominant_color_desc">Görselin ana rengini arka plan olarak kullanır.</string>
 </resources>

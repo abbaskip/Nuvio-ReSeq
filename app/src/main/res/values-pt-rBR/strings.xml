@@ -1039,7 +1039,7 @@
     <string name="layout_modern_sidebar">Barra lateral moderna</string>
     <string name="layout_modern_sidebar_sub">Ative a navegação lateral flutuante.</string>
     <string name="layout_modern_sidebar_blur">Desfoque no menu lateral</string>
-    <string name="layout_modern_sidebar_blur_sub">Ative o efeito de desfoque (blur) no menu.</string>
+    <string name="layout_modern_sidebar_blur_sub">Escolha a aparência da barra lateral moderna.</string>
     <string name="layout_fullscreen_hero_backdrop">Fundo em tela cheia</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Expanda o fundo do modo Moderno por toda a tela.</string>
     <string name="layout_classic_focus_gradient">Gradiente no item focado</string>
@@ -3609,4 +3609,17 @@
     <string name="p2p_disabled_message">A reprodução P2P está desativada. Escolha outra fonte ou ative o P2P nas configurações de reprodução.</string>
     <string name="web_debrid_preset_addon">Detalhes do complemento</string>
     <string name="tv_recommendations_title">Recomendações dos aplicativos</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Barra opaca sem desfoque.</string>
+    <string name="layout_modern_sidebar_blur_dark">Vidro escuro</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Desfoca e escurece a página atrás da barra.</string>
+    <string name="layout_modern_sidebar_blur_light">Vidro claro</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Deixa uma parte maior da página visível.</string>
+    <string name="layout_background_mode">Modo de fundo</string>
+    <string name="layout_background_mode_sub">Escolha como exibir a imagem de fundo.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Usa o fundo padrão do aplicativo.</string>
+    <string name="layout_background_mode_cinematic">Cinema</string>
+    <string name="layout_background_mode_cinematic_desc">Exibe uma imagem de fundo levemente desfocada.</string>
+    <string name="layout_background_mode_dominant_color">Cor dominante</string>
+    <string name="layout_background_mode_dominant_color_desc">Usa a cor principal da imagem como fundo.</string>
 </resources>

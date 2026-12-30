@@ -1039,7 +1039,7 @@
     <string name="layout_modern_sidebar">Barra Lateral Moderna</string>
     <string name="layout_modern_sidebar_sub">Habilitar la navegación de la barra lateral flotante.</string>
     <string name="layout_modern_sidebar_blur">Desenfocar Barra Lateral Moderna</string>
-    <string name="layout_modern_sidebar_blur_sub">Activar el efecto de desenfoque para las superficies de la barra lateral moderna.</string>
+    <string name="layout_modern_sidebar_blur_sub">Elige el aspecto de la barra lateral moderna.</string>
     <string name="layout_fullscreen_hero_backdrop">Fondo principal en pantalla completa</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Expande el fondo principal para que ocupe toda la pantalla.</string>
     <string name="layout_classic_focus_gradient">Degradado del elemento enfocado</string>
@@ -3650,4 +3650,17 @@
     <string name="p2p_disabled_message">La reproducción entre pares está desactivada. Elige otra fuente o activa P2P en los ajustes de reproducción.</string>
     <string name="web_debrid_preset_addon">Detalles del complemento</string>
     <string name="tv_recommendations_title">Recomendaciones de las aplicaciones</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Barra opaca sin desenfoque.</string>
+    <string name="layout_modern_sidebar_blur_dark">Cristal oscuro</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Desenfoca y oscurece la página detrás de la barra.</string>
+    <string name="layout_modern_sidebar_blur_light">Cristal claro</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Deja ver más de la página.</string>
+    <string name="layout_background_mode">Modo de fondo</string>
+    <string name="layout_background_mode_sub">Elige cómo se muestra la imagen de fondo.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Usa el fondo habitual de la aplicación.</string>
+    <string name="layout_background_mode_cinematic">Cinematográfico</string>
+    <string name="layout_background_mode_cinematic_desc">Muestra la imagen de fondo suavemente desenfocada.</string>
+    <string name="layout_background_mode_dominant_color">Color dominante</string>
+    <string name="layout_background_mode_dominant_color_desc">Usa el color principal de la imagen como fondo.</string>
 </resources>

@@ -513,7 +513,7 @@
     <string name="layout_modern_sidebar">Modern Sidebar</string>
     <string name="layout_modern_sidebar_sub">Omogući floating sidebar navigaciju.</string>
     <string name="layout_modern_sidebar_blur">Modern Sidebar Blur</string>
-    <string name="layout_modern_sidebar_blur_sub">Uključi/isključi blur efekt za površine u modernom sidebaru.</string>
+    <string name="layout_modern_sidebar_blur_sub">Odaberite izgled moderne bočne trake.</string>
     <string name="layout_fullscreen_hero_backdrop">Fullscreen Backdrop za Glavni Prikaz</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Proširi backdrop sliku da ispuni cijeli ekran.</string>
     <string name="layout_show_hero">Prikaži Glavnu Sekciju</string>
@@ -1679,4 +1679,17 @@
     <string name="web_debrid_preset_addon">Detalji dodatka</string>
     <string name="tv_recommendations_title">Preporuke aplikacija</string>
     <string name="reseq_cloud_sign_in">Pri prijavi se prema zadanim postavkama sinhronizuju postavke, API ključevi i podaci za prijavu kod pružalaca usluga. Vaš Nuvio server i svi koji imaju pristup sinhronizaciji mogu ih čitati. Ovom opcijom upravljajte u odjeljku Backup &amp; Sync.</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Neprozirna traka bez zamućenja.</string>
+    <string name="layout_modern_sidebar_blur_dark">Tamno staklo</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Zamućuje i zatamnjuje stranicu iza trake.</string>
+    <string name="layout_modern_sidebar_blur_light">Svijetlo staklo</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Omogućava da se vidi više stranice.</string>
+    <string name="layout_background_mode">Način prikaza pozadine</string>
+    <string name="layout_background_mode_sub">Odaberite kako se prikazuje pozadinska slika.</string>
+    <string name="layout_background_mode_normal">Uobičajeno</string>
+    <string name="layout_background_mode_normal_desc">Koristi standardnu pozadinu aplikacije.</string>
+    <string name="layout_background_mode_cinematic">Filmski</string>
+    <string name="layout_background_mode_cinematic_desc">Prikazuje blago zamućenu pozadinsku sliku.</string>
+    <string name="layout_background_mode_dominant_color">Dominantna boja</string>
+    <string name="layout_background_mode_dominant_color_desc">Koristi glavnu boju slike za pozadinu.</string>
 </resources>

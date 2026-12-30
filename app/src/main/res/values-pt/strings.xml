@@ -128,4 +128,18 @@
     <string name="p2p_disabled_message">A reprodução P2P está desativada. Escolha outra fonte ou ative o P2P nas configurações de reprodução.</string>
     <string name="web_debrid_preset_addon">Detalhes do complemento</string>
     <string name="reseq_cloud_sign_in">Ao iniciar sessão, as definições, as chaves de API e as credenciais dos fornecedores são sincronizadas por predefinição. O seu servidor Nuvio e qualquer pessoa com acesso à sincronização podem ler estes dados. Faça a gestão em Backup &amp; Sync.</string>
+    <string name="layout_modern_sidebar_blur_sub">Escolha o aspeto da barra lateral moderna.</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Barra opaca sem desfoque.</string>
+    <string name="layout_modern_sidebar_blur_dark">Vidro escuro</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Desfoca e escurece a página atrás da barra.</string>
+    <string name="layout_modern_sidebar_blur_light">Vidro claro</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Deixa ver mais da página.</string>
+    <string name="layout_background_mode">Modo de fundo</string>
+    <string name="layout_background_mode_sub">Escolha como mostrar a imagem de fundo.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Usa o fundo habitual da aplicação.</string>
+    <string name="layout_background_mode_cinematic">Cinematográfico</string>
+    <string name="layout_background_mode_cinematic_desc">Mostra uma imagem de fundo suavemente desfocada.</string>
+    <string name="layout_background_mode_dominant_color">Cor dominante</string>
+    <string name="layout_background_mode_dominant_color_desc">Usa a cor principal da imagem como fundo.</string>
 </resources>

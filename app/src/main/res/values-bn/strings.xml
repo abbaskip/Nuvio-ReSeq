@@ -956,7 +956,7 @@
     <string name="layout_modern_sidebar">মডার্ন সাইডবার</string>
     <string name="layout_modern_sidebar_sub">ফ্লোটিং সাইডবার নেভিগেশন চালু করুন।</string>
     <string name="layout_modern_sidebar_blur">মডার্ন সাইডবার ব্লার</string>
-    <string name="layout_modern_sidebar_blur_sub">মডার্ন সাইডবার সারফেসের জন্য ব্লার ইফেক্ট টগল করুন।</string>
+    <string name="layout_modern_sidebar_blur_sub">আধুনিক পাশের বারের চেহারা বেছে নিন।</string>
     <string name="layout_fullscreen_hero_backdrop">ফুলস্ক্রিন হিরো ব্যাকড্রপ</string>
     <string name="layout_fullscreen_hero_backdrop_sub">পুরো স্ক্রিন জুড়ে হিরো ব্যাকড্রপ প্রসারিত করুন।</string>
     <string name="layout_classic_focus_gradient">ফোকাসড আইটেম গ্রেডিয়েন্ট</string>
@@ -3402,4 +3402,17 @@
     <string name="p2p_disabled_message">পিয়ার-টু-পিয়ার প্লেব্যাক বন্ধ আছে। অন্য উৎস বেছে নিন অথবা প্লেব্যাক সেটিংসে P2P চালু করুন।</string>
     <string name="web_debrid_preset_addon">অ্যাড-অনের বিবরণ</string>
     <string name="tv_recommendations_title">অ্যাপের সুপারিশ</string>
+    <string name="layout_modern_sidebar_blur_none_desc">ঝাপসা প্রভাব ছাড়া অস্বচ্ছ বার।</string>
+    <string name="layout_modern_sidebar_blur_dark">গাঢ় কাচ</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">বারের পিছনের পাতা ঝাপসা ও গাঢ় করে।</string>
+    <string name="layout_modern_sidebar_blur_light">হালকা কাচ</string>
+    <string name="layout_modern_sidebar_blur_light_desc">পিছনের পাতা আরও স্পষ্ট দেখা যায়।</string>
+    <string name="layout_background_mode">পটভূমির ধরন</string>
+    <string name="layout_background_mode_sub">পটভূমির ছবি কীভাবে দেখাবে তা বেছে নিন।</string>
+    <string name="layout_background_mode_normal">সাধারণ</string>
+    <string name="layout_background_mode_normal_desc">অ্যাপের সাধারণ পটভূমি ব্যবহার করে।</string>
+    <string name="layout_background_mode_cinematic">সিনেমাটিক</string>
+    <string name="layout_background_mode_cinematic_desc">হালকা ঝাপসা পটভূমির ছবি দেখায়।</string>
+    <string name="layout_background_mode_dominant_color">প্রধান রং</string>
+    <string name="layout_background_mode_dominant_color_desc">ছবির প্রধান রং পটভূমিতে ব্যবহার করে।</string>
 </resources>

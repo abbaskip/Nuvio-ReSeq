@@ -295,7 +295,7 @@
     <string name="layout_modern_sidebar">Bară laterală modernă</string>
     <string name="layout_modern_sidebar_sub">Activează bara laterală plutitoare de navigare.</string>
     <string name="layout_modern_sidebar_blur">Estompare bară laterală modernă</string>
-    <string name="layout_modern_sidebar_blur_sub">Activează sau dezactivează efectul de blur pentru bara laterală modernă.</string>
+    <string name="layout_modern_sidebar_blur_sub">Alege aspectul barei laterale moderne.</string>
     <string name="layout_show_hero">Afișează secțiunea principală</string>
     <string name="layout_show_hero_sub">Afișează caruselul principal în partea de sus a paginii Acasă.</string>
     <string name="layout_show_discover">Afișează/Ascunde Descoperă</string>
@@ -3497,4 +3497,17 @@
     <string name="p2p_disabled_message">Redarea P2P este dezactivată. Alege altă sursă sau activează P2P în setările de redare.</string>
     <string name="web_debrid_preset_addon">Detalii despre extensie</string>
     <string name="tv_recommendations_title">Recomandări din aplicații</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Bară opacă, fără estompare.</string>
+    <string name="layout_modern_sidebar_blur_dark">Sticlă întunecată</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Estompează și întunecă pagina din spatele barei.</string>
+    <string name="layout_modern_sidebar_blur_light">Sticlă luminoasă</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Lasă să se vadă mai mult din pagină.</string>
+    <string name="layout_background_mode">Mod fundal</string>
+    <string name="layout_background_mode_sub">Alege cum se afișează imaginea de fundal.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Folosește fundalul obișnuit al aplicației.</string>
+    <string name="layout_background_mode_cinematic">Cinema</string>
+    <string name="layout_background_mode_cinematic_desc">Afișează o imagine de fundal ușor estompată.</string>
+    <string name="layout_background_mode_dominant_color">Culoare dominantă</string>
+    <string name="layout_background_mode_dominant_color_desc">Folosește culoarea principală a imaginii ca fundal.</string>
 </resources>

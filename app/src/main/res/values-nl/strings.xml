@@ -929,7 +929,7 @@
     <string name="layout_modern_sidebar">Moderne zijbalk</string>
     <string name="layout_modern_sidebar_sub">Schakel zwevende zijbalknavigatie in.</string>
     <string name="layout_modern_sidebar_blur">Vervaging moderne zijbalk</string>
-    <string name="layout_modern_sidebar_blur_sub">Schakel vervagingseffect in voor moderne zijbalk.</string>
+    <string name="layout_modern_sidebar_blur_sub">Kies het uiterlijk van de moderne zijbalk.</string>
     <string name="layout_fullscreen_hero_backdrop">Hero-achtergrond op volledig scherm</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Vergroot de hero-achtergrond zodat die het hele scherm vult.</string>
     <string name="layout_classic_focus_gradient">Kleurverloop bij item met focus</string>
@@ -3593,4 +3593,17 @@
     <string name="p2p_disabled_message">P2P-weergave is uitgeschakeld. Kies een andere bron of schakel P2P in bij de afspeelinstellingen.</string>
     <string name="web_debrid_preset_addon">Details van de add-on</string>
     <string name="tv_recommendations_title">Aanbevelingen van apps</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Effen zijbalk zonder vervaging.</string>
+    <string name="layout_modern_sidebar_blur_dark">Donker glas</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Vervaag en verduister de pagina achter de zijbalk.</string>
+    <string name="layout_modern_sidebar_blur_light">Licht glas</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Laat meer van de pagina doorschemeren.</string>
+    <string name="layout_background_mode">Achtergrondmodus</string>
+    <string name="layout_background_mode_sub">Kies hoe de achtergrondafbeelding wordt weergegeven.</string>
+    <string name="layout_background_mode_normal">Normaal</string>
+    <string name="layout_background_mode_normal_desc">Gebruik de standaardachtergrond van de app.</string>
+    <string name="layout_background_mode_cinematic">Filmisch</string>
+    <string name="layout_background_mode_cinematic_desc">Toon een zacht vervaagde achtergrondafbeelding.</string>
+    <string name="layout_background_mode_dominant_color">Dominante kleur</string>
+    <string name="layout_background_mode_dominant_color_desc">Gebruik de hoofdkleur van de afbeelding als achtergrond.</string>
 </resources>

@@ -1018,7 +1018,7 @@
     <string name="layout_modern_sidebar">Модерна странична лента</string>
     <string name="layout_modern_sidebar_sub">Активиране на плаваща навигация в страничната лента.</string>
     <string name="layout_modern_sidebar_blur">Модерно размазване на страничната лента</string>
-    <string name="layout_modern_sidebar_blur_sub">Включване/изключване на ефекта на размазване за модерни повърхности на страничната лента.</string>
+    <string name="layout_modern_sidebar_blur_sub">Изберете вида на модерния страничен панел.</string>
     <string name="layout_fullscreen_hero_backdrop">Фон за герой на цял екран</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Разгънете фона на героя, за да запълни целия екран.</string>
     <string name="layout_classic_focus_gradient">Градиент на фокусирания елемент</string>
@@ -3589,4 +3589,17 @@
     <string name="p2p_disabled_message">P2P възпроизвеждането е изключено. Изберете друг източник или включете P2P в настройките за възпроизвеждане.</string>
     <string name="web_debrid_preset_addon">Подробности за добавката</string>
     <string name="tv_recommendations_title">Препоръки от приложения</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Плътен панел без замъгляване.</string>
+    <string name="layout_modern_sidebar_blur_dark">Тъмно стъкло</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Замъглява и затъмнява страницата зад панела.</string>
+    <string name="layout_modern_sidebar_blur_light">Светло стъкло</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Пропуска повече от изображението зад панела.</string>
+    <string name="layout_background_mode">Режим на фона</string>
+    <string name="layout_background_mode_sub">Изберете как да се показва фоновото изображение.</string>
+    <string name="layout_background_mode_normal">Обикновен</string>
+    <string name="layout_background_mode_normal_desc">Използва стандартния фон на приложението.</string>
+    <string name="layout_background_mode_cinematic">Кино</string>
+    <string name="layout_background_mode_cinematic_desc">Показва леко замъглено фоново изображение.</string>
+    <string name="layout_background_mode_dominant_color">Преобладаващ цвят</string>
+    <string name="layout_background_mode_dominant_color_desc">Използва основния цвят на изображението за фон.</string>
 </resources>

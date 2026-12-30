@@ -441,7 +441,7 @@
     <string name="layout_modern_sidebar">Moderne sidefeltet</string>
     <string name="layout_modern_sidebar_sub">Aktiver flytende navigasjonsstripe.</string>
     <string name="layout_modern_sidebar_blur">Moderne bluring av sidefeltet</string>
-    <string name="layout_modern_sidebar_blur_sub">Slå på/av blureffekt for moderne sidefeltsflater.</string>
+    <string name="layout_modern_sidebar_blur_sub">Velg utseendet på det moderne sidepanelet.</string>
     <string name="layout_fullscreen_hero_backdrop">Heltkran i fullskjerm</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Utvid heltbakgrunn til å fylle hele skjermen.</string>
     <string name="layout_show_hero">Vis heltseksjonen</string>
@@ -1309,4 +1309,17 @@
     <string name="web_debrid_preset_addon">Detaljer om tillegget</string>
     <string name="tv_recommendations_title">Anbefalinger fra apper</string>
     <string name="reseq_cloud_sign_in">Når du logger inn, synkroniseres innstillinger, API-nøkler og påloggingsopplysninger for leverandører som standard. Nuvio-serveren din og alle med tilgang til synkronisering kan lese dem. Endre dette under Backup &amp; Sync.</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Ugjennomsiktig panel uten uskarphet.</string>
+    <string name="layout_modern_sidebar_blur_dark">Mørkt glass</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Gjør siden bak panelet mørkere og uskarp.</string>
+    <string name="layout_modern_sidebar_blur_light">Lyst glass</string>
+    <string name="layout_modern_sidebar_blur_light_desc">La mer av siden skinne gjennom.</string>
+    <string name="layout_background_mode">Bakgrunnsmodus</string>
+    <string name="layout_background_mode_sub">Velg hvordan bakgrunnsbildet vises.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Bruk appens standardbakgrunn.</string>
+    <string name="layout_background_mode_cinematic">Kino</string>
+    <string name="layout_background_mode_cinematic_desc">Vis et mykt uskarpt bakgrunnsbilde.</string>
+    <string name="layout_background_mode_dominant_color">Dominerende farge</string>
+    <string name="layout_background_mode_dominant_color_desc">Bruk hovedfargen i bildet som bakgrunn.</string>
 </resources>

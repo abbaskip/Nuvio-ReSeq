@@ -730,7 +730,7 @@
     <string name="layout_modern_sidebar">நவீன பக்கப்பட்டி</string>
     <string name="layout_modern_sidebar_sub">மிதக்கும் பக்கப்பட்டி வழிசெலுத்தலை இயக்கு.</string>
     <string name="layout_modern_sidebar_blur">நவீன பக்கப்பட்டி மங்கல்</string>
-    <string name="layout_modern_sidebar_blur_sub">நவீன பக்கப்பட்டி மேற்பரப்புகளுக்கான மங்கல் விளைவை மாற்று.</string>
+    <string name="layout_modern_sidebar_blur_sub">நவீன பக்கப்பட்டியின் தோற்றத்தைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="layout_fullscreen_hero_backdrop">முழுத்திரை ஹீரோ பின்னணி</string>
     <string name="layout_fullscreen_hero_backdrop_sub">ஹீரோ பின்னணியை முழு திரைக்கும் விரிவாக்கு.</string>
     <string name="layout_classic_focus_gradient">கவனிக்கப்பட்ட உருப்படி கிரேடியன்ட்</string>
@@ -2445,4 +2445,17 @@
     <string name="web_debrid_preset_addon">துணை நிரல் விவரங்கள்</string>
     <string name="tv_recommendations_title">செயலிகளின் பரிந்துரைகள்</string>
     <string name="reseq_cloud_sign_in">உள்நுழையும்போது இயல்பாகவே அமைப்புகள், API விசைகள் மற்றும் சேவை வழங்குநர்களின் உள்நுழைவு விவரங்கள் ஒத்திசைக்கப்படும். உங்கள் Nuvio சேவையகமும் ஒத்திசைவுக்கான அணுகல் உள்ள எவரும் இவற்றைப் படிக்க முடியும். இதை நிர்வகிக்க Backup &amp; Sync என்பதைத் திறக்கவும்.</string>
+    <string name="layout_modern_sidebar_blur_none_desc">மங்கலாக்கம் இல்லாத ஒளிபுகாப் பக்கப்பட்டி.</string>
+    <string name="layout_modern_sidebar_blur_dark">கருமையான கண்ணாடி</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">பக்கப்பட்டிக்குப் பின்னுள்ள பக்கத்தை மங்கலாக்கி இருட்டாக்கும்.</string>
+    <string name="layout_modern_sidebar_blur_light">வெளிர் கண்ணாடி</string>
+    <string name="layout_modern_sidebar_blur_light_desc">பின்னுள்ள பக்கம் தெளிவாகத் தெரியும்.</string>
+    <string name="layout_background_mode">பின்னணி முறை</string>
+    <string name="layout_background_mode_sub">பின்னணிப் படம் எப்படித் தோன்ற வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="layout_background_mode_normal">இயல்பு</string>
+    <string name="layout_background_mode_normal_desc">செயலியின் வழக்கமான பின்னணியைப் பயன்படுத்தும்.</string>
+    <string name="layout_background_mode_cinematic">திரைப்படம்</string>
+    <string name="layout_background_mode_cinematic_desc">மென்மையாக மங்கலாக்கப்பட்ட பின்னணிப் படத்தைக் காட்டும்.</string>
+    <string name="layout_background_mode_dominant_color">முதன்மை நிறம்</string>
+    <string name="layout_background_mode_dominant_color_desc">படத்தின் முதன்மை நிறத்தைப் பின்னணியாகப் பயன்படுத்தும்.</string>
 </resources>

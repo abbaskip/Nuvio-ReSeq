@@ -752,7 +752,7 @@
     <string name="layout_modern_sidebar">Bilah Sisi Modern</string>
     <string name="layout_modern_sidebar_sub">Aktifkan navigasi bilah sisi mengambang.</string>
     <string name="layout_modern_sidebar_blur">Blur Bilah Sisi Modern</string>
-    <string name="layout_modern_sidebar_blur_sub">Aktifkan efek blur untuk permukaan bilah sisi modern.</string>
+    <string name="layout_modern_sidebar_blur_sub">Pilih tampilan bilah samping modern.</string>
     <string name="layout_fullscreen_hero_backdrop">Latar Belakang Hero Layar Penuh</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Perluas latar belakang hero untuk mengisi seluruh layar.</string>
     <string name="layout_classic_focus_gradient">Gradien Item Terfokus</string>
@@ -3623,4 +3623,17 @@
     <string name="p2p_disabled_message">Pemutaran P2P dinonaktifkan. Pilih sumber lain atau aktifkan P2P di setelan pemutaran.</string>
     <string name="web_debrid_preset_addon">Detail pengaya</string>
     <string name="tv_recommendations_title">Rekomendasi dari aplikasi</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Bilah buram tanpa efek kabur.</string>
+    <string name="layout_modern_sidebar_blur_dark">Kaca gelap</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Mengaburkan dan menggelapkan halaman di balik bilah.</string>
+    <string name="layout_modern_sidebar_blur_light">Kaca terang</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Menampilkan lebih banyak bagian halaman.</string>
+    <string name="layout_background_mode">Mode latar belakang</string>
+    <string name="layout_background_mode_sub">Pilih tampilan gambar latar belakang.</string>
+    <string name="layout_background_mode_normal">Normal</string>
+    <string name="layout_background_mode_normal_desc">Gunakan latar belakang standar aplikasi.</string>
+    <string name="layout_background_mode_cinematic">Sinematik</string>
+    <string name="layout_background_mode_cinematic_desc">Tampilkan gambar latar dengan efek kabur lembut.</string>
+    <string name="layout_background_mode_dominant_color">Warna dominan</string>
+    <string name="layout_background_mode_dominant_color_desc">Gunakan warna utama gambar sebagai latar belakang.</string>
 </resources>

@@ -900,7 +900,7 @@
   <string name="layout_modern_sidebar">Μοντέρνα πλευρική μπάρα</string>
   <string name="layout_modern_sidebar_sub">Ενεργοποίηση πλευρικής πλοήγησης που αιωρείται.</string>
   <string name="layout_modern_sidebar_blur">Θόλωμα μοντέρνας πλευρικής μπάρας</string>
-  <string name="layout_modern_sidebar_blur_sub">Εναλλαγή εφέ θολώματος για τις επιφάνειες μοντέρνας πλευρικής μπάρας.</string>
+  <string name="layout_modern_sidebar_blur_sub">Επιλέξτε την εμφάνιση της σύγχρονης πλαϊνής μπάρας.</string>
   <string name="layout_fullscreen_hero_backdrop">Πλήρης οθόνη φόντου ηρωικής ενότητας</string>
   <string name="layout_fullscreen_hero_backdrop_sub">Επέκταση του φόντου της ηρωικής ενότητας σε πλήρη οθόνη</string>
   <string name="layout_classic_focus_gradient">Διαβάθμιση εστιασμένου στοιχείου</string>
@@ -3523,4 +3523,17 @@
     <string name="p2p_disabled_message">Η αναπαραγωγή P2P είναι απενεργοποιημένη. Επιλέξτε άλλη πηγή ή ενεργοποιήστε το P2P στις ρυθμίσεις αναπαραγωγής.</string>
     <string name="web_debrid_preset_addon">Λεπτομέρειες πρόσθετου</string>
     <string name="tv_recommendations_title">Προτάσεις από εφαρμογές</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Αδιαφανής μπάρα χωρίς θόλωση.</string>
+    <string name="layout_modern_sidebar_blur_dark">Σκούρο γυαλί</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Θολώνει και σκουραίνει τη σελίδα πίσω από την μπάρα.</string>
+    <string name="layout_modern_sidebar_blur_light">Ανοιχτό γυαλί</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Αφήνει μεγαλύτερο μέρος της σελίδας να φαίνεται.</string>
+    <string name="layout_background_mode">Λειτουργία φόντου</string>
+    <string name="layout_background_mode_sub">Επιλέξτε πώς εμφανίζεται η εικόνα φόντου.</string>
+    <string name="layout_background_mode_normal">Κανονική</string>
+    <string name="layout_background_mode_normal_desc">Χρησιμοποιεί το συνηθισμένο φόντο της εφαρμογής.</string>
+    <string name="layout_background_mode_cinematic">Κινηματογραφική</string>
+    <string name="layout_background_mode_cinematic_desc">Εμφανίζει απαλά θολωμένη εικόνα φόντου.</string>
+    <string name="layout_background_mode_dominant_color">Κυρίαρχο χρώμα</string>
+    <string name="layout_background_mode_dominant_color_desc">Χρησιμοποιεί το κύριο χρώμα της εικόνας ως φόντο.</string>
 </resources>

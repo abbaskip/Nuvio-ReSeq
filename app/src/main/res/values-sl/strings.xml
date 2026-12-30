@@ -710,7 +710,7 @@
     <string name="layout_modern_sidebar">Moderna stranska vrstica</string>
     <string name="layout_modern_sidebar_sub">Omogoči lebdečo navigacijo v stranski vrstici.</string>
     <string name="layout_modern_sidebar_blur">Zameglitev moderne stranske vrstice</string>
-    <string name="layout_modern_sidebar_blur_sub">Vklopi/izklopi učinek zameglitve za moderne površine stranske vrstice.</string>
+    <string name="layout_modern_sidebar_blur_sub">Izberite videz sodobne stranske vrstice.</string>
     <string name="layout_fullscreen_hero_backdrop">Celozaslonsko glavno ozadje</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Razširi glavno ozadje, da zapolni celoten zaslon.</string>
 	<string name="layout_classic_focus_gradient">Preliv označenega elementa</string>
@@ -3530,4 +3530,17 @@
     <string name="p2p_disabled_message">Predvajanje P2P je izklopljeno. Izberite drug vir ali vklopite P2P v nastavitvah predvajanja.</string>
     <string name="web_debrid_preset_addon">Podrobnosti dodatka</string>
     <string name="tv_recommendations_title">Priporočila iz aplikacij</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Neprosojna vrstica brez zameglitve.</string>
+    <string name="layout_modern_sidebar_blur_dark">Temno steklo</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Zamegli in zatemni stran za vrstico.</string>
+    <string name="layout_modern_sidebar_blur_light">Svetlo steklo</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Skozi vrstico je vidne več strani.</string>
+    <string name="layout_background_mode">Način ozadja</string>
+    <string name="layout_background_mode_sub">Izberite način prikaza slike v ozadju.</string>
+    <string name="layout_background_mode_normal">Običajno</string>
+    <string name="layout_background_mode_normal_desc">Uporabi običajno ozadje aplikacije.</string>
+    <string name="layout_background_mode_cinematic">Filmsko</string>
+    <string name="layout_background_mode_cinematic_desc">Prikaže rahlo zamegljeno sliko v ozadju.</string>
+    <string name="layout_background_mode_dominant_color">Prevladujoča barva</string>
+    <string name="layout_background_mode_dominant_color_desc">Za ozadje uporabi glavno barvo slike.</string>
 </resources>

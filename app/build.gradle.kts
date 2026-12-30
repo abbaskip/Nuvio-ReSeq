@@ -761,6 +761,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     testImplementation("junit:junit:4.13.2")
+    testRuntimeOnly("org.json:json:20250517")
     // Use the same provider as libadb's certificate builder. Robolectric's older
     // bcprov contains duplicate classes that fail at runtime with bcpkix 1.81.
     testImplementation("org.robolectric:robolectric:4.14.1") {

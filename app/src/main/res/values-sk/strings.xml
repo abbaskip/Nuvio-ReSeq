@@ -758,7 +758,7 @@
     <string name="layout_modern_sidebar">Moderný bočný panel</string>
     <string name="layout_modern_sidebar_sub">Povoliť plávajúcu bočnú navigáciu.</string>
     <string name="layout_modern_sidebar_blur">Rozmazanie bočného panelu</string>
-    <string name="layout_modern_sidebar_blur_sub">Prepínať efekt rozmazania pre moderný bočný panel.</string>
+    <string name="layout_modern_sidebar_blur_sub">Vyberte vzhľad moderného bočného panela.</string>
     <string name="layout_fullscreen_hero_backdrop">Celostránkové pozadie hero sekcie</string>
     <string name="layout_fullscreen_hero_backdrop_sub">Rozšíriť pozadie hero sekcie na celú obrazovku.</string>
     <string name="layout_classic_focus_gradient">Gradient zameranej položky</string>
@@ -3691,4 +3691,17 @@
     <string name="p2p_disabled_message">Prehrávanie P2P je vypnuté. Vyberte iný zdroj alebo zapnite P2P v nastaveniach prehrávania.</string>
     <string name="web_debrid_preset_addon">Podrobnosti o doplnku</string>
     <string name="tv_recommendations_title">Odporúčania z aplikácií</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Nepriehľadný panel bez rozmazania.</string>
+    <string name="layout_modern_sidebar_blur_dark">Tmavé sklo</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Rozmaže a stmaví stránku za panelom.</string>
+    <string name="layout_modern_sidebar_blur_light">Svetlé sklo</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Nechá viac presvitať stránku.</string>
+    <string name="layout_background_mode">Režim pozadia</string>
+    <string name="layout_background_mode_sub">Vyberte spôsob zobrazenia obrázka na pozadí.</string>
+    <string name="layout_background_mode_normal">Normálny</string>
+    <string name="layout_background_mode_normal_desc">Použije bežné pozadie aplikácie.</string>
+    <string name="layout_background_mode_cinematic">Filmový</string>
+    <string name="layout_background_mode_cinematic_desc">Zobrazí jemne rozmazaný obrázok na pozadí.</string>
+    <string name="layout_background_mode_dominant_color">Prevládajúca farba</string>
+    <string name="layout_background_mode_dominant_color_desc">Použije hlavnú farbu obrázka ako pozadie.</string>
 </resources>

@@ -923,7 +923,7 @@
 <string name="layout_modern_sidebar">Barra laterale Moderna</string>
 <string name="layout_modern_sidebar_sub">Abilita la navigazione con barra laterale fluttuante.</string>
 <string name="layout_modern_sidebar_blur">Sfocatura barra laterale Moderna</string>
-<string name="layout_modern_sidebar_blur_sub">Attiva/disattiva l\'effetto sfocatura per le superfici della barra laterale moderna.</string>
+<string name="layout_modern_sidebar_blur_sub">Scegli l’aspetto della barra laterale moderna.</string>
 <string name="layout_fullscreen_hero_backdrop">Sfondo Hero a schermo intero</string>
 <string name="layout_fullscreen_hero_backdrop_sub">Espandi lo sfondo hero per riempire tutto lo schermo.</string>
 <string name="layout_classic_focus_gradient">Sfumatura elemento selezionato</string>
@@ -3609,4 +3609,17 @@
     <string name="p2p_disabled_message">La riproduzione peer-to-peer è disattivata. Scegli un’altra fonte o attiva il P2P nelle impostazioni di riproduzione.</string>
     <string name="web_debrid_preset_addon">Dettagli del componente aggiuntivo</string>
     <string name="tv_recommendations_title">Consigli dalle app</string>
+    <string name="layout_modern_sidebar_blur_none_desc">Barra opaca senza sfocatura.</string>
+    <string name="layout_modern_sidebar_blur_dark">Vetro scuro</string>
+    <string name="layout_modern_sidebar_blur_dark_desc">Sfoca e scurisce la pagina dietro la barra.</string>
+    <string name="layout_modern_sidebar_blur_light">Vetro chiaro</string>
+    <string name="layout_modern_sidebar_blur_light_desc">Lascia intravedere di più la pagina.</string>
+    <string name="layout_background_mode">Modalità sfondo</string>
+    <string name="layout_background_mode_sub">Scegli come mostrare l’immagine sullo sfondo.</string>
+    <string name="layout_background_mode_normal">Normale</string>
+    <string name="layout_background_mode_normal_desc">Usa lo sfondo predefinito dell’app.</string>
+    <string name="layout_background_mode_cinematic">Cinema</string>
+    <string name="layout_background_mode_cinematic_desc">Mostra l’immagine di sfondo leggermente sfocata.</string>
+    <string name="layout_background_mode_dominant_color">Colore dominante</string>
+    <string name="layout_background_mode_dominant_color_desc">Usa il colore principale dell’immagine come sfondo.</string>
 </resources>

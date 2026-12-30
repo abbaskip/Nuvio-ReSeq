@@ -719,7 +719,21 @@ internal fun ModernHeroGradientLayer(
                 )
 
                 onDrawBehind {
-                    if (trailerController?.isDrawing(surround) != true) gradient.draw(this)
+                    if (trailerController?.isDrawing(surround) == true) return@onDrawBehind
+                    // 1. Horizontal fade (reversed in RTL)
+                    val rectLeft = if (isRtl) size.width - horizontalFadeEndX else 0f
+                    drawRect(
+                        brush = horizontalGradient,
+                        topLeft = Offset(rectLeft, 0f),
+                        size = Size(horizontalFadeEndX, size.height)
+                    )
+                    
+                    // 2. Bottom vertical strip
+                    drawRect(
+                        brush = verticalGradient,
+                        topLeft = Offset(0f, bottomStripStartY),
+                        size = Size(size.width, size.height - bottomStripStartY)
+                    )
                 }
             }
     )

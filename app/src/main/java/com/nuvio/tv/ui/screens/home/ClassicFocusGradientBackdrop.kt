@@ -5,6 +5,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.SystemClock
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -138,12 +139,10 @@ internal fun ClassicFocusGradientBackdrop(
     }
 
     // Skip compositing entirely when both layers are invisible.
-    if ((color0 == Color.Transparent || alpha0 < 0.005f) &&
-        (color1 == Color.Transparent || alpha1 < 0.005f)
-    ) return
+    if (!showSlot0 && !showSlot1) return
 
     Box(modifier = modifier.fillMaxSize()) {
-        if (color0 != Color.Transparent && alpha0 >= 0.005f) {
+        if (showSlot0) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
@@ -155,7 +154,7 @@ internal fun ClassicFocusGradientBackdrop(
                 drawFocusGradient(slotColors.first)
             }
         }
-        if (color1 != Color.Transparent && alpha1 >= 0.005f) {
+        if (showSlot1) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()

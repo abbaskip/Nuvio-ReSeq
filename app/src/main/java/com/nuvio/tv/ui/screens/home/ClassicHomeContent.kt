@@ -363,9 +363,6 @@ fun ClassicHomeContent(
         com.nuvio.tv.domain.model.WallpaperSource.NONE
     val appTileFocus = com.nuvio.tv.ui.wallpaper.LocalHomeAppTileFocus.current
     val trackFocusArtwork = uiState.classicFocusGradientEnabled || wallpaperEnabled
-    var activeHeroItem by remember(uiState.heroItems.firstOrNull()?.id) {
-        mutableStateOf(uiState.heroItems.firstOrNull())
-    }
     val savedHeroIndex = rememberSaveable { mutableIntStateOf(0) }
     var activeHeroItem by remember(uiState.heroItems.firstOrNull()?.id) {
         mutableStateOf(uiState.heroItems.getOrNull(savedHeroIndex.intValue) ?: uiState.heroItems.firstOrNull())

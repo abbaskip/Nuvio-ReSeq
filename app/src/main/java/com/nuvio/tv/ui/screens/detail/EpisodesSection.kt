@@ -3,6 +3,8 @@ package com.nuvio.tv.ui.screens.detail
 import com.nuvio.tv.core.util.formatRuntimeMinutes
 import com.nuvio.tv.ui.util.isRtlLayout
 import android.view.KeyEvent as AndroidKeyEvent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.BorderStroke
 import com.nuvio.tv.ui.theme.NuvioPrimitives
@@ -130,6 +132,7 @@ import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
 import com.nuvio.tv.ui.util.toAbsoluteAlignment
 
 private const val EPISODE_CARD_CONTENT_TYPE = "episode_card"
+private val episodeDateFormatters = com.nuvio.tv.livetv.data.boundedCache<Locale, java.time.format.DateTimeFormatter>(8)
 private const val EPISODE_SCROLL_REPEAT_THROTTLE_MS = 80L
 private const val EPISODE_RESTORE_FALLBACK_MS = 250L
 private const val EPISODE_RESTORE_FOCUS_ATTEMPTS = 24
@@ -277,7 +280,7 @@ fun SeasonTabs(
                     posterUrl = posterStyle?.posters?.get(season),
                     focusRequester = seasonFocusRequester,
                     upFocusRequester = upFocusRequester,
-                    downFocusRequester = downFocusRequester,
+                    downFocusRequester = downFocusRequester.takeIf { isSelected },
                     onClick = onTabClick,
                     onLongPress = onTabLongPress,
                     onFocused = onTabFocused
@@ -332,7 +335,7 @@ private fun SeasonTab(
     val label = if (season == 0) stringResource(R.string.episodes_specials) else stringResource(R.string.episodes_season, season)
     val isHighlighted = isFocused || (isSelected && !rowHasFocus)
     val containerColor by animateColorAsState(
-        targetValue = artworkTabColor(isSelected, NuvioTheme.colors.SurfaceVariant),
+        targetValue = artworkTabColor(isSelected && !isPosterMode, NuvioTheme.colors.SurfaceVariant),
         animationSpec = NuvioMotion.mediumTween(),
         label = "seasonTabContainer"
     )
@@ -409,7 +412,7 @@ private fun SeasonTab(
                 },
             shape = CardDefaults.shape(shape = tabShape),
             colors = CardDefaults.colors(
-                containerColor = if (isSelected) NuvioTheme.colors.SurfaceVariant else NuvioTheme.colors.BackgroundCard,
+                containerColor = containerColor,
                 focusedContainerColor = NuvioTheme.colors.Secondary
             ),
             border = if (isPosterMode && isSelected && !rowHasFocus) selectedPosterTabBorder else tabBorder,
@@ -421,11 +424,7 @@ private fun SeasonTab(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleMedium,
-                    color = when {
-                        isFocused -> NuvioTheme.colors.OnSecondary
-                        isSelected -> NuvioTheme.colors.TextPrimary
-                        else -> textSecondary
-                    },
+                    color = textColor,
                     modifier = Modifier.padding(vertical = 10.dp, horizontal = 20.dp)
                 )
             }
@@ -680,7 +679,8 @@ fun EpisodesRow(
             val isMarkedWatched = remember(seasonEp, watchedEpisodes) { seasonEp?.let { watchedEpisodes.contains(it) } ?: false }
             val isMarkedRewatched = episode.episodeListKey in rewatchedEpisodes
             val episodeFocusRequester = remember(episode.episodeListKey) { episodeFocusRequesters.getOrPut(episode.episodeListKey) { FocusRequester() } }
-            val episodeOnClick = remember(episode, onEpisodeClick) { { onEpisodeClick(episode) } }
+            val currentClick by rememberUpdatedState(onEpisodeClick)
+            val episodeOnClick = remember(episode) { { currentClick(episode) } }
             val episodeOnLongPress = remember(episode.episodeListKey) { { optionsEpisode = episode } }
             val episodeOnFocused = {
                 focusedKey = episode.episodeListKey
@@ -1538,9 +1538,13 @@ private fun formatEpisodeRuntime(runtimeMinutes: Int): String {
 
 private fun formatEpisodeCardDate(isoDate: String): String {
     val locale = Locale.getDefault()
-    val bestPattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMMy")
-    val formatter = java.time.format.DateTimeFormatter.ofPattern(bestPattern, locale)
     val localDate = parseEpisodeReleaseLocalDate(isoDate) ?: return ""
+    val formatter = synchronized(episodeDateFormatters) {
+        episodeDateFormatters.getOrPut(locale) {
+            val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMMy")
+            java.time.format.DateTimeFormatter.ofPattern(pattern, locale)
+        }
+    }
     return formatter.format(localDate)
 }
 

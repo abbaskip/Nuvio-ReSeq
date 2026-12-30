@@ -347,6 +347,7 @@ private fun HeroCarouselSlide(
             .fillMaxSize()
             .then(if (highlighterEnabled) Modifier.recompositionHighlighter() else Modifier)
     ) {
+        val heroInset = LocalTopNavigationContentGutter.current ?: NuvioTheme.spacing.xxxl
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)

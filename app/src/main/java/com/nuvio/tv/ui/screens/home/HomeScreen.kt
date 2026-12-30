@@ -8,6 +8,7 @@ import com.nuvio.tv.core.tracking.providerId
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.runtime.SideEffect
 import androidx.compose.animation.EnterTransition
 import android.util.Log
 import androidx.compose.animation.core.tween

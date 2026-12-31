@@ -16,6 +16,7 @@ import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.sync.SyncClientIdentity
 import com.nuvio.tv.domain.model.AuthState
 import com.nuvio.tv.domain.model.CustomCatalog
+import com.nuvio.tv.domain.model.isAiCatalogKey
 import com.nuvio.tv.domain.model.CatalogInterval
 import com.nuvio.tv.domain.model.LiveCatalog
 import com.nuvio.tv.domain.model.ContentType
@@ -106,6 +107,7 @@ class CustomCatalogStoreTest {
         advanceUntilIdle()
         assertFalse(vm.failed)
         val created = store.catalogs.first().single()
+        assertFalse(isAiCatalogKey(created.key))
         assertEquals(1, created.active.size)
         coVerify { layout.setCustomCatalogVisible(2, created.key, false) }
         vm.saveList(owner, created.id, "Ignored", selection, emptyMap(), true) { message = it }
@@ -125,6 +127,22 @@ class CustomCatalogStoreTest {
     private val rule = LiveCatalog("Recent mysteries", DiscoveryQuery(television = true), CatalogInterval.DAILY, 1)
     private val original = list.append(listOf(show(1)), emptyMap(), 1).copy(live = rule)
 
+    @Test fun staticAiListsKeepSectionPlacementAfterSyncWithoutSavingThePrompt() = runTest {
+        val phone = device()
+        val tv = device()
+        val vm = SaveResultsViewModel(phone, mockk(relaxed = true), mockk(relaxed = true), TvMixStore(factory, profiles, phone))
+        val owner = phone.owner()
+        vm.saveList(owner, null, "New comedies", listOf(show(1)), mapOf(show(1).id to "Funny"), false) {}
+        advanceUntilIdle()
+        phone.reconcile(owner)
+        tv.reconcile(owner)
+        val saved = tv.library.first()!!.second.single()
+        assertTrue(isAiCatalogKey(saved.key))
+        assertTrue(saved.series)
+        assertNull(saved.live)
+        assertEquals(saved.key, phone.catalogs.first().single().key)
+    }
+
     @Test fun savesLiveCatalogAndSyncsOneFreshBatchWithoutReplayingThePrompt() = runTest {
         val loader = mockk<LiveCatalogRefresh>()
         every { loader.configured(2) } returns true
@@ -135,6 +153,7 @@ class CustomCatalogStoreTest {
         vm.saveList(owner, null, "My mysteries", listOf(show(1)), emptyMap(), true, rule, listOf(show(2))) {}
         advanceUntilIdle()
         val saved = phone.library.first()!!.second.single()
+        assertTrue(isAiCatalogKey(saved.key))
         val schedule = requireNotNull(saved.live)
         assertEquals(rule.prompt, schedule.prompt)
         assertEquals(listOf(show(1).id), saved.active.map { it.id })

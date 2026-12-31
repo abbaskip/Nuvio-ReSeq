@@ -6,6 +6,12 @@ import kotlinx.serialization.json.Json
 
 const val CUSTOM_CATALOG_ADDON = "reseq-lists"
 
+// Preserve the v1 sync format and the visibility of older, explicitly hidden lists.
+// New AI lists keep their placement even after all original suggestions are replaced.
+internal const val AI_CATALOG_PREFIX = "ai-"
+internal fun isAiCatalogKey(key: String) =
+    isCustomCatalogKey(key) && key.substringAfterLast('_').startsWith(AI_CATALOG_PREFIX)
+
 fun isCustomCatalogKey(key: String) = key.startsWith("${CUSTOM_CATALOG_ADDON}_")
 
 /** Only stable discovery metadata. Never send stream URLs, provider credentials or source hints. */

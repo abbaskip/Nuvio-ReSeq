@@ -78,7 +78,9 @@ internal class SaveResultsViewModel @Inject constructor(
         var message = ""
         write(owner, { done(message) }) {
             val now = System.currentTimeMillis()
-            val new = CustomCatalog(UUID.randomUUID().toString(), name.trim(), isSeriesLikeType(items.first().apiType), now)
+            val fromAi = live != null || reasons.isNotEmpty()
+            val id = (if (fromAi) AI_CATALOG_PREFIX else "") + UUID.randomUUID().toString()
+            val new = CustomCatalog(id, name.trim(), isSeriesLikeType(items.first().apiType), now)
             if (target == null && !show) visibility(owner, new, false)
             store.edit(owner) { lists ->
                 val list = if (target == null) new else lists.first { it.id == target && !it.deleted }
@@ -93,6 +95,10 @@ internal class SaveResultsViewModel @Inject constructor(
                 message = when {
                     count == 0 -> "Already in " + list.name
                     target != null -> "Added $count to " + list.name
+                    fromAi && com.nuvio.tv.BuildConfig.FLAVOR == "full" -> {
+                        val section = if (list.series) "Shows" else "Movies"
+                        list.name + " saved to " + section + if (show) " and Home" else ""
+                    }
                     show -> list.name + " saved to Home"
                     else -> list.name + " saved to Custom catalogs"
                 }
@@ -215,6 +221,14 @@ internal fun SaveResults(
                         DiscoveryField("Name", name) { name = it.take(100) }
                     }
                     if (step == Destination.CREATE) item {
+                        if (prompt != null) {
+                            val section = if (applied.television) "Shows" else "Movies"
+                            if (com.nuvio.tv.BuildConfig.FLAVOR == "full") {
+                                Text("Appears in $section", color = NuvioTheme.colors.TextSecondary)
+                            } else if (owner.user != null) {
+                                Text("Syncs to $section on TV", color = NuvioTheme.colors.TextSecondary)
+                            }
+                        }
                         DiscoveryButton(if (visible) "✓ Show on Home" else "Show on Home", wide) { visible = !visible }
                     }
                     if (step == Destination.CREATE && prompt != null) {
@@ -282,7 +296,7 @@ internal fun CustomCatalogManager(vm: SaveResultsViewModel = hiltViewModel()) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (list == null) {
                 items(lists, key = { it.id }) { entry ->
-                    val hidden = if (entry.key in disabled) " · Hidden" else ""
+                    val hidden = if (entry.key in disabled) " · Hidden from Home" else ""
                     val live = entry.live?.let { if (it.paused) " · Paused" else " · Live" }.orEmpty()
                     DiscoveryButton(entry.name + " · " + entry.active.size + live + hidden, wide) { id = entry.id }
                 }

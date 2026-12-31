@@ -7,6 +7,7 @@ import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.domain.model.CatalogRow
+import com.nuvio.tv.domain.model.isAiCatalogKey
 import com.nuvio.tv.domain.model.Collection
 import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.catalogRowStableKey
@@ -618,9 +619,17 @@ internal fun HomeViewModel.loadMoreCatalogItemsPipeline(catalogId: String, addon
     }
 }
 
+// Keep AI lists available to Shows, Movies and See all even when hidden from Home.
+internal fun Map<String, CatalogRow>.sectionOnlyLists(disabled: Set<String>) =
+    filterKeys { it in disabled && isAiCatalogKey(it) }
+
 internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
     val (orderedKeys, loadedRows) = snapshotCatalogState()
-    val catalogSnapshot = loadedRows + customRows.filterKeys { it !in disabledHomeCatalogKeys }
+    val savedLists = customRows
+    val disabled = disabledHomeCatalogKeys
+    val sectionOnly = savedLists.sectionOnlyLists(disabled)
+    // Keep hidden lists out of the Home hero fallback as well as the Home rows.
+    val catalogSnapshot = loadedRows + savedLists.filterKeys { it !in disabled }
     val collectionsSnapshot = collectionsCache.associateBy { "collection_${it.id}" }
     val heroCatalogKeys = currentHeroCatalogKeys
     val currentLayout = _uiState.value.homeLayout
@@ -631,16 +640,17 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
 
     val (displayRows, baseHeroItems, baseGridItems, fullRowsFiltered) = withContext(Dispatchers.Default) {
         val rawRows = orderedKeys.mapNotNull { key ->
-            val row = catalogSnapshot[key] ?: return@mapNotNull null
+            val row = catalogSnapshot[key] ?: sectionOnly[key] ?: return@mapNotNull null
             val custom = titlesSnapshot[key]
             if (!custom.isNullOrBlank()) row.copy(catalogName = custom) else row
         }
-        val orderedRows = if (hideUnreleased) {
+        val fullRows = if (hideUnreleased) {
             val today = LocalDate.now()
             rawRows.map { it.filterReleasedItems(today) }
         } else {
             rawRows
         }
+        val orderedRows = if (sectionOnly.isEmpty()) fullRows else fullRows.filterNot { it.legacyKey() in sectionOnly }
         val selectedHeroCatalogSet = heroCatalogKeys.toSet()
         val orderedKeySet = orderedKeys.toSet()
         val selectedHeroRows = if (selectedHeroCatalogSet.isNotEmpty()) {
@@ -756,7 +766,7 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
             }
         }
 
-        CatalogUpdateResult(computedDisplayRows, computedHeroItems, emptyList(), orderedRows)
+        CatalogUpdateResult(computedDisplayRows, computedHeroItems, emptyList(), fullRows)
     }
 
     _fullCatalogRows.update { rows ->

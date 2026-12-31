@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.domain.model.AddonCatalogCollectionSource
 import com.nuvio.tv.domain.model.CatalogRow
+import com.nuvio.tv.domain.model.CustomCatalog
 import com.nuvio.tv.domain.model.Collection
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
@@ -200,6 +201,45 @@ class MediaHomeProjectionTest {
         assertEquals(emptyList<HomeRow>(), films.homeRows)
         assertEquals(emptyList<ContinueWatchingItem>(), films.continueWatchingItems)
         assertEquals(2, MediaHomeSection.SHOWS.projectHome(state, collections, preferences).homeRows.size)
+    }
+
+    @Test fun aiListsAppearOnlyInTheirMatchingSectionEvenWhenHiddenFromHome() {
+        val shows = CustomCatalog("ai-comedies", "Comedy series", true, 1)
+            .append(listOf(movie("show").copy(type = ContentType.SERIES)), emptyMap(), 1)
+        val movies = CustomCatalog("ai-movies", "Comedy films", false, 2)
+            .append((1..35).map { movie("film$it") }, emptyMap(), 2)
+        val manual = movies.copy(id = "manual")
+        val lists = listOf(shows, movies, manual).associate { it.key to it.row() }
+        val sectionOnly = lists.sectionOnlyLists(lists.keys)
+        assertEquals(setOf(shows.key, movies.key), sectionOnly.keys)
+        val home = HomeUiState(isLoading = false, error = "No Home rows")
+        val source = home.withSectionCatalogs(sectionOnly.values.toList())
+        val preferences = TvLayoutPreferences()
+        val series = MediaHomeSection.SHOWS.projectHome(source, emptyList(), preferences)
+        val films = MediaHomeSection.MOVIES.projectHome(source, emptyList(), preferences)
+        assertEquals(listOf(shows.key), series.homeRows.map(HomeRow::sectionKey))
+        assertEquals(listOf(movies.key), films.homeRows.map(HomeRow::sectionKey))
+        assertEquals(35, films.catalogRows.single().items.size)
+        assertNull(films.error)
+        assertEquals(emptyList<CatalogRow>(), home.catalogRows)
+        val hidden = preferences.toggleCatalogVisibility(MediaHomeSection.SHOWS, shows.key)
+        assertEquals(emptyList<HomeRow>(), MediaHomeSection.SHOWS.projectHome(source, emptyList(), hidden).homeRows)
+        assertEquals(films, MediaHomeSection.MOVIES.projectHome(source, emptyList(), hidden))
+    }
+
+    @Test fun refreshedAiListReplacesItsHomeCopyOnceAndKeepsTheSectionOrder() {
+        val first = CustomCatalog("ai-weekend", "Weekend", false, 1)
+            .append(listOf(movie("original")), emptyMap(), 1)
+        val other = catalog("ordinary", listOf(movie("other")))
+        val home = HomeUiState(catalogRows = listOf(other.row, first.row()),
+            homeRows = listOf(other, HomeRow.Catalog(first.row())))
+        val refreshed = first.copy(titles = emptyList()).append(listOf(movie("fresh")), emptyMap(), 3)
+        val source = home.withSectionCatalogs(listOf(other.row, refreshed.row()))
+        val preferences = TvLayoutPreferences(moviesOrder = listOf(first.key, other.sectionKey()))
+        val films = MediaHomeSection.MOVIES.projectHome(source, emptyList(), preferences)
+        assertEquals(listOf(first.key, other.sectionKey()), films.homeRows.map(HomeRow::sectionKey))
+        assertEquals("fresh", (films.homeRows.first() as HomeRow.Catalog).row.items.single().id)
+        assertEquals(listOf(other.row), source.withSectionCatalogs(listOf(other.row)).catalogRows)
     }
 
     @Test fun showsCanOrderTvMixIndependentlyOfHome() {

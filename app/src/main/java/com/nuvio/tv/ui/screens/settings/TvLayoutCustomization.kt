@@ -40,6 +40,7 @@ import com.nuvio.tv.domain.model.MediaHomeSection
 import com.nuvio.tv.domain.model.TvLayoutPreferences
 import com.nuvio.tv.domain.model.featured
 import com.nuvio.tv.domain.model.hiddenCatalogs
+import com.nuvio.tv.domain.model.isAiCatalogKey
 import com.nuvio.tv.domain.model.isCollectionVisible
 import com.nuvio.tv.domain.model.toggleCatalogVisibility
 import com.nuvio.tv.domain.model.toggleCollectionVisibility
@@ -249,7 +250,7 @@ private fun MediaRowOptions(
         LayoutEditorRow(HomeRowsPreferences.UPCOMING, stringResource(R.string.upcoming_section_title),
             visible = HomeRowsPreferences.UPCOMING !in hiddenCatalogs)
     )
-    val catalogRows = catalogs.items.filter { (section.matchesCatalog(it.typeLabel) && !it.isDisabled) ||
+    val catalogRows = catalogs.items.filter { (section.matchesCatalog(it.typeLabel) && (!it.isDisabled || isAiCatalogKey(it.key))) ||
         (shows && it.key == com.nuvio.tv.domain.model.TvMixHomeCatalog.key) }.map {
         LayoutEditorRow(it.key, it.catalogName, visible = it.key !in hiddenCatalogs)
     }
@@ -305,7 +306,7 @@ private fun FeaturedHeroOptions(
         eligible.forEach { collection ->
             add(SettingsPickerOption(value = automatic.copy(collectionId = collection.id), title = collection.title))
         }
-        catalogs.items.filter { section.matchesCatalog(it.typeLabel) && !it.isDisabled }.forEach { catalog ->
+        catalogs.items.filter { section.matchesCatalog(it.typeLabel) && (!it.isDisabled || isAiCatalogKey(it.key)) }.forEach { catalog ->
             add(SettingsPickerOption(
                 value = automatic.copy(catalogKey = catalog.key),
                 title = catalog.catalogName,

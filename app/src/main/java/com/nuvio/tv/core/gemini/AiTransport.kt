@@ -9,6 +9,12 @@ import javax.inject.Singleton
 
 internal const val GEMINI_MODEL = "gemini-3.5-flash-lite"
 
+internal class AiHttpException(
+    val status: Int,
+    val retryAfterMs: Long,
+    message: String
+) : IOException(message)
+
 @Singleton
 class AiTransport @Inject constructor() {
     private val http = OkHttpClient.Builder().callTimeout(45, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS)
@@ -26,16 +32,21 @@ class AiTransport @Inject constructor() {
                 val parsed = GeminiQuota.parse(response.header("Retry-After"), System.currentTimeMillis(), details)
                 val quota = if (provider == AiProvider.GEMINI) parsed else parsed.copy(message = "${provider.label} limited this request (HTTP 429). Check your API quota or try again later.")
                 onQuota(quota)
-                throw IOException(quota.message)
+                throw AiHttpException(response.code, quota.retryAfterMs, quota.message)
             }
-            if (!response.isSuccessful) throw IOException(when (response.code) {
-                400 -> "${provider.label} rejected the request. Check the key and model access for this project."
-                401, 403 -> "${provider.label} rejected this API key or account access."
-                402 -> "Check your ${provider.label} API credits."
-                404 -> "${provider.label} reports that ${provider.model} is unavailable for this project (HTTP 404)."
-                503 -> "${provider.label} is temporarily unavailable (HTTP 503). Try again shortly."
-                else -> "${provider.label} lookup failed (HTTP ${response.code})."
-            })
+            if (!response.isSuccessful) {
+                val retryAfter = response.header("Retry-After")?.let {
+                    GeminiQuota.parse(it, System.currentTimeMillis()).retryAfterMs
+                } ?: 0L
+                throw AiHttpException(response.code, retryAfter, when (response.code) {
+                    400 -> "${provider.label} rejected the request. Check the key and model access for this project."
+                    401, 403 -> "${provider.label} rejected this API key or account access."
+                    402 -> "Check your ${provider.label} API credits."
+                    404 -> "${provider.label} reports that ${provider.model} is unavailable for this project (HTTP 404)."
+                    503 -> "${provider.label} is temporarily unavailable (HTTP 503). Try again shortly."
+                    else -> "${provider.label} lookup failed (HTTP ${response.code})."
+                })
+            }
             AiReply(provider, response.body?.string() ?: throw IOException("${provider.label} returned no answer."))
         }
     }

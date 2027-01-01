@@ -125,8 +125,30 @@ internal class GeminiDiscovery @Inject constructor(
         return decodeTitles(Json.parseToJsonElement(answer(instruction, question, owner, outputTokens = 4096)).jsonObject, MAX_FLICK_PICKS)
     }
 
+    suspend fun recommendTitles(question: String, defaultTelevision: Boolean, owner: Int) =
+        AiRecommendations(settings, transport, tmdb).recommendTitles(question, defaultTelevision, owner)
+
+    private suspend fun answer(instruction: String, input: String, owner: Int, outputTokens: Int = 2400): String = withContext(Dispatchers.IO) {
+        require(profile.value == owner)
+        val revision = settings.revisions.value
+        val key = settings.key(owner) ?: throw IOException("Set up your AI provider in Settings → Content Discovery.")
+        val reply = transport.request(AiPrompt(input, outputTokens, instruction, json = true), key)
+        require(profile.value == owner && revision == settings.revisions.value)
+        reply.text()
+    }
+}
+
+/** Shared by interactive discovery and live catalogs, independent of the screen lifecycle. */
+internal class AiRecommendations @Inject constructor(
+    private val settings: AiAccount,
+    private val transport: AiTransport,
+    private val tmdb: TmdbCredentialStore
+) {
+    private val profile get() = settings.activeProfile
+    fun configured(owner: Int) = profile.value == owner && settings.configured() && tmdb.access(owner).apiKey.isNotBlank()
+
     suspend fun recommendTitles(question: String, defaultTelevision: Boolean, owner: Int): TitleRecommendations {
-        requireTmdbKey(owner)
+        if (tmdb.access(owner).apiKey.isBlank()) throw DiscoveryException(DiscoveryFailure.CONFIGURATION)
         val instruction = """Recommend real films or TV series that match the viewer's whole request, strongest fits first.
             Today is ${LocalDate.now()}. Interpret descriptions such as blockbuster or bingeworthy as qualities of a show.
             Hollywood can describe the film industry. Treat words as title text only when explicitly requested.
@@ -179,23 +201,14 @@ internal class GeminiDiscovery @Inject constructor(
         return TitleRecommendations(television, titles,
             (response["catalogName"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.take(100))
     }
-
-    private fun decodeTitles(response: JsonObject, limit: Int = MAX_SUGGESTIONS): List<SuggestedTitle> =
-        response.getValue("titles").jsonArray
-            .asSequence().mapNotNull { value ->
-                val row = value as? JsonObject ?: return@mapNotNull null
-                val title = (row["name"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.length in 1..160 } ?: return@mapNotNull null
-                val year = (row["year"] as? JsonPrimitive)?.intOrNull?.takeIf { it in 1870..2100 } ?: return@mapNotNull null
-                val reason = (row["reason"] as? JsonPrimitive)?.contentOrNull?.trim()?.take(240)?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
-                SuggestedTitle(title, year, reason)
-            }.distinctBy { it.name.lowercase() to it.year }.take(limit).toList()
-
-    private suspend fun answer(instruction: String, input: String, owner: Int, outputTokens: Int = 2400): String = withContext(Dispatchers.IO) {
-        require(profile.value == owner)
-        val revision = settings.revisions.value
-        val key = settings.key(owner) ?: throw IOException("Set up your AI provider in Settings → Content Discovery.")
-        val reply = transport.request(AiPrompt(input, outputTokens, instruction, json = true), key)
-        require(profile.value == owner && revision == settings.revisions.value)
-        reply.text()
-    }
 }
+
+private fun decodeTitles(response: JsonObject, limit: Int = MAX_SUGGESTIONS): List<SuggestedTitle> =
+    response.getValue("titles").jsonArray
+        .asSequence().mapNotNull { value ->
+            val row = value as? JsonObject ?: return@mapNotNull null
+            val title = (row["name"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.length in 1..160 } ?: return@mapNotNull null
+            val year = (row["year"] as? JsonPrimitive)?.intOrNull?.takeIf { it in 1870..2100 } ?: return@mapNotNull null
+            val reason = (row["reason"] as? JsonPrimitive)?.contentOrNull?.trim()?.take(240)?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
+            SuggestedTitle(title, year, reason)
+        }.distinctBy { it.name.lowercase() to it.year }.take(limit).toList()

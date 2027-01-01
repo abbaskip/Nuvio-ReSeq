@@ -16,6 +16,7 @@ import com.nuvio.tv.data.remote.api.TmdbLanguage
 import com.nuvio.tv.data.repository.DiscoveryException
 import com.nuvio.tv.data.repository.DiscoveryFailure
 import com.nuvio.tv.data.repository.DiscoveryRepository
+import com.nuvio.tv.data.repository.filterWatched
 import com.nuvio.tv.domain.model.DiscoveryRecommendations
 import com.nuvio.tv.domain.model.DiscoveryQuery
 import com.nuvio.tv.domain.model.DiscoveryValidationError
@@ -25,9 +26,6 @@ import com.nuvio.tv.domain.repository.WatchProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,8 +36,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import java.util.UUID
 import javax.inject.Inject
 
@@ -100,7 +96,6 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
     private var request: Job? = null
     private var references: Job? = null
     private var pickRequest: Job? = null
-    private val aliasPermits = Semaphore(3)
 
     init {
         viewModelScope.launch {
@@ -130,7 +125,7 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
                 loaded to if (loaded.query.television) shows else movies
             }.collectLatest { (loaded, watched) ->
                 _state.update { it.copy(filteringWatched = loaded.query.hideWatched && loaded.items.isNotEmpty()) }
-                val visible = if (loaded.query.hideWatched) filterWatched(loaded.items, watched, loaded.query.mediaType) else loaded.items
+                val visible = if (loaded.query.hideWatched) repository.filterWatched(loaded.items, watched, loaded.query.mediaType) else loaded.items
                 currentCoroutineContext().ensureActive()
                 _state.update { it.copy(items = visible, filteringWatched = false) }
             }
@@ -366,19 +361,6 @@ class AdvancedDiscoverViewModel @Inject internal constructor(
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { _state.update { it.copy(saveFailed = true) } }
         }
-    }
-
-    private suspend fun filterWatched(items: List<MetaPreview>, watched: Set<String>, mediaType: String): List<MetaPreview> = coroutineScope {
-        val imdbIds = watched.map { it.removePrefix("imdb:") }.filter { it.startsWith("tt") }.toSet()
-        items.map { item -> async {
-            if (item.id in watched) return@async null
-            // Trackers normally supply TMDB aliases. Local IMDb-only history needs an ID lookup,
-            // only when Hide watched is enabled, using the same profile-local key and bounded concurrency.
-            val imdbId = if (imdbIds.isNotEmpty()) aliasPermits.withPermit {
-                item.id.removePrefix("tmdb:").toIntOrNull()?.let { repository.imdbId(it, mediaType == "tv") }
-            } else null
-            item.takeUnless { imdbId != null && imdbId in imdbIds }
-        } }.awaitAll().filterNotNull()
     }
 
     private fun failure(e: Exception) = (e as? DiscoveryException)?.failure ?: DiscoveryFailure.NETWORK

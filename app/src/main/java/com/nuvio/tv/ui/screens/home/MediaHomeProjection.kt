@@ -6,6 +6,8 @@ import com.nuvio.tv.core.poster.patternForScreen
 import com.nuvio.tv.core.poster.withCustomPosterUrls
 import com.nuvio.tv.core.sync.homeCatalogKey
 import com.nuvio.tv.core.sync.homeCollectionKey
+import com.nuvio.tv.domain.model.CatalogRow
+import com.nuvio.tv.domain.model.isAiCatalogKey
 import com.nuvio.tv.domain.model.Collection
 import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.HomeRowsPreferences.Companion.CONTINUE_WATCHING
@@ -86,9 +88,16 @@ internal fun HomeRow.sectionKey(): String = when (this) {
     is HomeRow.PlaceholderCatalog -> catalogKey
 }
 
+// Use the complete AI lists once, regardless of Home visibility or Home's grid limit.
+internal fun HomeUiState.withSectionCatalogs(fullRows: List<CatalogRow>): HomeUiState {
+    val saved = fullRows.filter { isAiCatalogKey(it.legacyKey()) }
+    if (saved.isEmpty() && catalogRows.none { isAiCatalogKey(it.legacyKey()) }) return this
+    return copy(catalogRows = catalogRows.filterNot { isAiCatalogKey(it.legacyKey()) } + saved)
+}
+
 internal fun HomeViewModel.mediaHomeState(section: MediaHomeSection) =
     combine(
-        uiState,
+        combine(uiState, fullCatalogRows) { state, rows -> state.withSectionCatalogs(rows) },
         collectionsDataStore.collections,
         layoutPreferenceDataStore.tvLayoutPreferences,
         tvMixStore?.mixes ?: flowOf(null),

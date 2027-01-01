@@ -8,7 +8,13 @@ For Google TV smart-home controls, choose **Google Home** in Apps or under **Set
 
 In **Settings → Launcher**, turn on **Use ReSeq as TV launcher**. Approve the Android Home request if offered. ReSeq checks where the TV actually sends Home. If the TV still opens its built-in launcher, choose **Use Home override** to set up ReSeq TV navigation. The built-in launcher stays installed.
 
-If Android later turns the service off, the owner profile offers to restore it on the next visit to ReSeq Home. Closing that prompt leaves the service off. To try again, open **Settings → Launcher → ReSeq TV navigation**. Android requires you to confirm the service yourself.
+If Android turns the service off, open ReSeq from the apps list and go to the owner profile’s Home screen. Choose **Open Accessibility** in the **Restore ReSeq Home** prompt and enable **ReSeq TV navigation**. If the switch is blocked, **More options** opens the setup guide. If you dismissed the prompt, go to **Settings → Launcher → ReSeq TV navigation**.
+
+### Restart ReSeq
+
+Choose **Settings → Launcher → Restart ReSeq** or **Settings → About → Restart ReSeq** on TV. On mobile, go to **Settings → About and credits → About → Restart ReSeq**. Confirm to reopen the start screen. This closes the current screens and may discard unsaved changes. It preserves saved settings and accounts and keeps the app process and Android services running.
+
+On return, ReSeq refreshes the Home button override when TV navigation is connected. If Android still lists the service as enabled, ReSeq allows ten seconds for it to reconnect before offering help. If Force Stop removed the permission, the owner’s Home screen offers help immediately.
 
 ### Reopening ReSeq during TV maintenance
 

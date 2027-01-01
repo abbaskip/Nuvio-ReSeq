@@ -327,6 +327,11 @@
     <string name="appearance_language_system">System default</string>
     <string name="appearance_language_dialog_title">Choose Language</string>
     <string name="appearance_language_restart_hint">Restart the app to apply the language change.</string>
+    <string name="restart_reseq">Restart ReSeq</string>
+    <string name="restart_reseq_summary">Close the current screen and reopen the app.</string>
+    <string name="restart_reseq_question">Restart ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq will reopen at the start screen. Unsaved changes may be lost. Your accounts and saved settings will stay in place.</string>
+    <string name="restart_reseq_failed">Couldn’t restart ReSeq. Open the app again from the launcher.</string>
 
     <string name="appearance_font">App Font</string>
     <string name="appearance_font_subtitle">Choose your preferred font</string>

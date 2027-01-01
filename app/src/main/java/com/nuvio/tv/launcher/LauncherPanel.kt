@@ -243,6 +243,7 @@ import com.nuvio.tv.ui.screens.settings.*
                         else setup = true
                     })
             }
+            item("restart_reseq") { RestartReSeqRow() }
             if (enabled && p == 1) {
                 item { SettingsActionRow("Choose default Home", "Android may restrict launcher changes.", onClick = {
                     if (state == "Default Home") c.tvSettings(Settings.ACTION_HOME_SETTINGS) else configureHome()

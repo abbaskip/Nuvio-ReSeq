@@ -31,6 +31,9 @@ internal fun MobileAbout(vm: SupportersContributorsViewModel = hiltViewModel()) 
                 SectionTitle("Nuvio ReSeq Mobile")
                 Label("Version " + BuildConfig.VERSION_NAME)
                 MobileUpdateAction()
+                CompositionLocalProvider(com.nuvio.tv.ui.theme.LocalTouchSettings provides true) {
+                    RestartReSeqRow()
+                }
                 MobileCrashReport()
                 Action("Source code and releases") { uri.openUri("https://github.com/abbaskip/Nuvio-ReSeq") }
                 Action("Report an issue") { uri.openUri("https://github.com/abbaskip/Nuvio-ReSeq/issues") }

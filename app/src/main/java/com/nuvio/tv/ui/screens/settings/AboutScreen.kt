@@ -178,6 +178,7 @@ fun AboutSettingsContent(
                             )
 
                             val activity = LocalActivity.current as? ComponentActivity
+                            RestartReSeqRow()
                             SettingsActionRow(
                                 title = "Send a report to the developer",
                                 subtitle = "Review a private diagnostic report and share it from your phone",

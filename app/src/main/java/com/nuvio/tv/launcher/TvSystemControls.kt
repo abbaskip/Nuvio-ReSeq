@@ -116,11 +116,14 @@ internal fun homeRepair(c: Context): HomeRepair? {
     }
 }
 
-// Android can retain the enabled setting without binding the new service after replacement.
-// Give it time to bind, then re-read both the user's preferences and the actual Home resolver.
+// An enabled service may still be binding after replacement. If Android removed
+// the grant on Force Stop, waiting for that callback won't bring it back.
 internal suspend fun pendingHomeRepair(check: () -> HomeRepair?): HomeRepair? {
-    if (check() == null) return null
-    delay(10_000)
+    when (check()) {
+        null -> return null
+        HomeRepair.Enable -> return HomeRepair.Enable
+        HomeRepair.Reconnect -> delay(10_000)
+    }
     return check()
 }
 
@@ -144,19 +147,26 @@ internal fun HomeOverrideRecovery() {
         repair = null
         if (TvKeys.active == null) context.flagSet(HOME_REPAIR_DISMISSED, true)
     }
-    if (!connected) when (repair) {
-        HomeRepair.Enable -> NavigationSetup(repair = true, close = ::dismiss)
-        HomeRepair.Reconnect -> AlertDialog(
+    if (!connected && repair != null) {
+        var setup by remember { mutableStateOf(false) }
+        if (setup) NavigationSetup(repair = true, close = { setup = false })
+        else AlertDialog(
             onDismissRequest = ::dismiss,
             title = { Text("Restore ReSeq Home") },
-            text = { Text("Android still shows ReSeq TV navigation as enabled, but it hasn’t connected. In Accessibility, turn ReSeq TV navigation off and back on, then press Home.") },
+            text = { Text(if (repair == HomeRepair.Enable)
+                "Android turned off ReSeq TV navigation. In Accessibility, turn it on to make the Home button open ReSeq again."
+                else "Android still shows ReSeq TV navigation as enabled, but it hasn’t connected. In Accessibility, turn ReSeq TV navigation off and back on, then press Home.") },
             confirmButton = {
                 TextButton({ context.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) {
                     Text("Open Accessibility")
                 }
             },
-            dismissButton = { TextButton(::dismiss) { Text("Dismiss") } }
+            dismissButton = {
+                androidx.compose.foundation.layout.Row {
+                    TextButton(::dismiss) { Text("Dismiss") }
+                    if (repair == HomeRepair.Enable) TextButton({ setup = true }) { Text("More options") }
+                }
+            }
         )
-        null -> Unit
     }
 }

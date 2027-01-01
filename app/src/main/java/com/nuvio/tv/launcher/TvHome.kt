@@ -177,6 +177,16 @@ class TvKeys : AccessibilityService() {
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, name ->
         if (name == "home" || name == "override") configureOverride()
     }
+    // A live service can outlast the launcher activity. Refresh its target and
+    // key filter on return. Only Android can bind an Accessibility service.
+    internal fun refreshHomeOverride() {
+        if (active !== this || !flag("home") || !flag("override")) return
+        try {
+            configureOverride()
+        } catch (e: IllegalStateException) {
+            android.util.Log.w("TvKeys", "Navigation disconnected during resume", e)
+        }
+    }
     private fun configureOverride() {
         val intercept = flag("home") && flag("override")
         val selected = if (intercept) HomeMode.current(this) else null
@@ -184,7 +194,8 @@ class TvKeys : AccessibilityService() {
             packageManager.resolveActivity(HomeMode.intent(), PackageManager.MATCH_DEFAULT_ONLY)
                 ?.activityInfo?.takeIf { it.packageName == pkg }?.let { ComponentName(pkg, it.name) }
         }
-        serviceInfo = serviceInfo.apply {
+        val info = serviceInfo ?: return
+        serviceInfo = info.apply {
             eventTypes = if (stock != null) AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED else 0
             packageNames = stock?.let { arrayOf(it.packageName) }
             val filter = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS

@@ -44,6 +44,9 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
     internal val address = MutableStateFlow<String?>(null)
 
     @Synchronized fun foreground(value: Boolean) {
+        // A background service can keep an unfinished listener alive across a
+        // task restart. Retry on return without disconnecting a working phone.
+        if (value && !visible && address.value == null) work?.cancel()
         visible = value
         if (!value) enrollment.deny()
         reconcile()

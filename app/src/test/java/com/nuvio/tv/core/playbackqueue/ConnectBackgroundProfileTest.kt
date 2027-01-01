@@ -27,6 +27,30 @@ import org.robolectric.annotation.ConscryptMode
 @Config(manifest = Config.NONE, sdk = [28])
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ConnectBackgroundProfileTest {
+    @Test fun returningToTheAppRetriesOnlyAReceiverWithoutAnAddress() = runBlocking {
+        val starts = Channel<Unit>(Channel.UNLIMITED)
+        val enrollment = mockk<ConnectEnrollment>(relaxed = true) {
+            coEvery { collectReceiverOwners(any()) } coAnswers {
+                starts.send(Unit)
+                awaitCancellation()
+            }
+        }
+        val receiver = ConnectReceiverOwner(RuntimeEnvironment.getApplication(), enrollment, mockk(), mockk())
+        try {
+            receiver.serviceActive(true)
+            withTimeout(5000) { starts.receive() }
+            receiver.foreground(true)
+            withTimeout(5000) { starts.receive() }
+            receiver.address.value = "192.168.1.10:43893"
+            receiver.foreground(false)
+            receiver.foreground(true)
+            assertNull(kotlinx.coroutines.withTimeoutOrNull(250) { starts.receive() })
+        } finally {
+            receiver.foreground(false)
+            receiver.serviceActive(false)
+        }
+    }
+
     @Test fun missingQueueRecoversWithoutAnotherLoginOrProfileChange() = runBlocking {
         val account = AuthState.FullAccount("account", "member@example.test")
         val session = MutableStateFlow<AuthState>(account)

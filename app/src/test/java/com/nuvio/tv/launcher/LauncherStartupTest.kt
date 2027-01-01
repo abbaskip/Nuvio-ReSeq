@@ -31,10 +31,9 @@ class LauncherStartupTest {
         assertEquals(10_000L, testScheduler.currentTime - start)
         launch { state = null } // service connected or override disabled during grace period
         assertNull(pendingHomeRepair { state })
-        state = HomeRepair.Enable
-        launch { state = HomeRepair.Reconnect }
-        assertEquals(HomeRepair.Reconnect, pendingHomeRepair { state })
+        val beforeDisabled = testScheduler.currentTime
         assertEquals(HomeRepair.Enable, pendingHomeRepair { HomeRepair.Enable })
+        assertEquals(beforeDisabled, testScheduler.currentTime)
     }
 
     @Test fun serviceCanCatchMissedHomeWindowButBootCannotReopenAfterResume() {

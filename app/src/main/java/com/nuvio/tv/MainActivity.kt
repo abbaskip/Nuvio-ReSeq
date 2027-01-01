@@ -1468,7 +1468,10 @@ open class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (BuildConfig.FLAVOR == "full") com.nuvio.tv.launcher.HomeMode.startup.onResume()
+        if (BuildConfig.FLAVOR == "full") {
+            com.nuvio.tv.launcher.HomeMode.startup.onResume()
+            com.nuvio.tv.launcher.TvKeys.active?.refreshHomeOverride()
+        }
         if (databaseCompatibilityBlocked) return
         ambientIdleController.dismiss()
         if (::jankStats.isInitialized) jankStats.isTrackingEnabled = true

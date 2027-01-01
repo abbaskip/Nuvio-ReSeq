@@ -2920,4 +2920,9 @@
     <string name="web_debrid_preset_addon">Відомості про додаток</string>
     <string name="tv_recommendations_title">Рекомендації із застосунків</string>
     <string name="reseq_cloud_sign_in">Під час входу за замовчуванням синхронізуються налаштування, ключі API й дані для входу до сервісів постачальників. Ваш сервер Nuvio та всі, хто має доступ до синхронізації, можуть їх прочитати. Змінити це можна в розділі Backup &amp; Sync.</string>
+    <string name="restart_reseq">Перезапустити ReSeq</string>
+    <string name="restart_reseq_summary">Закрити поточний екран і знову відкрити застосунок.</string>
+    <string name="restart_reseq_question">Перезапустити ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq знову відкриється на початковому екрані. Незбережені зміни можуть бути втрачені. Ваші облікові записи й збережені налаштування залишаться без змін.</string>
+    <string name="restart_reseq_failed">Не вдалося перезапустити ReSeq. Знову відкрийте застосунок із меню застосунків.</string>
 </resources>

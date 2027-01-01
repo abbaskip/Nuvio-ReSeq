@@ -2886,4 +2886,9 @@
     <string name="web_debrid_preset_addon">Oplysninger om tilføjelsen</string>
     <string name="tv_recommendations_title">Anbefalinger fra apps</string>
     <string name="reseq_cloud_sign_in">Når du logger ind, synkroniseres dine indstillinger, API-nøgler og loginoplysninger til udbydere som standard. Din Nuvio-server og alle med adgang til synkronisering kan læse dem. Du kan ændre dette under Backup &amp; Sync.</string>
+    <string name="restart_reseq">Genstart ReSeq</string>
+    <string name="restart_reseq_summary">Luk den aktuelle skærm, og åbn appen igen.</string>
+    <string name="restart_reseq_question">Genstart ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq åbner igen på startskærmen. Ændringer, der ikke er gemt, kan gå tabt. Dine konti og gemte indstillinger bevares.</string>
+    <string name="restart_reseq_failed">ReSeq kunne ikke genstartes. Åbn appen igen fra appmenuen.</string>
 </resources>

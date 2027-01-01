@@ -3623,4 +3623,9 @@
     <string name="p2p_disabled_message">Pemutaran P2P dinonaktifkan. Pilih sumber lain atau aktifkan P2P di setelan pemutaran.</string>
     <string name="web_debrid_preset_addon">Detail pengaya</string>
     <string name="tv_recommendations_title">Rekomendasi dari aplikasi</string>
+    <string name="restart_reseq">Mulai ulang ReSeq</string>
+    <string name="restart_reseq_summary">Tutup layar saat ini dan buka kembali aplikasi.</string>
+    <string name="restart_reseq_question">Mulai ulang ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq akan terbuka kembali di layar awal. Perubahan yang belum disimpan mungkin hilang. Akun dan setelan yang disimpan akan tetap ada.</string>
+    <string name="restart_reseq_failed">ReSeq tidak dapat dimulai ulang. Buka kembali aplikasi dari peluncur.</string>
 </resources>

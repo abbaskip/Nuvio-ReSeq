@@ -4114,4 +4114,9 @@
     <string name="p2p_disabled_message">P2P-uppspelning är avstängd. Välj en annan källa eller aktivera P2P i uppspelningsinställningarna.</string>
     <string name="web_debrid_preset_addon">Information om tillägget</string>
     <string name="tv_recommendations_title">Rekommendationer från appar</string>
+    <string name="restart_reseq">Starta om ReSeq</string>
+    <string name="restart_reseq_summary">Stäng den aktuella skärmen och öppna appen igen.</string>
+    <string name="restart_reseq_question">Starta om ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq öppnas igen på startskärmen. Ändringar som inte har sparats kan gå förlorade. Dina konton och sparade inställningar behålls.</string>
+    <string name="restart_reseq_failed">Det gick inte att starta om ReSeq. Öppna appen igen från appmenyn.</string>
 </resources>

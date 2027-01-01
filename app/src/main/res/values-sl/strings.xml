@@ -3530,4 +3530,9 @@
     <string name="p2p_disabled_message">Predvajanje P2P je izklopljeno. Izberite drug vir ali vklopite P2P v nastavitvah predvajanja.</string>
     <string name="web_debrid_preset_addon">Podrobnosti dodatka</string>
     <string name="tv_recommendations_title">Priporočila iz aplikacij</string>
+    <string name="restart_reseq">Znova zaženi ReSeq</string>
+    <string name="restart_reseq_summary">Zapri trenutni zaslon in znova odpri aplikacijo.</string>
+    <string name="restart_reseq_question">Ali želite znova zagnati ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq se bo znova odprl na začetnem zaslonu. Neshranjene spremembe se lahko izgubijo. Računi in shranjene nastavitve bodo ostali nespremenjeni.</string>
+    <string name="restart_reseq_failed">Ponovni zagon aplikacije ReSeq ni uspel. Znova jo odprite v meniju aplikacij.</string>
 </resources>

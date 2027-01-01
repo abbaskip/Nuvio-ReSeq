@@ -3633,4 +3633,9 @@
     <string name="p2p_disabled_message">P2P oynatma kapalı. Başka bir kaynak seçin veya oynatma ayarlarından P2P özelliğini açın.</string>
     <string name="web_debrid_preset_addon">Eklenti ayrıntıları</string>
     <string name="tv_recommendations_title">Uygulamalardan öneriler</string>
+    <string name="restart_reseq">ReSeq’i yeniden başlat</string>
+    <string name="restart_reseq_summary">Geçerli ekranı kapat ve uygulamayı yeniden aç.</string>
+    <string name="restart_reseq_question">ReSeq yeniden başlatılsın mı?</string>
+    <string name="restart_reseq_message">ReSeq başlangıç ekranında yeniden açılacak. Kaydedilmemiş değişiklikler kaybolabilir. Hesaplarınız ve kayıtlı ayarlarınız korunacak.</string>
+    <string name="restart_reseq_failed">ReSeq yeniden başlatılamadı. Uygulamayı başlatıcıdan tekrar açın.</string>
 </resources>

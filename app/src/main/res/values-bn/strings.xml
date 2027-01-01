@@ -3402,4 +3402,9 @@
     <string name="p2p_disabled_message">পিয়ার-টু-পিয়ার প্লেব্যাক বন্ধ আছে। অন্য উৎস বেছে নিন অথবা প্লেব্যাক সেটিংসে P2P চালু করুন।</string>
     <string name="web_debrid_preset_addon">অ্যাড-অনের বিবরণ</string>
     <string name="tv_recommendations_title">অ্যাপের সুপারিশ</string>
+    <string name="restart_reseq">ReSeq আবার চালু করুন</string>
+    <string name="restart_reseq_summary">বর্তমান স্ক্রিন বন্ধ করে অ্যাপটি আবার খুলুন।</string>
+    <string name="restart_reseq_question">ReSeq আবার চালু করবেন?</string>
+    <string name="restart_reseq_message">ReSeq শুরু পর্দায় আবার খুলবে। সংরক্ষণ না করা পরিবর্তন হারিয়ে যেতে পারে। আপনার অ্যাকাউন্ট ও সংরক্ষিত সেটিংস অপরিবর্তিত থাকবে।</string>
+    <string name="restart_reseq_failed">ReSeq আবার চালু করা যায়নি। লঞ্চার থেকে অ্যাপটি আবার খুলুন।</string>
 </resources>

@@ -3593,4 +3593,9 @@
     <string name="p2p_disabled_message">P2P-weergave is uitgeschakeld. Kies een andere bron of schakel P2P in bij de afspeelinstellingen.</string>
     <string name="web_debrid_preset_addon">Details van de add-on</string>
     <string name="tv_recommendations_title">Aanbevelingen van apps</string>
+    <string name="restart_reseq">ReSeq opnieuw starten</string>
+    <string name="restart_reseq_summary">Sluit het huidige scherm en open de app opnieuw.</string>
+    <string name="restart_reseq_question">ReSeq opnieuw starten?</string>
+    <string name="restart_reseq_message">ReSeq opent opnieuw op het startscherm. Niet-opgeslagen wijzigingen kunnen verloren gaan. Je accounts en opgeslagen instellingen blijven behouden.</string>
+    <string name="restart_reseq_failed">ReSeq kon niet opnieuw worden gestart. Open de app opnieuw via het appmenu.</string>
 </resources>

@@ -3438,4 +3438,9 @@
     <string name="p2p_disabled_message">A reprodução P2P está desativada. Escolha outra fonte ou ative o P2P nas definições de reprodução.</string>
     <string name="web_debrid_preset_addon">Detalhes do complemento</string>
     <string name="tv_recommendations_title">Recomendações das aplicações</string>
+    <string name="restart_reseq">Reiniciar o ReSeq</string>
+    <string name="restart_reseq_summary">Fechar o ecrã atual e voltar a abrir a aplicação.</string>
+    <string name="restart_reseq_question">Reiniciar o ReSeq?</string>
+    <string name="restart_reseq_message">O ReSeq voltará ao ecrã inicial. As alterações não guardadas podem perder-se. As suas contas e definições guardadas serão mantidas.</string>
+    <string name="restart_reseq_failed">Não foi possível reiniciar o ReSeq. Volte a abrir a aplicação a partir do menu de aplicações.</string>
 </resources>

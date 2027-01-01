@@ -2445,4 +2445,9 @@
     <string name="web_debrid_preset_addon">துணை நிரல் விவரங்கள்</string>
     <string name="tv_recommendations_title">செயலிகளின் பரிந்துரைகள்</string>
     <string name="reseq_cloud_sign_in">உள்நுழையும்போது இயல்பாகவே அமைப்புகள், API விசைகள் மற்றும் சேவை வழங்குநர்களின் உள்நுழைவு விவரங்கள் ஒத்திசைக்கப்படும். உங்கள் Nuvio சேவையகமும் ஒத்திசைவுக்கான அணுகல் உள்ள எவரும் இவற்றைப் படிக்க முடியும். இதை நிர்வகிக்க Backup &amp; Sync என்பதைத் திறக்கவும்.</string>
+    <string name="restart_reseq">ReSeq ஐ மீண்டும் தொடங்கு</string>
+    <string name="restart_reseq_summary">தற்போதைய திரையை மூடி, செயலியை மீண்டும் திறக்கவும்.</string>
+    <string name="restart_reseq_question">ReSeq ஐ மீண்டும் தொடங்கவா?</string>
+    <string name="restart_reseq_message">ReSeq தொடக்கத் திரையில் மீண்டும் திறக்கும். சேமிக்காத மாற்றங்கள் இழக்கப்படலாம். உங்கள் கணக்குகளும் சேமித்த அமைப்புகளும் அப்படியே இருக்கும்.</string>
+    <string name="restart_reseq_failed">ReSeq ஐ மீண்டும் தொடங்க முடியவில்லை. செயலி மெனுவிலிருந்து மீண்டும் திறக்கவும்.</string>
 </resources>

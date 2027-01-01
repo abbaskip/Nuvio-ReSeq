@@ -3655,4 +3655,9 @@
     <string name="p2p_disabled_message">Tính năng phát P2P đang tắt. Hãy chọn nguồn khác hoặc bật P2P trong phần cài đặt phát.</string>
     <string name="web_debrid_preset_addon">Chi tiết tiện ích</string>
     <string name="tv_recommendations_title">Đề xuất từ ứng dụng</string>
+    <string name="restart_reseq">Khởi động lại ReSeq</string>
+    <string name="restart_reseq_summary">Đóng màn hình hiện tại và mở lại ứng dụng.</string>
+    <string name="restart_reseq_question">Khởi động lại ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq sẽ mở lại ở màn hình bắt đầu. Các thay đổi chưa lưu có thể bị mất. Tài khoản và các chế độ cài đặt đã lưu sẽ được giữ nguyên.</string>
+    <string name="restart_reseq_failed">Không thể khởi động lại ReSeq. Hãy mở lại ứng dụng từ trình khởi chạy.</string>
 </resources>

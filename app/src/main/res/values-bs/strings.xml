@@ -1679,4 +1679,9 @@
     <string name="web_debrid_preset_addon">Detalji dodatka</string>
     <string name="tv_recommendations_title">Preporuke aplikacija</string>
     <string name="reseq_cloud_sign_in">Pri prijavi se prema zadanim postavkama sinhronizuju postavke, API ključevi i podaci za prijavu kod pružalaca usluga. Vaš Nuvio server i svi koji imaju pristup sinhronizaciji mogu ih čitati. Ovom opcijom upravljajte u odjeljku Backup &amp; Sync.</string>
+    <string name="restart_reseq">Ponovo pokreni ReSeq</string>
+    <string name="restart_reseq_summary">Zatvori trenutni ekran i ponovo otvori aplikaciju.</string>
+    <string name="restart_reseq_question">Ponovo pokrenuti ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq će se otvoriti na početnom ekranu. Nespremljene promjene mogu se izgubiti. Vaši računi i spremljene postavke ostaju sačuvani.</string>
+    <string name="restart_reseq_failed">Nije moguće ponovo pokrenuti ReSeq. Ponovo otvorite aplikaciju iz izbornika aplikacija.</string>
 </resources>

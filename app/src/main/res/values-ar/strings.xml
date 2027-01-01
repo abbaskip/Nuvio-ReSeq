@@ -3686,4 +3686,9 @@
     <string name="p2p_disabled_message">التشغيل من نظير إلى نظير معطّل. اختر مصدرًا آخر أو فعّل P2P في إعدادات التشغيل.</string>
     <string name="web_debrid_preset_addon">تفاصيل الإضافة</string>
     <string name="tv_recommendations_title">توصيات التطبيقات</string>
+    <string name="restart_reseq">إعادة تشغيل ReSeq</string>
+    <string name="restart_reseq_summary">إغلاق الشاشة الحالية وفتح التطبيق من جديد.</string>
+    <string name="restart_reseq_question">هل تريد إعادة تشغيل ReSeq؟</string>
+    <string name="restart_reseq_message">سيفتح ReSeq على شاشة البداية. قد تفقد التغييرات غير المحفوظة. ستبقى حساباتك وإعداداتك المحفوظة كما هي.</string>
+    <string name="restart_reseq_failed">تعذّرت إعادة تشغيل ReSeq. افتح التطبيق مجددًا من مشغّل التطبيقات.</string>
 </resources>

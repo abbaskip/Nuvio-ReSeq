@@ -3616,4 +3616,9 @@
     <string name="p2p_disabled_message">P2P再生はオフです。別のソースを選ぶか、再生設定でP2Pをオンにしてください。</string>
     <string name="web_debrid_preset_addon">アドオンの詳細</string>
     <string name="tv_recommendations_title">アプリからのおすすめ</string>
+    <string name="restart_reseq">ReSeq を再起動</string>
+    <string name="restart_reseq_summary">現在の画面を閉じてアプリを開き直します。</string>
+    <string name="restart_reseq_question">ReSeq を再起動しますか？</string>
+    <string name="restart_reseq_message">ReSeq の起動画面に戻ります。保存していない変更は失われる可能性があります。アカウントと保存済みの設定は維持されます。</string>
+    <string name="restart_reseq_failed">ReSeq を再起動できませんでした。ランチャーからアプリを開き直してください。</string>
 </resources>

@@ -3303,4 +3303,9 @@
     <string name="p2p_disabled_message">Воспроизведение P2P отключено. Выберите другой источник или включите P2P в настройках воспроизведения.</string>
     <string name="web_debrid_preset_addon">Сведения о дополнении</string>
     <string name="tv_recommendations_title">Рекомендации приложений</string>
+    <string name="restart_reseq">Перезапустить ReSeq</string>
+    <string name="restart_reseq_summary">Закрыть текущий экран и снова открыть приложение.</string>
+    <string name="restart_reseq_question">Перезапустить ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq снова откроется на начальном экране. Несохранённые изменения могут быть потеряны. Ваши аккаунты и сохранённые настройки останутся на месте.</string>
+    <string name="restart_reseq_failed">Не удалось перезапустить ReSeq. Снова откройте приложение из меню приложений.</string>
 </resources>

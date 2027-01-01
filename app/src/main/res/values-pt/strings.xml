@@ -128,4 +128,9 @@
     <string name="p2p_disabled_message">A reprodução P2P está desativada. Escolha outra fonte ou ative o P2P nas configurações de reprodução.</string>
     <string name="web_debrid_preset_addon">Detalhes do complemento</string>
     <string name="reseq_cloud_sign_in">Ao iniciar sessão, as definições, as chaves de API e as credenciais dos fornecedores são sincronizadas por predefinição. O seu servidor Nuvio e qualquer pessoa com acesso à sincronização podem ler estes dados. Faça a gestão em Backup &amp; Sync.</string>
+    <string name="restart_reseq">Reiniciar o ReSeq</string>
+    <string name="restart_reseq_summary">Fechar a tela atual e abrir o aplicativo novamente.</string>
+    <string name="restart_reseq_question">Reiniciar o ReSeq?</string>
+    <string name="restart_reseq_message">O ReSeq voltará à tela inicial. Alterações não salvas poderão ser perdidas. Suas contas e configurações salvas serão mantidas.</string>
+    <string name="restart_reseq_failed">Não foi possível reiniciar o ReSeq. Abra o aplicativo novamente pelo menu de aplicativos.</string>
 </resources>

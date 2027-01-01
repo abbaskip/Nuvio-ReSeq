@@ -1184,4 +1184,9 @@
     <string name="web_debrid_preset_addon">ऐड-ऑन की जानकारी</string>
     <string name="tv_recommendations_title">ऐप्लिकेशन के सुझाव</string>
     <string name="reseq_cloud_sign_in">साइन इन करने पर डिफ़ॉल्ट रूप से सेटिंग, API कुंजियाँ और सेवा प्रदाताओं के लॉगिन विवरण सिंक होते हैं। आपका Nuvio सर्वर और सिंक की ऐक्सेस रखने वाला कोई भी व्यक्ति इन्हें पढ़ सकता है। इसे बदलने के लिए Backup &amp; Sync खोलें।</string>
+    <string name="restart_reseq">ReSeq फिर से शुरू करें</string>
+    <string name="restart_reseq_summary">मौजूदा स्क्रीन बंद करके ऐप फिर से खोलें।</string>
+    <string name="restart_reseq_question">ReSeq फिर से शुरू करें?</string>
+    <string name="restart_reseq_message">ReSeq शुरुआती स्क्रीन पर फिर से खुलेगा। बिना सेव किए गए बदलाव खो सकते हैं। आपके खाते और सेव की गई सेटिंग बनी रहेंगी।</string>
+    <string name="restart_reseq_failed">ReSeq फिर से शुरू नहीं हो सका। लॉन्चर से ऐप दोबारा खोलें।</string>
 </resources>

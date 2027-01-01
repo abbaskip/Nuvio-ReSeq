@@ -3691,4 +3691,9 @@
     <string name="p2p_disabled_message">Prehrávanie P2P je vypnuté. Vyberte iný zdroj alebo zapnite P2P v nastaveniach prehrávania.</string>
     <string name="web_debrid_preset_addon">Podrobnosti o doplnku</string>
     <string name="tv_recommendations_title">Odporúčania z aplikácií</string>
+    <string name="restart_reseq">Reštartovať ReSeq</string>
+    <string name="restart_reseq_summary">Zavrieť aktuálnu obrazovku a znova otvoriť aplikáciu.</string>
+    <string name="restart_reseq_question">Reštartovať ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq sa znova otvorí na úvodnej obrazovke. Neuložené zmeny sa môžu stratiť. Vaše účty a uložené nastavenia zostanú zachované.</string>
+    <string name="restart_reseq_failed">ReSeq sa nepodarilo reštartovať. Znova otvorte aplikáciu z ponuky aplikácií.</string>
 </resources>

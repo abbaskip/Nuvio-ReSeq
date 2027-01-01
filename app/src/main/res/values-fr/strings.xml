@@ -3655,4 +3655,9 @@
     <string name="p2p_disabled_message">La lecture pair à pair est désactivée. Choisissez une autre source ou activez le P2P dans les paramètres de lecture.</string>
     <string name="web_debrid_preset_addon">Détails du module</string>
     <string name="tv_recommendations_title">Recommandations des applications</string>
+    <string name="restart_reseq">Redémarrer ReSeq</string>
+    <string name="restart_reseq_summary">Fermer l’écran actuel et rouvrir l’application.</string>
+    <string name="restart_reseq_question">Redémarrer ReSeq ?</string>
+    <string name="restart_reseq_message">ReSeq se rouvrira sur l’écran d’accueil. Les modifications non enregistrées risquent d’être perdues. Vos comptes et paramètres enregistrés seront conservés.</string>
+    <string name="restart_reseq_failed">Impossible de redémarrer ReSeq. Rouvrez l’application depuis le lanceur.</string>
 </resources>

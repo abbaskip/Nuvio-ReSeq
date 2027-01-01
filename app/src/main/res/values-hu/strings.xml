@@ -3588,4 +3588,9 @@
     <string name="p2p_disabled_message">A P2P-lejátszás ki van kapcsolva. Válassz másik forrást, vagy engedélyezd a P2P-t a lejátszási beállításokban.</string>
     <string name="web_debrid_preset_addon">A kiegészítő részletei</string>
     <string name="tv_recommendations_title">Alkalmazások ajánlásai</string>
+    <string name="restart_reseq">A ReSeq újraindítása</string>
+    <string name="restart_reseq_summary">Az aktuális képernyő bezárása és az alkalmazás újbóli megnyitása.</string>
+    <string name="restart_reseq_question">Újraindítja a ReSeq alkalmazást?</string>
+    <string name="restart_reseq_message">A ReSeq a kezdőképernyőn nyílik meg újra. A nem mentett módosítások elveszhetnek. A fiókok és a mentett beállítások megmaradnak.</string>
+    <string name="restart_reseq_failed">Nem sikerült újraindítani a ReSeq alkalmazást. Nyissa meg újra az alkalmazásmenüből.</string>
 </resources>

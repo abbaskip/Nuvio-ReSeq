@@ -3608,4 +3608,9 @@
     <string name="p2p_disabled_message">P2P reprodukcija je isključena. Izaberite drugi izvor ili uključite P2P u podešavanjima reprodukcije.</string>
     <string name="web_debrid_preset_addon">Detalji dodatka</string>
     <string name="tv_recommendations_title">Preporuke iz aplikacija</string>
+    <string name="restart_reseq">Ponovo pokreni ReSeq</string>
+    <string name="restart_reseq_summary">Zatvori trenutni ekran i ponovo otvori aplikaciju.</string>
+    <string name="restart_reseq_question">Ponovo pokrenuti ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq će se otvoriti na početnom ekranu. Nesačuvane izmene mogu biti izgubljene. Nalozi i sačuvana podešavanja će ostati.</string>
+    <string name="restart_reseq_failed">Ponovno pokretanje aplikacije ReSeq nije uspelo. Ponovo je otvori iz menija aplikacija.</string>
 </resources>

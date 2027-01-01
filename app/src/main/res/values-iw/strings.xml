@@ -3663,4 +3663,9 @@
     <string name="p2p_disabled_message">הפעלת P2P כבויה. בחרו מקור אחר או הפעילו P2P בהגדרות ההפעלה.</string>
     <string name="web_debrid_preset_addon">פרטי התוסף</string>
     <string name="tv_recommendations_title">המלצות מאפליקציות</string>
+    <string name="restart_reseq">הפעלה מחדש של ReSeq</string>
+    <string name="restart_reseq_summary">סגירת המסך הנוכחי ופתיחה מחדש של האפליקציה.</string>
+    <string name="restart_reseq_question">להפעיל מחדש את ReSeq?</string>
+    <string name="restart_reseq_message">האפליקציה ReSeq תיפתח מחדש במסך הפתיחה. שינויים שלא נשמרו עלולים ללכת לאיבוד. החשבונות וההגדרות השמורות שלך יישמרו.</string>
+    <string name="restart_reseq_failed">לא ניתן להפעיל מחדש את ReSeq. יש לפתוח שוב את האפליקציה מתפריט האפליקציות.</string>
 </resources>

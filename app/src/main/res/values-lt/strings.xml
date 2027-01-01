@@ -3519,4 +3519,9 @@
     <string name="p2p_disabled_message">P2P atkūrimas išjungtas. Pasirinkite kitą šaltinį arba įjunkite P2P atkūrimo nustatymuose.</string>
     <string name="web_debrid_preset_addon">Priedo informacija</string>
     <string name="tv_recommendations_title">Programėlių rekomendacijos</string>
+    <string name="restart_reseq">Paleisti „ReSeq“ iš naujo</string>
+    <string name="restart_reseq_summary">Uždaryti dabartinį ekraną ir vėl atverti programėlę.</string>
+    <string name="restart_reseq_question">Paleisti „ReSeq“ iš naujo?</string>
+    <string name="restart_reseq_message">„ReSeq“ vėl atvers pradžios ekraną. Neišsaugoti pakeitimai gali būti prarasti. Paskyros ir išsaugoti nustatymai išliks.</string>
+    <string name="restart_reseq_failed">Nepavyko iš naujo paleisti „ReSeq“. Vėl atverkite programėlę iš programėlių meniu.</string>
 </resources>

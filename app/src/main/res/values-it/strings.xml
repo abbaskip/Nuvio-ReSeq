@@ -3609,4 +3609,9 @@
     <string name="p2p_disabled_message">La riproduzione peer-to-peer è disattivata. Scegli un’altra fonte o attiva il P2P nelle impostazioni di riproduzione.</string>
     <string name="web_debrid_preset_addon">Dettagli del componente aggiuntivo</string>
     <string name="tv_recommendations_title">Consigli dalle app</string>
+    <string name="restart_reseq">Riavvia ReSeq</string>
+    <string name="restart_reseq_summary">Chiudi la schermata attuale e riapri l’app.</string>
+    <string name="restart_reseq_question">Riavviare ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq si riaprirà sulla schermata iniziale. Le modifiche non salvate potrebbero andare perse. Gli account e le impostazioni salvate verranno mantenuti.</string>
+    <string name="restart_reseq_failed">Impossibile riavviare ReSeq. Riapri l’app dal menu delle applicazioni.</string>
 </resources>

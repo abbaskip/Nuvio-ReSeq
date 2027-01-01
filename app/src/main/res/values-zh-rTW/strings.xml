@@ -3414,4 +3414,9 @@
     <string name="p2p_disabled_message">已關閉 P2P 播放。請選擇其他來源或在播放設定中啟用 P2P。</string>
     <string name="web_debrid_preset_addon">附加元件詳細資料</string>
     <string name="tv_recommendations_title">應用程式推薦內容</string>
+    <string name="restart_reseq">重新啟動 ReSeq</string>
+    <string name="restart_reseq_summary">關閉目前畫面並重新開啟應用程式。</string>
+    <string name="restart_reseq_question">要重新啟動 ReSeq 嗎？</string>
+    <string name="restart_reseq_message">ReSeq 將重新開啟起始畫面。未儲存的變更可能會遺失。系統會保留你的帳戶和已儲存的設定。</string>
+    <string name="restart_reseq_failed">無法重新啟動 ReSeq。請從啟動器重新開啟應用程式。</string>
 </resources>

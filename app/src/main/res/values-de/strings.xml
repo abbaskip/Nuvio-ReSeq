@@ -2458,4 +2458,9 @@
     <string name="web_debrid_preset_addon">Add-on-Details</string>
     <string name="tv_recommendations_title">Empfehlungen aus Apps</string>
     <string name="reseq_cloud_sign_in">Bei der Anmeldung werden Einstellungen, API-Schlüssel und Zugangsdaten für Anbieter standardmäßig synchronisiert. Dein Nuvio-Server und alle mit Zugriff auf die Synchronisierung können sie lesen. Ändern kannst du das unter Backup &amp; Sync.</string>
+    <string name="restart_reseq">ReSeq neu starten</string>
+    <string name="restart_reseq_summary">Aktuellen Bildschirm schließen und die App erneut öffnen.</string>
+    <string name="restart_reseq_question">ReSeq neu starten?</string>
+    <string name="restart_reseq_message">ReSeq öffnet sich wieder auf dem Startbildschirm. Ungespeicherte Änderungen können verloren gehen. Deine Konten und gespeicherten Einstellungen bleiben erhalten.</string>
+    <string name="restart_reseq_failed">ReSeq konnte nicht neu gestartet werden. Öffne die App erneut über das App-Menü.</string>
 </resources>

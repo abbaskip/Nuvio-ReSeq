@@ -3497,4 +3497,9 @@
     <string name="p2p_disabled_message">Redarea P2P este dezactivată. Alege altă sursă sau activează P2P în setările de redare.</string>
     <string name="web_debrid_preset_addon">Detalii despre extensie</string>
     <string name="tv_recommendations_title">Recomandări din aplicații</string>
+    <string name="restart_reseq">Repornește ReSeq</string>
+    <string name="restart_reseq_summary">Închide ecranul curent și redeschide aplicația.</string>
+    <string name="restart_reseq_question">Repornești ReSeq?</string>
+    <string name="restart_reseq_message">ReSeq se va redeschide pe ecranul de pornire. Modificările nesalvate se pot pierde. Conturile și setările salvate se vor păstra.</string>
+    <string name="restart_reseq_failed">ReSeq nu a putut reporni. Deschide din nou aplicația din meniul de aplicații.</string>
 </resources>

@@ -10,6 +10,12 @@ In **Settings → Launcher**, turn on **Use ReSeq as TV launcher**. Approve the 
 
 If Android later turns the service off, the owner profile offers to restore it on the next visit to ReSeq Home. Closing that prompt leaves the service off. To try again, open **Settings → Launcher → ReSeq TV navigation**. Android requires you to confirm the service yourself.
 
+### Reopening ReSeq during TV maintenance
+
+On some Google TVs, Android gives the stock launcher priority even when ReSeq holds the Home role. A force-stop can remove ReSeq TV navigation from the enabled accessibility services. This includes the `-S` flag on `adb shell am start`.
+
+To recreate the ReSeq screen while leaving its services running, use `python scripts/deploy_tv.py --serial SERIAL --relaunch` with ReSeq in front and playback stopped. This clears the current TV task and reopens the selected ReSeq icon. It leaves the process running. After a relaunch or signed upgrade, the helper checks that previously enabled ReSeq TV navigation is still enabled and running. It leaves accessibility permissions unchanged.
+
 ## TV notifications
 
 The launcher bell needs Android notification access for **ReSeq Now Playing**. ReSeq offers a shortcut when you set Home. You can also open **Settings → Launcher → Notification access**. The drawer shows current TV notifications across ReSeq profiles. Press Back to close it. Notification text stays on the TV.

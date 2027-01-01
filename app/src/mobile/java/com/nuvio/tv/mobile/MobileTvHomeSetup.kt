@@ -122,7 +122,7 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                             Switch(checked = setHome, enabled = !running, onCheckedChange = { setHome = it; message = null })
                         }
                     }
-                    Text("ReSeq will allow restricted settings where required and enable its Accessibility service.")
+                    Text("ReSeq will allow restricted settings where required and enable TV navigation. If it’s enabled but disconnected, ReSeq will restart it once and check again.")
                     Text(if (setHome) "Setup also enables notification access for ReSeq Now Playing so the launcher can show TV notifications."
                          else "If ReSeq is already set up as TV Home, setup also enables notification access for the launcher bell.")
                 }
@@ -151,7 +151,7 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                 fun showStatus(text: String) {
                     message = selectedTv?.let { it.name + " · " + text } ?: text
                 }
-                showStatus(if (usePairing) "Connecting to the TV…" else "When the TV asks to allow debugging, choose Allow.")
+                showStatus(if (usePairing) "Connecting to the TV…" else "Checking TV navigation… Approve debugging on the TV if prompted.")
                 scope.launch {
                     try {
                         val setup = runInterruptible(Dispatchers.IO) {
@@ -161,9 +161,10 @@ internal fun MobileTvHomeSetup(close: () -> Unit) {
                         done = result == RemoteResult.NavigationEnabled || result == RemoteResult.DefaultHome ||
                             result == RemoteResult.HomeRedirect
                         val status = when (result) {
-                            RemoteResult.NavigationEnabled -> "ReSeq TV navigation is enabled. You can turn off debugging on the TV."
+                            RemoteResult.NavigationEnabled -> "ReSeq TV navigation is connected. You can turn off debugging on the TV."
                             RemoteResult.DefaultHome -> "The TV reports ReSeq as its default Home. Press Home on the TV to verify, then turn off debugging."
-                            RemoteResult.HomeRedirect -> "ReSeq TV navigation and Home override are enabled. Press Home on the TV to verify, then turn off debugging."
+                            RemoteResult.HomeRedirect -> "ReSeq TV navigation is connected and Home override is enabled. Press Home on the TV to verify, then turn off debugging."
+                            RemoteResult.NotConnected -> "Couldn’t confirm a live connection. On the TV, open Accessibility, turn ReSeq TV navigation off and back on, then retry setup."
                             RemoteResult.PermissionAllowed -> "Restricted settings are allowed. Open Accessibility on the TV and turn on ReSeq TV navigation."
                             RemoteResult.TvUpdateRequired -> "Update ReSeq on the TV for phone-based Home setup, or turn off Also set up ReSeq as TV Home to enable navigation only."
                             RemoteResult.OwnerProfileRequired -> "Switch ReSeq on the TV to the owner profile, then try again."

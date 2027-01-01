@@ -19,7 +19,13 @@ class TvHomeSetup : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
-        if (!isOrderedBroadcast || action !in setOf(CHECK, ENABLE, OVERRIDE)) return
+        if (!isOrderedBroadcast) return
+        if (action == NAVIGATION_STATUS) {
+            resultData = if (TvKeys.connected.value) CONNECTED else DISCONNECTED
+            resultCode = Activity.RESULT_OK
+            return
+        }
+        if (action !in setOf(CHECK, ENABLE, OVERRIDE)) return
         val pending = goAsync()
         CoroutineScope(Dispatchers.Main).launch {
             try {
@@ -47,6 +53,9 @@ class TvHomeSetup : BroadcastReceiver() {
     companion object {
         internal const val PILL_HIDDEN = "RESEQ_PILL_HIDDEN"
         internal const val HOME_ACTIVE = "RESEQ_HOME_ACTIVE"
+        internal const val NAVIGATION_STATUS = "com.nuvio.tv.action.TV_NAVIGATION_STATUS"
+        internal const val CONNECTED = "RESEQ_CONNECTED"
+        internal const val DISCONNECTED = "RESEQ_DISCONNECTED"
         internal const val CHECK = "com.nuvio.tv.action.CHECK_TV_HOME_SETUP"
         internal const val ENABLE = "com.nuvio.tv.action.ENABLE_TV_HOME"
         internal const val OVERRIDE = "com.nuvio.tv.action.ENABLE_TV_HOME_OVERRIDE"

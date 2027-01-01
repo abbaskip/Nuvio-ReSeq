@@ -45,7 +45,7 @@ Open **ReSeq → Settings → Launcher → ReSeq TV navigation**. Use **Open Abo
 
 Each installation of ReSeq Mobile and ReSeq TV keeps its own encrypted ADB identity on that device, outside backup and sync. Approve each installation once after upgrading from a version that used temporary keys. If the TV already remembers the installation, enter only the current connection port for Wireless debugging and leave the pairing fields blank. Clearing app data, reinstalling, or losing the TV’s approval requires a new approval.
 
-If Home opens Google TV after an update, open ReSeq with the owner profile and wait ten seconds on Home. If Android still lists **ReSeq TV navigation** as enabled but it hasn’t connected, use **Open Accessibility** to turn the service off and back on. This restores the Home button override without repeating ADB setup if Android allows the switch.
+If Home opens Google TV after an update, open ReSeq with the owner profile and wait ten seconds on Home. If navigation still hasn’t connected, repeat setup on the TV or from ReSeq Mobile. Both check the live connection and restart ReSeq TV navigation once if it stays enabled but disconnected. You can also use **Open Accessibility** to turn the service off and back on.
 
 If the TV blocks its own ADB connection, use the ReSeq Mobile Android app. Some TVs drop their pairing code when you leave settings. ReSeq Mobile lets you keep those settings open while pairing from the phone.
 
@@ -56,6 +56,8 @@ Keep your Android phone and TV on the same local network. On Fire TV, turn on **
 Open the owner profile on the TV, then connect to it by name through **ReSeq Connect** on your phone. Open **Settings → Set up TV Home**. ReSeq shows the connected TV’s name and uses its current local IPv4 address. If ReSeq Connect is unavailable, enter the address manually. On Fire TV, find it under **My Fire TV → About → Network**.
 
 Tap **Enable ReSeq navigation** and approve the TV’s debugging request if it appears. ReSeq applies the restricted-settings permission where applicable and enables ReSeq’s Accessibility service. **More options** includes pairing and port settings. To configure the TV’s Home button in the same action, use **Also set up ReSeq as TV Home**. This option requires a TV build that supports phone-based Home setup. Turn off debugging when you finish.
+
+To repair an existing Home override, run **Enable ReSeq navigation** again. Leave **Also set up ReSeq as TV Home** off if the override is already set. Keep debugging on until the phone confirms the connection, then press Home on the remote. If the phone cannot verify the connection, check **ReSeq TV navigation** in the TV’s Accessibility settings.
 
 ## Set up from a computer
 

@@ -6,13 +6,31 @@ import com.nuvio.tv.core.debrid.DirectDebridPlayableResult
 import com.nuvio.tv.core.player.StreamAutoPlaySelector
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.domain.model.Stream
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 private const val SOURCE_FALLBACK_POLL_COUNT = 30
 private const val SOURCE_FALLBACK_POLL_INTERVAL_MS = 500L
+
+// Direct Cloud playback opens one specific file. There is no source list to fall back to.
+internal fun supportsSourceFallback(contentType: String?) = !contentType.equals("cloud", ignoreCase = true)
+
+internal fun CoroutineScope.launchSourceStartupTimeout(
+    contentType: String?,
+    timeoutSeconds: Int,
+    onTimeout: CoroutineScope.() -> Unit
+): Job? {
+    if (!supportsSourceFallback(contentType)) return null
+    return launch {
+        delay(timeoutSeconds * 1_000L)
+        onTimeout()
+    }
+}
 
 /**
  * Treats a source that shows no first frame within the configured start-up time as failed, so it
@@ -23,15 +41,15 @@ private const val SOURCE_FALLBACK_POLL_INTERVAL_MS = 500L
 internal fun PlayerRuntimeController.scheduleSourceStartupTimeout() {
     sourceStartupTimeoutJob?.cancel()
     val url = currentStreamUrl
-    sourceStartupTimeoutJob = scope.launch {
-        val timeoutSeconds = streamAutoPlayFallbackStartupTimeoutSeconds
-        delay(timeoutSeconds * 1_000L)
-        if (hasRenderedFirstFrame || currentStreamUrl != url) return@launch
-        if (_uiState.value.error != null || isInBackground) return@launch
+    val timeoutSeconds = streamAutoPlayFallbackStartupTimeoutSeconds
+    sourceStartupTimeoutJob = scope.launchSourceStartupTimeout(contentType, timeoutSeconds) timeout@{
+        if (hasRenderedFirstFrame || currentStreamUrl != url) return@timeout
+        if (_uiState.value.error != null || isInBackground) return@timeout
         // The last source allowed keeps loading, as it would without the fallback.
-        if (sourceFallbackAttempts >= streamAutoPlayFallbackMaxSources) return@launch
+        if (sourceFallbackAttempts >= streamAutoPlayFallbackMaxSources) return@timeout
         val message = context.getString(R.string.player_error_source_startup_timeout, timeoutSeconds)
-        if (tryFallbackToNextSourceAfterError(message)) {
+        // Keep the search under the timer so a late first frame cancels both.
+        if (tryFallbackToNextSourceAfterError(message, startupScope = this)) {
             Log.w(PlayerRuntimeController.TAG, "Source showed no first frame in ${timeoutSeconds}s, falling back")
         }
     }
@@ -72,16 +90,19 @@ internal fun PlayerRuntimeController.showErrorUnlessSourceFallback(errorMessage:
 }
 
 /**
- * When the auto-selected source fails before playback starts, quietly plays the next source that
- * auto source selection would pick, up to the configured number of further sources. It never
- * applies to a source the user picked, and it excludes the engine switch on error.
+ * Tries the next matching source in the same tier for automatic and manual selections.
+ * Only timeout-driven searches should stop on the first frame. A playback error can
+ * still need recovery after a source has started.
  *
  * Returns `true` when a fallback was started and the error must not be shown yet.
  */
 internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(
     errorMessage: String,
-    onExhausted: ((String) -> Unit)? = null
+    onExhausted: ((String) -> Unit)? = null,
+    startupScope: CoroutineScope? = null
 ): Boolean {
+    if (!supportsSourceFallback(contentType)) return false
+    if (startupScope == null) sourceStartupTimeoutJob?.cancel()
     if (sourceFallbackJob?.isActive == true) return true
     if (!streamAutoPlayFallbackActive || isMixPlayback || isInBackground || isPartyControlLocked ||
         _playbackTimeline.value.isLive || userPausedManually) return false
@@ -105,9 +126,10 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(
     sourceFallbackTriedKeys += "url:$failedUrl"
     val season = currentSeason
     val episode = currentEpisode
-    fun stillOwnsPlayback() = currentStreamUrl == failedUrl && currentVideoId == expectedVideoId && currentSeason == season && currentEpisode == episode
+    fun stillOwnsPlayback() = (startupScope == null || (startupScope.isActive && !hasRenderedFirstFrame)) &&
+        currentStreamUrl == failedUrl && currentVideoId == expectedVideoId && currentSeason == season && currentEpisode == episode
 
-    sourceFallbackJob = scope.launch {
+    sourceFallbackJob = (startupScope ?: scope).launch {
         showRecoveryOverlay()
         // Joins the shared source search, so results the stream screen already found are reused.
         loadSourceStreams(forceRefresh = false)
@@ -163,6 +185,7 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(
         // The last source that failed may have been saved for reuse.
         if (!stillOwnsPlayback()) return@launch
         streamCacheKey?.let { streamLinkCacheDataStore.remove(it, profileId) }
+        if (!stillOwnsPlayback()) return@launch
         sourceFallbackJob = null
         if (onExhausted != null) {
             onExhausted(errorMessage)

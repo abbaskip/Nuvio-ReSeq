@@ -587,7 +587,10 @@ class PlayerRuntimeController(
         set(value) {
             val first = value && !field
             field = value
-            if (first) acknowledgeQueuePlayback()
+            if (first) {
+                sourceStartupTimeoutJob?.cancel()
+                acknowledgeQueuePlayback()
+            }
         }
     internal var tunneledFrameAssumed = false
     // Prevent the previous stream's end from completing the new stream.

@@ -4,6 +4,10 @@ import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.domain.model.Stream
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -12,6 +16,39 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SourceFallbackTest {
+    @Test fun directCloudFilesNeverStartASourceSearch() = runTest {
+        assertFalse(supportsSourceFallback("cloud"))
+        assertNull(launchSourceStartupTimeout("Cloud", 15) { error("No alternative file") })
+    }
+
+    @Test fun firstFrameDuringSourceSearchCancelsThePendingError() = runTest {
+        val searching = CompletableDeferred<Unit>()
+        var errorShown = false
+        val timeout = launchSourceStartupTimeout("movie", 15) {
+            launch {
+                searching.complete(Unit)
+                delay(15_000)
+                errorShown = true
+            }
+        }
+        searching.await()
+        delay(10_000) // The original video starts while the fallback is still polling.
+        requireNotNull(timeout).cancel()
+        timeout.join()
+        assertFalse(errorShown)
+    }
+
+    @Test fun stalledSourceStillFallsBackAfterConfiguredTimeout() = runTest {
+        var switched = false
+        val timeout = launchSourceStartupTimeout("series", 15) {
+            launch { switched = true }
+        }
+        delay(14_999)
+        assertFalse(switched)
+        requireNotNull(timeout).join()
+        assertTrue(switched)
+    }
+
     private val settings = PlayerSettings(
         streamAutoPlayFallbackOnFailure = true,
         streamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM

@@ -49,7 +49,43 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
                 // Use the emitted queue here. The listener revalidates the live owner on each
                 // attempt, so a transient lookup failure during sync can retry without a new event.
                 queued?.takeIf { it.account == account.userId && eligibleOwner(it) != null }
-            }.distinctUntilChanged().collectLatest(serve)
+            }.distinctUntilChanged().collectLatest { owner ->
+                if (owner != null) {
+                    serve(owner)
+                } else {
+                    // A failed queue open leaves no state change to wake this collector. Retry
+                    // only for a live, unlocked owner and let the queue emission start serving.
+                    while (currentCoroutineContext().isActive) {
+                        serve(null)
+                        delay(3_000)
+                        recoverReceiverQueue()
+                    }
+                }
+            }
+        }
+    }
+
+    internal fun receiverWaitMessage(): String = when (auth.authState.value) {
+        AuthState.Loading -> "Checking your account…"
+        AuthState.SignedOut -> "Sign in to pair a phone."
+        is AuthState.FullAccount -> when {
+            pinStates.value == null -> "Checking the active profile…"
+            unlockedProfile() == null && backgroundOwner.value == null -> "Open an unlocked profile to pair a phone."
+            else -> "Waiting for the active profile’s playback queue. Retrying…"
+        }
+    }
+
+    internal suspend fun recoverReceiverQueue() {
+        val account = auth.authState.value as? AuthState.FullAccount ?: return
+        val live = eligibleOwner() ?: return
+        if (live.account != account.userId || queues.state.value?.owner == live) return
+        try {
+            // update rechecks the owner under the queue lock and preserves the saved queue.
+            queues.update(live) { it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Storage may still be unavailable. Leave the receiver closed until the retry.
         }
     }
 

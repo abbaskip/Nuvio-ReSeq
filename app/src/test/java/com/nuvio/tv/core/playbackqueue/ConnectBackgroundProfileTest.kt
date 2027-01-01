@@ -27,6 +27,44 @@ import org.robolectric.annotation.ConscryptMode
 @Config(manifest = Config.NONE, sdk = [28])
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ConnectBackgroundProfileTest {
+    @Test fun missingQueueRecoversWithoutAnotherLoginOrProfileChange() = runBlocking {
+        val account = AuthState.FullAccount("account", "member@example.test")
+        val session = MutableStateFlow<AuthState>(account)
+        val owner = QueueScope("issuer", account.userId, 1, 7)
+        val queues = MutableStateFlow<ScopedQueue?>(null)
+        val pins = MutableStateFlow(mapOf(1 to true))
+        var attempts = 0
+        val repo = mockk<PlaybackQueueRepository> {
+            every { state } returns queues
+            every { owner() } returns owner
+            coEvery { update(owner, any()) } coAnswers {
+                attempts++
+                if (attempts == 1) throw java.io.IOException("Queue unavailable")
+                PlaybackQueue().also { queues.value = ScopedQueue(owner, it) }
+            }
+        }
+        val auth = mockk<AuthManager> { every { authState } returns session }
+        val locks = mockk<ProfileLockStateDataStore> { every { pinEnabled } returns pins }
+        val enrollment = ConnectEnrollment(RuntimeEnvironment.getApplication(), repo, auth, locks)
+        enrollment.enter(1)
+        enrollment.recoverReceiverQueue()
+        assertEquals(0, attempts)
+        pins.value = emptyMap()
+        withTimeout(5000) { enrollment.eligibility.first { it == owner } }
+        assertTrue(enrollment.receiverWaitMessage().contains("queue"))
+        val started = Channel<QueueScope>(Channel.UNLIMITED)
+        val listener = launch {
+            enrollment.collectReceiverOwners { active -> if (active != null) started.send(active) }
+        }
+        try {
+            assertEquals(owner, withTimeout(10_000) { started.receive() })
+            enrollment.recoverReceiverQueue()
+            assertEquals(2, attempts)
+        } finally {
+            listener.cancelAndJoin()
+        }
+    }
+
     @Test fun startupLoginRestartsReceiverOnlyForTheReadyAccountAndUnlockedProfile() = runBlocking {
         val account = AuthState.FullAccount("account", "member@example.test")
         val session = MutableStateFlow<AuthState>(AuthState.SignedOut)

@@ -39,7 +39,7 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
     }
     private var work: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val status = MutableStateFlow("Sign in and open an unlocked profile to pair a phone.")
+    private val status = MutableStateFlow("Starting ReSeq Connect…")
     val message = status.asStateFlow()
     internal val address = MutableStateFlow<String?>(null)
 
@@ -55,11 +55,17 @@ class ConnectReceiverOwner @Inject constructor(@ApplicationContext private val c
         work = if (needed) scope.launch {
             enrollment.collectReceiverOwners { owner ->
                 if (owner == null) {
-                    status.value = "Sign in and open an unlocked profile to pair a phone."
+                    status.value = enrollment.receiverWaitMessage()
                     return@collectReceiverOwners
                 }
                 while (isActive) {
-                    try { serve(owner) }
+                    try {
+                        if (queues.owner() == owner) serve(owner)
+                        else {
+                            status.value = enrollment.receiverWaitMessage()
+                            enrollment.recoverReceiverQueue()
+                        }
+                    }
                     catch (e: CancellationException) { throw e }
                     catch (_: Exception) { status.value = "Waiting for a local Wi-Fi or Ethernet connection." }
                     delay(3_000)

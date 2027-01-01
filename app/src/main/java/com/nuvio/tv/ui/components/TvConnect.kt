@@ -44,7 +44,9 @@ internal fun ConnectReceiverLifecycle(nav: NavHostController, vm: ConnectViewMod
             live.displayChannels.collect { channelIndex.prepare(it) }
         }
     }
-    LifecycleResumeEffect(receiver, live, channelIndex, activity) {
+    LifecycleResumeEffect(receiver, live, channelIndex, activity, profile) {
+        // The navigation host can survive a long standby. Reassert its profile on resume.
+        receiver.enrollment.enter(profile)
         val handler = Handler(Looper.getMainLooper())
         val navigation = activity?.let { host ->
             TvNavigation(host, { receiver.enrollment.current()?.profile == profile.toString() && receiver.enrollment.approvalRequest.value == null }) {

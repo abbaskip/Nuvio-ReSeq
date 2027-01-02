@@ -27,6 +27,63 @@ import org.robolectric.annotation.ConscryptMode
 @Config(manifest = Config.NONE, sdk = [28])
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ConnectBackgroundProfileTest {
+    @Test fun forgettingOneRoomPreservesOtherRoomsTheDeviceKeyAndOtherProfiles() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("connect_destination", 0)
+        val account = AuthState.FullAccount("account", "test@example.test")
+        val owner = QueueScope("issuer", account.userId, 1)
+        val queue = MutableStateFlow<ScopedQueue?>(ScopedQueue(owner, PlaybackQueue()))
+        val repo = mockk<PlaybackQueueRepository> {
+            every { state } returns queue
+            every { owner() } returns owner
+        }
+        val auth = mockk<AuthManager> { every { authState } returns MutableStateFlow<AuthState>(account) }
+        val locks = mockk<ProfileLockStateDataStore> { every { pinEnabled } returns MutableStateFlow(emptyMap()) }
+        val enrollment = ConnectEnrollment(context, repo, auth, locks)
+        enrollment.enter(1)
+        withTimeout(5000) { enrollment.eligibility.first { it == owner } }
+        val cert = mockk<java.security.cert.X509Certificate>()
+        io.mockk.mockkObject(ConnectKeys)
+        try {
+            every { ConnectKeys.localCertificate(any()) } returns cert
+            every { ConnectKeys.fingerprint(cert) } returns "f".repeat(64)
+            val other = "e".repeat(64)
+            val file = java.io.File(context.noBackupFilesDir, "connect-paired-v2.json")
+            file.writeText(ConnectFrames.json.encodeToString(mapOf("other-profile" to setOf(other))))
+            assertTrue(enrollment.refresh())
+            val identity = requireNotNull(enrollment.current())
+            val scope = SavedTv.scopeOf(identity)
+            val rooms = listOf("Living Room", "Bedroom TV", "Outside", "Pool Room Onn Box").mapIndexed { i, name ->
+                val pin = (i + 1).toString().repeat(64)
+                assertTrue(enrollment.remember(identity, pin))
+                SavedTv(scope, pin, name, name, "192.0.2.${i + 1}:12345")
+            }
+            val before = requireNotNull(enrollment.current())
+            val json = ConnectFrames.json
+            prefs.edit().clear().putString("paired.$scope", json.encodeToString(rooms)).commit()
+            val controller = ConnectController(context, enrollment)
+            withTimeout(5000) { controller.paired.first { it == rooms } }
+            // A different TV is the last-used target. It must not be disconnected or erased.
+            val last = json.encodeToString(rooms[1])
+            prefs.edit().putString("tv", last).commit()
+            controller.forgetTv(rooms.first())
+            withTimeout(5000) {
+                while (prefs.getString("paired.$scope", null) != json.encodeToString(rooms.drop(1))) kotlinx.coroutines.delay(10)
+            }
+            assertEquals(last, prefs.getString("tv", null))
+            assertFalse(enrollment.remember(before, rooms.first().pin))
+            assertTrue(enrollment.refresh())
+            assertEquals(before.localKey, enrollment.current()?.localKey)
+            assertEquals(rooms.drop(1).map { it.pin }.toSet(), enrollment.current()?.approvedKeys)
+            assertEquals(rooms.drop(1), controller.paired.first())
+            assertEquals(setOf(other), json.decodeFromString<Map<String, Set<String>>>(file.readText())["other-profile"])
+            controller.forgetTv(rooms[1])
+            withTimeout(5000) { while (prefs.contains("tv")) kotlinx.coroutines.delay(10) }
+            assertEquals(rooms.drop(2), controller.paired.first())
+            io.mockk.verify(exactly = 0) { ConnectKeys.forget() }
+        } finally { io.mockk.unmockkObject(ConnectKeys) }
+    }
+
     @Test fun returningToTheAppRetriesOnlyAReceiverWithoutAnAddress() = runBlocking {
         val starts = Channel<Unit>(Channel.UNLIMITED)
         val enrollment = mockk<ConnectEnrollment>(relaxed = true) {

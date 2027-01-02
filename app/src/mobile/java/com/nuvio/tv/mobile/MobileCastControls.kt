@@ -4,6 +4,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
@@ -74,18 +75,40 @@ internal fun savedTvRows(paired: List<SavedTv>, nearby: List<String>): List<Save
                 val paired by native.paired.collectAsStateWithLifecycle(initialValue = emptyList())
                 val status by native.message.collectAsStateWithLifecycle()
                 val scope = rememberCoroutineScope()
+                var forget by remember { mutableStateOf<SavedTv?>(null) }
+                var forgetAll by remember { mutableStateOf(false) }
+                val target = forget
+                if (target != null || forgetAll) {
+                    fun closeDialog() { forget = null; forgetAll = false }
+                    AlertDialog(
+                        onDismissRequest = { closeDialog() },
+                        title = { Text(if (target != null) "Forget ${target.name}?" else "Forget all paired TVs?") },
+                        text = { Text(if (target != null)
+                            "${target.address}\n\nOnly this TV will be removed from this profile on your phone. Pair again to reconnect."
+                            else "This removes every TV pairing on this phone across all profiles.") },
+                        confirmButton = { TextButton(onClick = {
+                            if (target != null) native.forgetTv(target)
+                            else {
+                                native.clearDestinations()
+                                scope.launch { native.enrollment.forget() }
+                            }
+                            closeDialog()
+                        }) { Text(if (target != null) "Forget TV" else "Forget all") } },
+                        dismissButton = { TextButton(onClick = { closeDialog() }) { Text("Cancel") } }
+                    )
+                }
                 if (attached?.hasRemote == true) ConnectDeviceRow("Remote · " + attached.name, Icons.Default.SettingsRemote) {
                     picker = false
                     remote = true
                 }
                 devices.forEach { device ->
-                    ConnectDeviceRow(device.label, Icons.Default.Tv) {
-                        val saved = paired.singleOrNull { it.service == device.service.serviceName }
-                        if (saved != null) native.reconnect(saved) else native.attach(device)
+                    val saved = paired.singleOrNull { it.service == device.service.serviceName }
+                    ConnectDeviceRow(device.label, Icons.Default.Tv, saved?.let { { forget = it } }) {
+                        if (saved != null) native.reconnect(saved, device) else native.attach(device)
                     }
                 }
                 savedTvRows(paired, devices.map { it.service.serviceName }).forEach { tv ->
-                    ConnectDeviceRow(tv.name + " · Saved", Icons.Default.Tv) { native.reconnect(tv) }
+                    ConnectDeviceRow(tv.name + " · Saved", Icons.Default.Tv, { forget = tv }) { native.reconnect(tv) }
                 }
                 if ((devices.isEmpty() && paired.isEmpty()) || status != null) {
                     var showAddressHint by remember { mutableStateOf(false) }
@@ -103,10 +126,7 @@ internal fun savedTvRows(paired: List<SavedTv>, nearby: List<String>): List<Save
                         invalid = !native.attachAddress(address.trim())
                     }
                 }
-                if (attached != null || paired.isNotEmpty()) Action("Forget paired devices") {
-                    native.clearDestinations()
-                    scope.launch { native.enrollment.forget() }
-                }
+                if (attached != null || paired.isNotEmpty()) Action("Forget all paired TVs") { forgetAll = true }
             }
             ConnectDeviceRow(state.device?.let { "Chromecast · $it" } ?: "Cast with Chromecast", Icons.Default.Cast) {
                 picker = false
@@ -274,11 +294,17 @@ internal fun MobileIsolatedCastButton(http: okhttp3.OkHttpClient, url: String, h
     PlayerIcon(if (state.playing) "Pause" else "Play", if (state.playing) Icons.Default.Pause else Icons.Default.PlayArrow, onClick = casting::toggle)
 }
 
-@Composable private fun ConnectDeviceRow(name: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-        .padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Label(name, lines = 2)
+@Composable private fun ConnectDeviceRow(name: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onForget: (() -> Unit)? = null, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Label(name, lines = 2)
+        }
+        if (onForget != null) IconButton(onClick = onForget) {
+            Icon(Icons.Outlined.Delete, "Forget $name", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }

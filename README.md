@@ -531,6 +531,8 @@ A queued movie can interrupt a series or mix and leave it available to continue 
 
 If automatic discovery stalls, Mobile can still show a paired TV marked **Saved**. Tap it to try its last address. If the TV moved to a new address and discovery is still unavailable, use **Enter TV address** again. **Disconnect** ends the current session and keeps the saved TV for later.
 
+If a TV asks for approval again, select it on your phone and approve the request on the TV. To remove just one pairing, tap the bin beside that TV in **Connect**, check its name and saved address, then choose **Forget TV**. This also works when a saved TV appears nearby without a **Saved** label. Other TVs and profiles stay paired.
+
 | Optional permission | What it enables |
 | --- | --- |
 | **Phone navigation via Accessibility** | Follow [Accessibility setup](#accessibility) for navigation outside ReSeq. D-pad and OK require Android 13 or later and TV support. You can leave the Home override off. |

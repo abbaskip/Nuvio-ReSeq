@@ -175,16 +175,36 @@ class ConnectEnrollment @Inject constructor(@ApplicationContext context: Context
         val active = current() ?: return@withLock false
         if (!d.sameScope(active) || peer == active.localKey || !peer.matches(Regex("[0-9a-f]{64}"))) return@withLock false
         if (active.permits(peer)) return@withLock true
+        // A handshake in flight when the user revoked this peer cannot restore it.
+        if (d.permits(peer)) return@withLock false
         val all = readApprovals().toMutableMap()
         if (active.approvedKeys.size >= 128) return@withLock false
         val keys = active.approvedKeys + peer
         all[scopeKey(active)] = keys
-        val stream = approvals.startWrite()
-        try { stream.write(Json.encodeToString(all).toByteArray()); approvals.finishWrite(stream) }
-        catch (e: Exception) { approvals.failWrite(stream); throw e }
+        writeApprovals(all)
         proof.value = active.copy(approvedKeys = keys)
         d.sameScope(current())
     } }
+
+    internal suspend fun forgetPeer(expected: ConnectIdentity, peer: String): Boolean = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val active = current() ?: return@withLock false
+            if (!expected.sameScope(active) || !active.permits(peer)) return@withLock false
+            val all = readApprovals().toMutableMap()
+            val keys = active.approvedKeys - peer
+            if (keys.isEmpty()) all.remove(scopeKey(active)) else all[scopeKey(active)] = keys
+            writeApprovals(all)
+            proof.compareAndSet(active, active.copy(approvedKeys = keys))
+            pending.value?.takeIf { it.peerKey == peer }?.let { decide(it, false) }
+            true
+        }
+    }
+
+    private fun writeApprovals(all: Map<String, Set<String>>) {
+        val stream = approvals.startWrite()
+        try { stream.write(Json.encodeToString(all).toByteArray()); approvals.finishWrite(stream) }
+        catch (e: Exception) { approvals.failWrite(stream); throw e }
+    }
     internal suspend fun forget() = withContext(Dispatchers.IO) { lock.withLock {
         deny()
         proof.value = null

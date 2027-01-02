@@ -15,7 +15,7 @@ class ConnectPairingTest {
         val rememberedByTv: Boolean, val rememberedByPhone: Boolean)
 
     private fun exchange(t: ConnectIdentity = tv, p: ConnectIdentity = phone, tvApproves: Boolean = true,
-        phoneApproves: Boolean = true): Result {
+        phoneApproves: Boolean = true, attempt: ConnectAttempt? = null): Result {
         val worker = Executors.newSingleThreadExecutor()
         val peers = java.util.concurrent.CopyOnWriteArrayList<String>()
         var savedTv = false
@@ -33,13 +33,52 @@ class ConnectPairingTest {
                     socket.soTimeout = 3000
                     try {
                         ConnectPairing.initiate(socket.getInputStream(), socket.getOutputStream(), p, t.localKey,
-                            { peers.add(it); phoneApproves }, { savedPhone = true; true })
+                            { peers.add(it); attempt?.canApprove(it) ?: phoneApproves }, { savedPhone = true; true })
                         true
                     } catch (_: PairingFailure) { false }
                 }
                 return Result(local, remote.get(3, TimeUnit.SECONDS), peers.toList(), savedTv, savedPhone)
             }
         } finally { worker.shutdownNow() }
+    }
+
+    @Test fun tvForgotPhoneButPhoneStillHasTheRightPin() {
+        val pairedPhone = phone.copy(approvedKeys = setOf(tv.localKey, "bedroom", "outside", "pool"))
+        // The previous reconnect path answered false for every saved pin, even after a tap.
+        val old = exchange(tv, pairedPhone, tvApproves = true, phoneApproves = false)
+        assertFalse(old.phone || old.tv || old.rememberedByTv)
+        val automatic = ConnectAttempt(false, tv.localKey)
+        val quiet = exchange(tv, pairedPhone, attempt = automatic)
+        assertFalse(quiet.phone || quiet.tv)
+        assertEquals(listOf(tv.localKey), quiet.peers) // Only the phone was asked.
+        val tap = ConnectAttempt(true, tv.localKey)
+        val repaired = exchange(tv, pairedPhone, attempt = tap)
+        assertTrue(repaired.phone && repaired.tv && repaired.rememberedByTv && repaired.rememberedByPhone)
+        tap.paired(tv.localKey)
+        assertFalse(tap.canApprove(tv.localKey))
+        val next = exchange(tv.copy(approvedKeys = setOf(phone.localKey)), pairedPhone, attempt = automatic)
+        assertTrue(next.phone && next.tv && next.peers.isEmpty())
+    }
+
+    @Test fun retriesStayPinnedAndAnExplicitTapCannotApproveAChangedIdentity() {
+        val saved = ConnectAttempt(true, tv.localKey)
+        assertFalse(saved.canApprove("another-tv"))
+        assertThrows(PairingFailure::class.java) { saved.verify("another-tv") }
+        val manual = ConnectAttempt(true, null)
+        assertTrue(manual.canApprove(tv.localKey))
+        manual.paired(tv.localKey)
+        assertTrue(manual.paired)
+        assertFalse(manual.canApprove(tv.localKey))
+        assertThrows(PairingFailure::class.java) { manual.verify("another-tv") }
+        assertFalse(exchange(tv, phone, tvApproves = false, attempt = ConnectAttempt(true, null)).phone)
+    }
+
+    @Test fun errorsAfterApprovalAreDistinctFromNetworkAndConsentFailures() {
+        val closed = java.io.EOFException()
+        assertNotEquals(connectFailure(ConnectStep.ADDRESS, closed), connectFailure(ConnectStep.SESSION, closed))
+        assertTrue(connectFailure(ConnectStep.SESSION, closed).contains("Pairing succeeded"))
+        assertTrue(connectFailure(ConnectStep.SAVE, closed).contains("save"))
+        assertEquals("Session refused", connectFailure(ConnectStep.SESSION, PairingFailure("Session refused")))
     }
 
     @Test fun remembersAuthenticatedPeersOnlyAfterConsent() {

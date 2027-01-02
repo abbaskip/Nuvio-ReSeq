@@ -44,10 +44,10 @@ internal object ConnectPairing {
         val proof = eligibility(d, "tv", phone, d.localKey, hello.nonce, nonce)
         val confirm = !hello.remembered || !d.permits(phone)
         write(output, PairChallenge("eligible", nonce, proof, confirm))
-        // Each device makes its own decision. No queue data is sent by the pairing exchange.
-        val allowed = !confirm || approve(phone)
+        // Automatic reconnects cannot consent to a new pairing. Read the phone's
+        // decision before opening a TV prompt that could never succeed.
         val other = read<PairConsent>(input)
-        val accepted = allowed && other.approved && remember()
+        val accepted = other.approved && (!confirm || approve(phone)) && remember()
         write(output, PairConsent(accepted))
         return accepted
     }
@@ -63,7 +63,8 @@ internal object ConnectPairing {
         require(validNonce(reply.nonce) && tv != d.localKey && reply.scope == proof && (known || reply.confirm))
         val accepted = !reply.confirm || approve(tv)
         write(output, PairConsent(accepted))
-        if (!read<PairConsent>(input).approved || !accepted || !remember())
+        if (!read<PairConsent>(input).approved || !accepted)
             throw PairingFailure("Pairing was declined or expired. Select the TV to try again.")
+        if (!remember()) throw PairingFailure("TV approved. Could not save the pairing on this phone. Check the active profile.")
     }
 }

@@ -127,6 +127,25 @@ internal class CrossControls(private val c: Context, private val enrollment: Con
             TextButton({ c.flagSet(identity.grant(key), !allowed); revision++ }) {
                 Text((if (allowed) "Revoke" else "Allow") + " cross-app control · " + key.take(10))
             }
+            var confirm by remember(identity, key) { mutableStateOf(false) }
+            TextButton({ confirm = true }) { Text("Forget phone · " + key.take(10)) }
+            if (confirm) androidx.compose.material3.AlertDialog(
+                onDismissRequest = { confirm = false },
+                title = { Text("Forget phone · " + key.take(10) + "?") },
+                text = { Text("This phone will need approval to reconnect to this profile. Other phones stay paired.") },
+                dismissButton = { TextButton({ confirm = false }) { Text("Cancel") } },
+                confirmButton = { TextButton({
+                    confirm = false
+                    scope.launch {
+                        val removed = try { vm.receiver.enrollment.forgetPeer(identity, key) }
+                            catch (_: java.io.IOException) { false }
+                        if (removed) {
+                            c.flagSet(identity.grant(key), false)
+                            revision++
+                        } else Toast.makeText(c, "Could not forget this phone.", Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text("Forget phone") } }
+            )
         }
         if (identity?.approvedKeys?.isNotEmpty() == true) {
             TextButton(onClick = {

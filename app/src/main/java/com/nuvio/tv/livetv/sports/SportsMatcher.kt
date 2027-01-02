@@ -482,7 +482,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
                         ((ev.state == GameState.LIVE && p.startMs <= input.now && longSessionSport(eventSport)) ||
                             (ev.id in pausedCricket && p.startMs < nextSessionEnd(ev)))
                     if (!ongoing && (p.startMs > ev.startMs + 60 * MINUTE || p.stopMs < ev.startMs + 15 * MINUTE)) continue
-                    var score = t.scoreText(nt, nd)
+                    var score = t.juniorHockey?.score(p.title, p.description, nt, nd) ?: t.scoreText(nt, nd)
                     val college = t.college
                     if (college != null && score < 100) {
                         if (college.matches(p.title, nt)) score = 100
@@ -577,7 +577,9 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
                 val channelSport = channelSports[ch.name]
                 if (conflictingSports(SportsCatalog.league(ev.leagueId)?.sport, channelSport) && !t.leagueInName(nn)) return@forNamed
                 if (!discEvent && ch.key in nameIndex.discNames) return@forNamed
-                if (t.inName(nn) || t.college?.matches(ch.name, nn) == true) addName(ch.key, 95, "Channel name")
+                val namesGame = t.juniorHockey?.let { it.score(ch.name, null, nn, "") > 0 }
+                    ?: (t.inName(nn) || t.college?.matches(ch.name, nn) == true)
+                if (namesGame) addName(ch.key, 95, "Channel name")
                 else if (t.teamChannel(nn, groups.getOrPut(ch.group) { norm(ch.group) })) addName(ch.key, 65, "Team channel; specific game unconfirmed")
                 // A channel named for the event ("Tennis: Swiss Indoors Basel") or for the competition
                 // ("Sky Sports F1") when nothing else of its kind is on.
@@ -759,7 +761,10 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
 
     fun currentTeams(fixtures: List<SportsEvent>, shiftMs: Long, now: Long, checkpoint: () -> Unit): List<Pair<String, EpgProgram>> {
         val words = fixtures.asSequence().filter { it.home != null && it.away != null }
-            .flatMap { termsFor(it).sqlWords.asSequence() }.filter { it.length >= 4 }
+            .flatMap { event ->
+                val terms = termsFor(event)
+                terms.sqlWords.asSequence().filter { it.length >= 4 || terms.juniorHockey != null }
+            }
             .distinct().take(24).toList()
         val windows = db.currentTeamProgrammes(now - shiftMs, words)
         return visibleFixturePrograms(fixtures, windows, shiftMs, now, checkpoint)
@@ -1080,10 +1085,11 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         val leagueWords: List<String>,
         val eventWords: List<String>,
         val sqlWords: List<String>,
-        val college: CollegeMatchup? = null
+        val college: CollegeMatchup? = null,
+        val juniorHockey: JuniorHockeyMatchup? = null
     ) {
         fun participantNameKey(): List<Any?>? = if (a.isNotEmpty() && b.isNotEmpty())
-            listOf(a, b, abbrA, abbrB, leagueWords, college?.shortened) else null
+            listOf(a, b, abbrA, abbrB, leagueWords, college?.shortened, juniorHockey) else null
         private fun any(text: String, list: List<String>) = list.any { hasWord(text, it) }
 
         // A location's words scattered across two opponents are not an event identity.
@@ -1146,6 +1152,7 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
             abbrA?.let { out.add(it) }
             abbrB?.let { out.add(it) }
             college?.shortened?.forEach { out.add(it.substringBefore(' ')) }
+            juniorHockey?.searchWords?.forEach { out.add(it.substringBefore(' ')) }
             return out
         }
 
@@ -1241,6 +1248,10 @@ internal class SportsMatcher(private val db: EpgDatabase, private val guideCache
         if (league != null && away != null && home != null) {
             val (a, aw) = SportsCatalog.teamNames(away.team, league)
             val (b, bw) = SportsCatalog.teamNames(home.team, league)
+            JuniorHockeyMatchup.from(league, away.team, home.team)?.let { hockey ->
+                return Terms(a, aw, b, bw, null, null, leagueWords, emptyList(), hockey.searchWords,
+                    juniorHockey = hockey)
+            }
             fun ab(t: TeamInfo) = norm(t.abbr).trim().takeIf { it.length in 2..4 }
             val college = CollegeMatchup.from(league, a, b)
             return Terms(a, aw, b, bw, ab(away.team), ab(home.team), leagueWords, emptyList(),

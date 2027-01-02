@@ -24,6 +24,9 @@ internal object SportsEventIdentity {
     fun guideCoversFixture(guide: SportsEvent, fixture: SportsEvent, league: League): Boolean {
         if (!guide.hasTime || !fixture.hasTime || fixture.sides.size != 2 ||
             kotlin.math.abs(guide.startMs - fixture.startMs) > KICKOFF_TOLERANCE_MS) return false
+        JuniorHockeyMatchup.from(league, fixture.sides[0].team, fixture.sides[1].team)?.let {
+            return it.score(guide.title, guide.subtitle) > 0
+        }
         val text = SportsCatalog.norm(guide.title + " " + guide.subtitle.orEmpty())
         val fixtureText = SportsCatalog.norm(fixture.title + " " + league.name)
         fun category(t: String) = when {
